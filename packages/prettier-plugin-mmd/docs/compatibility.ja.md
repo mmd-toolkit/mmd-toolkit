@@ -6614,7 +6614,10 @@ gitGraph のヘッダーの後の隠れた YAML ブロックを閉じる `---` �
 mermaid.js は、その `:` を空白の後では拒否します。
 また、xychart の 2 つの題を引用符の中に印字します。
 mermaid.js は、引用符のない `x-axis` の題の後の空白を、
-引用符のない `title` が後ろに続くとき拒否します。
+引用符がなく数字を含む `title` が後ろに続くとき拒否します。
+既知の相違
+[`title-digit-after-axis-statement`](../../spec/docs/known-divergences/title-digit-after-axis-statement.ja.md)
+が定める場合で、仕様は受理します。
 
 ## コメントやディレクティブの前後の構造の継続行
 

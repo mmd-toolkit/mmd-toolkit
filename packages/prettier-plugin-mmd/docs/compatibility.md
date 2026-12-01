@@ -6493,7 +6493,9 @@ hidden YAML block after the header of a gitGraph diagram (see
 [Header](./gitgraph.md#header)), which mermaid.js rejects after a space; and it
 prints both titles of an xychart diagram in quotes, where mermaid.js rejects a
 space after the title of an `x-axis` without quotes when a later `title` without
-quotes follows.
+quotes with a digit follows, which the known divergence
+[`title-digit-after-axis-statement`](../../spec/docs/known-divergences/title-digit-after-axis-statement.md)
+defines (the specification accepts it).
 
 ## Structural continuations around comments and directives
 
