@@ -359,6 +359,33 @@ values, arbitrary prefix text and shared trivia are never discarded.
 
 [fixture: treeview/branch-prefixes/retained-unprefixed-annotation-decoration]
 
+A directive that is not closed takes the whitespace after its name, line breaks
+included, then its argument, and the whitespace after the argument (the
+specification's
+[Where a directive is](../../spec/docs/common.md#where-a-directive-is)). Where
+the argument is a free text that stops before U+2028 or U+2029, that character
+is part of that whitespace. mermaid.js then reads the text before the directive
+and the text after what it takes as one line, so a node that ends before the
+directive and the node that follows what it takes share a line. Its rows are
+fixed, as the rows of a line with a `;` that stays are: the body stays as
+written, with the branch characters that stand there. In `├── "one`, `│`,
+`two" %%{wrap`, `Z`, `│`, and `└── tail`, each on a line of its own, the
+directive takes `wrap` and `Z`, the nodes `one` and `│` share a line, and the
+text stays as it is.
+
+[fixture:
+treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines]
+[fixture:
+treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-touching]
+[fixture:
+treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-sibling]
+[fixture:
+treeview/branch-prefixes/retained-unclosed-directive-joins-name-on-one-line]
+[test:
+treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-line-separator]
+[test:
+treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-free-text-line-separator]
+
 [test: treeview/annotation-lines/box-redraw-comment-region-prefix-ls]
 
 [test: treeview/annotation-lines/box-redraw-comment-region-prefix-ps]
@@ -831,9 +858,13 @@ indentation mode still uses its configured step. Branch-line tails already
 excluded by the lexical reading do not carry, but the later lines of a name in
 quotes written over lines are no branch line: the run after its closing quote
 carries, and a directive or a comment that follows it touches the quote where
-the next node is given a branch. This preserves parentage without adding a
-second indentation run. Fixed or value-owned source boundaries follow Branch
-prefixes.
+the next node is given a branch. A blank line, a comment line, or a directive
+line between the name and the next node, a second directive, a name over two
+lines without a line of `│`, and a deeper node change nothing of this. A name on
+one line has its branch on the line where it ends, also where the node has
+children, so the run before a directive that follows it stays. This preserves
+parentage without adding a second indentation run. Fixed or value-owned source
+boundaries follow Branch prefixes.
 
 A `;` that the line rule ignores and that stays after a quote or a class does
 not stop the carry. The run before the `;`, after it, or before a comment or a
@@ -859,6 +890,21 @@ treeview/carried-indentation/box-redraw-carry-name-over-lines-directive]
 [fixture:
 treeview/carried-indentation/box-redraw-carry-name-over-lines-class-directive]
 [fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-comment]
+[fixture:
+treeview/carried-indentation/box-redraw-carry-name-over-lines-directive-blank-line]
+[fixture:
+treeview/carried-indentation/box-redraw-carry-name-over-lines-directive-comment-line]
+[fixture:
+treeview/carried-indentation/box-redraw-carry-name-over-lines-directive-directive-line]
+[fixture:
+treeview/carried-indentation/box-redraw-carry-name-over-lines-two-directives]
+[fixture:
+treeview/carried-indentation/box-redraw-carry-name-over-lines-two-lines]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-nested]
+[fixture:
+treeview/carried-indentation/box-redraw-name-on-one-line-with-children-directive-run-kept]
+[test:
+treeview/carried-indentation/box-redraw-carry-name-over-lines-directive-crlf]
 [fixture: treeview/carried-indentation/carry-quote]
 
 [fixture: treeview/carried-indentation/carry-class]

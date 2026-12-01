@@ -363,6 +363,28 @@ U+2028 か U+2029 で終わり、コメント領域かディレクティブが�
 
 [fixture: treeview/branch-prefixes/retained-unprefixed-annotation-decoration]
 
+閉じていないディレクティブは、名前の後ろの空白（改行を含む）、引数、
+引数の後ろの空白までを取ります（仕様の
+[ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)）。
+引数が U+2028 か U+2029 の前で止まる自由テキストのときは、
+その文字も後ろの空白に入ります。
+mermaid.js はそのとき、ディレクティブより前の文字と、
+取られた所より後ろの文字を 1 行として読みます。
+ディレクティブの前で終わるノードと、取られた所の後ろのノードは、
+同じ行に並びます。
+その行の境界は、`;` が残る行の境界と同じく固定されます。
+本文は、そこにある枝の文字も含めて、書かれたままです。
+`├── "one`、`│`、`two" %%{wrap`、`Z`、`│`、`└── tail` をそれぞれ別の行に書くと、
+ディレクティブは `wrap` と `Z` を取ります。
+ノード `one` とノード `│` は同じ行になり、テキストはそのまま残ります。
+
+[fixture: treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines]
+[fixture: treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-touching]
+[fixture: treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-sibling]
+[fixture: treeview/branch-prefixes/retained-unclosed-directive-joins-name-on-one-line]
+[test: treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-line-separator]
+[test: treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-free-text-line-separator]
+
 [test: treeview/annotation-lines/box-redraw-comment-region-prefix-ls]
 
 [test: treeview/annotation-lines/box-redraw-comment-region-prefix-ps]
@@ -841,6 +863,11 @@ treeView-beta
 閉じる引用符の後の連なりは持ち越します。
 次のノードに枝を与えるときは、その連なりの後ろのディレクティブやコメントが、
 引用符に接します。
+名前と次のノードの間に空行、コメント行、ディレクティブの行があっても、
+ディレクティブが 2 つ続いても、`│` の行のない 2 行の名前でも、
+深い所のノードでも、同じです。
+1 行の名前は、子を持つときも、終わる行に枝があるので、
+その後ろのディレクティブの前の連なりは残ります。
 字下げの連なりを重ねず親子を保つためです。
 固定された境界や値の境界は枝の前置部分に従います。
 
@@ -869,6 +896,14 @@ mermaid.js は改行を隠すので、引用名や class の後ろの連なり�
 [fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-directive]
 [fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-class-directive]
 [fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-comment]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-directive-blank-line]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-directive-comment-line]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-directive-directive-line]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-two-directives]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-two-lines]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-nested]
+[fixture: treeview/carried-indentation/box-redraw-name-on-one-line-with-children-directive-run-kept]
+[test: treeview/carried-indentation/box-redraw-carry-name-over-lines-directive-crlf]
 [fixture: treeview/carried-indentation/carry-quote]
 
 [fixture: treeview/carried-indentation/carry-class]

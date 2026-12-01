@@ -3,7 +3,12 @@ import { builders } from "prettier/doc"
 import type { Range } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
-import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
+import {
+  keptLinesOfBlock,
+  openingLine,
+  printBlock,
+  printDiagramBlock,
+} from "./blocks.ts"
 import { relocatedWhitespaceStart } from "./common-layout.ts"
 import {
   findLinesEndedBySemicolon,
@@ -70,6 +75,17 @@ export function printTreeview(
       lineStartOf(source, treeviewStatementRange(node)[0]) ===
         lineStartOf(source, treeviewStatementRange(nodes[0])[0]),
   )
+  // The lines that the block prints as written, the ones that the plan cannot
+  // redraw: where a node shares such a line with another, the rows are fixed
+  // (docs/treeview.md, Branch prefixes).
+  const keptRules = {
+    joined: boxMode ? new Set([...ownSemicolons, ...verbatim]) : ownSemicolons,
+    verbatim: boxMode ? new Set<number>() : verbatim,
+  }
+  const writtenLines = keptLinesOfBlock(source, {
+    kept: { ...keptRules, ownIndentation: new Set() },
+    joiningRegionsPrintedAsWritten: true,
+  })
   const protectedRows =
     !singleRootLine &&
     items.some(
@@ -82,10 +98,10 @@ export function printTreeview(
               lineStartOf(source, treeviewStatementRange(item)[0]) ||
               lineStartOf(source, treeviewStatementRange(other)[1] - 1) ===
                 lineStartOf(source, treeviewStatementRange(item)[0])) &&
-            (ownSemicolons.has(
+            (writtenLines.joined.has(
               lineStartOf(source, treeviewStatementRange(item)[0]),
             ) ||
-              verbatim.has(
+              writtenLines.verbatim.has(
                 lineStartOf(source, treeviewStatementRange(item)[0]),
               )),
         ),
@@ -219,10 +235,7 @@ export function printTreeview(
       kept: {
         // Content prefixes still use shared semicolon protection. Its source
         // columns are now replaced by the planned head, not a verbatim old head.
-        joined: boxMode
-          ? new Set([...ownSemicolons, ...verbatim])
-          : ownSemicolons,
-        verbatim: boxMode ? new Set() : verbatim,
+        ...keptRules,
         ownIndentation: new Set(
           lines.map((line) => lineStartOf(source, line.range[0])),
         ),
