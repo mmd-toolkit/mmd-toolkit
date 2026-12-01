@@ -544,12 +544,16 @@ mermaid.js に拒否されるからです。
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
 `%%{x`、`y`、`c,d,2` では、`c` から `d` へのリンクが残ります。
-`%%{init: {` のようにそれ以外の引数はテキストの終わりまで続き、
+`%%{init: {` のようにそれ以外の引数は、次の U+2028 か U+2029 まで続き、
+指令はその文字を空白として取り込むので、その後ろのテキストは指令の行に乗ります。
+それがなければ、引数はテキストの終わりまで続き、
 指令はテキストの残りを取り込みます。
 
 [fixture: directives/inside-fields-kept]
 [fixture: directives/unclosed-at-the-end-kept]
 [fixture: directives/unclosed-takes-the-next-word]
+[test: sankey: U+2028 after the free-text argument of a directive that is not closed, before two lines]
+[test: sankey: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
 入力
 ([directives/after-the-value-input.mmd](../tests/fixtures/sankey/directives/after-the-value-input.mmd)):

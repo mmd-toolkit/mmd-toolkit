@@ -1028,12 +1028,15 @@ section か leaf が直後に続くときは、行を書かれたまま残しま
 その文字の後の空白と、ディレクティブとコメントの間の空白を保ち、
 その文字で行を終えません。
 その文字の後に閉じていないディレクティブがあり、
-その後ろのテキストが語の文字で始まらないときは、
+その後ろのテキストが語の文字で始まらず、U+2028 も U+2029 も含まないときは、
 ディレクティブがテキストの残りを取るので、同じくその文字で行を終えません。
 `title T`、その文字、`%%{x`、空行、`"A":1` は、`title T %%{x`、空行、
 `"A":1` と印字します。
 後ろに語があるときは、ディレクティブはその語を引数として、
-その後ろの空白とともに取り込み、その後ろのテキストはタイトルの行に乗ります。
+その後ろの空白とともに取り込みます。
+それ以外のテキストを U+2028 か U+2029 が止めるときは、
+ディレクティブはその文字を空白として取り込みます。
+どちらでも、その後ろのテキストはタイトルの行に乗ります。
 詳しくは
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
@@ -1046,6 +1049,8 @@ section か leaf が直後に続くときは、行を書かれたまま残しま
 [test: treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-kept]
 [test: treemap/title/title-text-line-separator-unclosed-directive-joins-rest]
 [test: treemap/title/title-text-line-separator-unclosed-directive-word-kept]
+[test: treemap title: U+2028 after the free-text argument of a directive that is not closed, before two lines]
+[test: treemap title: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
 コメントの後がそれ以外の形のとき、たとえば空行とテキストの終わりのときや、
 空行とディレクティブだけの行のときは、ここでは述べません。

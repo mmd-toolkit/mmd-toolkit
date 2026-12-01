@@ -834,11 +834,16 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 を参照してください。
 `    %%{x` の行、`y` の行、`    b` の行では、ノード `b` が残り、
 ディレクティブの前の空白がその字下げになります。
-`%%{init: {` のようにそれ以外の引数はテキストの終わりまで続き、
+`%%{init: {` のようにそれ以外の引数は、次の U+2028 か U+2029 まで続き、
+ディレクティブはその文字を空白として取り込むので、
+その後ろのテキストはディレクティブの行に乗ります。
+それがなければ、引数はテキストの終わりまで続き、
 ディレクティブはテキストの残りを取り込みます。
 
 [fixture: directives/unclosed] [fixture: directives/unclosed-after-a-node]
 [fixture: directives/unclosed-takes-the-next-word]
+[test: mindmap: U+2028 after the free-text argument of a directive that is not closed, before two lines]
+[test: mindmap: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
 行頭のディレクティブの後ろの空白は、ノードの字下げの数に入ります。
 Db は字下げを、ディレクティブを除いたテキストで読むからです。

@@ -1120,12 +1120,17 @@ Prettier がブロックの中の行をそう印字するためです。
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
 `%%{x`、`y`、`section S` では、セクション `S` が残ります。
-`%%{init: {` のようにそれ以外の引数はテキストの終わりまで続き、
+`%%{init: {` のようにそれ以外の引数は、次の U+2028 か U+2029 まで続き、
+ディレクティブはその文字を空白として取り込むので、
+その後ろのテキストはディレクティブの行に乗ります。
+それがなければ、引数はテキストの終わりまで続き、
 ディレクティブはテキストの残りを取り込みます。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]
 [fixture: directives/unclosed-takes-the-next-word]
+[test: journey: U+2028 after the free-text argument of a directive that is not closed, before two lines]
+[test: journey: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
 入力
 ([directives/levels-around-sections-input.mmd](../tests/fixtures/journey/directives/levels-around-sections-input.mmd)):

@@ -817,11 +817,15 @@ breaks included, so the text after it goes on the line of the directive (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 a line `    %%{x`, a line `y`, and a line `    b` keep the node `b`, with the
 whitespace before the directive as its indentation. Any other argument, as in
-`%%{init: {`, runs to the end of the text, and the directive takes the rest of
-the text.
+`%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
+whitespace, so that the text after it goes on the line of the directive, or else
+to the end of the text, and the directive then takes the rest of the text.
 
 [fixture: directives/unclosed] [fixture: directives/unclosed-after-a-node]
-[fixture: directives/unclosed-takes-the-next-word]
+[fixture: directives/unclosed-takes-the-next-word] [test: mindmap: U+2028 after
+the free-text argument of a directive that is not closed, before two lines]
+[test: mindmap: U+2029 after the free-text argument of a directive that is not
+closed, before two lines]
 
 The whitespace after a directive that starts a line counts as indentation of the
 node, since the Db reads the indentation in the text without its directives.

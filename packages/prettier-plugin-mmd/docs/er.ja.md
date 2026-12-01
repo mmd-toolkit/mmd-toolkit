@@ -2672,12 +2672,17 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
 `A`、`%%{x`、`B`、`C` は、実体 `A` と `C` になります。
-`%%{init: {` のようにそれ以外の引数はテキストの終わりまで続き、
+`%%{init: {` のようにそれ以外の引数は、次の U+2028 か U+2029 まで続き、
+ディレクティブはその文字を空白として取り込むので、
+その後ろのテキストはディレクティブの行に乗ります。
+それがなければ、引数はテキストの終わりまで続き、
 ディレクティブはテキストの残りを取り込みます。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]
 [fixture: directives/unclosed-takes-the-next-word]
+[test: ER: U+2028 after the free-text argument of a directive that is not closed, before two lines]
+[test: ER: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間の directive を次の単位に付けます。

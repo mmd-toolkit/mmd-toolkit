@@ -1721,7 +1721,10 @@ characters as escapes too (see
   a space or a line break, the free text would reach the rest of the text. After
   a word argument, as in `%%{wrap foo`, the character is whitespace to the
   directive, as a space and a line break are, and the next line goes on the line
-  of the directive. This holds in every diagram type.
+  of the directive; there, rule 1 drops the character at the end of a line, and
+  the released version keeps it as written, which rule 1 does not give (see
+  [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
+  This holds in every diagram type.
 
   [test: U+2028 after a directive that is not closed] [test: U+2029 after a
   directive that is not closed] [test: U+2028 after a directive that is not

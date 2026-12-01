@@ -2734,12 +2734,16 @@ also on the next line, and the directive takes the whitespace after it, line
 breaks included, so the text after it goes on the line of the directive (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `B`, and `C` give the entities `A` and `C`. Any other argument, as
-in `%%{init: {`, runs to the end of the text, and the directive takes the rest
-of the text.
+in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
+whitespace, so that the text after it goes on the line of the directive, or else
+to the end of the text, and the directive then takes the rest of the text.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:
-directives/unclosed-takes-the-next-word]
+directives/unclosed-takes-the-next-word] [test: ER: U+2028 after the free-text
+argument of a directive that is not closed, before two lines] [test: ER: U+2029
+after the free-text argument of a directive that is not closed, before two
+lines]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;

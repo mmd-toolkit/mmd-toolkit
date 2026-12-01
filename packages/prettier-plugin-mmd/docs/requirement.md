@@ -1845,12 +1845,16 @@ also on the next line, and the directive takes the whitespace after it, line
 breaks included, so the text after it goes on the line of the directive (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `%%{x`, `y`, and `element e {` keep the element `e`. Any other argument, as in
-`%%{init: {`, runs to the end of the text, and the directive takes the rest of
-the text.
+`%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
+whitespace, so that the text after it goes on the line of the directive, or else
+to the end of the text, and the directive then takes the rest of the text.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:
-directives/unclosed-takes-the-next-word]
+directives/unclosed-takes-the-next-word] [test: requirement: U+2028 after the
+free-text argument of a directive that is not closed, before two lines] [test:
+requirement: U+2029 after the free-text argument of a directive that is not
+closed, before two lines]
 
 Input
 ([directives/kept-input.mmd](../tests/fixtures/requirement/directives/kept-input.mmd)):
