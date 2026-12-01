@@ -6522,97 +6522,96 @@ mermaid.js の行の規則が隙間の空白を読む可能性のある所と、
 
 ## 行の終わりのディレクティブ
 
-mermaid.js は、ディレクティブを取り除き、その前のテキストを、
+mermaid.js はディレクティブを取り除き、その前のテキストを、
 ディレクティブがないものとして読みます。
-そのテキストを行の終わりまでの値として読む所では、
-行の終わりのディレクティブの前の空白で、その値が終わります。
-また、その空白を拒否する所もあります。
-そのため、そのような行の最後の単位の後のディレクティブは、
-その単位に接したまま置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)なら、
-その前に空白 1 つを置く所です。
+行末では、固定版の mermaid.js は、行の最後の単位に接したディレクティブを、
+ディレクティブのない行として読み、ディレクティブの前の空白 1 つを、
+行末の空白として読みます。
+そのため、mermaid.js が行末の空白を読む所では、
+行の最後の単位の後ろのディレクティブは、その単位に接したままにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)なら、そこに空白を 1 つ置きます。
 詳しくは
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
 を参照してください。
-固定版の mermaid.js を、コーパスの fixture の行の終わりで、
-木のあらゆる種類の文の後、fixture で行を終えるあらゆる種類のノードの後、
-fixture が書くあらゆるヘッダーの後に、ディレクティブを接して置いた形と、
+表は、この所を図の型ごとに挙げ、ディレクティブの前の空白 1 つが、
+それぞれで何をするかを書きます。
+
+固定版の mermaid.js を、コーパスの fixture の行のうち、ヘッダー、ノード、
+ノードの欄、トークンの種類ごとに終わる行（図の型ごとの、
+その種類の最初の fixture）の末尾に、ディレクティブを最後の単位に接した形と、
 空白 1 つを置いた形で走らせました。
-次は、その 2 つが違った所です。
+それぞれ、fixture の続きのテキストを後ろに置いた形、
+その行の写しを後ろに置いた形、図に要素を足す文を後ろに置いた形、
+その行でテキストが終わる形で走らせています。
+2 つの形が違った場合は、どれも、空白のある形が行末に空白のある行として、
+空白のない形がディレクティブのない行として読まれました。
+空白のある形が拒否される所と、ほかの読みになる所は、表とその下の注が、
+すべて挙げています。
 
-固定版の mermaid.js は、次の行の終わりの空白を値に読みます。
-mindmap の、形のないノードのテキスト（`child%%{wrap}%%`）、`:::` の行のクラス、
-ヘッダーの行のヘッダーの後のテキスト、kanban 図の、
-形のない列とカードのテキストと、ヘッダーの行のヘッダーの後のテキスト、
-timeline の題、セクション、期間、出来事と、
-ヘッダーの行のヘッダーの後のテキスト、user journey の題とセクション、
-gantt の題、セクション、`dateFormat`、`axisFormat`、`tickInterval`、
-`todayMarker`、シーケンス図、C4 図、ベン図の題、eventmodeling 図の、
-ヘッダーの行の `accTitle:` と `accDescr:`、
-フレームが読む `data` ブロックの本文の `{` と `}`、flowchart の、
-題のない subgraph の id、treeView 図の、
-ノードのクラスの注釈とアイコンの注釈です。
-`style`、`classDef`、`linkStyle` の値も空白を読みますが、
-それはスタイルの末尾の空白で、比べの対象ではありません。
+| 図の型                                                   | 後ろ                                                                                                                                                                   | ディレクティブの前の空白 1 つ                                                                                                                                                                        | fixture                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| agentflow                                                | flow の題の `]`、`class`、`click`、`connector` の文、`interpolate` とその曲線で終わる `linkStyle`（番号の後も `default` の後も）                                       | 拒否される                                                                                                                                                                                           | [fixture: agentflow/directives/line-end-flow-title-touching-kept] [fixture: agentflow/directives/line-end-statement-touching-kept]                                                                                                                                                                                             |
+| agentflow                                                | `flow`、`click` の `href`（flow の名前やリンクが次の行にあるとき）                                                                                                     | 拒否される                                                                                                                                                                                           | [fixture: agentflow/directives/line-end-keyword-before-next-line-touching-kept]                                                                                                                                                                                                                                                |
+| agentflow                                                | `click` という語を含む `connector` の名前（後ろに別の行が続くとき）                                                                                                    | 名前を終わらせる。空白がないと、名前は次の行を取り込む                                                                                                                                               | [fixture: agentflow/directives/line-end-connector-click-name-touching-kept]                                                                                                                                                                                                                                                    |
+| C4                                                       | `title` と `accDescription` のテキスト                                                                                                                                 | 値に読まれる                                                                                                                                                                                         | [fixture: c4/directives/line-end-title-touching-kept]                                                                                                                                                                                                                                                                          |
+| C4                                                       | テキストが行にない `title` と `accDescription`                                                                                                                         | 後ろに別の行が続くとき拒否される                                                                                                                                                                     | [fixture: c4/directives/line-end-keyword-before-next-line-touching-kept] [fixture: c4/directives/line-end-acc-description-before-next-line-touching-kept]                                                                                                                                                                      |
+| ER                                                       | `classDef` と `style` の文                                                                                                                                             | 次の行を最後のスタイルに取り込み、その行の実体が消える。テキストの終わりと、文を終える `;` の後では拒否される                                                                                        | [fixture: er/directives/style-touching-kept]                                                                                                                                                                                                                                                                                   |
+| eventmodeling                                            | ヘッダーの行の `accTitle:` と `accDescr:`（テキストの有無を問わない）                                                                                                  | 値に読まれる                                                                                                                                                                                         | [fixture: eventmodeling/global-directives/header-acc-title-touching-kept] [fixture: eventmodeling/global-directives/header-acc-descr-touching-kept]                                                                                                                                                                            |
+| eventmodeling                                            | ヘッダーの行の `accDescr {`                                                                                                                                            | 説明のテキストに読まれる                                                                                                                                                                             | [fixture: eventmodeling/global-directives/header-acc-descr-block-touching-kept]                                                                                                                                                                                                                                                |
+| eventmodeling                                            | フレームが読む `data` ブロックの本文の `{` と `}`                                                                                                                      | 本文に読まれる                                                                                                                                                                                       | [fixture: eventmodeling/global-directives/data-block-braces-touching-kept]                                                                                                                                                                                                                                                     |
+| flowchart、swimlane                                      | 題のない subgraph の id                                                                                                                                                | 題に読まれ、subgraph には生成された id が付く                                                                                                                                                        | [fixture: flowchart/directives/line-end-subgraph-touching-kept] [fixture: flowchart/directives/line-end-swimlane-title-touching-kept]                                                                                                                                                                                          |
+| flowchart、swimlane                                      | subgraph の題の `]`、`class` の文、`click` の文（何で終わるかを問わない）、`interpolate` とその曲線で終わる `linkStyle`（番号の後も `default` の後も）                 | 拒否される                                                                                                                                                                                           | [fixture: flowchart/directives/line-end-subgraph-touching-kept] [fixture: flowchart/directives/line-end-swimlane-title-touching-kept] [fixture: flowchart/directives/line-end-statement-touching-kept] [fixture: flowchart/directives/line-end-swimlane-statement-touching-kept]                                               |
+| flowchart、swimlane                                      | `click` とそのノード id（文の残りが次の行にあるとき）                                                                                                                  | 拒否される                                                                                                                                                                                           | [fixture: flowchart/directives/line-end-click-before-next-line-touching-kept] [fixture: flowchart/directives/line-end-swimlane-click-before-next-line-touching-kept]                                                                                                                                                           |
+| Gantt                                                    | `title`、`section`、`dateFormat`、`axisFormat`、`tickInterval`、`todayMarker` のテキスト                                                                               | 値に読まれる                                                                                                                                                                                         | [fixture: gantt/directives/line-end-value-touching-kept] [fixture: gantt/directives/axis-format-touching-kept]                                                                                                                                                                                                                 |
+| Gantt                                                    | テキストが行にない `title`、`section`、`dateFormat`、`axisFormat`、`tickInterval`、`todayMarker`、`excludes`、`includes`、と、文の残りが次の行にある `click` とその id | 拒否される                                                                                                                                                                                           | [fixture: gantt/directives/line-end-keyword-before-next-line-touching-kept]                                                                                                                                                                                                                                                    |
+| gitGraph                                                 | ヘッダーの後の隠れた YAML ブロックを閉じる `---`（ヘッダーの `:` が次の行にあるとき）                                                                                  | 拒否される（表の下の注を参照）                                                                                                                                                                       | なし：整形器がその `:` を除くため                                                                                                                                                                                                                                                                                              |
+| ishikawa、kanban、mindmap、requirement、sankey、treeView | ヘッダー                                                                                                                                                               | 後ろに別の行が続くとき拒否される                                                                                                                                                                     | [fixture: ishikawa/inline-directives/header-touching-kept] [fixture: kanban/directives/header-touching-kept] [fixture: mindmap/directives/header-touching-kept] [fixture: requirement/directives/line-end-touching-kept] [fixture: sankey/directives/header-touching-kept] [fixture: treeview/directives/header-touching-kept] |
+| journey                                                  | `title` と `section` のテキスト                                                                                                                                        | 値に読まれる                                                                                                                                                                                         | [fixture: journey/directives/line-end-value-touching-kept]                                                                                                                                                                                                                                                                     |
+| journey                                                  | テキストが行にない `title` と `section`                                                                                                                                | 後ろに別の行が続くとき拒否される                                                                                                                                                                     | [fixture: journey/directives/line-end-keyword-before-next-line-touching-kept]                                                                                                                                                                                                                                                  |
+| kanban                                                   | 形のない列とカードのテキスト、ヘッダーの行のヘッダーの後ろのテキスト                                                                                                   | 値に読まれる                                                                                                                                                                                         | [fixture: kanban/directives/line-end-text-touching-kept] [fixture: kanban/directives/header-text-touching-kept]                                                                                                                                                                                                                |
+| mindmap                                                  | 形のないノードのテキスト、`:::` の行のクラス、ヘッダーの行のヘッダーの後ろのテキスト                                                                                   | 値に読まれる                                                                                                                                                                                         | [fixture: mindmap/directives/line-end-text-touching-kept] [fixture: mindmap/directives/header-text-touching-kept]                                                                                                                                                                                                              |
+| packet                                                   | 隠れた YAML ブロックを閉じる `---`                                                                                                                                     | 拒否される                                                                                                                                                                                           | [fixture: packet/hidden-yaml/closer-directive-touching-kept]                                                                                                                                                                                                                                                                   |
+| quadrant                                                 | 説明ブロックの `}`                                                                                                                                                     | 拒否される                                                                                                                                                                                           | [fixture: quadrant/directives/description-block-closer-touching-kept]                                                                                                                                                                                                                                                          |
+| railroad                                                 | ABNF の形で規則を終える `;`                                                                                                                                            | 拒否される                                                                                                                                                                                           | [fixture: railroad/global-directives/rule-end-touching-kept]                                                                                                                                                                                                                                                                   |
+| requirement                                              | 引用符の中の値、`risk`、`verifymethod`、requirement と element の本文を開く `{`、その `{` の後の空の説明ブロック                                                       | 後ろに別の行が続くとき拒否される                                                                                                                                                                     | [fixture: requirement/directives/line-end-touching-kept]                                                                                                                                                                                                                                                                       |
+| sankey                                                   | 記録の最後の、引用符の中の欄                                                                                                                                           | 後ろに別の行が続くとき拒否される（引用符の横の空白。[コンマ](./sankey.ja.md#コンマ)を参照）                                                                                                          | [fixture: sankey/directives/line-end-quoted-field-touching-kept]                                                                                                                                                                                                                                                               |
+| sequence                                                 | `title` のテキスト                                                                                                                                                     | 値に読まれる                                                                                                                                                                                         | [fixture: sequence/directives/line-end-value-touching-kept]                                                                                                                                                                                                                                                                    |
+| sequence                                                 | `autonumber` とその数、participant のデータブロックの `}`、データに `#` があるときのその後の `;`                                                                       | 後ろに別の行が続くとき拒否される                                                                                                                                                                     | [fixture: sequence/directives/line-end-value-touching-kept] [fixture: sequence/directives/data-block-touching-kept]                                                                                                                                                                                                            |
+| sequence                                                 | テキストが行にない `title` と `title:`                                                                                                                                 | 後ろに別の行が続くとき拒否される                                                                                                                                                                     | [fixture: sequence/directives/line-end-keyword-before-next-line-touching-kept]                                                                                                                                                                                                                                                 |
+| state                                                    | `state "…" as` の文の `:` の後ろのテキスト（空でも）                                                                                                                   | 説明に読まれる                                                                                                                                                                                       | [fixture: state/directives/line-end-touching-kept]                                                                                                                                                                                                                                                                             |
+| state                                                    | `click` の文                                                                                                                                                           | 後ろに別の行が続くとき拒否される                                                                                                                                                                     | [fixture: state/directives/line-end-touching-kept]                                                                                                                                                                                                                                                                             |
+| timeline                                                 | 題、セクション、期間、出来事、ヘッダーの行のヘッダーの後ろのテキスト                                                                                                   | 値に読まれる                                                                                                                                                                                         | [fixture: timeline/directives/line-end-value-touching-kept] [fixture: timeline/directives/header-text-touching-kept]                                                                                                                                                                                                           |
+| timeline                                                 | テキストが行にない `title` と `section`（後ろに別の行が続くとき）                                                                                                      | その行を期間にする。空白がないと、次の行がテキストになる                                                                                                                                             | [fixture: timeline/directives/line-end-keyword-touching-kept]                                                                                                                                                                                                                                                                  |
+| treemap                                                  | `title`、`accTitle`、`accDescr` の行の前のヘッダー                                                                                                                     | 拒否される                                                                                                                                                                                           | [fixture: treemap/directives/header-touching-kept]                                                                                                                                                                                                                                                                             |
+| treemap、treeView                                        | セクション、葉、クラス、`classDef` を終える `;`、説明ブロックを終える `}`（treemap）、引用符の中のノード名、クラスの注釈、アイコンの注釈（treeView）                   | 次の行の字下げになる空白の連なりになり（[treemap](./treemap.ja.md#carried-indentation)と[treeView](./treeview.ja.md#carried-indentation)の引き継がれる字下げを参照）、テキストの終わりでは拒否される | [fixture: treemap/directives/carried] [fixture: treemap/directives/line-end-value-touching-kept] [fixture: treemap/directives/description-block-closer-touching-kept] [fixture: treeview/directives/line-end-annotation-touching-kept]                                                                                         |
+| treeView                                                 | テキストを終える説明ブロックの `}`                                                                                                                                     | 拒否される                                                                                                                                                                                           | [fixture: treeview/directives/description-block-closer-touching-kept]                                                                                                                                                                                                                                                          |
+| Venn                                                     | `title` のテキスト                                                                                                                                                     | 値に読まれる                                                                                                                                                                                         | [fixture: venn/directives/title-touching-kept]                                                                                                                                                                                                                                                                                 |
+| Venn                                                     | テキストが行にない `title`                                                                                                                                             | 後ろに別の行が続くとき拒否される                                                                                                                                                                     | [fixture: venn/directives/line-end-keyword-before-next-line-touching-kept]                                                                                                                                                                                                                                                     |
+
+`style`、`classDef`、`linkStyle` の値も、
+最後のスタイルの末尾で空白を取り込みます。
+確かめはこの空白を比べません。
 詳しくは [スタイルの末尾の空白](#スタイルの末尾の空白) を参照してください。
+空白がそれ以上のことをする所は、表に挙げています。
+ER の行と `linkStyle` の行が、その所です。
 
-[fixture: mindmap/directives/line-end-text-touching-kept]
-[fixture: mindmap/directives/header-text-touching-kept]
-[fixture: kanban/directives/line-end-text-touching-kept]
-[fixture: kanban/directives/header-text-touching-kept]
-[fixture: timeline/directives/line-end-value-touching-kept]
-[fixture: timeline/directives/header-text-touching-kept]
-[fixture: journey/directives/line-end-value-touching-kept]
-[fixture: gantt/directives/line-end-value-touching-kept]
-[fixture: gantt/directives/axis-format-touching-kept]
-[fixture: sequence/directives/line-end-value-touching-kept]
-[fixture: c4/directives/line-end-title-touching-kept]
-[fixture: venn/directives/title-touching-kept]
-[fixture: eventmodeling/global-directives/header-acc-title-touching-kept]
-[fixture: eventmodeling/global-directives/header-acc-descr-touching-kept]
-[fixture: eventmodeling/global-directives/data-block-braces-touching-kept]
-[fixture: flowchart/directives/line-end-subgraph-touching-kept]
-[fixture: treeview/directives/line-end-annotation-touching-kept]
+複数の行にわたって書く値（説明ブロックやノートのテキスト、文字列、
+呼び出しの引数、ラベル、ブロックの矢印の向き、
+mindmap のノードのアイコン）の中では、行末のディレクティブの前の空白は、
+行末の空白と同じく、値のテキストです。
+そのような値は、
+書かれたまま残します（[規則 1](./printed-form.ja.md#1-記号の横の空白)を参照）。
+frontmatter の YAML の中では、`%%{wrap}%%` は YAML の値のテキストで、
+ディレクティブではありません。
 
-次の所では、その空白を拒否します。
-mindmap、kanban 図、要求図、sankey 図、ishikawa 図、treeView 図のヘッダーの後、
-`title`、`accTitle`、`accDescr` の行の前の treemap のヘッダーの後、
-treemap の項目の名前、値、クラスの後と、
-treemap を終える説明ブロックの `}` の後、
-シーケンス図の `autonumber` とその数の後と、参加者のデータブロックの `}` の後、
-flowchart と swimlane 図の、subgraph の題の `]` の後、`class` の文の後、
-`click` の文のリンク、呼び出し、ツールチップ、ターゲットの後、
-`interpolate` のある `linkStyle default` の後、agentflow 図の、
-flow の題の `]` の後と、`class`、`click`、`connector` の文の後、
-ER 図の `style` の文の後、四象限チャートの説明ブロックの `}` の後、要求図の、
-引用符で囲んだ値、`risk`、`verifymethod` の後、
-ABNF の railroad 図の規則を終える `;` の後、treeView 図の、
-引用符で囲んだノードの名前の後、
-packet 図の隠れた YAML ブロックを閉じる `---` の後です。
-
-[fixture: treemap/directives/carried]
-[fixture: treemap/directives/line-end-value-touching-kept]
-[fixture: treemap/directives/header-touching-kept]
-[fixture: treemap/directives/description-block-closer-touching-kept]
-[fixture: sequence/directives/line-end-value-touching-kept]
-[fixture: sequence/directives/data-block-touching-kept]
-[fixture: flowchart/directives/line-end-subgraph-touching-kept]
-[fixture: flowchart/directives/line-end-swimlane-title-touching-kept]
-[fixture: flowchart/directives/line-end-statement-touching-kept]
-[fixture: flowchart/directives/line-end-swimlane-statement-touching-kept]
-[fixture: agentflow/directives/line-end-flow-title-touching-kept]
-[fixture: agentflow/directives/line-end-statement-touching-kept]
-[fixture: er/directives/style-touching-kept]
-[fixture: quadrant/directives/description-block-closer-touching-kept]
-[fixture: requirement/directives/line-end-touching-kept]
-[fixture: railroad/global-directives/rule-end-touching-kept]
-[fixture: treeview/directives/header-touching-kept]
-[fixture: treeview/directives/line-end-annotation-touching-kept]
-[fixture: mindmap/directives/header-touching-kept]
-[fixture: kanban/directives/header-touching-kept]
-[fixture: sankey/directives/header-touching-kept]
-[fixture: ishikawa/inline-directives/header-touching-kept]
-[fixture: packet/hidden-yaml/closer-directive-touching-kept]
+2 つの所は、印字した形から外れるので、空白がどの所にも入りません。
+整形器は、
+gitGraph のヘッダーの後の隠れた YAML ブロックを閉じる `---` に続く `:`
+を除きます（[Header](./gitgraph.ja.md#header)を参照）。
+mermaid.js は、その `:` を空白の後では拒否します。
+また、xychart の 2 つの題を引用符の中に印字します。
+mermaid.js は、引用符のない `x-axis` の題の後の空白を、
+引用符のない `title` が後ろに続くとき拒否します。
 
 ## コメントやディレクティブの前後の構造の継続行
 
