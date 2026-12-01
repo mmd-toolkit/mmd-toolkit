@@ -455,6 +455,9 @@ export function planTreeviewBox(
    * Whether trivia follow a node line on its line so that the whitespace
    * before them stays in the printed line and carries to the next node: after
    * a comment on any line, and after a directive on a line without a branch.
+   * The line where a node ends has a branch only if the node has one and ends
+   * on its first line: the later lines of a name in quotes written over lines
+   * have none, whatever the node is given.
    */
   function keepsRunBeforeTrivia(line: TreeviewLine): boolean {
     const lineFeed = source.text.indexOf("\n", line.range[1])
@@ -463,9 +466,13 @@ export function planTreeviewBox(
       line.range[1],
       lineFeed === -1 ? source.text.length : lineFeed,
     )
+    const node = line.item as TreeviewNode
+    const endsOnBranchLine =
+      heads.get(node) !== "" &&
+      !source.text.slice(node.range[0], node.range[1]).includes("\n")
     return (
       tail.some((item) => item.type === "Comment") ||
-      (tail.length > 0 && heads.get(line.item as TreeviewNode) === "")
+      (tail.length > 0 && !endsOnBranchLine)
     )
   }
 

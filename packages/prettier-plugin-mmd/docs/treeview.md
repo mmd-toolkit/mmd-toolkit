@@ -828,9 +828,12 @@ a run after a quote, class, icon or whitespace-only line once to the next node's
 planned position, across comments, directives, blank lines and decoration. In
 box mode it becomes a branch position, while the old gap run disappears;
 indentation mode still uses its configured step. Branch-line tails already
-excluded by the lexical reading do not carry. This preserves parentage without
-adding a second indentation run. Fixed or value-owned source boundaries follow
-Branch prefixes.
+excluded by the lexical reading do not carry, but the later lines of a name in
+quotes written over lines are no branch line: the run after its closing quote
+carries, and a directive or a comment that follows it touches the quote where
+the next node is given a branch. This preserves parentage without adding a
+second indentation run. Fixed or value-owned source boundaries follow Branch
+prefixes.
 
 A `;` that the line rule ignores and that stays after a quote or a class does
 not stop the carry. The run before the `;`, after it, or before a comment or a
@@ -852,7 +855,11 @@ treeview/carried-indentation/carry-quote-run-before-semicolon] [fixture:
 treeview/carried-indentation/carry-class-semicolon] [fixture:
 treeview/carried-indentation/carry-quote-semicolon-lines] [fixture:
 treeview/carried-indentation/carry-quote-semicolon-directive-line] [fixture:
-treeview/carried-indentation/carry-quote]
+treeview/carried-indentation/box-redraw-carry-name-over-lines-directive]
+[fixture:
+treeview/carried-indentation/box-redraw-carry-name-over-lines-class-directive]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-comment]
+[fixture: treeview/carried-indentation/carry-quote]
 
 [fixture: treeview/carried-indentation/carry-class]
 

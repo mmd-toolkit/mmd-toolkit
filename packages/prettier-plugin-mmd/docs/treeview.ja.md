@@ -837,6 +837,10 @@ treeView-beta
 罫線モードでは枝の位置に反映して元の隙間の連なりを消し、
 字下げモードでは設定の段を使います。
 語彙の読みで除外された枝行の末尾は持ち越しません。
+ただし、引用名が複数行にわたるとき、その 2 行目以降は枝行ではないので、
+閉じる引用符の後の連なりは持ち越します。
+次のノードに枝を与えるときは、その連なりの後ろのディレクティブやコメントが、
+引用符に接します。
 字下げの連なりを重ねず親子を保つためです。
 固定された境界や値の境界は枝の前置部分に従います。
 
@@ -862,6 +866,9 @@ mermaid.js は改行を隠すので、引用名や class の後ろの連なり�
 [fixture: treeview/carried-indentation/carry-class-semicolon]
 [fixture: treeview/carried-indentation/carry-quote-semicolon-lines]
 [fixture: treeview/carried-indentation/carry-quote-semicolon-directive-line]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-directive]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-class-directive]
+[fixture: treeview/carried-indentation/box-redraw-carry-name-over-lines-comment]
 [fixture: treeview/carried-indentation/carry-quote]
 
 [fixture: treeview/carried-indentation/carry-class]
