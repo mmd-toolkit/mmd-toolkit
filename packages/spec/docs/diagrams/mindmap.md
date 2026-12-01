@@ -271,7 +271,7 @@ reads the two parts as one: `style:#x{;{b}}` is a hexagon in mermaid.js (see
 mindmap/db-comment-line-indented-deeper] [fixture:
 mindmap/db-directive-line-between-nodes] [fixture:
 mindmap/db-directive-line-indented] [fixture:
-mindmap/tokens-unclosed-directive-takes-rest] [fixture:
+mindmap/tokens-unclosed-directive-takes-next-word] [fixture:
 mindmap/tokens-ignored-semicolon-in-node-text] [fixture:
 mindmap/tokens-ignored-semicolon-in-shape-text] [fixture:
 mindmap/tokens-ignored-semicolon-in-string] [fixture:

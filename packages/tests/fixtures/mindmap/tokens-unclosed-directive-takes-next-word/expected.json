@@ -1,7 +1,7 @@
 {
   "source": {
     "kind": "authored",
-    "note": "mindmap.md Trivia between units: an unclosed directive takes the rest of the text, so there is no node b."
+    "note": "mindmap.md Trivia between units: an unclosed directive whose argument is a word takes that word on the next line, so there is no node b."
   },
   "accepted": true,
   "diagramType": "mindmap",
