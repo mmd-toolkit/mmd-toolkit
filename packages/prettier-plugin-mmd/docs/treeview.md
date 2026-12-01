@@ -2427,18 +2427,17 @@ with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this depth: it puts the closing line at the level of the line that holds
 the `{`, as Prettier prints the closing line of a block, and that line is the
 `accDescr` line or, where a comment or a directive stands before the `{`, a
-later line at the level of the statement. The lines of the description's body
-text are outside the "Lines inside a block" row of rule 1. Mermaid discards
-indentation after LF from the description. The body uses the configured
-indentation, including tabs and the positive minimum step at width zero. In box
-mode remove ordinary keyword/opener prefixes and place the common statement at
-column one, while keeping the body's authored columns: indenting a plain
-physical line can make box syntax reject it. Value-owned box geometry still
-keeps its complete brace span. The first effective `}` remains the closer.
-Unsafe removal follows Branch prefixes, including common-value tabs. A sole mode
-selector in the opener gap keeps just that gap, as described in Decorations. The
-whitespace before the `}` is no text, so the `}` stays aligned with the
-statement in every pass, also after a comment line.
+later line at the level of the statement. Mermaid discards indentation after LF
+from the description. The body uses the configured indentation, including tabs
+and the positive minimum step at width zero. In box mode remove ordinary
+keyword/opener prefixes and place the common statement at column one, while
+keeping the body's authored columns: indenting a plain physical line can make
+box syntax reject it. Value-owned box geometry still keeps its complete brace
+span. The first effective `}` remains the closer. Unsafe removal follows Branch
+prefixes, including common-value tabs. A sole mode selector in the opener gap
+keeps just that gap, as described in Decorations. The whitespace before the `}`
+is no text, so the `}` stays aligned with the statement in every pass, also
+after a comment line.
 
 [fixture: treeview/description-blocks/brace-on-a-later-line]
 

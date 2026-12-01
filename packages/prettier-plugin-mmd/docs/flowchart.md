@@ -2848,20 +2848,21 @@ A quoted string written over several lines keeps its columns.
 
 [fixture: multi-line-values/markdown-string-kept]
 
-At the top level, align the lines of an
-`accDescr { ... [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level: mermaid.js reads these lines without their indentation, so they are lines inside a block, one level deeper than the line that opens it. }`
-body one step inside its statement. mermaid.js discards the indentation after a
-line feed from the description. Inside a subgraph, keep the columns of a block
-with text, because its raw text is also stored among the subgraph's members:
-mermaid.js reads the text of such a block, without the whitespace at its ends,
-as a node of the subgraph, with the columns of its later lines, so aligning them
-changes the Db. A line of whitespace only and a run of empty lines among them
-stay as written there too, and so does the indentation of a directive line among
-them, which stays in the node when mermaid.js removes the directive: the node
-holds them. The indentation of the first line of text and the empty lines, the
-lines of whitespace only, and the directive lines at the start and the end of
-such a block are no part of the node, which mermaid.js reads without the
-whitespace at its ends:
+At the top level, align the lines of an `accDescr { ... }` body one step inside
+its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this level: mermaid.js reads these lines without their indentation, so they are
+lines inside a block, one level deeper than the line that opens it. mermaid.js
+discards the indentation after a line feed from the description. Inside a
+subgraph, keep the columns of a block with text, because its raw text is also
+stored among the subgraph's members: mermaid.js reads the text of such a block,
+without the whitespace at its ends, as a node of the subgraph, with the columns
+of its later lines, so aligning them changes the Db. A line of whitespace only
+and a run of empty lines among them stay as written there too, and so does the
+indentation of a directive line among them, which stays in the node when
+mermaid.js removes the directive: the node holds them. The indentation of the
+first line of text and the empty lines, the lines of whitespace only, and the
+directive lines at the start and the end of such a block are no part of the
+node, which mermaid.js reads without the whitespace at its ends:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the first line
 and those directive lines one level deeper than the line that opens the block,
 as lines inside a block, and leaves out those empty lines, and the released
