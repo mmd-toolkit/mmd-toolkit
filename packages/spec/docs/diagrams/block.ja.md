@@ -338,9 +338,6 @@ mermaid.js は部分をつなぎます。
 `A%%{init: {}}%%` に `:2`、`-->B`、改行が続くもの、
 `space:` にそれと `2` が続くもの、
 形やブロック矢印の文字列と開き・閉じの間のものがそうです。
-閉じないディレクティブは、その引数の後で終わります。
-[ディレクティブの位置](../common.ja.md#ディレクティブの位置)
-を参照してください。
 
 [fixture: block/div-directive-in-id]
 [fixture: block/div-directive-inside-direction]
@@ -378,9 +375,6 @@ mermaid.js は部分をつなぎます。
 [fixture: block/db-directive-spaces-around]
 [fixture: block/db-directive-class-def-line]
 [fixture: block/db-directive-after-end-of-text]
-[fixture: block/gram-directive-unclosed]
-[fixture: block/db-directive-unclosed-end-of-text]
-[fixture: block/gram-directive-unclosed-free-text-takes-next-line]
 [fixture: block/gram-directive-empty] [fixture: block/gram-directive-only]
 [fixture: block/db-label-directive] [fixture: block/db-label-directive-line]
 [fixture: block/db-edge-label-directive] [fixture: block/db-tail-node-directive]
@@ -397,6 +391,28 @@ mermaid.js は部分をつなぎます。
 [fixture: block/db-tail-class-def-directive-unclosed]
 [fixture: block/db-tail-composite-end-directive]
 [fixture: block/db-tail-composite-end-keyword-directive]
+
+閉じないディレクティブは、その引数の後で終わります。
+[ディレクティブの位置](../common.ja.md#ディレクティブの位置)
+を参照してください。
+語の引数は、次の行にあってもよく、その語だけを取ります。
+`A`、行 `%%{x`、行 `B`、行 `C` は、ブロック `A` と `C` です。
+`%%{x` の後に行 `B` だけが続くものは、
+ヘッダーの後に文が残らないので拒否されます。
+`%%{init: {}` のような自由形式の引数は、テキストの終わりまで続きます。
+`%%{x` の代わりに `%%{init: {}` を書くと、ブロックは `A` だけで、
+ディレクティブの前に文がなければ、入力は拒否されます。
+U+2028 か U+2029 は自由形式の引数を止め、その後のテキストは読まれます。
+`A`、行 `%%{init: {}`、U+2028、`B`、行 `C` は、ブロック `A`、`B`、`C` です。
+
+[fixture: block/db-directive-unclosed-word-argument-takes-next-word]
+[fixture: block/gram-directive-unclosed-word-argument-takes-only-statement]
+[fixture: block/db-directive-unclosed-free-text-takes-rest]
+[fixture: block/gram-directive-unclosed]
+[fixture: block/gram-directive-unclosed-free-text-takes-next-line]
+[fixture: block/db-directive-unclosed-end-of-text]
+[fixture: block/db-directive-unclosed-free-text-stops-at-line-separator]
+[fixture: block/db-directive-unclosed-free-text-stops-at-paragraph-separator]
 
 ディレクティブのすぐ後の `%%` も、行の始めにないほかの `%%` と同じく、
 id の文字です（[単位と文脈](#単位と文脈) のコメントを参照）。
