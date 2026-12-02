@@ -838,6 +838,11 @@ section の下でも後続の構造部分と独立した注釈類行を文より
 が空白ごとテキストを持つ所や、
 動かすと mermaid.js がテキストを拒否する所などです）。
 物理行を結ぶコメント領域は、元の配置を保ちます。
+そのような領域では、mermaid.js 12.3.0 は、`accDescr`、U+2028、`%% c`、改行、
+`{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 `;` があるだけでは、複数行に書かれた文をつなぐ妨げにはなりません。
 journey では文の区切りに `;` を使えず、
 そのような文の最初の行にはキーワードしかないので、行をつないでも、
@@ -845,6 +850,7 @@ journey では文の区切りに `;` を使えず、
 
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/accessibility-trivia-continuations]
+[test: journey keeps a comment region before a description opener]
 
 title と section では、値の空白が Db の一部なので、
 複数行の注釈類を含む配置を元のまま保ちます。

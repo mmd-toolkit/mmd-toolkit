@@ -503,8 +503,12 @@ Prettier は CSS の `margin: 1px`、改行、
 書かれたまま残します。
 2 つの行を結ぶコメント領域を含む属性は、全体を書かれたまま残します（下を参照）。
 コメント行やディレクティブの隣の改行は残ります。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+[sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
 
 [fixture: attribute-spacing/comment-line-inside-kept]
+[fixture: attribute-spacing/comment-and-empty-line-kept]
 [fixture: attribute-spacing/directive-inside-kept]
 [fixture: attribute-spacing/comment-continuation-with-multiline-value]
 [fixture: attribute-spacing/directive-continuation-tabs]
@@ -1852,8 +1856,12 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 
 ディレクティブやコメント行がある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+[sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
 
 [fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/comment-and-empty-line-kept]
 
 入力
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):

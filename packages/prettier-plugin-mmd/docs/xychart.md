@@ -873,7 +873,9 @@ multi-line-statements/text-over-several-line-breaks-joined] [fixture:
 multi-line-statements/next-statement-after-trailing-whitespace]
 
 Keep line breaks between structural parts with a comment or directive in their
-gaps: titles, headers, axes, plots and accessibility line statements. Place
+gaps: titles, headers, axes, plots and accessibility line statements. For
+example, mermaid.js 12.3.0 rejects `xychart %% orientation` followed by
+`horizontal` on the next line, so the comment cannot move onto the header. Place
 later parts and standalone trivia lines one continuation level inside their
 statement. Preserve each gap's first line tail, including complete inline
 directives: its whitespace must start before LF for the statement to continue.

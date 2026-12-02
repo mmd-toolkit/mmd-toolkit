@@ -1487,14 +1487,18 @@ links it to `x:#y#z`, in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region or a U+FEFF list separator also keeps the original
-layout.
+layout. In a joining comment region, mermaid.js 12.3.0 accepts `accDescr`,
+U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text with a
+space in place of U+2028 (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
 multi-line-statements/semicolon-joining-changes-kept] [fixture:
 multi-line-statements/semicolon-joining-changes-link-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:
-multi-line-statements/directive-inside-kept]
+multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
+before a description opener]
 
 A `;` alone does not prevent joining.
 

@@ -449,10 +449,14 @@ mermaid.js は、点の中の改行を空白として読みます。
 複数行に書かれた点は、改行が字句解析器にとって空白である所で 1 行に印字します。
 コメント行か指令を含む点は、その改行を保ち、
 続きの列をそろえます（[複数行の文](#複数行の文)を参照）。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+[sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
 
 [fixture: points/line-breaks-joined]
 [fixture: points/line-break-with-a-comment-line-kept]
 [fixture: points/line-break-with-a-directive-kept]
+[fixture: points/comment-and-empty-line-kept]
 [fixture: multi-line-statements/point-over-lines-joined]
 [fixture: multi-line-statements/name-then-colon-on-the-next-line-joined]
 

@@ -17,7 +17,10 @@ line of their header;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the first statement its line. A header at column one is easier to find than an
 indented one. Keep empty bodies. Hidden boundaries and protected header/body
-segments take precedence; never invent a glued keyword.
+segments take precedence, though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the first statement of `architecture-beta%%{}%% group a` its line below the
+header, which the released version does not print; never invent a glued keyword.
 
 [fixture: architecture/header/header-empty]
 

@@ -858,6 +858,7 @@ mermaid.js の文書で `+` か `-` のあるメッセージ 12 件のうち、
 隙間の中の改行は[複数行の文](#複数行の文)と同じく 1 行に結び、
 空白も改行と一緒になくなります。
 コメント行があるときは行を保ちます。
+mermaid.js 12.3.0 が、`A ->> + %% c` と次の行の `B: a` を拒否するからです。
 
 [fixture: arrow-spacing/touching-over-line-breaks-joined]
 [fixture: arrow-spacing/touching-with-comment-line-kept]
@@ -2020,6 +2021,11 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 キーワードと本文の間に注釈があるタイトルは、本文の字下げも値に含むので、
 全体を原文のまま残します。
 コメントで結合される領域も、文全体を原文のまま残します。
+mermaid.js 12.3.0 は、`accDescr`、U+2028、`%% c`、改行、`{ D }` を受理しますが、
+U+2028 を空白 1 つに替えると拒否するからです。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、
 最後の行の終わりを `;` が決める場合は、その改行を残します。
@@ -2030,6 +2036,7 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
+[test: sequence keeps a comment region before a description opener]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 

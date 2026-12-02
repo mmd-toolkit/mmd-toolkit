@@ -46137,3 +46137,86 @@ describe("the exceptions to the rule for a line that a comment line after a line
     )
   })
 })
+
+describe("title and composite-head boundaries beside hidden forms", () => {
+  it.each([
+    [
+      "pie title: a U+2028 before a directive containing LF and a touching comment",
+      "pie\ntitle \u2028 %%{init: {\na: 1}}%%%% c\n",
+      "pie\n  title\n  %%{init: {\na: 1}}%%%% c\n",
+    ],
+    [
+      "quadrant title: a U+2028 before a directive containing a semicolon and a touching comment",
+      "quadrantChart\ntitle \u2028 %%{init: {a;b}}%%%% c\n",
+      "quadrantChart\n  title \u2028 %%{init: {a;b}}%%%% c\n",
+    ],
+    [
+      "pie title: a directive before a U+2028 and a directive with a touching comment",
+      "pie\ntitle %%{y}%% \u2028 %%{x}%%%% c\n",
+      "pie\n  title %%{y}%% \u2028 %%{x}%%%% c\n",
+    ],
+    [
+      "pie title: two spaces around a U+2028 and three before a comment after a directive",
+      "pie\ntitle  \u2028  %%{x}%%   %% c   \n",
+      "pie\n  title\n  %%{x}%% %% c   \n",
+    ],
+    [
+      "pie title: a U+2028 before two touching directives and a touching comment",
+      "pie\ntitle \u2028 %%{x}%%%%{y}%%%% c\n",
+      "pie\n  title\n  %%{x}%%%%{y}%%%% c\n",
+    ],
+    [
+      "pie title: a U+2028 before a directive and a touching comment, then a bare percent line and a statement",
+      "pie\ntitle \u2028 %%{x}%%%% c\n%%\n\"a\": 1\n",
+      "pie\n  title \u2028 %%{x}%%%% c\n%%\n  \"a\": 1\n",
+    ],
+    [
+      "pie title: a U+2028 before a directive and a touching comment, then two comment lines at the end",
+      "pie\ntitle \u2028 %%{x}%%%% c\n%% z\n%% w\n",
+      "pie\n  title\n  %%{x}%%%% c\n  %% z\n  %% w\n",
+    ],
+    [
+      "C4 title: two U+2028 before a directive and a touching comment at the end",
+      "C4Context\ntitle \u2028\u2028 %%{x}%%%% c\n",
+      "C4Context\n  title \u2028\n  %%{x}%%%% c\n",
+    ],
+    [
+      "Gantt title: two U+2028 before a directive and a touching comment at the end",
+      "gantt\ntitle \u2028\u2028 %%{x}%%%% c\n",
+      "gantt\n  title \u2028\n  %%{x}%%%% c\n",
+    ],
+    [
+      "block: composite colon followed by a U+2028 comment region and a name at column one",
+      "block-beta\nblock:   \u2028%% keep\nG:2\nA\nend\n",
+      "block-beta\n  block:   \u2028%% keep\nG:2\n    A\n  end\n",
+    ],
+    [
+      "Venn title: two U+2028 before a directive and a touching comment, then a set",
+      "venn-beta\ntitle \u2028\u2028 %%{x}%%%% c\nset A\n",
+      "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n",
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a comment region before a description opener", () => {
+  it("gantt keeps a comment region before a description opener", async () => {
+    await expectKept(
+      "gantt\naccDescr\u2028%% c\n{ D }\nsection S\nt : 2024-01-01, 1d\n",
+      "gantt\n  accDescr\u2028%% c\n{ D }\n  section S\n    t : 2024-01-01, 1d\n",
+    )
+  })
+  it("journey keeps a comment region before a description opener", async () => {
+    await expectKept(
+      "journey\naccDescr\u2028%% c\n{ D }\nsection S\nt: 5: Me\n",
+      "journey\n  accDescr\u2028%% c\n{ D }\n  section S\n    t: 5: Me\n",
+    )
+  })
+  it("sequence keeps a comment region before a description opener", async () => {
+    await expectKept(
+      "sequenceDiagram\naccDescr\u2028%% c\n{ D }\nA->>B: x\n",
+      "sequenceDiagram\n  accDescr\u2028%% c\n{ D }\n  A ->> B: x\n",
+    )
+  })
+})

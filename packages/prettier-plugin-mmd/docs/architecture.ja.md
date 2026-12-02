@@ -18,7 +18,10 @@
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
 最初の文を置く行を決めます。
 空の本文も保ちます。
-隠れた形の境界と保護された見出し・本文の区間を優先し、
+隠れた形の境界と保護された見出し・本文の区間を優先しますが、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が
+`architecture-beta%%{}%% group a` の最初の文に与える見出しの下の行は、
+リリース済みの版が印字しません。
 接着したキーワードを作りません。
 
 [fixture: architecture/header/header-empty]

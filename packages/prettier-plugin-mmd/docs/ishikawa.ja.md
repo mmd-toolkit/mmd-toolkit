@@ -404,6 +404,10 @@ ishikawa
 空白で離れた根を次の行へ移します。
 根の字下げは親を決めないため、
 根を見出しのディレクティブの下へ移しても読みは変わりません。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+根は、flowchart や ER 図の見出し行の文と同じく、
+見出しの下へ移します（[Root on header line](#root-on-header-line)を参照）。
 
 [fixture: ishikawa/standalone-directives/header-touching-directive]
 [fixture: ishikawa/standalone-directives/header-two-touching-directives]
@@ -432,10 +436,17 @@ kanban が見出し行のディレクティブを節点と一緒に移すのと�
 
 複数のディレクティブでは、見出しに接する接頭部を見出し側に残し、
 最初の区切りの空白より後を根と一緒に移します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+根は、flowchart や ER 図の見出し行の文と同じく、
+見出しの下へ移します（[Root on header line](#root-on-header-line)を参照）。
 
 [fixture: ishikawa/standalone-directives/header-touching-prefix-spaced-directive]
 
-根に接するディレクティブは、書かれた見出しと根の組全体を保ちます。
+根に接するディレクティブは、書かれた見出しと根の組全体を保ちますが、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が
+`ishikawa %%{init: {}}%%R` の根に与える見出しの下の行は、
+リリース済みの版が印字しません。
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 [fixture: ishikawa/standalone-directives/header-directive-touching-root]

@@ -521,9 +521,14 @@ breaks. Later structural parts and standalone trivia stand one level inside the
 attribute, also in a subgraph; type, name and quoted-comment interiors stay as
 written, since the Db holds them as written. An attribute that holds a comment
 region that joins two of its lines stays as written whole (see below). The line
-breaks next to the comment line or the directive stay.
+breaks next to the comment line or the directive stay, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks.
 
 [fixture: attribute-spacing/comment-line-inside-kept] [fixture:
+attribute-spacing/comment-and-empty-line-kept] [fixture:
 attribute-spacing/directive-inside-kept] [fixture:
 attribute-spacing/comment-continuation-with-multiline-value] [fixture:
 attribute-spacing/directive-continuation-tabs]
@@ -1874,9 +1879,14 @@ between a keyword and its text (Prettier prints `return  x` as `return x;`).
 er/lex-direction-value-next-line]
 
 A direction line with a directive or comment keeps its line breaks and indents
-structural continuations one level deeper.
+structural continuations one level deeper, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks.
 
-[fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/directive-and-comment-line-kept] [fixture:
+direction/comment-and-empty-line-kept]
 
 Input
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):

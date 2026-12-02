@@ -826,7 +826,8 @@ arrow-spacing/touching-beside-directive]
 
 A line break in the gap is joined as in
 [Multi-line statements](#multi-line-statements), and the whitespace goes with
-it; a comment line keeps the lines.
+it; a comment line keeps the lines, since mermaid.js 12.3.0 rejects
+`A ->> + %% c` followed by `B: a` on the next line.
 
 [fixture: arrow-spacing/touching-over-line-breaks-joined] [fixture:
 arrow-spacing/touching-with-comment-line-kept]
@@ -1971,15 +1972,19 @@ multi-line-statements/autonumber-comment-continuation] [fixture:
 multi-line-statements/autonumber-directive-continuation]
 
 A title with trivia between its keyword and text keeps its complete source,
-since its text includes indentation. Joining regions also stay as written. A
-line break stays where joining it, with one space or with nothing, could change
-which `;` the line rule ignores (`style ->>`, a line break, and `B: x:#y;` is
-drawn with another message when joined; see
+since its text includes indentation. Joining regions also stay as written:
+mermaid.js 12.3.0 accepts `accDescr`, U+2028, `%% c`, a line break, and `{ D }`,
+but rejects the same text with a space in place of U+2028 (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A line break stays where joining it, with one space or with nothing, could
+change which `;` the line rule ignores (`style ->>`, a line break, and
+`B: x:#y;` is drawn with another message when joined; see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and where a `;` decides the end of the last line; any other line break is joined
 as usual, also in a statement that holds a `;`.
 
-[fixture: multi-line-statements/semicolon-joining-changes-kept]
+[fixture: multi-line-statements/semicolon-joining-changes-kept] [test: sequence
+keeps a comment region before a description opener]
 
 A `;` alone does not prevent joining.
 

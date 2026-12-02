@@ -394,6 +394,11 @@ A directive glued before the header stays glued.
 On the header line, a directive touching the header remains there while a
 separated root moves below; the root can move because root indentation does not
 choose a parent, so placing it below a header directive keeps the reading.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: the root moves below the header as a header-line statement
+does in flowchart and ER diagrams (see
+[Root on header line](#root-on-header-line)).
 
 [fixture: ishikawa/standalone-directives/header-touching-directive] [fixture:
 ishikawa/standalone-directives/header-two-touching-directives]
@@ -421,12 +426,20 @@ before the directive at the default root depth.
 ishikawa/standalone-directives/header-spaced-directive-zero]
 
 With multiple directives, the touching header prefix stays and the suffix after
-the first separating gap moves with the root.
+the first separating gap moves with the root, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: the root moves below the header as a header-line statement
+does in flowchart and ER diagrams (see
+[Root on header line](#root-on-header-line)).
 
 [fixture:
 ishikawa/standalone-directives/header-touching-prefix-spaced-directive]
 
-A directive touching root text retains the whole written header group.
+A directive touching root text retains the whole written header group, though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the root of `ishikawa %%{init: {}}%%R` its own line below the header, which the
+released version does not print.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root] [fixture:
 ishikawa/standalone-directives/header-directive-touching-root] [fixture:
