@@ -6067,7 +6067,9 @@ mindmap と kanban のボードでは、引用符で囲んだ形のテキスト�
 引用符なしで印字します。
 `(` と `-` は開き `(-` になり、`)` の前の `-` は閉じ `-)` になるためです。
 ダッシュの形は `(-"x"-)` で、その閉じ `-)` は文字列の後にだけ続きます。
-markdown 文字列は残します。
+markdown 文字列は残しますが、
+[規則 3](./printed-form.ja.md#3-綴り)がそのテキストに与える、
+引用符を外した形は、リリース済みの版が印字しません。
 
 [fixture: architecture/quotes/labels-without-quotes]
 [fixture: architecture/quotes/labels-that-need-quotes]

@@ -572,7 +572,9 @@ come after the name (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `set "B"%%{init: {}}%%` is printed `set B%%{init: {}}%%`, and `set "B" %% c`
 keeps its quotes. So does a name and a label on a line that the printer writes
-as it is, such as one with a `;`.
+as it is, such as one with a `;`, though
+[rule 3](./printed-form.md#3-a-spelling) gives the name without quotes there,
+which the released version does not print.
 
 [fixture: quotes/explicit-text-as-written] [fixture:
 quotes/names-before-a-comment-as-written] [fixture:

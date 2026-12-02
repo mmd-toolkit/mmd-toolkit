@@ -604,11 +604,13 @@ is printed `quadrant-1 A`.
 [fixture: quotes/texts-before-a-semicolon]
 
 Any other string and a markdown string are printed as written: their quotes and
-their text, with a run of spaces and tabs inside them printed as one space.
-mermaid.js reads `"L"` and `L`, and `"a b"` and `a b`, as the same text, but a
-string can hold what a text without quotes cannot (`"a: b"` has a colon, which a
-text without quotes is rejected for), so the quotes of such a text stay, and a
-quote is never added.
+their text, with a run of spaces and tabs inside them printed as one space,
+though [rule 3](./printed-form.md#3-a-spelling) gives a markdown string, and a
+string that holds no character that a text without quotes cannot hold, without
+quotes, which the released version does not print. mermaid.js reads `"L"` and
+`L`, and `"a b"` and `a b`, as the same text, but a string can hold what a text
+without quotes cannot (`"a: b"` has a colon, which a text without quotes is
+rejected for), so the quotes of such a text stay, and a quote is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/plain-texts-without-quotes] [fixture:
