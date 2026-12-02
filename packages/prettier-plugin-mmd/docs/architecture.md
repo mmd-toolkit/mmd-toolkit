@@ -4051,10 +4051,8 @@ following unit: its right boundary stays touching or separated, while its left
 contact is broken; where the written directive touches `architecture-beta` on
 the header line, leaving it there makes it look like part of that keyword. Where
 a space separates the directive from the preceding header word, or the directive
-follows a `}`, no rule gives the form, so the directive moves with the following
-unit, keeping its right-side contact or separation and breaking its left contact
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+follows a `}`, the directive moves with the following unit, keeping its
+right-side contact or separation and breaking its left contact.
 
 [fixture: architecture/global-directives/header-to-body]
 

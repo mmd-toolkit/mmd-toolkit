@@ -1080,10 +1080,8 @@ gap moves with the following unit. Keep its right-side contact or separation;
 break its left contact; where the written directive touches the header, leaving
 it there, as `journey%%{wrap}%%`, joins its marker directly to the header word.
 Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, no rule gives the form, so the directive moves with the
-following unit, keeping its right-side contact or separation and breaking its
-left contact (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+directive follows a `}`, the directive moves with the following unit, keeping
+its right-side contact or separation and breaking its left contact.
 
 [fixture: journey/directives/split-directive-gap]
 
