@@ -86,18 +86,21 @@ The wrong forms of this section are listed in
   ([What decides a form](../../../packages/prettier-plugin-mmd/docs/printed-form.md#what-decides-a-form)).
   Wrong: a C4 `$key = "value"` changed to `$key="value"` because the examples
   write it tight.
-- Where no rule gives a form, a claim that one form reads better than the other
-  is checked before it goes to the user as item 4 of AGENTS.md says, and it
-  holds only where every disinterested reader, set the two forms side by side,
-  picks that form on the point that the claim names. Check it with two or three
+- Where no rule gives a form, a reason that the printed form reads better stands
+  only where every disinterested reader, set the two forms side by side, picks
+  it on the point that the reason names. Such a reason is written in the rules
+  document: it depends on no one's judgment, which is what item 4 of AGENTS.md
+  orders the rules for, and it changes no output. Check it with two or three
   readers on different models who are not told which form is printed, and have
   the reasons of a reader who picks the other form assessed before calling the
-  question one where readers differ. The point agrees with how mermaid.js reads
-  the text: a point that the other form looks like something that mermaid.js
-  does not read it as can stand, and a point that states a reading that
-  mermaid.js does not have fails. Wrong: "`class A, c` is read as a list of two
-  nodes and no class", given as what mermaid.js reads (it gives `A` the class
-  `c` in both forms).
+  question one where readers differ. Where readers differ, or pick the other
+  form, no reason is written, and a form that seems to read better is proposed
+  to the user as item 4 says. The point agrees with how mermaid.js reads the
+  text: a point that the other form looks like something that mermaid.js does
+  not read it as can stand, and a point that states a reading that mermaid.js
+  does not have fails. Wrong: "`class A, c` is read as a list of two nodes and
+  no class", given as what mermaid.js reads (it gives `A` the class `c` in both
+  forms).
 - The Db is the check, not a reason. A form is kept as written because of what
   mermaid.js draws (the SVG, link targets, the functions a click calls and their
   arguments, tooltips, accessibility texts) or because a version that counts
