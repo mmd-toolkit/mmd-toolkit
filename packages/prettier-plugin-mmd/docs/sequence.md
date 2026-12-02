@@ -455,9 +455,12 @@ mermaid.js takes the whole text as the name of the box.
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/box-text-runs-collapsed]
 
-The data block of a participant, `@{ ... }`, touches its id: mermaid.js reads
-the same diagram with whitespace between them as without, so the whitespace is
-dropped, also a no-break space, an ideographic space or a byte order mark.
+The data block of a participant, `@{ ... }`, touches its id, also where a
+no-break space, an ideographic space or a byte order mark stood between them:
+some of the versions that count reject `participant A` followed by a no-break
+space and `@{ "type": "queue" }`, but accept `participant A@{ "type": "queue" }`
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: no-break space between the id of a participant and its data block] [test:
 byte order mark between the id of a participant and its data block] [test:

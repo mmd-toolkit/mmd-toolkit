@@ -1740,6 +1740,16 @@ const classLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "U+2028 between a class relation end and its line",
+    "classDiagram\nA <|\u2028-- B\n",
+    "classDiagram\n  A <|\u2028-- B\n",
+  ],
+  [
+    "U+2029 between a class relation line and its end",
+    "classDiagram\nA --\u2029* B\n",
+    "classDiagram\n  A --\u2029* B\n",
+  ],
+  [
     "U+2028 inside the brackets of a class label",
     'classDiagram\nclass D[ "x"\u2028]\n',
     'classDiagram\n  class D["x"\u2028]\n',
