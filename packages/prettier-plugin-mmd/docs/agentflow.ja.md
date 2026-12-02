@@ -698,6 +698,10 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 
 `:` の前の空白 1 つは後ろの空白 1 つとそろい、
 `stroke   : red` の長い空白の連続はどの列もそろえません。
+`:` の前の幅が同じ連続する行（`classDef c stroke   : red` と
+`classDef d stroke   : blue`）では、
+空白 1 つでも `:` は 1 つの列にそろっているので、
+長い空白の連続は幅を足すだけで、何もそろえません。
 `:` の前の幅が違う行で、
 長い空白の連続が `:` を 1 つの列にそろえる形（`classDef c stroke   : red` と
 `classDef dd stroke  : blue`）は、どの規則も形を決めないので、
@@ -707,6 +711,7 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 を参照）。
 
 [fixture: single-space-gaps/stroke-colon-gap-run]
+[fixture: single-space-gaps/stroke-colon-gap-run-same-width]
 [fixture: single-space-gaps/stroke-colon-gap-run-aligned]
 [fixture: single-space-gaps/link-style-stroke-before-colon-kept]
 [fixture: single-space-gaps/class-def-stroke-before-colon-kept]

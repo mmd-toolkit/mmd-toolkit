@@ -1086,6 +1086,13 @@ mermaid.js がラベルのスタイルとして読みません。
 `linkStyle 1 fill   : blue`）では、
 空白 1 つでも `:` は 1 つの列にそろっているので、
 長い空白の連続は幅を足すだけで、何もそろえません。
+`:` の前の幅が違う行で、
+長い空白の連続が `:` を 1 つの列にそろえる形（`linkStyle 0 fill    : red` と
+`linkStyle 1,2 fill  : blue`）は、どの規則も形を決めないので、
+リリース済みの版が印字する空白 1 つの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 対象にする版に、辺のラベルのスタイルを辺のスタイルから作り、
 その中の最初の `fill:` を `color:` に置き換えるものがあります。
 swimlane 図では、最初のスタイルの中だけを置き換えます。
@@ -1097,6 +1104,7 @@ swimlane 図では、最初のスタイルの中だけを置き換えます。
 
 [fixture: whitespace-between-tokens/link-style-fill-colon-gap-kept]
 [fixture: whitespace-between-tokens/link-style-fill-colon-gap-run-same-width]
+[fixture: whitespace-between-tokens/link-style-fill-colon-gap-run-aligned]
 [fixture: whitespace-between-tokens/link-style-fill-colon-gap-swimlane-kept]
 
 ラベルが読まないスタイルは、1 つの形で印字します。

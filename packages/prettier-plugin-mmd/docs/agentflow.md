@@ -700,13 +700,17 @@ which can reach a link, a name that ends with `stroke` keeps whether whitespace
 stands between it and the `:`, a run of whitespace becoming one space (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The single space before the colon matches the one after it; the longer run in
-`stroke   : red` lines up no column. No rule gives the form of lines of
-different widths before the colon whose longer runs put the colons in one column
+`stroke   : red` lines up no column. Where successive lines have the same width
+before the colon (`classDef c stroke   : red` and `classDef d stroke   : blue`),
+their colons stand in one column with one space already, so the longer run adds
+width and aligns nothing. No rule gives the form of lines of different widths
+before the colon whose longer runs put the colons in one column
 (`classDef c stroke   : red` and `classDef dd stroke  : blue`), so the form that
 the released version prints, one space, stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
+single-space-gaps/stroke-colon-gap-run-same-width] [fixture:
 single-space-gaps/stroke-colon-gap-run-aligned] [fixture:
 single-space-gaps/link-style-stroke-before-colon-kept] [fixture:
 single-space-gaps/class-def-stroke-before-colon-kept]
