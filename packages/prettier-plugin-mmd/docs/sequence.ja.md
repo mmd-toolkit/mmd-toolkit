@@ -957,12 +957,29 @@ Prettier は二項演算子の両側に、空白を 1 つずつ置きます。
 そのため、`1 ->> 2: x` は拒否され、`title ->> B: x` はタイトルですが、
 `1->>2: x` と `title->>B: x` はメッセージです。
 `1a`、`1.234`、`titles` のような id には、ほかと同じく空白を置きます。
+対象の版は、どれも `1 ->> 2: x` と `1 ->>2: x` を拒否し、
+タイトルである `title ->> B: x` と `title ->>B: x` は別の図に描きます。
+矢印の後だけの空白、つまり `1->> 2: x` と `title->> B: x` は、
+対象の版のどれでも受け付けられ、同じに描かれますが、印字しません。
+矢印の前には空白を置けず、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+2 つのものの間にある印に両側の空白を与え、片側だけの空白は与えません。
+Prettier は `x = 1+ 2` と `x = 1 +2` を `x = 1 + 2;` に印字します。
+したがって、mermaid.js が矢印の前の空白を拒否する所では、
+後ろにも空白を置きません。
+mermaid.js が後ろの空白を拒否するブロックの幅のコロンが、
+前にも空白を置かないのと同じです。
+詳しくは
+[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
+を参照してください。
+矢印の後のタブや空白の連なりも、同じように落とします。
+矢印の後のディレクティブは、矢印に接したまま残ります。
 
 [fixture: arrow-spacing/touching-before-read-otherwise-kept]
 [corpus fixture: sequence/lex-number-as-id]
 [corpus fixture: sequence/lex-number-before-space]
 [fixture: arrow-spacing/number-and-title-forms-kept]
 [fixture: arrow-spacing/near-misses-spaced]
+[fixture: arrow-spacing/touching-before-space-after-dropped]
 
 入力
 ([arrow-spacing/touching-before-read-otherwise-kept-input.mmd](../tests/fixtures/sequence/arrow-spacing/touching-before-read-otherwise-kept-input.mmd)):

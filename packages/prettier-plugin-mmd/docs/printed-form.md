@@ -86,6 +86,29 @@ same way. The texts of Prettier are JavaScript where no language is named.
 The first two kinds of braces are the object and the array of Prettier, and the
 third is either of them with nothing in it.
 
+This rule gives the whitespace of spaces and tabs. It gives a form for any other
+whitespace character (a no-break space, U+2028, U+2029, a form feed, U+3000, and
+the like) only where every language that Prettier formats and that has the mark
+or the place prints it alike (JavaScript, CSS, HTML, YAML, and Markdown, for
+example), each of them that has it. A language in which the character is no
+whitespace, because it stays a character of a value or of a text or the language
+rejects it, counts as printing it otherwise. Where they differ, no rule gives a
+form, and the form that the released version prints stays until it is decided
+(see
+[Where none of these rules gives a form](#4-where-none-of-these-rules-gives-a-form)).
+A form feed after a keyword is one space in JavaScript (`return\u000cx` is
+printed `return x`) and in CSS (`@media\u000cscreen` is printed `@media screen`)
+and stays after the name of a YAML directive (`%YAML\u000c1.2` stays as
+written), so no rule gives a form there. A no-break space after a block comment
+is one space in JavaScript (`x = 1; /*c*/\u00a0y = 2;` is printed `x = 1;` and
+`/*c*/ y = 2;` on two lines) and stays a character of the value in CSS
+(`margin: 1px /*c*/\u00a02px` is printed `margin: 1px /*c*/ \u00a02px`), so this
+rule gives none there. A form feed before a comment is one space in JavaScript
+and in CSS and stays in YAML, and one at the end of a line is dropped in
+JavaScript and in CSS and stays in YAML, so this rule gives none there either.
+The comment `<!-- c -->` in Markdown is an HTML block that Prettier passes as
+written, which no rule counts.
+
 The lines inside a block are the statements and the comment lines that stand
 after the line that opens the block, up to its closing line where it has one
 (`subgraph S` and `end`, `loop` and `end`, a `{` and its `}`). Prettier prints
