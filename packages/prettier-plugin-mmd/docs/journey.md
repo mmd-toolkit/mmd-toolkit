@@ -818,9 +818,9 @@ first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
 written (where the Db holds the text with its whitespace, where moving a line
 makes mermaid.js reject the text, and the like). Joining comment regions keep
-their original layout. In such a region, mermaid.js 12.3.0 accepts `accDescr`,
-U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text with a
-space in place of U+2028 (see
+their original layout. In such a region, every version that counts accepts
+`accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text
+with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A `;` does not keep a statement over several lines from being joined: no `;`
 separates statements in a journey, and the first line of such a statement holds

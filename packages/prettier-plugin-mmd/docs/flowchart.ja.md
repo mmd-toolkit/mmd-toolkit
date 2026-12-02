@@ -2093,7 +2093,7 @@ Mermaidはコロンの次行の通常の文字を値と読むので、語と同�
 [fixture: accessibility-lines/next-line-values]
 
 文中の実コメントやディレクティブがあれば短い形につなぎません。
-mermaid.js 12.3.0 は、
+対象にする版はどれも、
 `accTitle: %% actual comment` の後に `Comment-separated title` とノード `A`
 を別々の行に置いた形を拒否するからです。
 従来の[複数行の文](#複数行の文)の配置を保ち、

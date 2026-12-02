@@ -331,7 +331,7 @@ The table also names the pinned version where it needs the kept form.
 | [pie](./pie.md#description-blocks)                                                                                                              | `accDescr {%% c`, then `}` on the next line                                                                                                                                  | `%% c` on its own line one level inside the block                                | none                                                                 | 10.9.8 to 12.3.0 draw different text and structure; 12.3.0 changes Db.accDescr                                                             | [fixture: pie/description-blocks/opener-comment-only-kept]                                                                                                            |
 | [pie](./pie.md#description-blocks)                                                                                                              | `accDescr {%% c`, then `D}` on the next line                                                                                                                                 | `%% c` and `D` on their own lines one level inside; separate `}`                 | none                                                                 | 10.9.8 to 12.3.0 draw different description text; 12.3.0 changes Db.accDescr                                                               | [fixture: pie/description-blocks/opener-comment-with-text-kept]                                                                                                       |
 | [pie](./pie.md#directives-and-semicolons)                                                                                                       | `accDescr {style:#x;y}`                                                                                                                                                      | `accDescr {style: #x;y}`                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different description text; 12.3.0 changes Db.accDescr                                                               | [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]                                                                                                   |
-| [pie](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)                                                                         | U+2028, or the LF printed in its place, before the directive and comment in the pie cases below                                                                              | one ASCII space, putting the directive and comment on the `title` line           | none                                                                 | 10.9.8 draws a different figure                                                                                                            | [test: pie title: a directive before a U+2028 and a directive with a touching comment]                                                                                |
+| [pie](./compatibility.md#a-description-block-on-one-line)                                                                                       | `accDescr {a%%{init: {}}%%b}` printed `accDescr: a%%{init: {}}%%b`                                                                                                           | `accDescr: a %%{init: {}}%% b`                                                   | none                                                                 | 10.9.8 to 12.3.0 give the other form the accessible description `a b`                                                                      | [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]                                                                                               |
 | [pie](./pie.md#hidden-yaml)                                                                                                                     | a hidden YAML block after a statement on its line, a space after its closing `---`, and a statement on the next line                                                         | the space left out                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form; 10.9.8 rejects both                                                              | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                  |
 | [pie](./pie.md#hidden-directives)                                                                                                               | a hidden directive after a statement on its line, a space after its `}%%`, and a statement on the next line                                                                  | the space left out                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form; 10.9.8 draws both the same                                                       | [fixture: pie/hidden-directives/hidden-after-space]                                                                                                                   |
 | [quadrant](./quadrant.md#multi-line-statements)                                                                                                 | `style \n: [0.2, 0.7]; title x:#y;`                                                                                                                                          | ` style: [0.2, 0.7]; title x:#y;`                                                | [1, 2](./printed-form.md#what-decides-a-form)                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different title text                                                                       | [fixture: quadrant/multi-line-statements/semicolon-joining-changes-kept]                                                                                              |
@@ -1830,7 +1830,8 @@ before a statement, with or without its leading space; a directive and a comment
 follow; an empty line and a statement follow; or a comment line follows, alone
 or before an empty line and a statement. Replacing the U+2028 or the LF printed
 in its place with one ASCII space puts the directive and comment on the `title`
-line. 10.9.8 draws a different figure, although 12.3.0 has the same Db (see
+line. The boundary stays for the versions of mermaid.js that count: one of them
+draws a different figure for the one-space form (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 and U+2029 before the directive of a title of a directive and a
@@ -1855,13 +1856,12 @@ directive and a comment only, by what follows the title: a line of a directive]
 comment only, by what follows the title: a line of a directive, then a
 statement]
 
-The same drawing difference in that version keeps the boundary in these pie
-cases outside the table: the directive holds LF; a directive precedes U+2028;
-two directives touch after it; two spaces stand on each side of U+2028 and three
-before the comment after the directive; a bare `%%` line and a statement follow;
-or two comment lines follow before the end of the text. Each keeps the U+2028 or
-the LF printed in its place instead of the one-space form on the `title` line
-(see
+The same difference in the drawing keeps the boundary in these pie cases outside
+the table: the directive holds LF; a directive precedes U+2028; two directives
+touch after it; two spaces stand on each side of U+2028 and three before the
+comment after the directive; a bare `%%` line and a statement follow; or two
+comment lines follow before the end of the text. Each keeps the U+2028 or the LF
+printed in its place instead of the one-space form on the `title` line (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: pie title: a U+2028 before a directive containing LF and a touching
@@ -1875,10 +1875,11 @@ lines at the end]
 
 For a quadrant chart with `title`, a space, U+2028, a space, and
 `%%{init: {a;b}}%%%% c` at the end of the text, replacing U+2028 with an ASCII
-space changes the title in the Db of 12.3.0 from the empty string to `%% c`. The
-same change occurs for `%%{x}%%%% c` followed by a line of three spaces. The
-former keeps U+2028 and the latter prints a line break in its place, so the
-comment does not become the title.
+space makes every version that counts draw another title; the title in the Db
+also changes from the empty string to `%% c`. The same change occurs for
+`%%{x}%%%% c` followed by a line of three spaces. The former keeps U+2028 and
+the latter prints a line break in its place, so the comment does not become the
+drawn title.
 
 [test: quadrant title: a U+2028 before a directive containing a semicolon and a
 touching comment] [test: U+2028 and U+2029 before the directive of a title of a
@@ -1887,15 +1888,13 @@ directive and a comment only, by what follows the title: a line of spaces]
 For the C4 and Gantt inputs with `title`, a space, two U+2028, a space, and
 `%%{x}%%%% c` at the end of the text, the printed form keeps the first U+2028
 and prints a line break in place of the second. Putting the directive and
-comment on the `title` line after one ASCII space changes the title in the Db of
-12.3.0 from U+2028 to `%% c`. In the Venn input with the same title line and
-`set A` on the next line, that one-space form changes the title from U+2028 and
-`set A` to `%% c` and adds the set `A` to the Db of 12.3.0, so both U+2028 stay.
+comment on the `title` line after one ASCII space makes every version that
+counts draw another title; the title in the Db also changes from U+2028 to
+`%% c`. The boundary stays to keep the drawn title.
 
 [test: C4 title: two U+2028 before a directive and a touching comment at the
 end] [test: Gantt title: two U+2028 before a directive and a touching comment at
-the end] [test: Venn title: two U+2028 before a directive and a touching
-comment, then a set]
+the end]
 
 | Follows the title                                                                       | Langium types but a treeView | treeView   | quadrant chart | the other types |
 | --------------------------------------------------------------------------------------- | ---------------------------- | ---------- | -------------- | --------------- |
@@ -9093,9 +9092,9 @@ on the line of the colon, and stays as written where the comment region follows
 the colon at once (see
 [Multi-line statements](./block.md#multi-line-statements)). In `block:`, three
 spaces, U+2028, `%% keep`, and `G:2` on the next line, removing that gap makes
-12.3.0 read the composite id `%%` instead of `G`, its width as one instead of
-two, and `keep` and `G` as children before `A`; the gap keeps the name and the
-children of the composite.
+every version that counts draw another figure: the composite id is read as `%%`
+instead of `G`, its width as one instead of two, and `keep` and `G` as children
+before `A`. The gap stays to keep the drawn figure.
 
 [test: block: composite colon followed by a U+2028 comment region and a name at
 column one]

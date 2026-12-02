@@ -1487,9 +1487,9 @@ links it to `x:#y#z`, in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region or a U+FEFF list separator also keeps the original
-layout. In a joining comment region, mermaid.js 12.3.0 accepts `accDescr`,
-U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text with a
-space in place of U+2028 (see
+layout. In a joining comment region, every version that counts accepts
+`accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text
+with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:

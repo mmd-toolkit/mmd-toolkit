@@ -352,7 +352,7 @@ ELK の配置のパッケージのどのリリースも、
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `}`                                                                                                            | `%% c` をブロックの 1 段内側の独立した行に                                | なし                                                  | 10.9.8 から 12.3.0 が文字と構造を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-only-kept]                                                                                                            |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `D}`                                                                                                           | `%% c` と `D` を 1 段内側の別行、`}` を別行に                             | なし                                                  | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-with-text-kept]                                                                                                       |
 | [pie](./pie.ja.md#directives-and-semicolons)                                                                                          | `accDescr {style:#x;y}`                                                                                                                  | `accDescr {style: #x;y}`                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]                                                                                                   |
-| [pie](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)                                                                   | 下記の pie のケースのディレクティブとコメントの前の U+2028、またはその代わりに印字した LF                                                | ASCII の空白 1 つで、ディレクティブとコメントを `title` の行に載せる形    | なし                                                  | 10.9.8 は別の図を描く                                                                                                    | [test: pie title: a directive before a U+2028 and a directive with a touching comment]                                                                                |
+| [pie](./compatibility.ja.md#1-行の説明ブロック)                                                                                       | `accDescr {a%%{init: {}}%%b}` を `accDescr: a%%{init: {}}%%b` と印字する                                                                 | `accDescr: a %%{init: {}}%% b`                                            | なし                                                  | 10.9.8 から 12.3.0 が、ほかの形にアクセシブルな説明 `a b` を与える                                                       | [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]                                                                                               |
 | [pie](./pie.ja.md#hidden-yaml)                                                                                                        | 行で文の後にある隠れた YAML ブロック、閉じの `---` の後の空白、次の行の文                                                                | 空白を除いた形                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。10.9.8 は両方を拒否する                                        | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                  |
 | [pie](./pie.ja.md#hidden-directives)                                                                                                  | 行で文の後にある隠れたディレクティブ、その `}%%` の後の空白、次の行の文                                                                  | 空白を除いた形                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。10.9.8 は両方を同じに描く                                      | [fixture: pie/hidden-directives/hidden-after-space]                                                                                                                   |
 | [quadrant](./quadrant.ja.md#複数行の文)                                                                                               | `style \n: [0.2, 0.7]; title x:#y;`                                                                                                      | ` style: [0.2, 0.7]; title x:#y;`                                         | [1, 2](./printed-form.ja.md#形を決めるもの)           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が異なる title のテキストを描く                                                  | [fixture: quadrant/multi-line-statements/semicolon-joining-changes-kept]                                                                                              |
@@ -1937,8 +1937,8 @@ pie 図では、この表の次のケースで、
 コメント行だけかその後に空行と文がある場合です。
 U+2028、またはその代わりに印字した LF を ASCII の空白 1 つに変えると、
 ディレクティブとコメントが `title` の行に載ります。
-12.3.0 の Db は同じでも、
-10.9.8 は別の図を描きます（詳しくは
+対象にする版の mermaid.js に、空白 1 つの形を別の図として描く版があるため、
+この境界を残します（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
@@ -1953,13 +1953,15 @@ U+2028、またはその代わりに印字した LF を ASCII の空白 1 つに
 [test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive]
 [test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive, then a statement]
 
-表の外の次の pie 図のケースも、その版の描画が異なる同じ理由で境界を残します。
+表の外の次の pie 図のケースも、描画が異なる同じ理由で境界を残します。
 ディレクティブが LF を含む場合、U+2028 の前にディレクティブがある場合、
 その後にディレクティブ 2 つが接する場合、U+2028 の両側に空白 2 つがあり、
 ディレクティブの後のコメントの前に空白 3 つがある場合、
 `%%` だけの行と文が続く場合、コメント行 2 つの後でテキストが終わる場合です。
 どれも、`title` の行の空白 1 つの形にせず、U+2028、
-またはその代わりに印字した LF を残します（[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)）。
+またはその代わりに印字した LF を残します（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [test: pie title: a U+2028 before a directive containing LF and a touching comment]
 [test: pie title: a directive before a U+2028 and a directive with a touching comment]
@@ -1970,9 +1972,10 @@ U+2028、またはその代わりに印字した LF を ASCII の空白 1 つに
 
 quadrant 図の末尾の行が `title`、空白、U+2028、空白、
 `%%{init: {a;b}}%%%% c` のとき、U+2028 を ASCII の空白に変えると、
-12.3.0 の Db のタイトルは空文字列から `%% c` に変わります。
+対象にするどの版も別のタイトルを描きます。
+Db のタイトルも空文字列から `%% c` に変わります。
 `%%{x}%%%% c` の後に空白 3 つの行が続く場合も、同じ変化になります。
-コメントをタイトルにしないため、前者は U+2028 を保ち、
+コメントを描画のタイトルにしないため、前者は U+2028 を保ち、
 後者はその代わりに改行を印字します。
 
 [test: quadrant title: a U+2028 before a directive containing a semicolon and a touching comment]
@@ -1982,14 +1985,12 @@ C4 と Gantt の入力の末尾の行が `title`、空白、U+2028 が 2 つ、�
 `%%{x}%%%% c` のとき、印字した形は最初の U+2028 を保ち、
 2 つ目の代わりに改行を印字します。
 ディレクティブとコメントを ASCII の空白 1 つの後で `title` の行に載せると、
-12.3.0 の Db のタイトルは U+2028 から `%% c` に変わります。
-同じタイトルの行の次に `set A` がある Venn の入力では、その空白 1 つの形は、
-12.3.0 の Db のタイトルを U+2028 と `set A` から `%% c` に変え、
-集合 `A` を足すため、U+2028 を 2 つとも残します。
+対象にするどの版も別のタイトルを描きます。
+Db のタイトルも U+2028 から `%% c` に変わります。
+描画のタイトルを保つために、境界を残します。
 
 [test: C4 title: two U+2028 before a directive and a touching comment at the end]
 [test: Gantt title: two U+2028 before a directive and a touching comment at the end]
-[test: Venn title: two U+2028 before a directive and a touching comment, then a set]
 
 | タイトルの後                                                                   | Langium の型（treeView を除く） | treeView     | quadrant     | そのほかの型 |
 | ------------------------------------------------------------------------------ | ------------------------------- | ------------ | ------------ | ------------ |
@@ -9214,9 +9215,10 @@ composite ブロックの開始行は、コロンの行に名前があるとき�
 コメント領域がコロンにすぐ続くときは、書かれたまま残します。
 [複数行の文](./block.ja.md#複数行の文)を参照してください。
 `block:`、空白 3 つ、U+2028、`%% keep`、次の行の `G:2` では、その隙間を除くと、
-12.3.0 は composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
+対象にするどの版も別の図を描きます。
+composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
 `A` の前に `keep` と `G` を子として読みます。
-この隙間は、composite の名前と子を保ちます。
+この隙間は、描かれる図を保つために残します。
 
 [test: block: composite colon followed by a U+2028 comment region and a name at column one]
 

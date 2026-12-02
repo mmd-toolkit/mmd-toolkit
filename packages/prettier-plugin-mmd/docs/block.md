@@ -476,18 +476,18 @@ printed with the space.
 A comment line or a directive there keeps its line, and a U+2028 or U+2029 stays
 where it is, as it does in a gap inside a statement (see
 [Line separators](#line-separators)). A line break next to a comment or a
-directive stays: mermaid.js 12.3.0 rejects `c<["c"]>(right, %% c` followed by
-`down)` on the next line, where the comment has moved onto the direction's line.
-Before the first direction, before a `,`, and before the `)`, a comment line or
-a directive line stays where it is written, at column one or indented, and the
-next line is not indented, since the whitespace there is in the Db (see above);
-after a `,`, where the whitespace is in no direction, the comment line or the
-directive line and the next line stand one level deeper. A directive on the line
-of the direction stays touching or separated as written after the `(`, before a
-`,`, and before the `)`, since the whitespace there is in the Db
-(`(right %%{x}%%, down)` and `(right%%{x}%%, down)` stay). After a `,` the gap
-is printed as without the directive, and the directive stands after its space
-and touches the unit that follows it, as under [Directives](#directives):
+directive stays: every version that counts rejects `c<["c"]>(right, %% c`
+followed by `down)` on the next line, where the comment has moved onto the
+direction's line. Before the first direction, before a `,`, and before the `)`,
+a comment line or a directive line stays where it is written, at column one or
+indented, and the next line is not indented, since the whitespace there is in
+the Db (see above); after a `,`, where the whitespace is in no direction, the
+comment line or the directive line and the next line stand one level deeper. A
+directive on the line of the direction stays touching or separated as written
+after the `(`, before a `,`, and before the `)`, since the whitespace there is
+in the Db (`(right %%{x}%%, down)` and `(right%%{x}%%, down)` stay). After a `,`
+the gap is printed as without the directive, and the directive stands after its
+space and touches the unit that follows it, as under [Directives](#directives):
 `(right,  %%{x}%%  down)` and `(right,%%{x}%%down)` are printed
 `(right, %%{x}%%down)`. Where the gap holds a U+2028 or U+2029, it stays as
 written, a directive in it included: `(right,`, U+2028, and ` %%{x}%% down)`
