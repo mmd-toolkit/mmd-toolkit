@@ -4416,25 +4416,23 @@ architecture-beta
 
 ### Semicolons
 
-Keep every authored semicolon. Inside a label, this is the form of
-[rule 1](./printed-form.md#a-text-that-the-tree-holds-whole): a text that the
-tree holds whole, including a label or a string, is printed as written inside. A
-segment that holds a kept `;` is formatted as anywhere else, except where
-formatting could change which `;` the line rule ignores. The rule reads a
-segment from the first `:` after `style` or `classDef` to the last `#` before
-its last kept `;`, with no whitespace between the `:` and the `#` (see
-[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
-that stretch keep whether they hold whitespace, a run becoming one space, and
-the rest of the segment follows the ordinary rules of this diagram, apart from a
-title and an accessibility line (see the paragraph after the fixtures). Text
-that no part of the layout holds stays as written. A statement over several
-lines whose lines, joined with one space or with nothing, could change which `;`
-the line rule ignores keeps the text of each segment, up to its last kept `;`,
-as written; any other statement over several lines is formatted like one on a
-single line. Where a line holds more than one `;`, removing one can make the
-line rule ignore another `;` and change a label or an entity (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)); that reason
-does not reach a `;` that stands alone on its line, which stays as written.
+Keep every authored semicolon. A segment that holds a kept `;` is formatted as
+anywhere else, except where formatting could change which `;` the line rule
+ignores. The rule reads a segment from the first `:` after `style` or `classDef`
+to the last `#` before its last kept `;`, with no whitespace between the `:` and
+the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps and the
+padding inside that stretch keep whether they hold whitespace, a run becoming
+one space, and the rest of the segment follows the ordinary rules of this
+diagram, apart from a title and an accessibility line (see the paragraph after
+the fixtures). Text that no part of the layout holds stays as written. A
+statement over several lines whose lines, joined with one space or with nothing,
+could change which `;` the line rule ignores keeps the text of each segment, up
+to its last kept `;`, as written; any other statement over several lines is
+formatted like one on a single line. Where a line holds more than one `;`,
+removing one can make the line rule ignore another `;` and change a label or an
+entity (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
+that reason does not reach a `;` that stands alone on its line, which stays as
+written.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture: semicolons/crossing-comment]

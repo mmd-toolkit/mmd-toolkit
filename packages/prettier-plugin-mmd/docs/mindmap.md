@@ -1000,12 +1000,10 @@ inside a shape text] [test: U+2028 inside an icon] [test: U+2028 after the
 header]
 
 A `;` beside the separator changes none of this. The `;` that the line rule
-ignores stays at the end of the comment:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints the text of a
-comment after its mark as written. A `;` in the text of the node after the
-separator is a character of that text, also after an icon. A wide indentation
-after the separator is written again at the width of its step, and with a tab
-width of 0 or with tabs the line is indented as any other.
+ignores stays at the end of the comment, and a `;` in the text of the node after
+the separator is a character of that text, also after an icon. A wide
+indentation after the separator is written again at the width of its step, and
+with a tab width of 0 or with tabs the line is indented as any other.
 
 [test: mindmap: selected-comment-ls-kept] [test: mindmap:
 comment-ps-semicolon-after] [test: mindmap: comment-ls-semicolon-both] [test:
