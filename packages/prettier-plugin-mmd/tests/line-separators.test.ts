@@ -1008,6 +1008,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 at the inline opening edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  \u2028  first\nsecond  }\nA\n",
+    "flowchart LR\n  accDescr {  \u2028  first\n    second }\n  A\n",
+  ],
+  [
+    "U+2029 at the inline opening edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  \u2029  first\nsecond  }\nA\n",
+    "flowchart LR\n  accDescr {  \u2029  first\n    second }\n  A\n",
+  ],
+  [
     "U+2028 at the inline closing edge of a multiline flowchart description",
     "flowchart LR\naccDescr {  first\nsecond \u2028  }\nA\n",
     "flowchart LR\n  accDescr { first\n    second \u2028  }\n  A\n",

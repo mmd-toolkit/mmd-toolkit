@@ -2969,17 +2969,27 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-kept]
 
 複数行のブロックのテキストが `{` と同じ行から始まるときは、
-波括弧の内側に空白を 1 つずつ置きます。
+波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
 空白を重ねてもテキストと波括弧の区切りは変わらず、
 余分な空白が誤って残ったように見えるためです。
+波括弧に接したテキストは接したまま残し、
+U+2028 か U+2029 を含む隙間は書かれたまま残します。
+どちらも形を与える規則はなく、リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
+[fixture: multi-line-values/accdescr-inline-edges-tabs]
 [fixture: multi-line-values/accdescr-inline-edges-comment-line]
 [fixture: multi-line-values/accdescr-inline-edges-empty-line]
 [fixture: multi-line-values/accdescr-inline-edges-semicolon]
 [fixture: multi-line-values/accdescr-inline-edges-directive]
 [fixture: multi-line-values/accdescr-inline-edges-unclosed-directive]
 [fixture: multi-line-values/accdescr-inline-edges-end-of-text]
+[fixture: multi-line-values/accdescr-inline-edges-touching]
+[test: U+2028 at the inline opening edge of a multiline flowchart description]
+[test: U+2029 at the inline opening edge of a multiline flowchart description]
 [test: U+2028 at the inline closing edge of a multiline flowchart description]
 [test: U+2029 at the inline closing edge of a multiline flowchart description]
 

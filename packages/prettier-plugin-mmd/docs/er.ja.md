@@ -2187,7 +2187,6 @@ mermaid.js が字下げごと取り除くコメント行と、
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-whitespace-in-a-subgraph]
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line-in-a-subgraph]
-[fixture: accessibility-statements/block-inline-closer-directive]
 [fixture: accessibility-statements/block-inline-closer-end-of-text]
 [test: U+2028 at the inline closing edge of a multiline ER description]
 [test: U+2029 at the inline closing edge of a multiline ER description]

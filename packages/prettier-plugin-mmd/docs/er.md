@@ -2182,10 +2182,9 @@ accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-whitespace-in-a-subgraph]
 [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line-in-a-subgraph]
-[fixture: accessibility-statements/block-inline-closer-directive] [fixture:
-accessibility-statements/block-inline-closer-end-of-text] [test: U+2028 at the
-inline closing edge of a multiline ER description] [test: U+2029 at the inline
-closing edge of a multiline ER description]
+[fixture: accessibility-statements/block-inline-closer-end-of-text] [test:
+U+2028 at the inline closing edge of a multiline ER description] [test: U+2029
+at the inline closing edge of a multiline ER description]
 
 A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
