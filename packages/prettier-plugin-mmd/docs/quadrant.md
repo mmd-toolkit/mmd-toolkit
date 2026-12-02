@@ -1202,9 +1202,11 @@ accessibility text that text follows, which stays with the gap that holds it
 directives only loses where the U+2028 or U+2029 touches the directive and
 nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is printed
 `title %%{x}%%` where a statement follows the title directly or the text ends
-after it). A gap that holds one is printed as written, and so is the text that
-holds one. The Db keeps the whitespace inside a text. A text containing U+2028
-or U+2029 is outside the exception in
+after it). Dropping it there removes an invisible line-separator character
+before a directive with no title text for it to separate. A gap that holds one
+is printed as written, and so is the text that holds one. The Db keeps the
+whitespace inside a text. A text containing U+2028 or U+2029 is outside the
+exception in
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 so its internal spaces and tabs stay as written.
 
@@ -1220,6 +1222,10 @@ before the directive of a title of directives only] [test: a whitespace
 character that is no space or tab at the start of a title, in each group] [test:
 a whitespace character that is no space or tab at the start and at the end of an
 accessibility line, in each group]
+
+[test: U+2028 before the directive of a title of directives only at the end of
+the text] [test: U+2029 before the directive of a title of directives only at
+the end of the text]
 
 ### Whitespace characters
 

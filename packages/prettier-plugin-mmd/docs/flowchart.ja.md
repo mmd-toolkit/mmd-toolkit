@@ -2740,12 +2740,15 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
   `}@{` のように接するブロックは 1 つのテキストとして読まれるので、
   移動するとその桁が分断されます。
   ブロックを 2 つ持つ文は、複数行のブロックを書かれたまま残します。
-  1 行のブロックは、もう一方と接していなければ整えます。
+  1 行のブロックは、もう一方と接していなければ、
+  名前と値を持つ波括弧の内側に空白 1 つを置く
+  [規則 1](./printed-form.ja.md#1-記号の横の空白) に従って整えます。
 
   [fixture: data-blocks/second-block-kept]
   [fixture: data-blocks/adjacent-single-line-after-kept]
   [fixture: data-blocks/adjacent-single-line-before-kept]
   [fixture: data-blocks/separate-single-line-block-kept]
+  [fixture: data-blocks/separate-one-line-next-to-multiline-padded]
   [fixture: data-blocks/edge-adjacent-single-line-kept]
 
 `useTabs` では、複数行のデータブロック（`@{ … }`）を持つ文は、
@@ -4234,13 +4237,23 @@ Prettier は、
 mermaid.js は YAML を読む前に、フロントマターを含むテキスト全体で、
 HTML タグの中の `="..."` を書き換えます。
 そうした値の引用符を変えると、mermaid.js が読むものが変わることがあります。
+たとえば、対象にする版はどれも、
+`title: '<a b="c">'` の属性の引用符を `'` に書き換えた後、
+`YAMLException: bad indentation of a mapping entry` で拒否します。
 
+[fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/compat-tag-start-digit-kept]
 [fixture: frontmatter-yaml/compat-tag-start-underscore-kept]
 [fixture: frontmatter-yaml/compat-less-than-without-tag-formatted]
 
 フロントマターの中で始まるタグがその後で終わるとき、
-フロントマターの後のテキストは書かれたままにします。
+フロントマターの後のテキストは書かれたままにしますが、
+フロントマターに `title: <a` があり、
+本文が `flowchart LR` と次の行の `A-->B` である場合、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「ブロックの中の行」と「2
+つのものの間にあるほかの記号」は、
+ヘッダーの 1 段下に `A --> B` を置く形を定めており、
+リリース版はその形を印字していません。
 mermaid.js は、そのタグの最初の `>` までの値の引用符を書き換えますが、
 その `>` は本文の中にあることがあります。
 仕様は、そのタグがないものとして本文を読みます。

@@ -113,11 +113,20 @@ space between `title` and its value, as Prettier prints `return  x` as
 space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Never take a value from the next physical line, including across empty, comment
-or directive lines. Trivia-bearing values, hidden suffixes and semicolon
-protection retain their source boundaries. Where only directives follow the text
-of a title, they are printed with one space before each that has spaces or tabs
-before it, and the spaces and tabs after the last one are left out, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
+or directive lines:
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+each statement its own line, as a
+[packet diagram](./packet.md#statements-one-per-line) prints separate statements
+on separate lines, including an empty title followed by an accessibility line.
+Trivia-bearing values, hidden suffixes and semicolon protection retain their
+source boundaries, although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before a comment after something on its line (`title T %% c`), which the
+released version does not print when the comment touches the title
+(`title T%% c`). Where only directives follow the text of a title, they are
+printed with one space before each that has spaces or tabs before it, and the
+spaces and tabs after the last one are left out, unless a directive of the line
+holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -132,9 +141,15 @@ info/title/title-trim]
 
 [test: info/title/title-unicode-edges]
 
+[fixture: info/final-newline/final-common]
+
 [fixture: info/title/title-next-empty-line]
 
 [fixture: info/title/title-next-comment-directive]
+
+[fixture: info/title/title-next-unclosed-directive]
+
+[fixture: info/statements-one-per-line/order-and-empty]
 
 [fixture: info/title/title-comment-edge]
 
@@ -164,11 +179,15 @@ prints the colon as the colon of a key: no space before it and one before a
 nonempty value. Empty values end at the colon. This consistent compact form
 preserves interior text and touching comments. A brace after the colon remains
 line content. Empty values never take the next physical line across
-blank/comment/directive gaps; hidden suffixes and protected gaps remain. Where
-only directives follow the text of the value, they are printed with one space
-before each that has spaces or tabs before it, and the spaces and tabs after the
-last one are left out, unless a directive of the line holds a line break, a `;`,
-a U+2028, or a U+2029 (see
+blank/comment/directive gaps:
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+each statement its own line, as a
+[packet diagram](./packet.md#statements-one-per-line) prints an empty
+accessibility line and the next statement on separate lines; hidden suffixes and
+protected gaps remain. Where only directives follow the text of the value, they
+are printed with one space before each that has spaces or tabs before it, and
+the spaces and tabs after the last one are left out, unless a directive of the
+line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -182,6 +201,8 @@ info/accessibility-lines/a11y-lines]
 [fixture: info/accessibility-lines/a11y-empty]
 
 [fixture: info/accessibility-lines/a11y-next-forms]
+
+[fixture: info/accessibility-lines/a11y-next-unclosed-directive]
 
 [fixture: info/accessibility-lines/a11y-line-braces]
 

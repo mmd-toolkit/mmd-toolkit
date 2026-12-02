@@ -793,14 +793,17 @@ without a trailing comma (see
 [corpus fixture: railroad/ir-choice-trailing-comma]
 
 Keep `terminal`, `nonterminal` and `special` together with their quoted value as
-a compact unit. The unit has no whitespace before its `(` or inside its
-parentheses, a line break included, as rule 1 prints the `(` and the parentheses
-of a call that fits on its line: `f (a)` and `f( a )` are printed `f(a);`, and
-so is a call written with a line break before its `(`, after it, and before its
-`)`. A comment, global directive or native hidden form at any boundary between
-the constructor, opening parenthesis, value and closing parenthesis makes that
-leaf call multiline too. String contents retain their physical newlines and
-written continuation columns.
+a compact unit; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this compact form also with an inline block comment between the constructor and
+`(` or between the value and `)`, but the released version does not print it.
+The unit has no whitespace before its `(` or inside its parentheses, a line
+break included, as rule 1 prints the `(` and the parentheses of a call that fits
+on its line: `f (a)` and `f( a )` are printed `f(a);`, and so is a call written
+with a line break before its `(`, after it, and before its `)`. A comment,
+global directive or native hidden form at any boundary between the constructor,
+opening parenthesis, value and closing parenthesis makes that leaf call
+multiline too. String contents retain their physical newlines and written
+continuation columns.
 
 [fixture: railroad/calls/ir-singletons]
 
@@ -1458,10 +1461,11 @@ empty line between standalone argument comments. A comment between the
 constructor and its opening parenthesis stays between them; a line break there
 indents both parentheses as a continuation, with the arguments one level deeper.
 Within an IR call gap written on one line, put one space on both sides of
-comments between a constructor and its opener. Comments before an argument use
-that argument's ordinary separator before them and one space after them.
-Comments before a comma or closer use one space before them and none after them;
-the closing parenthesis stands on its own line.
+comments between a constructor and its opener, setting the comment apart from
+both instead of joining all three into `terminal/* call */(`. Comments before an
+argument use that argument's ordinary separator before them and one space after
+them. Comments before a comma or closer use one space before them and none after
+them; the closing parenthesis stands on its own line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing beside existing

@@ -2647,12 +2647,14 @@ written:
   first, and blocks that touch, as in `}@{`, are read as one text, whose columns
   the move would split. A statement with two blocks keeps its blocks of several
   lines as written; a block of one line in it is padded unless it touches the
-  other.
+  other, with the one space inside braces that hold names with their values that
+  [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives.
 
   [fixture: data-blocks/second-block-kept] [fixture:
   data-blocks/adjacent-single-line-after-kept] [fixture:
   data-blocks/adjacent-single-line-before-kept] [fixture:
   data-blocks/separate-single-line-block-kept] [fixture:
+  data-blocks/separate-one-line-next-to-multiline-padded] [fixture:
   data-blocks/edge-adjacent-single-line-kept]
 
 With `useTabs`, a statement that holds a data block (`@{ … }`) of several lines
@@ -4073,9 +4075,13 @@ frontmatter early: Prettier prints `--- !!map` after a `%YAML` directive as
 `---` and `!!map` on two lines. It is also kept as written when it contains a
 `<` followed by a letter, a digit, or `_`: mermaid.js rewrites `="..."` inside
 HTML tags over the whole text, frontmatter included, before it reads the YAML,
-and changing the quotes of such a value can change what mermaid.js reads.
+and changing the quotes of such a value can change what mermaid.js reads. For
+example, every version that counts rejects `title: '<a b="c">'` after rewriting
+the attribute quotes to `'`, with
+`YAMLException: bad indentation of a mapping entry`.
 
-[fixture: frontmatter-yaml/compat-tag-start-digit-kept] [fixture:
+[fixture: frontmatter-yaml/html-tag-kept] [fixture:
+frontmatter-yaml/compat-tag-start-digit-kept] [fixture:
 frontmatter-yaml/compat-tag-start-underscore-kept] [fixture:
 frontmatter-yaml/compat-less-than-without-tag-formatted]
 
@@ -4083,7 +4089,12 @@ The text after the frontmatter is kept as written when a tag starts in the
 frontmatter and ends after it, since mermaid.js rewrites the quotes of a value
 in that tag up to its first `>`, which can lie in the text, while the
 specification reads the text without that tag (see
-[HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter)).
+[HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter));
+for the body `flowchart LR` followed by `A-->B` with `title: <a` in the
+frontmatter, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+`A --> B` one level below the header, as the rows Lines inside a block and
+Another mark between two things require, and the released version does not print
+that form.
 
 [fixture: frontmatter-yaml/tag-open-into-body-kept] [fixture:
 frontmatter-yaml/tag-open-ends-in-comment-kept] [fixture:
