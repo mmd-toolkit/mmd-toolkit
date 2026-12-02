@@ -1822,13 +1822,12 @@ mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Inside a flow or global
 body, their columns are kept as written. In a flow, mermaid.js reads the text of
 such a block, without the whitespace at its ends, as a node of the flow, with
-the columns of its later lines. The figure is the same whatever the indentation
-of the later lines is, and whatever a run of empty lines, a line of whitespace
-only, or a directive line between two lines of text is, and no kind of exception
-covers a change of them. They are kept as written there; a line that starts with
-`%%` there is a line of text of the node. The indentation of the first line of
-text and the empty lines, the lines of whitespace only, and the directive lines
-at the start and the end of the block are no part of the node:
+the columns of its later lines. The indentation of the later lines, a run of
+empty lines, a line of whitespace only, and a directive line between two lines
+of text are kept as written there; a line that starts with `%%` there is a line
+of text of the node. The indentation of the first line of text and the empty
+lines, the lines of whitespace only, and the directive lines at the start and
+the end of the block are no part of the node:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the first line
 and those directive lines one level deeper than the line that opens the block
 and leaves out those empty lines, and the released version keeps them as

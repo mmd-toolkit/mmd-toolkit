@@ -1706,13 +1706,12 @@ sequence diagram, or a C4 diagram, and at the end of the `accDescription` of a
 C4 diagram, which are drawn the same with and without it, with the same pixels,
 in every version that counts. With one at the end of the date format of a Gantt
 chart or of the last event of a line of a timeline, the drawing is the same in
-every version that counts too. In these places only the Db of 12.3.0 differs,
-and no kind of exception covers a change of these places, so the form feed stays
-as written. A form feed at the start of a title, and at the end of the title and
-of the axis format of a Gantt chart, draws another text in every version that
-counts, and stays as written for that reason. The title of a pie chart, a radar
-chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram,
-a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, and a
+every version that counts too. In these places the form feed stays as written. A
+form feed at the start of a title, and at the end of the title and of the axis
+format of a Gantt chart, draws another text in every version that counts, and
+stays as written for that reason. The title of a pie chart, a radar chart, a
+packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a
+treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, and a
 quadrant chart loses the whitespace of the specification at its end, and at its
 start in every one of them but a quadrant chart, which keeps a U+2028 or a
 U+2029 at its start where text follows it, and drops any other whitespace

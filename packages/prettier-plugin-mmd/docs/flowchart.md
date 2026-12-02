@@ -2322,17 +2322,16 @@ written, as Prettier keeps the text inside a template literal of JavaScript. A
 comment line or a `)` alone on a later line changes no argument (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)),
 and neither does the indentation of a line of the arguments outside the quotes:
-the function gets the same arguments, and no kind of exception covers a change
-of such a line, since that kind holds the arguments of a call on one line. Those
-lines, the line of the `)` among them, stay as written. mermaid.js removes a
-comment line among the arguments with its indentation, so such a line is a line
-inside a block of rule 1, one level deeper than the line of the statement: in
-`click A call f(a`, a line break, `%% c`, a line break, and `) "t"`, the comment
-line stands one level deeper than the line of `click`, and `) "t"` stays where
-it was written. The released version keeps a comment line as written, which that
-rule does not give. The other gaps of such a statement follow the ordinary
-rules: `click   A "/u" "x` and `y"` on the next line is printed
-`click A "/u" "x` and `y"`, as the statement on one line would be.
+the function gets the same arguments. Those lines, the line of the `)` among
+them, stay as written. mermaid.js removes a comment line among the arguments
+with its indentation, so such a line is a line inside a block of rule 1, one
+level deeper than the line of the statement: in `click A call f(a`, a line
+break, `%% c`, a line break, and `) "t"`, the comment line stands one level
+deeper than the line of `click`, and `) "t"` stays where it was written. The
+released version keeps a comment line as written, which that rule does not give.
+The other gaps of such a statement follow the ordinary rules:
+`click   A "/u" "x` and `y"` on the next line is printed `click A "/u" "x` and
+`y"`, as the statement on one line would be.
 
 [fixture: multi-line-statements/click-string-over-lines-collapsed] [fixture:
 multi-line-statements/click-callback-args-over-lines-collapsed] [fixture:
@@ -2990,24 +2989,19 @@ lines inside a block, one level deeper than the line that opens it. mermaid.js
 discards the indentation after a line feed from the description. Inside a
 subgraph, mermaid.js also reads the text of such a block, without the whitespace
 at its ends, as a node of the subgraph, with the columns of its later lines, and
-stores its raw text among the subgraph's members. The figure is the same
-whatever the columns are, and whatever a line of whitespace only, a run of empty
-lines, or the indentation of a directive line among the lines of text is, in
-every version that counts and accepts the block, and no kind of exception covers
-a change of them (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-The columns of the later lines, a line of whitespace only and a run of empty
-lines among them, and the indentation of a directive line among them, which
-stays in the node when mermaid.js removes the directive, stay as written. The
-indentation of the first line of text and the empty lines, the lines of
-whitespace only, and the directive lines at the start and the end of such a
-block are no part of the node, which mermaid.js reads without the whitespace at
-its ends: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
-first line and those directive lines one level deeper than the line that opens
-the block, as lines inside a block, and leaves out those empty lines, and the
-released version keeps them as written, which rule 1 does not give. A directive
-that is not closed and whose argument starts with a word character, also on the
-next line, takes the whitespace after that word, line breaks included (the
+stores its raw text among the subgraph's members. The columns of the later
+lines, a line of whitespace only and a run of empty lines among them, and the
+indentation of a directive line among them, which stays in the node when
+mermaid.js removes the directive, stay as written. The indentation of the first
+line of text and the empty lines, the lines of whitespace only, and the
+directive lines at the start and the end of such a block are no part of the
+node, which mermaid.js reads without the whitespace at its ends:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the first line
+and those directive lines one level deeper than the line that opens the block,
+as lines inside a block, and leaves out those empty lines, and the released
+version keeps them as written, which rule 1 does not give. A directive that is
+not closed and whose argument starts with a word character, also on the next
+line, takes the whitespace after that word, line breaks included (the
 specification's
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is)), so what
 follows it goes on the line of the directive and is printed as written, as in
