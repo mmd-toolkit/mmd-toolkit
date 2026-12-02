@@ -281,6 +281,12 @@ railroad-peg-beta
 ### 代入
 
 代入の両側を通常の空白1つにし、名前の列は揃えません。
+`a   =` の下に `long=` を置いて列を揃えると、
+前者の名前の後ろには余分な空白が入り、後者は `=` に接し、
+同じ構文の空白が不均等になるためです。
+
+[fixture: railroad/assignment/aligned-assignments-one-space]
+
 規則 1 が空白を与えます。
 Prettier は、
 名前に値を与える `=` の両側に空白を 1 つずつ置き（`function f(a=1) {}` は
