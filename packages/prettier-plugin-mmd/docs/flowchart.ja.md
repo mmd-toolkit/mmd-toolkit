@@ -3076,9 +3076,6 @@ subgraph の中では、mermaid.js はコメント行を字下げごと取り除
 余分な空白が誤って残ったように見え、タブの幅はエディターで決まるためです。
 波括弧に接したテキストは接したまま残し、
 U+2028 か U+2029 を含む隙間は書かれたまま残します。
-どちらも形を与える規則はありません（詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照）。
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
 [fixture: multi-line-values/accdescr-inline-edges-tabs]

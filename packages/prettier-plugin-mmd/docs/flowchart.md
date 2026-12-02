@@ -2961,8 +2961,7 @@ In a multiline block whose text starts on the line of the `{`, one space stands
 inside each brace where spaces or tabs were written there: extra spaces there
 add no information and look accidental, and the width of a tab depends on the
 editor. Text that touches a brace stays touching, and a gap that holds a U+2028
-or a U+2029 stays as written; no rule gives a form for either (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+or a U+2029 stays as written.
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
 multi-line-values/accdescr-inline-edges-tabs] [fixture:
