@@ -271,7 +271,12 @@ railroad-peg-beta
 
 ### Assignment
 
-Put one ordinary space on either side of the assignment, without aligning names.
+Put one ordinary space on either side of the assignment, without aligning names:
+in `a   =` above `long=`, alignment pads the first name and leaves the second
+touching `=`, giving the same construct uneven spacing.
+
+[fixture: railroad/assignment/aligned-assignments-one-space]
+
 Rule 1 gives the spaces: Prettier prints the `=` that gives a name its value
 with one space on each side (`function f(a=1) {}` is printed
 `function f(a = 1) {}`), and another mark between two things, as the `<-` of
@@ -493,7 +498,11 @@ EBNF chain order and the single PEG suffix. Swapping the two postfixes of
 `"chain" * +` gives another Db in the pinned version. EBNF special-sequence
 priority is already represented by the AST: question marks inside its raw leaf
 are not reinterpreted as postfixes. Attached operators stay, without replacing
-them with calls or groups.
+them with calls or groups. In EBNF the postfix `?` is printed as written too,
+though [rule 3](./printed-form.md#3-a-spelling) gives the optional brackets
+(`[reference]` for `reference ?`), which the examples in the documentation of
+mermaid.js write twice against the postfix once, and which every version that
+counts draws the same.
 
 [fixture: railroad/postfixes/ebnf-chain]
 
@@ -1483,8 +1492,10 @@ Inside an ordinary IR call, a block comment before an argument moves with that
 argument onto its line. Comments before a comma or the closing parenthesis
 remain after their argument; a line comment keeps the following token on a later
 line. Standalone comment lines keep their order at the argument level, with at
-most one empty line. Prettier prints at most one blank line between two things,
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives at most one
+most one empty line: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a comment line at the level of the lines around it. Prettier prints at most
+one blank line between two things, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives at most one
 empty line between standalone argument comments. A comment between the
 constructor and its opening parenthesis stays between them; a line break there
 indents both parentheses as a continuation, with the arguments one level deeper.

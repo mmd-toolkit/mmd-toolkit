@@ -1712,6 +1712,9 @@ treeView-beta
 なくても、空白 1 つを置きます。
 mermaid.js が description からそれらを取り除いて同じ図を描くので、
 `##   text` と `##text` は `## text` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+2 つのものの間の記号の前後に空白 1 つを与え、
+ここでは `##` がノードと description の間の記号です。
 description の末尾の空白とタブも同じ理由で除きます。
 （[行末の空白](#trailing-whitespace)を参照）。
 description の残りの原文は、空白だけの値、LS・PS、
@@ -2465,9 +2468,13 @@ Prettier が `x = { }` を `x = {}`
 [fixture: description-blocks/block-empty]
 [fixture: description-blocks/block-ignored-semicolon-interior]
 
-波括弧を残すブロックは、`accDescr` と `{` の間を、
-元が接していても空白 1 つにします。
-キーワードと本文の開始を見分けやすくするためです。
+波括弧を残すブロックは、`accDescr` と `{` の間を、元が接していても、
+キーワードと本文の開始を見分けやすくするために空白 1 つにしますが、
+`accDescr%%{init: {}}%%{│}` には、
+固定した mermaid.js の文書で他のどの綴りより 2 倍以上多い綴りを選ぶ
+[規則 3](./printed-form.ja.md#3-綴り)が、
+コロンの説明が 3 例で同じ内容の 1 行ブロックが 0 例なので
+`accDescr%%{init: {}}%%: │` を与え、リリース済みの版はこの形を印字しません。
 `accDescr` と `{` の間の普通の空白は、
 Prettier がブロックの開始波括弧の前に置く、空白 1 つに寄せます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -2702,7 +2709,7 @@ YAML と Markdown では残します。
 [fixture: treeview/comments/aligned-zero]
 
 見出しの前のコメントと、文のない本文のコメントは第 1 列に置きます。
-[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。
@@ -3565,7 +3572,12 @@ ASCII の字下げへ変えると、名前が変わり、親も変わりえま�
 ### Source order
 
 ノード、名前、注釈、共通の代入と共有の付随要素は、重複、
-空値と上書きも含めて全出現を原順に保ちます。
+空値と上書きも含めて全出現を原順に保ち、
+独立したディレクティブは第 1 列に置きます。
+`treeView-beta`、コメント行、`%%{x}%%`、`R` が順に並ぶ入力では、
+コメントとノードに合わせてディレクティブを空白 2 つで字下げすると、
+書かれた形を受理する版がどれも拒否するためです。
+第 1 列に置く規則は [Comments](#comments) を参照してください。
 重複する名前も原順に残すのは、mermaid.js が出現ごとに別の Db ノードを作り、
 重複を除くとノードが失われるためです。
 空値の最後の共通代入は、前の値の反映を抑えるので、空値でも残します。
@@ -3584,6 +3596,8 @@ mermaid.js は字下げモードのノードとして読みます。
 [corpus fixture: treeview/box-decoration-only]
 
 [fixture: treeview/source-order/source-duplicate]
+
+[fixture: treeview/source-order/comment-before-standalone-directive]
 
 [fixture: treeview/source-order/source-unused-title]
 

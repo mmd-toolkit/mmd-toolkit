@@ -57,7 +57,12 @@ default, four at `tabWidth` 4, none at 0, and a tab with `useTabs`, also at
 width 0. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
 statements after the header one level deeper, as Prettier prints the lines
 inside a block. Protected segments align their first line with the body; their
-interiors and later lines keep written columns.
+interiors and later lines keep written columns, although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+each side of a relationship arrow, as another mark between two things, and the
+released version does not print that spacing inside a protected segment.
+
+[fixture: wardley/semicolons/style-label]
 
 [fixture: wardley/indentation/indent-two]
 
@@ -388,8 +393,10 @@ wardley-beta
 ### Decorations
 
 Keep every authored label offset, strategy and inertia decoration in grammar
-order. Separate decorations by one space and compact parenthesized interiors.
-Prettier prints no space inside parentheses
+order. Separate decorations by one space and compact parenthesized interiors;
+the space between `(build)` and `(inertia)` shows two separate annotations,
+where `(build)(inertia)` runs them together as one chained token. Prettier
+prints no space inside parentheses
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
 before the `[` of a label offset, which the keyword `label` takes (see
@@ -401,13 +408,13 @@ follows it, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`.
 Those descriptions are of a gap in which no directive stands. A directive in the
 gap is printed after one space and touches the unit that follows it
 (`label [1, 2] %%{x}%% (build)` is printed `label [1, 2] %%{x}%%(build)`). The
-gap before a `(` that follows a `]` or a `)`, which holds a strategy or
-`(inertia)` in parentheses, has none: the documents of the other printers name
-no such gap, no printed fixture of another diagram type holds a `] (` or a
-`) (`, and the one space that [ER](./er.md#attribute-spacing) prints between the
-keys of an attribute and its comment stands before a quoted string, not before a
-`(`. So the form that the released version prints, one space, stays for the gap
-before a `(` until it is decided (see
+gap before a `(` that follows a `]`, which holds a strategy or `(inertia)` in
+parentheses, has none: the documents of the other printers name no such gap, no
+printed fixture of another diagram type holds a `] (`, and the one space that
+[ER](./er.md#attribute-spacing) prints between the keys of an attribute and its
+comment stands before a quoted string, not before a `(`. So the form that the
+released version prints, one space, stays for the gap before a `(` that follows
+a `]` until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Keep bare inertia and (inertia) distinct, along with build, buy, outsource and
 market. The inertia forms can share a Db; do not supply defaults.
@@ -476,7 +483,9 @@ wardley-beta
 ### Links
 
 Separate complete AST names, ports and arrows by one ordinary space, including
-arrowless links. Preserve every port and arrow spelling.
+arrowless links: the spaces separate the names from the port and arrow marks, so
+`Source` and `Target` can be found without taking apart a run such as
+`Source+<+' keep flow '<>Target+>`. Preserve every port and arrow spelling.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
 around an arrow, a mark between two things: a flowchart prints `A-->B` as
 `A --> B`, and Prettier prints `x = a+b` as `x = a + b;`. A-->B is the name A-
@@ -489,7 +498,8 @@ A directive between the name and the arrow does not part them, as mermaid.js
 takes the directive away before it reads the text: A-%%{init: {}}%%->B prints
 A-%%{init: {}}%%-> B.
 
-[fixture: wardley/links/link-glued-directive-between]
+[fixture: wardley/links/link-glued-directive-between] [fixture:
+wardley/flows/flow-ports-and-label]
 
 Do not search the source for arrow-shaped text. A -->B instead keeps -->. This
 spacing follows the components already read by the parser.

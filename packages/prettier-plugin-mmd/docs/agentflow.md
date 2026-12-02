@@ -40,13 +40,17 @@ examples in the documentation of mermaid.js use (10 times, and `TD` never; see
 diagram type is later than the version of mermaid.js that made `TD` behave as
 `TB`, so every version that counts and reads it draws the two the same (see
 [Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
-Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction
-stays absent, symbol directions stay written, a direction that stands after a
-directive which follows the header is printed like any other (`TD` as `TB`, and
-`agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%%TB`), and
-next-line LR remains a vertex. Ordinary header followers move into the body;
-directive attachment follows Directives. A directive that touches the end of the
-header, with no direction after it, stays touching it.
+Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
+printed as absent, though [rule 3](./printed-form.md#3-a-spelling) gives
+`agentflow-beta TB`: the examples in the documentation of mermaid.js write a
+direction in all 12 of their headers (`TB` 10 times, `LR` twice) and every
+version that counts draws the two the same. Symbol directions stay written, a
+direction that stands after a directive which follows the header is printed like
+any other (`TD` as `TB`, and `agentflow-beta%%{init: {}}%% TD` as
+`agentflow-beta %%{init: {}}%%TB`), and next-line LR remains a vertex. Ordinary
+header followers move into the body; directive attachment follows Directives. A
+directive that touches the end of the header, with no direction after it, stays
+touching it.
 
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated] [fixture:
@@ -699,8 +703,20 @@ the commas between the ordinary link styles. In a `linkStyle` or a `classDef`,
 which can reach a link, a name that ends with `stroke` keeps whether whitespace
 stands between it and the `:`, a run of whitespace becoming one space (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+The single space before the colon matches the one after it; the longer run in
+`stroke   : red` lines up no column. Where successive lines have the same width
+before the colon (`classDef c stroke   : red` and `classDef d stroke   : blue`),
+their colons stand in one column with one space already, so the longer run adds
+width and aligns nothing. No rule gives the form of lines of different widths
+before the colon whose longer runs put the colons in one column
+(`classDef c stroke   : red` and `classDef dd stroke  : blue`), so the form that
+the released version prints, one space, stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
-[fixture: single-space-gaps/link-style-stroke-before-colon-kept] [fixture:
+[fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
+single-space-gaps/stroke-colon-gap-run-same-width] [fixture:
+single-space-gaps/stroke-colon-gap-run-aligned] [fixture:
+single-space-gaps/link-style-stroke-before-colon-kept] [fixture:
 single-space-gaps/class-def-stroke-before-colon-kept]
 
 A `style` styles a node, and uses the one form. Prettier prints a comma with no
@@ -1052,10 +1068,13 @@ The Agentflow grammar rejects whitespace separating an id, its shape, `:::`
 class and data suffixes, so those parts stay joined. Do not split ids, sort
 lists or manufacture a trailing comma: a style target, a class suffix, a second
 class id or a vertex id that contains commas is one Identifier, and only the
-grammar's own id lists split at commas; property operands are Identifiers, not
-numbers to rewrite.
+grammar's own id lists split at commas, so `class A c` gets no comma, since
+`class A, c` looks like a list of two nodes and no class, though mermaid.js
+reads it as `class A c` and every version that counts draws the two alike;
+property operands are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
+vertices-and-lists/class-id-no-comma-added] [fixture:
 vertices-and-lists/groups-suffixes]
 
 Input (escaped): `"agentflow-beta TB\nA&B"`.
@@ -1955,7 +1974,11 @@ trivia instead follow [Accessibility](#accessibility), joining their lines.
 [fixture: accessibility/next-line-values] [fixture:
 accessibility/empty-block-lines]
 
-A statement written over several lines keeps its line breaks. Reuse
+A statement written over several lines keeps its line breaks, although for
+`A-->` followed by a line `B`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Another mark between
+two things: one space on each side) gives `A --> B` on one line, which the
+released version does not print. Reuse
 [Multi-line values](./flowchart.md#multi-line-values): later value columns are
 characters except for the description-body indentation described in
 [Accessibility](#accessibility). Indent ordinary continuation tokens one
@@ -1998,18 +2021,24 @@ cb
 
 Reuse [Chains](./flowchart.md#chains) and
 [Line wrapping](./flowchart.md#line-wrapping): author-chosen statement
-boundaries stay, and `printWidth` never redistributes links. Keep long lines,
-except that a data block on one line whose line is wider than `printWidth`
-prints on lines under the conditions of [Metadata blocks](#metadata-blocks), a
-form decided under
+boundaries stay, and `printWidth` never redistributes links. Keep long lines
+under [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have),
+which gives a gap of a kind that Prettier does not have the
+[form printed in flowcharts](./flowchart.md#line-wrapping), except that a data
+block on one line whose line is wider than `printWidth` prints on lines under
+the conditions of [Metadata blocks](#metadata-blocks), a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form); keep
-explicit split statements, repetitions and source order. Agentflow routing,
-generated ids and completion-order containers make that order observable. Domain
-shapes, numeric/prototype operands, entities, HTML and diagnostic-related
-spelling remain authored even when a Db-normalized alternative exists.
+explicit split statements, repetitions and source order, with repeated edges
+kept because every version that counts of this diagram type draws two edges for
+two `A --> B` statements, and deleting either leaves only one. Agentflow
+routing, generated ids and completion-order containers make that order
+observable. Domain shapes, numeric/prototype operands, entities, HTML and
+diagnostic-related spelling remain authored even when a Db-normalized
+alternative exists.
 
 [fixture: chains-and-line-wrapping/long-chain] [fixture:
-chains-and-line-wrapping/order-repeated]
+chains-and-line-wrapping/order-repeated] [fixture:
+chains-and-line-wrapping/repeated-edges]
 
 Input (escaped): `"agentflow-beta TB\nA[first]\nA[second]"`.
 
@@ -2476,10 +2505,14 @@ between a keyword and what it takes, as Prettier prints `return  x;` as
 also where a quoted tooltip spans lines. The tooltip's line breaks and later
 columns are characters of its string value, so they stay as written. A line
 break in a gap, or between the blank parentheses of `f(` and `)`, keeps the
-statement as written.
+statement as written; for `click A` followed by a line `cb`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Values that follow
+one another: one space between) gives `click A cb` on one line, which the
+released version does not print.
 
 [fixture: click-statements/string-over-lines-keyword-gap] [fixture:
-click-statements/callback-parentheses-over-lines]
+click-statements/callback-parentheses-over-lines] [fixture:
+multiline-statements-and-values/multiline-click]
 
 Input (escaped): `"agentflow-beta TB\nA\nclick   A cb\n"`.
 

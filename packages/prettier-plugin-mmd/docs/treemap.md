@@ -186,8 +186,14 @@ this form: two statements on one line are printed on lines of their own in a
 of an attribute block also stands on the next line. Keep an empty unterminated
 class name touching its next quoted row, including intervening directives:
 whitespace would consume that row as style. A completed class definition has no
-such contact requirement; semicolon protection still takes precedence. Text
-already owned by a title or class style is one value, not a new statement.
+such contact requirement; semicolon protection still takes precedence, since
+changing only the first leaf's colon to `"style:#red;": 2` in a body that it
+keeps would give the same kind of separator two forms beside `"Following":3` and
+`"Child":4`. Keeping its colon spacing consistent with those leaves corrects the
+form of [rule 1](./printed-form.md#which-kind-a-colon-is), which puts one space
+after a leaf colon, as AGENTS.md (item 4) says of a rule whose form reads worse
+than another form that draws the same. Text already owned by a title or class
+style is one value, not a new statement.
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -202,6 +208,8 @@ already owned by a title or class style is one value, not a new statement.
 [fixture: treemap/statements-one-per-line/block-adjacent]
 
 [fixture: treemap/statements-one-per-line/title-owns-row]
+
+[fixture: semicolons/body-kept]
 
 Input (escaped): `"treemap\"Top\"  \"Left\":1   \"Right\",2\"Last\""`.
 
@@ -228,7 +236,9 @@ examples that write a space after the colon, 35 write no space before it and
 none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Commas inside NumericLiteral spans, including trailing commas, remain part of
-the number. Trivia-bearing gaps keep their contact.
+the number. Trivia-bearing gaps keep their contact; after a colon, a space
+before a global directive separates the colon from the directive instead of
+joining them as `:%%`.
 
 [fixture: treemap/separators/colon]
 
@@ -250,12 +260,14 @@ treemap
 
 ### Selectors
 
-Print `"section":::class` and `"leaf": value:::class`. Join trivia-free
-marker/name newlines and add no spaces around `:::`: indentation there is
-forbidden. Keep selector spelling and presence, including one-character and
-keyword-like identifiers. Mermaid.js stores the identifier of a selector in the
-Db as `classSelector`. A one-character or keyword-like identifier is therefore
-kept: replacing or removing it changes that field.
+Print `"section":::class` and `"leaf": value:::class`: putting the marker and
+class name on lines of their own at column one separates the selector from the
+indented section or leaf it modifies. Join trivia-free marker/name newlines and
+add no spaces around `:::`: indentation there is forbidden. Keep selector
+spelling and presence, including one-character and keyword-like identifiers.
+Mermaid.js stores the identifier of a selector in the Db as `classSelector`. A
+one-character or keyword-like identifier is therefore kept: replacing or
+removing it changes that field.
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -423,13 +435,17 @@ space in [flowchart](./flowchart.md#whitespace-between-tokens) and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same gap before a non-null style. Plain maximal separator whitespace may
 cross blank lines; join it even when the literal looks like another row or class
-definition. The AST already owns that text as style. Keep the line breaks in
-separator gaps containing comments/directives and align their standalone trivia
-and style continuation one level inside `classDef`, so the style remains visibly
-attached to its definition. The maximal separator discards this indentation; the
-style value itself is unchanged. Inline native comments that already supply an
-indentation run and semicolon-protected segments of a statement over several
-lines retain their existing columns.
+definition, because
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the one-space gap before a style, as in
+[flowchart](./flowchart.md#whitespace-between-tokens) and
+[ER](./er.md#styles-and-classes) diagrams. The AST already owns that text as
+style. Keep the line breaks in separator gaps containing comments/directives and
+align their standalone trivia and style continuation one level inside
+`classDef`, so the style remains visibly attached to its definition. The maximal
+separator discards this indentation; the style value itself is unchanged. Inline
+native comments that already supply an indentation run and semicolon-protected
+segments of a statement over several lines retain their existing columns.
 
 [fixture: treemap/style-gaps/spaces]
 
@@ -795,10 +811,14 @@ diagram. Text that no part of the layout holds stays as written. A statement
 over several lines whose lines, joined with one space or with nothing, could
 change which `;` the line rule ignores keeps the text of each segment, up to its
 last kept `;`, as written; any other statement over several lines is formatted
-like one on a single line.
+like one on a single line, with the one-space gap before a non-null style that
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+from [flowchart](./flowchart.md#whitespace-between-tokens) and
+[ER](./er.md#styles-and-classes) diagrams.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture: semicolons/protected-class-column]
+[fixture: semicolons/style-gap-joined]
 
 Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line

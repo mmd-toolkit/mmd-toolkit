@@ -324,6 +324,7 @@ function sequenceBlockRules(
       sequenceStatements,
     ),
     isDroppedAtTopLevel: sequenceStatements.isDroppedAtTopLevel,
+    dropsTrailingLineSeparators: true,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
   }

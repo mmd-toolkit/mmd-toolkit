@@ -100,8 +100,9 @@ pie
 区分は `"label": value` とし、コロンはラベルに接し、後ろに空白 1 つを置きます。
 幅に合わせた整列はしません。
 区分のコロンはキーのコロンで、後ろに続くものは前のラベルのただ 1 つの値です。
-そのため、空白は Prettier がキーのコロンの隣に印字する形（前に空白なし、
-後ろに空白 1 つ）です。
+そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+Prettier がキーのコロンの隣に印字する空白、前に空白なし、
+後ろに空白 1 つを与えます。
 コロンの前に空白を置いて書く
 [Mermaid の pie の例](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/pie.md#L68-L73)
 とは違う形です。
@@ -681,7 +682,16 @@ ignored
 共有する範囲・境界の理由を適用します。
 `Root` のディレクティブとは別です。
 空・句読点だけ・複数行の形、コロン・数値・指定前の隙間、内部の大域的な注釈類、
-5種類の文の `textAfter` を保持します。
+5種類の文の `textAfter` を保持し、`title T%%{}%%` の空で閉じた後置部分は、
+対象にする版の mermaid.js のどれかがタイトルの文字として読み、
+`T%%{}%%` と描くため残します。
+取り除くとタイトルが `T` に変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: pie/hidden-directives/empty-title-suffix-kept]
+
 数字に接する不適格な閉じは実際のコメントとなるか、
 後の閉じまで続く場合があります。
 境界を加えず、この分類を保持します。
@@ -752,7 +762,7 @@ pie
 行内コメントは同じ行に残します。
 接する行内コメントは接したまま残します。
 独立したコメントは本文の文に揃え、見出し前は先頭列に置きます。
-[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。
@@ -821,7 +831,8 @@ pie
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
 `style` か `classDef` の後の最初の `:` から、
 最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
-その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
+その範囲の隙間と余白は空白の有無を保ち、空白の連続は通常の空白 1 つにします。
+タブで隙間の幅がエディターのタブ設定に左右されるのを避けるためです。
 範囲の外は、この図種の通常の規則に従います。
 どの部分の配置も持たないテキストは、書かれたまま残します。
 たとえば `accDescr {style:#x;y}` を `accDescr {style: #x;y}` にすると、
@@ -836,6 +847,7 @@ mermaid.js が描く説明のテキストが変わります（詳しくは
 [fixture: directives-and-semicolons/stretch-kept-rest-formatted]
 [fixture: directives-and-semicolons/no-stretch-formatted]
 [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]
+[fixture: directives-and-semicolons/protected-description-tab]
 
 保護したヘッダーと本文を分割しません。
 全セミコロン、style/classDef の両段階、
@@ -1035,7 +1047,11 @@ pie
 [バイト順マーク](./compatibility.ja.md#バイト順マーク)を再利用します。
 Prettier は印字前に CR・CRLF を正規化し、後から `endOfLine` を適用します。
 ラベル・ブロック・隠れた形の消費する LF も Mermaid の読みを保ちます。
-LS・PS・NBSP・BOM は値・コメント・無視された部分のモードに従って残します。
+LS・PS・NBSP・BOM は値・コメント・無視された部分のモードに従って残し、
+コメントの中の空白の連なりにある NBSP と BOM を保つ形は、「コメントの本文は、
+印の後から、先頭の空白と中の空白の連なりも含めて、
+書かれたまま印字する」と述べる
+[規則 1](./printed-form.ja.md#1-記号の横の空白)によります。
 LS・PS は pie の区切りではなく、文字列、共通値、コメント、
 無視された部分の内部では内容で、構造上の位置では不正なので、
 そこで分割しても置換してもいけません。
@@ -1043,6 +1059,8 @@ LS・PS は pie の区切りではなく、文字列、共通値、コメント�
 保護範囲外の共通値は、
 両端の [仕様で定義する共通の空白](../../spec/docs/common.ja.md#表記)
 を除きます。
+
+[test: pie: comment-interior-nbsp-bom]
 
 [corpus fixture: pie/review-common-all-whitespace-trim]
 

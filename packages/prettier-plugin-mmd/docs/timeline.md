@@ -158,6 +158,12 @@ which is then an event statement (see [Event statements](#event-statements)).
 statements-one-per-line/empty-description-block-then-event]
 
 A directive between two statements on a line moves with the statement after it.
+The nonempty one-line description block before the directive takes the colon
+form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
+used at least twice as often as any other in the examples of the pinned
+mermaid.js: these examples use the colon three times and a one-line block never
+(see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: statements-one-per-line/directive-after-statement]
 
@@ -903,8 +909,9 @@ run of spaces and tabs is one space, nothing is added where the source has no
 whitespace, and every other whitespace character stays where it is, also after
 the `}` of a description block on one line. `timeline TD    title T` is printed
 `timeline TD title T`, and `timeline TD`, U+00A0, and `title T` stays as it is.
-The gap before a comment that ends the line, and around a directive in it, is
-printed so too.
+Between `TD` and `title`, a wider gap marks no boundary beyond the one space
+that separates the words elsewhere on the line. The gap before a comment that
+ends the line, and around a directive in it, is printed so too.
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
 [fixture: header-and-direction/gap-after-the-direction-tab-formatted] [test:
@@ -988,12 +995,15 @@ of it as the text of a period: its text lines are indented as in any block, its
 line break between its braces (`accDescr {` and `}`), where the printed `{}`
 would join the lines, and a blank line in it stays as one. The statements after
 the `}` stay on its line, one after another, and the gaps between them are
-printed in the same form.
+printed in the same form: the closing brace already marks the end of the block,
+so a wider gap before the following period adds no boundary.
 
 [fixture:
 header-and-direction/description-block-over-lines-on-the-header-line-formatted]
 [fixture:
 header-and-direction/description-block-over-lines-then-period-on-the-header-line-formatted]
+[fixture:
+header-and-direction/description-block-over-lines-wide-gap-before-period]
 [fixture:
 header-and-direction/description-block-over-lines-then-block-over-lines-on-the-header-line-formatted]
 [fixture:
@@ -1632,14 +1642,21 @@ directives/statement-after-directive-line]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. The nonempty one-line description blocks before the
+directives take the colon form under [rule 3](./printed-form.md#3-a-spelling),
+which selects the spelling used at least twice as often as any other in the
+examples of the pinned mermaid.js: these examples use the colon three times and
+a one-line block never (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: timeline/directives/whitespace-on-both-sides-collapsed]
 
 A directive between two units stays in its authored gap, placed as under
-[Directives](#directives). Structural continuation columns follow
-[Multi-line statements](#multi-line-statements). A directive inside a value is
-part of that text.
+[Directives](#directives); before a directive after an event and before the next
+colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one
+space before a comment between two things. Structural continuation columns
+follow [Multi-line statements](#multi-line-statements). A directive inside a
+value is part of that text.
 
 [fixture: directives/between-units] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]

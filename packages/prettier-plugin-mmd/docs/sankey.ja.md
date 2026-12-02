@@ -18,7 +18,7 @@ fixture の置き方と確かめ方は、
 
 ### インデント
 
-ヘッダー、記録、コメント行、指令の行は、[ヘッダーより前の行は、
+ヘッダー、記録、コメント行、指令の行は、ヘッダーより前の行は、
 書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
@@ -147,6 +147,7 @@ mermaid.js の行の規則は、`style` か `classDef` と、その後ろの `:`
 そのため、そのような行の `:` とその後の `#` の間の空白は、
 コンマの周りにあっても、あるかないかを保ち、あるところは空白 1 つにします。
 規則が問うのは空白があるかどうかで、いくつあるかではないからです。
+コンマがすでに欄の境界を示すので、余白を広げても後続の欄が遠ざかるだけです。
 行のそれ以外の空白は、どの `;` が無視されるかを変えません。
 
 [fixture: commas/style-line-colon-and-hash-in-two-fields-kept]
@@ -438,11 +439,21 @@ mermaid.js はそれを拒否します。
 
 [fixture: header/directive-glued-to-the-header]
 
-ヘッダーの前のコメント行と指令の行、後ろのコメント行は、その場所に残します。
+ヘッダーの前のコメント行と指令の行、後ろのコメント行は、その場所に残しますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) の「行末」の行は、
+そこに空白を置かず、ヘッダーの前のコメント行の末尾の空白を除く形を与えるのに、
+公開版はその形を印字しません。
+ヘッダーの前の指令については、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[空行](#空行)のとおりにテキストの先頭の空行を除きます。
+ヘッダーの後のコメント行は、同じ規則の「ブロックの中の行」の行により、
+周りの行と同じ段、
+つまりレコードと同じ第 1 列に置きます（[インデント](#インデント) を参照）。
 
 [fixture: header/comment-line-before-the-header]
 [fixture: header/directive-line-before-the-header]
 [fixture: header/comment-lines-after-the-header]
+[fixture: header/directive-leading-blank-line]
 
 入力
 ([header/leading-whitespace-dropped-input.mmd](../tests/fixtures/sankey/header/leading-whitespace-dropped-input.mmd)):

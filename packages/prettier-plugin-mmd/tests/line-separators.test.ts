@@ -767,6 +767,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>B:   x\u2028%% c\nC->>D: y\n",
   ],
   [
+    "a `%%` comment line after U+2028 after a message with one space, which joins the next line",
+    "sequenceDiagram\nA->>B: x\u2028%% c\nC->>D: y\n",
+    "sequenceDiagram\n  A->>B: x\u2028%% c\nC->>D: y\n",
+  ],
+  [
     "a `%%` comment line after U+2028 at the end of a block header",
     "sequenceDiagram\nalt a\u2028%% c\n b\nA->>B: x\nend\n",
     "sequenceDiagram\n  alt a\u2028%% c\n b\n    A ->> B: x\n  end\n",
@@ -830,6 +835,76 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "an ignored entity semicolon before U+2028 keeps end with its description block before and",
     "sequenceDiagram\npar outer\nloop x\nA->>B: body\naccDescr {style:#x} end #ab1;\u2028\nand other\nA->>C: other\nend\n",
     "sequenceDiagram\n  par outer\n    loop x\n      A ->> B: body\n      accDescr {style:#x} end #ab1;\u2028\n  and other\n    A ->> C: other\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2029end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end #;\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2028end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end #;\n",
+  ],
+  [
+    "a space and U+2029 between an accDescr block and an end whose comment ends in `#;`",
+    "sequenceDiagram\nloop x\naccDescr {style: x} \u2029end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end #;\n",
+  ],
+  [
+    "U+2029 between an accDescr block over lines and an end whose comment ends in `#;`",
+    "sequenceDiagram\nloop x\naccDescr {\nfirst\nsecond\n}\u2029end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr {\n      first\n      second\n    }\n  end #;\n",
+  ],
+  [
+    "U+2028 between an accDescr block over lines and an end whose comment ends in `#;`",
+    "sequenceDiagram\nloop x\naccDescr {\nfirst\nsecond\n}\u2028end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr {\n      first\n      second\n    }\n  end #;\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end whose comment ends in `#;`, in a block in a block",
+    "sequenceDiagram\nloop x\nalt y\naccDescr {style: x}\u2029end #;\nend\n",
+    "sequenceDiagram\n  loop x\n    alt y\n      accDescr: style: x\n    end #;\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end without a comment",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2029end\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end with a `%%` comment",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2029end %% c\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end %% c\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nalt x\nA->>B: y\naccDescr {style: x}\u2029else #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  alt x\n    A ->> B: y\n    accDescr: style: x\n  else #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\npar x\nA->>B: y\naccDescr {style: x}\u2029and #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  par x\n    A ->> B: y\n    accDescr: style: x\n  and #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\ncritical x\nA->>B: y\naccDescr {style: x}\u2029option #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  critical x\n    A ->> B: y\n    accDescr: style: x\n  option #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nalt x\nA->>B: y\naccDescr {style: x}\u2028else #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  alt x\n    A ->> B: y\n    accDescr: style: x\n  else #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\npar x\nA->>B: y\naccDescr {style: x}\u2028and #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  par x\n    A ->> B: y\n    accDescr: style: x\n  and #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\ncritical x\nA->>B: y\naccDescr {style: x}\u2028option #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  critical x\n    A ->> B: y\n    accDescr: style: x\n  option #;\n    A ->> B: z\n  end\n",
   ],
   [
     "U+2029 at the end of the text of a box",
@@ -1669,6 +1744,16 @@ const classLineSeparatorExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "U+2028 between a class relation end and its line",
+    "classDiagram\nA <|\u2028-- B\n",
+    "classDiagram\n  A <|\u2028-- B\n",
+  ],
+  [
+    "U+2029 between a class relation line and its end",
+    "classDiagram\nA --\u2029* B\n",
+    "classDiagram\n  A --\u2029* B\n",
+  ],
   [
     "U+2028 inside the brackets of a class label",
     'classDiagram\nclass D[ "x"\u2028]\n',
@@ -5807,6 +5892,29 @@ async function expectKept(
     ),
   ).toEqual(dbBefore)
 }
+
+it("flowchart description block before a removed comment after U+2029", async () => {
+  await expectKept(
+    "flowchart TD\naccDescr {a}\u2029%% c\n",
+    "flowchart TD\n  accDescr: a\n  %% c\n",
+  )
+})
+
+/**
+ * Interior comment characters follow rule 1's text-after-the-mark rule
+ * (docs/pie.md, Line terminators and unicode).
+ */
+describe("characters inside comment text", () => {
+  it.each([
+    [
+      "pie: comment-interior-nbsp-bom",
+      'pie\n%% c\u00a0\ufeff d\n"A":1\n',
+      'pie\n  %% c\u00a0\ufeff d\n  "A": 1\n',
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
 
 /**
  * Each example is a timeline with U+2028 or U+2029: they are whitespace

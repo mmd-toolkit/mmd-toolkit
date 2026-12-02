@@ -455,9 +455,12 @@ mermaid.js takes the whole text as the name of the box.
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/box-text-runs-collapsed]
 
-The data block of a participant, `@{ ... }`, touches its id: mermaid.js reads
-the same diagram with whitespace between them as without, so the whitespace is
-dropped, also a no-break space, an ideographic space or a byte order mark.
+The data block of a participant, `@{ ... }`, touches its id, also where a
+no-break space, an ideographic space or a byte order mark stood between them:
+some of the versions that count reject `participant A` followed by a no-break
+space and `@{ "type": "queue" }`, but accept `participant A@{ "type": "queue" }`
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: no-break space between the id of a participant and its data block] [test:
 byte order mark between the id of a participant and its data block] [test:
@@ -1691,7 +1694,11 @@ characters as escapes too (see
 - Between a comment and the comment line that follows it on the same line, and
   between the end of a statement or of a block header and such a comment line. A
   diagram comment goes on past such a comment line to the next line, so a line
-  break in place of the character would turn the text after it into a statement.
+  break in place of the character would turn the text after it into a statement,
+  and a space would keep the comment line in the text before it: `A->>B: x`,
+  U+2028, `%% c`, a line break, and `C->>D: y` are one message, and every
+  version that counts draws another figure when a space or a line break stands
+  in place of the U+2028.
 
   [corpus fixture: sequence/lex-hash-comment-across-comment-line]
 
@@ -1723,42 +1730,44 @@ characters as escapes too (see
 
   [test: a `#` comment after U+2028, which joins no lines] [test: a `%%` comment
   line after U+2028, which joins the next line] [test: a `%%` comment line after
-  U+2028 at the end of a block header] [test: a `%%` comment line after U+2028
-  at the end of a participant] [test: U+2029 after a comment that a comment line
-  follows] [test: U+2028 after a `%%` comment that a comment line follows]
-  [test: U+2029 after a `%` comment that a comment line follows] [test: a `#`
-  comment and a comment line after U+2028 inside a message text] [test: a `#`
-  comment after U+2028 after a note] [test: a `#` comment after U+2028 after a
-  block header] [test: a `#` comment after U+2028 after a link] [test: a `#`
-  comment after U+2028 after a participant with an alias] [test: a `#` comment
-  after U+2028 after the header of the diagram] [test: a `#` comment after
-  U+2028 after autonumber] [test: a `#` comment after U+2028 after a box without
-  a text] [test: a `#` comment after U+2028 after the id of a participant]
-  [test: a `#` comment after U+2028 after the id of a create] [test: a `#`
-  comment after U+2028 after the id of a destroy] [test: a `#` comment after
-  U+2028 after activate and deactivate] [test: a `#` comment after U+2028 after
-  accTitle] [test: a `#` comment after U+2028 after an accDescr line] [test: a
-  `#` comment after U+2028 after a title] [test: a `#` comment after U+2028
-  after a box with a text] [test: a `#` comment after U+2028 after an actor and
-  a data block] [test: a `#` comment after U+2028 after links, properties, and
-  details] [test: a `#` comment after U+2028 after block headers and end] [test:
-  a `#` comment after U+2028 after an accDescr block] [test: a `#` comment after
-  U+2028 after autonumber off] [test: a `#` comment after U+2029 after a message
-  and a note] [test: a `#` comment after U+2029 where the character stays]
-  [test: a `#` comment after U+2029 after an actor and a data block] [test: a
-  `#` comment after U+2029 after links, properties, and details] [test: a `#`
-  comment after U+2029 after block headers and end] [test: a `#` comment after
-  U+2029 after an accDescr block] [test: a `#` comment after U+2029 after
-  autonumber off] [test: a `#` comment after U+2029 after a link, an alias, and
-  the header] [test: a `#` comment after U+2028 after the id of an actor] [test:
-  a `#` comment after U+2029 after the id of a create and a destroy] [test: a
-  `#` comment after U+2028 after autonumber 5 and a space] [test: a `#` comment
-  after U+2029 after autonumber 5 and a space] [test: a `#` comment after U+2028
-  after a create with an alias] [test: a `#` comment after U+2029 after the id
-  of an actor] [test: a `#` comment after U+2029 after autonumber] [test: a `#`
-  comment after U+2029 after a box without a text] [test: a `#` comment after
-  U+2028 and U+2029 after a data block that is read as a name] [test: autonumber
-  5, U+2028, and a `#` comment] [test: autonumber 5, U+2029, and a `#` comment]
+  U+2028 after a message with one space, which joins the next line] [test: a
+  `%%` comment line after U+2028 at the end of a block header] [test: a `%%`
+  comment line after U+2028 at the end of a participant] [test: U+2029 after a
+  comment that a comment line follows] [test: U+2028 after a `%%` comment that a
+  comment line follows] [test: U+2029 after a `%` comment that a comment line
+  follows] [test: a `#` comment and a comment line after U+2028 inside a message
+  text] [test: a `#` comment after U+2028 after a note] [test: a `#` comment
+  after U+2028 after a block header] [test: a `#` comment after U+2028 after a
+  link] [test: a `#` comment after U+2028 after a participant with an alias]
+  [test: a `#` comment after U+2028 after the header of the diagram] [test: a
+  `#` comment after U+2028 after autonumber] [test: a `#` comment after U+2028
+  after a box without a text] [test: a `#` comment after U+2028 after the id of
+  a participant] [test: a `#` comment after U+2028 after the id of a create]
+  [test: a `#` comment after U+2028 after the id of a destroy] [test: a `#`
+  comment after U+2028 after activate and deactivate] [test: a `#` comment after
+  U+2028 after accTitle] [test: a `#` comment after U+2028 after an accDescr
+  line] [test: a `#` comment after U+2028 after a title] [test: a `#` comment
+  after U+2028 after a box with a text] [test: a `#` comment after U+2028 after
+  an actor and a data block] [test: a `#` comment after U+2028 after links,
+  properties, and details] [test: a `#` comment after U+2028 after block headers
+  and end] [test: a `#` comment after U+2028 after an accDescr block] [test: a
+  `#` comment after U+2028 after autonumber off] [test: a `#` comment after
+  U+2029 after a message and a note] [test: a `#` comment after U+2029 where the
+  character stays] [test: a `#` comment after U+2029 after an actor and a data
+  block] [test: a `#` comment after U+2029 after links, properties, and details]
+  [test: a `#` comment after U+2029 after block headers and end] [test: a `#`
+  comment after U+2029 after an accDescr block] [test: a `#` comment after
+  U+2029 after autonumber off] [test: a `#` comment after U+2029 after a link,
+  an alias, and the header] [test: a `#` comment after U+2028 after the id of an
+  actor] [test: a `#` comment after U+2029 after the id of a create and a
+  destroy] [test: a `#` comment after U+2028 after autonumber 5 and a space]
+  [test: a `#` comment after U+2029 after autonumber 5 and a space] [test: a `#`
+  comment after U+2028 after a create with an alias] [test: a `#` comment after
+  U+2029 after the id of an actor] [test: a `#` comment after U+2029 after
+  autonumber] [test: a `#` comment after U+2029 after a box without a text]
+  [test: a `#` comment after U+2028 and U+2029 after a data block that is read
+  as a name] [test: autonumber 5, U+2028, and a `#` comment] [test: autonumber
+  5, U+2029, and a `#` comment]
 
 - Right after a directive that is not closed. The free text of such a directive,
   as in `%%{init: {}`, stops before the character: with the character printed as
@@ -1798,6 +1807,37 @@ characters as escapes too (see
   [test: U+2028 after the `end` of a block of a sequence diagram] [test: U+2029
   and whitespace around it after the last `end` of a sequence diagram]
 
+- Between a statement and the `end` of its block or a divider (`else`, `and`,
+  `option`), where the `end` or the divider goes to a line of its own, also
+  where its comment ends in `#;`: `accDescr {style: x}`, U+2029, and `end #;` is
+  printed as `accDescr: style: x` and `end #;` on lines of their own, with the
+  character dropped. mermaid.js reads the character there as whitespace. No rule
+  gives it a form: Prettier reads it as a line break in JavaScript and keeps it
+  in YAML and Markdown. The released version drops it, as it does in the item
+  After the `end` of a block and before an `end` that has no comment or a `%%`
+  comment (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+  [test: U+2029 between an accDescr block and an end whose comment ends in `#;`,
+  which goes to a line of its own] [test: U+2028 between an accDescr block and
+  an end whose comment ends in `#;`, which goes to a line of its own] [test: a
+  space and U+2029 between an accDescr block and an end whose comment ends in
+  `#;`] [test: U+2029 between an accDescr block over lines and an end whose
+  comment ends in `#;`] [test: U+2028 between an accDescr block over lines and
+  an end whose comment ends in `#;`] [test: U+2029 between an accDescr block and
+  an end whose comment ends in `#;`, in a block in a block] [test: U+2029
+  between an accDescr block and an end without a comment] [test: U+2029 between
+  an accDescr block and an end with a `%%` comment] [test: U+2029 between an
+  accDescr block and an else whose comment ends in `#;`, which goes to a line of
+  its own] [test: U+2029 between an accDescr block and an and whose comment ends
+  in `#;`, which goes to a line of its own] [test: U+2029 between an accDescr
+  block and an option whose comment ends in `#;`, which goes to a line of its
+  own] [test: U+2028 between an accDescr block and an else whose comment ends in
+  `#;`, which goes to a line of its own] [test: U+2028 between an accDescr block
+  and an and whose comment ends in `#;`, which goes to a line of its own] [test:
+  U+2028 between an accDescr block and an option whose comment ends in `#;`,
+  which goes to a line of its own]
+
 - Between two parts of a statement, in every diagram type: the whitespace
   between them stays as written when it holds a U+2028 or U+2029, since the
   character is not whitespace to every rule of mermaid.js (`class A`, U+2028,
@@ -1836,7 +1876,10 @@ characters as escapes too (see
 A line that dropping a `;` would change the end of, or the `;` that the line
 rule ignores in, is printed as written: a `;` after a directive that is not
 closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between a keyword and what it takes (`participant B`), and the released version
+does not print that spacing inside the protected line.
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-06349fee] [corpus
 fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
@@ -2025,9 +2068,11 @@ since its text includes indentation. Joining regions also stay as written: every
 version that counts accepts `accDescr`, U+2028, `%% c`, a line break, and
 `{ D }`, but rejects the same text with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-A line break stays where joining it, with one space or with nothing, could
-change which `;` the line rule ignores (`style ->>`, a line break, and
-`B: x:#y;` is drawn with another message when joined; see
+A message that a comment line after U+2028 joins to the next line stays as
+written, for the reason that [Line separators](#line-separators) gives. A line
+break stays where joining it, with one space or with nothing, could change which
+`;` the line rule ignores (`style ->>`, a line break, and `B: x:#y;` is drawn
+with another message when joined; see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and where a `;` decides the end of the last line; any other line break is joined
 as usual, also in a statement that holds a `;`.
@@ -2275,7 +2320,13 @@ because changing it would change the diagram or the input would be rejected:
 - a statement protected by a semicolon line or a joining comment region
   (statements that a `;` joins on the line of a participant with a data block
   are rejected when split; see
-  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+  although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+  space between a keyword and what it takes (`participant B`), and the released
+  version does not print that spacing inside the protected line;
+
+  [fixture: statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
+
 - the whitespace before the first line break of a gap containing trivia;
 - whether whitespace is written before a `%%` comment after `autonumber 5`, and
   a U+2028 or U+2029 between a comment and a comment line after it;
