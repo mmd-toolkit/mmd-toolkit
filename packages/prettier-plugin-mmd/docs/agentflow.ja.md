@@ -46,12 +46,11 @@ mermaid.js が `TD` を `TB` と同じように扱うようになった版より
 [対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版)
 を参照してください。
 agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
-方向の省略は保ちますが、
+方向の省略は書かれたまま印字しますが、
 [規則 3](./printed-form.ja.md#3-綴り)が与えるのは `agentflow-beta TB` です。
 mermaid.js の文書の例は、見出し 12 個のすべてに方向を書き（`TB` が 10 回、
 `LR` が 2 回）、数える版は、2 つを同じに描きます。
-リリース済みの版は、この形を印字しません。
-記号と次行のLRは頂点のままです。
+記号の方向は書かれたまま、次の行の LR は頂点のままです。
 見出しに続くディレクティブの後にある方向も、ほかの方向と同じに印字します。
 `TD` は `TB` になり、
 `agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%%TB`

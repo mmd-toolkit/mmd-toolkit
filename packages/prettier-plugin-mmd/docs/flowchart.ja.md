@@ -3644,18 +3644,23 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/statement-td-kept-with-other-header]
 [fixture: direction/statement-values-kept]
 
-方向のない見出し（`flowchart` や `graph` だけ）は書かれたまま残しますが、
+方向のない見出し（`flowchart`、`graph`、
+`flowchart-elk` だけ）は書かれたまま印字しますが、
 [規則 3](./printed-form.ja.md#3-綴り)が与えるのは `TD` です。
-mermaid.js の文書の例に、方向のない見出しはありません。
+mermaid.js の文書の例は、方向のない見出しを 1 回（設定の頁で）書き、
+ほかのすべてに方向を書いています。
 数える版は、`TD` があってもなくても同じ図を描きます。
-例外は、上で述べた種類の subgraph がある flowchart で、
-10.9.8 と 11.7.0 は `TD` の有無で違う図を描くので、
+ただし、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表が挙げる場合は、版によって違う図を描くので、
 その見出しは書かれたまま残します。
-それ以外の flowchart では、規則 3 が与える形を、リリース済みの版は印字しません。
 
 [fixture: direction/header-no-direction-kept]
 [fixture: direction/header-graph-no-direction-kept]
+[fixture: direction/header-elk-no-direction-kept]
 [fixture: direction/header-no-direction-unlinked-subgraph-kept]
+[fixture: direction/header-no-direction-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 `direction` の文は書かれたまま残します。
 mermaid.js は subgraph の中の `direction` の文の `TD` を、
