@@ -150,12 +150,13 @@ The wrong forms of this section are listed in
 
 - A sentence states what the formatter prints and why, and is true whenever it
   is read (the section [Documents](../conventions/SKILL.md#documents) of the
-  skill `conventions`). A form that no rule of the printed-form document gives
-  is written as the form that is printed: no reason, no sentence that no rule
-  gives it, and no word of how long it is printed so. How such a form is decided
-  is said once, in section 4 of the printed-form document. Wrong: "no rule gives
-  the form, so the form that the released version prints stays until it is
-  decided".
+  skill `conventions`). What prints is the formatter, not a released version of
+  it: a sentence about a release is false once the next one prints otherwise. A
+  form that no rule of the printed-form document gives is written as the form
+  that is printed: no reason, no sentence that no rule gives it, and no word of
+  how long it is printed so. How such a form is decided is said once, in section
+  4 of the printed-form document. Wrong: "no rule gives the form, so the form
+  that the released version prints stays until it is decided".
 - A form that a rule gives and the formatter does not print is written as both
   facts: what the formatter prints, and the form that the rule gives, with the
   facts that rule needs. No word says when the print changes.
@@ -280,9 +281,10 @@ wrong forms of this section are listed in
 [references/wrong-forms.md, section 4](references/wrong-forms.md#4-reviewing-a-change-of-these-documents).
 
 - When a finding names a phrase as no reason, every rules document, English and
-  Japanese, is searched for the phrase and its variants in the same report. The
-  search for a person given as a reason uses: user, chose, choice, decided,
-  author, writer, written text, chosen
+  Japanese, is searched for the phrase and its variants in the same report, with
+  the lines of each paragraph joined first, since a search of each line misses a
+  phrase that a line break splits. The search for a person given as a reason
+  uses: user, chose, choice, decided, author, writer, written text, chosen
   form, ユーザー, 選んだ, 選択, 作者, 書き手, 書かれた文, 書いた形.
 - Each added reason is read with the lines around it: it stands after the
   sentence that it explains, the linked section holds both, every cell of an

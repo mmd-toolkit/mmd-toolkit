@@ -72,6 +72,8 @@ Contents:
   until it is decided", in the rules documents.
 - "The list of undecided forms (D35)", and "whoever is working on the formatter
   does not decide that alone", in the printed-form document.
+- "The released version keeps it as written" as the printed form of a rules
+  document; it is false once a later release prints otherwise.
 - A reason for the directives at the start of a text that left most of the cells
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to
@@ -162,6 +164,9 @@ Contents:
 ## 4. Reviewing a change of these documents
 
 - A review that read only the diff of the last commit, not the whole change.
+- A search for "until it is decided" that took 「決まるまで」 only and
+  left「決めるまで」 and 「公開済みの版」 in the Japanese documents; a search of
+  each line that missed "No rule gives" split over two lines.
 - A review that did not list the premises `B; end; A@{` and a line that
   continues the statement before it.
 - A phrase flagged in the pie document only, where the printed-form document and
