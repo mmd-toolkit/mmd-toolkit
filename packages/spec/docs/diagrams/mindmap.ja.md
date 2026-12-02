@@ -283,10 +283,11 @@ mermaid.js がディレクティブを取り除いた後のテキストを読む
 字句解析器がテキストを読む前に取り除かれます。
 [コメント行](../common.ja.md#コメント行) を参照してください。
 コメント行はその改行ごと取り除かれ、ディレクティブはその行を空にします。
-閉じていないディレクティブはテキストの残りを取ります。
+閉じないディレクティブは、その引数の後で終わります。
 [ディレクティブの位置](../common.ja.md#ディレクティブの位置)
 を参照してください。
 `  a`、行 `%%{x`、行 `  b` はノード b を持ちません。
+ディレクティブが、次の行の語 `b` をその引数として取るからです。
 `style` の規則に合う行（詳しくは
 [`style` 行と `classDef` 行](../common.ja.md#style-行と-classdef-行)
 を参照）では、最後の `;` が無視され、
@@ -308,7 +309,7 @@ mermaid.js は 2 つの部分を 1 つとして読みます。
 [fixture: mindmap/db-comment-line-indented-deeper]
 [fixture: mindmap/db-directive-line-between-nodes]
 [fixture: mindmap/db-directive-line-indented]
-[fixture: mindmap/tokens-unclosed-directive-takes-rest]
+[fixture: mindmap/tokens-unclosed-directive-takes-next-word]
 [fixture: mindmap/tokens-ignored-semicolon-in-node-text]
 [fixture: mindmap/tokens-ignored-semicolon-in-shape-text]
 [fixture: mindmap/tokens-ignored-semicolon-in-string]

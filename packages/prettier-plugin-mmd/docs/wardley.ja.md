@@ -2925,6 +2925,13 @@ Db で LF 後の字下げが取り除かれるためです。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は、テキストの行の間の改行を残します。
+mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
+その間の空行は、規則 1 の「空行」の行が与えます。
+空行の連なりは 1 つにし、ブロックの頭と終わりには空行を置きません。
+リリース済みの版は、空行の連なりと、
+ブロックの頭と終わりの空行を書かれたまま残し、
+これはその行が与える形ではありません。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有処理で取り除かれるコメント領域は、
@@ -2951,6 +2958,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照してください。
 
+[fixture: wardley/accessibility/blank-lines-at-the-ends-kept]
+[fixture: wardley/accessibility/blank-line-run-kept]
 [fixture: wardley/accessibility/brace-on-a-later-line]
 
 [fixture: wardley/accessibility/description-closer]
@@ -3033,6 +3042,13 @@ wardley-beta
 共有の `hidden-gap` と block 規則を使い、EOF の余白も保ちます。
 後続部分が LF を消費したら次の文に予備の可視 LF が必要です。
 閉じ記号の余白があれば最初の LF が可視のままになります。
+これは、mermaid.js が規則 1 の空白を許さない所の 1 つです。
+詳しくは
+[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
+を参照してください。
+版ごとの事実は
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+にあります。
 見出しに可視 EOL が不要な例外は、見出し自身の形だけに適用します。
 最初の文が同じ行に残っても、その文には本文側の規則を使います。
 pipeline の開始記号と子文にも可視 LF を保ちます。

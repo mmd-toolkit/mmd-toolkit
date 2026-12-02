@@ -1234,7 +1234,14 @@ ishikawa
 U+3000、U+2028、U+2029 を含みます）、U+0085、U+180E、U+200B です。
 節点の行では、空白とタブを除いたものです。
 空行は落とし、改行 1 つでテキストを終えます。
-閉じていないディレクティブはテキストの終わりまで届き、
+語の引数を持つ閉じていないディレクティブは、その語と後ろの空白だけを取り込み、
+その後ろのテキストはディレクティブの行に乗ります。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+`A`、`%%{x`、`y`、`B`、`C` では、`A`、`B`、`C` が残ります。
+閉じていないディレクティブがテキストの終わりまで届くとき（`%%{init: {`
+のように語の文字で始まらない引数を U+2028 や U+2029 が止めないときなど）は、
 空白でない最後の文字までの残りを取ります。
 ここでは U+2028、U+2029、U+0085、U+180E、U+200B を空白でない文字に数えます。
 その文字の後ろの空白は、文の行でも落とします。
@@ -1250,6 +1257,7 @@ U+00A0、U+1680、U+2000 から U+200A、U+202F、U+205F、U+3000、U+FEFF と�
 [corpus fixture: ishikawa/directive-open-root-eof]
 [fixture: ishikawa/final-newline/final-value-spaces]
 [fixture: ishikawa/final-newline/open-directive-trailing-blanks]
+[fixture: ishikawa/standalone-directives/unclosed-takes-the-next-word]
 [test: an open directive with nothing after it]
 [test: an open directive followed by two spaces]
 [test: an open directive followed by a tab]

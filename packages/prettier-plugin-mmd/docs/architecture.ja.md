@@ -2845,6 +2845,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 `{` のある行は、文の行か、`{` の前にコメントかディレクティブがあるときは、
 文と同じ段の後の行です。
 
+[fixture: architecture/description-blocks/blank-line-run-kept]
 [fixture: architecture/description-blocks/brace-on-a-later-line]
 
 [fixture: architecture/description-blocks/asymmetric]
@@ -3136,6 +3137,10 @@ EOF も文を終えます。
 同じ 2 行からその空白を除いた形を拒否するため保ちます（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+これは、mermaid.js が規則 1 の空白を許さない所の 1 つです。
+詳しくは
+[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
+を参照してください。
 見出し自身の隠れた形の直後だけ予備の LF は不要です。
 見出し行に残った文も、その後置部分の後ろは文と文の境界です。
 複数の後置部分の所有ノードと可視 EOL 後の形を区別し、

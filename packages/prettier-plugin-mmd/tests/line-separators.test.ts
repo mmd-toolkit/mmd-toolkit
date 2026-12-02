@@ -517,9 +517,10 @@ const semicolonExamples: readonly (readonly [string, string, string])[] = [
  *   in place of the U+2029 it is a message. The comment, the comment line, and
  *   the text after it are printed as written, with no indentation. This holds
  *   for each mark of a diagram comment, `#`, `%%`, and `%`.
- * - A directive that is not closed stops before U+2028 and U+2029, which it
- *   takes as whitespace: its line is printed as written, and the next line
- *   goes on as part of the directive, without indentation.
+ * - The free-text argument of a directive that is not closed stops before
+ *   U+2028 and U+2029, which the directive takes as whitespace, as it takes
+ *   them after a word argument: its line is printed as written, and the next
+ *   line goes on the line of the directive, without indentation.
  * - U+2028 and U+2029 as the whitespace character after `title`, and between
  *   two parts of a statement (an id and an arrow, an arrow and an id, an id
  *   and `as`, a `+`, `-`, or `()` and an id, an id and `()`, an id of a note
@@ -859,6 +860,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 after a directive that is not closed",
     "sequenceDiagram\nA->>B: x %%{wrap foo\u2029\nB->>A: y\n",
     "sequenceDiagram\n  A->>B: x %%{wrap foo\u2029\nB->>A: y\n",
+  ],
+  [
+    "U+2028 after a directive that is not closed, before two lines",
+    "sequenceDiagram\nA->>B: x %%{wrap foo\u2028\nB->>A: y\nB->>A: z\n",
+    "sequenceDiagram\n  A->>B: x %%{wrap foo\u2028\nB->>A: y\n  B ->> A: z\n",
   ],
   [
     "a `;` after U+2029 after a directive that is not closed",
@@ -8611,6 +8617,130 @@ describe("a sequence diagram with a line separator", () => {
   it.each(sequenceExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
+})
+
+/**
+ * The free-text argument of a directive that is not closed, as in
+ * `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes
+ * as whitespace, so the line after it goes on the line of the directive and
+ * the lines after that are read as usual; without the character, the argument
+ * runs to the end of the text (docs/compatibility.md, A line that a directive
+ * that is not closed joins).
+ */
+const unclosedFreeTextLineSeparatorExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "ER: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "erDiagram\nA\n%%{init: {}\u2028\nB\nC\n",
+    "erDiagram\n  A\n  %%{init: {}\u2028\nB\n  C\n",
+  ],
+  [
+    "ER: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "erDiagram\nA\n%%{init: {}\u2029\nB\nC\n",
+    "erDiagram\n  A\n  %%{init: {}\u2029\nB\n  C\n",
+  ],
+  [
+    "flowchart: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "flowchart LR\nA\n%%{init: {}\u2028\nB\nC\n",
+    "flowchart LR\n  A\n  %%{init: {}\u2028\nB\n  C\n",
+  ],
+  [
+    "flowchart: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "flowchart LR\nA\n%%{init: {}\u2029\nB\nC\n",
+    "flowchart LR\n  A\n  %%{init: {}\u2029\nB\n  C\n",
+  ],
+  [
+    "Gantt: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "gantt\ntitle T\n%%{init: {\u2028\nsection S\nt1 :a1, 2024-01-01, 1d\n",
+    "gantt\n  title T\n  %%{init: {\u2028\nsection S\n    t1 : a1, 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "gantt\ntitle T\n%%{init: {\u2029\nsection S\nt1 :a1, 2024-01-01, 1d\n",
+    "gantt\n  title T\n  %%{init: {\u2029\nsection S\n    t1 : a1, 2024-01-01, 1d\n",
+  ],
+  [
+    "journey: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "journey\ntitle T\n%%{init: {\u2028\nsection S\nA: 5: me\n",
+    "journey\n  title T\n  %%{init: {\u2028\nsection S\n    A: 5: me\n",
+  ],
+  [
+    "journey: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "journey\ntitle T\n%%{init: {\u2029\nsection S\nA: 5: me\n",
+    "journey\n  title T\n  %%{init: {\u2029\nsection S\n    A: 5: me\n",
+  ],
+  [
+    "timeline: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "timeline\ntitle T\n%%{init: {\u2028\nsection S\n2024 : e\n",
+    "timeline\n  title T\n  %%{init: {\u2028\nsection S\n    2024 : e\n",
+  ],
+  [
+    "timeline: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "timeline\ntitle T\n%%{init: {\u2029\nsection S\n2024 : e\n",
+    "timeline\n  title T\n  %%{init: {\u2029\nsection S\n    2024 : e\n",
+  ],
+  [
+    "requirement: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "requirementDiagram\nrequirement r {\nid: 1\n}\n%%{init: {\u2028\nelement e {\n}\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n  }\n  %%{init: {\u2028\nelement e {\n  }\n",
+  ],
+  [
+    "requirement: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "requirementDiagram\nrequirement r {\nid: 1\n}\n%%{init: {\u2029\nelement e {\n}\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n  }\n  %%{init: {\u2029\nelement e {\n  }\n",
+  ],
+  [
+    "sankey: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "sankey\na,b,1\n%%{init: {\u2028\nc,d,2\ne,f,3\n",
+    "sankey\na,b,1\n%%{init: {\u2028\nc,d,2\ne,f,3\n",
+  ],
+  [
+    "sankey: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "sankey\na,b,1\n%%{init: {\u2029\nc,d,2\ne,f,3\n",
+    "sankey\na,b,1\n%%{init: {\u2029\nc,d,2\ne,f,3\n",
+  ],
+  [
+    "mindmap: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "mindmap\n  root\n    a\n    %%{init: {\u2028\n    b\n    c\n",
+    "mindmap\n  root\n    a\n    %%{init: {\u2028\n    b\n    c\n",
+  ],
+  [
+    "mindmap: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "mindmap\n  root\n    a\n    %%{init: {\u2029\n    b\n    c\n",
+    "mindmap\n  root\n    a\n    %%{init: {\u2029\n    b\n    c\n",
+  ],
+  [
+    "treemap title: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    'treemap\ntitle T \u2028 %%{x\n\n"A":1\u2028\n"B":2\n',
+    'treemap\ntitle T \u2028 %%{x\n\n"A":1\u2028\n"B":2\n',
+  ],
+  [
+    "treemap title: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    'treemap\ntitle T \u2028 %%{x\n\n"A":1\u2029\n"B":2\n',
+    'treemap\ntitle T \u2028 %%{x\n\n"A":1\u2029\n"B":2\n',
+  ],
+  [
+    "pie title: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    'pie\ntitle T %%{x\n"a": 1\u2028\n"b": 2\n',
+    'pie\n  title T %%{x\n"a": 1\u2028\n"b": 2\n',
+  ],
+  [
+    "pie title: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    'pie\ntitle T %%{x\n"a": 1\u2029\n"b": 2\n',
+    'pie\n  title T %%{x\n"a": 1\u2029\n"b": 2\n',
+  ],
+]
+
+describe("a directive with a free-text argument that a line separator stops", () => {
+  it.each(unclosedFreeTextLineSeparatorExamples)(
+    "keeps %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
 })
 
 /** Texts that every version of mermaid.js that counts rejects (docs/sequence.md, Line separators). */

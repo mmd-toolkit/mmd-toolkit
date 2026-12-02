@@ -551,14 +551,20 @@ where a comment or a directive stands before the `{`, a later line at the level
 of the statement. Ordinary description body and standalone comment lines align
 one level inside it: the Db removes indentation after LF. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The whitespace at
-the end of the last line of text is dropped where the closer stands on a line of
-its own, and is printed as one space where the closer follows it on that line.
-Directives and shared removed comment regions keep their complete source.
-Whitespace-only interiors print `{}` because there is no text for interior
-whitespace to surround; tabs, line breaks and Unicode whitespace follow the same
-rule.
+the last one; a line of whitespace only becomes an empty line. Rule 1 keeps the
+line breaks between the lines of text, since mermaid.js keeps them in the value
+and joining two lines changes the description, and the row Blank lines of rule 1
+gives the empty lines among them: a run of them becomes one, and none stands at
+the start or the end of the block. The released version keeps a run of empty
+lines and the empty lines at the start and the end of the block as written,
+which that row does not give. The whitespace at the end of the last line of text
+is dropped where the closer stands on a line of its own, and is printed as one
+space where the closer follows it on that line. Directives and shared removed
+comment regions keep their complete source. Whitespace-only interiors print `{}`
+because there is no text for interior whitespace to surround; tabs, line breaks
+and Unicode whitespace follow the same rule.
 
+[fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed] [fixture:
@@ -566,6 +572,8 @@ title-and-common-values/empty-whitespace-interiors] [test: gitgraph Unicode and
 tab interiors] [fixture: title-and-common-values/block-trailing-whitespace]
 [fixture:
 title-and-common-values/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: gitgraph/title-and-common-values/blank-line-kept] [fixture:
+gitgraph/title-and-common-values/blank-line-run-kept]
 
 Comment/directive-only blocks keep their trivia. Keep every repeated, empty and
 interleaved assignment, including frontmatter fallback. The pinned grammar reads
@@ -831,6 +839,9 @@ follows on the next line, `commit%%{}%% ` keeps its final space, since
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `commit%%{}%%`,
 which some of the versions of mermaid.js that count reject (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+This is one of the places where mermaid.js decides against the whitespace of
+rule 1 (see
+[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 This native form is distinct from a global directive. Keep
 empty/punctuation/multiline contents and earlier string/block ownership. A
 nonqualifying closer can remain inside the form until a later closer, or fall

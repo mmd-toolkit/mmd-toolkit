@@ -491,7 +491,13 @@ mermaid.js が拒否するためです（詳しくは
 を参照してください）。
 通常の後続本文と独立したコメント行は、文より 1 段内側に揃えます。
 改行と内部の空行は保ちます。
-2 つのテキスト行の間の空行の連なりは、書かれたまま残します。
+規則 1 は、テキストの行の間の改行を残します。
+mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
+その間の空行は、規則 1 の「空行」の行が与えます。
+空行の連なりは 1 つにし、ブロックの頭と終わりには空行を置きません。
+リリース済みの版は、空行の連なりと、
+ブロックの頭と終わりの空行を書かれたまま残し、
+これはその行が与える形ではありません。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
@@ -506,6 +512,7 @@ Prettier がブロックを閉じる行を印字する形です。
 注釈類のある内部は残します。
 引用符・バックスラッシュ・隠れた形に見える文字列でも最初の `}` が閉じます。
 
+[fixture: pie/description-blocks/blank-lines-at-the-ends-kept]
 [fixture: pie/description-blocks/brace-on-a-later-line]
 
 [fixture: pie/description-blocks/block-runs]
@@ -651,6 +658,10 @@ Mermaid が読むコメントが隠れたトークンに変わるためです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 EOF の閉じた形には共有の最後の LF を加えられます。
+これは、mermaid.js が規則 1 の空白を許さない所の 1 つです。
+詳しくは
+[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
+を参照してください。
 
 [fixture: pie/hidden-directives/hidden-number-gap]
 [fixture: pie/hidden-directives/hidden-before-colon]

@@ -302,9 +302,7 @@ header, an arrow, a direction of a block arrow, or the name of a class of
 [`directive-as-token-boundary`](../known-divergences/directive-as-token-boundary.md).
 A directive between two units, also glued to them, is allowed: `A%%{init: {}}%%`
 followed by `:2`, `-->B`, or a line feed, `space:` followed by it and `2`, and
-one between the string of a shape or a block arrow and its opening or closing. A
-directive that is not closed runs to the end of the text (see
-[Where a directive is](../common.md#where-a-directive-is)).
+one between the string of a shape or a block arrow and its opening or closing.
 
 [fixture: block/div-directive-in-id] [fixture:
 block/div-directive-inside-direction] [fixture:
@@ -336,9 +334,6 @@ block/db-directive-glued-to-edge] [fixture:
 block/db-directive-line-feed-inside-id] [fixture:
 block/db-directive-spaces-around] [fixture: block/db-directive-class-def-line]
 [fixture: block/db-directive-after-end-of-text] [fixture:
-block/gram-directive-unclosed] [fixture:
-block/db-directive-unclosed-end-of-text] [fixture:
-block/gram-directive-unclosed-word-next-line] [fixture:
 block/gram-directive-empty] [fixture: block/gram-directive-only] [fixture:
 block/db-label-directive] [fixture: block/db-label-directive-line] [fixture:
 block/db-edge-label-directive] [fixture: block/db-tail-node-directive] [fixture:
@@ -352,6 +347,26 @@ block/db-tail-class-directive] [fixture: block/db-tail-style-directive]
 [fixture: block/db-tail-class-def-directive-unclosed] [fixture:
 block/db-tail-composite-end-directive] [fixture:
 block/db-tail-composite-end-keyword-directive]
+
+A directive that is not closed ends after its argument (see
+[Where a directive is](../common.md#where-a-directive-is)). A word argument,
+which may stand on the next line, takes only its word: `A`, a line `%%{x`, a
+line `B`, and a line `C` are the blocks `A` and `C`, while `%%{x` followed by a
+line `B` and nothing else leaves no statement after the header and is rejected.
+A free-text argument, as that of `%%{init: {}`, runs to the end of the text:
+with `%%{init: {}` in place of `%%{x`, the only block is `A`, and with no
+statement before the directive the input is rejected. A U+2028 or a U+2029 stops
+a free-text argument, and the text after it is read: `A`, a line `%%{init: {}`,
+U+2028, and `B`, and a line `C` are the blocks `A`, `B`, and `C`.
+
+[fixture: block/db-directive-unclosed-word-argument-takes-next-word] [fixture:
+block/gram-directive-unclosed-word-argument-takes-only-statement] [fixture:
+block/db-directive-unclosed-free-text-takes-rest] [fixture:
+block/gram-directive-unclosed] [fixture:
+block/gram-directive-unclosed-free-text-takes-next-line] [fixture:
+block/db-directive-unclosed-end-of-text] [fixture:
+block/db-directive-unclosed-free-text-stops-at-line-separator] [fixture:
+block/db-directive-unclosed-free-text-stops-at-paragraph-separator]
 
 A `%%` right after a directive is the text of an id too, as is any `%%` that
 does not start a line (see Comments in

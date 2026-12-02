@@ -3,7 +3,7 @@
   "description": "Third-party tooling for the Mermaid diagram syntax (monorepo)",
   "private": true,
   "license": "MIT",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.25.1",
   "type": "module",
   "repository": {
     "type": "git",
@@ -38,7 +38,7 @@
     "release": "node scripts/copy-license.mjs && changeset publish"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^1.0.1",
+    "@changesets/changelog-github": "^2.0.0",
     "@changesets/cli": "^3.0.3",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.3.0",
     "@eslint/markdown": "^9.0.0",
@@ -49,7 +49,7 @@
     "eslint-plugin-jsdoc": "^65.0.0",
     "eslint-plugin-json-schema-validator": "^6.0.0",
     "eslint-plugin-jsonc": "^3.0.0",
-    "eslint-plugin-markdown-links": "^0.9.1",
+    "eslint-plugin-markdown-links": "^0.11.0",
     "eslint-plugin-n": "^18.0.0",
     "eslint-plugin-node-dependencies": "^2.0.0",
     "eslint-plugin-prettier": "^5.0.0",
