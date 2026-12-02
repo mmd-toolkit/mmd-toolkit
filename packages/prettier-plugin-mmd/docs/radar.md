@@ -3524,6 +3524,23 @@ the statement: the Db removes indentation after LF, so
 it gives the lines inside a block whose indentation the Db does not hold. Keep
 line breaks and interior blank lines, and the whitespace at the end of each line
 of text except the last one; a line of whitespace only becomes an empty line.
+Rule 1 gives the end of a line the form none, and neither the Db of the pinned
+version nor the figure of a version that counts changes without the spaces and
+tabs at the end of a line of text (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also in the places where they meet another rule, which
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+names. The spaces and tabs at the end of the last line of text are dropped, as
+the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
 them in the value and joining two lines changes the description, and the row
 Blank lines of rule 1 gives the empty lines among them: a run of them becomes
@@ -3547,7 +3564,15 @@ radar/description-blocks/brace-on-a-later-line]
 [fixture: radar/description-blocks/block-touching-with-text-fixed] [fixture:
 radar/description-blocks/block-empty-fixed] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
-description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: radar no-break-space-at-line-ends] [test: accessibility blocks: radar
+whitespace-before-line-separators-kept]
 
 [fixture: radar/description-blocks/block-touching-fixed]
 

@@ -334,6 +334,7 @@ ELK の配置のパッケージのどのリリースも、
 | [info](./info.ja.md#hidden-directives)                                                                                                | `title Topic%%{}%%` の末尾に空白 1 つ、次の行に `accTitle: Access`                                                                       | 同じ行の並びから末尾の空白を除く                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、末尾の空白のない形を拒否する                                                         | [fixture: info/hidden-directives/hidden-title-space]                                                                                                                  |
 | [pie](./pie.ja.md#accessibility-lines)                                                                                                | `accTitle: A B`、`A` と `B` の間に空白 3 つ                                                                                              | `accTitle: A B`、間に空白 1 つ                                            | なし                                                  | 10.9.8 が異なるテキストで描く                                                                                            | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept]                                                                                                        |
 | [gitGraph](./gitgraph.ja.md#hidden-directives)                                                                                        | 次行に `commit` が続く `commit%%{}%% `                                                                                                   | 同じ次行が続く `commit%%{}%%`                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 は末尾の空白のない行を拒否する                                                           | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                          |
+| [gitGraph](./gitgraph.ja.md#title-and-common-values)                                                                                  | `accDescr {`、`x` と空白 2 つ、改行、`y`、`}`                                                                                            | 行末の空白のない同じ形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が文字を違って描く                                                                                                | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                                                                                                 |
 | [gitGraph](./gitgraph.ja.md#authored-values)                                                                                          | `commit id:"Alpha Beta"` と並ぶ `commit id:"Alpha  Beta"`                                                                                | 連なりを空白 1 つ                                                         | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が 2 つを 1 つの commit に描く                                                   | [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept]                                                                                                       |
 | [gitGraph](./compatibility.ja.md#ヘッダーの後のコロン)                                                                                | 隠れた YAML ブロックの行の前の `gitGraph:%%{init: {}}%%---`                                                                              | `gitGraph%%{init: {}}%%---`                                               | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0、11.17.2、12.0.0、12.3.0 が、コロンのない形を拒否する                                                             | [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]                                                                                                    |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | 値のない `accTitle:` または `accDescr:` と、後ろの行の文（`"A":1`）                                                                      | 規則で印字される文（`"A": 1`）                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、空行・コメント・ディレクティブの後の文を値として読む                                                          | [fixture: pie/accessibility-lines/a11y-next-join-kept]                                                                                                                |
@@ -347,6 +348,7 @@ ELK の配置のパッケージのどのリリースも、
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accTitle: Value %%{`。閉じていない `%%{` と、改行のないテキストの終わりの `%%{}%%` で、どちらも `%%{` の前に空白 3 つ                   | `accTitle: Value %%{`、`accTitle: Value %%{}%%`、`%%{` の前に空白 1 つ    | なし                                                  | 10.9.8 は、`%%{` を title の一部として読む                                                                               | [fixture: pie/accessibility-lines/acc-title-unclosed-empty-directive-gap-kept] [fixture: pie/accessibility-lines/acc-title-empty-directive-no-final-newline-gap-kept] |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accDescr {a} %% c`。ブロックの `}` の後のコメント                                                                                       | `accDescr: a %% c`                                                        | なし                                                  | 10.9.8 は、コロンの形の説明に `%% c` を含めて読む                                                                        | [fixture: pie/description-blocks/block-then-comment]                                                                                                                  |
 | [architecture、cynefin、gitGraph、packet、pie、radar、railroad、treemap、treeView、Wardley](./compatibility.ja.md#1-行の説明ブロック) | `accDescr {a%%literal}`                                                                                                                  | `accDescr: a%%literal`                                                    | なし                                                  | 11.7.0 から 12.3.0 が異なるテキストを描く                                                                                | [fixture: pie/description-blocks/block-text-with-percent-kept]                                                                                                        |
+| [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {`、`x` と空白 2 つ、改行、`y`、`}`                                                                                            | 行末の空白のない同じ形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が文字を違って描く                                                                                                | [fixture: pie/description-blocks/block-trailing-whitespace]                                                                                                           |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | 別行の `accDescr`、`%% c`、`{D}`                                                                                                         | `accDescr %% c` と次行の `{D}`                                            | なし                                                  | 10.9.8 から 12.3.0 がもう一方の形を拒否する                                                                              | [fixture: pie/description-blocks/opener-comment-break-kept]                                                                                                           |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `}`                                                                                                            | `%% c` をブロックの 1 段内側の独立した行に                                | なし                                                  | 10.9.8 から 12.3.0 が文字と構造を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-only-kept]                                                                                                            |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `D}`                                                                                                           | `%% c` と `D` を 1 段内側の別行、`}` を別行に                             | なし                                                  | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-with-text-kept]                                                                                                       |
@@ -903,6 +905,119 @@ mermaid.js は、`accTitle`、`accDescr`、`direction`、`click`、`call`、
 [fixture: block/multi-line-statements/line-rule-semicolon-after-touching-arrow-kept]
 [fixture: block/multi-line-statements/line-rule-semicolon-after-an-id-kept]
 [fixture: block/multi-line-statements/semicolon-after-spaced-arrow-is-an-id]
+
+## 説明ブロックの行末の空白
+
+整形器は、次の表の図種で、
+説明ブロック（`accDescr { … }`）のテキストの各行の行末の空白とタブを、
+最後のテキストの行を除いて、書かれたまま残します。
+最後のテキストの行は、図種ごとの文書が別に扱います。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行末の空白とタブに「なし」という形を与えます。
+mermaid.js が別のものとして描く書き方は、書かれたまま残します。
+説明は、空白がテキストの一部になる所（図のアクセシビリティのテキスト）で、
+そのような書き方です。
+そのため形は、mermaid.js がその空白をどう描くかで決まります。
+
+次の図種ごとのテキスト（`accDescr {`、改行、`x` と空白 2 つ、改行、
+空白 2 つだけの行、改行、`y` と空白 2 つ、改行、`}`）を、
+その図種で数える版のそれぞれで Chromium に描き、
+その空白がある形とない形を比べました。
+また、固定した版の Db を、空白のない形の Db と比べました。
+`x` の後の空白 2 つをタブ、no-break space、U+3000 に替えても結果は同じで、
+最後のテキストの行の行末に空白や no-break space があるときは、
+どの図種でも図と Db が同じでした。
+版の名前は、版のために残す形があるとき、
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+に書きます。
+
+| 図種                                                    | 固定した版の Db が空白を持つ | 図を違って描く版                 | 印字                                    | fixture                                                                                 |
+| ------------------------------------------------------- | ---------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------- |
+| [gitGraph](./gitgraph.ja.md#title-and-common-values)    | 持たない                     | 1 つの版                         | その版のために書かれたまま              | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                   |
+| [pie](./pie.ja.md#description-blocks)                   | 持たない                     | 1 つの版                         | その版のために書かれたまま              | [fixture: pie/description-blocks/block-trailing-whitespace]                             |
+| [agentflow](./agentflow.ja.md#accessibility)            | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: agentflow/accessibility/block-trailing-whitespace]                            |
+| [C4](./c4.ja.md#説明ブロック)                           | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: c4/description-blocks/block-trailing-whitespace]                              |
+| [class](./class.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: class/multi-line-values/block-trailing-whitespace]                            |
+| [ER](./er.ja.md#アクセシビリティの文)                   | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: er/accessibility-statements/block-trailing-whitespace]                        |
+| [flowchart](./flowchart.ja.md#アクセシビリティの行)     | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: flowchart/accessibility-lines/block-trailing-whitespace]                      |
+| [Gantt](./gantt.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: gantt/multi-line-values/description-line-trailing-spaces-kept]                |
+| [journey](./journey.ja.md#複数行の値)                   | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: journey/multi-line-values/description-block-inner-line-trailing-spaces-kept]  |
+| [quadrant](./quadrant.ja.md#複数行の値)                 | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: quadrant/multi-line-values/description-block-inner-line-trailing-spaces-kept] |
+| [requirement](./requirement.ja.md#アクセシビリティの文) | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: requirement/accessibility-statements/block-trailing-whitespace]               |
+| [sequence](./sequence.ja.md#複数行の値)                 | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: sequence/multi-line-values/block-trailing-whitespace]                         |
+| [state](./state.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: state/multi-line-values/block-trailing-whitespace]                            |
+| [swimlane](./flowchart.ja.md#アクセシビリティの行)      | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: flowchart/accessibility-lines/swimlane-block-trailing-whitespace]             |
+| [timeline](./timeline.ja.md#複数行の値)                 | 持つ                         | なし：図に説明が出ない           | 書かれたまま。ほかの図種と同じ          | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
+| [usecase](./usecase.ja.md#direction-and-accessibility)  | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: usecase/direction-and-accessibility/acc-descr-line-trailing-spaces-kept]      |
+| [xychart](./xychart.ja.md#アクセシビリティの文)         | 持つ                         | ブロックを最後まで読むすべての版 | 書かれたまま                            | [fixture: xychart/accessibility-statements/block-trailing-whitespace]                   |
+| [architecture](./architecture.ja.md#description-blocks) | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: architecture/description-blocks/block-trailing-whitespace]                    |
+| [Cynefin](./cynefin.ja.md#description-blocks)           | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: cynefin/description-blocks/block-trailing-whitespace]                         |
+| [info](./info.ja.md#description-blocks)                 | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: info/description-blocks/block-trailing-whitespace]                            |
+| [packet](./packet.ja.md#description-blocks)             | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: packet/description-blocks/block-trailing-whitespace]                          |
+| [radar](./radar.ja.md#description-blocks)               | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: radar/description-blocks/block-trailing-whitespace]                           |
+| [railroad](./railroad.ja.md#説明ブロック)               | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: railroad/description-blocks/block-trailing-whitespace]                        |
+| [treemap](./treemap.ja.md#description-blocks)           | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: treemap/description-blocks/block-trailing-whitespace]                         |
+| [treeView](./treeview.ja.md#description-blocks)         | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
+| [Wardley](./wardley.ja.md#アクセシビリティ)             | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
+
+Db
+も数える版の図も空白を持たない図種（上の表で「持たない」と「なし」の図種）では、
+リリース済みの版は、他の規則と出会う次の場所でも、
+その空白を書かれたまま残します。
+表は、場所ごとに、そこに書かれる形と、規則が与える形を示します。
+
+| 場所                                   | 書かれた形                                        | 規則が与える形                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| テキストの後の、その行で閉じる指令の前 | `x`、空白 2 つ、`%%{init: {}}%%`                  | 規則 1 は、指令の前に空白 1 つを与えます。表の「行の中で、何かの後にあるコメント」の行が、ブロックコメントの前に与える形です。 |
+| その行で閉じる指令の後の、行末         | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 規則 1 は、行末の指令の後に何も与えません。同じ行が、ブロックコメントの後に与える形です。                                      |
+| 行の規則が無視する `;` の後の、行末    | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 規則 1 は、行末にあたる所に空白を与えません。                                                                                  |
+| 行の規則が無視する `;` の前            | `style:#x`、空白 2 つ、`;`                        | どの規則も形を与えません。                                                                                                     |
+| `{` と同じ行のテキストの終わり         | `accDescr {x` と空白 2 つ                         | 規則 1 は、行末にあたる所に空白を与えません。                                                                                  |
+| U+2028 や U+2029 の前                  | `a`、空白 2 つ、U+2028、`b`                       | どの規則も形を与えません。空白は行末になく、U+2028 も U+2029 もテキストの行を終わらせません。                                  |
+
+[fixture: architecture/description-blocks/block-trailing-before-closed-directive]
+[fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
+[fixture: info/description-blocks/block-trailing-before-closed-directive]
+[fixture: packet/description-blocks/block-trailing-before-closed-directive]
+[fixture: radar/description-blocks/block-trailing-before-closed-directive]
+[fixture: railroad/description-blocks/block-trailing-before-closed-directive]
+[fixture: treemap/description-blocks/block-trailing-before-closed-directive]
+[fixture: treeview/description-blocks/block-trailing-before-closed-directive]
+[fixture: wardley/accessibility/block-trailing-before-closed-directive]
+[fixture: architecture/description-blocks/block-trailing-semicolon]
+[fixture: cynefin/description-blocks/block-trailing-semicolon]
+[fixture: info/description-blocks/block-trailing-semicolon]
+[fixture: packet/description-blocks/block-trailing-semicolon]
+[fixture: radar/description-blocks/block-trailing-semicolon]
+[fixture: railroad/description-blocks/block-trailing-semicolon]
+[fixture: treemap/description-blocks/block-trailing-semicolon]
+[fixture: treeview/description-blocks/block-trailing-semicolon]
+[fixture: wardley/accessibility/block-trailing-semicolon]
+[fixture: architecture/description-blocks/block-trailing-text-on-brace-line]
+[fixture: cynefin/description-blocks/block-trailing-text-on-brace-line]
+[fixture: info/description-blocks/block-trailing-text-on-brace-line]
+[fixture: packet/description-blocks/block-trailing-text-on-brace-line]
+[fixture: radar/description-blocks/block-trailing-text-on-brace-line]
+[fixture: railroad/description-blocks/block-trailing-text-on-brace-line]
+[fixture: treemap/description-blocks/block-trailing-text-on-brace-line]
+[fixture: treeview/description-blocks/block-trailing-text-on-brace-line]
+[fixture: wardley/accessibility/block-trailing-text-on-brace-line]
+[test: accessibility blocks: architecture whitespace-before-line-separators-kept]
+[test: accessibility blocks: cynefin whitespace-before-line-separators-kept]
+[test: accessibility blocks: info whitespace-before-line-separators-kept]
+[test: accessibility blocks: packet whitespace-before-line-separators-kept]
+[test: accessibility blocks: radar whitespace-before-line-separators-kept]
+[test: accessibility blocks: railroad whitespace-before-line-separators-kept]
+[test: accessibility blocks: treemap whitespace-before-line-separators-kept]
+[test: accessibility blocks: treeview whitespace-before-line-separators-kept]
+[test: accessibility blocks: wardley whitespace-before-line-separators-kept]
+
+そのようなブロックのない図種や、
+数えるどの版でも mermaid.js がブロックを拒否する図種は、表にありません。
+eventmodeling のブロックはヘッダーの行にあり、
+整形器は全体を書かれたまま残します。
+詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
+を参照してください。
 
 ## スタイルの末尾の空白
 
