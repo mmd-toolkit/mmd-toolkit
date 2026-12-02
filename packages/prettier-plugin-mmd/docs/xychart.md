@@ -783,6 +783,35 @@ xychart
   }
 ```
 
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that finishes
+reading the block draws a description with the spaces or tabs at the end of a
+line of text differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: accessibility-statements/block-trailing-whitespace] [fixture:
+accessibility-statements/block-trailing-tab] [fixture:
+accessibility-statements/block-trailing-before-comment-line] [fixture:
+accessibility-statements/block-trailing-before-directive-line] [fixture:
+accessibility-statements/block-trailing-before-closed-directive] [fixture:
+accessibility-statements/block-trailing-semicolon] [fixture:
+accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
+blocks: xychart no-break-space-at-line-ends] [test: accessibility blocks:
+xychart whitespace-before-line-separators-kept]
+
 ### Empty description blocks
 
 An empty block, which changes nothing, is a statement of its own. The
@@ -875,7 +904,9 @@ multi-line-statements/text-over-several-line-breaks-joined] [fixture:
 multi-line-statements/next-statement-after-trailing-whitespace]
 
 Keep line breaks between structural parts with a comment or directive in their
-gaps: titles, headers, axes, plots and accessibility line statements. Place
+gaps: titles, headers, axes, plots and accessibility line statements. For
+example, every version that counts rejects `xychart %% orientation` followed by
+`horizontal` on the next line, so the comment cannot move onto the header. Place
 later parts and standalone trivia lines one continuation level inside their
 statement. Preserve each gap's first line tail, including complete inline
 directives: its whitespace must start before LF for the statement to continue.
@@ -1021,7 +1052,10 @@ statement stays after it, and one before the header stands at the first column.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. A `%%` inside a string, an accessibility text, or a description
-block is a character of it.
+block is a character of it. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-line-at-the-end] [fixture:

@@ -825,13 +825,18 @@ first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
 written (where the Db holds the text with its whitespace, where moving a line
 makes mermaid.js reject the text, and the like). Joining comment regions keep
-their original layout. A `;` does not keep a statement over several lines from
-being joined: no `;` separates statements in a journey, and the first line of
-such a statement holds only its keyword, so joining its lines cannot change
-which `;` the line rule ignores.
+their original layout. In such a region, every version that counts accepts
+`accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text
+with a space in place of U+2028 (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A `;` does not keep a statement over several lines from being joined: no `;`
+separates statements in a journey, and the first line of such a statement holds
+only its keyword, so joining its lines cannot change which `;` the line rule
+ignores.
 
 [fixture: multi-line-statements/semicolon-value-joined] [fixture:
-multi-line-statements/accessibility-trivia-continuations]
+multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
+comment region before a description opener]
 
 Titles and sections keep their original multiline trivia layout, because their
 value padding belongs to the Db.
@@ -934,6 +939,35 @@ journey
   }
 ```
 
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
+[fixture: multi-line-values/block-trailing-tab] [fixture:
+multi-line-values/block-trailing-before-comment-line] [fixture:
+multi-line-values/block-trailing-before-directive-line] [fixture:
+multi-line-values/block-trailing-before-closed-directive] [fixture:
+multi-line-values/block-trailing-semicolon] [fixture:
+multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
+blocks: journey no-break-space-at-line-ends] [test: accessibility blocks:
+journey whitespace-before-line-separators-kept]
+
 ### Whitespace between tokens
 
 Where no rule above applies, a run of whitespace between two tokens of a
@@ -997,7 +1031,10 @@ A comment line before the header stands at the first column, and one at the end
 of the text stays on a line of its own, with the line break added. Prettier ends
 the text with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the single line
-break after the final comment.
+break after the final comment. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 

@@ -17,7 +17,14 @@ line of their header;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the first statement its line. A header at column one is easier to find than an
 indented one. Keep empty bodies. Hidden boundaries and protected header/body
-segments take precedence; never invent a glued keyword.
+segments take precedence, though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this gap the form printed by [sequence](./sequence.md#statements-one-per-line)
+and [ER](./er.md#statements-one-per-line) diagrams, placing the first statement
+of `architecture-beta%%{}%% group a` and its hidden prefix below the header; the
+released version does not print that form; never invent a glued keyword.
+
+[fixture: architecture/hidden-boundaries/header-and-statement]
 
 [fixture: architecture/header/header-empty]
 
@@ -241,7 +248,10 @@ Keep each StringLiteral source span, including single/double quotes, opposite
 quotes, empty text, escapes, padding and physical continuation lines, except
 that a run of spaces and tabs inside the text is printed as one space (see
 [Label content](#label-content)); trimming the padding or decoding the escapes
-can change the Db. `singleQuote` does not rewrite it.
+can change the Db. `singleQuote` does not rewrite it. In `'It\'s'`, the
+backslash escapes the apostrophe that would close the string; changing only the
+wrapper to `"` would leave an escape before an apostrophe that does not close
+that wrapper.
 
 [fixture: architecture/text-icons/double-quote]
 
@@ -273,11 +283,17 @@ architecture-beta
 
 Keep the whole ArchitectureLabel range and its quote spelling, except that a
 label in quotes is printed without them where it is plain (see
-[Quotes](#quotes)). A label with padding before its quote (`[ "x" ]`) is a bare
-label in the tree, whose text holds the quote, but mermaid.js trims the padding
-and takes the quote off, so it reads `x` as it reads `["x"]` and `[x]`: it is
-printed like a label in quotes, `service padded [ "x" ]` as `service padded[x]`.
-Fallback quote-looking text stays bare; never infer kind from converted text.
+[Quotes](#quotes)). The pinned mermaid.js rejects an unquoted `[` inside a label
+(`[a[b]`), so the quotes of `['a[b']` and `["a[b"]` stay.
+
+[fixture: architecture/quotes/labels-that-need-quotes] [corpus fixture:
+architecture/lex-title-single-quoted-brackets]
+
+A label with padding before its quote (`[ "x" ]`) is a bare label in the tree,
+whose text holds the quote, but mermaid.js trims the padding and takes the quote
+off, so it reads `x` as it reads `["x"]` and `[x]`: it is printed like a label
+in quotes, `service padded [ "x" ]` as `service padded[x]`. Fallback
+quote-looking text stays bare; never infer kind from converted text.
 
 [fixture: architecture/label-forms/backslash-fallback]
 
@@ -364,6 +380,12 @@ quotes/labels-that-need-quotes] [fixture:
 quotes/labels-with-runs-without-quotes] [fixture:
 quotes/labels-with-tab-words-kept] [fixture:
 quotes/labels-with-quotes-beside-tab-words-kept]
+
+A service label that holds a closed directive keeps its quotes, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
+
+[fixture: quotes/service-label-with-a-closed-directive]
 
 Input
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/architecture/quotes/labels-without-quotes-input.mmd)):
@@ -3895,29 +3917,41 @@ released form stays until it is decided (see
 Ordinary description body and standalone comment lines align one level inside
 the statement, since the Db removes indentation after LF. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The whitespace at
-the end of the last line of text is dropped where the closer stands on a line of
-its own, and is printed as one space where the closer follows it on that line.
-Rule 1 gives the level of the description text and comment lines: the Db holds
-no indentation of them, so they are lines inside a block and stand one level
-inside the statement. Rule 1 keeps the line breaks between the lines of text,
-since mermaid.js keeps them in the value and joining two lines changes the
-description, and the row Blank lines of rule 1 gives the empty lines among them:
-a run of them becomes one, and none stands at the start or the end of the block.
-The released version keeps a run of empty lines and the empty lines at the start
-and the end of the block as written, which that row does not give. No rule gives
-the whitespace at the end of each line and the last line of the block: those
-types print them in the same way, but in each of them these forms are a question
-of the list of undecided forms (D38 and D39), so their printing is no decided
-form, and the released form stays until it is decided (see
+the last one; a line of whitespace only becomes an empty line. Rule 1 gives the
+end of a line the form none, and neither the Db of the pinned version nor the
+figure of a version that counts changes without the spaces and tabs at the end
+of a line of text (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also in the places where they meet another rule, which
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+names. The spaces and tabs at the end of the last line of text are dropped, as
+the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Directives and shared removed comment regions keep their complete source. A
-separate closer aligns with the statement; the first closing brace still ends
-the value. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-closer that level, as Prettier prints the closing line at the level of the line
-that opens a block: the line that holds the `{` is the statement's line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+The whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Rule 1 gives the level of the description text and
+comment lines: the Db holds no indentation of them, so they are lines inside a
+block and stand one level inside the statement. Rule 1 keeps the line breaks
+between the lines of text, since mermaid.js keeps them in the value and joining
+two lines changes the description, and the row Blank lines of rule 1 gives the
+empty lines among them: a run of them becomes one, and none stands at the start
+or the end of the block. The released version keeps a run of empty lines and the
+empty lines at the start and the end of the block as written, which that row
+does not give. Directives and shared removed comment regions keep their complete
+source. A separate closer aligns with the statement; the first closing brace
+still ends the value. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the closer that level, as Prettier prints the closing line at the level of
+the line that opens a block: the line that holds the `{` is the statement's line
+or, where a comment or a directive stands before the `{`, a later line at the
+level of the statement.
 
 [fixture: architecture/description-blocks/blank-line-run-kept] [fixture:
 architecture/description-blocks/brace-on-a-later-line]
@@ -3925,7 +3959,15 @@ architecture/description-blocks/brace-on-a-later-line]
 [fixture: architecture/description-blocks/asymmetric] [fixture:
 architecture/description-blocks/directive-line-between-keyword-and-brace]
 [fixture: description-blocks/block-trailing-whitespace] [fixture:
-description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: architecture no-break-space-at-line-ends] [test: accessibility blocks:
+architecture whitespace-before-line-separators-kept]
 
 [fixture: architecture/description-blocks/block-empty-fixed]
 
@@ -4016,7 +4058,10 @@ before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding
 for attachment. Native comments end at LF/CR and keep LS/PS as content. Earlier
 values own enclosed percent text; common lines stop at it. Removed common
-regions keep complete source and continuation columns.
+regions keep complete source and continuation columns. The first column reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: architecture/comments/comment-attachments] [fixture:
 architecture/comments/inline-gap-run-before-comment]

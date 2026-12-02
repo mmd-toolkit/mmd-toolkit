@@ -584,6 +584,8 @@ mermaid.js の文書の例は、`'` で囲んだ文字列も読む図種の文�
 408 件を `"` で囲んで書いています。
 詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)にあります。
 空ラベルを削除すると、代わりに ID を使う処理が変わります。
+固定した mermaid.js は、引用符なしのラベル `[<b>N</b> &amp; #35;]` を、
+先頭の `<` で拒否するため、`["<b>N</b> &amp; #35;"]` の引用符は残します。
 
 [fixture: radar/quotes/single-quote-sensitive-kept]
 [fixture: radar/quotes/quotes-and-empty]
@@ -2708,6 +2710,31 @@ Db が字下げを持たないブロックの中の行として、その段を�
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えず、固定した版の Db も、数える版の図も、
+テキストの行末の空白とタブがなくても変わりません。
+そのため規則 1 の形は空白とタブのない形で、
+リリース済みの版はその空白とタブを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+リリース済みの版は、その空白とタブを、
+他の規則と出会う場所でも書かれたまま残します。
+その場所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -2734,6 +2761,14 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: radar/description-blocks/block-empty-fixed]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: radar no-break-space-at-line-ends]
+[test: accessibility blocks: radar whitespace-before-line-separators-kept]
 
 [fixture: radar/description-blocks/block-touching-fixed]
 
@@ -2833,6 +2868,10 @@ radar-beta
 ### Comments
 
 普通の独立コメントは本文 1 段、見出し前は第 1 列にそろえます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。

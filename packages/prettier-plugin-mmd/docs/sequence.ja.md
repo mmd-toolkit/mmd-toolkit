@@ -858,6 +858,7 @@ mermaid.js の文書で `+` か `-` のあるメッセージ 12 件のうち、
 隙間の中の改行は[複数行の文](#複数行の文)と同じく 1 行に結び、
 空白も改行と一緒になくなります。
 コメント行があるときは行を保ちます。
+対象にする版はどれも、`A ->> + %% c` と次の行の `B: a` を拒否するからです。
 
 [fixture: arrow-spacing/touching-over-line-breaks-joined]
 [fixture: arrow-spacing/touching-with-comment-line-kept]
@@ -957,12 +958,29 @@ Prettier は二項演算子の両側に、空白を 1 つずつ置きます。
 そのため、`1 ->> 2: x` は拒否され、`title ->> B: x` はタイトルですが、
 `1->>2: x` と `title->>B: x` はメッセージです。
 `1a`、`1.234`、`titles` のような id には、ほかと同じく空白を置きます。
+対象の版は、どれも `1 ->> 2: x` と `1 ->>2: x` を拒否し、
+タイトルである `title ->> B: x` と `title ->>B: x` は別の図に描きます。
+矢印の後だけの空白、つまり `1->> 2: x` と `title->> B: x` は、
+対象の版のどれでも受け付けられ、同じに描かれますが、印字しません。
+矢印の前には空白を置けず、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+2 つのものの間にある印に両側の空白を与え、片側だけの空白は与えません。
+Prettier は `x = 1+ 2` と `x = 1 +2` を `x = 1 + 2;` に印字します。
+したがって、mermaid.js が矢印の前の空白を拒否する所では、
+後ろにも空白を置きません。
+mermaid.js が後ろの空白を拒否するブロックの幅のコロンが、
+前にも空白を置かないのと同じです。
+詳しくは
+[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
+を参照してください。
+矢印の後のタブや空白の連なりも、同じように落とします。
+矢印の後のディレクティブは、矢印に接したまま残ります。
 
 [fixture: arrow-spacing/touching-before-read-otherwise-kept]
 [corpus fixture: sequence/lex-number-as-id]
 [corpus fixture: sequence/lex-number-before-space]
 [fixture: arrow-spacing/number-and-title-forms-kept]
 [fixture: arrow-spacing/near-misses-spaced]
+[fixture: arrow-spacing/touching-before-space-after-dropped]
 
 入力
 ([arrow-spacing/touching-before-read-otherwise-kept-input.mmd](../tests/fixtures/sequence/arrow-spacing/touching-before-read-otherwise-kept-input.mmd)):
@@ -1410,7 +1428,10 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 コメントとそのディレクティブは、メッセージと一緒に残します。
 ブロックの分かれ目（`else`、`and`、`option`）の行と、
 ブロックを閉じる `end` の行も、同じに決めます。
-文を印字すると、それらも 1 行ずつになるからです。
+コメントが別の行でも同じに読まれるとき、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+[state](./state.ja.md#複合状態) の図と同じく、
+分かれ目と閉じる行をそれぞれの行に置きます。
 
 [fixture: statements-one-per-line/message-comment-entity-split-by-directive-trigger-in-other-statement]
 [fixture: statements-one-per-line/message-comment-entity-name-split-in-two-by-directive-trigger-in-other-statement]
@@ -1420,11 +1441,15 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 [fixture: statements-one-per-line/critical-option-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/end-comment-empty-entity-trigger-in-other-statement]
+[fixture: statements-one-per-line/alt-else-comment-empty-entity-trigger-in-other-statement]
 
 ブロックを閉じる `end` は、ほかの文の行と同じに決めます。
 `end` の後のコメントが、別の行にしても同じに読まれるとき、つまり `#;`、
 `# a;` など文字参照でない形で終わるとき、または `%%` で始まるときは、
 `;` の後に空白があってもなくても、`end` とそのコメントを別の行に印字します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+[flowchart](./flowchart.ja.md#1-行に-1-文) と [state](./state.ja.md#複合状態)
+の図から、閉じる行を別の行にする形を取るためです。
 `A->>B: style:#x;; end #;` は、`;` の後に空白 2 つやタブがあるときと同じに、
 2 行に印字します。
 コメントが `end #a;` のように文字参照で終わるときは、`;` の後に空白があっても、
@@ -1442,6 +1467,8 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 を参照）。
 
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
+[fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
+[fixture: statements-one-per-line/end-comment-tab-after-separator]
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch]
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-tab]
 [fixture: statements-one-per-line/end-percent-comment-ignored-semicolon-after-gaps-before-the-stretch-ends-without-whitespace]
@@ -1578,6 +1605,9 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 コロンの形にすると `end` がテキストに入るからです。
 コメントが別の行にしても同じに読まれる `accDescr {style: x}end #;` は、
 `accDescr: style: x` と `end #;` の 2 行に印字します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+[flowchart](./flowchart.ja.md#1-行に-1-文) と [state](./state.ja.md#1-行に-1-文)
+の図と同じく、閉じた説明ブロックの後ろの文を自分の行に印字します。
 分かれ目も同じで、`accDescr {style:#x}else x#a;` は 1 行に残します。
 `accDescr {style:#x}else x#a;` の分かれ目を同じ行に残すのは、
 対象にする版の mermaid.js はすべて、
@@ -1629,6 +1659,15 @@ sequenceDiagram
   end
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/comment-before-the-header-at-the-first-column]
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### 行区切り
 
 U+2028 と U+2029 は空白ですが、
@@ -1654,9 +1693,15 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   の末尾で、U+2028 と U+2029 をテキストの文字として残し、
   その後の空白は除きます。
   最後の文字より後の空白は落とします。
-  `box` 以外のブロックの見出しは、mermaid.js がテキストの両端を取り除くので、
-  文字は、テキストの末尾の空白と一緒に落とします（`loop x`、U+2028、
+  `box` 以外のブロックの見出しは、mermaid.js がテキストの両端を取り除きます。
+  行末のその文字に、どの規則も形を与えません。
+  Prettier は、それを JavaScript では改行として読み、
+  YAML と Markdown では残します。
+  リリース済みの版は、テキストの末尾の空白と一緒に落とします（`loop x`、U+2028、
   ` ;` など）。
+  詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照してください。
 
   [test: U+2028 at the end of the text of a box]
   [test: whitespace around U+2028 at the end of the text of a box]
@@ -1786,8 +1831,14 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 and spaces at the end of a title]
 
 - ブロックの `end` の後（残しません）。
-  `end`、U+2028、改行は `end` と印字します。
-  mermaid.js はそこでこの文字を空白として読むからです。
+  mermaid.js は、そこでこの文字を空白として読みます。
+  どの規則も、それに形を与えません。
+  Prettier は、それを JavaScript では改行として読み、
+  YAML と Markdown では残します。
+  リリース済みの版は、それを落とし、`end`、U+2028、改行は `end` と印字します。
+  詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照してください。
 
   [test: U+2028 after the `end` of a block of a sequence diagram]
   [test: U+2029 and whitespace around it after the last `end` of a sequence diagram]
@@ -1912,6 +1963,14 @@ sequenceDiagram
   end
 ```
 
+ヘッダーより前の指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### Quotes
 
 印字処理は引用符を付けたり外したりしません。
@@ -2020,6 +2079,11 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 キーワードと本文の間に注釈があるタイトルは、本文の字下げも値に含むので、
 全体を原文のまま残します。
 コメントで結合される領域も、文全体を原文のまま残します。
+対象にする版はどれも、`accDescr`、U+2028、`%% c`、改行、`{ D }` を受理しますが、
+U+2028 を空白 1 つに替えると拒否するからです。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、
 最後の行の終わりを `;` が決める場合は、その改行を残します。
@@ -2030,6 +2094,7 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
+[test: sequence keeps a comment region before a description opener]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
@@ -2235,6 +2300,41 @@ sequenceDiagram
   }
   A ->> B: x
 ```
+
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: multi-line-values/block-trailing-whitespace]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: sequence no-break-space-at-line-ends]
+[test: accessibility blocks: sequence whitespace-before-line-separators-kept]
 
 ## 書かれたまま残すもの
 

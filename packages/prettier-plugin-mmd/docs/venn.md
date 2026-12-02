@@ -169,6 +169,14 @@ venn-beta
     text two
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: comments/comments-align] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Statements one per line
 
 Ordinary complete statements split into separate lines, as
@@ -572,11 +580,19 @@ come after the name (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `set "B"%%{init: {}}%%` is printed `set B%%{init: {}}%%`, and `set "B" %% c`
 keeps its quotes. So does a name and a label on a line that the printer writes
-as it is, such as one with a `;`.
+as it is, such as one with a `;`, though
+[rule 3](./printed-form.md#3-a-spelling) gives the name without quotes there,
+which the released version does not print.
 
 [fixture: quotes/explicit-text-as-written] [fixture:
 quotes/names-before-a-comment-as-written] [fixture:
 quotes/texts-on-a-kept-line-as-written]
+
+The name of a set keeps its quotes where it holds a closed directive, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
+
+[fixture: directives/directive-in-value]
 
 Input
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/venn/quotes/names-without-quotes-input.mmd)):

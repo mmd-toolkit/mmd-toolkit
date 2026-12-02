@@ -1262,18 +1262,42 @@ a block, one level deeper than the line that opens it. mermaid.js discards the
 indentation after a line feed from the description. Line breaks and directive
 interiors stay written. Keep line breaks and interior blank lines, and the
 whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. The whitespace at the end of the last
-line of text is dropped where the closer stands on a line of its own, and is
-printed as one space where the closer follows it on that line. A separate `}`
-aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+whitespace only becomes an empty line. Rule 1 gives the end of a line the form
+none, but every version that counts draws a description with the spaces or tabs
+at the end of a line of text differently from one without them, so they stay as
+written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written. The whitespace at the end of the last line of text
+is dropped where the closer stands on a line of its own, and is printed as one
+space where the closer follows it on that line. A separate `}` aligns with its
+statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+depth when the `{` stands on the `accDescr` line: it puts the closing line at
+the level of the opening line, as Prettier prints the closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept] [fixture:
 accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: accessibility-statements/block-trailing-tab] [fixture:
+accessibility-statements/block-trailing-before-comment-line] [fixture:
+accessibility-statements/block-trailing-before-directive-line] [fixture:
+accessibility-statements/block-trailing-before-closed-directive] [fixture:
+accessibility-statements/block-trailing-semicolon] [fixture:
+accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
+blocks: requirement no-break-space-at-line-ends] [test: accessibility blocks:
+requirement whitespace-before-line-separators-kept]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -1710,7 +1734,10 @@ Prettier prints the lines inside a block.
 comments/single-mark-lines-kept]
 
 A comment line before the header stands at the first column, and one at the end
-of a body or of the text stays on a line of its own.
+of a body or of the text stays on a line of its own. The first column reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 
@@ -1847,6 +1874,15 @@ text.
 
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
 [fixture: directives/inside-values-kept]
+
+A `text` value that holds a closed directive keeps its quotes, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print; so does an `id`, a name, a `type`, or a
+`docRef` value that holds one.
+
+[fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
+[fixture: directives/name-in-quotes-kept] [fixture:
+directives/type-in-quotes-kept] [fixture: directives/docref-in-quotes-kept]
 
 A directive that is not closed is kept as written, with the text that goes on
 its line. An argument that starts with a word character ends with that word,
@@ -2060,9 +2096,13 @@ requirementDiagram
 ### Line separators
 
 U+2028 and U+2029 are whitespace between the units of a requirement diagram and
-characters of a name, a value, and a string. Between statements they are a line
-break like any whitespace: the statements go to lines of their own. A gap inside
-a statement that holds one is printed as written, and so is a text: a name, a
+characters of a name, a value, and a string. Between statements they are printed
+as a line break, putting the statements on lines of their own; no rule gives
+this form, so the form that the released version prints stays until it is
+decided under
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+(see [Statements one per line](#statements-one-per-line)). A gap inside a
+statement that holds one is printed as written, and so is a text: a name, a
 class, a value, and an accessibility text keep them. Rule 1 names no mark for a
 gap that holds one, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
@@ -2070,13 +2110,13 @@ decides, as [sequence](./sequence.md#line-separators) and
 [state](./state.md#line-separators) print such a gap as written. The examples
 are written as strings, in which `\u2028` is U+2028 and `\n` is a line break.
 
-[test: U+2028 after the closing brace of a body] [test: U+2028 inside a name]
-[test: U+2028 inside a class] [test: U+2028 after the keyword of a requirement]
-[test: U+2028 inside a value] [test: U+2029 inside a string] [test: U+2028
-before the colon of a field] [test: U+2028 before the arrow of a relationship]
-[test: U+2028 after the name of a relationship] [test: U+2028 between direction
-and its value] [test: U+2028 after the colon of accTitle] [test: U+2028 inside
-an accessibility text]
+[test: U+2028 after the closing brace of a body] [test: U+2029 after the closing
+brace of a body] [test: U+2028 inside a name] [test: U+2028 inside a class]
+[test: U+2028 after the keyword of a requirement] [test: U+2028 inside a value]
+[test: U+2029 inside a string] [test: U+2028 before the colon of a field] [test:
+U+2028 before the arrow of a relationship] [test: U+2028 after the name of a
+relationship] [test: U+2028 between direction and its value] [test: U+2028 after
+the colon of accTitle] [test: U+2028 inside an accessibility text]
 
 A string that a U+2028 or U+2029 follows right away keeps its quotes where a
 comment after the character removes the line feed that ends the line, so that

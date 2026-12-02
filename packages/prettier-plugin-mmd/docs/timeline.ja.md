@@ -148,6 +148,9 @@ period は同じ行でその後ろに続く event をすべて取ります。
 前の文に接している文も、mermaid.js が同じに読むので、自分の行に移します。
 `timeline-x : 1` のヘッダーの後ろの period `-x ` と、
 空の説明ブロックの `}` の後ろの period です。
+[ER](./er.ja.md#1-行に-1-文) の図でも、
+ヘッダーや閉じた説明ブロックの後ろの文を自分の行に印字し、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
 [fixture: statements-one-per-line/header-glued-period]
 [fixture: statements-one-per-line/empty-description-block-glued-period]
@@ -171,6 +174,9 @@ section の名前は、Db で `:` の前の空白を持つので、
 event を自分の行に移すと、section の行の末尾にその空白が残ってしまいます。
 そのため 2 つは同じ行に残し、間の空白は書かれたままにします。
 `section T: Google` のようにその空白がなければ、event は自分の行に移します。
+[ER](./er.ja.md#1-行に-1-文) の図でも、
+続けて書かれた文（`A B`）を自分の行に印字し、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
 [fixture: statements-one-per-line/section-with-trailing-whitespace-keeps-the-event]
 [fixture: statements-one-per-line/section-with-trailing-whitespace-keeps-the-events]
@@ -1379,6 +1385,31 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+timeline 図の図は説明を描かないので、数えるどの版も、
+テキストの行末の空白やタブを違って描きません。
+それでも、mermaid.js がそれを描くほかの図種と同じく、書かれたまま残します。
+図に説明が出ない図種のためだけの例外の種類は作りません。
+この形は、[規則 1](./printed-form.ja.md#1-記号の横の空白) の形を直すものです。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく、書かれたまま残ります。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -1395,6 +1426,14 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 [fixture: multi-line-values/description-line-ending-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: timeline no-break-space-at-line-ends]
+[test: accessibility blocks: timeline whitespace-before-line-separators-kept]
 
 ブロック内の `#` コメントはテキストなので、同じ字下げを使います。
 `%%` のコメント行もテキストにそろえます。
@@ -1507,7 +1546,11 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/single-percent-kept] [fixture: comments/bare-percent-lines]
 [fixture: comments/levels-around-sections]
 
-ヘッダーの前のコメント行は 1 列目に置き、
+ヘッダーの前のコメント行は 1 列目に置き、[ヘッダーより前の行は、
+書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 テキストの末尾にあるものは自分の行に残して、改行を足します。
 改行は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier はテキストを改行 1 つで終えます。

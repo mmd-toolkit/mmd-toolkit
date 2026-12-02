@@ -521,9 +521,14 @@ breaks. Later structural parts and standalone trivia stand one level inside the
 attribute, also in a subgraph; type, name and quoted-comment interiors stay as
 written, since the Db holds them as written. An attribute that holds a comment
 region that joins two of its lines stays as written whole (see below). The line
-breaks next to the comment line or the directive stay.
+breaks next to the comment line or the directive stay, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks.
 
 [fixture: attribute-spacing/comment-line-inside-kept] [fixture:
+attribute-spacing/comment-and-empty-line-kept] [fixture:
 attribute-spacing/directive-inside-kept] [fixture:
 attribute-spacing/comment-continuation-with-multiline-value] [fixture:
 attribute-spacing/directive-continuation-tabs]
@@ -1610,15 +1615,21 @@ lexer reads `direction`, white space (a line break too), and the name of a
 direction as one line, which a name without quotes would join with the line
 before or after it. The quotes of a name that starts with `-` and of a number
 have a reason: some of the versions that count reject them without the quotes.
-The versions that were run read `"a-"` and `a-`, and `"a--b"` and `a--b`, alike,
-so the quotes of those names are kept without a reason and their row is in the
-list (D04).
 
 [fixture: entities/plain-names-without-quotes] [fixture:
 entities/hyphenated-names-without-quotes] [fixture:
 entities/names-that-need-quotes] [fixture: entities/name-with-dot-kept]
 [fixture: entities/names-next-to-a-direction-line] [fixture:
 entities/names-kept]
+
+A name that ends with a `-` on the left of a relationship keeps its quotes by
+the correction of [rule 3](./printed-form.md#3-a-spelling): without them, the
+name runs into the line of the relationship.
+
+[fixture: entities/left-name-with-a-trailing-dash]
+
+The versions that were run read `"a--b"` and `a--b` alike, so the quotes of that
+name are kept without a reason and its row is in the list (D04).
 
 A directive between the parts of an entity is placed as under
 [Directives](#directives).
@@ -1874,9 +1885,14 @@ between a keyword and its text (Prettier prints `return  x` as `return x;`).
 er/lex-direction-value-next-line]
 
 A direction line with a directive or comment keeps its line breaks and indents
-structural continuations one level deeper.
+structural continuations one level deeper, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks.
 
-[fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/directive-and-comment-line-kept] [fixture:
+direction/comment-and-empty-line-kept]
 
 Input
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
@@ -2411,6 +2427,35 @@ accTitle: direction BT
   end
 ```
 
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: accessibility-statements/block-trailing-whitespace] [fixture:
+accessibility-statements/block-trailing-tab] [fixture:
+accessibility-statements/block-trailing-before-comment-line] [fixture:
+accessibility-statements/block-trailing-before-directive-line] [fixture:
+accessibility-statements/block-trailing-before-closed-directive] [fixture:
+accessibility-statements/block-trailing-semicolon] [fixture:
+accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
+blocks: er no-break-space-at-line-ends] [test: accessibility blocks: er
+whitespace-before-line-separators-kept]
+
 ### Comments
 
 A comment line, `%%` at the start of a line, stands at the level of the
@@ -2427,7 +2472,10 @@ Prettier prints the lines inside a block.
 [fixture: comments/kept] [fixture: comments/in-blocks] [fixture:
 comments/last-in-body] [fixture: comments/text-kept]
 
-A comment line before the header stands at the first column.
+A comment line before the header stands at the first column. The first column
+reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header]
 
