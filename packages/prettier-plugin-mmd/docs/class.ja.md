@@ -744,7 +744,9 @@ classDiagram
 ### 矢印の前後の空白
 
 関係の矢印の前後と、各多重度の両側には、
-mermaid.js のドキュメントの書き方のとおり、空白を 1 つずつ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+2 つのものの間にあるほかの記号の両側と、続く値の間に空白を 1 つ与えるため、
+空白を 1 つずつ置きます。
 `Customer"1"-->"*"Ticket` は `Customer "1" --> "*" Ticket` になります。
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/cardinality-on-one-side]
@@ -1941,7 +1943,10 @@ classDiagram
 namespace の本体の中では拒否されます。
 mermaid.js は `direction` の前のテキストと値の後のテキストを読みません。
 そのテキストは書かれたまま残します。
-それと `direction` の間、`direction` と値の間の空白は空白 1 つにし、
+それと `direction` の間、`direction` と値の間の空白は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+2 つのものの間にあるキーワードの両側と、
+キーワードとそれが取るものの間に空白を 1 つ与えるため空白 1 つにし、
 値に接したテキストは接したまま残します。
 
 [fixture: direction-lines/text-kept]

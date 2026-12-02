@@ -337,6 +337,9 @@ title は `Twowords`）ので、空白の連なりは空白 1 つにします。
 そのため、印字が変えるのは空白の量だけで、
 単位を離しておく最小の量が空白 1 つです。
 軸の title とその後ろのデータの間、分類の単語の間も同じです。
+軸の title とデータが離れて書かれているときは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+並んで続く値の間に空白 1 つを与えます。
 
 [fixture: text-units/title-words-apart]
 [fixture: text-units/title-words-apart-by-a-tab]
@@ -476,8 +479,9 @@ xychart
 mermaid.js の文書は、矢印を空白つきで書いています。
 範囲の前にある引用符なしの title は、
 [テキストの単位](#テキストの単位)に従います。
-接して書かれていれば範囲に接したまま（`x-axis Title1 --> 5`）、
-そうでなければ空白 1 つで離します。
+接して書かれていれば範囲に接したまま（`x-axis Title1 --> 5`）、そうでなければ、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+並んで続く値の間に与える空白 1 つで離します。
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side]
