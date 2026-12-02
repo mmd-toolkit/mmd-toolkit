@@ -1132,6 +1132,18 @@ block-arrow の方向は、`,` の後の空白を除いて原文のままです�
 [test: block: a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-line-break-join-is-lower-case]
 
 物理行を結ぶコメント領域は、元の配置を保ちます。
+`block: G` と `%% c` の間の U+2028 を ASCII 空白に置き換えると、
+対象にする版はどれも別の図を描きます。
+複合ブロックの中に `%%` と `c` の 2 つのノードが加わるからです。
+改行に置き換えると、同じ図を描きます。
+どの規則も、この U+2028 の印字の形を決めません。
+そのため、リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+
+[test: block: ls-comment-after-composite-head-name]
+
 U+2028 か U+2029 の後のコメント領域があると、
 mermaid.js は前後の行を 1 行として読みます。
 整形がその行をどう印字するか、別に印字する場合は、
