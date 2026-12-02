@@ -6,8 +6,9 @@ description:
   diagram type and its formatting is to be decided and implemented, when the
   pinned mermaid.js changes, or when the plugin's entry changes (index.ts,
   parser.ts, printer.ts, its options, or its languages). It covers deciding the
-  formatting choices, the printer, the fixtures, and the documents; mmdfmt, the
-  command-line tool that formats with the plugin, has a skill of its own.
+  formatting choices, the printer, and the fixtures; writing and reviewing the
+  documents of the formatter has a skill of its own, prettier-plugin-docs, and
+  so has mmdfmt, the command-line tool that formats with the plugin.
 ---
 
 # Adding the printer of a diagram type (prettier-plugin)
@@ -94,7 +95,8 @@ text as written and both outputs, and what is decided is added to those rules.
    - wrapping long lines, statements and values written over several lines
    - where comments and directives stand
    - the YAML of the frontmatter
-   - what is kept as written (what affects the Db)
+   - what is kept as written (what another form would draw differently, or what
+     a version that counts rejects in another form)
 2. For each item, find the rule of that document that decides its form, taking
    the rules in their order, and the facts it needs: the whitespace that
    Prettier prints beside the same kind of mark or at the same kind of place,
@@ -114,15 +116,12 @@ text as written and both outputs, and what is decided is added to those rules.
    output, the rule that gives the new form if there is one, and a
    recommendation; the user decides it, and the decision is added to the rules.
 5. Write each decision into the rules document `docs/<diagram>.md` (English and
-   Japanese) as a rule with its reason. The reason is the rule of that document
-   that decided the form, with the facts that rule needs. A reason that says
-   only "reads better" tells a reader nothing: name the rule that says why it
-   reads better. Where a rule gives a form that reads worse than another form
-   that draws the same, say so and propose the other form to the user as under
-   step 4 of this section, since the rule is then what is wrong. Write what is
-   kept as written because it affects the Db, and the differences from
-   mermaid.js, into `docs/compatibility.md` too. Keep decisions in these two
-   documents only.
+   Japanese) with its reason, and the differences from mermaid.js into
+   `docs/compatibility.md` too, as the skill
+   [prettier-plugin-docs](../prettier-plugin-docs/SKILL.md) says. Keep decisions
+   in these two documents only. Where a rule gives a form that reads worse than
+   another form that draws the same, say so and propose the other form to the
+   user as under step 4 of this section, since the rule is then what is wrong.
 
 ## 4. Writing the printer
 
@@ -338,25 +337,8 @@ When the machine is under load or the workspace has unrelated failures:
 
 ## 7. Documents
 
-- `docs/<diagram>.md` and `.ja.md`: one `###` heading per rule (the heading in
-  lower case, with spaces replaced by `-`, is the name of the fixture folder),
-  an explanation of the rule (how mermaid.js reads the text, and therefore what
-  is done), and examples. An example is a line that links to a fixture file, and
-  an `mmd` code block with its content; `tests/docs.test.ts` checks that they
-  match. An example that needs whitespace at the end of a line is not shown,
-  since a code block does not keep it; point to the folder instead (a rule
-  without examples goes on the list in `docs.test.ts`).
-- Example blocks copied by hand drift from the fixtures. Make the document from
-  a draft (the headings, the prose, and marks where examples go) by inserting
-  the content of the fixtures, then run `npx prettier --write`.
-- `docs/compatibility.md` and `.ja.md`: where the plugin differs from
-  mermaid.js, and where formatting keeps text as written, with the reasons.
-- `README.md` and `.ja.md`: the supported diagram types, the guarantees and
-  limitations. The root README links to the heading
-  `Guarantees and limitations`; when changing it, change the link in the root
-  README too.
-- After writing, run `pnpm run format:check`, `pnpm run lint:docs`, and
-  `pnpm run lint:chars`.
+The documents of the formatter are written and reviewed as the skill
+[prettier-plugin-docs](../prettier-plugin-docs/SKILL.md) says.
 
 ## 8. Checks and output
 
@@ -401,8 +383,6 @@ When the machine is under load or the workspace has unrelated failures:
     tree's `comments` in a document node.
   - `embed` returns `null` for nodes it does not handle.
   - `printDocToString` follows `endOfLine`.
-- Before making a document again from its draft, check that the draft is current
-  (that the document has not been edited directly).
 
 ## 10. When mermaid.js is updated
 
