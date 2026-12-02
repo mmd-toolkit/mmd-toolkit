@@ -5533,13 +5533,6 @@ flowchart/accessibility-lines/empty-block-spaced] [fixture:
 flowchart/accessibility-lines/empty-block-directive-kept] [fixture:
 flowchart/accessibility-lines/empty-block-directive-line-kept]
 
-In the flowchart `accDescr { %%{x` followed by ` a }`, the braces mark the
-extent of the description: in the colon form, the next line ` a` has no mark
-showing that it belongs to the description.
-
-[fixture:
-flowchart/accessibility-lines/block-unclosed-directive-description-extent-kept]
-
 - The block is not closed. In a flowchart, mermaid.js reads an unclosed
   `accDescr {a` as an empty accessible description in the Db. Converting it to
   `accDescr: a` would set the description to `a`, so the unclosed block stays as

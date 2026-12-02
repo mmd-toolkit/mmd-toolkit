@@ -5569,12 +5569,6 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [fixture: flowchart/accessibility-lines/empty-block-directive-kept]
 [fixture: flowchart/accessibility-lines/empty-block-directive-line-kept]
 
-flowchart の `accDescr { %%{x` の次に ` a }` がある例では、
-コロンの形の次の行の ` a` に説明の一部であることを示す印がないため、
-波かっこが説明の範囲を示します。
-
-[fixture: flowchart/accessibility-lines/block-unclosed-directive-description-extent-kept]
-
 - ブロックが閉じていない場合です。
   flowchart では、mermaid.js は閉じていない `accDescr {a` を、
   Db の空の説明として読みます。
