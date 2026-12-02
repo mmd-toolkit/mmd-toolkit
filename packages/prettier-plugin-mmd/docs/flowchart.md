@@ -3502,7 +3502,7 @@ the examples are written as strings, in which `\n` is a line break:
 ### Direction
 
 The `TB` in the header of a flowchart is printed `TD`, as the examples of the
-documentation write `TD` 70 times and `TB` 7 times: `flowchart TB` becomes
+documentation write `TD` 58 times and `TB` 4 times: `flowchart TB` becomes
 `flowchart TD`, `graph TB` becomes `graph TD`, and `flowchart-elk TB` becomes
 `flowchart-elk TD`. It stays `TB` where some version that counts draws the
 figure differently with `TB` and with `TD`. The dagre layout of those versions

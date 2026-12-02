@@ -5473,7 +5473,7 @@ mermaid.js が文の向きを Db に書かれたまま保つからです。
 [fixture: flowchart/direction/statement-td-kept-with-other-header]
 [fixture: flowchart/direction/statement-values-kept]
 
-flowchart のヘッダーの `TB` は、例が `TD` を 70 回、もう一方を 7 回使うので、
+flowchart のヘッダーの `TB` は、例が `TD` を 58 回、もう一方を 4 回使うので、
 `TD` と印字します。
 外とつながらない subgraph があって、
 対象にする版の一部が `TB` と `TD` を違って描くときは、`TB` のまま残します。

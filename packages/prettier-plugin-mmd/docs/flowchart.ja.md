@@ -3654,7 +3654,7 @@ flowchart %%{init: {}}%%LR
 ### 方向
 
 flowchart のヘッダーの `TB` は `TD` と印字します。
-mermaid.js の文書の例は `TD` を 70 回、`TB` を 7 回書くからです。
+mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです。
 `flowchart TB` は `flowchart TD` に、`graph TB` は `graph TD` に、
 `flowchart-elk TB` は `flowchart-elk TD` になります。
 対象にする版の一部が、`TB` と `TD` で図を違って描くときは、`TB` のまま残します。

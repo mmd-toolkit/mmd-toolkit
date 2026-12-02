@@ -5436,7 +5436,7 @@ flowchart/direction/statement-td-kept-with-other-header] [fixture:
 flowchart/direction/statement-values-kept]
 
 The `TB` in the header of a flowchart is printed `TD`, as the examples use `TD`
-70 times against 7. It stays `TB` where a subgraph that no link joins to the
+58 times against 4. It stays `TB` where a subgraph that no link joins to the
 outside makes some version that counts draw `TB` and `TD` differently (see
 [Direction](./flowchart.md#direction)).
 
