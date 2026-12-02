@@ -1377,8 +1377,7 @@ multi-line-values/description-zero-width]
 Keep line breaks and interior blank lines, and the whitespace at the end of each
 line of text except the last one; a line of whitespace only becomes an empty
 line. They stay as written, as they do in the other diagram types, where
-mermaid.js draws them, and no kind of exception is made for a diagram type whose
-figure shows no description (see
+mermaid.js draws them (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1507,8 +1506,7 @@ before a `section` stands at its level, and one before a period at the level of
 the period; at the end of the text it stands at the level of the last statement.
 The whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the whitespace
-at the start of the text of a comment and the runs of whitespace inside it as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as

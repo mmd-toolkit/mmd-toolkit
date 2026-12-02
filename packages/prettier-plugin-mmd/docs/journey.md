@@ -1035,8 +1035,8 @@ before a `section` stands at its level, and one before a task at the level of
 the task; at the end of the text it stands at the level of the last statement.
 The whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps these parts of
-the comment as written, as Prettier prints `//    spaced   text` as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.

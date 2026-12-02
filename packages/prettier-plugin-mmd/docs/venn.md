@@ -724,8 +724,7 @@ in CSS as `margin: 1px 2px;`. A comment line inside the parentheses
 value is read, so its characters, a `)` among them, are no part of the value and
 stay as written. The whitespace at the start of the text of a comment and the
 runs of whitespace inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the whitespace
-at the start of the text of a comment and the runs of whitespace inside it as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. Space inside an
 rgb/rgba token is different: changing a component gap changes the Db, and so
 does quoting a joined bare value; a quoted value is printed without quotes as

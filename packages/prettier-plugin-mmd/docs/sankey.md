@@ -474,8 +474,7 @@ reads the text. Its text and mark are kept as written, and it stands at the
 first column, like every other line (see [Indentation](#indentation)). The
 whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the whitespace
-at the start of the text of a comment and the runs of whitespace inside it as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written.
 
 [fixture: comments/lines-at-the-first-column] [fixture: comments/text-kept]

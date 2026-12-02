@@ -1915,9 +1915,8 @@ are for a title that a statement follows directly or after which the text ends.
 In the Langium types, a `%%` after the text of a title starts a comment, and the
 text of the comment, the runs of whitespace inside it included, stays as written
 (`title T %% c  %%{x}%%` keeps the two spaces after `c`):
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written.
 
 [fixture: radar/title/title-comment-text-as-written]
 
@@ -2178,11 +2177,10 @@ them: the written title has `T`, six spaces, and `%% c`. The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
 written, and the check of the formatter does not restore the runs of such a
-text. No kind of exception covers changing those runs in the Db, so the runs of
-spaces before the directives and the comment are kept as written. After the
-text, a comment and then a directive (`T %% c %%{x}%%`), and a no-break space
-between a directive and a comment (`T %%{x}%%\u00a0%% c`), stay as written in
-every type, and so does a comment that touches the text (`T%% c`).
+text. The runs of spaces before the directives and the comment are kept as
+written. After the text, a comment and then a directive (`T %% c %%{x}%%`), and
+a no-break space between a directive and a comment (`T %%{x}%%\u00a0%% c`), stay
+as written in every type, and so does a comment that touches the text (`T%% c`).
 
 [test: a whitespace character that is no space or tab before the directive of a
 title of a directive and a comment only, in each group] [test: the Db of a radar
@@ -2213,10 +2211,8 @@ title covers the change. The Langium types, a Venn diagram, and a C4 diagram
 keep it as written. The runs before the directive and before the comment stay in
 the types that read the comment as text of the title (a quadrant chart, a Gantt
 chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4
-diagram). The Db of 12.3.0 holds them. As above, no kind of exception covers
-changing those runs in the Db, so the runs before the directive and before the
-comment are kept as written. The Langium types print one space before each, as
-rule 1 gives it.
+diagram). The Db of 12.3.0 holds them. The Langium types print one space before
+each, as rule 1 gives it.
 
 A U+2028 or U+2029 at the end of a title with no directive, with the spaces
 before it, is left out by the Langium types and a quadrant chart and stays in
@@ -2242,17 +2238,16 @@ six spaces, and `%% c`). The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
 written, and the check of the formatter does not restore the runs of such a
-text. No kind of exception covers changing those runs in the Db, so the runs are
-kept as written. The runs of an `accTitle:` line stay as written too. A U+3000
-before the comment stays as written in the last column in both lines, since the
-Db of 12.3.0 has it in the value, and the accessible text differs with one space
-in every one of these types but a timeline, which draws neither line (a C4
-diagram draws the title that `accTitle:` sets, and it differs too). In a
-quadrant chart, mermaid.js reads `%%` and what follows as part of an `accTitle:`
-or `accDescr:` value. A U+3000 before `%%` in either value, and a tab there in
-`accTitle:`, therefore stay as written: replacing them with an ASCII space
-changes the Db beyond the permitted whitespace exceptions. The seven rows
-`T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`,
+text. The runs are kept as written. The runs of an `accTitle:` line stay as
+written too. A U+3000 before the comment stays as written in the last column in
+both lines, since the Db of 12.3.0 has it in the value, and the accessible text
+differs with one space in every one of these types but a timeline, which draws
+neither line (a C4 diagram draws the title that `accTitle:` sets, and it differs
+too). In a quadrant chart, mermaid.js reads `%%` and what follows as part of an
+`accTitle:` or `accDescr:` value. A U+3000 before `%%` in either value, and a
+tab there in `accTitle:`, therefore stay as written: replacing them with an
+ASCII space changes the Db beyond the permitted whitespace exceptions. The seven
+rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`,
 `T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line that a
 statement follows directly or after which the text ends, as the same rows of the
 first table are. A line of directives only is not in the table: the Langium
@@ -4779,13 +4774,10 @@ a property of a `style` of a Venn diagram. The whitespace before a comma and
 inside the parentheses stays as written. In a `rect`, a space after the `(` and
 a space before the `)` stay since every version of mermaid.js that counts draws
 another `fill` attribute for `rect rgb( 1,2,3)` and for `rect rgb(1,2,3 )` than
-for `rect rgb(1, 2, 3)`, and a space before a comma stays since 12.3.0 changes
-the Db there, with the same drawing, which no kind of exception covers. In a
-`box` the same spaces stay for the same reasons: a space after the `(` or before
-the `)` draws another `fill` attribute in every version that counts, and a space
-before a comma changes `boxes[0].fill` in the Db of 12.3.0, with the same
-drawing. In a Venn `style`, each of these spaces changes the Db `color` value of
-12.3.0, and every version that counts draws the same figure (see
+for `rect rgb(1, 2, 3)`, and a space before a comma stays. In a `box` the same
+spaces stay: a space after the `(` or before the `)` draws another `fill`
+attribute in every version that counts, and a space before a comma stays. In a
+Venn `style`, each of these spaces stays (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The text is a color function when it is `rgb(`, `rgba(`, `hsl(`, or `hsla(` in
 lower case, with three arguments for `rgb` and `hsl` and four for `rgba` and

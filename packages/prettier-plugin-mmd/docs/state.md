@@ -1496,9 +1496,8 @@ statements around it, and its text is kept as written.
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. The leading and internal gaps in
 standalone comment text stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written.
 
 [fixture: comments/kept] [fixture: comments/text-kept] [fixture:
 comments/before-closing-brace]

@@ -1719,9 +1719,9 @@ A comment starts with `%%` or `%`, where a unit starts, and runs to the end of
 the line. A comment on a line of its own stands at the level of the statement
 after it, and its text and its mark are kept as written. The whitespace at the
 start of the text of a comment and the runs of whitespace inside it stay as
-written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps these
-parts of the comment as written, as Prettier prints `//    spaced   text` as
-written. The mark `%` of a comment is printed as written.
+written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them
+as written, as Prettier prints `//    spaced   text` as written. The mark `%` of
+a comment is printed as written.
 
 [fixture: comments/lines-at-statement-level] [fixture:
 comments/directive-before-comment-line] [fixture: comments/text-kept] [fixture:

@@ -3707,8 +3707,8 @@ as [quadrant](./quadrant.md#titles-and-accessibility-statements) indents the
 body of such a block. Keep line breaks and interior blank lines, and the
 whitespace at the end of each line of text except the last one; a line of
 whitespace only becomes an empty line. The formatter keeps the spaces and tabs
-at the end of each line of text except the last one as written. The formatter
-keeps them as written also in the places where they meet another rule, which
+at the end of each line of text except the last one as written also in the
+places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of

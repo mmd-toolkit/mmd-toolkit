@@ -684,11 +684,10 @@ boundary columns and use the ordinary one-step body rule. Use spaces even with
 `useTabs`. At `tabWidth: 0`, keep the body as written, since the margin there is
 none, and removing the margin of a later line draws a different diagram (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
-a later line at column one against two spaces in). That is the form of rule 1
-for a body that a frame reads. A body of one line, and a body none of whose
-later lines has a margin, is kept as written, the form of rule 1 for a body that
-a frame reads. This does not parse the body into data fields or format it as
-JSON or code; authored indentation differences are not preserved.
+a later line at column one against two spaces in). A body of one line, and a
+body none of whose later lines has a margin, is kept as written. This does not
+parse the body into data fields or format it as JSON or code; authored
+indentation differences are not preserved.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -1251,18 +1250,18 @@ lines, attach intervening inline comments to the following unit, in the same
 direction as directives. Keep marks, contents, trailing padding and
 block-comment continuation columns. The whitespace at the start of the text of a
 comment and the runs of whitespace inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the whitespace
-at the start and the runs of whitespace inside it as written, as Prettier prints
-`//    spaced   text` as written. The whitespace at the end of the line of a
-comment stays as written. Native `//` and `%%` run through LS/PS to physical LF.
-A `%%` comment line inside a data block, a note, an `accDescr` block, a slash
-block comment or a hidden form is part of that text. Its columns stay written
-except for the block-body margin adjustment in [Data blocks](#data-blocks),
-since in a `data` block that a frame reads the Db holds them as a part of the
-value. Boundaries needed for metadata or a required `title` take precedence.
-Slash comments are not moved before the header, where detection would reject
-them. A comment line before the header stands at column one. The first column
-reads better than the written indentation, for the reasons that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written. The whitespace at
+the end of the line of a comment stays as written. Native `//` and `%%` run
+through LS/PS to physical LF. A `%%` comment line inside a data block, a note,
+an `accDescr` block, a slash block comment or a hidden form is part of that
+text. Its columns stay written except for the block-body margin adjustment in
+[Data blocks](#data-blocks), since in a `data` block that a frame reads the Db
+holds them as a part of the value. Boundaries needed for metadata or a required
+`title` take precedence. Slash comments are not moved before the header, where
+detection would reject them. A comment line before the header stands at column
+one. The first column reads better than the written indentation, for the reasons
+that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

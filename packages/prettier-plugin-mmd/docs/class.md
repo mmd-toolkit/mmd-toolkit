@@ -1053,11 +1053,11 @@ A comment on a line of its own stands at the level of the statements around it,
 or of the member lines in a body, and its text is kept as written. The
 whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment in these places as written, as Prettier prints `//    spaced   text` as
-written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
-standalone comment line inside a block one level deeper than the line that opens
-it, as Prettier prints the lines inside a block.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
+comment line inside a block one level deeper than the line that opens it, as
+Prettier prints the lines inside a block.
 
 [fixture: comments/kept] [fixture: comments/before-header] [fixture:
 comments/in-namespace] [fixture: comments/last-in-body] [fixture:
