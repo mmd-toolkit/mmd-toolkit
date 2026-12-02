@@ -825,13 +825,19 @@ rest of the text are left out, with the spaces and tabs at the end of the line:
 removes the directives before it reads the text, and it draws the title without
 the whitespace at its start (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The other titles that hold a directive before their text are not stated: a
-directive that touches the keyword, a second whitespace character before the
-first directive, whitespace between two directives, and a directive, a comment,
-a `;`, a wide space, a U+2028, or a U+2029 elsewhere in the line, and the
-`accTitle:` and `accDescr:` lines whose text starts with a directive. The
-released version prints them as it prints them until they are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+The other titles that hold a directive before their text are not stated, apart
+from the comment gap described below: a directive that touches the keyword, a
+second whitespace character before the first directive, whitespace between two
+directives, and a directive, a comment, a `;`, a wide space, a U+2028, or a
+U+2029 elsewhere in the line, and the `accTitle:` and `accDescr:` lines whose
+text starts with a directive.
+
+In `title %%{x}%%  T  %% c`, the gap before the comment is printed as one space,
+since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before a comment after something on its line, as Prettier prints `x = 1;   // c`
+as `x = 1; // c`.
+
+[fixture: title/leading-directive-comment-gap]
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
 title/title-directives-end-tabs-dropped] [fixture:
@@ -4490,7 +4496,7 @@ written.
 semicolons/no-stretch-formatted] [fixture: semicolons/crossing-comment]
 
 A title or an accessibility line to which the line rule applies is not stated,
-but in one case (the line rule is in
+but in one case and for the comment gap described below (the line rule is in
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Its form
 depends on the text after the `;` that the rule ignores, on a second `;`, on a
 directive, on a comment, on a U+2028 or U+2029, and on the gap after the
@@ -4515,6 +4521,14 @@ of an architecture diagram] [test: a tab after the `;` that the line rule
 ignores in a title, runs before it, of an architecture diagram] [test: a
 classDef trigger with nothing after the `;` in a title, runs before it, of an
 architecture diagram]
+
+In `title a   b   style:#x;  %% c`, the gap before the comment is printed as one
+space, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space before a comment after something on its line, as Prettier prints
+`x = 1;   // c` as `x = 1; // c`.
+
+[test: released output that the document does not state: a comment after the `;`
+that the line rule ignores in a title, of an architecture diagram]
 
 Protected header/first-statement groups stay together. Removing one selected
 semicolon or moving style/classDef triggers can select another and change the

@@ -2178,16 +2178,14 @@ a title with a U+2028 and a comment region are indented]
 With spaces between the directive and the comment, a Gantt chart, a user
 journey, a timeline, a sequence diagram, and a Venn diagram print one space
 between them where nothing, an empty line, or a comment line follows the title
-and the text ends (the first, the third, and the eleventh row), and a C4 diagram
-keeps the spaces; everything else is as in the table. A whitespace character
-that is no space or tab and no U+2028 or U+2029 before the directive of such a
-title is left out by the Langium types and a quadrant chart and stays in the
-other types (`\u00a0%%{x}%%%% c`), though no rule gives the form that leaves out
-a no-break space, and the form that the released version prints stays until it
-is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-No rule gives the first form for a form feed, and the form that the released
-version prints stays until it is decided (see
+and the text ends (the first, the third, and the eleventh row), as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before a comment after something on its line, and a C4 diagram keeps the spaces;
+everything else is as in the table. A whitespace character that is no space or
+tab and no U+2028 or U+2029 before the directive of such a title is left out by
+the Langium types and a quadrant chart and stays in the other types
+(`\u00a0%%{x}%%%% c`). No rule gives the first form for a form feed, and the
+form that the released version prints stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Prettier prints `return`, a form feed, and `x` as `return x` in JavaScript and
 `@media`, a form feed, and `screen` as `@media screen` in CSS, but keeps the
@@ -2293,6 +2291,9 @@ column (a Venn diagram has no such line), but for the one space that the Langium
 types print for a U+3000 before a comment, which no rule gives and which stays
 as the released version prints it until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Where the table prints `T %% c` for `T\t%% c`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
+before a comment after something on its line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of the
 Langium types for two directives and a comment after the text
 (`T  %%{x}%%  %%{y}%%  %% c`), as it gives it for a title: the value is `T` in

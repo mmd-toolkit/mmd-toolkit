@@ -876,15 +876,20 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 mermaid.js はテキストを読む前にディレクティブを除き、
 題をその先頭の空白なしで描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
-ディレクティブがテキストの前にあるほかの題は述べません。
+ディレクティブがテキストの前にあるほかの題は、
+下で述べるコメントの前の隙間を除き、述べません。
 ディレクティブがキーワードに接する題、
 最初のディレクティブの前に空白文字が 2 つ続く題、
 2 つのディレクティブの間に空白がある題、行のほかの所にディレクティブ、コメント、
 `;`、幅のある空白、U+2028、U+2029 がある題、
 テキストがディレクティブで始まる `accTitle:` と `accDescr:` の行です。
-そこでリリース済みの版が印字する形は、
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-のとおり、決めるまでそのままです。
+
+`title %%{x}%%  T  %% c` のコメントの前の隙間は空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+同じ行の何かの後ろにあるコメントの前に、空白 1 つを与えるためです。
+Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+
+[fixture: title/leading-directive-comment-gap]
 
 [fixture: title/title-directives-end-blanks-dropped]
 [fixture: title/title-directives-end-tabs-dropped]
@@ -3442,8 +3447,9 @@ architecture-beta
 [fixture: semicolons/no-stretch-formatted]
 [fixture: semicolons/crossing-comment]
 
-行の規則が働く題かアクセシビリティの行は述べません（1 つの場合を除きます。
-行の規則は[`;` を含む行](./compatibility.ja.md#-を含む行)にあります）。
+行の規則が働く題かアクセシビリティの行は、1 つの場合と、
+下で述べるコメントの前の隙間を除き、述べません。
+行の規則は[`;` を含む行](./compatibility.ja.md#-を含む行)にあります。
 形は、規則が無視する `;` の後のテキスト、2 つめの `;`、ディレクティブ、
 コメント、U+2028 か U+2029、キーワードの後の隙間で変わり、
 [印字形の決め方](./printed-form.ja.md)の規則はこれらの形を与えません。
@@ -3464,6 +3470,13 @@ U+2029 のない行です（`title a   b   style:#x;` は `title a b style:#x;`
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of an architecture diagram]
 [test: a tab after the `;` that the line rule ignores in a title, runs before it, of an architecture diagram]
 [test: a classDef trigger with nothing after the `;` in a title, runs before it, of an architecture diagram]
+
+`title a   b   style:#x;  %% c` のコメントの前の隙間は空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+同じ行の何かの後ろにあるコメントの前に、空白 1 つを与えるためです。
+Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+
+[test: released output that the document does not state: a comment after the `;` that the line rule ignores in a title, of an architecture diagram]
 
 保護された見出し・最初の文は一緒に保ちます。
 選択された1個の削除や style・classDef の条件を満たす語の移動は、
