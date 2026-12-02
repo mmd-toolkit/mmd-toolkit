@@ -335,13 +335,14 @@ The annotation of a class, `<<interface>>`, has one space before the `<<` (or
 after the `>>`, where it stands before the class) and nothing inside the
 delimiters: `class S<<i>>` and `class S <<  i  >>` are printed `class S <<i>>`,
 and `<<interface>>Class01` and `<< interface>>Class01` are printed
-`<<interface>> Class01`. No rule gives these spaces, since the rows of rule 1
-name no mark of this kind (`<<` and `>>` are neither a mark between two things
-nor parentheses or square brackets). Rule 2 gives no form either: the one other
-form for the same gap, the mark of a pseudostate after a name in a state diagram
-(`state f1 <<fork>>`), has no reason of its own that names a rule (see
-[Pseudostates](./state.md#pseudostates)). So the form that the released version
-prints stays until it is decided (see
+`<<interface>> Class01`. `<<` and `>>` enclose the annotation, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts no whitespace
+inside such delimiters, as Prettier prints `f( a )` as `f(a);`. Rule 2 gives the
+space before the `<<` after a name, as a state diagram prints one space before
+the mark of a pseudostate (`state f1<<fork>>` is printed `state f1 <<fork>>`;
+see [Pseudostates](./state.md#pseudostates)). No rule gives the space after the
+`>>` where the annotation stands before the class, so the form that the released
+version prints for it stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 mermaid.js trims the text of an annotation outside a body, so every spelling
 gives the same Db. The documentation of mermaid.js writes both placements with
