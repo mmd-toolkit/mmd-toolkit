@@ -3986,9 +3986,12 @@ at the start of the line of a member is no part of the member, so it reads the
 same member with one space after the directive, with several, and with none: the
 Db of 12.3.0 has the same member, but for the run of spaces inside it, which the
 formatter prints as one space, and 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
-draw the same figure from the three. Rule 1 gives whitespace to spaces and tabs
-only; for other whitespace characters no rule gives a form where the printers of
-Prettier for JavaScript and for CSS differ.
+draw the same figure from the three.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives whitespace to
+spaces and tabs only, and gives any other whitespace character a form only where
+every language that has the place prints it alike; after a directive a no-break
+space and a U+2028 are one space in JavaScript and stay a character of a value
+in CSS, so no rule gives their form.
 
 [test: two spaces after a directive at the start of a member of a class diagram]
 [test: a tab after a directive at the start of a member of a class diagram]
@@ -4016,11 +4019,13 @@ a block comment between two things: it prints `x = a/* c */+b` as
 space and from the form that touches the text, so no reading takes the space
 away: the Db of 12.3.0 is the same, and 11.14.0 (Wardley map) or 11.16.1
 (railroad diagram), 11.17.2, 12.0.0, and 12.3.0 draw the same figure from the
-written forms and from the printed one. Rule 1 gives whitespace to spaces and
-tabs only; for other whitespace characters no rule gives a form where the
-printers of Prettier for JavaScript and for CSS differ. With no text after the
-directive, with a comment after it, or after another directive, the line stays
-as written.
+written forms and from the printed one.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives whitespace to
+spaces and tabs only, and gives any other whitespace character a form only where
+every language that has the place prints it alike; after a directive a no-break
+space and a U+2028 are one space in JavaScript and stay a character of a value
+in CSS, so no rule gives their form. With no text after the directive, with a
+comment after it, or after another directive, the line stays as written.
 
 [test: the title of a Wardley map that starts with a directive that holds a
 semicolon, and the same text without the directive] [test: the title of a
