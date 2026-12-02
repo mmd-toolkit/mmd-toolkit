@@ -628,7 +628,14 @@ mermaid.js がその文字をスタイルに残し、CSS は空白として読�
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 
 クラスの本体や namespace を閉じる `}` の後の U+2028 と U+2029 は、
-mermaid.js にとって空白なので、行末の空白と一緒に落とします。
+mermaid.js にとって空白です。
+行末のそれらに、どの規則も形を与えません。
+Prettier は、それらを JavaScript では改行として読み、
+YAML と Markdown では残します。
+リリース済みの版は、行末の空白と一緒に落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [test: U+2029 after the `}` of a class body]
 [test: U+2028 after the `}` of a namespace]
@@ -749,19 +756,33 @@ classDiagram
 ### 矢印の前後の空白
 
 関係の矢印の前後と、各多重度の両側には、
-mermaid.js のドキュメントの書き方のとおり、空白を 1 つずつ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+2 つのものの間にあるほかの記号の両側と、続く値の間に空白を 1 つ与えるため、
+空白を 1 つずつ置きます。
 `Customer"1"-->"*"Ticket` は `Customer "1" --> "*" Ticket` になります。
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/cardinality-on-one-side]
 [fixture: arrow-spacing/whitespace-runs-collapsed]
 
 矢印の関係の端と線はそれぞれトークンで、間に空白を書けますが、
-1 つの矢印として接した形で印字します。
+その間に空白やタブだけがある場合は、1 つの矢印として接した形で印字します。
+`<| -- *` の中の空白は、矢印の両端を、それらが属する線から離して見せるからです。
 `A <|  --  * B` は `A <|--* B` になります。
 
 [fixture: arrow-spacing/spaced]
 [fixture: arrow-spacing/end-or-line-apart-joined]
+[fixture: arrow-spacing/tabs-between-arrow-tokens]
+[fixture: arrow-spacing/end-and-line-at-eof]
+
+このトークンの間のディレクティブや無視される `;` は、
+[ディレクティブ](#ディレクティブ)に従います。
+隙間の U+2028 と U+2029 は、その場所に残します。
+
 [fixture: arrow-spacing/directive-between-arrow-tokens]
+[fixture: arrow-spacing/unclosed-directive-between-arrow-tokens]
+[fixture: arrow-spacing/ignored-semicolon-between-arrow-tokens]
+[test: U+2028 between a class relation end and its line]
+[test: U+2029 between a class relation line and its end]
 
 入力
 ([arrow-spacing/spaced-input.mmd](../tests/fixtures/class/arrow-spacing/spaced-input.mmd)):
@@ -1215,6 +1236,14 @@ mermaid.js は、文の後のコメントの後の改行をコメントの一部
 [fixture: comments/whitespace-line-at-end-of-text-dropped]
 [fixture: comments/empty-line-after-comment-kept]
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/before-header] [fixture: directives/before-header]
+
 ### ディレクティブ
 
 行に単独のディレクティブは周りの文と同じ段に置きます。
@@ -1354,6 +1383,14 @@ U+2028 か U+2029 で先に止まらない限り、テキストの終わりま�
 [fixture: directives/unclosed-free-text-takes-the-rest]
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
+ヘッダーより前の指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: directives/before-header]
+
 ### 色
 
 スタイルの色は、mermaid.js の文書の例と Prettier の CSS 整形と同じく、
@@ -1452,7 +1489,9 @@ ASCII の英字、数字、`_` からなる 1 語で、
 2 語の名前（`` `A B` ``）は、2 語を空白なしで結合したものになるので、
 バッククォートを保ちます。
 ほかの文字を含む名前（`` `a-b` ``、`` `Animal Class!` ``、`` `é` ``）と、
-コメントやディレクティブのある行の名前も、バッククォートを保ちます。
+コメントやディレクティブのある行の名前も、バッククォートを保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が、
+その名前に与えるバッククォートなしの形は、リリース済みの版が印字しません。
 ただし、U+2028 か U+2029 の後から始まるコメントやディレクティブは、
 printer が別の行に置くので、その行の名前は数えません。
 `` class `A_Car` ``、その文字、`%% c` は、`class A_Car` と、
@@ -1658,6 +1697,41 @@ classDiagram
   class A~T,
   U~
 ```
+
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: multi-line-values/block-trailing-whitespace]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: class no-break-space-at-line-ends]
+[test: accessibility blocks: class whitespace-before-line-separators-kept]
 
 ### スタイル文の末尾のセミコロン
 
@@ -1893,7 +1967,10 @@ classDiagram
 namespace の本体の中では拒否されます。
 mermaid.js は `direction` の前のテキストと値の後のテキストを読みません。
 そのテキストは書かれたまま残します。
-それと `direction` の間、`direction` と値の間の空白は空白 1 つにし、
+それと `direction` の間、`direction` と値の間の空白は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+2 つのものの間にあるキーワードの両側と、
+キーワードとそれが取るものの間に空白を 1 つ与えるため空白 1 つにし、
 値に接したテキストは接したまま残します。
 
 [fixture: direction-lines/text-kept]

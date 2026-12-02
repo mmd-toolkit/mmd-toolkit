@@ -696,6 +696,23 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
+`:` の前の空白 1 つは後ろの空白 1 つとそろい、
+`stroke   : red` の長い空白の連続はどの列もそろえません。
+`:` の前の幅が同じ連続する行（`classDef c stroke   : red` と
+`classDef d stroke   : blue`）では、
+空白 1 つでも `:` は 1 つの列にそろっているので、
+長い空白の連続は幅を足すだけで、何もそろえません。
+`:` の前の幅が違う行で、
+長い空白の連続が `:` を 1 つの列にそろえる形（`classDef c stroke   : red` と
+`classDef dd stroke  : blue`）は、どの規則も形を決めないので、
+リリース済みの版が印字する空白 1 つの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+
+[fixture: single-space-gaps/stroke-colon-gap-run]
+[fixture: single-space-gaps/stroke-colon-gap-run-same-width]
+[fixture: single-space-gaps/stroke-colon-gap-run-aligned]
 [fixture: single-space-gaps/link-style-stroke-before-colon-kept]
 [fixture: single-space-gaps/class-def-stroke-before-colon-kept]
 
@@ -885,7 +902,9 @@ Markdown ラベルは矢印の間には印字できず、
 分割した文字の外側と閉じパイプの後を空白1つにします。
 分割形式があるのは通常辺と失敗辺だけです。
 文字列とmarkdownの種類、後続の裸の文字、分割ラベル内のセミコロン、
-パーセント文字と改行を保ちます。
+パーセント文字と改行を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が `A -- "first"second --> B` に与える
+`A -- firstsecond --> B` は、リリース済みの版が印字しません。
 別の文字列や参照辺の分割形式を補いません。
 mermaid.js は、分割ラベル内のセミコロンと改行を、
 閉じ矢印までラベルの文字として読みます。
@@ -1244,6 +1263,10 @@ agentflow-beta TB
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく、
 意味を足さない通常の区切りと最上位の空文を取り除きます。
 本文の空文は所属に影響するので独立した行に保ちます。
+`;` で区切られた文を、本文に残す空文も含めて別の行にするのは、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と
+[swimlane](./flowchart.ja.md#1-行に-1-文) の図も、各文を自分の行に置きます。
 flowとglobalの両方で、入れ子のendの後の空文も保ちます。
 globalの所属を平坦化しません。
 行の保持と、空のstyleに続く空の説明ブロックの同じ行の保持が優先します。
@@ -1365,7 +1388,13 @@ agentflow-beta TB
 最後の `end` だけがそうなります。
 `end` の間か後ろにある U+2028 と U+2029 は、空白です。
 Agentflow の `end` は、スペースとタブだけを取り、改行は取りません。
-残す行でも、ほかの行と同じように落とします。
+それらに、どの規則も形を与えません。
+Prettier は、それらを JavaScript では改行として読み、
+YAML と Markdown では残します。
+リリース済みの版は、残す行でも、ほかの行と同じように落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [fixture: semicolons/nested-closings-after-kept-line]
 [fixture: semicolons/nested-closings-style-space-after-kept-line]
@@ -1526,6 +1555,14 @@ agentflow-beta TB
   B
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/comments-align] [fixture: directives/directives-align]
+
 ### Directives
 
 除去で区切りが生まれないため、内容、順序、後続行の桁位置を保ちます。
@@ -1541,6 +1578,12 @@ Prettier がブロックの中の行をそう印字するためです。
 見出しの区切りの後のディレクティブは、後続文との接触の有無を保ち、
 本文へ移します。
 行の保持ですでに保つ行は分けません。
+
+後続の文を自分の行に移すのは、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と
+[swimlane](./flowchart.ja.md#1-行に-1-文) の図も、
+ヘッダーの区切り `;` の後の文を自分の行に置きます。
 
 [fixture: directives/header-directive-before-body]
 [fixture: directives/header-directive-touching-body]
@@ -1568,6 +1611,14 @@ EOFまで未閉鎖の末尾と、ディレクティブを止めるセミコロ�
 agentflow-beta TB
   %%{init: {}}%%A
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: directives/directives-align]
 
 ### Default size branches
 
@@ -1656,8 +1707,11 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 無視される `;` が別の `;` と隣り合い、行を書かれたまま残す場合も同じです。
 `accDescr {style:#x} direction LR;;` は、`flow` の中でも、先頭の桁に残します。
 字下げすると、mermaid.js が空の説明を読むからです。
-`;` がない場合や 1 つだけの場合は、これまでどおり、
-説明と方向を別の行に移します。
+`;` がない場合や 1 つだけの場合は、説明と方向を別の行に移します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従う形です。
+[flowchart](./flowchart.ja.md#1-行に-1-文)、[state](./state.ja.md#1-行に-1-文)、
+[ER](./er.ja.md#1-行に-1-文) の図も、
+閉じた説明ブロックの後の文を自分の行に置きます。
 
 [fixture: direction/verbatim-direction-description]
 [fixture: direction/verbatim-direction-description-in-flow]
@@ -1940,6 +1994,41 @@ agentflow-beta TB
   A["Continuation"]
 ```
 
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: accessibility/block-trailing-whitespace]
+[fixture: accessibility/block-trailing-tab]
+[fixture: accessibility/block-trailing-before-comment-line]
+[fixture: accessibility/block-trailing-before-directive-line]
+[fixture: accessibility/block-trailing-before-closed-directive]
+[fixture: accessibility/block-trailing-semicolon]
+[fixture: accessibility/block-trailing-text-on-brace-line]
+[test: accessibility blocks: agentflow no-break-space-at-line-ends]
+[test: accessibility blocks: agentflow whitespace-before-line-separators-kept]
+
 ### Multiline statements and values
 
 通常のアクセシビリティのコロン行と、注釈類のない閉じた空の説明ブロックは、
@@ -1948,7 +2037,10 @@ agentflow-beta TB
 [fixture: accessibility/next-line-values]
 [fixture: accessibility/empty-block-lines]
 
-複数行に書かれた文は改行を保ちます。
+複数行に書かれた文は改行を保ちますが、`A-->` の次の行に `B` がある場合は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「2 つのものの間に置く、
+ほかの記号」が矢印の両側に空白 1 つずつを与え、1 行の `A --> B` になるものの、
+公開版はこの形を印字しません。
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
 [アクセシビリティ](#accessibility) の説明本文の字下げを除き、
 値の後続行の桁位置は文字だからです。
@@ -1996,16 +2088,23 @@ cb
 [連鎖](./flowchart.ja.md#連鎖)と
 [折り返し](./flowchart.ja.md#折り返し)と同じく、著者が選ぶ文の境界を保ち、
 `printWidth`で辺を再配置しません。
-長い行を保ちますが、1行に書いたデータブロックは、その行が`printWidth`より広く、
+長い行は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従って保ちます。
+Prettier にない種類の隙間には、
+[フローチャートが印字する形](./flowchart.ja.md#折り返し)を使うためです。
+ただし、1行に書いたデータブロックは、その行が`printWidth`より広く、
 [データブロック](#metadata-blocks)の条件を満たすときに、複数行で印字します。
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-明示的に分けた文、反復と原文の順序を保ちます。
+明示的に分けた文、反復と原文の順序を保ち、繰り返す辺は、
+この図種で対象にするすべての版が 2 つの `A --> B` 文を 2 本の辺として描き、
+片方を削ると 1 本になるので残します。
 agentflowの振り分け、生成ID、完了順のコンテナーでは順序が観測できます。
 Dbの正規化で等しくても、ドメインの形、数値やプロトタイプ名のオペランド、
 実体参照、HTML、診断に関わる綴りを保ちます。
 
 [fixture: chains-and-line-wrapping/long-chain]
 [fixture: chains-and-line-wrapping/order-repeated]
+[fixture: chains-and-line-wrapping/repeated-edges]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA[first]\nA[second]"`。
 
@@ -2499,10 +2598,14 @@ Prettier が `return  x;` を `return x;` と印字する形です。
 引用符付きの tooltip が複数行にまたがる場合も同じです。
 tooltip の改行と後続行の桁位置は文字列の値なので、書かれたままにします。
 隙間に改行があるとき、または空の `f(` と `)` の間に改行があるときは、
-文を書かれたまま残します。
+文を書かれたまま残しますが、`click A` の次の行に `cb` がある場合は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「並んで続く値」が、
+対象とコールバック名の間に空白 1 つを与え、1 行の `click A cb` になるものの、
+公開版はこの形を印字しません。
 
 [fixture: click-statements/string-over-lines-keyword-gap]
 [fixture: click-statements/callback-parentheses-over-lines]
+[fixture: multiline-statements-and-values/multiline-click]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA\nclick   A cb\n"`。
 
