@@ -4006,7 +4006,7 @@ start of a member of a class diagram]
 In the `title` of a Wardley map and of a railroad diagram, a directive that
 holds a `;` and starts the text is followed by one space, whether nothing,
 spaces, or a tab was written after it, which
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives; where a
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives; where a
 no-break space or a U+2028 was, no rule gives the form, and the form that the
 released version prints, one space, stays until a form is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
