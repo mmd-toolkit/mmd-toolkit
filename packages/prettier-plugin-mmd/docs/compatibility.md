@@ -337,6 +337,7 @@ The table also names the pinned version where it needs the kept form.
 | [pie](./pie.md#description-blocks)                                                                                                              | `accDescr`, `%% c`, `{D}` on separate lines                                                                                                                                  | `accDescr %% c`, then `{D}` on the next line                                     | none                                                                 | 10.9.8 to 12.3.0 reject the other form                                                                                                     | [fixture: pie/description-blocks/opener-comment-break-kept]                                                                                                                           |
 | [pie](./pie.md#description-blocks)                                                                                                              | `accDescr {%% c`, then `}` on the next line                                                                                                                                  | `%% c` on its own line one level inside the block                                | none                                                                 | 10.9.8 to 12.3.0 draw different text and structure; 12.3.0 changes Db.accDescr                                                             | [fixture: pie/description-blocks/opener-comment-only-kept]                                                                                                                            |
 | [pie](./pie.md#description-blocks)                                                                                                              | `accDescr {%% c`, then `D}` on the next line                                                                                                                                 | `%% c` and `D` on their own lines one level inside; separate `}`                 | none                                                                 | 10.9.8 to 12.3.0 draw different description text; 12.3.0 changes Db.accDescr                                                               | [fixture: pie/description-blocks/opener-comment-with-text-kept]                                                                                                                       |
+| [pie](./compatibility.md#description-block-indentation)                                                                                         | `accDescr { %% c`, two spaces, a line break, then `first` and `}` on the lines after                                                                                         | the same without the two spaces                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 reads the `%% c` after the `{`, with the whitespace after it, as text of the description                                            | [fixture: pie/description-blocks/opener-comment-trailing-kept]                                                                                                                        |
 | [pie](./pie.md#directives-and-semicolons)                                                                                                       | `accDescr {style:#x;y}`                                                                                                                                                      | `accDescr {style: #x;y}`                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different description text; 12.3.0 changes Db.accDescr                                                               | [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]                                                                                                                   |
 | [pie](./compatibility.md#a-description-block-on-one-line)                                                                                       | `accDescr {a%%{init: {}}%%b}` printed `accDescr: a%%{init: {}}%%b`                                                                                                           | `accDescr: a %%{init: {}}%% b`                                                   | none                                                                 | 10.9.8 to 12.3.0 give the other form the accessible description `a b`                                                                      | [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]                                                                                                               |
 | [pie](./pie.md#hidden-yaml)                                                                                                                     | a hidden YAML block after a statement on its line, a space after its closing `---`, and a statement on the next line                                                         | the space left out                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form; 10.9.8 rejects both                                                              | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                                  |
@@ -1407,9 +1408,13 @@ the whitespace at the ends of their styles away before it uses them
 [`styles2Map`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/shapes/handDrawnShapeStyles.ts#L44-L51)),
 and the pixels of both spellings were the same. A `classDef` of a class diagram
 that stands before the class it is put on is trimmed too, and the pixels were
-the same, but the formatter keeps it as written either way, since only the order
-of the statements tells the two apart. ER, requirement, and treemap diagrams
-reject a backslash in a style.
+the same, but the formatter keeps that whitespace either way, since only the
+order of the statements tells the two apart; apart from that whitespace,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+before the colon of a key or a comma and one space after each, so
+`classDef c fill:abc\ ,stroke:green` is printed
+`classDef c fill: abc\ , stroke: green` even before the class. ER, requirement,
+and treemap diagrams reject a backslash in a style.
 
 [fixture: flowchart/whitespace-between-tokens/link-style-backslash-space-kept]
 [fixture: agentflow/single-space-gaps/link-style-backslash-space-kept] [fixture:
@@ -1424,7 +1429,8 @@ agentflow/single-space-gaps/style-backslash-space-dropped] [fixture:
 state/whitespace-between-tokens/style-backslash-space-dropped] [fixture:
 block/styles/class-def-backslash-space-dropped] [fixture:
 class/whitespace-between-tokens/class-def-backslash-space-kept] [fixture:
-class/whitespace-between-tokens/class-def-backslash-at-end-kept]
+class/whitespace-between-tokens/class-def-backslash-at-end-kept] [fixture:
+class/whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
 The start of a style of a node of a block diagram is read too.
 [`getStylesFromArray`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/utils.ts#L443-L459)
@@ -1804,9 +1810,14 @@ packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a
 treemap, a Wardley map, a treeView, an info diagram, and a railroad diagram, and
 in the `accTitle:` and `accDescr:` lines of a usecase diagram, where a U+2028 or
 a U+2029 is printed so too: `title T`, U+00A0, `%%{x}%%`, and a space are
-printed `title T %%{x}%%`. In the title of a Gantt chart, a user journey, a
-timeline, a sequence diagram, a Venn diagram, and a C4 diagram the character
-stays as written.
+printed `title T %%{x}%%`. The ordinary ASCII space removes a lookalike no-break
+space from the gap: a no-break space looks the same but is a different
+character.
+
+[test: pie title: U+00A0 before the directive]
+
+In the title of a Gantt chart, a user journey, a timeline, a sequence diagram, a
+Venn diagram, and a C4 diagram the character stays as written.
 
 [corpus fixture: gantt/db-axis-format] [test: a whitespace character that is no
 space or tab before a comment after the text of a title, in each group] [test: a
@@ -5589,7 +5600,8 @@ flowchart. In a flowchart, the label stays as written, a form decided under
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
 label must be plain text (letters, digits, spaces, `_`, `,`, `?`, and `!`); a
 label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
-and an empty label stay as written.
+and an empty label stay as written. For a swimlane label containing a directive,
+`A -- text %%{x}%% --> B` is printed as written.
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:
@@ -7271,8 +7283,11 @@ and tabs after the character keeps the terminator]
 
 In class, state, ER, requirement, block, Venn and usecase diagrams, line-ending
 `classDef` and `style` semicolons are dropped where this leaves the Db
-unchanged. This includes the ignored terminator and its preceding whitespace,
-with a closed directive before it retained.
+unchanged. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. This includes the ignored terminator and its preceding
+whitespace, with a closed directive before it retained.
 
 [fixture:
 class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -7301,8 +7316,11 @@ treemap/semicolons/class-terminator-entity-kept]
 
 State style statements and block `classDef` statements drop a final `;` from the
 last style only when it is that style's sole semicolon and follows
-non-whitespace text. Other style semicolons remain where deleting them changes
-the Db.
+non-whitespace text. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. Other style semicolons remain where deleting them changes the
+Db.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture:
@@ -7369,7 +7387,13 @@ one of those two things. That is the case on a line that holds
 
 A `;` after a directive that is closed, with no other `;`, changes nothing when
 it is dropped, so it is dropped: `A-->B %%{init: {}}%% ;` is printed as
-`A --> B %%{init: {}}%%`.
+`A --> B %%{init: {}}%%`. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;` as
+a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). For the
+other diagram types covered here,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form, with a flowchart and a swimlane diagram as its precedent.
 
 [fixture: flowchart/semicolons/closed-directive-formatted] [fixture:
 sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]
@@ -7925,18 +7949,29 @@ Where the text starts on a line after the `{`, the whitespace between the `{`
 and that line break is left out, also where the raw body columns stay:
 mermaid.js reads the whitespace after the `{`, line breaks included, with the
 `{`, so the text starts after it and the Db is the same. `accDescr { ` followed
-by a line break is printed `accDescr {`. A comment or a directive after the `{`
-stays, with the gap before it as under
+by a line break is printed `accDescr {`, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: its row The
+end of a line leaves no whitespace at the end of the line of the `{`. A comment
+or a directive after the `{` stays, with the gap before it as under
 [Directives between tokens](#directives-between-tokens), where a run or a tab
 becomes one space; the whitespace after a directive at the end of the line is
-left out like the whitespace after the `{`, and the whitespace after a comment
-is part of the comment, so it stays. Before reading the description, mermaid.js
-removes the directive and consumes the remaining whitespace with the opening
-brace. Spaces after an opening-line directive are therefore outside both the
-directive and the description, so
+left out like the whitespace after the `{`. The whitespace after a comment
+stays. A flowchart, an agentflow diagram, a C4 diagram, a use case diagram, and
+a class diagram read the `%% c` after the `{` as text of the description, so the
+whitespace after it is part of the description, which every version that counts
+draws as an accessibility text. A pie chart reads the `%% c` as a comment,
+except that a version that counts reads it, with the whitespace after it, as
+text of the description (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+In a treeView, the whitespace after the comment stays as written. Before reading
+the description, mermaid.js removes the directive and consumes the remaining
+whitespace with the opening brace. Spaces after an opening-line directive are
+therefore outside both the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
-trailing line whitespace. Text on the line of the `{` is spaced as any other
-token. This holds in every diagram type that has the block.
+trailing line whitespace. A directive after the `{` is kept on the line of the
+`{`. Text on the line of the `{` is spaced as any other token. This holds in
+every diagram type that has the block. In a flowchart, an opening line that
+holds a U+2028 or a U+2029 stays as written.
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]
@@ -7954,8 +7989,22 @@ flowchart/multi-line-values/accdescr-block-opener-comment-trailing-kept]
 [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped] [fixture:
+pie/description-blocks/opener-comment-trailing-kept] [fixture:
+treeview/description-blocks/opener-comment-trailing-kept] [fixture:
+c4/description-blocks/opener-comment-trailing-kept] [fixture:
+usecase/direction-and-accessibility/accdescr-block-opener-comment-trailing-kept]
+[fixture: class/multi-line-values/accdescr-block-opener-comment-trailing-kept]
+[fixture:
+agentflow/accessibility/global-description-opener-comment-trailing-kept]
+[fixture: pie/description-blocks/opener-directive-trailing-dropped] [fixture:
 c4/description-blocks/opener-whitespace-dropped] [fixture:
-agentflow/accessibility/global-description-opener-whitespace-dropped]
+c4/description-blocks/opener-directive-trailing-dropped] [fixture:
+agentflow/accessibility/global-description-opener-whitespace-dropped] [fixture:
+agentflow/accessibility/global-description-opener-directive-trailing-dropped]
+[test: flowchart: U+2028 before an opening-line description directive] [test:
+flowchart: U+2029 before an opening-line description directive] [test:
+flowchart: U+2028 after an opening-line description directive] [test: flowchart:
+U+2029 after an opening-line description directive]
 
 Keep authored description columns when the raw text also determines membership:
 inside flowchart subgraphs, Agentflow flow/global bodies and ER subgraphs.
@@ -8995,7 +9044,11 @@ Ordinary point and class styles use `name: value`. A style property gives its
 name one value, so its first colon is the colon of a key.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 before that colon and one space after it. Only ASCII spaces and tabs next to the
-first colon are normalized; the value spelling stays intact. A style with
+first colon are normalized; the value spelling stays intact apart from the lower
+case of ordinary `color` and `stroke-color` values, which
+[rule 3](./printed-form.md#3-a-spelling) gives because the examples of quadrant
+charts write seven colors in lower case and none otherwise (see
+[Colors that are drawn the same](#colors-that-are-drawn-the-same)). A style with
 trivia, whitespace other than ASCII spaces and tabs, a semicolon or a second
 colon, or on a protected semicolon line, keeps its interior as written. The
 suffix after a second colon is not interpreted.
@@ -11417,9 +11470,10 @@ as one space (see [Semicolon labels](./wardley.md#semicolon-labels)). The
 exterior spaces between names, ports and arrows separate `Source` and `Target`
 from their marks, so the names can be found without taking apart a run such as
 `Source+<+' keep flow '<>Target+>` (see [Links](./wardley.md#links)). Bare `;`
-rejects. The shared textual-prefix protection excludes that opener; further
-semicolons protect their segment and whole crossing values/trivia. Keep both
-labels and ports even when only one affects the Db.
+rejects, but the protected line `"style:#x"  -> "Tail";` followed by a space is
+printed as written. The shared textual-prefix protection excludes that opener;
+further semicolons protect their segment and whole crossing values/trivia. Keep
+both labels and ports even when only one affects the Db.
 
 [fixture: wardley/flows/flow-ports-and-label] [fixture:
 wardley/flows/flow-padding-escapes] [fixture:

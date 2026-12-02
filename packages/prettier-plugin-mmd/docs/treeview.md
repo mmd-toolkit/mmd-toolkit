@@ -646,13 +646,17 @@ guide to draw. Apply this at body, pending-name, annotation and opener-gap
 owners; moved blanks join the following gap's single-blank placement, including
 before its first trivia item, and edge blanks follow Final newline. When a
 prefixed annotation moves inline, its decorations remain after the joined node
-line, before the continuing tree. This replaces stale verticals, heavy lines and
-dash-only shapes with the tree's continuation. Keep a decoration needed to
-select box mode, including its complete gap before an `accDescr` opener when it
-is the only selector there; format the rest of the block and body normally.
-Keeping that gap preserves mode without freezing unrelated title spacing or
-blank lines. Keep value-owned decoration spans unchanged. Shared trivia on a
-decoration line invokes body retention rather than deletion.
+line, before the continuing tree, as the box-tree correction of
+[rule 3](./printed-form.md#3-a-spelling) redraws each box character where the
+tree that mermaid.js reads has it: the annotation adds no child node, so its
+branch would show a child that the tree does not have. This replaces stale
+verticals, heavy lines and dash-only shapes with the tree's continuation. Keep a
+decoration needed to select box mode, including its complete gap before an
+`accDescr` opener when it is the only selector there; format the rest of the
+block and body normally. Keeping that gap preserves mode without freezing
+unrelated title spacing or blank lines. Keep value-owned decoration spans
+unchanged. Shared trivia on a decoration line invokes body retention rather than
+deletion.
 
 [fixture: treeview/decorations/explicit-empty-description-trivia] [fixture:
 treeview/decorations/pending-name-before-first-root] [fixture:

@@ -2133,6 +2133,8 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
+閉じ括弧の前に空白を重ねても区切りは変わらず、
+余分な空白が誤って残ったように見えるためです。
 subgraph の中では、mermaid.js はそのようなブロックのテキストも、
 両端の空白なしで、2 行目以降の列とともに subgraph のノードとして読みます。
 詳しくは
@@ -2173,6 +2175,9 @@ mermaid.js がディレクティブを取り除いても、その前の空白は
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-whitespace-in-a-subgraph]
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line-in-a-subgraph]
+[fixture: accessibility-statements/block-inline-closer-end-of-text]
+[test: U+2028 at the inline closing edge of a multiline ER description]
+[test: U+2029 at the inline closing edge of a multiline ER description]
 
 そのようなブロックの閉じていないディレクティブは、
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
@@ -2976,6 +2981,9 @@ erDiagram
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が無視するときに削除します。
 `:` と後の `#` の間に空白がない形です。
+[flowchart](./flowchart.ja.md#セミコロン) と
+[swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 この終端を削除しても Db は変わらず、スタイルが複数でも同じです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
@@ -2994,6 +3002,9 @@ erDiagram
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 文に `#` がない場合は、文を終える `;` の単位も、直前の空白と一緒に削除します。
+[flowchart](./flowchart.ja.md#セミコロン) と
+[swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
 

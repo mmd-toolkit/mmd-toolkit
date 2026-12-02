@@ -192,7 +192,9 @@ lines of their own.
 
 A `;` that the line rule ignores after a word does not separate it from the next
 surviving `;`: only that surviving separator determines the line kept with the
-word.
+word. The ignored statement-ending `;` is dropped, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
@@ -1704,11 +1706,15 @@ comment line, a directive, or a U+2028 or U+2029 on that line between the quote
 and the bracket stays, and a bracket after a line break stands as a continuation
 line. A U+2028 or U+2029 at the start of a continuation line is read as its
 indentation, so it is replaced by the indentation that the printer gives the
-line.
+line: its indentation shows the closing bracket's column without leaving an
+invisible line or paragraph separator at the start of the line.
 
 [fixture: label-inner-whitespace/string-closing-break-and-directive-kept] [test:
 U+2028 between the closing quote and the bracket of a flowchart label] [test:
-U+2029 between the closing quote and the bracket of a flowchart label]
+U+2029 between the closing quote and the bracket of a flowchart label] [test:
+U+2028 at the start of the continuation line that closes a flowchart label]
+[test: U+2029 at the start of the continuation line that closes a flowchart
+label]
 
 The closing `|` of the label of a link touches the closing quote in the same
 way: `A-->|"x" |B` is printed `A -->|"x"| B`, and a directive, or a U+2028 or
@@ -1905,14 +1911,18 @@ Turning one form into the other would need rules for labels that hold a `|`:
 
 [fixture: link-label-form/pipe-in-text-between-arrows-kept]
 
-The label of a link of a swimlane diagram is printed between `|`, since the
-examples in the documentation of mermaid.js use that form 12 times and the other
-none. This holds for a label of plain text (letters, digits, spaces, `_`, `,`,
-`?`, and `!`) and for the eight arrows `-->`, `---`, `--o`, `--x`, `-.->`,
-`-.-`, `==>`, and `===`: `A -- text --> B` is printed `A -->|text| B`. A label
-that holds a `|` or a `%%`, a string, and a Markdown label stay as written. In a
-swimlane diagram, `I -- left|right --> J` stays, since every version of
-mermaid.js that counts rejects `I -->|left|right| J` (see
+The label of a link of a swimlane diagram is printed between `|`, since
+[rule 3](./printed-form.md#3-a-spelling) takes the spelling used at least twice
+as often in the examples in the documentation of mermaid.js, which use that form
+12 times and the other none. This holds for a label of plain text (letters,
+digits, spaces, `_`, `,`, `?`, and `!`) and for the eight arrows `-->`, `---`,
+`--o`, `--x`, `-.->`, `-.-`, `==>`, and `===`: `A -- text --> B` is printed
+`A -->|text| B`. A label that holds a `|` or a `%%`, a string, and a Markdown
+label stay in the written link form in a flowchart. A swimlane label containing
+`%%` stays in the written link form. A swimlane label whose quotes can be
+removed is printed between `|` by the same rule 3: `A -- "text" --> B` becomes
+`A -->|text| B`. In a swimlane diagram, `I -- left|right --> J` stays, since
+every version of mermaid.js that counts rejects `I -->|left|right| J` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: link-label-form/swimlane-arrows-to-pipes]
@@ -2718,12 +2728,14 @@ written:
   first, and blocks that touch, as in `}@{`, are read as one text, whose columns
   the move would split. A statement with two blocks keeps its blocks of several
   lines as written; a block of one line in it is padded unless it touches the
-  other.
+  other, with the one space inside braces that hold names with their values that
+  [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives.
 
   [fixture: data-blocks/second-block-kept] [fixture:
   data-blocks/adjacent-single-line-after-kept] [fixture:
   data-blocks/adjacent-single-line-before-kept] [fixture:
   data-blocks/separate-single-line-block-kept] [fixture:
+  data-blocks/separate-one-line-next-to-multiline-padded] [fixture:
   data-blocks/edge-adjacent-single-line-kept]
 
 With `useTabs`, a statement that holds a data block (`@{ … }`) of several lines
@@ -3009,9 +3021,24 @@ column.
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-kept]
 
 In a multiline block whose text starts on the line of the `{`, one space stands
-inside each brace.
+inside each brace where spaces or tabs were written there: extra spaces there
+add no information and look accidental, and the width of a tab depends on the
+editor. Text that touches a brace stays touching, and a gap that holds a U+2028
+or a U+2029 stays as written.
 
-[fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
+[fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
+multi-line-values/accdescr-inline-edges-tabs] [fixture:
+multi-line-values/accdescr-inline-edges-comment-line] [fixture:
+multi-line-values/accdescr-inline-edges-empty-line] [fixture:
+multi-line-values/accdescr-inline-edges-semicolon] [fixture:
+multi-line-values/accdescr-inline-edges-directive] [fixture:
+multi-line-values/accdescr-inline-edges-unclosed-directive] [fixture:
+multi-line-values/accdescr-inline-edges-end-of-text] [fixture:
+multi-line-values/accdescr-inline-edges-touching] [test: U+2028 at the inline
+opening edge of a multiline flowchart description] [test: U+2029 at the inline
+opening edge of a multiline flowchart description] [test: U+2028 at the inline
+closing edge of a multiline flowchart description] [test: U+2029 at the inline
+closing edge of a multiline flowchart description]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line),
@@ -3190,24 +3217,31 @@ flowchart LR
 
 In a flowchart, an agentflow diagram, a sequence diagram, a quadrant chart, and
 an XY chart, a `;` separates statements, so the `;` that end the text stand for
-no statement and are not printed. A comment line after a U+2028 or U+2029 joins
-the next line to its line where the lexer reads something after the comment line
-besides those `;`: a statement or a directive, or a `;` on the line right after
-the comment line, which stays with the line that the comment line joins, as
-written: `B --> C`, U+2028, `%% c`, a line feed, and `;` are printed as they
-are. Where only `;`, whitespace, and comment lines follow, and no `;` stands on
-the line right after the comment line, the `;` and the comment lines after it
-are no text: what stands before the comment line is printed as it is without
-them, and a second formatting finds the same; omitting those standalone
-top-level `;` is, in a flowchart, a form decided under
+no statement and are not printed. In a flowchart and a swimlane diagram, this
+form is decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)); in
+an agentflow diagram, a sequence diagram, a quadrant chart, and an XY chart,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form with the flowchart and the swimlane diagram as its precedent. A
+comment line after a U+2028 or U+2029 joins the next line to its line where the
+lexer reads something after the comment line besides those `;`: a statement or a
+directive, or a `;` on the line right after the comment line, which stays with
+the line that the comment line joins, as written: `B --> C`, U+2028, `%% c`, a
+line feed, and `;` are printed as they are. Where only `;`, whitespace, and
+comment lines follow, and no `;` stands on the line right after the comment
+line, the `;` and the comment lines after it are no text: what stands before the
+comment line is printed as it is without them, and a second formatting finds the
+same; omitting those standalone top-level `;` is, in a flowchart and a swimlane
+diagram, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same form to agentflow, sequence, quadrant, and XY diagrams from that
-flowchart precedent. In every other diagram type a `;` is text or a statement of
-its own, and it counts as text after the comment line wherever it stands: a
-statement, U+2028, `%% c`, an empty line, and a line of `;` are printed as they
-are in a state diagram, a block diagram, and a treeView.
+flowchart and swimlane precedent. In every other diagram type a `;` is text or a
+statement of its own, and it counts as text after the comment line wherever it
+stands: a statement, U+2028, `%% c`, an empty line, and a line of `;` are
+printed as they are in a state diagram, a block diagram, and a treeView.
 
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a
 comment, an empty line, and a line of a semicolon] [test: flowchart: a statement
@@ -3343,7 +3377,10 @@ directives/content-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. The `;` that separated the statements is dropped, a form
+decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: flowchart/directives/same-line-as-statements]
 
@@ -4271,9 +4308,13 @@ frontmatter early: Prettier prints `--- !!map` after a `%YAML` directive as
 `---` and `!!map` on two lines. It is also kept as written when it contains a
 `<` followed by a letter, a digit, or `_`: mermaid.js rewrites `="..."` inside
 HTML tags over the whole text, frontmatter included, before it reads the YAML,
-and changing the quotes of such a value can change what mermaid.js reads.
+and changing the quotes of such a value can change what mermaid.js reads. For
+example, every version that counts rejects `title: '<a b="c">'` after rewriting
+the attribute quotes to `'`, with
+`YAMLException: bad indentation of a mapping entry`.
 
-[fixture: frontmatter-yaml/compat-tag-start-digit-kept] [fixture:
+[fixture: frontmatter-yaml/html-tag-kept] [fixture:
+frontmatter-yaml/compat-tag-start-digit-kept] [fixture:
 frontmatter-yaml/compat-tag-start-underscore-kept] [fixture:
 frontmatter-yaml/compat-less-than-without-tag-formatted]
 
@@ -4282,6 +4323,8 @@ frontmatter and ends after it, since mermaid.js rewrites the quotes of a value
 in that tag up to its first `>`, which can lie in the text, while the
 specification reads the text without that tag (see
 [HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter)).
+The body `flowchart LR` followed by `A-->B` with `title: <a` in the frontmatter
+is kept as written.
 
 [fixture: frontmatter-yaml/tag-open-into-body-kept] [fixture:
 frontmatter-yaml/tag-open-ends-in-comment-kept] [fixture:

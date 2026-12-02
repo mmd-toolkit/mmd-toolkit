@@ -1559,12 +1559,15 @@ statements-one-per-line/end-comment-in-style-rule-stretch-entity-comment]
 
 The `;` that the line rule ignores after an `end` that goes to a line of its own
 is dropped, as it is on a line of its own, whatever the lines before it hold:
-`A->>B: style:#x;; end;` is printed `A ->> B: style:#x;;` and `end`. A line that
-stays together because of a `;` in the comment after the `end`, where the text
-before the `end` holds only a `;` that separates statements, keeps the `end`:
-`A->>B: x;end #;` is printed `A ->> B: x; end #;`, since without the comment the
-`;` after `x` would be dropped by a second formatting, and the statements of the
-line printed on lines of their own.
+`A->>B: style:#x;; end;` is printed `A ->> B: style:#x;;` and `end`.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement-ending `;` too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. A line that stays together because of a `;` in the comment after the
+`end`, where the text before the `end` holds only a `;` that separates
+statements, keeps the `end`: `A->>B: x;end #;` is printed `A ->> B: x; end #;`,
+since without the comment the `;` after `x` would be dropped by a second
+formatting, and the statements of the line printed on lines of their own.
 
 [fixture:
 statements-one-per-line/end-semicolon-dropped-where-the-end-goes-to-its-own-line]

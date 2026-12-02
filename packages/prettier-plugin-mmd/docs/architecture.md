@@ -731,7 +731,14 @@ the other items applies to it:
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
 - Where a U+2028 or U+2029 stands before the directives, they touch one another,
-  and the end of the line touches the last one, it is printed as one space.
+  and the end of the line touches the last one, it is printed as one space,
+  which separates the text from its trailing directives without a hidden line or
+  paragraph boundary.
+
+  [test: architecture title: U+2028 before a closed directive at the end of the
+  text] [test: architecture title: U+2029 before an unclosed directive at the
+  end of the text]
+
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
   last one, and spaces or tabs follow the last one, or spaces or tabs and
   another directive follow the first one, the line stays as written.
@@ -2617,7 +2624,9 @@ is printed as no gap even where the line stays as written:
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
-  U+2029 stands there and the end of the line touches the last one.
+  U+2029 stands there and the end of the line touches the last one, so the text
+  and its trailing directives are separated without a hidden line or paragraph
+  boundary.
 - Where a wide space stands before the directives and spaces or tabs and another
   directive or a comment follow the first one, the character stays, and each run
   of spaces and tabs after it before a directive or the comment is printed as
@@ -3812,12 +3821,18 @@ Plain opener whitespace can join; real trivia keeps its break.
 
 A line break next to a comment or a directive stays. A U+2028 or U+2029 after
 `accDescr`, with or without a space before it, is printed as a line break when a
-comment follows it, with the comment on a line of its own one level deeper, and
-as one space when only a directive follows it and the `{` stands on a later
-line, with the directive on the line of `accDescr`. When a comment follows the
-directive, the directive and the comment stand on a line of their own one level
-deeper, as the comment does. Where the `{` follows the directive on its line,
-the line stays as written.
+comment follows it, with the comment on a line of its own one level deeper so
+that its separate line does not depend on how an editor displays an invisible
+separator, and as one space when only a directive follows it and the `{` stands
+on a later line, with the directive on the line of `accDescr`. When a comment
+follows the directive, the directive and the comment stand on a line of their
+own one level deeper, as the comment does, so that their separate line does not
+depend on how an editor displays an invisible separator. Where the `{` follows
+the directive on its line, the line stays as written.
+
+[test: architecture description: U+2028 and a comment before an empty block]
+[test: architecture description: U+2029 before a directive and comment, an empty
+line and an empty block at the end]
 
 The line that holds the `{` after a comment or a directive stands at the level
 of its statement.

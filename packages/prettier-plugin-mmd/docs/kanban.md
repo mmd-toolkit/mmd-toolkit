@@ -755,15 +755,17 @@ are rejected by mermaid.js and accepted by the specification. The printer does
 not repair that. A gap that holds a diagram comment followed by an empty line,
 by another diagram comment, or by a U+2028 or U+2029 in the read text is kept
 whole as written: its empty lines and its comments, up to the indentation of the
-next statement, which the printer chooses (see [Indentation](#indentation)). A
-separator counts only where it ends the comment or stands before the last line
-feed of the gap; one after that line feed, in the indentation of the statement,
-does not make the gap a kept one (see [Comments](#comments)). A comment line
-takes the whitespace before it, a line of a separator or an empty line included,
-out of the text that mermaid.js reads, so one of those that stands before a
-comment line does not keep the gap either: the separator goes, and the gap is
-printed as any gap, with one empty line where the source holds a line of a
-separator or an empty line, and none right after the header line (see
+next statement, which the printer chooses (see [Indentation](#indentation)); the
+single interior blank line between `%%` and `A` in the example above is the one
+that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps between
+two things. A separator counts only where it ends the comment or stands before
+the last line feed of the gap; one after that line feed, in the indentation of
+the statement, does not make the gap a kept one (see [Comments](#comments)). A
+comment line takes the whitespace before it, a line of a separator or an empty
+line included, out of the text that mermaid.js reads, so one of those that
+stands before a comment line does not keep the gap either: the separator goes,
+and the gap is printed as any gap, with one empty line where the source holds a
+line of a separator or an empty line, and none right after the header line (see
 [Comments](#comments)). A gap with only comment lines (`S`, `%% note`, an empty
 line, `A`) is formatted as usual, and the comment line is aligned (see
 [Comments](#comments)). A common comment after a directive containing a line
@@ -876,11 +878,16 @@ gives.
 A diagram comment that is followed by an empty line, by another comment, or by a
 U+2028 or U+2029 that ends it or stands before the last line feed of the gap
 stays as written with the gap after it (see [Blank lines](#blank-lines)), unless
-a comment line follows, which removes the whitespace before it.
+a comment line follows, which removes the whitespace before it; for the single
+blank line between `%%` and `A` in the example under
+[Blank lines](#blank-lines),
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives at most one
+blank line between two things.
 
 [fixture: comments/comments-align] [fixture:
 comments/bare-brace-comments-aligned] [fixture: comments/header-leading-comment]
-[fixture: comments/comment-line-in-value]
+[fixture: comments/comment-line-in-value] [fixture:
+blank-lines/div-between-comment-blank]
 
 A U+2028 or U+2029 in the indentation of the line after a diagram comment that a
 line feed ends is one character of that indentation (see
@@ -1536,9 +1543,10 @@ therefore gives the omission and the line break after the comment. A last line
 that holds a U+2028 or a U+2029, alone or beside whitespace, stays after the
 comment of the header line and of a statement, a column or a card, with a line
 break added after it where none follows (`S[x] %% c`, a line break, and a U+2028
-print the comment, the line of the U+2028, and a line break). Prettier ends a
-text with one line break. For a retained last line that holds U+2028 or U+2029
-after a header or statement comment,
+print the comment, the line of the U+2028, and a line break). A last line that
+holds only U+2028 or U+2029 stays as written there. Prettier ends a text with
+one line break. For a retained last line that holds U+2028 or U+2029 after a
+header or statement comment,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the missing
 final line break without replacing the retained character. After a comment line
 with text, every last line of whitespace is left out, one that holds a U+2028 or

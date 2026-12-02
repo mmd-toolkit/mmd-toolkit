@@ -358,6 +358,7 @@ ELK の配置のパッケージのどのリリースも、
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | 別行の `accDescr`、`%% c`、`{D}`                                                                                                         | `accDescr %% c` と次行の `{D}`                                            | なし                                                  | 10.9.8 から 12.3.0 がもう一方の形を拒否する                                                                              | [fixture: pie/description-blocks/opener-comment-break-kept]                                                                                                                           |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `}`                                                                                                            | `%% c` をブロックの 1 段内側の独立した行に                                | なし                                                  | 10.9.8 から 12.3.0 が文字と構造を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-only-kept]                                                                                                                            |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `D}`                                                                                                           | `%% c` と `D` を 1 段内側の別行、`}` を別行に                             | なし                                                  | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-with-text-kept]                                                                                                                       |
+| [pie](./compatibility.ja.md#説明ブロックの字下げ)                                                                                     | `accDescr { %% c`、空白 2 つ、改行、続く行に `first` と `}`                                                                              | 同じ形で、空白 2 つがないもの                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が `{` の後の `%% c` を、その後の空白も含めて、説明のテキストとして読む                                           | [fixture: pie/description-blocks/opener-comment-trailing-kept]                                                                                                                        |
 | [pie](./pie.ja.md#directives-and-semicolons)                                                                                          | `accDescr {style:#x;y}`                                                                                                                  | `accDescr {style: #x;y}`                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]                                                                                                                   |
 | [pie](./compatibility.ja.md#1-行の説明ブロック)                                                                                       | `accDescr {a%%{init: {}}%%b}` を `accDescr: a%%{init: {}}%%b` と印字する                                                                 | `accDescr: a %%{init: {}}%% b`                                            | なし                                                  | 10.9.8 から 12.3.0 が、ほかの形にアクセシブルな説明 `a b` を与える                                                       | [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]                                                                                                               |
 | [pie](./pie.ja.md#hidden-yaml)                                                                                                        | 行で文の後にある隠れた YAML ブロック、閉じの `---` の後の空白、次の行の文                                                                | 空白を除いた形                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。10.9.8 は両方を拒否する                                        | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                                  |
@@ -1465,7 +1466,11 @@ mermaid.js がスタイルを使う前に両端の空白を取り除くからで
 class 図の `classDef` も、適用先のクラスより前に書かれていれば、
 両端の空白が取り除かれ、画素は同じでした。
 ただし、2 つの扱いは文の順序だけで決まるので、
-フォーマッターはどちらの順序でも書かれたまま保ちます。
+フォーマッターはどちらの順序でもその空白を保ちますが、
+それ以外は [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンとコンマの前を空けず、後ろに空白を 1 つ置く形を与え、
+`classDef c fill:abc\ ,stroke:green` はクラスより前でも
+`classDef c fill: abc\ , stroke: green` と印字されます。
 ER、requirement、treemap の図では、スタイルの中のバックスラッシュを拒否します。
 
 [fixture: flowchart/whitespace-between-tokens/link-style-backslash-space-kept]
@@ -1482,6 +1487,7 @@ ER、requirement、treemap の図では、スタイルの中のバックスラ�
 [fixture: block/styles/class-def-backslash-space-dropped]
 [fixture: class/whitespace-between-tokens/class-def-backslash-space-kept]
 [fixture: class/whitespace-between-tokens/class-def-backslash-at-end-kept]
+[fixture: class/whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
 block 図のノードのスタイルの先頭も読まれます。
 `getStylesFromArray` は、`color:` か `text-align:` で始まるスタイルを、
@@ -1899,6 +1905,11 @@ railroad の図のタイトルと、usecase 図の `accTitle:` と `accDescr:` �
 空白 1 つに印字します。
 usecase 図では、U+2028 と U+2029 も同じです。
 `title T`、U+00A0、`%%{x}%%`、空白は `title T %%{x}%%` と印字します。
+通常の ASCII の空白を使うと、同じ見た目の改行しない空白が隙間からなくなります。
+改行しない空白は普通の空白と同じに見えますが、別の文字です。
+
+[test: pie title: U+00A0 before the directive]
+
 Gantt、user journey、timeline、sequence、Venn、C4 の図のタイトルでは、
 その文字は書かれたままにします。
 
@@ -5631,6 +5642,8 @@ flowchart のラベルは書かれたまま残します。
 `!` の通常のテキストでなければなりません。
 `|` や `%%` があるラベル、文字列、Markdown のラベル、空白だけのラベル、
 空のラベルは、書かれたまま残します。
+ディレクティブを含む swimlane のラベルでは、
+`A -- text %%{x}%% --> B` は書かれたまま印字します。
 
 [fixture: agentflow/edge-labels/pipes-to-arrows]
 [fixture: agentflow/edge-labels/blank-pipe-label-kept]
@@ -7410,6 +7423,9 @@ block 図はコメント行の後ろまで読み続けないので、`;` とそ�
 
 class、state、ER、requirement、block、Venn、usecase の図では、
 `classDef` と `style` の行末のセミコロンを、Db が変わらない形で削除します。
+[flowchart 図](./flowchart.ja.md#セミコロン)と
+[swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 無視される終端は直前の空白と一緒に削除し、
 その前にある閉じたディレクティブは残します。
 
@@ -7434,6 +7450,9 @@ treemap の `classDef` 文は、style があり同じ条件のとき、
 
 state のスタイル文と block の `classDef` 文では、最後のスタイルの末尾の `;` が、
 そのスタイルで唯一のセミコロンで、前に空白以外のテキストがある場合に削除します。
+[flowchart 図](./flowchart.ja.md#セミコロン)と
+[swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 ほかのスタイルのセミコロンは、削除で Db が変わる形で残します。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
@@ -7496,6 +7515,12 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
 
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
 落としても何も変わらないので、落とします。
+[flowchart 図](./flowchart.ja.md#セミコロン)と
+[swimlane 図](./flowchart.ja.md#セミコロン)では、文末の `;` を削除するこの形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+この節が扱うほかの図種では、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+flowchart 図と swimlane 図を前例として、この形を与えます。
 `A-->B %%{init: {}}%% ;` は `A --> B %%{init: {}}%%` と印字します。
 
 [fixture: flowchart/semicolons/closed-directive-formatted]
@@ -8059,18 +8084,31 @@ mermaid.js は説明から行送り後の字下げを除きます。
 mermaid.js は `{` の後の空白を改行も含めて `{` と一緒に読むため、
 本文はその後で始まり、Db は同じです。
 `accDescr { ` の後に改行が続くときは、`accDescr {` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の表の行「行末」が、
+`{` の行の行末に空白を残さないためです。
 `{` の後のコメントやディレクティブは残し、その前の隙間は、
 [トークンの間のディレクティブ](#トークンの間のディレクティブ)に従います。
 ここでは、空白の連続やタブを空白 1 つにします。
 行末のディレクティブの後の空白は、`{` の後の空白と同じく落とします。
-コメントの後の空白はコメントの一部なので残します。
+コメントの後の空白は残します。
+flowchart、agentflow、C4、use case、class は、
+`{` の後の `%% c` を説明のテキストとして読むので、その後の空白は説明の一部で、
+数える版のすべてが、アクセシビリティのテキストとして描きます。
+pie は `%% c` をコメントとして読みますが、数える版の 1 つは、
+その後の空白も含めて、
+説明のテキストとして読みます（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+treeView ではコメントの後の空白を書かれたまま残します。
 mermaid.js は、説明を読む前にディレクティブを除き、
 残る空白を開始波括弧と一緒に読みます。
 開始行のディレクティブの後の空白は、ディレクティブにも説明にも属さないので、
 行末の空白として除き、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 この形を与えます。
+`{` の後のディレクティブは `{` の行に残します。
 `{` の行にある本文は、ほかのトークンと同じように空白を整えます。
 これは、このブロックを持つすべての図種に適用します。
+flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残します。
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]
@@ -8080,10 +8118,23 @@ mermaid.js は、説明を読む前にディレクティブを除き、
 [fixture: usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
 [fixture: treeview/description-blocks/opener-directive-trailing-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-comment-trailing-kept]
+[fixture: pie/description-blocks/opener-comment-trailing-kept]
+[fixture: treeview/description-blocks/opener-comment-trailing-kept]
+[fixture: c4/description-blocks/opener-comment-trailing-kept]
+[fixture: usecase/direction-and-accessibility/accdescr-block-opener-comment-trailing-kept]
+[fixture: class/multi-line-values/accdescr-block-opener-comment-trailing-kept]
+[fixture: agentflow/accessibility/global-description-opener-comment-trailing-kept]
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped]
+[fixture: pie/description-blocks/opener-directive-trailing-dropped]
 [fixture: c4/description-blocks/opener-whitespace-dropped]
+[fixture: c4/description-blocks/opener-directive-trailing-dropped]
 [fixture: agentflow/accessibility/global-description-opener-whitespace-dropped]
+[fixture: agentflow/accessibility/global-description-opener-directive-trailing-dropped]
+[test: flowchart: U+2028 before an opening-line description directive]
+[test: flowchart: U+2029 before an opening-line description directive]
+[test: flowchart: U+2028 after an opening-line description directive]
+[test: flowchart: U+2029 after an opening-line description directive]
 
 原文がメンバーの決定にも使われる場合は、説明本文の列を保ちます。
 flowchart の subgraph、Agentflow の flow/global 本文、
@@ -9166,7 +9217,11 @@ Db や字句解析器が読むものは変えません。
 最初のコロンはキーのコロンです。
 コロンの前を空けず、後ろに空白を 1 つ置く形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-正規化するのは最初のコロンに接する ASCII 空白とタブだけで、値の綴りは保ちます。
+正規化するのは最初のコロンに接する ASCII 空白とタブだけです。
+通常の `color` と `stroke-color` の値を小文字にするほかは、値の綴りを保ちます。
+小文字の形は、quadrant 図の例が小文字の色を 7 個使い、それ以外を使わないため、
+[規則 3](./printed-form.ja.md#3-綴り)が与えます。
+[同じに描かれる色](#同じに描かれる色)を参照してください。
 注釈類、ASCII 空白とタブ以外の空白文字、セミコロン、
 2 個目のコロンがあるスタイルや、保護対象のセミコロン行にあるスタイルの内部は、
 書かれたまま保ちます。
@@ -11652,7 +11707,8 @@ flow の内部は空ラベル、バックスラッシュ、継続行の列を含
 そのため、`Source+<+' keep flow '<>Target+>` のような連なりを分解せずに、
 名前を見つけられます。
 詳しくは [link](./wardley.ja.md#link) を参照してください。
-裸の `;` は拒否されます。
+裸の `;` は拒否されますが、
+後ろに空白がある保護対象の行 `"style:#x"  -> "Tail";` は書かれたまま印字します。
 共有のテキストの前置部分保護はその開始印を除外します。
 後続のセミコロンは区間と交差する値と注釈類全体を保護します。
 Db に影響するのが片方だけでも、両ラベルとポートを残します。

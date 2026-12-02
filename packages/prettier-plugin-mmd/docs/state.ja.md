@@ -1971,6 +1971,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が無視するときに削除します。
 `:` と後の `#` の間に空白がない形です。
+[flowchart](./flowchart.ja.md#セミコロン) と
+[swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 この終端を削除しても Db は変わらず、スタイルが複数でも同じです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
@@ -1997,6 +2000,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 ただし、そのスタイルにほかの `;` がなく、
 前に空白以外のテキストがある場合に限ります。
 mermaid.js は各スタイルの最初の `;` を取り除くためです。
+[flowchart](./flowchart.ja.md#セミコロン) と
+[swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 `style` の終わりの `;` は残します。
 対象にする版の 1 つが、その `;` を 1 つの状態として読むからです。
 詳しくは

@@ -1100,6 +1100,9 @@ U+2028 と U+2029 の前も同じように保護します。
 [test: style semicolons: usecase before U+2029]
 
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
+[flowchart](./flowchart.ja.md#セミコロン) と
+[swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 

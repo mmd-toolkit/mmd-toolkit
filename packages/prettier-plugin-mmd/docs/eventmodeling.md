@@ -341,15 +341,18 @@ another language; hidden forms and global trivia retain their boundaries. A
 comment inside a tag or right after it stays touching where it touches, and a
 run of spaces and tabs before it becomes one space, also right after the opening
 backtick. A run of spaces and tabs after a comment inside the tag becomes one
-space too, while the gaps between the parts of the tag itself stay tight,
-whichever whitespace they hold (spaces, tabs, a no-break space, U+3000, U+2028,
-or U+2029). A wide space, a U+2028, or a U+2029 (see [Comments](#comments))
-before a comment inside the tag, right after the opening backtick, after a
-comment inside the tag, and before and after a comment that follows the tag also
-becomes one space; each of these places has a row for a no-break space, U+3000,
-U+2028, and U+2029. Before a comment,
+space too, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives before the next type word as one side of a comment between two things,
+while the gaps between the parts of the tag itself stay tight, whichever
+whitespace they hold (spaces, tabs, a no-break space, U+3000, U+2028, or
+U+2029). A wide space, a U+2028, or a U+2029 (see [Comments](#comments)) before
+a comment inside the tag, right after the opening backtick, after a comment
+inside the tag, and before and after a comment that follows the tag also becomes
+one space; each of these places has a row for a no-break space, U+3000, U+2028,
+and U+2029. Before a comment,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-for a wide space, as under [Comments](#comments).
+for a wide space, as under [Comments](#comments). For a wide space after a
+comment, and for U+2028 and U+2029, one space is printed.
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
 

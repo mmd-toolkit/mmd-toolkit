@@ -200,6 +200,10 @@ direction 行はそれより前へは届きません。
 
 語の後で行の規則が無視する `;` は、その語と次に残る `;` を分けません。
 その語と同じ行に残す範囲は、残る区切りだけで決まります。
+無視された文末の `;` は取り除きます。
+この形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
@@ -1757,11 +1761,15 @@ mermaid.js は空白とタブがいくつあっても同じ空のテキストと
 コメント行、ディレクティブと、その行にある U+2028 と U+2029 は残り、
 改行の後の括弧は継続行になります。
 継続行の先頭にある U+2028 と U+2029 は字下げとして読まれるので、
-印字が行に与える字下げに置き換わります。
+印字が行に与える字下げに置き換わり、
+行の先頭に見えない行区切りや段落区切りを残さずに、
+字下げで閉じ括弧の位置を示します。
 
 [fixture: label-inner-whitespace/string-closing-break-and-directive-kept]
 [test: U+2028 between the closing quote and the bracket of a flowchart label]
 [test: U+2029 between the closing quote and the bracket of a flowchart label]
+[test: U+2028 at the start of the continuation line that closes a flowchart label]
+[test: U+2029 at the start of the continuation line that closes a flowchart label]
 
 接続のラベルを閉じる `|` も同じく閉じ引用符に接します。
 `A-->|"x" |B` は `A -->|"x"| B` と印字し、引用符と `|` の間のディレクティブ、
@@ -1969,11 +1977,17 @@ flowchart LR
 [fixture: link-label-form/pipe-in-text-between-arrows-kept]
 
 swimlane 図の辺のラベルは、`|` の間に印字します。
-mermaid.js の文書の例はこの形を 12 回使い、もう一方の形は使わないためです。
+mermaid.js の文書の例はこの形を 12 回使い、もう一方の形は使わず、
+例で 2 倍以上使う綴りを選ぶ[規則 3](./printed-form.ja.md#3-綴り)が、
+この形を与えるためです。
 通常のテキスト（文字、数字、空白、`_`、`,`、`?`、`!`）のラベルと、
 8 つの矢印 `-->`、`---`、`--o`、`--x`、`-.->`、`-.-`、`==>`、`===` が対象です。
 `A -- text --> B` は `A -->|text| B` と印字します。
-`|` や `%%` を含むラベル、文字列、Markdown ラベルは書かれたまま残します。
+`|` や `%%` を含むラベル、文字列、
+Markdown ラベルは flowchart では書かれた辺の形式を残します。
+`%%` を含む swimlane のラベルも書かれた辺の形式を残します。
+引用符を除ける swimlane のラベルは、同じ規則 3 により `|` の間に印字し、
+`A -- "text" --> B` は `A -->|text| B` になります。
 swimlane 図の `I -- left|right --> J` は、そのまま残します。
 対象にする版の mermaid.js のすべてが、`I -->|left|right| J` を拒否するためです。
 詳しくは
@@ -2817,12 +2831,15 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
   `}@{` のように接するブロックは 1 つのテキストとして読まれるので、
   移動するとその桁が分断されます。
   ブロックを 2 つ持つ文は、複数行のブロックを書かれたまま残します。
-  1 行のブロックは、もう一方と接していなければ整えます。
+  1 行のブロックは、もう一方と接していなければ、
+  名前と値を持つ波括弧の内側に空白 1 つを置く
+  [規則 1](./printed-form.ja.md#1-記号の横の空白) に従って整えます。
 
   [fixture: data-blocks/second-block-kept]
   [fixture: data-blocks/adjacent-single-line-after-kept]
   [fixture: data-blocks/adjacent-single-line-before-kept]
   [fixture: data-blocks/separate-single-line-block-kept]
+  [fixture: data-blocks/separate-one-line-next-to-multiline-padded]
   [fixture: data-blocks/edge-adjacent-single-line-kept]
 
 `useTabs` では、複数行のデータブロック（`@{ … }`）を持つ文は、
@@ -3130,9 +3147,25 @@ subgraph の中では、mermaid.js はコメント行を字下げごと取り除
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-kept]
 
 複数行のブロックのテキストが `{` と同じ行から始まるときは、
-波括弧の内側に空白を 1 つずつ置きます。
+波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
+空白を重ねてもテキストと波括弧の区切りは変わらず、
+余分な空白が誤って残ったように見え、タブの幅はエディターで決まるためです。
+波括弧に接したテキストは接したまま残し、
+U+2028 か U+2029 を含む隙間は書かれたまま残します。
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
+[fixture: multi-line-values/accdescr-inline-edges-tabs]
+[fixture: multi-line-values/accdescr-inline-edges-comment-line]
+[fixture: multi-line-values/accdescr-inline-edges-empty-line]
+[fixture: multi-line-values/accdescr-inline-edges-semicolon]
+[fixture: multi-line-values/accdescr-inline-edges-directive]
+[fixture: multi-line-values/accdescr-inline-edges-unclosed-directive]
+[fixture: multi-line-values/accdescr-inline-edges-end-of-text]
+[fixture: multi-line-values/accdescr-inline-edges-touching]
+[test: U+2028 at the inline opening edge of a multiline flowchart description]
+[test: U+2029 at the inline opening edge of a multiline flowchart description]
+[test: U+2028 at the inline closing edge of a multiline flowchart description]
+[test: U+2029 at the inline closing edge of a multiline flowchart description]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従い、
@@ -3320,6 +3353,12 @@ flowchart LR
 
 flowchart、agentflow 図、sequence 図、quadrant 図、XY 図では、
 `;` が文を区切るので、テキストの末尾の `;` はどの文も表さず、印字しません。
+この形は、flowchart 図と swimlane 図では、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+agentflow 図、sequence 図、quadrant 図、XY 図では、
+flowchart 図と swimlane 図を前例として、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 U+2028 か U+2029 の後のコメント行が次の行をその行につなぐのは、
 字句解析器がコメント行の後にそれらの `;` 以外のものを読むときです。
 文かディレクティブがあるとき、
@@ -3330,12 +3369,12 @@ U+2028 か U+2029 の後のコメント行が次の行をその行につなぐ�
 その `;` とその後のコメント行はテキストではありません。
 コメント行の前にあるものは、それらがないものとして印字し、
 2 回目の整形も同じ結果になります。
-flowchart でそれだけで最上位に置かれた `;` を除くのは、
+flowchart と swimlane 図でそれだけで最上位に置かれた `;` を除くのは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 agentflow、sequence、quadrant、XY の図には、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
-その flowchart の形を先例として同じ形を与えます。
+その flowchart と swimlane 図の形を先例として同じ形を与えます。
 そのほかの図の種類では、`;` はテキストか、それだけで 1 つの文で、
 コメント行の後のどこにあってもテキストとして数えます。
 文、U+2028、`%% c`、空行、`;` の行は、state 図、block 図、treeView で、
@@ -3479,6 +3518,10 @@ Db も描画も同じです。
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+文を区切っていた `;` は取り除きます。
+この形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: flowchart/directives/same-line-as-statements]
 
@@ -4457,13 +4500,20 @@ Prettier は、
 mermaid.js は YAML を読む前に、フロントマターを含むテキスト全体で、
 HTML タグの中の `="..."` を書き換えます。
 そうした値の引用符を変えると、mermaid.js が読むものが変わることがあります。
+たとえば、対象にする版はどれも、
+`title: '<a b="c">'` の属性の引用符を `'` に書き換えた後、
+`YAMLException: bad indentation of a mapping entry` で拒否します。
 
+[fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/compat-tag-start-digit-kept]
 [fixture: frontmatter-yaml/compat-tag-start-underscore-kept]
 [fixture: frontmatter-yaml/compat-less-than-without-tag-formatted]
 
 フロントマターの中で始まるタグがその後で終わるとき、
 フロントマターの後のテキストは書かれたままにします。
+フロントマターに `title: <a` があり、
+本文が `flowchart LR` と次の行の `A-->B` である場合も、
+本文は書かれたまま残します。
 mermaid.js は、そのタグの最初の `>` までの値の引用符を書き換えますが、
 その `>` は本文の中にあることがあります。
 仕様は、そのタグがないものとして本文を読みます。

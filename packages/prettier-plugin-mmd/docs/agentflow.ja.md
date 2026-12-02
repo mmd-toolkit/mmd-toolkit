@@ -916,8 +916,12 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 
 [fixture: edge-labels/pipe-label-string-kept]
 
-閉じ引用符から離して書かれた閉じパイプも同じで、
-`A-->|"x" |B` は `A -->|"x"| B` と印字します。
+閉じ引用符から離して書かれた閉じパイプも同じですが、
+[引用符](#quotes)の条件では、
+[規則 3](./printed-form.ja.md#3-綴り)が引用符なしのラベルを 2
+つの矢印の間に印字し、文書のラベルの例は 2 つともその形で、
+引用符付きのパイプ形式は使わないため、
+`A-->|"x" |B` は `A -- x --> B` と印字します。
 
 [fixture: edge-labels/pipe-string-closing-touches]
 [test: agentflow: U+2028 between the closing quote and the `|` of an edge label]
@@ -1257,6 +1261,10 @@ agentflow-beta TB
 
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく、
 意味を足さない通常の区切りと最上位の空文を取り除きます。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、
+通常の区切りと最上位の空文を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 本文の空文は所属に影響するので独立した行に保ちます。
 `;` で区切られた文を、本文に残す空文も含めて別の行にするのは、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
@@ -1301,6 +1309,10 @@ agentflow-beta TB
 その文字が無視するセミコロンを選ぶためです。
 通常のトークン間の隙間は整形します。
 ほかに候補がない末尾の無視セミコロン1つは落とせます。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、
+この末尾の無視セミコロンを落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal]

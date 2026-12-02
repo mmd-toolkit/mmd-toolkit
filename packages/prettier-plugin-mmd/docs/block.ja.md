@@ -1051,6 +1051,9 @@ block-beta
 文に `#` がない `classDef` では、最後のスタイルの末尾の `;` も削除します。
 そのスタイルで唯一のセミコロンで、前に空白以外のテキストがある場合に限ります。
 mermaid.js が最初の `;` を取り除くためです。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、この文の終端を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
@@ -1125,7 +1128,7 @@ block-arrow の方向は、`,` の後の空白を除いて原文のままです�
 対象にする版はどれも別の図を描きます。
 複合ブロックの中に `%%` と `c` の 2 つのノードが加わるからです。
 改行に置き換えると、同じ図を描きます。
-書かれたまま残します。
+U+2028 を書かれたまま保ちます。
 
 [test: block: ls-comment-after-composite-head-name]
 
@@ -1686,6 +1689,8 @@ U+2028 を残して `#f00` と印字します）。
 `columns%% x`）、ラベルか形、幅、`columns` の文、`space` の文、ブロックの矢印、
 `end` が最後なら残します（`b["x"]%% x`、`b("x")%% x`、`b:2%% x`、
 `b-->c["x"]%% x`、`b:2-->c["x"]%% x`、`columns 2%% x`、`space%% x`）。
+`b%% x` の後の U+2028 を改行にすると、
+次のコメントは見えない区切り文字の後ろではなく、独立した行として見えます。
 複合ブロックの `end` も、ほかの文と同じ文です。
 `end;`、`end%% x`、`end %% x` のように U+2028 が残るとき、
 または文がコメント行の後に続くときは、複合ブロック全体を書かれたままにし、
@@ -2040,11 +2045,14 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 タブ、垂直タブ、改ページ、U+00A0、U+3000、U+FEFF は、単位の間の空白です。
 印字が空白を選ぶ所では、空白の連なりと同じに空白 1 つにし、
 行頭と行末では落とします。
+同じ行のノードの間にあるノーブレークスペース 2 つは、
+普通の空白に見えても別の文字であり、普通の空白 1 つならその違いが残りません。
 ラベルの中では文字で、そのまま残ります。
 U+0085 は mermaid.js にとって空白ではなく、前後の単語を 1 つの id にし、
 書かれた場所に残ります。
 
 [test: U+00A0 between two statements of a row]
+[test: two U+00A0 between two statements of a row]
 [test: U+00A0 at the ends of a line]
 [test: a tab, a vertical tab, a form feed, U+3000, and U+FEFF between units]
 [test: U+00A0 around the arrow of an edge]

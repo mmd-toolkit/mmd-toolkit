@@ -70,7 +70,11 @@ orientation of the header stays on the header's line (see
 statements on a line moves with the statement after it. A `;` ends a statement
 as a line feed does and separates nothing once the statements are on lines of
 their own, so it is dropped, also where it stands first, twice in a row, or
-last.
+last. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop a statement-ending or
+standalone top-level `;` too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: statements-one-per-line/header-then-title] [fixture:
 statements-one-per-line/header-orientation-then-title] [fixture:
@@ -103,9 +107,12 @@ One space separates a title in quotes from the plot after it on such a line: the
 closing quote and the plot keyword already mark where the plot starts, so a
 wider gap adds no boundary. When such a line is the line of the header, the
 statements stay on the header's line. A `;` that the rule ignores at the end of
-the line is dropped, and the line that is printed has no `;` for the rule to
-read, so its whitespace is formatted as anywhere else, with one space between
-successive values and before their value list, as
+the line is dropped. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. The line that is printed has no `;` for the rule to read, so its
+whitespace is formatted as anywhere else, with one space between successive
+values and before their value list, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints values that
 follow one another.
 

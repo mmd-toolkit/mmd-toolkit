@@ -74,6 +74,10 @@ XY チャートでは、文の間に何も要りません（diagrams/xychart.md�
 `;` は、改行と同じに文を終わらせます。
 文を別々の行に置けば、何も区切らなくなるので、落とします。
 先頭にあるとき、続けて 2 つあるとき、最後にあるときも同じです。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、
+文を終える `;` と最上位で単独の `;` を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: statements-one-per-line/header-then-title]
 [fixture: statements-one-per-line/header-orientation-then-title]
@@ -111,6 +115,10 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 それより広い隙間は境界を示すために要りません。
 その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
 行の末尾にある、規則が無視する `;` は落とします。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、
+この行末の無視される `;` を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 印字した行には規則が読む `;` がないので、その空白はほかと同じに整え、
 続けて並ぶ値の間と値リストの前は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が続けて並ぶ値を印字するように、
