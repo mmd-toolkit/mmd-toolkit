@@ -1134,27 +1134,23 @@ notes/html-first-line-tabs] [fixture: notes/html-first-line-zero-width]
 [fixture: notes/first-tab-markup-margin]
 
 Mermaid keeps the margins in the Db, so the Db of the printed note differs from
-the Db of the written note, but it draws the same figure. Since the Db keeps the
-margins of the later lines,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps those lines as
-written, as Prettier keeps the text inside a template literal of JavaScript, and
-the alignment of a later line is not the form that rule 1 gives. Which form the
-later lines get is a question of the list of undecided forms (D35), and the
-released alignment stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-The first line, whose margin mermaid.js trims, is a line inside a block of rule
-1, one level deeper than the line of `note`. Both texts of each fixture of this
-section whose printed note differs from the written one were drawn with pinned
-mermaid.js in Chromium, after the state that the note refers to was declared
-where the fixture does not declare it, and with `handDrawnSeed` set, since the
-lines of the box of a note are random otherwise. The SVG, without the generated
-ids, and the pixels were the same, except for `notes/over-lines-empty-id-kept`,
-whose note refers to an empty id and which pinned mermaid.js cannot draw in
-either form. The tests compare the Db of the printed text with the margins of
-the notes restored from the Db of the written text
-(`stateDbForFormattingComparison` in `tests/state-note-margins.ts`). When the
-pinned mermaid.js is updated, draw both texts of each fixture again before the
-exception stays.
+the Db of the written note, but it draws the same figure. The later lines of an
+eligible paragraph stand one level deeper than the line of `note`, as lines
+inside a block of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+since the figure is the same whatever their margins; the other later lines keep
+their margins as written. The first line, whose margin mermaid.js trims, is a
+line inside a block of rule 1, one level deeper than the line of `note`. Both
+texts of each fixture of this section whose printed note differs from the
+written one were drawn with pinned mermaid.js in Chromium, after the state that
+the note refers to was declared where the fixture does not declare it, and with
+`handDrawnSeed` set, since the lines of the box of a note are random otherwise.
+The SVG, without the generated ids, and the pixels were the same, except for
+`notes/over-lines-empty-id-kept`, whose note refers to an empty id and which
+pinned mermaid.js cannot draw in either form. The tests compare the Db of the
+printed text with the margins of the notes restored from the Db of the written
+text (`stateDbForFormattingComparison` in `tests/state-note-margins.ts`). When
+the pinned mermaid.js is updated, draw both texts of each fixture again before
+the exception stays.
 
 For example, the first line of the following note uses the configured four
 spaces. Its blank-separated later paragraphs retain their two spaces: moving

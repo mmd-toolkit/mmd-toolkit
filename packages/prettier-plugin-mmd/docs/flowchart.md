@@ -1220,8 +1220,8 @@ single-quoted string and inside a comment that is not closed stays as written,
 and so does the escape after a backslash, since CSS reads it as part of the
 value: the hexadecimal digits (at most six) and the one space or tab that
 follows them, or else the next character. A run inside a comment that is not
-closed stays as written because the Db holds it: `fill:red/* a   b` and
-`fill:red/* a b` differ in the Db, and
+closed stays as written: `fill:red/* a   b` and `fill:red/* a b` differ in the
+Db and are drawn the same in every version that counts, and
 [the exception for styles](./compatibility.md#styles-that-are-drawn-the-same)
 names only the runs between the words of a style. The run after the escape is a
 run like any other: `font-family:a\   b` is printed `font-family: a\  b`,
@@ -2075,10 +2075,12 @@ the node `A` on separate lines. Keep the previous
 [Multi-line statements](#multi-line-statements) layout: continuation lines,
 including comment and directive lines, stand one level deeper than the keyword;
 the comment/directive text and the authored statement breaks remain. Other rules
-keep the layout as written where the Db holds the text with its whitespace,
-where moving a line makes mermaid.js reject the text, and the like. Flowchart
-skips a comment after the colon to read the later value. This preserves the
-existing continuation rule when ordinary joining does not apply.
+keep the layout as written where moving a line changes what mermaid.js draws,
+where it makes mermaid.js reject the text, and the like. Where mermaid.js draws
+the same and only the Db holds the text with its whitespace, the layout is kept
+as written unless a kind of exception covers the change. Flowchart skips a
+comment after the colon to read the later value. This preserves the existing
+continuation rule when ordinary joining does not apply.
 
 [fixture: accessibility-lines/next-line-comment-kept] [fixture:
 accessibility-lines/description-comment-continuation] [fixture:
@@ -2301,8 +2303,10 @@ multi-line-statements/label-over-lines] [fixture:
 multi-line-statements/directive-inside]
 
 Comment lines inside it stay inside it, at the level of its later lines. Other
-rules keep the layout as written where the Db holds the text with its
-whitespace, where moving a line makes mermaid.js reject the text, and the like.
+rules keep the layout as written where moving a line changes what mermaid.js
+draws, where it makes mermaid.js reject the text, and the like. Where mermaid.js
+draws the same and only the Db holds the text with its whitespace, the layout is
+kept as written unless a kind of exception covers the change.
 
 [fixture: multi-line-statements/several-comments-inside]
 
@@ -2317,21 +2321,22 @@ multi-line-statements/click-comment-inside-kept]
 A line break inside a string, or between the `(` and the `)` of a call with
 arguments, is part of that value (a comment or a directive there included),
 which is printed as written, and no later line of the statement is indented.
-Indenting a later line would change what a click does: in 12.0.0 and 12.3.0, the
-link of `click C "x`, a line break, and `y"` goes to `xy`, and with four spaces
-before `y"` to `x`, four spaces, and `y`, and a call written over lines gets
-other arguments in the same way, while 10.9.8, 11.7.0, and 11.17.2 reject such a
-statement (see
+Indenting a later line inside a string would change what a click does: in every
+version that counts, the link of `click C "x`, a line break, and `y"` goes to
+`xy`, and with four spaces before `y"` to `x`, four spaces, and `y` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A comment line or a `)` alone on a later line changes no argument (see
-[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-mermaid.js keeps the text between the parentheses in the Db, with its line
-breaks and the indentation of its lines, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the lines of
-the arguments and the line of the `)` as written, as Prettier keeps the text
-inside a template literal of JavaScript. mermaid.js removes a comment line among
-them with its indentation, so such a line is a line inside a block of rule 1,
-one level deeper than the line of the statement: in `click A call f(a`, a line
+A line inside the quotes of an argument of a call written over lines changes the
+argument in the same way in every version that counts: the function gets the
+whitespace of the line with the argument, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps that line as
+written, as Prettier keeps the text inside a template literal of JavaScript. A
+comment line or a `)` alone on a later line changes no argument (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)),
+and neither does the indentation of a line of the arguments outside the quotes:
+the function gets the same arguments. Those lines, the line of the `)` among
+them, stay as written. mermaid.js removes a comment line among the arguments
+with its indentation, so such a line is a line inside a block of rule 1, one
+level deeper than the line of the statement: in `click A call f(a`, a line
 break, `%% c`, a line break, and `) "t"`, the comment line stands one level
 deeper than the line of `click`, and `) "t"` stays where it was written. The
 released version keeps a comment line as written, which that rule does not give.
@@ -2995,14 +3000,13 @@ its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 this level: mermaid.js reads these lines without their indentation, so they are
 lines inside a block, one level deeper than the line that opens it. mermaid.js
 discards the indentation after a line feed from the description. Inside a
-subgraph, keep the columns of a block with text, because its raw text is also
-stored among the subgraph's members: mermaid.js reads the text of such a block,
-without the whitespace at its ends, as a node of the subgraph, with the columns
-of its later lines, so aligning them changes the Db. A line of whitespace only
-and a run of empty lines among them stay as written there too, and so does the
+subgraph, mermaid.js also reads the text of such a block, without the whitespace
+at its ends, as a node of the subgraph, with the columns of its later lines, and
+stores its raw text among the subgraph's members. The columns of the later
+lines, a line of whitespace only and a run of empty lines among them, and the
 indentation of a directive line among them, which stays in the node when
-mermaid.js removes the directive: the node holds them. The indentation of the
-first line of text and the empty lines, the lines of whitespace only, and the
+mermaid.js removes the directive, stay as written. The indentation of the first
+line of text and the empty lines, the lines of whitespace only, and the
 directive lines at the start and the end of such a block are no part of the
 node, which mermaid.js reads without the whitespace at its ends:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the first line

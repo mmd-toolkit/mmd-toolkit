@@ -888,8 +888,10 @@ comment or a directive stays, and so does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written (where the Db holds the text with its whitespace, where moving a line
-makes mermaid.js reject the text, and the like).
+written (where moving a line changes what mermaid.js draws, where it makes
+mermaid.js reject the text, and the like). Where mermaid.js draws the same and
+only the Db holds the text with its whitespace, the layout is kept as written
+unless a kind of exception covers the change.
 
 [fixture: multi-line-statements/point-trivia-with-multiline-label] [fixture:
 multi-line-statements/accessibility-trivia-continuations]

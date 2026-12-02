@@ -712,15 +712,15 @@ tf 01 evt Alpha { 	 x  }
 次の条件を満たす場合、
 空でない本文行をすべて `tabWidth` 個の ASCII 空白（U+0020）で字下げします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-mermaid.js がその字下げを Db に持つかどうかで、これらの行を与えます。
+mermaid.js がその字下げを描くかどうかで、これらの行を与えます。
 フレームが読む `data` ブロックの本文は、Db がそのフレームに持つ値で、
-各行の字下げも含みます。
-そのため、規則 1 は本文を書かれたまま残します。
-Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じです。
-ノートの本文と、フレームが読まない `data` ブロックの本文は、
-Db のどの欄にもなく、mermaid.js はそのどこも描きません。
+各行の字下げも含みますが、mermaid.js は、数えるどの版でも、
+字下げによらず同じに描きます。
 そのため、規則 1 は、その行をブロックの中の行として、
 ブロックを開く行より 1 段深く置きます。
+ノートの本文と、フレームが読まない `data` ブロックの本文は、
+Db のどの欄にもなく、mermaid.js はそのどこも描きません。
+そのため、規則 1 は、その行を同じに置きます。
 [pie](./pie.ja.md#description-blocks)、
 [radar](./radar.ja.md#description-blocks)、
 [cynefin](./cynefin.ja.md#description-blocks)
