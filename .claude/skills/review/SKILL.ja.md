@@ -171,12 +171,10 @@ review はそれに気づかない。
   mermaid.js のソースへのリンクは pin したコミットのパーマリンク。
   Mermaid のコードブロックは info string が `mmd` で、書き方を示す例を除き、
   フォーマッターが印字する形。
-- 残す文書は作業の体制に触れない。
-  誰が何を担当するか、どこでやり取りするか、作業用のファイルを書かない。
-  例外は、Claude が決めるのを放棄した印字の形の一覧だけである。
-  一覧は `packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md`
-  にある。
-  形を決める人が先に会話の記録を探すよう、Claude とその記録を名指しする。
+- 残す文書は、
+  `conventions` スキルの
+  [文書](../conventions/SKILL.ja.md#文書)の節に照らして読む。
+  その節が許さない文は、指示がそれを求めていた場合も、指摘にする。
 - 文書の主張は、振る舞いを述べるものは mermaid.js で、
   コードが何をするかを述べるものはコードで確かめる。
 - 変更が足すか直す changeset は、すべて changelog に載る形で、

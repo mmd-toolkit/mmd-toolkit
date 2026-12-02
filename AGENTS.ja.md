@@ -155,6 +155,8 @@ Mermaid 記法（`.mmd`）について、mermaid.js が持つ全図種を対象�
 - `packages/prettier-plugin-mmd`: フォーマッター。
   図種ごとに printer を持ち、項目ごとに明示的に決めた整形方針に従う。
   SKILL は `prettier-plugin`。
+  その文書を書くことと、その確かめは、
+  それとともに SKILL `prettier-plugin-docs` に従う。
 - `packages/mmdfmt`: コマンドラインのフォーマッター。
   `.mmd` と `.mermaid` のファイルと、Markdown のファイルのコードブロックの図を、
   Prettier と `prettier-plugin-mmd` で整形し、ほかは変えない。

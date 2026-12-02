@@ -146,7 +146,8 @@ package.
   follows the skill `parser-performance-review`.
 - `packages/prettier-plugin-mmd`: the formatter, with one printer for each
   diagram type, following formatting choices that are decided explicitly, item
-  by item. Skill `prettier-plugin`.
+  by item. Skill `prettier-plugin`; writing and reviewing its documents follows,
+  with it, the skill `prettier-plugin-docs`.
 - `packages/mmdfmt`: the command-line formatter. It formats `.mmd` and
   `.mermaid` files and the diagrams in the code blocks of Markdown files with
   Prettier and `prettier-plugin-mmd`, and changes nothing else; its README

@@ -138,6 +138,21 @@ The procedures of a package are in the skill of that package.
   of the formatter, or text whose spacing is the point. An example taken from a
   fixture is the formatted form of the fixture's input; formatting does not
   change the Db, so the fixture still records what mermaid.js does with it.
+- A document that stays in the repository (a README, a document under `docs/`, a
+  skill, a code comment) holds only sentences that are true whenever it is read.
+  It names no arrangement of the work (who works on what, where they talk to
+  each other, a scratch file) and no state of the work: nothing that is not
+  decided yet or is left to do, no words of a period such as "until it is
+  decided" or "for now", no dates of decisions, and no history of earlier forms.
+  A reason is written as a fact. A sentence that would be false once the work
+  moves on is not written, and an instruction that asks another person or agent
+  to write one is not given. A changeset and an entry of a `CHANGELOG.md` are
+  records of a release and follow the skill `changesets`. The list of the format
+  decisions that Claude abandoned
+  (`packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md`) is the
+  one exception: it is a list of work, which holds the forms still to be
+  decided, and it names Claude and its conversation records so that whoever
+  decides a form searches those records first.
 
 ## Running tests
 
