@@ -2168,6 +2168,8 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 これはその行が与える形ではありません。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
+閉じ括弧の前に空白を重ねても区切りは変わらず、
+余分な空白が誤って残ったように見えるためです。
 subgraph の中では、mermaid.js はそのようなブロックのテキストも、
 両端の空白なしで、2 行目以降の列とともに subgraph のノードとして読みます。
 詳しくは
@@ -2215,6 +2217,9 @@ mermaid.js が字下げごと取り除くコメント行と、
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-whitespace-in-a-subgraph]
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line-in-a-subgraph]
+[fixture: accessibility-statements/block-inline-closer-end-of-text]
+[test: U+2028 at the inline closing edge of a multiline ER description]
+[test: U+2029 at the inline closing edge of a multiline ER description]
 
 そのようなブロックの閉じていないディレクティブは、
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)

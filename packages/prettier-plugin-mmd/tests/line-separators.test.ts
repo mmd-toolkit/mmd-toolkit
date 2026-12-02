@@ -1083,6 +1083,26 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 at the inline opening edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  \u2028  first\nsecond  }\nA\n",
+    "flowchart LR\n  accDescr {  \u2028  first\n    second }\n  A\n",
+  ],
+  [
+    "U+2029 at the inline opening edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  \u2029  first\nsecond  }\nA\n",
+    "flowchart LR\n  accDescr {  \u2029  first\n    second }\n  A\n",
+  ],
+  [
+    "U+2028 at the inline closing edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  first\nsecond \u2028  }\nA\n",
+    "flowchart LR\n  accDescr { first\n    second \u2028  }\n  A\n",
+  ],
+  [
+    "U+2029 at the inline closing edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  first\nsecond \u2029  }\nA\n",
+    "flowchart LR\n  accDescr { first\n    second \u2029  }\n  A\n",
+  ],
+  [
     "U+2028 between the value of a flowchart style and its comma",
     "flowchart LR\nA\nstyle A fill:red\u2028,stroke:blue\n",
     "flowchart LR\n  A\n  style A fill: red\u2028, stroke: blue\n",
@@ -1912,6 +1932,16 @@ const classLineSeparatorExamples: readonly (readonly [
  * one is printed as written (docs/er.md, Line separators).
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 at the inline closing edge of a multiline ER description",
+    "erDiagram\naccDescr {\none\ntwo\u2028  }\n",
+    "erDiagram\n  accDescr {\n    one\n    two\u2028  }\n",
+  ],
+  [
+    "U+2029 at the inline closing edge of a multiline ER description",
+    "erDiagram\naccDescr {\none\ntwo\u2029  }\n",
+    "erDiagram\n  accDescr {\n    one\n    two\u2029  }\n",
+  ],
   [
     "er/statements-one-per-line/class-names-after-directive-ls",
     "erDiagram\n\u2028class %%{init: {}}%%\nA a",

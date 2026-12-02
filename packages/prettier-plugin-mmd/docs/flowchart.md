@@ -3056,9 +3056,24 @@ version keeps its column, which rule 1 does not give.
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-kept]
 
 In a multiline block whose text starts on the line of the `{`, one space stands
-inside each brace.
+inside each brace where spaces or tabs were written there: extra spaces there
+add no information and look accidental, and the width of a tab depends on the
+editor. Text that touches a brace stays touching, and a gap that holds a U+2028
+or a U+2029 stays as written.
 
-[fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
+[fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
+multi-line-values/accdescr-inline-edges-tabs] [fixture:
+multi-line-values/accdescr-inline-edges-comment-line] [fixture:
+multi-line-values/accdescr-inline-edges-empty-line] [fixture:
+multi-line-values/accdescr-inline-edges-semicolon] [fixture:
+multi-line-values/accdescr-inline-edges-directive] [fixture:
+multi-line-values/accdescr-inline-edges-unclosed-directive] [fixture:
+multi-line-values/accdescr-inline-edges-end-of-text] [fixture:
+multi-line-values/accdescr-inline-edges-touching] [test: U+2028 at the inline
+opening edge of a multiline flowchart description] [test: U+2029 at the inline
+opening edge of a multiline flowchart description] [test: U+2028 at the inline
+closing edge of a multiline flowchart description] [test: U+2029 at the inline
+closing edge of a multiline flowchart description]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line),
