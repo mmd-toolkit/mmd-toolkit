@@ -171,8 +171,8 @@ section の名前は、Db で `:` の前の空白を持つので、
 event を自分の行に移すと、section の行の末尾にその空白が残ってしまいます。
 そのため 2 つは同じ行に残し、間の空白は書かれたままにします。
 `section T: Google` のようにその空白がなければ、event は自分の行に移します。
-[flowchart](./flowchart.ja.md#1-行に-1-文) の図でも、
-subgraph のヘッダーの後ろの文を自分の行に印字し、
+[ER](./er.ja.md#1-行に-1-文) の図でも、
+続けて書かれた文（`A B`）を自分の行に印字し、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
 [fixture: statements-one-per-line/section-with-trailing-whitespace-keeps-the-event]

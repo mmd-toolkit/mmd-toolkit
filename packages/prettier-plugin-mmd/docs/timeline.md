@@ -163,10 +163,10 @@ whitespace before its colon in the Db, so `section T : Google` is the section
 `T ` and an event, and moving the event to its own line would leave the space at
 the end of the line of the section: the two stay together, with the whitespace
 between them as written. Without that whitespace, as in `section T: Google`, the
-event goes to a line of its own; a statement after a subgraph header in a
-[flowchart](./flowchart.md#statements-one-per-line) does too, and
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this form.
+event goes to a line of its own; [ER](./er.md#statements-one-per-line) diagrams
+print the statements that follow one another (`A B`) on lines of their own too,
+and [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form.
 
 [fixture:
 statements-one-per-line/section-with-trailing-whitespace-keeps-the-event]
