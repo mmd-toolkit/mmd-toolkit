@@ -643,6 +643,8 @@ packet
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+`packet%%{wrap}%%` のようにディレクティブを見出しに接したまま残すと、
+その記号が見出しの語に直結するためです。
 通常の独立した開始だけ本文1段に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -652,6 +654,10 @@ Prettier がブロックの中の行をそう印字するためです。
 図固有の隠れた `DIRECTIVE` は別の所有ノードのままです。
 
 [fixture: packet/global-directives/header-to-body]
+
+[fixture: packet/global-directives/header-to-empty-description]
+
+[fixture: packet/global-directives/split-with-unclosed-word-directive]
 
 [fixture: packet/global-directives/global-positions]
 

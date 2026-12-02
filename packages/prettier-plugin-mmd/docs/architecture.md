@@ -4048,8 +4048,9 @@ Keep Root directive content, order and ownership. Within a printed line, place a
 directive as under [Directives](./flowchart.md#directives). When formatting
 splits units that were on the same line, a directive in their gap moves with the
 following unit: its right boundary stays touching or separated, while its left
-contact is broken. Ordinary standalone starts align one body step in; multiline
-interiors and EOF-reaching endings stay written.
+contact is broken, because a directive left touching `architecture-beta` on the
+header line looks like part of that keyword. Ordinary standalone starts align
+one body step in; multiline interiors and EOF-reaching endings stay written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Common removal joins surrounding text,
@@ -4057,6 +4058,8 @@ so deleting component-boundary whitespace can reject a declaration. Preserve
 component/value-internal directives rather than treating their opaque text as
 JSON.
 
+[fixture: architecture/global-directives/split-before-empty-description]
+[fixture: architecture/global-directives/split-with-unclosed-word-directive]
 [fixture: architecture/global-directives/header-to-body] [fixture:
 architecture/global-directives/header-split-both-separated] [fixture:
 architecture/global-directives/header-split-left-separated-right-touching]

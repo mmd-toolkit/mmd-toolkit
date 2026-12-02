@@ -1105,8 +1105,12 @@ Prettier がブロックの中の行をそう印字するためです。
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+`journey%%{wrap}%%` のようにヘッダーに付けると、
+ディレクティブの印がヘッダーの語に直結するためです。
 
 [fixture: journey/directives/split-directive-gap]
+[fixture: journey/directives/split-directive-gap-before-empty-description]
+[fixture: journey/directives/split-unclosed-directive-gap]
 
 文の単位の間の指令は元の隙間に残し、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。

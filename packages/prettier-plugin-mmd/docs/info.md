@@ -500,7 +500,9 @@ another figure in every version that counts. Within a printed line, place a
 directive as under [Directives](./flowchart.md#directives). When formatting
 splits units that were on the same line, a directive in their gap moves with the
 following unit: its right boundary stays touching or separated, while its left
-contact is broken. Align only an ordinary standalone start one body step in.
+contact is broken, because a directive left touching the header, as in
+`info%%{wrap}%%`, joins its marker directly to the header word. Align only an
+ordinary standalone start one body step in.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Keep complete component boundaries and value-internal
@@ -509,6 +511,10 @@ endings. Do not gather, reformat or delete them: an init directive can change
 configuration even though info’s Db remains empty.
 
 [fixture: info/global-directives/header-to-body]
+
+[fixture: info/global-directives/header-to-empty-description]
+
+[fixture: info/global-directives/split-with-unclosed-word-directive]
 
 [fixture: info/global-directives/global-colon-brace]
 
