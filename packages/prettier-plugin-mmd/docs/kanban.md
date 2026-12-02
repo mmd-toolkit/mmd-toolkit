@@ -1535,27 +1535,28 @@ therefore gives the omission and the line break after the comment. A last line
 that holds a U+2028 or a U+2029, alone or beside whitespace, stays after the
 comment of the header line and of a statement, a column or a card, with a line
 break added after it where none follows (`S[x] %% c`, a line break, and a U+2028
-print the comment, the line of the U+2028, and a line break), although
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one final line
-break with no blank line, treating a whitespace-only line as a blank line, and
-the released version does not print that form. Prettier ends a text with one
-line break. For a retained last line that holds U+2028 or U+2029 after a header
-or statement comment, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the missing final line break without replacing the retained character.
-After a comment line with text, every last line of whitespace is left out, one
-that holds a U+2028 or a U+2029 too (`S[x]`, a line break, `%% c`, a line break,
-and a U+2028 print `S[x]` and `%% c`, each followed by a line break), and after
-a line of `%%` only, a last line that holds a U+2028 or a U+2029, alone or
-beside whitespace, stays as written with the gap before it, and so does a last
-line of whitespace that a line break follows or an empty line precedes (the gap
-stays whole, see [Blank lines](#blank-lines)), while a last line of whitespace
-with neither is left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line
-break, and one space print `S[x]`, the `%%` aligned, and a line break). On the
-header line, an open directive that reaches the end of the text takes the rest
-as on a line of its own: `kanban %%{unfinished` and two spaces print
-`kanban %%{unfinished` and a line break. In Markdown, the indentation of the
-code fence or of its list item is the indentation of the host, and is not part
-of the indentation of the board.
+print the comment, the line of the U+2028, and a line break). No rule gives the
+form of a last line that holds only U+2028 or U+2029, since JavaScript drops it,
+Markdown and HTML keep it, YAML keeps it after a comment, and CSS rejects it, so
+the form that the released version prints stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Prettier ends a text with one line break. For a retained last line that holds
+U+2028 or U+2029 after a header or statement comment,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the missing
+final line break without replacing the retained character. After a comment line
+with text, every last line of whitespace is left out, one that holds a U+2028 or
+a U+2029 too (`S[x]`, a line break, `%% c`, a line break, and a U+2028 print
+`S[x]` and `%% c`, each followed by a line break), and after a line of `%%`
+only, a last line that holds a U+2028 or a U+2029, alone or beside whitespace,
+stays as written with the gap before it, and so does a last line of whitespace
+that a line break follows or an empty line precedes (the gap stays whole, see
+[Blank lines](#blank-lines)), while a last line of whitespace with neither is
+left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line break, and one
+space print `S[x]`, the `%%` aligned, and a line break). On the header line, an
+open directive that reaches the end of the text takes the rest as on a line of
+its own: `kanban %%{unfinished` and two spaces print `kanban %%{unfinished` and
+a line break. In Markdown, the indentation of the code fence or of its list item
+is the indentation of the host, and is not part of the indentation of the board.
 
 [fixture: final-newline/accepted] [fixture: final-newline/no-final-lf] [fixture:
 final-newline/empty-board] [fixture: final-newline/open-directive-at-eof]
