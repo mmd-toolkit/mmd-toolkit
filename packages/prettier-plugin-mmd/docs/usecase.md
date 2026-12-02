@@ -1395,6 +1395,10 @@ retaining all comment text and terminal HWS.
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Comments before the header stand at
 column one.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a comment line and a directive line before the header the first column: every
+diagram type prints them there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
 
 [fixture: system-boundaries/boundary-header-comment-empty] [test: usecase:
 terminal-comment-tab]

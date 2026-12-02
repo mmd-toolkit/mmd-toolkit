@@ -169,6 +169,14 @@ venn-beta
     text two
 ```
 
+A comment line or a directive line before the header stands at the first column:
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it that column, since every diagram type prints it there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+
+[fixture: comments/comments-align] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Statements one per line
 
 Ordinary complete statements split into separate lines, as

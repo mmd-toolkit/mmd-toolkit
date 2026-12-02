@@ -1475,6 +1475,10 @@ preserve ownership and prevent a line comment from taking code.
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. The text of a comment is kept as written, with
 the whitespace at its end: mermaid.js does not read it.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a comment line and a directive line before the header the first column: every
+diagram type prints them there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
 
 Inside an ordinary IR call, a block comment before an argument moves with that
 argument onto its line. Comments before a comma or the closing parenthesis

@@ -1522,6 +1522,15 @@ agentflow-beta TB
   B
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) がその列を与えます。
+どの図種も、それらを 1 列目に印字するからです。
+詳しくは
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+を参照してください。
+
+[fixture: comments/comments-align] [fixture: directives/directives-align]
+
 ### Directives
 
 除去で区切りが生まれないため、内容、順序、後続行の桁位置を保ちます。
@@ -1564,6 +1573,15 @@ EOFまで未閉鎖の末尾と、ディレクティブを止めるセミコロ�
 agentflow-beta TB
   %%{init: {}}%%A
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) がその列を与えます。
+どの図種も、それを 1 列目に印字するからです。
+詳しくは
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+を参照してください。
+
+[fixture: directives/directives-align]
 
 ### Default size branches
 

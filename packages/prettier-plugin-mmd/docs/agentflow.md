@@ -1481,6 +1481,13 @@ agentflow-beta TB
   B
 ```
 
+A comment line or a directive line before the header stands at the first column:
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it that column, since every diagram type prints it there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+
+[fixture: comments/comments-align] [fixture: directives/directives-align]
+
 ### Directives
 
 Removal supplies no separator. Keep contents, order and continuation columns,
@@ -1520,6 +1527,13 @@ Output
 agentflow-beta TB
   %%{init: {}}%%A
 ```
+
+A directive line before the header stands at the first column:
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it that column, since every diagram type prints it there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+
+[fixture: directives/directives-align]
 
 ### Default size branches
 

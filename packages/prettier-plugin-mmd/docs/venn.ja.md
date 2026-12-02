@@ -183,6 +183,16 @@ venn-beta
     text two
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) がその列を与えます。
+どの図種も、それらを 1 列目に印字するからです。
+詳しくは
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+を参照してください。
+
+[fixture: comments/comments-align]
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### Statements one per line
 
 通常の完結した文は 1 行ずつにします。

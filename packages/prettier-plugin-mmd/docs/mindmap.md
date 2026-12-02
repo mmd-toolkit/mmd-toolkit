@@ -701,6 +701,10 @@ comments/at-the-end] [fixture: comments/bare-and-brace-lines] [fixture:
 comments/only-comments]
 
 A comment line before the header stands at the first column.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a comment line and a directive line before the header the first column: every
+diagram type prints them there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
 
 [fixture: comments/before-the-header]
 

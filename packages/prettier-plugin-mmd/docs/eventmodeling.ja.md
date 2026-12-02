@@ -1355,6 +1355,12 @@ data ブロック、note、`accDescr` ブロック、スラッシュのブロッ
 メタデータや必須の `title` の境界を優先します。
 検出が拒否するため、スラッシュのコメントを見出し前へ移しません。
 見出しの前のコメント行は第 1 列に置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) は、
+ヘッダーより前のコメント行と指令の行に 1 列目を与えます。
+どの図種も、それらを 1 列目に印字します。
+詳しくは
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+を参照してください。
 
 [fixture: eventmodeling/comments/comment-text-as-written]
 [fixture: eventmodeling/comments/inline-gap-run-and-touching]

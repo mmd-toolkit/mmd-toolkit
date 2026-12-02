@@ -3682,6 +3682,10 @@ Native comments end at physical EOL and keep LS/PS as content. Earlier
 strings/descriptions own enclosed percent text; removed common regions keep
 their complete source and continuation columns. These shared attachment rules
 prevent text from changing owner.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a comment line and a directive line before the header the first column: every
+diagram type prints them there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
 
 [fixture: radar/comments/standalone-comments]
 

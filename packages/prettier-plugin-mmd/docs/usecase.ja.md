@@ -1510,6 +1510,12 @@ usecase-beta
 ブロックの中の単独のコメント行は、そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中のコメント行をそう印字するためです。
 ヘッダー前のコメントは先頭列に置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) は、
+ヘッダーより前のコメント行と指令の行に 1 列目を与えます。
+どの図種も、それらを 1 列目に印字します。
+詳しくは
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+を参照してください。
 
 [fixture: system-boundaries/boundary-header-comment-empty]
 [test: usecase: terminal-comment-tab]

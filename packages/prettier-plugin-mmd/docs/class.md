@@ -1120,6 +1120,13 @@ comments/whitespace-lines-run-kept-as-one] [fixture:
 comments/whitespace-line-at-end-of-text-dropped] [fixture:
 comments/empty-line-after-comment-kept]
 
+A comment line or a directive line before the header stands at the first column:
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it that column, since every diagram type prints it there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+
+[fixture: comments/before-header] [fixture: directives/before-header]
+
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
@@ -1251,6 +1258,13 @@ and the `;` after it is part of it: the lines it joins are printed as written.
 directives/semicolon-on-next-line-after-unclosed-directive-kept] [fixture:
 directives/unclosed-free-text-takes-the-rest] [corpus fixture:
 class/unclosed-directive-separator-whitespace-5cfdfca6]
+
+A directive line before the header stands at the first column:
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it that column, since every diagram type prints it there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+
+[fixture: directives/before-header]
 
 ### Colors
 

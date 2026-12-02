@@ -4029,6 +4029,10 @@ before a comment that stands after something on its line, as Prettier prints
 for attachment. Native comments end at LF/CR and keep LS/PS as content. Earlier
 values own enclosed percent text; common lines stop at it. Removed common
 regions keep complete source and continuation columns.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a comment line and a directive line before the header the first column: every
+diagram type prints them there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
 
 [fixture: architecture/comments/comment-attachments] [fixture:
 architecture/comments/inline-gap-run-before-comment]

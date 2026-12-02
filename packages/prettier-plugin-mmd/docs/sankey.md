@@ -28,6 +28,10 @@ with a string has no indentation, and a line of only a directive is a line of
 whitespace once the directive is removed, which is a field without a comma
 (diagrams/sankey.md, Characters and Diagram and records). It rejects a tab
 anywhere, so a tab could not indent the others.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a comment line and a directive line before the header the first column: every
+diagram type prints them there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
 
 [fixture: indentation/header-and-records-at-the-first-column] [fixture:
 indentation/quoted-first-record-at-the-first-column] [fixture:

@@ -1619,6 +1619,14 @@ sequenceDiagram
   end
 ```
 
+A comment line or a directive line before the header stands at the first column:
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it that column, since every diagram type prints it there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+
+[fixture: indentation/comment-before-the-header-at-the-first-column] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Line separators
 
 U+2028 and U+2029 are whitespace, but some readings of mermaid.js depend on
@@ -1867,6 +1875,13 @@ sequenceDiagram
     A ->> B: y %%{init: {}}%%
   end
 ```
+
+A directive line before the header stands at the first column:
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it that column, since every diagram type prints it there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### Quotes
 

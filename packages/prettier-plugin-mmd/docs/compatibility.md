@@ -866,6 +866,55 @@ block/multi-line-statements/line-rule-semicolon-after-touching-arrow-kept]
 [fixture: block/multi-line-statements/line-rule-semicolon-after-an-id-kept]
 [fixture: block/multi-line-statements/semicolon-after-spaced-arrow-is-an-id]
 
+## A comment line or a directive line before the header
+
+A comment line (`%%` at the start of a line) and a directive line (`%%{ … }%%`
+on a line of its own) before the header stand at the first column, whatever
+their written indentation, in every diagram type. Where a standalone line stands
+is a gap that Prettier has no kind of, so
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it the form that the other diagram types print for the same kind of gap, and
+they print this one alike. A text of each diagram type below with a comment line
+before the header, and one with a directive line, each indented by one space,
+two spaces, eight spaces, or a tab, was formatted, and the line stood at the
+first column in every output.
+
+| Diagram                                      | Fixtures                                                                                                                                                                          |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [agentflow](./agentflow.md#comments)         | [fixture: agentflow/comments/comments-align] [fixture: agentflow/directives/directives-align]                                                                                     |
+| [architecture](./architecture.md#comments)   | [fixture: architecture/indentation/comment-before-the-header-at-the-first-column] [fixture: architecture/indentation/directive-before-the-header-at-the-first-column]             |
+| [block](./block.md#comments)                 | [fixture: block/indentation/comment-before-the-header-at-the-first-column] [fixture: block/indentation/directive-before-the-header-at-the-first-column]                           |
+| [C4](./c4.md#comments)                       | [fixture: c4/indentation/comment-before-the-header-at-the-first-column] [fixture: c4/indentation/directive-before-the-header-at-the-first-column]                                 |
+| [class](./class.md#comments)                 | [fixture: class/comments/before-header] [fixture: class/directives/before-header]                                                                                                 |
+| [Cynefin](./cynefin.md#comments)             | [fixture: cynefin/indentation/comment-before-the-header-at-the-first-column] [fixture: cynefin/indentation/directive-before-the-header-at-the-first-column]                       |
+| [ER](./er.md#comments)                       | [fixture: er/indentation/comment-before-the-header-at-the-first-column] [fixture: er/directives/before-header]                                                                    |
+| [eventmodeling](./eventmodeling.md#comments) | [fixture: eventmodeling/comments/comment-line-before-header-indented] [fixture: eventmodeling/indentation/directive-before-the-header-at-the-first-column]                        |
+| [flowchart](./flowchart.md#comments)         | [fixture: flowchart/indentation/comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/directive-before-the-header-at-the-first-column]                   |
+| [Gantt](./gantt.md#comments)                 | [fixture: gantt/indentation/comment-before-the-header-at-the-first-column] [fixture: gantt/indentation/directive-before-the-header-at-the-first-column]                           |
+| [gitGraph](./gitgraph.md#comments)           | [fixture: gitgraph/comments/comment-placement] [fixture: gitgraph/indentation/directive-before-the-header-at-the-first-column]                                                    |
+| [info](./info.md#comments)                   | [fixture: info/comments/comments-align] [fixture: info/indentation/directive-before-the-header-at-the-first-column]                                                               |
+| [ishikawa](./ishikawa.md#comments)           | [fixture: ishikawa/comments/comments-align] [fixture: ishikawa/standalone-directives/directives-align]                                                                            |
+| [journey](./journey.md#comments)             | [fixture: journey/indentation/comment-before-the-header-at-the-first-column] [fixture: journey/indentation/directive-before-the-header-at-the-first-column]                       |
+| [kanban](./kanban.md#comments)               | [fixture: kanban/comments/header-leading-comment] [fixture: kanban/directives/directive-before-header]                                                                            |
+| [mindmap](./mindmap.md#comments)             | [fixture: mindmap/indentation/comment-before-the-header-at-the-first-column] [fixture: mindmap/indentation/directive-before-the-header-at-the-first-column]                       |
+| [packet](./packet.md#comments)               | [fixture: packet/comments/comments-placement] [fixture: packet/indentation/directive-before-the-header-at-the-first-column]                                                       |
+| [pie](./pie.md#comments)                     | [fixture: pie/comments/comments-align] [fixture: pie/directives-and-semicolons/global-align]                                                                                      |
+| [quadrant](./quadrant.md#comments)           | [fixture: quadrant/indentation/comment-before-the-header-at-the-first-column] [fixture: quadrant/indentation/directive-before-the-header-at-the-first-column]                     |
+| [radar](./radar.md#comments)                 | [fixture: radar/comments/standalone-comments] [fixture: radar/indentation/directive-before-the-header-at-the-first-column]                                                        |
+| [railroad](./railroad.md#comments)           | [fixture: railroad/comments/ir-indented-comments] [fixture: railroad/indentation/directive-before-the-header-at-the-first-column]                                                 |
+| [requirement](./requirement.md#comments)     | [fixture: requirement/indentation/comment-before-the-header-at-the-first-column] [fixture: requirement/indentation/directive-before-the-header-at-the-first-column]               |
+| [sankey](./sankey.md#comments)               | [fixture: sankey/indentation/comment-before-the-header-at-the-first-column] [fixture: sankey/indentation/directive-before-the-header-at-the-first-column]                         |
+| [sequence](./sequence.md#comments)           | [fixture: sequence/indentation/comment-before-the-header-at-the-first-column] [fixture: sequence/indentation/directive-before-the-header-at-the-first-column]                     |
+| [state](./state.md#comments)                 | [fixture: state/indentation/comment-before-the-header-at-the-first-column] [fixture: state/indentation/directive-before-the-header-at-the-first-column]                           |
+| [swimlane](./flowchart.md#comments)          | [fixture: flowchart/indentation/swimlane-comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-directive-before-the-header-at-the-first-column] |
+| [timeline](./timeline.md#comments)           | [fixture: timeline/indentation/comment-before-the-header-at-the-first-column] [fixture: timeline/indentation/directive-before-the-header-at-the-first-column]                     |
+| [treemap](./treemap.md#comments)             | [fixture: treemap/indentation/comment-before-the-header-at-the-first-column] [fixture: treemap/indentation/directive-before-the-header-at-the-first-column]                       |
+| [treeView](./treeview.md#comments)           | [fixture: treeview/comments/before-header] [fixture: treeview/indentation/directive-before-the-header-at-the-first-column]                                                        |
+| [usecase](./usecase.md#comments)             | [fixture: usecase/comments/comments-align] [fixture: usecase/directives/directives-align]                                                                                         |
+| [venn](./venn.md#comments)                   | [fixture: venn/comments/comments-align] [fixture: venn/indentation/directive-before-the-header-at-the-first-column]                                                               |
+| [Wardley](./wardley.md#comments)             | [fixture: wardley/comments/comment-standalone] [fixture: wardley/indentation/directive-before-the-header-at-the-first-column]                                                     |
+| [xychart](./xychart.md#comments)             | [fixture: xychart/indentation/comment-before-the-header-at-the-first-column] [fixture: xychart/indentation/directive-before-the-header-at-the-first-column]                       |
+
 ## Whitespace at the end of a line of a description block
 
 The formatter keeps the spaces and tabs at the end of each line of text of a

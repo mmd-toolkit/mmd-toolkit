@@ -2458,6 +2458,10 @@ Prettier prints the lines inside a block.
 comments/last-in-body] [fixture: comments/text-kept]
 
 A comment line before the header stands at the first column.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a comment line and a directive line before the header the first column: every
+diagram type prints them there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
 
 [fixture: comments/before-header]
 

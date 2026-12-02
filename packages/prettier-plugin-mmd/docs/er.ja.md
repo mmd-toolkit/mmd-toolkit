@@ -2468,6 +2468,12 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: comments/last-in-body] [fixture: comments/text-kept]
 
 ヘッダーより前のコメント行は 1 桁目に置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) は、
+ヘッダーより前のコメント行と指令の行に 1 列目を与えます。
+どの図種も、それらを 1 列目に印字します。
+詳しくは
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+を参照してください。
 
 [fixture: comments/before-header]
 

@@ -1278,6 +1278,10 @@ Prettier prints the lines inside a block. A comment line before the `end` of a
 composite block stands at the level of the statements inside it. A `%%` that
 does not start a line is the text of an id, and stays where it is, with the
 statement that it starts (see [Rows](#rows)).
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a comment line and a directive line before the header the first column: every
+diagram type prints them there (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-before-the-header] [fixture:
