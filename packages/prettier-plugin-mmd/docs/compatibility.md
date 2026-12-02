@@ -870,22 +870,18 @@ block/multi-line-statements/line-rule-semicolon-after-touching-arrow-kept]
 
 A comment line (`%%` at the start of a line) and a directive line (`%%{ … }%%`
 on a line of its own) before the header stand at the first column, whatever
-their written indentation, in every diagram type. No rule gives this form.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the start of a
-line a form only for the lines inside a block, and the languages that Prettier
-formats do not print a comment line before the first line alike: JavaScript,
-CSS, and YAML print an indented comment line at the first column, and Markdown
-keeps the indentation of a line of HTML comment. So the form is the one that
-reads better, and the first column reads better than the written indentation.
-The line begins at the left edge, as the header that follows it does, so it does
-not read as indented under nothing. Whitespace before the first line of a file
-means nothing, and a tab or a run of spaces shows with another width in another
-tool. A file that Prettier formats begins at the left edge. A text of each
-diagram type below, with a comment line before the header and with a directive
-line, each indented by one space, two spaces, eight spaces, or a tab, was
-formatted, and the line stood at the first column in every output. So did a text
-whose comment line and directive line, indented, follow the frontmatter with a
-blank line between them, and the blank line stayed.
+their written indentation, in every diagram type. No rule gives this form:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the start of a
+line a form only for the lines inside a block. So the form is the one that reads
+better, and the first column reads better than the written indentation. The line
+begins at the left edge, as the header that follows it does, so it does not read
+as indented under nothing. Whitespace before the first line of a file means
+nothing, and a tab or a run of spaces shows with another width in another tool.
+A text of each diagram type below, with a comment line before the header and
+with a directive line, each indented by one space, two spaces, eight spaces, or
+a tab, was formatted, and the line stood at the first column in every output. So
+did a text whose comment line and directive line, indented, follow the
+frontmatter with a blank line between them, and the blank line stayed.
 
 | Diagram                                      | Fixtures                                                                                                                                                                                                                                                                                      |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
