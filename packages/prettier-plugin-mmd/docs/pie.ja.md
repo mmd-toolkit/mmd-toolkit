@@ -100,8 +100,9 @@ pie
 区分は `"label": value` とし、コロンはラベルに接し、後ろに空白 1 つを置きます。
 幅に合わせた整列はしません。
 区分のコロンはキーのコロンで、後ろに続くものは前のラベルのただ 1 つの値です。
-そのため、空白は Prettier がキーのコロンの隣に印字する形（前に空白なし、
-後ろに空白 1 つ）です。
+そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+Prettier がキーのコロンの隣に印字する空白、前に空白なし、
+後ろに空白 1 つを与えます。
 コロンの前に空白を置いて書く
 [Mermaid の pie の例](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/pie.md#L68-L73)
 とは違う形です。
@@ -466,6 +467,9 @@ pie
 1 行の説明ブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 波括弧を残すブロックでは、本文の行を文の 1 段内側に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 通常の隙間では、接して書かれていても語と開き括弧の間に空白 1 つを置きます。
 Prettier はブロックの開き括弧の前に、空白 1 つを置くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が語と `{` の隙間を決めます。
@@ -491,6 +495,8 @@ mermaid.js が拒否するためです（詳しくは
 を参照してください）。
 通常の後続本文と独立したコメント行は、文より 1 段内側に揃えます。
 改行と内部の空行は保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの行の段を与えます。
+mermaid.js は、これらの行を字下げなしで読むからです。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -500,6 +506,29 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 これはその行が与える形ではありません。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えませんが、数える版のうちの 1 つは、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白) と、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
@@ -537,6 +566,14 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: pie/description-blocks/opener-comment-break-kept]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: pie no-break-space-at-line-ends]
+[test: accessibility blocks: pie whitespace-before-line-separators-kept]
 
 入力（エスケープ表記）:
 `"pie\naccDescr {\n  first\n    second\n        }\n\"Data\":2"`
@@ -645,7 +682,16 @@ ignored
 共有する範囲・境界の理由を適用します。
 `Root` のディレクティブとは別です。
 空・句読点だけ・複数行の形、コロン・数値・指定前の隙間、内部の大域的な注釈類、
-5種類の文の `textAfter` を保持します。
+5種類の文の `textAfter` を保持し、`title T%%{}%%` の空で閉じた後置部分は、
+対象にする版の mermaid.js のどれかがタイトルの文字として読み、
+`T%%{}%%` と描くため残します。
+取り除くとタイトルが `T` に変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: pie/hidden-directives/empty-title-suffix-kept]
+
 数字に接する不適格な閉じは実際のコメントとなるか、
 後の閉じまで続く場合があります。
 境界を加えず、この分類を保持します。
@@ -716,6 +762,10 @@ pie
 行内コメントは同じ行に残します。
 接する行内コメントは接したまま残します。
 独立したコメントは本文の文に揃え、見出し前は先頭列に置きます。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -781,7 +831,8 @@ pie
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
 `style` か `classDef` の後の最初の `:` から、
 最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
-その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
+その範囲の隙間と余白は空白の有無を保ち、空白の連続は通常の空白 1 つにします。
+タブで隙間の幅がエディターのタブ設定に左右されるのを避けるためです。
 範囲の外は、この図種の通常の規則に従います。
 どの部分の配置も持たないテキストは、書かれたまま残します。
 たとえば `accDescr {style:#x;y}` を `accDescr {style: #x;y}` にすると、
@@ -796,6 +847,7 @@ mermaid.js が描く説明のテキストが変わります（詳しくは
 [fixture: directives-and-semicolons/stretch-kept-rest-formatted]
 [fixture: directives-and-semicolons/no-stretch-formatted]
 [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]
+[fixture: directives-and-semicolons/protected-description-tab]
 
 保護したヘッダーと本文を分割しません。
 全セミコロン、style/classDef の両段階、
@@ -995,7 +1047,11 @@ pie
 [バイト順マーク](./compatibility.ja.md#バイト順マーク)を再利用します。
 Prettier は印字前に CR・CRLF を正規化し、後から `endOfLine` を適用します。
 ラベル・ブロック・隠れた形の消費する LF も Mermaid の読みを保ちます。
-LS・PS・NBSP・BOM は値・コメント・無視された部分のモードに従って残します。
+LS・PS・NBSP・BOM は値・コメント・無視された部分のモードに従って残し、
+コメントの中の空白の連なりにある NBSP と BOM を保つ形は、「コメントの本文は、
+印の後から、先頭の空白と中の空白の連なりも含めて、
+書かれたまま印字する」と述べる
+[規則 1](./printed-form.ja.md#1-記号の横の空白)によります。
 LS・PS は pie の区切りではなく、文字列、共通値、コメント、
 無視された部分の内部では内容で、構造上の位置では不正なので、
 そこで分割しても置換してもいけません。
@@ -1003,6 +1059,8 @@ LS・PS は pie の区切りではなく、文字列、共通値、コメント�
 保護範囲外の共通値は、
 両端の [仕様で定義する共通の空白](../../spec/docs/common.ja.md#表記)
 を除きます。
+
+[test: pie: comment-interior-nbsp-bom]
 
 [corpus fixture: pie/review-common-all-whitespace-trim]
 

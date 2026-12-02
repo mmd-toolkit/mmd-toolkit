@@ -183,6 +183,15 @@ venn-beta
     text two
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/comments-align]
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### Statements one per line
 
 通常の完結した文は 1 行ずつにします。
@@ -614,11 +623,19 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 （[テキストの引用符](./compatibility.ja.md#テキストの引用符)）。
 `set "B"%%{init: {}}%%` は `set B%%{init: {}}%%` と印字し、
 `set "B" %% c` は引用符を保ちます。
-`;` のある行など、プリンターが書かれたまま印字する行の名前とラベルも同じです。
+`;` のある行など、プリンターが書かれたまま印字する行の名前とラベルも同じですが、
+[規則 3](./printed-form.ja.md#3-綴り)がその名前に与える引用符なしの形は、
+リリース済みの版が印字しません。
 
 [fixture: quotes/explicit-text-as-written]
 [fixture: quotes/names-before-a-comment-as-written]
 [fixture: quotes/texts-on-a-kept-line-as-written]
+
+閉じたディレクティブを含む集合の名前は、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
+
+[fixture: directives/directive-in-value]
 
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/venn/quotes/names-without-quotes-input.mmd)):
@@ -1297,10 +1314,14 @@ text A "x
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 全ての宣言、対象、プロパティの順序を保ちます。
 重複と Db に効果のない項目も含みます。
+2つの `set A` 宣言は、この図種で対象にするすべての版が、
+一方を削除すると異なる図を描くため残します。
+Db にも `sets: ["A"]` と `size: 10` を持つ部分集合が2つあります。
 名前、キーと色の大小文字は保ちます。
 文のキーワードと異なり、セミコロンのテキストの印は大小文字を区別します。
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form]
+[fixture: venn/keyword-case-and-order/identical-set-occurrences]
 [fixture: venn/keyword-case-and-order/all-written-repeats]
 [corpus fixture: venn/db-style-three-definitions-same-target]
 [corpus fixture: venn/db-text-three-definitions]

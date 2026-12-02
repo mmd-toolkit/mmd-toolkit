@@ -94,9 +94,10 @@ pie
 
 Print a section as `"label": value`, with the colon touching the label, one
 space after it, and no width alignment. The colon of a section is the colon of a
-key: what follows it is the one value of the label before it, so the whitespace
-is the one that Prettier prints beside the colon of a key, none before it and
-one space after it, though the
+key: what follows it is the one value of the label before it, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the whitespace
+that Prettier prints beside the colon of a key, none before it and one space
+after it, though the
 [Mermaid pie examples](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/pie.md#L68-L73)
 write a space before it. Both quoted label forms and empty labels follow this
 rule. A gap containing a directive is placed as under
@@ -436,8 +437,11 @@ pie
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces, body lines stand one step inside the
-statement. The keyword and opener use one ordinary space, even when written
-touching. Prettier puts one space before the opening brace of a block, so
+statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+level: mermaid.js reads these lines without their indentation, so they are lines
+inside a block, one level deeper than the line that opens it. The keyword and
+opener use one ordinary space, even when written touching. Prettier puts one
+space before the opening brace of a block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one-space
 gap between `accDescr` and `{`. A gap made only of whitespace has that form even
 across line breaks. Protected trivia and semicolon layouts keep their gaps.
@@ -458,16 +462,35 @@ description empty or just `D`, respectively (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
 statement. Keep line breaks and interior blank lines, and the whitespace at the
-end of each line of text except the last one. Rule 1 keeps the line breaks
-between the lines of text, since mermaid.js keeps them in the value and joining
-two lines changes the description, and the row Blank lines of rule 1 gives the
-empty lines among them: a run of them becomes one, and none stands at the start
-or the end of the block. The released version keeps a run of empty lines and the
-empty lines at the start and the end of the block as written, which that row
-does not give. A line of whitespace only becomes an empty line. The whitespace
-at the end of the last line of text is dropped where the closer stands on a line
-of its own, and is printed as one space where the closer follows it on that
-line. A separate `}` aligns with its statement.
+end of each line of text except the last one. Rule 1 gives the end of a line the
+form none, but a version that counts draws a description with the spaces or tabs
+at the end of a line of text differently from one without them, so they stay as
+written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+They stay also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
+these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
+the line breaks between the lines of text, since mermaid.js keeps them in the
+value and joining two lines changes the description, and the row Blank lines of
+rule 1 gives the empty lines among them: a run of them becomes one, and none
+stands at the start or the end of the block. The released version keeps a run of
+empty lines and the empty lines at the start and the end of the block as
+written, which that row does not give. A line of whitespace only becomes an
+empty line. The whitespace at the end of the last line of text is dropped where
+the closer stands on a line of its own, and is printed as one space where the
+closer follows it on that line. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -500,7 +523,15 @@ pie/description-blocks/opener-comment-only-kept] [fixture:
 pie/description-blocks/opener-comment-with-text-kept] [fixture:
 pie/description-blocks/opener-comment-break-kept] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
-description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: pie no-break-space-at-line-ends] [test: accessibility blocks: pie
+whitespace-before-line-separators-kept]
 
 Input (escaped):
 `"pie\naccDescr {\n  first\n    second\n        }\n\"Data\":2"`.
@@ -599,13 +630,21 @@ ignored
 Apply the same shared source/boundary reason as [Hidden yaml](#hidden-yaml) to
 directive-kind PieIgnoredText. It is distinct from a Root directive. Keep
 empty/punctuation/multiline forms, source gaps before colon/number/flag, global
-cuts inside the range and textAfter of all five statement forms. A digit-glued
-nonqualifying closer can be a real comment, or a later closer can qualify;
-preserve that classification instead of adding a boundary: a space added after
-such a `}%%` would make the comment that Mermaid reads a hidden token instead.
-Strings and blocks retain earlier lexical priority. Closing spaces and spare LF
-remain significant where they are under [Hidden yaml](#hidden-yaml): before a
-statement on the next line, also with comment lines between (see
+cuts inside the range and textAfter of all five statement forms; the empty
+closed suffix in `title T%%{}%%` stays because a version of mermaid.js that
+counts reads it as title text and draws `T%%{}%%`; removing it gives the title
+`T` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: pie/hidden-directives/empty-title-suffix-kept]
+
+A digit-glued nonqualifying closer can be a real comment, or a later closer can
+qualify; preserve that classification instead of adding a boundary: a space
+added after such a `}%%` would make the comment that Mermaid reads a hidden
+token instead. Strings and blocks retain earlier lexical priority. Closing
+spaces and spare LF remain significant where they are under
+[Hidden yaml](#hidden-yaml): before a statement on the next line, also with
+comment lines between (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 a closed form at EOF can gain the shared final LF. This is one of the places
 where mermaid.js decides against the whitespace of rule 1 (see
@@ -686,7 +725,10 @@ and the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
 comment as written but for the whitespace at the end of its line, as Prettier
 prints `//    spaced   text` as written. A protected preheader prefix overrides
-ordinary alignment.
+ordinary alignment. The first column reads better than the written indentation,
+for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: pie/comments/comment-text-as-written] [fixture:
 pie/comments/comments-align] [fixture:
@@ -726,8 +768,9 @@ formatting could change which `;` the line rule ignores. The rule reads a
 segment from the first `:` after `style` or `classDef` to the last `#` before
 its last kept `;`, with no whitespace between the `:` and the `#` (see
 [Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
-that stretch keep whether they hold whitespace, a run becoming one space, and
-the rest of the segment follows the ordinary rules of this diagram. Text that no
+that stretch keep whether they hold whitespace, a run becoming one plain space
+so that a tab does not make the gap depend on the editor's tab setting, and the
+rest of the segment follows the ordinary rules of this diagram. Text that no
 part of the layout holds stays as written. For example, changing
 `accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes the description text
 mermaid.js draws (see
@@ -739,7 +782,8 @@ lines is formatted like one on a single line.
 
 [fixture: directives-and-semicolons/stretch-kept-rest-formatted] [fixture:
 directives-and-semicolons/no-stretch-formatted] [fixture:
-pie/directives-and-semicolons/block-style-colon-gap-kept]
+pie/directives-and-semicolons/block-style-colon-gap-kept] [fixture:
+directives-and-semicolons/protected-description-tab]
 
 Do not split a protected header/body group. Keep every semicolon and both
 style/classDef passes, case/colon-hash whitespace distinctions, Unicode segment
@@ -941,7 +985,11 @@ strings, common values, comments and ignored bodies, and invalid in structural
 places, and splitting at them changes the Db; unprotected common value edges
 trim
 [common whitespace as defined in the specification](../../spec/docs/common.md#notation)
-at either end.
+at either end; for NBSP and BOM in a comment's interior whitespace,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form by
+saying "The text of a comment, after its mark, is printed as written".
+
+[test: pie: comment-interior-nbsp-bom]
 
 [corpus fixture: pie/review-common-all-whitespace-trim]
 

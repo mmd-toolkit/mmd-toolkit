@@ -57,7 +57,12 @@ default, four at `tabWidth` 4, none at 0, and a tab with `useTabs`, also at
 width 0. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
 statements after the header one level deeper, as Prettier prints the lines
 inside a block. Protected segments align their first line with the body; their
-interiors and later lines keep written columns.
+interiors and later lines keep written columns, although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+each side of a relationship arrow, as another mark between two things, and the
+released version does not print that spacing inside a protected segment.
+
+[fixture: wardley/semicolons/style-label]
 
 [fixture: wardley/indentation/indent-two]
 
@@ -388,8 +393,10 @@ wardley-beta
 ### Decorations
 
 Keep every authored label offset, strategy and inertia decoration in grammar
-order. Separate decorations by one space and compact parenthesized interiors.
-Prettier prints no space inside parentheses
+order. Separate decorations by one space and compact parenthesized interiors;
+the space between `(build)` and `(inertia)` shows two separate annotations,
+where `(build)(inertia)` runs them together as one chained token. Prettier
+prints no space inside parentheses
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
 before the `[` of a label offset, which the keyword `label` takes (see
@@ -401,13 +408,13 @@ follows it, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`.
 Those descriptions are of a gap in which no directive stands. A directive in the
 gap is printed after one space and touches the unit that follows it
 (`label [1, 2] %%{x}%% (build)` is printed `label [1, 2] %%{x}%%(build)`). The
-gap before a `(` that follows a `]` or a `)`, which holds a strategy or
-`(inertia)` in parentheses, has none: the documents of the other printers name
-no such gap, no printed fixture of another diagram type holds a `] (` or a
-`) (`, and the one space that [ER](./er.md#attribute-spacing) prints between the
-keys of an attribute and its comment stands before a quoted string, not before a
-`(`. So the form that the released version prints, one space, stays for the gap
-before a `(` until it is decided (see
+gap before a `(` that follows a `]`, which holds a strategy or `(inertia)` in
+parentheses, has none: the documents of the other printers name no such gap, no
+printed fixture of another diagram type holds a `] (`, and the one space that
+[ER](./er.md#attribute-spacing) prints between the keys of an attribute and its
+comment stands before a quoted string, not before a `(`. So the form that the
+released version prints, one space, stays for the gap before a `(` that follows
+a `]` until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Keep bare inertia and (inertia) distinct, along with build, buy, outsource and
 market. The inertia forms can share a Db; do not supply defaults.
@@ -476,7 +483,9 @@ wardley-beta
 ### Links
 
 Separate complete AST names, ports and arrows by one ordinary space, including
-arrowless links. Preserve every port and arrow spelling.
+arrowless links: the spaces separate the names from the port and arrow marks, so
+`Source` and `Target` can be found without taking apart a run such as
+`Source+<+' keep flow '<>Target+>`. Preserve every port and arrow spelling.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
 around an arrow, a mark between two things: a flowchart prints `A-->B` as
 `A --> B`, and Prettier prints `x = a+b` as `x = a + b;`. A-->B is the name A-
@@ -489,7 +498,8 @@ A directive between the name and the arrow does not part them, as mermaid.js
 takes the directive away before it reads the text: A-%%{init: {}}%%->B prints
 A-%%{init: {}}%%-> B.
 
-[fixture: wardley/links/link-glued-directive-between]
+[fixture: wardley/links/link-glued-directive-between] [fixture:
+wardley/flows/flow-ports-and-label]
 
 Do not search the source for arrow-shaped text. A -->B instead keeps -->. This
 spacing follows the components already read by the parser.
@@ -3744,27 +3754,45 @@ it, so the released form stays until it is decided.
 
 Protected trivia and semicolon layouts keep their gaps. Ordinary description
 body and standalone comment lines align one level inside the statement: the Db
-removes indentation after LF. A directive line among the lines of a block with
-text stands there too, one level inside the statement, as
-[quadrant](./quadrant.md#titles-and-accessibility-statements) indents the body
-of such a block. Keep line breaks and interior blank lines, and the whitespace
-at the end of each line of text except the last one; a line of whitespace only
-becomes an empty line. Rule 1 keeps the line breaks between the lines of text,
-since mermaid.js keeps them in the value and joining two lines changes the
-description, and the row Blank lines of rule 1 gives the empty lines among them:
-a run of them becomes one, and none stands at the start or the end of the block.
-The released version keeps a run of empty lines and the empty lines at the start
-and the end of the block as written, which that row does not give. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source, including in a block that contains only a directive, and
-trivia keeps its shared continuation layout. Rule 1 does not decide the depth of
-comment lines at the boundary of a description block. For a block that holds
-only comment lines, rule 2 decides the depth of those boundary comment lines, as
-[flowchart](./flowchart.md#multi-line-values) keeps the comment lines of a block
-without text and puts them one level inside the block. A separate `}` stands at
-the level of the `accDescr`.
+removes indentation after LF.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A directive line among
+the lines of a block with text stands there too, one level inside the statement,
+as [quadrant](./quadrant.md#titles-and-accessibility-statements) indents the
+body of such a block. Keep line breaks and interior blank lines, and the
+whitespace at the end of each line of text except the last one; a line of
+whitespace only becomes an empty line. Rule 1 gives the end of a line the form
+none, and neither the Db of the pinned version nor the figure of a version that
+counts changes without the spaces and tabs at the end of a line of text (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also in the places where they meet another rule, which
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+names. The spaces and tabs at the end of the last line of text are dropped, as
+the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
+them in the value and joining two lines changes the description, and the row
+Blank lines of rule 1 gives the empty lines among them: a run of them becomes
+one, and none stands at the start or the end of the block. The released version
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written, which that row does not give. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. Directives and
+shared removed comment regions keep their complete source, including in a block
+that contains only a directive, and trivia keeps its shared continuation layout.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
+lines of a description block one level inside the block, also in a block that
+holds only comment lines, as lines inside a block whose indentation the Db does
+not hold. A separate `}` stands at the level of the `accDescr`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -3787,7 +3815,15 @@ wardley/accessibility/description-comment-only] [fixture:
 wardley/accessibility/description-directive-only] [fixture:
 wardley/accessibility/block-trailing-whitespace] [fixture:
 wardley/accessibility/block-trailing-whitespace-closer-on-the-text-line]
-[fixture: wardley/accessibility/description-directive-line]
+[fixture: accessibility/block-trailing-tab] [fixture:
+accessibility/block-trailing-before-comment-line] [fixture:
+accessibility/block-trailing-before-directive-line] [fixture:
+accessibility/block-trailing-before-closed-directive] [fixture:
+accessibility/block-trailing-semicolon] [fixture:
+accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
+wardley no-break-space-at-line-ends] [test: accessibility blocks: wardley
+whitespace-before-line-separators-kept] [fixture:
+wardley/accessibility/description-directive-line]
 
 Input (escaped): `"wardley-beta\naccTitle \t:  A  B \t\naccDescr\t:  C  D \t"`.
 
@@ -4053,7 +4089,10 @@ so does one after the last child. A comment line between `accDescr` and its `{`
 is the exception: it stands one level inside the statement, deeper than the `{`
 line that follows. Enclosing strings, flows and link labels retain percent text.
 Common comment-region joins keep their source columns, preventing text from
-changing owner.
+changing owner. The first column reads better than the written indentation, for
+the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [test: wardley/comments/native-separators] [fixture:
 wardley/comments/comment-standalone] [fixture:

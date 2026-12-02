@@ -186,8 +186,14 @@ this form: two statements on one line are printed on lines of their own in a
 of an attribute block also stands on the next line. Keep an empty unterminated
 class name touching its next quoted row, including intervening directives:
 whitespace would consume that row as style. A completed class definition has no
-such contact requirement; semicolon protection still takes precedence. Text
-already owned by a title or class style is one value, not a new statement.
+such contact requirement; semicolon protection still takes precedence, since
+changing only the first leaf's colon to `"style:#red;": 2` in a body that it
+keeps would give the same kind of separator two forms beside `"Following":3` and
+`"Child":4`. Keeping its colon spacing consistent with those leaves corrects the
+form of [rule 1](./printed-form.md#which-kind-a-colon-is), which puts one space
+after a leaf colon, as AGENTS.md (item 4) says of a rule whose form reads worse
+than another form that draws the same. Text already owned by a title or class
+style is one value, not a new statement.
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -202,6 +208,8 @@ already owned by a title or class style is one value, not a new statement.
 [fixture: treemap/statements-one-per-line/block-adjacent]
 
 [fixture: treemap/statements-one-per-line/title-owns-row]
+
+[fixture: semicolons/body-kept]
 
 Input (escaped): `"treemap\"Top\"  \"Left\":1   \"Right\",2\"Last\""`.
 
@@ -228,7 +236,9 @@ examples that write a space after the colon, 35 write no space before it and
 none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Commas inside NumericLiteral spans, including trailing commas, remain part of
-the number. Trivia-bearing gaps keep their contact.
+the number. Trivia-bearing gaps keep their contact; after a colon, a space
+before a global directive separates the colon from the directive instead of
+joining them as `:%%`.
 
 [fixture: treemap/separators/colon]
 
@@ -250,12 +260,14 @@ treemap
 
 ### Selectors
 
-Print `"section":::class` and `"leaf": value:::class`. Join trivia-free
-marker/name newlines and add no spaces around `:::`: indentation there is
-forbidden. Keep selector spelling and presence, including one-character and
-keyword-like identifiers. Mermaid.js stores the identifier of a selector in the
-Db as `classSelector`. A one-character or keyword-like identifier is therefore
-kept: replacing or removing it changes that field.
+Print `"section":::class` and `"leaf": value:::class`: putting the marker and
+class name on lines of their own at column one separates the selector from the
+indented section or leaf it modifies. Join trivia-free marker/name newlines and
+add no spaces around `:::`: indentation there is forbidden. Keep selector
+spelling and presence, including one-character and keyword-like identifiers.
+Mermaid.js stores the identifier of a selector in the Db as `classSelector`. A
+one-character or keyword-like identifier is therefore kept: replacing or
+removing it changes that field.
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -423,13 +435,17 @@ space in [flowchart](./flowchart.md#whitespace-between-tokens) and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same gap before a non-null style. Plain maximal separator whitespace may
 cross blank lines; join it even when the literal looks like another row or class
-definition. The AST already owns that text as style. Keep the line breaks in
-separator gaps containing comments/directives and align their standalone trivia
-and style continuation one level inside `classDef`, so the style remains visibly
-attached to its definition. The maximal separator discards this indentation; the
-style value itself is unchanged. Inline native comments that already supply an
-indentation run and semicolon-protected segments of a statement over several
-lines retain their existing columns.
+definition, because
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the one-space gap before a style, as in
+[flowchart](./flowchart.md#whitespace-between-tokens) and
+[ER](./er.md#styles-and-classes) diagrams. The AST already owns that text as
+style. Keep the line breaks in separator gaps containing comments/directives and
+align their standalone trivia and style continuation one level inside
+`classDef`, so the style remains visibly attached to its definition. The maximal
+separator discards this indentation; the style value itself is unchanged. Inline
+native comments that already supply an indentation run and semicolon-protected
+segments of a statement over several lines retain their existing columns.
 
 [fixture: treemap/style-gaps/spaces]
 
@@ -795,10 +811,14 @@ diagram. Text that no part of the layout holds stays as written. A statement
 over several lines whose lines, joined with one space or with nothing, could
 change which `;` the line rule ignores keeps the text of each segment, up to its
 last kept `;`, as written; any other statement over several lines is formatted
-like one on a single line.
+like one on a single line, with the one-space gap before a non-null style that
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+from [flowchart](./flowchart.md#whitespace-between-tokens) and
+[ER](./er.md#styles-and-classes) diagrams.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture: semicolons/protected-class-column]
+[fixture: semicolons/style-gap-joined]
 
 Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line
@@ -1064,11 +1084,15 @@ becoming the title's value.
 A title that was not written indented is printed at the start of its line, and
 the rows below it stay one step in: one that starts its line stays there, and
 one that follows the header on its line (`treemaptitle T`) goes to the start of
-the next line. The first version with the diagram rejects a title, an
-`accTitle`, and an `accDescr` that is indented, while the later versions read
-the same statement at the start of its line and one step in and draw both the
-same, so printing it one step in would give a text that the first version
-rejects (see
+the next line. The separation from the header follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[ER diagrams](./er.md#statements-one-per-line) and
+[Gantt charts](./gantt.md#statements-one-per-line) print a statement written on
+the header's line on a line of its own too. The first version with the diagram
+rejects a title, an `accTitle`, and an `accDescr` that is indented, while the
+later versions read the same statement at the start of its line and one step in
+and draw both the same, so printing it one step in would give a text that the
+first version rejects (see
 [Treemap parentage and authored values](./compatibility.md#treemap-parentage-and-authored-values)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -1185,15 +1209,18 @@ prints `class A{}` as `class A {}`. Whitespace-only interiors become `{}`
 because no text needs surrounding padding. Join plain opener whitespace, keep
 comment/directive contents and their boundaries, and align body lines one step
 inside the statement while retaining internal blank lines. Mermaid discards
-indentation after LF from the description. Rule 1 keeps the line breaks between
-the lines of text, since mermaid.js keeps them in the value and joining two
-lines changes the description, and the row Blank lines of rule 1 gives the empty
-lines among them: a run of them becomes one, and none stands at the start or the
-end of the block. The released version keeps a run of empty lines and the empty
-lines at the start and the end of the block as written, which that row does not
-give. The body uses the configured indentation, including tabs and the positive
-minimum step at width zero. Align a separate opener with its statement. A
-separate `}` aligns with its statement.
+indentation after LF from the description.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. Rule 1 keeps the line
+breaks between the lines of text, since mermaid.js keeps them in the value and
+joining two lines changes the description, and the row Blank lines of rule 1
+gives the empty lines among them: a run of them becomes one, and none stands at
+the start or the end of the block. The released version keeps a run of empty
+lines and the empty lines at the start and the end of the block as written,
+which that row does not give. The body uses the configured indentation,
+including tabs and the positive minimum step at width zero. Align a separate
+opener with its statement. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -1258,6 +1285,35 @@ accDescr {
 }
   "AfterDescription": 3
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, and neither the Db of the pinned
+version nor the figure of a version that counts changes without the spaces and
+tabs at the end of a line of text (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also in the places where they meet another rule, which
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+names. The spaces and tabs at the end of the last line of text are dropped, as
+the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+[fixture: description-blocks/block-trailing-whitespace] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: treemap no-break-space-at-line-ends] [test: accessibility blocks:
+treemap whitespace-before-line-separators-kept]
 
 ### Long lines
 
@@ -1352,6 +1408,9 @@ positive minimum step at tabWidth zero.
 treemap/comments/aligned-zero]
 
 Comments before the header or in a body without statements stand at column one.
+The first column reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: treemap/prefix/comment] [fixture: treemap/comments/only-comments]
 

@@ -52,10 +52,14 @@ it. A header at the first column is easier to find than an indented one.
 
 Values kept as written retain their columns. Description-body lines instead
 stand one step inside their statement (see
-[Multi-line values](#multi-line-values)). A separate `}` aligns with its
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-depth when the `{` stands on the `accDescr` line: it puts the closing line at
-the level of the opening line, as Prettier prints the closing line of a block.
+[Multi-line values](#multi-line-values)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth when the `{` stands on the `accDescr` line: it puts the closing
+line at the level of the opening line, as Prettier prints the closing line of a
+block.
 
 [fixture: indentation/description-block-under-a-section]
 
@@ -143,6 +147,12 @@ statement starts, and stands on a line of its own too.
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
 A directive between two statements on a line moves with the statement after it.
+The nonempty one-line description block before the directive takes the colon
+form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
+used at least twice as often as any other in the examples of the pinned
+mermaid.js: these examples use the colon three times and a one-line block never
+(see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: statements-one-per-line/directive-after-statement]
 
@@ -153,9 +163,26 @@ stop ignoring a `;`, or ignore another. After `accDescr { style:#x }`, `A;B: 5`
 is the task `AB`, while `A;B: 5` on a line of its own is rejected, since the `;`
 ends the task text and is taken by no rule. So the statements of such a line
 stay on it, with the whitespace between them formatted as anywhere else, and the
-`;` stays as written.
+`;` stays as written; one space separates a description block from the following
+task because the closing `}` already shows where the task starts, and a wider
+gap adds no boundary.
 
-[fixture: statements-one-per-line/ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/ignored-semicolon-line-kept] [fixture:
+statements-one-per-line/protected-description-task-gap]
+
+In `accDescr { style:#x } A ; : 5`, `A ; : 5` becomes `A;: 5`:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first task
+colon its touching form by step 3 of
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is), which says
+that where one form is written at least twice as often as the other, that form
+is printed, and the ten counted task colons all have no space before them (see
+[Task data](#task-data)). The padding that Task data keeps is two spaces or
+tabs, or more, directly before the colon, and in `A ; : 5` only the one space
+after the `;` stands there, so the task is not padded.
+
+[fixture: statements-one-per-line/ignored-semicolon-before-task-colon] [fixture:
+statements-one-per-line/ignored-semicolon-before-padded-task-colon] [fixture:
+statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
 
 Input
 ([statements-one-per-line/description-block-then-task-input.mmd](../tests/fixtures/journey/statements-one-per-line/description-block-then-task-input.mmd)):
@@ -665,11 +692,14 @@ A block on one line follows
 [fixture: accessibility-statements/block-text-on-opening-line]
 
 In a block with a text over several lines, indent the body one level inside the
-statement: mermaid.js discards indentation after LF from the description. A
-separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+statement: mermaid.js discards indentation after LF from the description.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth when the `{` stands on the `accDescr` line: it puts the closing
+line at the level of the opening line, as Prettier prints the closing line of a
+block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
@@ -818,13 +848,18 @@ first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
 written (where the Db holds the text with its whitespace, where moving a line
 makes mermaid.js reject the text, and the like). Joining comment regions keep
-their original layout. A `;` does not keep a statement over several lines from
-being joined: no `;` separates statements in a journey, and the first line of
-such a statement holds only its keyword, so joining its lines cannot change
-which `;` the line rule ignores.
+their original layout. In such a region, every version that counts accepts
+`accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text
+with a space in place of U+2028 (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A `;` does not keep a statement over several lines from being joined: no `;`
+separates statements in a journey, and the first line of such a statement holds
+only its keyword, so joining its lines cannot change which `;` the line rule
+ignores.
 
 [fixture: multi-line-statements/semicolon-value-joined] [fixture:
-multi-line-statements/accessibility-trivia-continuations]
+multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
+comment region before a description opener]
 
 Titles and sections keep their original multiline trivia layout, because their
 value padding belongs to the Db.
@@ -885,11 +920,15 @@ T
 
 Keep the text and line breaks of an `accDescr` block, and align its body lines
 one step inside the statement, as described in
-[Accessibility statements](#accessibility-statements). Spaces before an internal
-LF in an `accDescr` block remain in the Db, while mermaid.js discards
-indentation after LF. Removing those spaces entirely changes the description
-beyond the permitted replacement of a run by one space, and every version that
-counts puts another description text in the SVG without them, so they stay (see
+[Accessibility statements](#accessibility-statements).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
+these lines, since mermaid.js reads them without their indentation, and keeps
+the line breaks between the lines of text, since mermaid.js keeps them in the
+value. Spaces before an internal LF in an `accDescr` block remain in the Db,
+while mermaid.js discards indentation after LF. Removing those spaces entirely
+changes the description beyond the permitted replacement of a run by one space,
+and every version that counts puts another description text in the SVG without
+them, so they stay (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: journey/db-acc-descr-block-spaces-before-line-feed] [fixture:
@@ -922,6 +961,35 @@ journey
     b
   }
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
+[fixture: multi-line-values/block-trailing-tab] [fixture:
+multi-line-values/block-trailing-before-comment-line] [fixture:
+multi-line-values/block-trailing-before-directive-line] [fixture:
+multi-line-values/block-trailing-before-closed-directive] [fixture:
+multi-line-values/block-trailing-semicolon] [fixture:
+multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
+blocks: journey no-break-space-at-line-ends] [test: accessibility blocks:
+journey whitespace-before-line-separators-kept]
 
 ### Whitespace between tokens
 
@@ -986,7 +1054,10 @@ A comment line before the header stands at the first column, and one at the end
 of the text stays on a line of its own, with the line break added. Prettier ends
 the text with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the single line
-break after the final comment.
+break after the final comment. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 

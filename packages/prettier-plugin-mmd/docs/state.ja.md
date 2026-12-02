@@ -596,6 +596,8 @@ U+2028 と U+2029 は、そのまま残します。
 mermaid.js が読まない `""` も同じです。
 状態に結び付けない独立したノート（`note "..." as ...`）の引用符は、
 書かれたまま残します。
+固定した mermaid.js は、`note "x" as N` の引用符を外した形、
+`note x as N` を拒否するためです。
 
 [fixture: whitespace-between-tokens/floating-note-quotes-kept]
 
@@ -1212,6 +1214,18 @@ HTML や Markdown があっても元の Db は完全に一致します。
 
 Mermaid は余白を Db に残すので、印字したノートの Db は、
 書かれたノートの Db と違いますが、同じ図を描きます。
+Db が 2 行目以降の余白を持つので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じく、
+2 行目以降を書かれたまま残します。
+2 行目以降の揃え方は、規則 1 が与える形ではありません。
+2 行目以降がどの形になるかは、決まっていない形の一覧（D35）の問いで、
+リリース済みの揃え方は、決まるまで残します。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+mermaid.js が余白を切る 1 行目は、規則 1 のブロックの中の行で、
+`note` の行より 1 段深く置きます。
 この節の fixture のうち、
 印字したノートが書かれたものと異なる各 fixture について、
 両方のテキストを固定版の mermaid.js で Chromium に描きました。
@@ -1277,6 +1291,9 @@ stateDiagram-v2
 ノートにコメント、ディレクティブ、セミコロン、保護された結合領域がある場合は、
 本文全体を原文のまま保ちます。
 セミコロンで終わる文字参照も、この保護の対象です。
+そのとき本文の 1 行目も書かれた余白のまま残り、
+その余白が `note` の行より 1 段深いものでない限り、
+規則 1 が与える形ではありません（上を参照）。
 
 [fixture: comments/text-in-note-lines-kept]
 [fixture: notes/over-lines-directive-on-header-line]
@@ -1644,6 +1661,15 @@ stateDiagram-v2
   }
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/comment-before-the-header-at-the-first-column]
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### ディレクティブ
 
 行に単独のディレクティブは周りの文と同じ段に置きます。
@@ -1690,6 +1716,14 @@ stateDiagram-v2
   }
   Foo %%{init: {}}%%--> B
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### 色
 
@@ -1821,6 +1855,9 @@ stateDiagram-v2
 ### 複数行の値
 
 `accDescr { ... }` の本文行は文より 1 段深くそろえます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
@@ -1906,6 +1943,41 @@ stateDiagram-v2
   note "line one
   line two" as N
 ```
+
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: multi-line-values/block-trailing-whitespace]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: state no-break-space-at-line-ends]
+[test: accessibility blocks: state whitespace-before-line-separators-kept]
 
 ### スタイル文の末尾のセミコロン
 
@@ -2056,7 +2128,9 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 図の方向に変えず、タイトルや説明を保つためです。
 そのため `"accTitle:\n direction LR"` は `"  accTitle:\n    direction LR"`
 と印字します。
-`TD` は state の方向ではないので、`direction TD` は結合します。
+`TD` は state の方向ではなく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンの前を詰め、
+その後にキーと同じ行で空白を 1 つ置くので、`direction TD` は結合します。
 
 [fixture: multi-line-statements/next-line-direction-title]
 [fixture: multi-line-statements/next-line-direction-description]
@@ -2075,7 +2149,10 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [test: accessibility revisions: state next-line-direction-crlf]
 [test: accessibility revisions: state next-line-direction-nbsp]
 
-そのため、`classDef c` の次の行の `fill:red` は、
+そのため、`classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
+[flowchart](./flowchart.ja.md#トークンの間の空白) と
+[treemap](./treemap.ja.md#style-gaps) の図と同じ空白 1 つを
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えるので、
 `classDef c fill: red` と印字します。
 `classDef a` の後の行の `B --> C` は、遷移ではなく `a` のスタイルで、
 印字した結果からそれが分かります。
@@ -2356,7 +2433,12 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
 - U+2028 か U+2029 を含む行。
 
-- セミコロン行かコメントで結合される領域の保護対象の文。
+- セミコロン行かコメントで結合される領域の保護対象の文ですが、
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+  遷移の矢印を 2 つのものの間の記号として両側に空白 1 つを与え、
+  リリース版は保護された遷移の中ではその空白を印字しません。
+
+  [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - 注釈を含む隙間の最初の改行の前の空白。
 

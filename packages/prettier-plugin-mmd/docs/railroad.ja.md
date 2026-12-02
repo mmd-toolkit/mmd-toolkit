@@ -281,6 +281,12 @@ railroad-peg-beta
 ### 代入
 
 代入の両側を通常の空白1つにし、名前の列は揃えません。
+`a   =` の下に `long=` を置いて列を揃えると、
+前者の名前の後ろには余分な空白が入り、後者は `=` に接し、
+同じ構文の空白が不均等になるためです。
+
+[fixture: railroad/assignment/aligned-assignments-one-space]
+
 規則 1 が空白を与えます。
 Prettier は、
 名前に値を与える `=` の両側に空白を 1 つずつ置き（`function f(a=1) {}` は
@@ -1371,10 +1377,38 @@ railroad-peg-beta
 
 本文が複数行のブロックでは、
 通常の説明本文と独立したコメント行を文より 1 段深くします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 Db で LF 後の字下げが取り除かれるためです。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えず、固定した版の Db も、数える版の図も、
+テキストの行末の空白とタブがなくても変わりません。
+そのため規則 1 の形は空白とタブのない形で、
+リリース済みの版はその空白とタブを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+リリース済みの版は、その空白とタブを、
+他の規則と出会う場所でも書かれたまま残します。
+その場所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -1401,6 +1435,14 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: railroad/description-blocks/peg-lines]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: railroad no-break-space-at-line-ends]
+[test: accessibility blocks: railroad whitespace-before-line-separators-kept]
 
 同じ行の後ろにその図種固有のコメントが続くブロックは、
 ブロックのまま残します（ABNF 図では `accDescr { d } ; c`、
@@ -1493,6 +1535,10 @@ railroad-peg-beta
 ### コメント
 
 独立したコメントは本文で1段、見出し前で第1列に置きます。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -1520,6 +1566,8 @@ mermaid.js が読まないからです。
 コンマや閉じ括弧の前のコメントは引数の後ろに残します。
 行コメントの後ろのトークンは後の行に置きます。
 独立したコメント行は引数の段に順序を保って置き、空行は1つまでにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+コメント行を周りの行と同じ段に置くためです。
 Prettier は 2 つのものの間に空行を最大 1 つしか印字しません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 引数の段の独立したコメントの間の空行も、最大 1 つにします。
