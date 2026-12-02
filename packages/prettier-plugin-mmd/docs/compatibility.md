@@ -1710,24 +1710,24 @@ user journey, a timeline, a sequence diagram, or a C4 diagram, of the axis
 format of a Gantt chart, and of the `accDescription` of a C4 diagram, which are
 drawn the same with and without it and stay as written all the same. With one at
 the end of the date format of a Gantt chart or of the last event of a line of a
-timeline, the drawing is the same in every version that counts and only the Db
-of 12.3.0 differs, and it stays as written there too. The title of a pie chart,
-a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin
-diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad
-diagram, and a quadrant chart loses the whitespace of the specification at its
-end, and at its start in every one of them but a quadrant chart, which keeps a
-U+2028 or a U+2029 at its start where text follows it, and drops any other
-whitespace character there, since it keeps a gap that holds a U+2028 or a U+2029
-as written (`\u2028T`, `\u2029T`, and `\u2028%%{x}%% T` in the first table
-below; see [Line separators](./quadrant.md#line-separators)); a title of
-directives only loses them there in a quadrant chart too (`\u2028%%{x}%%`, the
-separator touching the directive with nothing after it, where a statement
-follows the title directly or the text ends after it). The whitespace is U+0009
-to U+000D, U+0020, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F,
-U+205F, U+3000, and U+FEFF, the characters that `String.prototype.trim` removes
-(see [Notation](../../spec/docs/common.md#notation)). The title loses them
-because the Db of 12.3.0 is the same with and without them and the drawing is
-the same in every version that counts. That reason holds for a title in which no
+timeline, the drawing is the same in every version that counts, and it stays as
+written there too. The title of a pie chart, a radar chart, a packet diagram, an
+architecture diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a
+treeView, an info diagram, a railroad diagram, and a quadrant chart loses the
+whitespace of the specification at its end, and at its start in every one of
+them but a quadrant chart, which keeps a U+2028 or a U+2029 at its start where
+text follows it, and drops any other whitespace character there, since it keeps
+a gap that holds a U+2028 or a U+2029 as written (`\u2028T`, `\u2029T`, and
+`\u2028%%{x}%% T` in the first table below; see
+[Line separators](./quadrant.md#line-separators)); a title of directives only
+loses them there in a quadrant chart too (`\u2028%%{x}%%`, the separator
+touching the directive with nothing after it, where a statement follows the
+title directly or the text ends after it). The whitespace is U+0009 to U+000D,
+U+0020, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F,
+U+3000, and U+FEFF, the characters that `String.prototype.trim` removes (see
+[Notation](../../spec/docs/common.md#notation)). The title loses them because
+the Db of 12.3.0 is the same with and without them and the drawing is the same
+in every version that counts. That reason holds for a title in which no
 directive and no comment stands; beside one, a whitespace character that is no
 space or tab is printed as the tables below say. A U+2028 or a U+2029 that a
 title loses according to the tables below, at its end or before a directive, is
@@ -2251,45 +2251,45 @@ lists a text with a directive or a comment in it among the texts that stay as
 written, and the check of the formatter does not restore the runs of such a
 text. The runs are kept as written. The runs of an `accTitle:` line stay as
 written too. A U+3000 before the comment stays as written in the last column in
-both lines, since the Db of 12.3.0 has it in the value, and the accessible text
-differs with one space in every one of these types but a timeline, which draws
-neither line (a C4 diagram draws the title that `accTitle:` sets, and it differs
-too). In a quadrant chart, mermaid.js reads `%%` and what follows as part of an
-`accTitle:` or `accDescr:` value. A U+3000 before `%%` in either value, and a
-tab there in `accTitle:`, therefore stay as written: replacing them with an
-ASCII space changes the Db beyond the permitted whitespace exceptions. The seven
-rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`,
-`T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line that a
-statement follows directly or after which the text ends, as the same rows of the
-first table are. A line of directives only is not in the table: the Langium
-types print it as written, mermaid.js rejects it in a Gantt chart, a user
-journey, and a timeline, and in a quadrant chart, a sequence diagram, and a C4
-diagram the next line is its value. In a C4 diagram, the Db of 12.3.0 has an
-empty `accTitle` for an `accTitle:` line of directives only and the next line as
-the title of the diagram (`accTitle:` sets the title of a C4 diagram), and the
-next line as the `accDescr` for an `accDescr:` line; the formatter prints the
-next line as written, one level deeper. A line of a directive and a comment with
-no text is in the last rows of the table: the types of the last column print
-`%%{x}%%%% c`, and the Langium types keep the line as written, the written and
-the printed forms being drawn the same in every version that counts. In a
-quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram,
-and a C4 diagram, the Db of 12.3.0 and the drawing are the same with and without
-a no-break space, U+3000, U+2003, U+2028, or U+2029 at the start or at the end
-of the value of these lines, once the directives are removed, whereas the same
-characters at the ends of the `title` of a Gantt chart, a user journey, a
-timeline, a sequence diagram, and a C4 diagram change the Db and the drawing (a
-form feed does not, as above), so the last column leaves them out at the end
-where the title of the same type keeps them. At the start, a quadrant chart, a
-Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram
-leave out every such character but a U+2028 and a U+2029, which stay (`\u2028T`
-and `\u2029T` in the table). The `accTitle:` line of a pie chart and of a
-gitGraph stays as written in the rows with a comment that stands after the text
-or after a directive, after two directives, or after a tab
-(`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
-no-break space, `%%{x}%%%% c`, `T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab,
-U+3000, U+2003, a vertical tab, a form feed, or U+FEFF, `%% c`), since 10.9.8
-reads the `%%` and what follows as part of the title and draws other text for
-the form of the column (see the pie and gitGraph row of
+both lines, since the accessible text differs with one space in every one of
+these types but a timeline, which draws neither line (a C4 diagram draws the
+title that `accTitle:` sets, and it differs too). In a quadrant chart,
+mermaid.js reads `%%` and what follows as part of an `accTitle:` or `accDescr:`
+value. A U+3000 before `%%` in either value, and a tab there in `accTitle:`,
+therefore stay as written: replacing them with an ASCII space changes the Db
+beyond the permitted whitespace exceptions. The seven rows `T %%{x}%%\u2028  `,
+`T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`, `T  \u2028`, `T\u2029`, and
+`T\u2028  ` of that table are for a line that a statement follows directly or
+after which the text ends, as the same rows of the first table are. A line of
+directives only is not in the table: the Langium types print it as written,
+mermaid.js rejects it in a Gantt chart, a user journey, and a timeline, and in a
+quadrant chart, a sequence diagram, and a C4 diagram the next line is its value.
+In a C4 diagram, the Db of 12.3.0 has an empty `accTitle` for an `accTitle:`
+line of directives only and the next line as the title of the diagram
+(`accTitle:` sets the title of a C4 diagram), and the next line as the
+`accDescr` for an `accDescr:` line; the formatter prints the next line as
+written, one level deeper. A line of a directive and a comment with no text is
+in the last rows of the table: the types of the last column print `%%{x}%%%% c`,
+and the Langium types keep the line as written, the written and the printed
+forms being drawn the same in every version that counts. In a quadrant chart, a
+Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram,
+the Db of 12.3.0 and the drawing are the same with and without a no-break space,
+U+3000, U+2003, U+2028, or U+2029 at the start or at the end of the value of
+these lines, once the directives are removed, whereas the same characters at the
+ends of the `title` of a Gantt chart, a user journey, a timeline, a sequence
+diagram, and a C4 diagram change the Db and the drawing (a form feed does not,
+as above), so the last column leaves them out at the end where the title of the
+same type keeps them. At the start, a quadrant chart, a Gantt chart, a user
+journey, a timeline, a sequence diagram, and a C4 diagram leave out every such
+character but a U+2028 and a U+2029, which stay (`\u2028T` and `\u2029T` in the
+table). The `accTitle:` line of a pie chart and of a gitGraph stays as written
+in the rows with a comment that stands after the text or after a directive,
+after two directives, or after a tab (`T  %%{x}%%  %% c  `, `T`, a no-break
+space, `%% c`, `T  %% c  `, `T`, a no-break space, `%%{x}%%%% c`,
+`T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab, U+3000, U+2003, a vertical tab, a
+form feed, or U+FEFF, `%% c`), since 10.9.8 reads the `%%` and what follows as
+part of the title and draws other text for the form of the column (see the pie
+and gitGraph row of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and [Accessibility lines](./pie.md#accessibility-lines)).
 

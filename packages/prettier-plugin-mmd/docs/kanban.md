@@ -613,12 +613,8 @@ margin; a closer after text stays on that line.
 that separate closing `}` when the block opens on the node's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing
 line of a block. A `}` after the text of a literal or folded scalar (`|`, `|-`,
-`|+`, `>`, `>-`, and `>+`) stays on its line: on a line of its own it changes
-the end of the text of the scalar in the Db, and formatting does not change the
-Db. The drawing is the same, but no kind of exception that
-[How the printed form is decided](./printed-form.md#the-check-and-formatting-that-changes-the-db)
-defines covers that gap. The formatter does not look at the kind of scalar, so a
-`}` after the text of a plain scalar stays too.
+`|+`, `>`, `>-`, and `>+`) stays on its line. The formatter does not look at the
+kind of scalar, so a `}` after the text of a plain scalar stays too.
 
 [fixture: data-blocks/section-and-item-margins] [fixture:
 data-blocks/nested-yaml] [fixture: data-blocks/closing-after-text] [fixture:
@@ -649,15 +645,13 @@ data-blocks/directive-inside-kept] [fixture: data-blocks/kept-body-line]
 [fixture: data-blocks/zero-width-kept] [fixture:
 data-blocks/document-start-kept]
 
-With `useTabs`, the lines of the block move as without it, indented with spaces.
-The node line takes the indentation that its role gives it, which is not printed
-as written because mermaid.js reads it as the level of the node (see
+With `useTabs`, the lines of the block move as without it, indented with spaces,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints the lines
+of a YAML block: Prettier indents YAML with spaces, whatever `useTabs` says. The
+node line takes the indentation that its role gives it, which is not printed as
+written because mermaid.js reads it as the level of the node (see
 [Indentation](#indentation)), so the statement cannot be printed as written as
-in the other diagram types (see [Data blocks](./flowchart.md#data-blocks)). The
-lines then stand right where a tab is as wide as `tabWidth`, whatever the author
-wrote, and off by the difference at any other width, while lines left as written
-would stand right only where the indentation of the author happens to fit the
-width of a tab.
+in the other diagram types (see [Data blocks](./flowchart.md#data-blocks)).
 
 [fixture: data-blocks/tab-statement-space-body] [fixture:
 data-blocks/use-tabs-empty-lines-kept] [fixture:

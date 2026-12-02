@@ -4103,8 +4103,7 @@ stretches. Trimming every physical line can change the Db or reject a
 whitespace-only link label in every version of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A space or a tab at the end of a line inside a quoted note stays: mermaid.js
-holds it in the text of the note, and no kind of exception allows that change of
-the Db, although the note is drawn the same (see the same table).
+holds it in the text of the note.
 
 [fixture: wardley/trailing-whitespace/trailing-exterior]
 

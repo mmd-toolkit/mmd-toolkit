@@ -227,3 +227,9 @@ Contents:
   `ディレクティブ`, and the document check rejects the link.
 - One sentence per observed form of a title or an `accDescr:` line with a
   U+2028, a directive, a comment, and a statement after an empty line.
+- A row with `(no sentence)` where a sentence that states the printed form stays
+  in the document. `(no sentence)` is for a row whose form no sentence of the
+  documents states.
+- A row for which rule 1 or rule 3 gives another form, moved to the section of
+  the forms still to be decided. A form that a rule gives and the formatter does
+  not print is held by To fix by the rule.

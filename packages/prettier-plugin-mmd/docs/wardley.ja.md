@@ -3289,8 +3289,7 @@ Prettier は JavaScript、CSS、YAML で行末に空白を印字せず、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 引用符で囲んだノートの行末の空白やタブも残します。
-mermaid.js はそれをノートのテキストに持ち、ノートは同じに描かれますが、
-Db のその変化を認める例外の種類はありません（同じ表を参照してください）。
+mermaid.js はそれをノートのテキストに持ちます。
 
 [fixture: wardley/trailing-whitespace/trailing-exterior]
 

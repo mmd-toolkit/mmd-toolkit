@@ -2146,18 +2146,15 @@ and look accidental. Inside a subgraph, mermaid.js also reads the text of such a
 block, without the whitespace at its ends, as a node of the subgraph, with the
 columns of its later lines (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-What the node holds stays as written, since changing it changes the Db in a way
-that no kind of exception allows (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)):
-the indentation of the later lines of text, a line of whitespace only and a run
-of empty lines among the lines of text, and the indentation of a directive line
-among them, which stays in the node when mermaid.js removes the directive. The
-formatter keeps the first line of text, comment lines, and directive lines at
-the start or the end of the block where they are written. It keeps the empty
-lines at the start and the end. It keeps a line of whitespace only at the start
-as written and prints one at the end as an empty line. The whitespace at the end
-of the last line of text is dropped, or printed as one space before a closer on
-that line, as above.
+What the node holds stays as written: the indentation of the later lines of
+text, a line of whitespace only and a run of empty lines among the lines of
+text, and the indentation of a directive line among them, which stays in the
+node when mermaid.js removes the directive. The formatter keeps the first line
+of text, comment lines, and directive lines at the start or the end of the block
+where they are written. It keeps the empty lines at the start and the end. It
+keeps a line of whitespace only at the start as written and prints one at the
+end as an empty line. The whitespace at the end of the last line of text is
+dropped, or printed as one space before a closer on that line, as above.
 
 [fixture: er/accessibility-statements/blank-lines-at-the-ends-kept] [fixture:
 er/accessibility-statements/blank-line-run-kept] [fixture:

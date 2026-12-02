@@ -1787,7 +1787,7 @@ Gantt の軸の書式と、
 C4 の `accDescription` の先頭か末尾にあるフォームフィードは、
 あってもなくても同じに描かれ、それでも書かれたままです。
 gantt の日付の書式の末尾と、timeline の行の最後の event の末尾にあると、
-12.3.0 の Db だけが違い、描画は対象にするどの版でも同じです。
+描画は対象にするどの版でも同じです。
 そこでも書かれたままです。
 pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、
 treeView、info、railroad、quadrant の図の title は、末尾の空白文字を除き、
@@ -2355,7 +2355,6 @@ Db も描画も同じです。
 連続を書かれたまま保ちます。
 `accTitle:` の行の連続も、書かれたまま残ります。
 コメントの前の U+3000 は、最後の列では両方の行で書かれたままです。
-12.3.0 の Db が値にそれを持ち、
 空白 1 つではアクセシビリティのテキストが変わるからです（timeline
 はどちらの行も描かないので当たりません。C4 図は `accTitle:` が設定する、
 描かれる title も変わります）。
