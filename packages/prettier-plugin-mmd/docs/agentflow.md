@@ -1861,7 +1861,11 @@ trivia instead follow [Accessibility](#accessibility), joining their lines.
 [fixture: accessibility/next-line-values] [fixture:
 accessibility/empty-block-lines]
 
-A statement written over several lines keeps its line breaks. Reuse
+A statement written over several lines keeps its line breaks, although for
+`A-->` followed by a line `B`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Another mark between
+two things: one space on each side) gives `A --> B` on one line, which the
+released version does not print. Reuse
 [Multi-line values](./flowchart.md#multi-line-values): later value columns are
 characters except for the description-body indentation described in
 [Accessibility](#accessibility). Indent ordinary continuation tokens one
@@ -2382,10 +2386,14 @@ between a keyword and what it takes, as Prettier prints `return  x;` as
 also where a quoted tooltip spans lines. The tooltip's line breaks and later
 columns are characters of its string value, so they stay as written. A line
 break in a gap, or between the blank parentheses of `f(` and `)`, keeps the
-statement as written.
+statement as written; for `click A` followed by a line `cb`,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Values that follow
+one another: one space between) gives `click A cb` on one line, which the
+released version does not print.
 
 [fixture: click-statements/string-over-lines-keyword-gap] [fixture:
-click-statements/callback-parentheses-over-lines]
+click-statements/callback-parentheses-over-lines] [fixture:
+multiline-statements-and-values/multiline-click]
 
 Input (escaped): `"agentflow-beta TB\nA\nclick   A cb\n"`.
 

@@ -9258,8 +9258,13 @@ composite ブロックの開始行は、コロンの行に名前があるとき�
   空行、空白だけの行、単独の行にあるディレクティブ（その行の終わりで）、
   そしてテキストの終わりです。
   次の行が何になるかは、図種によります。
-  改行の後も文が続く図種では、次の行は文の残りで、それも書かれたまま印字します。
-  たとえば、flowchart の辺の残り、requirement のブロック、xychart の向きです。
+  改行の後も文が続く図種では、次の行は文の残りで、
+  それも書かれたまま印字しますが、flowchart の辺の後続行が `-->`、空行、
+  `B` である場合、
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)は矢印の両側を空白 1 つとし、
+  その行を `--> B` につなぐ形を与えるものの、リリース版はその形を印字しません。
+  文の残りには、flowchart の辺の残り、requirement のブロック、
+  xychart の向きがあります。
 
   [test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
   [test: an empty line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]

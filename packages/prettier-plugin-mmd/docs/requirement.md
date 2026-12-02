@@ -669,10 +669,13 @@ read in the style context, where an unquoted name is a `style-word`
 the statement context, where an unquoted name may hold whitespace and other
 characters. The statement is printed on one line when every name after the first
 line break is a string or an unquoted name that is a `style-word`: the lexer
-reads such a name the same way on one line.
+reads such a name the same way on one line, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between the two lists, which are values that follow one another.
 
 [fixture: styles-and-classes/class-over-lines-joined] [fixture:
-styles-and-classes/class-uppercase-digit-next-line]
+styles-and-classes/class-uppercase-digit-next-line] [fixture:
+styles-and-classes/class-over-lines-quoted-joined]
 
 Otherwise the line break stays, and the later lines stand one level deeper.
 

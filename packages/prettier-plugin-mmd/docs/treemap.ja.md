@@ -444,6 +444,10 @@ treemap
 `null` でない style の前にも同じ隙間を与えます。
 最大区切り空白は空行を越えることもあります。
 次の行や classDef に見える原文でも、その空白を詰めます。
+これは、[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+[flowchart](./flowchart.ja.md#トークンの間の空白) と
+[ER](./er.ja.md#スタイルとクラス) の図と同じく、
+style の前に空白 1 つの隙間を与えるためです。
 AST が既に style として所有しているためです。
 コメントやディレクティブを含む区切りは改行を保ち、
 独立した注釈と style の継続行を `classDef` より 1 段深くそろえます。
@@ -829,11 +833,16 @@ style のない `classDef` でも同じです。
 複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
 書かれたまま残します。
-それ以外の複数行の文は、1 行の文と同じように整形します。
+それ以外の複数行の文は、1 行の文と同じように整形し、
+`null` でない style の前には、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が
+[flowchart](./flowchart.ja.md#トークンの間の空白) と
+[ER](./er.ja.md#スタイルとクラス) の図から取る、空白 1 つの隙間を置きます。
 
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 [fixture: semicolons/protected-class-column]
+[fixture: semicolons/style-gap-joined]
 
 複数行にわたる文の保護区間は元の列を保ち、内部の行に字下げを足しません。
 保持する行が行の境界を拘束する場合は、本文を原文保持します。
