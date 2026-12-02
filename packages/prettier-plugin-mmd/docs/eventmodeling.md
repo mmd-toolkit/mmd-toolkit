@@ -1292,17 +1292,15 @@ the text ends.
 [test: U+2028 before a `%%` comment after a statement of an eventmodeling
 diagram]
 
-At the other places, the form that the released version prints, one space, stays
-until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-When units split into separate lines, attach intervening inline comments to the
-following unit, in the same direction as directives. Keep marks, contents,
-trailing padding and block-comment continuation columns. The whitespace at the
-start of the text of a comment and the runs of whitespace inside it stay as
-written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
-text of a comment as written but for the whitespace at the end of its line, as
-Prettier prints `//    spaced   text` as written. The whitespace at the end of
-the line of a comment, which stays too, is not the form of
+At the other places, one space is printed. When units split into separate lines,
+attach intervening inline comments to the following unit, in the same direction
+as directives. Keep marks, contents, trailing padding and block-comment
+continuation columns. The whitespace at the start of the text of a comment and
+the runs of whitespace inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
+comment as written but for the whitespace at the end of its line, as Prettier
+prints `//    spaced   text` as written. The whitespace at the end of the line
+of a comment, which stays too, is not the form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
 out, as Prettier does at the end of every line. Native `//` and `%%` run through
 LS/PS to physical LF. A `%%` comment line inside a data block, a note, an

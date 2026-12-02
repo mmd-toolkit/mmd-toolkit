@@ -821,9 +821,7 @@ from the comment gap described below: a directive that touches the keyword, a
 second whitespace character before the first directive, whitespace between two
 directives, and a directive, a comment, a `;`, a wide space, a U+2028, or a
 U+2029 elsewhere in the line, and the `accTitle:` and `accDescr:` lines whose
-text starts with a directive. The released version prints them as it prints them
-until they are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+text starts with a directive.
 
 In `title %%{x}%%  T  %% c`, the gap before the comment is printed as one space,
 since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space

@@ -2166,8 +2166,7 @@ everything else is as in the table. A whitespace character that is no space or
 tab and no U+2028 or U+2029 before the directive of such a title is left out by
 the Langium types and a quadrant chart and stays in the other types
 (`\u00a0%%{x}%%%% c`), though no rule gives the form that leaves out a no-break
-space, and the form that the released version prints stays until it is decided
-(see
+space (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 No rule gives the first form for a form feed, and the form that the released
 version prints stays until it is decided (see
