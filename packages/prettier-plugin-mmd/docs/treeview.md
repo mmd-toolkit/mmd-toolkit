@@ -801,9 +801,7 @@ Print roots at one configured step and children one step beyond their parent.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the roots one
 configured level below the header, as Prettier prints the lines inside a block.
 A child stands deeper, since indentation determines parentage. A space step is
-`max(1, tabWidth)`; useTabs uses one tab. This selects a uniform Db-equivalent
-width even for a deep first node, later shallower roots, irregular increments,
-duplicate names and empty names.
+`max(1, tabWidth)`; useTabs uses one tab.
 
 [fixture: treeview/indentation/indent-irregular]
 
@@ -1468,8 +1466,9 @@ treeView-beta
 ### Repeated annotations
 
 Keep every class, icon and description occurrence in order, including
-overwritten assignments and empty resets. Moving a later annotation into a
-description can change the final Db value.
+overwritten assignments and empty resets. Moving a later class, icon or
+description annotation into a description changes the drawing in every version
+that counts.
 
 [fixture: treeview/repeated-annotations/repeat-class]
 
@@ -1763,10 +1762,11 @@ description literal, including whitespace-only text, LS/PS, percent text and
 apparent annotation syntax. The spaces and tabs at the end of a description are
 trimmed by mermaid.js without changing the figure, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects a line
-without that tail. Percent text and annotation-looking text after `##` belong to
-the description in the Db; treating them as separate comments or annotations
-changes that description. Null stays null. Internal whitespace changes can
-change the description. The gap before `##` follows Annotation gaps.
+without that tail. Percent text and annotation-looking text after `##` stay in
+the description because treating them as separate comments or annotations
+changes the drawing in every version that counts. Null stays null. Internal
+whitespace changes can change the description. The gap before `##` follows
+Annotation gaps.
 
 [corpus fixture: treeview/tail-description-comment] [corpus fixture:
 treeview/db-description-absorbs-annotations]
@@ -2212,13 +2212,12 @@ tab after it, or a mark after a space]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between `title` and a nonempty value, as Prettier prints `return  x` as
-`return x;`. This gives consistent Db-equivalent outer spacing without taking a
-next-line value. Follow AST boundaries for `titlex` and `title"node"`:
-mermaid.js reads them as an empty title followed by the node `x` or `node`, and
-a space before the node would make it the text of the title and take it out of
-the tree. Title still stays written when the summary omits it. A `;` that the
-line rule ignores before the first character of the value is a gap item whether
-one whitespace character or more comes before it: `title  ;T` and `title ;T` are
+`return x;`. Follow AST boundaries for `titlex` and `title"node"`: mermaid.js
+reads them as an empty title followed by the node `x` or `node`, and a space
+before the node would make it the text of the title and take it out of the tree.
+Title still stays written when the summary omits it. A `;` that the line rule
+ignores before the first character of the value is a gap item whether one
+whitespace character or more comes before it: `title  ;T` and `title ;T` are
 printed alike.
 
 [fixture: treeview/semicolons/ignored-semicolon-title-value-second-space]
@@ -2318,12 +2317,12 @@ of an `accDescr` as one space (see
 but not that of an `accTitle`, which the browser shows as a tooltip, and retain
 brace-looking line values and trivia boundaries. The common converter permits
 these equivalent outer gaps. An `accDescr` run of spaces and tabs becomes one
-space. The Db retains spaces and tabs inside `accTitle`, so collapsing them
-changes the title. Braces after `accDescr:` are description characters, so
-reading them as block delimiters removes them from the Db. Never borrow text
-from the next line. Where only directives follow the text of an `accTitle:` or
-`accDescr:` line, they are printed as after the text of a title, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
+space. Braces after `accDescr:` stay as description characters because reading
+them as block delimiters changes the accessible text in every version that
+counts. Never borrow text from the next line. Where only directives follow the
+text of an `accTitle:` or `accDescr:` line, they are printed as after the text
+of a title, unless a directive of the line holds a line break, a `;`, a U+2028,
+or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
@@ -3287,8 +3286,8 @@ lines]
 
 At the end of a name or a description, U+2028 and U+2029 are characters of the
 text and no spaces or tabs: the spaces after one are left out, and the spaces
-before it stay. A name retains U+2028 and U+2029 and the spaces before them as
-characters in the Db, so removing them changes the name. Under
+before it stay. A name retains U+2028 and U+2029 and the spaces before them
+because removing them changes the drawing in every version that counts. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), only the spaces and
 tabs after the separator at the end of the line are removed.
 
@@ -3459,9 +3458,10 @@ Use shared host EOL handling: CR and CRLF reach the printer as LF, and output
 follows endOfLine, including in quotes, blocks and directives. Keep LS/PS as
 value or native-comment characters and Unicode spaces as authored text rather
 than ASCII indentation. Unicode spaces in a bare name stay as written because
-mermaid.js reads them as name characters in its Db. Replacing them with ASCII
-indentation changes the name and can change the parent. The host
-removes/restores a leading BOM with the shared frontmatter limitation.
+replacing them with ASCII indentation changes the drawing in every version that
+counts. Replacing them with ASCII indentation changes the name and can change
+the parent. The host removes/restores a leading BOM with the shared frontmatter
+limitation.
 
 [corpus fixture: treeview/space-indent-nbsp]
 
@@ -3551,16 +3551,16 @@ with standalone directives at column one: for `treeView-beta`, a comment line,
 `%%{x}%%`, and `R` on successive lines, every version that counts that accepts
 the written text rejects the text when the directive is indented two spaces with
 the comment and the node. See [Comments](#comments) for the column-one rule.
-Repeated names stay in source order because mermaid.js creates a separate Db
-node for each occurrence; dropping a duplicate removes a node. An empty final
-common assignment suppresses the earlier value, so it stays even though its
-value is empty. A line containing only `│` does not select box mode: mermaid.js
-reads it as a node in indentation mode, so dropping the line removes that node
-from the Db. Redraw only structural box forms and relocate eligible prefixed
-annotations and their decoration as described above. Preserve arbitrary prefix
-text and value-owned box spellings; the normalized Db is not a source-text
-replacement. Structural weight, dash count, sibling marks and ordinary outer
-decoration are deliberately reselected to show the read forest.
+Repeated names stay in source order because dropping a duplicate changes the
+drawing in every version that counts. An empty final common assignment
+suppresses the earlier value, so it stays even though its value is empty. A line
+containing only `│` does not select box mode: mermaid.js reads it as a node in
+indentation mode, so the line stays because dropping it changes the drawing in
+every version that counts. Redraw only structural box forms and relocate
+eligible prefixed annotations and their decoration as described above. Preserve
+arbitrary prefix text and value-owned box spellings. Structural weight, dash
+count, sibling marks and ordinary outer decoration are deliberately reselected
+to show the read forest.
 
 [corpus fixture: treeview/db-duplicate-names] [corpus fixture:
 treeview/common-repeat-empty]

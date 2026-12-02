@@ -2015,11 +2015,10 @@ whitespace at both ends of the value is dropped.
 accessibility-lines/spaced-colon] [fixture:
 accessibility-lines/value-runs-collapsed]
 
-Among Db-equal forms, follow the sibling diagram types unless the diagram has a
-reason of its own. Flowchart has none for an ordinary accessibility line, so it
-uses the same compact form as [C4](./c4.md#accessibility-lines),
-[class](./class.md#labels) and
-[usecase](./usecase.md#direction-and-accessibility).
+Follow the sibling diagram types unless the diagram has a reason of its own.
+Flowchart has none for an ordinary accessibility line, so it uses the same
+compact form as [C4](./c4.md#accessibility-lines), [class](./class.md#labels)
+and [usecase](./usecase.md#direction-and-accessibility).
 
 A run of spaces and tabs inside the value of an `accDescr` is printed as one
 space (see
@@ -2056,12 +2055,11 @@ the node `A` on separate lines. Keep the previous
 [Multi-line statements](#multi-line-statements) layout: continuation lines,
 including comment and directive lines, stand one level deeper than the keyword;
 the comment/directive text and the authored statement breaks remain. Other rules
-keep the layout as written where moving a line changes what mermaid.js draws,
-where it makes mermaid.js reject the text, and the like. Where mermaid.js draws
-the same and only the Db holds the text with its whitespace, the layout is kept
-as written unless a kind of exception covers the change. Flowchart skips a
-comment after the colon to read the later value. This preserves the existing
-continuation rule when ordinary joining does not apply.
+keep text with its whitespace as written, and keep a line in place because every
+version that counts, including with the layouts `elk` in 10.9.8 and `dagre` in
+12.0.0 and 12.3.0, rejects moving it. Flowchart skips a comment after the colon
+to read the later value. This preserves the existing continuation rule when
+ordinary joining does not apply.
 
 [fixture: accessibility-lines/next-line-comment-kept] [fixture:
 accessibility-lines/description-comment-continuation] [fixture:
@@ -2111,10 +2109,10 @@ that counts reads it indented as the direction `LR` (see
 CR follows the shared line-ending normalization. Accepted NBSP, U+2028 and
 U+2029 in the exterior gaps normalize under the same colon/value rules, while
 internal value characters and whitespace beside a kept `;` stay written. In a
-colon-form accessibility statement, mermaid.js ends the value at LF and stores
-an internal U+2028 or U+2029 as part of its text in the Db. Replacing either
-separator with LF changes that value, so internal U+2028 and U+2029 stay as
-written. These characters use escaped inline tests.
+colon-form accessibility statement, mermaid.js ends the value at LF; internal
+U+2028 and U+2029 stay as written because replacing them with LF changes the
+accessible text in every version that counts, including with the layout `dagre`
+in 12.0.0 and 12.3.0. These characters use escaped inline tests.
 
 [corpus fixture: flowchart/db-acc-title-line-separator]
 
@@ -2129,8 +2127,7 @@ so the keyword and body opener remain distinct: `accDescr {}`.
 
 [fixture: accessibility-lines/empty-block-touching-keyword]
 
-There is no text for an interior space to surround, so follow usecase's Db-equal
-form, with the same sibling-diagram reason as the colon lines.
+Follow usecase's form, with the same sibling-diagram reason as the colon lines.
 
 [fixture: accessibility-lines/empty-block-tight] [fixture:
 accessibility-lines/empty-block-spaced] [fixture:
@@ -2274,10 +2271,9 @@ multi-line-statements/label-over-lines] [fixture:
 multi-line-statements/directive-inside]
 
 Comment lines inside it stay inside it, at the level of its later lines. Other
-rules keep the layout as written where moving a line changes what mermaid.js
-draws, where it makes mermaid.js reject the text, and the like. Where mermaid.js
-draws the same and only the Db holds the text with its whitespace, the layout is
-kept as written unless a kind of exception covers the change.
+rules keep text with its whitespace as written, and keep a line in place because
+every version that counts, including with the layouts `elk` in 10.9.8 and
+`dagre` in 12.0.0 and 12.3.0, rejects moving it.
 
 [fixture: multi-line-statements/several-comments-inside]
 
@@ -2538,8 +2534,9 @@ entries a `,` separates, and the text of a block of several lines as a block
 mapping, whose entries stand on lines of their own (the sources above). Both
 read the same where every entry is a key and a value that the two readings read
 alike, which the conditions below ensure. The entries print as written, without
-the spaces and tabs at their ends: only the whitespace, the line breaks and the
-`,` between entries change, and the Db is the same. The block splits only if
+the spaces and tabs at their ends; a line break or `,` between entries stays
+where changing it is rejected by 11.7.0, 11.17.2, 12.0.0 and 12.3.0, including
+with the layout `dagre` in 12.0.0 and 12.3.0. The block splits only if
 
 - it belongs to a flowchart, an agentflow or a kanban diagram. A sequence
   diagram rejects the lines of a block mapping, and the `@{` of a use case
@@ -3594,9 +3591,10 @@ printed so, at the indentation of its level.
 
 The direction of the header stands after one space, also where a symbol touched
 the keyword: `graph>` is printed `graph >`, and `flowchart^` is printed
-`flowchart ^`. The whitespace is not in the Db, and a letter direction such as
-`TD` already needs the space. The header is a keyword before the direction it
-takes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
+`flowchart ^`. A letter direction such as `TD` keeps the space because every
+version that counts rejects the form without it. The header is a keyword before
+the direction it takes;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
 between them. A directive between them is placed as under
 [Directives](#directives), and a U+2028 or U+2029 stays where it is.
 
@@ -3712,14 +3710,12 @@ becoming one space (see
 [Directives between tokens](./compatibility.md#directives-between-tokens)): the
 run of spaces and tabs before a directive becomes one space as rule 1 prints one
 space before a comment after something on its line, whatever whitespace was
-written (`x = a;   /*c*/` is printed `x = a; /*c*/`), and the Db is the same
-with the run and with one space (the generated id `subGraph0` and the title
-`S1 S2`). The whitespace keeps whether it is there also where whitespace after
-the directive makes mermaid.js read the directive as part of the name. It is so
-for a markdown string and in a swimlane diagram too, where the runs inside the
-name stay, since mermaid.js draws them there, while the whitespace at the end of
-the name is drawn the same whatever its width:
-``subgraph "`o p`"   %%{init: {}}%%`` is printed
+written (`x = a;   /*c*/` is printed `x = a; /*c*/`). The whitespace keeps
+whether it is there also where whitespace after the directive makes mermaid.js
+read the directive as part of the name. It is so for a markdown string and in a
+swimlane diagram too, where the runs inside the name stay, since mermaid.js
+draws them there, while the whitespace at the end of the name is drawn the same
+whatever its width: ``subgraph "`o p`"   %%{init: {}}%%`` is printed
 ``subgraph "`o p`" %%{init: {}}%%``. 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
 draw a long markdown name with a run otherwise than with one space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -4231,8 +4227,8 @@ before a comment that stands after something on its line, as Prettier prints
 
 [test: prints a form feed before a comment as one space]
 
-A no-break space before the comment is no part of such a run, and it stays: CSS
-does not read it as whitespace.
+A no-break space before the comment is no part of such a run, and it stays as
+written.
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 

@@ -28,15 +28,7 @@ fixture の置き方と確かめ方は、
 [fixture: mindmap/indentation/tab-width-0-leading-directive]
 [fixture: mindmap/indentation/tab-width-0-use-tabs]
 
-mindmap では、ノードの字下げがそのまま Db の level です。
-Db は、ノードの level を、
-そのノードの字下げから根の字下げを引いた文字数として読みます。
-そのため、ノードとその子の間の段の幅は図の一部です（diagrams/mindmap.md、
-字下げと親）。
-段の幅が 4 文字の図と 2 文字の図は Db が違い、
-1 つの図の中で段の幅が違ってもかまいません。
-印字は、どの段の幅も書かれたまま残し、
-以下の規則は Db に入らないものだけを変えます。
+印字は、どの段の幅も書かれたまま残します。
 
 [fixture: indentation/step-widths-kept]
 [fixture: indentation/tree-from-the-indentation]
@@ -161,7 +153,6 @@ mindmap
 その字下げは、ヘッダーの後ろの空白の文字数で、`mindmap((x))` では 0 です。
 根は自分の行に、ヘッダーより 1 段深く置き、
 その下のノードは根からの段の幅を保ちます（[インデント](#インデント)を参照）。
-Db は同じです。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 [flowchart](./flowchart.ja.md#1-行に-1-文) と [ER 図](./er.ja.md#1-行に-1-文)
 も、ヘッダーの行に書かれた文をそれぞれの行に印字します。
@@ -213,9 +204,7 @@ mindmap
 
 ### 飾り行
 
-アイコンの行と class の行は、直前に書かれたノードを飾ります。
-字下げによらないので、字下げは Db に入りません。
-飾る先のノードと同じ列に置きます。
+アイコンの行と class の行は、飾る先のノードと同じ列に置きます。
 mermaid.js の文書の例の書き方と同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)も、この列を与えます。
 飾り行は飾る先のノードを含むブロックの中の行で、ブロックの中の行は、
@@ -224,8 +213,8 @@ mermaid.js の文書の例の書き方と同じです。
 [fixture: decorations/at-the-column-of-the-node]
 [fixture: decorations/before-and-after-children]
 
-2 つ目のクラスの行（アイコンの行も同じ）は Db で最初のものを置き換えますが、
-どちらも書かれたまま残します。
+2 つ目のクラスの行（アイコンの行も同じ）は、最初の行とともに、
+書かれたまま残します。
 
 [fixture: decorations/second-class-kept]
 
@@ -242,7 +231,7 @@ mermaid.js はその空白を Db に残しますが、同じノードを描き�
 [fixture: decorations/padding-in-icon-and-class-dropped]
 [fixture: decorations/blank-icon-and-class-one-space]
 
-アイコンの閉じ括弧の後ろの空白は Db に入らないので落とします。
+アイコンの閉じ括弧の後ろの空白は落とします。
 
 [fixture: decorations/trailing-whitespace-after-icon-dropped]
 
@@ -421,7 +410,7 @@ markdown 文字列、平易でない文字列、複数行にまたがるテキ�
 [fixture: shapes/markdown-string]
 [fixture: shapes/padding-kept-where-drawn-differently]
 
-形の後ろの空白は Db に入らないので落とします。
+形の後ろの空白は落とします。
 
 [fixture: shapes/trailing-whitespace-dropped]
 
@@ -590,8 +579,6 @@ mindmap
 
 ### 空行
 
-空行、コメント行、図のコメントは、
-ヘッダーの後のどこにあっても Db に影響しません。
 連続する空行は 1 つにし、本体の先頭と末尾の空行は落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は、空行の連なりを 1 行にし、
@@ -708,8 +695,6 @@ mindmap
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックの中のコメント行を、
 周りの行と同じ段に置きます。
 Prettier がブロックの中の行を印字する形です。
-字下げは Db に入らず、mermaid.js の受理にも影響しません。
-`%%{` の行に特別な字下げは要りません。
 テキストと印は書かれたまま残します。
 
 [fixture: comments/lines-at-the-level-of-the-next-line]
@@ -890,9 +875,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: mindmap: U+2028 after the free-text argument of a directive that is not closed, before two lines]
 [test: mindmap: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
-行頭のディレクティブの後ろの空白は、ノードの字下げの数に入ります。
-Db は字下げを、ディレクティブを除いたテキストで読むからです。
-そのような行は、ディレクティブから書かれたまま印字し、
+ディレクティブで始まる行は、そのディレクティブから書かれたまま印字し、
 ディレクティブの前の空白は、
 その段の幅に必要な字下げの文字数になるよう印字が決めます。
 
@@ -946,7 +929,6 @@ mindmap
 
 `::icon(` は、mermaid.js の文書の例のとおり、小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
-mermaid.js は `::icon(` をどの大文字小文字でも読み、Db は同じです。
 ヘッダーは小文字でだけ検出されます。
 
 [fixture: keyword-case/icon-keyword]
@@ -1019,8 +1001,8 @@ mindmap
 
 mindmap の図のコメントは U+2028 か U+2029 で終わり、その後ろのテキストは、
 この文字から字下げが始まる新しい行です。
-そのため印字は、そこに改行を書き、その後ろの行には、
-区切り文字を 1 文字と数えて Db が読む字下げを付けます。
+印字は、そこに改行を書き、その後ろの行を、
+区切り文字を 1 文字と数えて字下げします。
 ノードのテキスト、形のテキスト、アイコンの中では、これらは文字で、
 そのまま残します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。

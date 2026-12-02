@@ -78,12 +78,10 @@ The Db has, for each node, whether it is a section and which section it belongs
 to; it has no indentation. A node written at the indentation of the first node
 is a section, and every other node is an item of the section before it, whatever
 its indentation, a last line shallower than the first node included
-(diagrams/kanban.md). So, as in a [mindmap](./mindmap.md#indentation), the
-written indentation carries nothing that a reader of the Db keeps, and the
-printer chooses it: a section stands one step deeper than the header, and an
-item two steps deeper, whatever the item's depth was. `kanban`, `      S`,
-`          A`, `             B`, and `      T` print `S` and `T` with 2 spaces,
-and `A` and `B` with 4.
+(diagrams/kanban.md). As in a [mindmap](./mindmap.md#indentation), a section
+stands one step deeper than the header, and an item two steps deeper, whatever
+the item's depth was. `kanban`, `      S`, `          A`, `             B`, and
+`      T` print `S` and `T` with 2 spaces, and `A` and `B` with 4.
 
 [fixture: indentation/sections-and-items] [fixture:
 indentation/written-indentation-dropped] [fixture:
@@ -102,14 +100,13 @@ kanban: tab-one-space] [test: kanban: indent-whitespace-kind] [test: kanban:
 ls-indent-one-space] [test: kanban: ps-indent-count]
 
 A line that is printed as written in part still takes its indentation from the
-printer, and the Db still compares the indentation of a node with that of the
-first node, so the characters that count are kept right. On a line with a
-directive before its text, the whitespace after the directive is indentation
-too, and the directive is not counted (see [Directives](#directives)), so the
-line has the indentation of its role like any other. On a line that holds a `;`
-(see [Line rule and kept lines](#line-rule-and-kept-lines)), the whitespace
-before the text is chosen in the same way. After a diagram comment that ends at
-a U+2028 or U+2029 the separator is one character of the indentation of the next
+printer. On a line with a directive before its text, the whitespace after the
+directive is indentation too, and the directive is not counted (see
+[Directives](#directives)), so the line has the indentation of its role like any
+other. On a line that holds a `;` (see
+[Line rule and kept lines](#line-rule-and-kept-lines)), the whitespace before
+the text is chosen in the same way. After a diagram comment that ends at a
+U+2028 or U+2029 the separator is one character of the indentation of the next
 node and stays (see [Blank lines](#blank-lines)), and the whitespace after it
 makes up the rest.
 
@@ -435,13 +432,12 @@ kanban
 
 ### Icons and classes
 
-A decoration line decorates the node line written last before it, whatever its
-indentation, so its indentation is no part of the Db. The printer puts every
-decoration line at the column of the node line it decorates. In ` S`, `   A`,
-and `::icon(x)` at the first column, the icon decorates `A` and is printed with
-4 characters of indentation, those of an item; after a node line that is
-shallower than the first node, which is an item too, the icon follows that node
-(`    S`, `  A`, and ` ::icon(x)` print `A` and the icon with 4 characters).
+The printer puts every decoration line at the column of the node line it
+decorates. In ` S`, `   A`, and `::icon(x)` at the first column, the icon
+decorates `A` and is printed with 4 characters of indentation, those of an item;
+after a node line that is shallower than the first node, which is an item too,
+the icon follows that node (`    S`, `  A`, and ` ::icon(x)` print `A` and the
+icon with 4 characters).
 
 [fixture: icons-and-classes/aligned] [fixture:
 icons-and-classes/decorations-align] [fixture:
@@ -967,8 +963,7 @@ a directive included, and a directive is not counted, so the line has the
 indentation of its role, like any other line. The printer writes the whitespace
 before the first directive, keeps the whitespace after each directive as many
 characters as it was while the whole fits, and shortens it, from the last
-directive back, when it does not. The gaps keep their size where they can; what
-does not fit carries nothing that the Db reads. In `kanban`, ` S`, and
+directive back, when it does not. In `kanban`, ` S`, and
 `      %%{init: {}}%%  A`, the node `A` is an item and is indented by 8
 characters, 6 before the directive and 2 after it; it gets 4, 2 before the
 directive and the 2 after it. In `    %%{a}%%  %%{b}%%   A` the gaps are 2 and 3
@@ -1093,12 +1088,10 @@ line-rule-ls-segment]
 
 The rest of the line is the printer's, as on any line. The rule looks at the
 word `style` or `classDef`, the `:`, the `#`, the `;`, and the whitespace
-between them. The indentation before the line, and the whitespace at the end of
-the line after a shape, an icon, or a data block, are no part of that, and the
-Db is the same without them: `A[style:#x;y]` with two tabs before it and three
-spaces after it, and `A[style:#x;y]` with two spaces before it, are read alike.
-So the indentation is chosen (see [Indentation](#indentation)), and the
-whitespace at the end is dropped where it is not in the Db (see
+between them. `A[style:#x;y]` with two tabs before it and three spaces after it,
+and `A[style:#x;y]` with two spaces before it, are read alike. The indentation
+is chosen (see [Indentation](#indentation)), and the whitespace at the end after
+a shape, an icon, or a data block is dropped (see
 [Trailing whitespace](#trailing-whitespace)): `kanban`, ` S`, and that line
 print `  S` and `A[style:#x;y]` indented by 4 spaces, with nothing after it.
 

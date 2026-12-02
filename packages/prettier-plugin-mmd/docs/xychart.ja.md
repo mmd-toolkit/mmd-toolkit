@@ -8,9 +8,7 @@ prettier-plugin-mmd が XY チャートをどう整形するかを説明しま�
 各規則でその条件を説明します。
 XY チャートは、ヘッダーと、その後に続く文でできています。
 文は区切りを要さず、1 行に複数の文を書けます。
-空白の多くは Db に入らないので、多くの規則は形を選ぶものです。
-ただし、引用符なしの文字列の 2 つの単位が接しているかどうかは、読みに入ります。
-その箇所は各規則で説明します。
+引用符なしのテキストの単位の間の空白は、以下の各規則の形にします。
 
 各規則では、整形前のテキストと、プラグインが出力するテキストを、例で示します。
 例はテストが確かめる fixture で、各例の上のリンクはそのファイルへのものです。
@@ -379,7 +377,7 @@ title は `Twowords`）。
 行末にあるテキストの後ろの空白とタブは落とします。
 Prettier が行末の空白とタブを除くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
-テキストのそれ以外の端の空白も、Db に入らないので落とします。
+テキストのそれ以外の端の空白も落とします。
 
 [fixture: text-units/whitespace-at-the-ends-dropped]
 
@@ -760,9 +758,7 @@ mermaid.js が説明から LF 後の字下げを除くためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 閉じていないブロックはテキストの最後まで続き、`}` を足しません。
-mermaid.js はそのブロックのテキストを読まず、印字が `}` を足すと、
-ブロックが説明になってしまうからです（テキストの最後の `accDescr {` と、
-`abc` の説明は Db では空で、`}` を足すと `abc` になります）。
+足すと対象にするどの版でもアクセシビリティのテキストが変わるためです。
 
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
@@ -1268,7 +1264,8 @@ xychart
 フロントマターは、ほかの図と同じに Prettier が YAML として整形します（詳しくは、
 [フロントマターの YAML](./flowchart.ja.md#フロントマターの-yaml) を参照）。
 正しい YAML でないフロントマターは、書かれたまま残します。
-フロントマターの title と向きの設定は Db に入るので、値には触れません。
+フロントマターの title の値は、書かれたまま残します。
+向きの設定は、変えると対象にするどの版でも図が変わるので残します。
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/orientation-setting]

@@ -303,7 +303,6 @@ gitGraph
 導入語のない引用メッセージと明示した `msg:` の形を保持します。
 空値や反復も保持します。
 導入の形は書かれたまま保持します。
-Db の要約にメッセージ本文がなくても、一致を理由に変更や削除はしません。
 
 [fixture: gitgraph/messages/message-forms]
 [fixture: gitgraph/messages/message-empty]

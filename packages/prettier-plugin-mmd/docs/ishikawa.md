@@ -177,13 +177,12 @@ ishikawa/root-on-header-line/header-root-directive-irregular-kept]
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form, as a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
-line of the header on a line of its own, and the Db stays the same. A root that
-contains semicolons moves whole as well: the Ishikawa header adds no `style` or
-`classDef` trigger to the shared line rule. Header comments and directive
-attachment follow their narrower rules; apparent statements inside the root are
-never split. Semicolons inside a root do not separate Ishikawa nodes in
-mermaid.js, so splitting apparent statements there would change the node text or
-add nodes to the Db.
+line of the header on a line of its own. A root that contains semicolons moves
+whole as well: the Ishikawa header adds no `style` or `classDef` trigger to the
+shared line rule. Header comments and directive attachment follow their narrower
+rules; apparent statements inside the root are never split. Semicolons inside a
+root do not separate Ishikawa nodes in mermaid.js, so apparent statements there
+stay together: splitting them changes the drawing in every version that counts.
 
 [fixture: ishikawa/root-on-header-line/header-root] [fixture:
 ishikawa/root-on-header-line/header-root-kept] [fixture:
@@ -212,9 +211,8 @@ ishikawa
 An ordinary root stands one configured positive step below the header where the
 written indentation shows the tree by nesting alone, as when it is shallower
 than all causes or has none. A root deeper than its causes keeps the whitespace
-written before it, and so do the causes (see [Indentation](#indentation)). Root
-indentation chooses no parent, so column one would be Db-equal;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the step: the
+written before it, and so do the causes (see [Indentation](#indentation)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the step: the
 header opens a block with no closing line, and the root, a line inside it,
 stands one level deeper, as Prettier prints the lines inside a block.
 
@@ -812,12 +810,12 @@ ishikawa/node-text/values-quote-unsafe] [fixture:
 ishikawa/node-text/unquoted-root] [fixture:
 ishikawa/node-text/values-html-entities]
 
-No foreign token-spacing or value conversion applies. This preserves
-configuration-sensitive reading rather than reconstructing labels from the Db.
-Punctuation, quotes and number-like spellings are literal node text in
-mermaid.js. Apart from the stated changes to spaces and tabs, applying another
-syntax's token-spacing or value conversions would change the text stored in the
-Db.
+No foreign token-spacing or value conversion applies. Labels are not
+reconstructed as values because doing so changes the drawing in every version
+that counts. Punctuation, quotes and number-like spellings are literal node text
+in mermaid.js. Apart from the stated changes to spaces and tabs, applying
+another syntax's token-spacing or value conversions changes the drawing in every
+version that counts.
 
 [corpus fixture: ishikawa/lex-text-punctuation]
 
@@ -948,9 +946,9 @@ ishikawa
 
 Literal case, source/sibling order and repeated nodes remain, including equal
 labels with different children. The header is printed `ishikawa` whatever case
-it was written in (see [Header](#header)); sibling order and repetitions are
-part of the ordered Db tree, so sorting, deduplication or grouping would change
-it.
+it was written in (see [Header](#header)); sibling order and repetitions stay as
+written because sorting, deduplication or grouping changes the drawing in every
+version that counts.
 
 [fixture: ishikawa/case-and-order/case-order-kept] [fixture:
 ishikawa/case-and-order/deduplicate-unsafe] [fixture:

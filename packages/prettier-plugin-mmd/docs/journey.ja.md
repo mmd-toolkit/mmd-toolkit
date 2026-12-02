@@ -6,7 +6,8 @@ prettier-plugin-mmd が journey をどう整形するかを説明します。
 以下の各規則は、mermaid.js が図から読むものを保ちます。
 整形によって図の解釈が変わる箇所は、入力をそのまま残します。
 各項目でその条件を説明します。
-journey の多くの値は、両端の空白を Db に持つので、書かれたまま印字します。
+journey の多くの値は、両端の空白を変えると、対象にするどの版でも図が変わるため、
+その空白を書かれたまま印字します。
 どの空白を整形するかは各規則に書きます。
 
 各規則では、整形前のテキストと、プラグインが出力するテキストを、例で示します。
@@ -362,7 +363,6 @@ mermaid.js の文書の例は、このコロンを説明に接して書きます
 
 score と人は、コロンの後でも `,` の後でも、空白 1 つの後に置き、
 コロンと `,` は前の値に接します。
-それらの周りの空白は Db に入らないので、残しません。
 Prettier は、`,` の前に空白を置かず、後ろに空白 1 つを置きます。
 人の名前の間の `,` も同じに印字する形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -384,16 +384,14 @@ mermaid.js の文書の例で、コロンの後に空白を置いて書かれた
 [fixture: task-data/empty-score] [fixture: task-data/empty-people]
 [fixture: task-data/no-people-no-score]
 
-score と人は書かれたまま印字します。
-人の中の空白は人の一部で、Db に入ります。
+score は書かれたまま印字します。
+人の名前の中の空白は、変えると対象にするどの版でも図が変わるため、残します。
 名前が空白の連なりだけ違う 2 人は 2 人で、
 連なりを空白 1 つにすると 1 人になります。
 対象にする版はどれも、凡例に描く人が 1 人減ります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-score の書き方は、mermaid.js が数として読み、`05` と `5` で Db が同じでも、
-書かれたまま保ちます。
 
 [fixture: task-data/people-inner-whitespace-kept]
 [fixture: task-data/people-differing-by-a-run-kept]
@@ -655,7 +653,6 @@ journey
 キーワード `section` と `title` は、mermaid.js の文書の例のとおり、
 小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
-mermaid.js はどの大文字小文字でも読み、Db は同じです。
 
 [fixture: keyword-case/keywords-one-form]
 
@@ -865,10 +862,9 @@ section の下でも後続の構造部分と独立した注釈類行を文より
 [sequence](./sequence.ja.md#複数行の文) は、
 各隙間の最初の改行の前の空白を残します。
 その空白は、後の行を同じ文の一部として mermaid.js に読ませることがあるためです。
-ほかの規則も、行を動かすと mermaid.js が描くものが変わる所や、
-動かすと mermaid.js がテキストを拒否する所などで、配置を書かれたまま残します。
-mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所では、
-例外の種類が変化を許すのでなければ、配置を書かれたまま残します。
+ほかの規則も配置を書かれたまま残す所があります。
+値の空白を変えると、対象にするどの版でもアクセシブルなテキストが変わり、
+別の所では、行を動かすと対象にするどの版も変更後の形を拒否するためです。
 物理行を結ぶコメント領域は、元の配置を保ちます。
 そのような領域では、対象にする版はどれも、`accDescr`、U+2028、`%% c`、改行、
 `{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
@@ -884,8 +880,7 @@ journey では文の区切りに `;` を使えず、
 [fixture: multi-line-statements/accessibility-trivia-continuations]
 [test: journey keeps a comment region before a description opener]
 
-title と section では、値の空白が Db の一部なので、
-複数行の注釈類を含む配置を元のまま保ちます。
+title と section では、複数行の注釈類を含む配置を元のまま保ちます。
 
 [fixture: multi-line-statements/comment-line-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]

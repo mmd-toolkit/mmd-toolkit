@@ -238,15 +238,12 @@ requirementDiagram
 [fixture: fields/spaces-around-colon-and-value]
 [fixture: fields/value-after-one-space]
 
-引用符のない値の両端の空白は Db に入らないので落とします。
-値の中や文字列の引用符の間の空白とタブの連なりは Db に入りますが、
-空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 Prettier の行末の空白とタブの扱いと、キーのコロンの間隔に従って、
 引用符のない値の両端の空白を落とす形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-参照先の除外条件に従い、1 行の値の内部の空白とタブの連なりは、
-引用符の有無によらず空白 1 つで印字します。
+1 行の値の内部の空白とタブの連なりは、引用符の有無によらず、
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+の除外条件に従って、空白 1 つで印字します。
 
 [fixture: fields/value-outer-whitespace-dropped]
 [fixture: fields/value-inner-runs-collapsed]

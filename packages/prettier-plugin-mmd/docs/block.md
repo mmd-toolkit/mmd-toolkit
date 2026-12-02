@@ -7,9 +7,11 @@ mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. A block diagram is a header followed
 by statements that need no separator: a line break is whitespace like a space,
 so any number of statements may stand on a line, and a statement may run over
-several lines. Most whitespace is not in the Db, so most rules choose a form;
-the whitespace of block arrows, `style`, and `class` is in the Db, and the rules
-say where.
+several lines. Ordinary whitespace is formatted as the rules below state;
+block-arrow direction whitespace stays as written because changing it changes
+the drawing in every version that counts, `style` whitespace is formatted as its
+rule states, and `class` id whitespace stays as written because changing it
+changes the drawing in every version that counts.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -486,14 +488,15 @@ directive stays: every version that counts rejects `c<["c"]>(right, %% c`
 followed by `down)` on the next line, where the comment has moved onto the
 direction's line. Before the first direction, before a `,`, and before the `)`,
 a comment line or a directive line stays where it is written, at column one or
-indented, and the next line is not indented, since the whitespace there is in
-the Db (see above); after a `,`, where the whitespace is in no direction, the
-comment line or the directive line and the next line stand one level deeper. A
-directive on the line of the direction stays touching or separated as written
-after the `(`, before a `,`, and before the `)`, since the whitespace there is
-in the Db (`(right %%{x}%%, down)` and `(right%%{x}%%, down)` stay). After a `,`
-the gap is printed as without the directive, and the directive stands after its
-space and touches the unit that follows it, as under [Directives](#directives):
+indented, and the next line is not indented; after a `,`, the comment line or
+the directive line and the next line stand one level deeper. After the `(`,
+before a `,`, and before the `)`, a directive on the direction line keeps its
+surrounding padding, and a touching directive stays touching, because removing
+that padding or separating the touching directive changes the drawing in every
+version that counts; a separated directive keeps its written gap
+(`(right %%{x}%%, down)` and `(right%%{x}%%, down)` stay). After a `,` the gap
+is printed as without the directive, and the directive stands after its space
+and touches the unit that follows it, as under [Directives](#directives):
 `(right,  %%{x}%%  down)` and `(right,%%{x}%%down)` are printed
 `(right, %%{x}%%down)`. Where the gap holds a U+2028 or U+2029, it stays as
 written, a directive in it included: `(right,`, U+2028, and ` %%{x}%% down)`
@@ -655,9 +658,9 @@ edges/edge-over-lines-joined] [fixture: edges/width-before-the-arrow] [fixture:
 edges/edge-with-shapes]
 
 A chain of links, `A --> B --> C`, is one statement and is printed on one line:
-mermaid.js reads it badly, and its Db loses the nodes before the last, but
-splitting it into `A --> B` and `B --> C` would be another Db. The printer does
-not read the chain better than mermaid.js does; that is for a lint rule.
+splitting it into `A --> B` and `B --> C` changes the drawing in every version
+that counts. The printer does not read the chain better than mermaid.js does;
+that is for a lint rule.
 
 [fixture: edges/chain-on-one-line] [fixture: edges/chain-over-lines-joined]
 
@@ -888,10 +891,10 @@ between `style` and its ID, as Prettier prints `return  x` as `return x;`.
 
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
 
-When the first style is only whitespace, as in `classDef c ,fill:#f00`, the Db
-has an empty first style and the whitespace before the `,` belongs to no style,
-so the styles start at the first `,`: that whitespace becomes one space, and the
-`,` and what follows are printed as written.
+When the first style is only whitespace, as in `classDef c ,fill:#f00`, the
+empty first style stays because removing it changes the SVG in 11.17.2, 12.0.0,
+and 12.3.0; the whitespace before the `,` becomes one space, and the `,` and
+what follows are printed as written.
 
 [fixture: styles/styles-with-a-leading-comma] [corpus fixture:
 block/db-class-def-leading-comma]
@@ -955,8 +958,8 @@ block-beta
 ```
 
 A `class` with several class names is printed as written: `class A x,y` stays,
-since `x, y` would be one class named `x, y`, as `x,y` is one class named `x,y`,
-and the Db would change (see
+because inserting a space after the comma changes the drawing in every version
+that counts (see
 [Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
 
 [fixture: styles/class-names-without-space-kept]

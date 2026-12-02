@@ -802,8 +802,6 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 Prettier がブロックの中の行を印字する形です。
 子は、字下げが親子を決めるので、それより深く立ちます。
 空白の 1 段は `max(1, tabWidth)`、`useTabs` は 1 タブです。
-最初のノードが深い場合、後の根が浅い場合、不揃いな増分、重複名と空名でも、
-Db の等しい一定幅を選びます。
 
 [fixture: treeview/indentation/indent-irregular]
 
@@ -1432,7 +1430,8 @@ treeView-beta
 ### Repeated annotations
 
 class、icon、description は、上書きと空の代入も含めて全出現を原順に保ちます。
-後の注釈を description の中へ移すと、Db の最後の値が変わりえます。
+後の class、icon、description の注釈を description の中へ移すと、
+対象にするどの版でも図が変わります。
 
 [fixture: treeview/repeated-annotations/repeat-class]
 
@@ -1723,8 +1722,9 @@ description の残りの原文は、空白だけの値、LS・PS、
 mermaid.js は description の末尾の空白とタブを除いても、同じ図を描くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行末からそれらを除く形を与えます。
-`##` の後の `%` の文字と注釈らしい文字は、Db の description の一部なので、
-別のコメントや注釈へ移すと description が変わります。
+`##` の後の `%` の文字と注釈らしい文字は、
+別のコメントや注釈として扱うと対象にするどの版でも図が変わるため、
+description に残します。
 `null` は `null` のままです。
 内部の空白の変更は description を変ええます。
 `##` の前の隙間は注釈の隙間に従います。
@@ -2192,7 +2192,6 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: treeview: the whitespace around a last directive that holds a line break or a semicolon, with nothing or a mark that touches it after it]
 [test: treeview: the whitespace around a last directive that holds a line break or a semicolon, with spaces or a tab after it, or a mark after a space]
 
-次の行から値を取らず、Db の等しい一定の外側の配置で印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `title` と空でない値の間に空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
@@ -2309,10 +2308,8 @@ treeView-beta
 波括弧らしい行値と付随要素の境界を保ちます。
 共通の変換処理が許す同等の外側の隙間を選びます。
 `accDescr` 内の空白とタブの連なりを空白 1 つにします。
-`accTitle` の中の空白とタブは Db に残るので、
-連なりを詰めると title が変わります。
-`accDescr:` の後の波括弧は値の文字なので、block の区切りとして読むと、
-Db の description からその文字が失われます。
+`accDescr:` の後の波括弧は、block の区切りとして読むと、
+対象にするどの版でもアクセシブルなテキストが変わるため、値の文字として残します。
 次の行の文字を値に取りません。
 テキストの後にディレクティブだけが続く `accTitle:` と `accDescr:` の行は、
 title の場合と同じに印字します。
@@ -3302,8 +3299,8 @@ U+2028 か U+2029 を含むディレクティブは改行を含まないので�
 名前や description の末尾の U+2028 と U+2029 は、
 空白やタブではなくテキストの文字なので、その後の空白は除き、
 その前の空白は残します。
-名前の末尾の U+2028 と U+2029 と、その前の空白は、Db の名前の文字なので、
-除くと名前が変わります。
+名前の末尾の U+2028 と U+2029 と、その前の空白は、
+除くと対象にするどの版でも図が変わるため、残します。
 行末では区切り文字の後の空白とタブだけを除く形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 
@@ -3481,8 +3478,8 @@ CR と CRLF は LF として印字処理に届き、引用、
 block とディレクティブの中も出力は `endOfLine` に従います。
 LS・PS は値と図種固有のコメントの文字として保ち、
 Unicode の空白は ASCII の字下げへ変えません。
-裸名にある Unicode の空白は、mermaid.js が Db の名前の文字として読むので、
-書かれたまま残します。
+裸名にある Unicode の空白は、ASCII の字下げへ変えると、
+対象にするどの版でも図が変わるため、書かれたまま残します。
 ASCII の字下げへ変えると、名前が変わり、親も変わりえます。
 先頭の BOM は呼び出し側が除去・復元し、共有のフロントマターの制限に従います。
 
@@ -3555,15 +3552,14 @@ ASCII の字下げへ変えると、名前が変わり、親も変わりえま�
 コメントとノードに合わせてディレクティブを空白 2 つで字下げすると、
 書かれた形を受理する版がどれも拒否するためです。
 第 1 列に置く規則は [Comments](#comments) を参照してください。
-重複する名前も原順に残すのは、mermaid.js が出現ごとに別の Db ノードを作り、
-重複を除くとノードが失われるためです。
+重複する名前も、除くと対象にするどの版でも図が変わるため、原順に残します。
 空値の最後の共通代入は、前の値の反映を抑えるので、空値でも残します。
 `│` だけの行は罫線モードを選ばず、
 mermaid.js は字下げモードのノードとして読みます。
-その行を除くと Db のノードが失われるので、その行も残します。
+その行を除くと対象にするどの版でも図が変わるため、残します。
 上の規則で許された構造の罫線だけを描き直し、
 条件を満たす枝付き注釈とその装飾を移します。
-前置部分の任意文字と値内の罫線の綴りは保ち、Db から原文を作り直しません。
+前置部分の任意文字と値内の罫線の綴りは保ちます。
 構造の太さ、ダッシュの数、兄弟の印と普通の外側の装飾は、
 読む森を示すために選び直します。
 

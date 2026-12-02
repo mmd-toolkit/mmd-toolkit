@@ -6,7 +6,8 @@ prettier-plugin-mmd が Gantt 図をどう整形するかを説明します。
 以下の各規則は、mermaid.js が図から読むものを保ちます。
 整形によって図の解釈が変わる箇所は、入力をそのまま残します。
 各項目でその条件を説明します。
-Gantt 図の多くの値は、両端の空白を Db に持つので、書かれたまま印字します。
+Gantt 図の多くの値では、両端の空白を除くと対象にするどの版でも図が変わるので、
+その空白を保ちます。
 どの空白を整形するかは各規則に書きます。
 
 各規則では、整形前のテキストと、プラグインが出力するテキストを、例で示します。
@@ -342,9 +343,7 @@ gantt
 ### タスクのデータ
 
 タスクは、説明、コロン、項目の順に印字します。
-説明のテキストは書かれたまま印字し、テキストとコロンの間の空白は説明の一部で、
-Db が持つので、`A task           :a1` と `A task :a1` は、
-mermaid.js にとって 2 つの説明です。
+説明のテキストは書かれたまま印字し、コロンの前の空白は以下のとおりに整形します。
 その空白がどう書かれていても同じ図を描くので、次の段落のとおり、
 その空白を整えます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
@@ -800,7 +799,6 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 
 整形するのは、キーワードと値を区切る空白 1 文字だけです。
 そこには、タブや改行で書かれていても、空白 1 つを置きます。
-その 1 文字は Db に入らないので、区切りの形を 1 つにします。
 
 [fixture: settings/one-space-after-keyword]
 [fixture: settings/value-on-next-line]
@@ -1184,10 +1182,9 @@ click 文は、`click`、ID、部分の間に空白 1 つを置いて 1 行に�
 ID の間の `,` は両側の ID に接します。
 空白は ID の終わりだからです。
 空の ID は残します。
-mermaid.js は、click 呼び出しの ID のテキストを、
-空の項目も含めて Db に記録します。
-空の ID は、ID が空のタスクを指すこともあり、
-除くと記録されたテキストが変わるので、そのまま残します。
+click 呼び出しの ID のテキストにある空の項目は、
+除くと対象にするどの版でも図が変わるので残します。
+空の ID は、ID が空のタスクを指すこともあります。
 
 [corpus fixture: gantt/db-click-call-ids-empty-id]
 [corpus fixture: gantt/db-click-empty-id]
@@ -1527,8 +1524,7 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: click-statements/trivia-continuation-under-section]
 
-title、section、設定、タスクでは、値の空白が Db の一部なので、
-複数行の注釈類を含む配置を元のまま保ちます。
+title、section、設定、タスクでは、複数行の注釈類を含む配置を元のまま保ちます。
 click 文などの注釈類行を整形する文では、改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
@@ -1736,8 +1732,6 @@ mermaid.js はどちらも同じ呼び出しとして読みます。
 [test: U+2029 between the parentheses of a blank Gantt callback]
 
 コメント行やディレクティブを含む引数は、`)` まで書かれたまま印字します。
-`)` の前の空白は Db では引数の一部なので、`)` の前にコメント行があっても、
-字下げしてはいけないからです。
 
 [fixture: click-statements/callback-args-comment-line-kept]
 

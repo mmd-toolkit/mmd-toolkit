@@ -4,11 +4,10 @@ Japanese version: [timeline.ja.md](./timeline.ja.md)
 
 How prettier-plugin-mmd formats a timeline. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
-kept as written, and the rule says where. A timeline keeps the whitespace at the
-ends of its periods, events, titles, and section names in the Db, so these are
-printed as written; the rules say which whitespace is formatted. Where a rule is
-the same as in a user journey or a flowchart, it says so, and the reason is in
-their rules.
+kept as written, and the rule says where. Periods, events, titles, and section
+names are printed as written; the rules say which whitespace is formatted. Where
+a rule is the same as in a user journey or a flowchart, it says so, and the
+reason is in their rules.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -168,15 +167,15 @@ mermaid.js: these examples use the colon three times and a one-line block never
 [fixture: statements-one-per-line/directive-after-statement]
 
 A statement moves to a line of its own only when no whitespace that is part of a
-text would then end the line before it. The name of a section keeps the
-whitespace before its colon in the Db, so `section T : Google` is the section
-`T ` and an event, and moving the event to its own line would leave the space at
-the end of the line of the section: the two stay together, with the whitespace
-between them as written. Without that whitespace, as in `section T: Google`, the
-event goes to a line of its own; [ER](./er.md#statements-one-per-line) diagrams
-print the statements that follow one another (`A B`) on lines of their own too,
-and [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-gives this form.
+text would then end the line before it. The whitespace before a section name's
+colon stays as written: `section T : Google` is the section `T ` and an event,
+and moving the event to its own line would leave the space at the end of the
+line of the section: the two stay together, with the whitespace between them as
+written. Without that whitespace, as in `section T: Google`, the event goes to a
+line of its own; [ER](./er.md#statements-one-per-line) diagrams print the
+statements that follow one another (`A B`) on lines of their own too, and
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture:
 statements-one-per-line/section-with-trailing-whitespace-keeps-the-event]
@@ -365,11 +364,11 @@ their texts and their colons, except for the spaces and tabs at the end of the
 last event of a line and for a space that is added before a colon: mermaid.js
 keeps both in the Db, but draws the same text without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The Db keeps the whitespace at the end of a period, which is the whitespace
-before its colon, and the whitespace at both ends of an event beyond the one
-character after its colon: `2004 : a` and `2004: a` are different periods,
-`a :   e` has the event `  e`, and `a : e   ` the event `e   `. So the padding
-that aligns the colons of a timeline stays, a form decided under
+The whitespace at the end of a period before its colon, and at both ends of an
+event beyond the one character after its colon, stays as written: `2004 : a` and
+`2004: a` are different periods, `a :   e` has the event `  e`, and `a : e   `
+the event `e   `. The padding that aligns the colons of a timeline stays, a form
+decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4));
 `a : e   ` at the end of a line is printed `a : e`, and `c : g   : h` stays as
@@ -1068,8 +1067,8 @@ timeline %%{init: {}}%%TD
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the
 colon of a key (Prettier prints `x = {a : 1}` as `x = { a: 1 };`); the text has
-no whitespace at its ends, which the Db does not keep, and a run of spaces and
-tabs inside the text of an `accDescr` is printed as one space (see
+no whitespace at its ends, and a run of spaces and tabs inside the text of an
+`accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while that of an `accTitle` stays as written, since the browser shows it as a
 tooltip.
@@ -1259,7 +1258,7 @@ original layout; semicolon protection follows the joining decision below.
 [fixture: multi-line-statements/accessibility-trivia-continuations]
 
 Titles and sections, and event-text continuations, keep their original multiline
-trivia layout, because their value padding belongs to the Db.
+trivia layout.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
@@ -1286,7 +1285,7 @@ character, so it does not prevent joining where the line rule stays unchanged.
 Prettier prints one space after a key's colon, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that gap when
 the lines join. A title, a section, a period and an event are kept as written
-when a line break of them stays: the Db keeps the whitespace at their start. See
+when a line break of them stays. See
 [Statements one per line](#statements-one-per-line).
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
@@ -1537,9 +1536,7 @@ period, and stays as it is (see [Periods and events](#periods-and-events)).
 [fixture: comments/after-description-block] [fixture:
 comments/after-statement-under-a-section]
 
-A description block that a `%%` comment follows on its line stays a block, since
-some of the versions of mermaid.js that count read the description `a` from
-`accDescr {a} %% c` but `a %% c` from `accDescr: a %% c` in the Db (see
+A description block that a `%%` comment follows on its line stays a block (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: comments/block-then-percent-comment-kept]

@@ -4340,8 +4340,8 @@ identity are not guaranteed.
 Keep every authored statement, child, stage, decoration, reference and empty
 assignment in source order. Repeated declarations and pipelines, unpublished
 evolves, first annotations boxes and last size/evolution/common assignments stay
-written. Never rebuild from the effective Db: sorting or deleting occurrences
-can change its reading.
+written. Statement source order stays as written because sorting it changes the
+SVG in every version that counts.
 
 [fixture: wardley/source-order/order-repeated-components]
 

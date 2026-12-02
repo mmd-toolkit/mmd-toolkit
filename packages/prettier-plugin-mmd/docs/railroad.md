@@ -279,8 +279,8 @@ Rule 1 gives the spaces: Prettier prints the `=` that gives a name its value
 with one space on each side (`function f(a=1) {}` is printed
 `function f(a = 1) {}`), and another mark between two things, as the `<-` of
 PEG, in the same way. IR and ABNF keep `=`, EBNF prints `::=` as `=`, and PEG
-keeps `<-`. Both EBNF forms have the same Db, and the examples in the
-documentation of mermaid.js write `=` 35 times and `::=` never (see
+keeps `<-`. The examples in the documentation of mermaid.js write `=` 35 times
+and `::=` never (see
 [Other spellings of a keyword or of a punctuation mark](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Compound delimiters remain whole tokens.
 
@@ -387,8 +387,7 @@ railroad-peg-beta
 
 Keep the presence of each optional comma at each sequence boundary. A comma has
 no ordinary space before it and one after it; adjacency has one space. Mixed
-comma and adjacency forms stay mixed. Adding or removing commas can keep the Db,
-but the commas are kept as written.
+comma and adjacency forms stay mixed.
 
 [fixture: railroad/ebnf-sequences/adjacency]
 
@@ -548,8 +547,7 @@ railroad-peg-beta
 ABNF retains every count and star as written, including leading zeroes, exact
 counts, omitted lower or upper bounds, zero, optional bounds and large integers.
 Compact only the ordinary gap between a complete repeat and its primary. Do not
-fill omitted bounds or replace the repeat with an optional group. Db equality
-does not justify reprinting rounded numbers.
+fill omitted bounds or replace the repeat with an optional group.
 
 [fixture: railroad/repeats/abnf-large]
 
@@ -601,8 +599,8 @@ one space after it (`f(a,b)` is printed `f(a, b);`). mermaid.js rejects a space
 before the `(` of a call in a C4 diagram (see
 [Rejected inputs](./c4.md#rejected-inputs)). Call layout follows
 [Long lines](#long-lines). Retain empty quoted arguments, nested calls and
-singleton sequence/choice calls. A singleton call is kept even when collapsing
-it would keep the Db; trailing commas are not added.
+singleton sequence/choice calls. Trailing commas are not added because every
+version that counts rejects the changed form.
 
 [fixture: railroad/calls/ir-all]
 
@@ -667,8 +665,6 @@ Keep the entire EBNF special-sequence source span, including both question
 marks, exterior whitespace, quotes, backslashes and physical continuation
 columns, with a run of spaces and tabs inside the text printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-Trimming just its edges may keep the Db, but preserving the authored text avoids
-a second lexical interpretation.
 
 [fixture: railroad/special-sequences/ebnf-content]
 
@@ -936,8 +932,9 @@ assignment/choice/sequence/complete-repeat/primary/group; PEG
 assignment/choice/sequence/prefix/suffix/group. Use each gap's ordinary spacing
 rule, with IR calls laid out structurally as in [Long lines](#long-lines). Do
 not split names, compound assignments, repeat components or numeric values.
-Comments, directives, hidden boundaries and semicolon protection keep their
-original breaks, since joining them can change acceptance or the Db.
+Comments keep their original breaks because every version that counts rejects
+the changed form when they are joined; directives, hidden boundaries and
+semicolon protection keep their original breaks.
 
 [fixture: railroad/component-newlines/abnf-components]
 

@@ -423,10 +423,11 @@ a qualified name joins two names as the dot of a member access does, and
 Prettier prints a member access written with a space, a line break, a no-break
 space, or U+3000 around the dot as `a.b` in JavaScript (`x = a . b;` is printed
 `x = a.b;`). The dot connects the existing identifier segments rather than
-starting another component. Keep each complete identifier's spelling, since the
-Db holds the complete qualified name of a frame as written, and every owned
-hidden/comment gap. After a hidden consumed LF, a `title` segment gains no new
-padding.
+starting another component. Keep each complete identifier's spelling because
+changing it changes the drawing in every version that counts; keep every owned
+hidden gap because every version that counts rejects removing its required
+whitespace after the consumed line feed, and keep every owned comment gap as
+written. After a hidden consumed LF, a `title` segment gains no new padding.
 
 [test: eventmodeling/qualified-names/qualified-padded]
 
@@ -458,9 +459,7 @@ entity Root.Child
 
 Retain the authored short or long frame keyword, all nine entity-type words and
 every digit-string spelling. A frame keyword alias is kept even where changing
-it leaves the comparison Db equal. Entity-type aliases remain in the Db, and
-`1`, `01` and `001` name different frames, so neither alias conversion nor
-numeric normalization is appropriate.
+it leaves the comparison Db equal.
 
 [fixture: eventmodeling/authored-spellings/alias-retained]
 
@@ -638,7 +637,8 @@ Print each inline body from its complete source span, retaining braces or
 quotes, backslashes, padding, empty forms and native-looking text. `singleQuote`
 does not rewrite these terminals. The lexer takes the last matching same-line
 closer: apparent later frames inside that span are data, not statements.
-Trimming, requoting or splitting that text changes the raw terminal in the Db.
+Trimming or splitting that text changes the drawing in every version that
+counts; its quotes stay as written.
 
 [fixture: eventmodeling/inline-data/inline-braces-unchanged]
 
@@ -950,8 +950,7 @@ tf 01 evt Alpha 	%%{init:{}}%%  accDescr: D
 
 Keep title padding, its one separator, payload and trailing text as written,
 including quotes, empty titles and overwritten occurrences. Do not take a value
-from the next physical line. The comparison summary omits diagram titles, so an
-equal comparison Db would not justify rewriting the public EM_TITLE terminal.
+from the next physical line.
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
 
@@ -1090,17 +1089,15 @@ tf 01 evt Alpha accTitle:
 
 Keep the complete description block and its leading run, including opener
 newlines, whitespace-only interiors and closing columns. Empty, whitespace-only
-and removal-only interiors remain distinct authored forms. The Db of the pinned
-version holds the block as written (`accDescr { }` and `accDescr {}`, and
-`accDescr`, a line break, and `{ Details }` against `accDescr { Details }`, have
-different accDescr values), so the whitespace-only interior and the opener
-newline stay. This is the single selection point that bypasses shared
-`layoutDescriptionBlock`: its ordinary `{}` compaction and closer alignment
-would rewrite an EM_ACC_DESCR value. No diagram-local empty-block normalization
-replaces it. For `accDescr {` followed by a space, a tab, LF and `  }`, that
-whitespace stays, since every version of mermaid.js that counts draws different
-accessibility text for `accDescr {}`, the compact form used for whitespace-only
-descriptions in flowchart and class diagrams (see
+and removal-only interiors remain distinct authored forms. The whitespace-only
+interior and the opener newline stay because changing either changes the
+accessible text in every version that counts. This is the single selection point
+that bypasses shared `layoutDescriptionBlock`: its ordinary `{}` compaction and
+closer alignment would rewrite an EM_ACC_DESCR value. No diagram-local
+empty-block normalization replaces it. For `accDescr {` followed by a space, a
+tab, LF and `  }`, that whitespace stays, since every version of mermaid.js that
+counts draws different accessibility text for `accDescr {}`, the compact form
+used for whitespace-only descriptions in flowchart and class diagrams (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
@@ -1467,11 +1464,10 @@ default-size-branches/size-below-planned-crossing-indented-comment] [fixture:
 default-size-branches/size-below-planned-fits-indented-comment]
 
 This keeps indentation or the final line break from moving the text across the
-limit, where the comment lines in a value would be removed and the Db would
-change. At 50000 units, and at 49999, one of the versions that count draws
-different text, structure and geometry when the first line of a data body whose
-later lines, a comment line included, stand at least one space in is indented
-(see
+limit, which changes the drawing in 12.3.0. At 50000 units, and at 49999, one of
+the versions that count draws different text, structure and geometry when the
+first line of a data body whose later lines, a comment line included, stand at
+least one space in is indented (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The boundary itself is covered by the corpus, also with CRLF, an inline
 directive and frontmatter.
@@ -1805,11 +1801,10 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 
 The printer neither adds nor removes quotes. A name has no form in quotes:
 `tf 01 evt "Alpha"` is rejected. A quote in the body of the data of a frame, in
-braces on the line or in a block of a `data` declaration, in a title, and in an
-accessibility value is a character of the text: the Db holds `{"x"}` for the
-data `{"x"}` and `{x}` for `{x}`, and `accTitle: "T"` for the title written so.
-So no text can be written with or without quotes as the same text, and none is
-changed.
+braces on the line or in a block of a `data` declaration, stays because removing
+it changes the drawing in every version that counts; quotes in a title stay as
+written, and quotes in an accessibility value stay because removing them changes
+the accessible text in every version that counts.
 
 [fixture: quotes/quotes-as-written]
 

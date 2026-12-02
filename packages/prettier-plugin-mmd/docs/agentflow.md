@@ -183,9 +183,9 @@ names-and-headings/name-heading-touches-title-kinds]
 A name of several parts, with an erased `click` or an empty string in it, is
 kept as written from its first part to its last, the whitespace before the title
 included, as under the rules below. After `click`, that whitespace ends the
-click id, so `flow F click [T]` and `flow F click[T]` are different headings;
-after an empty string the Db would be the same, and the name is kept the same
-way.
+click id, so changing `flow F click [T]` to `flow F click[T]` changes the
+drawing in every version that counts; after an empty string, the name stays as
+written.
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
@@ -216,9 +216,8 @@ U+2029 between a connector name and its title]
 The `@{` of a data block touches an ordinary single-part name that has no title,
 as the `[` of a title does: `connector github @{ protocol: "mcp" }` is printed
 `connector github@{ protocol: "mcp" }`, and `flow F  @{ a: 1 }` is printed
-`flow F@{ a: 1 }`. mermaid.js trims the whitespace after the name, so the Db is
-the same, and the documentation of mermaid.js writes the `@{` of a data block
-touching the id or title before it
+`flow F@{ a: 1 }`. The documentation of mermaid.js writes the `@{` of a data
+block touching the id or title before it
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290)).
 A name that holds a directive or a comment is kept as written, as above.
 
@@ -237,24 +236,22 @@ name.
 The whitespace at the end of an ordinary single-part name that has neither a
 title nor a data block is dropped in the same way: `flow F` followed by two
 spaces is printed `flow F`, and so is `flow F ;` followed by a line, where the
-`;` becomes a line break. mermaid.js trims the name, so the Db is the same, and
-`flow F` followed by spaces and `flow F` are one flow. A name that holds a
-directive or a comment, a name of several parts, and a name of whitespace only
-are kept as written, as above. At the end of the name, U+2028 and U+2029 are
-characters of the name and no spaces or tabs: the spaces after one go, and the
-spaces before it stay. Spaces and tabs after a final U+2028 or U+2029 end the
-printed line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-removes them; spaces before either name character remain inside the name. A name
-that holds a directive stays as written up to its end, but a `;` that the line
-rule ignores at its end, with the whitespace around it, goes with it, as it does
-from a name without a directive: `accDescr {style:#x} flow F #%%{init: {}}%%;`
-followed by two spaces is printed `accDescr: style:#x` and
-`flow F #%%{init: {}}%%`, as it is without the whitespace after the `;`. The
-directives at its end then stand as they do without that whitespace: the
-whitespace before them is dropped, as at the end of any name, so
-`flow F%% style:#x %%{init: {}}%%;` followed by two spaces is printed
-`flow F%% style:#x%%{init: {}}%%`, and so is the same text with a tab, or a
-space before the `;`, after the `;`.
+`;` becomes a line break. A name that holds a directive or a comment, a name of
+several parts, and a name of whitespace only are kept as written, as above. At
+the end of the name, U+2028 and U+2029 are characters of the name and no spaces
+or tabs: the spaces after one go, and the spaces before it stay. Spaces and tabs
+after a final U+2028 or U+2029 end the printed line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them; spaces
+before either name character remain inside the name. A name that holds a
+directive stays as written up to its end, but a `;` that the line rule ignores
+at its end, with the whitespace around it, goes with it, as it does from a name
+without a directive: `accDescr {style:#x} flow F #%%{init: {}}%%;` followed by
+two spaces is printed `accDescr: style:#x` and `flow F #%%{init: {}}%%`, as it
+is without the whitespace after the `;`. The directives at its end then stand as
+they do without that whitespace: the whitespace before them is dropped, as at
+the end of any name, so `flow F%% style:#x %%{init: {}}%%;` followed by two
+spaces is printed `flow F%% style:#x%%{init: {}}%%`, and so is the same text
+with a tab, or a space before the `;`, after the `;`.
 
 [test: agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow:
 U+2029 and spaces at the end of a connector name] [fixture:
@@ -1433,10 +1430,11 @@ blanks, including inside flows/globals.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
 prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. Preserve blanks inside values, metadata and
-directives. An empty line inside a quoted label is part of that label in
-mermaid.js's Db, so removing the line changes the label text. Agentflow comments
-leave LF and do not consume following blanks; no blank-line-pairing divergence
-applies. Default size branches override ordinary blank layout.
+directives. An empty line inside a quoted label stays as written because
+removing it changes the drawing in every version that counts, with either
+layout. Agentflow comments leave LF and do not consume following blanks; no
+blank-line-pairing divergence applies. Default size branches override ordinary
+blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
 
@@ -1593,8 +1591,10 @@ remains strictly below 50000; otherwise retain the complete diagram and ending.
 
 [fixture: default-size-branches/size-below-planned-crossing]
 
-This prevents comment removal from changing the Db, including a restored host
-BOM, growth from indentation/final LF, and shrinkage from trimming. Never remove
+The complete text and ending stay as written with a restored host BOM. They also
+stay as written when indentation would grow the text, because that changes the
+drawing in every version that counts, with either layout. They stay as written
+when a final LF would grow the text or trimming would shrink it. Never remove
 authored comments to meet the limit. Frontmatter remains eligible for guarded
 YAML formatting; configured CR/LF conversion remains shared. An escaped test
 string covers the restored BOM; the corpus covers CRLF at the size boundary.
@@ -1693,9 +1693,9 @@ agentflow-beta TB
 ### Accessibility
 
 Reuse [Accessibility lines](./flowchart.md#accessibility-lines) with the same
-reason: among Db-equal forms, follow the sibling diagram types unless there is a
-reason of this diagram's own. Agentflow has none for an ordinary accessibility
-line, so C4, class, usecase and both graph types share `accTitle: value` and
+reason: follow the sibling diagram types unless there is a reason of this
+diagram's own. Agentflow has none for an ordinary accessibility line, so C4,
+class, usecase and both graph types share `accTitle: value` and
 `accDescr: value`. The colon touches the keyword, one ASCII space precedes the
 trimmed value, and inline `%%` and `#` remain value text. A run of spaces and
 tabs inside the value of an `accDescr` is printed as one space (see
@@ -1730,11 +1730,9 @@ A directive inside the statement declines ordinary joining and keeps the
 previous multiline statement layout: continuation and directive lines stand one
 level deeper than the keyword, with their text and authored line breaks
 retained. A line break next to a comment or a directive and the whitespace
-before it stay; in some places another rule also keeps the layout as written
-(where moving a line changes what mermaid.js draws, where it makes mermaid.js
-reject the text, and the like). Where mermaid.js draws the same and only the Db
-holds the text with its whitespace, the layout is kept as written unless a kind
-of exception covers the change.
+before it stay; text with its whitespace also stays as written, and a later line
+stays where it is because every version that counts, with either layout, rejects
+moving it.
 
 [fixture: accessibility/inline-directive-kept] [fixture:
 accessibility/next-line-directive-kept] [fixture:
@@ -1774,10 +1772,10 @@ flowchart rule, for the same reasons. Prettier prints a key colon touching its
 key with one ASCII space after it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form to
 accepted exterior gaps beside an accessibility colon. Internal NBSP, U+2028 and
-U+2029 stay because replacing them with spaces changes accessibility text in
-mermaid.js's Db, including beside a retained semicolon. U+2028 and U+2029 also
-delimit the text read by the semicolon rule, as
-[Kept lines](./agentflow.md#kept-lines) describes. These cases use escaped
+U+2029 stay because replacing them with spaces changes the accessible text in
+every version that counts, with either layout, including beside a retained
+semicolon. U+2028 and U+2029 also delimit the text read by the semicolon rule,
+as [Kept lines](./agentflow.md#kept-lines) describes. These cases use escaped
 tests.
 
 [corpus fixture: agentflow/lex-acctitle-u2028] [corpus fixture:
@@ -1797,8 +1795,6 @@ gap prints one space, even when originally touching, to distinguish the keyword
 from its body: `accDescr {}`.
 
 [fixture: accessibility/empty-block-touching-keyword]
-
-No text needs surrounding whitespace, so this follows usecase's Db-equal form.
 
 [fixture: accessibility/empty-block-tight] [fixture:
 accessibility/empty-block-spaced] [fixture: accessibility/empty-block-lines]
@@ -1865,15 +1861,15 @@ The same empty-block and closer rules apply with the minimum body step at
 [fixture: accessibility/block-zero-width]
 
 Keep unclosed block contents and EOF ending as written, without adding a brace
-or newline. The text of an unclosed description block does not become the
-accessibility description in mermaid.js's Db. Adding `}` would apply that text,
-so the block stays open. Unlike flowchart, comment-looking description lines are
-real values; their indentation follows the same block-context rule. Closed empty
-descriptions stay separate statements where the grammar places them; Name/click
-placements stay IgnoredText, and style statements with a final empty style stay
-with following empty description blocks under Kept lines. An erased empty
-string, empty markdown string or empty call where a statement starts is not a
-statement: it is rejected as `tokenless-empty-forms`.
+or newline. An unclosed description block stays open because adding `}` changes
+the accessible text in every version that counts, with either layout. Unlike
+flowchart, comment-looking description lines are real values; their indentation
+follows the same block-context rule. Closed empty descriptions stay separate
+statements where the grammar places them; Name/click placements stay
+IgnoredText, and style statements with a final empty style stay with following
+empty description blocks under Kept lines. An erased empty string, empty
+markdown string or empty call where a statement starts is not a statement: it is
+rejected as `tokenless-empty-forms`.
 
 [corpus fixture: agentflow/db-accessibility-unclosed-block] [corpus fixture:
 agentflow/db-accessibility-block]

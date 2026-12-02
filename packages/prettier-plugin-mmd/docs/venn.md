@@ -33,8 +33,7 @@ Some words used below:
   directives. It can cover several line-rule segments: the printer cannot cut a
   diagram comment at a Unicode separator without exposing its text as diagram
   syntax or changing which semicolon the line rule selects. A crossing value is
-  kept whole: its characters, such as the line break between `"style:#x;` and
-  ` value"`, are the name that mermaid.js keeps in the Db.
+  kept whole.
 
   [fixture: line-rule-and-kept-lines/crossing-multiline-value]
 
@@ -339,14 +338,17 @@ venn-beta
 
 Keywords and operands use one separator; name commas touch the preceding name
 and take one following space, as Prettier prints a comma, where mermaid.js reads
-the list the same. Quoted padding, empty names, source order and repeated
-members stay as written, even where the Db sorts targets. A name is printed with
-or without quotes as [Quotes](#quotes) says, padding inside quotes belongs to
-the name (`" A "` and `"A"` differ in the Db), the Db sorting the targets is no
-permission to reorder the written list, and a repeated member keeps a union's
-arity. Venn reads a list the same with or without spaces beside its commas,
-quoted names included, so, unlike a sankey list, a space after each comma is
-safe. Directives and ignored semicolons override ordinary gap spacing.
+the list the same. Quoted padding stays because changing it changes the SVG in
+every version that counts; empty names stay because every version that counts
+rejects the changed form without them; source order stays as written; repeated
+members stay because every version that counts rejects the changed form without
+them. A name is printed with or without quotes as [Quotes](#quotes) says;
+padding inside quotes stays because changing it changes the SVG in every version
+that counts, the written target order stays, and a repeated union member stays
+because every version that counts rejects the changed form without it. Venn
+reads a list the same with or without spaces beside its commas, quoted names
+included, so, unlike a sankey list, a space after each comma is safe. Directives
+and ignored semicolons override ordinary gap spacing.
 
 [corpus fixture: venn/db-case-distinct-ids] [corpus fixture:
 venn/db-empty-identifiers] [corpus fixture: venn/db-union-repeated-member]
@@ -417,10 +419,8 @@ labels/bare-label-padding-dropped]
 A run of spaces and tabs inside a label is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 also inside quotes. A quoted label of whitespace only stays quoted, with its
-whitespace printed as one space: an empty quoted label or bare whitespace label
-omits the Db label, whereas quoted whitespace stores an empty label. Embedded
-trivia stays inside the label, and gap items retain attachment instead of
-applying tight spacing.
+whitespace printed as one space. Embedded trivia stays inside the label, and gap
+items retain attachment instead of applying tight spacing.
 
 [fixture: venn/labels/specified-c4-label-title] [fixture:
 venn/labels/all-suffixes] [corpus fixture: venn/db-form-text-string-label]
@@ -481,11 +481,7 @@ after the comma, as Prettier prints `f(a,b)` as `f(a, b);` (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 The whitespace before a comma, immediately after the opening `(`, and
 immediately before the closing `)` stays as written, and so does a function in
-capitals (`RGB(1,2,3)`) or one that runs over lines. `rgba( 1 ,2 ,3 ,.5 )` keeps
-the padding before its commas and inside its parentheses in the `color`
-property, since some of the versions of mermaid.js that count build a different
-`color` value in the Db for `rgba(1, 2, 3, .5)` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+capitals (`RGB(1,2,3)`) or one that runs over lines.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/functions-as-written]
@@ -562,9 +558,8 @@ their quotes, and `"1a"`, `"red  blue"`, `" red "`, `"rgb(1,2,3)"`,
 The text of a label is the text between the brackets without the spaces, tabs,
 and no-break spaces next to them, which mermaid.js trims: `set A[ Alpha ]` is
 printed `set A["Alpha"]`, and `set D[" Padded "]` stays as written. A label of
-whitespace only (`[ ]`, whose Db has no label, where `[" "]` has an empty one),
-a label with a `%%` in it, and a label with a directive or a comment inside it
-stay as written.
+whitespace only (`[ ]`), a label with a `%%` in it, and a label with a directive
+or a comment inside it stay as written.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 
@@ -776,8 +771,7 @@ venn-beta
 
 A line-ending `;` of a `style` statement is dropped when the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores it: no whitespace lies between the `:` and the later `#`. Removing this
-terminator leaves the Db unchanged, also with several styles.
+ignores it: no whitespace lies between the `:` and the later `#`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 

@@ -301,9 +301,8 @@ quadrant keyword and its text] [test: U+2028 after a title keyword]
 The whitespace inside a text is in the Db, and a run of spaces and tabs in it is
 printed as one space: `quadrant-1 a    b` has the text `a    b` and is printed
 `quadrant-1 a b`, and a tab between two words is a space; a form feed is no
-space or tab, and stays. The whitespace at the ends of a text is dropped, since
-the Db drops it. The Db drops the spaces and tabs at the end of a text,
-permitting their removal. Where they stand at the end of a line,
+space or tab, and stays. The whitespace at the ends of a text is dropped. Where
+spaces and tabs stand at the end of a line,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them, as
 Prettier does. A string and the words after it keep the whitespace between them,
 as `"a" b` is the text `a b` and `"a"b` the text `ab`.
@@ -419,14 +418,14 @@ A point is printed as `Name: [x, y]`: the `:` touches the name, the `[` has one
 space before it, there is no space after the `[` or before the `]`, and the
 comma has no space before it and one after it. A class name after `:::` touches
 the name and the `:` touches the class name (`A:::c1: [0.3, 0.6]`), whatever
-whitespace was written around them. None of this whitespace is in the Db; the
-name before the `:` and the coordinates are texts, which are kept as written
-(`0.30` is not `0.3`), but the whitespace at their ends is dropped, as the Db
-drops it. Each line adds a point, so the colon is not the colon of a key, and
-the examples in the documentation of mermaid.js decide the whitespace before it
-(step 3 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of
-the examples that write a space after the colon, 9 write no space before it and
-none writes one (counted as under
+whitespace was written around them. The name before the `:` and the coordinates
+are kept as written (`0.30` stays `0.30`), apart from the whitespace at their
+ends, which is dropped. Each line adds a point, so the colon is not the colon of
+a key, and the examples in the documentation of mermaid.js decide the whitespace
+before it (step 3 of
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of the
+examples that write a space after the colon, 9 write no space before it and none
+writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)),
 as in `Campaign A: [0.3, 0.6]` and `Campaign B:::class1: [0.8, 0.1]`.
 
@@ -1212,8 +1211,8 @@ quadrantChart
 
 The frontmatter is formatted as YAML by Prettier, as Prettier does for YAML
 anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); a
-frontmatter that is no valid YAML stays as written. The title of the frontmatter
-is in the Db, and the printer does not touch its value.
+frontmatter that is no valid YAML stays as written. The title value of the
+frontmatter stays as written.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/title-and-statement] [fixture:

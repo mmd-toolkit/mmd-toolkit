@@ -261,10 +261,10 @@ Print `"section":::class` and `"leaf": value:::class`: putting the marker and
 class name on lines of their own at column one separates the selector from the
 indented section or leaf it modifies. Join trivia-free marker/name newlines and
 add no spaces around `:::`: indentation there is forbidden. Keep selector
-spelling and presence, including one-character and keyword-like identifiers.
-Mermaid.js stores the identifier of a selector in the Db as `classSelector`. A
-one-character or keyword-like identifier is therefore kept: replacing or
-removing it changes that field.
+spelling and presence, including one-character and keyword-like identifiers. A
+one-character selector identifier stays because removing it changes the SVG in
+every version that counts; a keyword-like identifier stays because removing it
+changes the drawing in every version that counts.
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -562,9 +562,10 @@ comment, and the parentheses of `url(` stay.
 
 The style stays as written where printing it could change more than the
 whitespace around the names and the values. An empty style between two commas,
-or after the last one, stays, since the number of styles is in the Db. A style
-that holds a `;`, or that has a directive on its line, stays too (a comment
-after the last style does not keep it: it is formatted as usual, see
+or after the last one, stays because removing it changes the SVG in every
+version that counts. A style that holds a `;`, or that has a directive on its
+line, stays too (a comment after the last style does not keep it: it is
+formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 a `;` there may be ignored by the line rule of mermaid.js, which reads the
 whitespace between a `:` and a later `#`, and a second formatting must find the
@@ -876,17 +877,16 @@ between `title` and its nonempty value, as Prettier prints `return  x` as
 spaces and tabs only prints bare `title`. The formatter prints a run of spaces
 and tabs inside the text as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-without rewriting quote-looking text. Quotes in title text are characters of the
-title: mermaid.js reads the content after `title` as line text, so removing them
-would change the title that it stores. Never take a value from the next physical
-line, across comments or directives. Trivia-bearing values retain their written
-boundaries. A directive between touching parts of a title disappears before
-mermaid.js reads the text, so `title A%%{init: {}}%%B` is the title `AB`. Adding
-whitespace beside that directive would change the title to `A B`, so the
-touching boundaries stay. Where only directives follow the text of a title, they
-are printed with one space before each that has spaces or tabs before it, and
-the spaces and tabs after the last one are left out, unless a directive of the
-line holds a line break, a `;`, a U+2028, or a U+2029 (see
+without rewriting quote-looking text. Quotes in title text stay because removing
+them changes the drawing in every version that counts. Never take a value from
+the next physical line, across comments or directives. Trivia-bearing values
+retain their written boundaries. A directive between touching parts of a title
+disappears before mermaid.js reads the text, so `title A%%{init: {}}%%B` is the
+title `AB`. Adding whitespace beside that directive would change the title to
+`A B`, so the touching boundaries stay. Where only directives follow the text of
+a title, they are printed with one space before each that has spaces or tabs
+before it, and the spaces and tabs after the last one are left out, unless a
+directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -1153,12 +1153,11 @@ of a line. Trivia retains boundaries and no next-line value is joined. An
 accessibility value ends at a line terminator or at the first `%%`, so a
 statement on the next line is not part of it: mermaid.js reads `accTitle:`
 followed by a leaf line as an empty title and a separate leaf. Joining the leaf
-to the value would make mermaid.js read accessibility text instead of the leaf
-and change the Db, so the line boundary stays. Where only directives follow the
-text of the value, they are printed with one space before each that has spaces
-or tabs before it, and the spaces and tabs after the last one are left out,
-unless a directive of the line holds a line break, a `;`, a U+2028, or a U+2029
-(see
+to the value changes the accessible text in every version that counts, so the
+line boundary stays. Where only directives follow the text of the value, they
+are printed with one space before each that has spaces or tabs before it, and
+the spaces and tabs after the last one are left out, unless a directive of the
+line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -1347,15 +1346,14 @@ treemap
 Join trivia-free leaf name/separator/number and selector component newlines into
 ordinary spacing. These component boundaries admit equivalent layouts. Keep gaps
 containing comments/directives and their required newlines. A selector after a
-native comment keeps the line feed in front of it: without it mermaid.js reads
-the selector as part of the comment, and the Db has no `classSelector` for it.
-Separate selector markers and identifiers start at column one because
-spaces/tabs there reject; leaf separator/number continuations align with their
-statement unless an earlier native-comment gap already supplies an indentation
-run, when no second run is added. Standalone trivia marks inside these component
-gaps start at column one except in the class style separator described in
-[Style gaps](#style-gaps). Comments between statements follow
-[Comments](#comments).
+native comment keeps the line feed in front of it because removing it changes
+the drawing in every version that counts. Separate selector markers and
+identifiers start at column one because spaces/tabs there reject; leaf
+separator/number continuations align with their statement unless an earlier
+native-comment gap already supplies an indentation run, when no second run is
+added. Standalone trivia marks inside these component gaps start at column one
+except in the class style separator described in [Style gaps](#style-gaps).
+Comments between statements follow [Comments](#comments).
 
 [corpus fixture: treemap/comment-value-selector-gap]
 
@@ -1822,15 +1820,10 @@ raw Db to compare.
 
 Apply these rules to the dedented payload; the Markdown host supplies
 fence/list/quote indentation. Do not add container columns to value
-continuations. Continuation whitespace inside a multiline quoted name is part of
-the name in the Db, so a column of the Markdown container added inside that name
-would add characters to it.
-[the exception for runs of whitespace](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-excludes multiline text. Test host output and idempotence separately from the
-payload Db. The host trims padding on the final code line, including style
-tails; this limits authored-byte preservation while leaving the reading
-unchanged in the tested cases. Rejected fences follow the host’s unchanged-code
-route.
+continuations. Test host output and idempotence separately from the payload Db.
+The host trims padding on the final code line, including style tails; this
+limits authored-byte preservation while leaving the reading unchanged in the
+tested cases. Rejected fences follow the host’s unchanged-code route.
 
 [corpus fixture: treemap/lex-string-multiline]
 

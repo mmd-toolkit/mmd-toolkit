@@ -5,9 +5,8 @@ Japanese version: [xychart.ja.md](./xychart.ja.md)
 How prettier-plugin-mmd formats an XY chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. An XY chart is a header followed by
-statements, which need no separator and may share a line. Most of the whitespace
-in it is not in the Db, so most rules choose a form; but whether two units of a
-text without quotes touch is in the reading, and the rules say where.
+statements, which need no separator and may share a line. The rules below set
+the whitespace between units of unquoted text.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -355,7 +354,7 @@ text-units/directive-inside-a-category-word]
 The spaces and tabs after a text at the end of a line are dropped: Prettier
 removes spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them. The
-whitespace at the other ends of a text is dropped too: it is not in the Db.
+whitespace at the other ends of a text is dropped too.
 
 [fixture: text-units/whitespace-at-the-ends-dropped]
 
@@ -712,9 +711,7 @@ with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this depth when the `{` stands on the `accDescr` line: it puts the closing
 line at the level of the opening line, as Prettier prints the closing line of a
 block. A block that is not closed runs to the end of the text without adding a
-`}`: mermaid.js reads no text for it, and a `}` that the printer wrote would
-make the block a description (`accDescr {` and `abc` at the end of the text have
-an empty description in the Db, and the same with a `}` have `abc`).
+`}` because adding it changes the accessible text in every version that counts.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
@@ -1204,8 +1201,9 @@ xychart
 
 The frontmatter is formatted as YAML by Prettier, as in the other diagrams (see
 [Frontmatter YAML](./flowchart.md#frontmatter-yaml)); a frontmatter that is no
-valid YAML stays as written. The title and the orientation setting of the
-frontmatter are in the Db, and the printer does not touch their values.
+valid YAML stays as written. The title value of the frontmatter stays as
+written; its orientation setting stays because changing it changes the drawing
+in every version that counts.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/orientation-setting] [fixture:

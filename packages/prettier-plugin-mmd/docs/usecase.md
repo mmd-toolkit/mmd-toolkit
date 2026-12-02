@@ -173,14 +173,14 @@ Metadata/class suffixes are printed tight. Stereotype spacing follows
 spelling, markdown labels, suffix order and every declaration/reference
 occurrence; a name and a label are printed in the form that the examples use
 (see [Quotes](#quotes)). Parentheses and square brackets keep a use case's shape
-because mermaid.js records an ellipse and a rectangle as different Db shapes.
-Suffixes stay in the order required by the native grammar: metadata, stereotype,
-then classes for an actor or use case, and metadata then classes for a boundary.
-Every version of mermaid.js that counts rejects metadata placed after a
-stereotype or classes. Generated ids and resolved actor endpoints never replace
-authored nodes; boundary metadata forms remain declarations while top-level
-forms remain updates. This shows written syntax without inventing aliases or
-geometry.
+because exchanging them changes the drawing in every version that counts, with
+either layout. Suffixes stay in the order required by the native grammar:
+metadata, stereotype, then classes for an actor or use case, and metadata then
+classes for a boundary. Every version of mermaid.js that counts rejects metadata
+placed after a stereotype or classes. Generated ids and resolved actor endpoints
+never replace authored nodes; boundary metadata forms remain declarations while
+top-level forms remain updates. This shows written syntax without inventing
+aliases or geometry.
 
 [corpus fixture: usecase/gram-label-padding] [corpus fixture:
 usecase/gram-note-empty] [corpus fixture:
@@ -213,16 +213,17 @@ mermaid.js rejects `A()`.
 
 [fixture: labels/label-empty-quotes]
 
-No-break spaces at a label's ends and literal backslashes are part of its Db
-text; entity decoding and HTML stripping also change the text mermaid.js
-records. Those characters therefore stay as written. The figure and the Db
-differ for a label with no-break spaces at its ends, a label with two literal
-backslashes, `A("a &amp; b")`, and `A("<b>x</b>")`, compared with the same label
-without the no-break spaces, without the backslashes, with the entity decoded,
-and with the HTML stripped (see
+No-break spaces at a label's ends stay as written because removing them changes
+the SVG in every version that counts, with either layout; literal backslashes,
+entities and HTML stay as written because removing the backslashes, decoding the
+entities or stripping the HTML changes the drawing in every version that counts,
+with either layout. The SVG differs for a label with no-break spaces at its ends
+compared with the same label without them; the drawing differs for a label with
+two literal backslashes, `A("a &amp; b")`, and `A("<b>x</b>")`, compared with
+the same label without the backslashes, with the entity decoded, and with the
+HTML stripped (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The padding inside the backquotes of a markdown label is part of its Db label
-too, so it stays (see
+The padding inside the backquotes of a markdown label stays as written (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A plain label is printed in the form that the examples use (see
 [Quotes](#quotes)). Only exterior ASCII HWS outside a bare label's contributing
@@ -620,14 +621,16 @@ ER, and a state diagram. mermaid.js reads `..>:include`, `..> :include`,
 [fixture: arrows/semantic-operator-directives] [fixture:
 arrows/arrows-semantic-case-one-form] [fixture: arrows/semantic-colon-gaps]
 
-Never swap endpoints or translate operator families. Direction, marker, and the
-dash and dot counts stay as written because the printer never prints a
-normalized Db operator: `A---->B` printed as `A --> B` changes the minimum
-length, and `A<--B` printed as `B --> A` changes the order of source and target.
-A split arrow keeps its dash counts even where the Db length is fixed. The `o`
-and `x` markers stay as written because mermaid.js records them as distinct
-arrow kinds in the Db; replacing them with another marker or a markerless arrow
-changes the relationship.
+Never swap endpoints or translate operator families. Direction and marker stay
+as written because changing them changes the drawing in every version that
+counts, with either layout; the dash count stays as written because changing it
+changes the drawing in 12.0.0 and 12.3.0 with the layout `dagre`; the dot count
+stays as written. `A---->B` printed as `A --> B` changes the minimum length, and
+`A<--B` printed as `B --> A` changes the order of source and target. A split
+arrow keeps its dash counts even where the Db length is fixed. The `o` and `x`
+markers stay as written because replacing them with another marker or a
+markerless arrow changes the drawing in every version that counts, with either
+layout.
 
 [corpus fixture: usecase/db-arrows]
 
@@ -689,8 +692,9 @@ uppercase O/X keep their recorded target; a directive in a gap at a complete
 boundary is placed as under [Directives](#directives). Longer markerless dash
 runs and uppercase `O` or `X` keep the whole target because the lexer recognizes
 only the exact lowercase `--o` and `--x` units as forward circle and cross
-arrows. Treating the target's first character as a marker would change both the
-target and the arrow kind in the Db.
+arrows. Treating the target's first character as a marker after a longer
+markerless dash run or when it is uppercase `O` or `X` changes the drawing in
+every version that counts, with either layout.
 
 [fixture: arrow-id-boundaries/arrow-marker-both-gap-sides]
 
@@ -878,8 +882,7 @@ Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
 The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`, since
-the spaces and tabs between them are not in the Db, and the documentation of
-mermaid.js writes `@{`
+the documentation of mermaid.js writes `@{`
 ([`json Payload@{`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/usecase.md#L334)).
 A head with a directive between the `@` and the `{` stays as written.
 
@@ -1135,9 +1138,9 @@ accessibility title, `accTitle: first  last` stays, since every version of
 mermaid.js that counts draws different title text for `accTitle: first last`
 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The description of a multiline `accDescr` block holds the spaces at the end of
-each line of text but the last in the Db, so removing them changes the
-description (see
+The spaces at the end of each text line but the last in a multiline `accDescr`
+block stay as written because removing them changes the accessible text in every
+version that counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Empty and whitespace-only lines print the colon form without a value. An empty
 accessibility line ends at its colon, so a following space would be trailing

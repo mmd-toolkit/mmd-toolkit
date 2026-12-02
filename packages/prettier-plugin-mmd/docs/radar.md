@@ -3596,8 +3596,15 @@ diagram type draws the value `4` on each `North` axis, and deleting the earlier
 entry changes the drawn value to `6`. Preserve forward references, duplicate
 axes/curves/entries, extra named entries, zero-first matches, prototype-shaped
 names and empty common assignments. Different curves may use different entry
-forms; never convert positional and named lists. Sorting or deleting these
-occurrences can change the Db's reading.
+forms; never convert positional and named lists. Body order stays as written;
+axis, curve and option group order stay because reordering them changes the
+drawing in every version that counts; entry order and forward references stay as
+written; duplicate axes and curves stay because deleting them changes the
+drawing in every version that counts; duplicate named entries and extra named
+entries stay as written; zero-first matches stay because changing them changes
+the SVG in every version that counts; prototype-shaped names and empty common
+assignments stay because deleting them changes the drawing in every version that
+counts.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -4093,9 +4100,8 @@ Use shared Prettier host line endings: read physical CR/CRLF as LF and print the
 configured LF/CRLF/CR, including inside labels, common values, hidden forms and
 frontmatter. LS/PS/NBSP/BOM keep their lexical roles instead of becoming general
 gaps; only common-value edge trimming and plain description-opener whitespace
-normalize them. Converting a label's LS/PS to LF changes its Db. The host
-removes/restores a leading BOM and does not guarantee original bytes or
-frontmatter status.
+normalize them. The host removes/restores a leading BOM and does not guarantee
+original bytes or frontmatter status.
 
 [corpus fixture: radar/line-ls-between]
 

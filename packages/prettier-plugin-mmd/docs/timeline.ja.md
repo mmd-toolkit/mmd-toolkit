@@ -6,8 +6,7 @@ prettier-plugin-mmd が timeline をどう整形するかを説明します。
 以下の各規則は、mermaid.js が図から読むものを保ちます。
 整形によって図の解釈が変わる箇所は、入力をそのまま残します。
 各項目でその条件を説明します。
-timeline の period、event、title、section の名前は、両端の空白を Db に持つので、
-書かれたまま印字します。
+timeline の period、event、title、section の名前は、書かれたまま印字します。
 どの空白を整形するかは各規則に書きます。
 ユーザージャーニーまたは flowchart と同じ規則はそう書き、
 理由はそれらの規則にあります。
@@ -177,7 +176,7 @@ event の前に書かれたときは、
 
 文を自分の行に移すのは、その前の行の末尾に、
 テキストの一部である空白が残らないときだけです。
-section の名前は、Db で `:` の前の空白を持つので、
+section の名前の `:` の前の空白は、書かれたまま残します。
 `section T : Google` は section `T ` と event です。
 event を自分の行に移すと、section の行の末尾にその空白が残ってしまいます。
 そのため 2 つは同じ行に残し、間の空白は書かれたままにします。
@@ -372,11 +371,11 @@ timeline
 書かれたまま印字します。
 mermaid.js はその空白を Db に持ちますが、空白がなくても同じテキストを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
-Db は、period の末尾の空白（`:` の前の空白）と、
-event の `:` の後ろの 1 文字を除いた両端の空白を、値として持ちます。
+period の末尾の空白（`:` の前の空白）と、
+event の `:` の後ろの 1 文字を除いた両端の空白は、書かれたまま残します。
 `2004 : a` と `2004: a` は別の period で、`a :   e` の event は `  e`、
 `a : e   ` の event は `e   ` です。
-そのため、timeline の `:` をそろえるための空白は残します。
+timeline の `:` をそろえるための空白は残します。
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 行末の `a : e   ` は `a : e` と印字し、`c : g   : h` は書かれたままにします。
@@ -1084,7 +1083,7 @@ timeline %%{init: {}}%%TD
 このコロンの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンに与える形です。
 Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
-テキストの両端の空白は Db が持たないので落とします。
+テキストの両端の空白は落とします。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `accTitle` はブラウザがツールチップとして表示するので、
@@ -1275,7 +1274,7 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 
 [fixture: multi-line-statements/accessibility-trivia-continuations]
 
-title と section、event テキストの続きでは、値の空白が Db の一部なので、
+title と section、event テキストの続きでは、
 複数行の注釈を含む配置を元のまま保ちます。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
@@ -1305,7 +1304,6 @@ Prettier は、キーの `:` の後ろに空白 1 つを置きます。
 行をつなぐときも、この空白 1 つの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 title、section、period、event は、改行が残る場合、書かれたままにします。
-Db がそれらの先頭の空白を持つからです。
 [1 行 1 文](#1-行-1-文)を参照してください。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
@@ -1568,9 +1566,6 @@ period の後ろでは、`#` の前の空白は period の一部なので、
 [fixture: comments/after-statement-under-a-section]
 
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。
-対象にする版の mermaid.js のうちいくつかは、
-`accDescr {a} %% c` から説明 `a` を読みますが、
-`accDescr: a %% c` からは Db に `a %% c` を読むからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。

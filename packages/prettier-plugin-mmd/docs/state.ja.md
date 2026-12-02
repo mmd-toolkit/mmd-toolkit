@@ -76,8 +76,9 @@ stateDiagram-v2
 Prettier がブロックの中の行をそう印字するためです。
 その行をまたぐ値や保護された原文の境界は変えません。
 引用符で囲んだ別名の説明は、内側の改行と余白を Db に含みます。
-それらを変えると保存された説明が変わるので、注釈を挟んで見出しが続く場合も、
-書かれたまま残します。
+注釈を挟んで見出しが続く場合も、内側の改行は、変えると対象にするすべての版で、
+12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、書かれたまま残します。
+内側の余白は書かれたまま残します。
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
 
@@ -714,13 +715,12 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `STATE A {` は `state A {`、`DIRECTION lr` は `direction LR`、
 `<<CHOICE>>` は `<<choice>>` です。
-mermaid.js は大文字小文字にかかわらず読み、Db は同じです。
 表にないキーワード（`STYLE`、`CLASSDEF`、`HIDE EMPTY DESCRIPTION`）は、
 書かれた大文字小文字を保ちます。
 `STYLE` と `CLASSDEF` は、mermaid.js が独自の規則で読みます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
-`Left Of` のようなノートの位置は、書かれたまま図の一部になります。
-Db が書かれたまま保つからです。
+`Left Of` のようなノートの位置は、変えると対象にするすべての版で、
+12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、書かれたまま残します。
 
 [fixture: whitespace-between-tokens/keyword-case-one-form]
 [fixture: whitespace-between-tokens/keyword-case-more-one-form]
@@ -1194,8 +1194,6 @@ Mermaid は先頭行の余白を除きますが、後続行の余白は描画に
 [fixture: notes/markdown-code-kept] [fixture: notes/single-markup-row]
 [test: U+00A0 at the start of a later note row]
 
-Mermaid はこの余白をノートの格納前に取り除くため、
-HTML や Markdown があっても元の Db は完全に一致します。
 後続のすべての余白は原文を保ちます。
 たとえば `<pre>` の内側の字下げを変えると、描画も変わる場合があるためです。
 最初の行が空か、
@@ -1468,8 +1466,6 @@ stateDiagram-v2
 ### 別名
 
 別名の定義の文字列、`as`、id の間は、接して書かれていても、空白 1 つにします。
-mermaid.js は `"d"as A` を `"d" as A` と同じに読み Db が同じなので、
-文の語を 1 つの形で離します（`asA` は `as` ではありません）。
 Prettier は 2 つのものの間のキーワードを、前後 1 つずつの空白で離します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 別名の `as` にもこの形を与えます。
@@ -1551,9 +1547,6 @@ stateDiagram-v2
 擬似状態の印は、`<<fork>>`、`<<join>>`、`<<choice>>` と、
 `[[ ]]` で書いた同じ語です。
 その前には、名前に接して書かれていても、空白を 1 つ置きます。
-mermaid.js は名前を末尾の空白を除いて読むので、
-`state f1<<fork>>` は `state f1 <<fork>>` と同じに読まれ、Db が同じだからです。
-別名の定義の語と同じく、印を名前から 1 つの形で離します。
 
 [corpus fixture: state/lex-fork-spaced-id]
 [corpus fixture: state/lex-choice-square-brackets]
@@ -1853,7 +1846,7 @@ Unicode の空白だけの内側も同じです。
 波括弧の内側の U+2028 と U+2029 も含みます。
 すでに空の内側は空のままです。
 キーワードと開始括弧の間には空白を 1 つ置きます。
-空白で囲む本文がないので、Db が同じ形の選択は、
+この形は、
 [flowchart のアクセシビリティの行](./flowchart.ja.md#アクセシビリティの行)、
 agentflow、usecase に合わせます。
 説明ブロック `accDescr` の開始括弧は、キーワードの後に置くので、
@@ -1963,7 +1956,6 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [flowchart](./flowchart.ja.md#セミコロン) と
 [swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
-この終端を削除しても Db は変わらず、スタイルが複数でも同じです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -2002,9 +1994,9 @@ mermaid.js は各スタイルの最初の `;` を取り除くためです。
 
 `classDef c fill:red;;`、`classDef c ;`、
 `style A fill : #f00;` は条件を満たさないので残します。
-`classDef c ;` では、mermaid.js が、存在するスタイルの最初の `;` を除き、
-Db に空のスタイルを 1 つ残します。
-元の `;` を除くと、その項目が Db からなくなるので、`;` を残します。
+`classDef c ;` のセミコロンは、除くと対象にするすべての版で、
+12.0.0 と 12.3.0 の配置 `dagre` も含めて SVG が変わるため、
+書かれたまま残します。
 `style A fill : #f00;` では、
 mermaid.js が `#` と `;` をエスケープされた文字として読むので、
 Db のスタイルも描画も、`style A fill : #f00` とは違います。

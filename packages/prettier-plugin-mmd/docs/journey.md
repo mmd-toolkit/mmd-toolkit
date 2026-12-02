@@ -4,9 +4,10 @@ Japanese version: [journey.ja.md](./journey.ja.md)
 
 How prettier-plugin-mmd formats a user journey. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
-kept as written, and the rule says where. Many values of a user journey keep the
-whitespace at their ends in the Db, so they are printed as written; the rules
-say which whitespace is formatted.
+kept as written, and the rule says where. Many values of a user journey are
+printed with the whitespace at their ends as written because changing it changes
+the drawing in every version that counts; the rules say which whitespace is
+formatted.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -355,9 +356,8 @@ A description may hold quotes, tags, `%`, and keywords inside it.
 task-data/keywords-inside]
 
 A score or a person stands after one space, after a colon and after a comma
-alike; a colon and a comma touch what is before them. Whitespace around them is
-not in the Db, and is not kept. Prettier prints a comma with no space before it
-and one space after it, so
+alike; a colon and a comma touch what is before them. Prettier prints a comma
+with no space before it and one space after it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
 spacing between people's names. The space is written only before a value, and a
 colon after the score touches it: of the colons that the examples in the
@@ -376,13 +376,12 @@ empty people stay, since mermaid.js reads each as a name.
 [fixture: task-data/empty-score] [fixture: task-data/empty-people] [fixture:
 task-data/no-people-no-score]
 
-The score and the people are printed as written: the whitespace inside a person
-is part of it in the Db. Two people whose names differ only by a run of spaces
-are two people, and with the run printed as one space they would be one: every
-version that counts draws one person fewer in the legend (see
+The score is printed as written; whitespace inside a person's name stays because
+changing it changes the drawing in every version that counts. Two people whose
+names differ only by a run of spaces are two people, and with the run printed as
+one space they would be one: every version that counts draws one person fewer in
+the legend (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The spelling of a score is kept as written, although mermaid.js reads it as a
-number and `05` and `5` give the same Db.
 
 [fixture: task-data/people-inner-whitespace-kept] [fixture:
 task-data/people-differing-by-a-run-kept] [fixture: task-data/score-forms-kept]
@@ -636,7 +635,6 @@ journey
 The keywords `section` and `title` are printed in lower case, as the examples in
 the documentation of mermaid.js write them (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-mermaid.js reads them in any case and the Db is the same.
 
 [fixture: keyword-case/keywords-one-form]
 
@@ -846,13 +844,12 @@ does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written (where moving a line changes what mermaid.js draws, where it makes
-mermaid.js reject the text, and the like). Where mermaid.js draws the same and
-only the Db holds the text with its whitespace, the layout is kept as written
-unless a kind of exception covers the change. Joining comment regions keep their
-original layout. In such a region, every version that counts accepts `accDescr`,
-U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text with a
-space in place of U+2028 (see
+written: changing the whitespace of a value changes the accessible text in every
+version that counts, and moving a line in other places makes every version that
+counts reject the changed form. Joining comment regions keep their original
+layout. In such a region, every version that counts accepts `accDescr`, U+2028,
+`%% c`, a line break, and `{ D }`, but rejects the same text with a space in
+place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A `;` does not keep a statement over several lines from being joined: no `;`
 separates statements in a journey, and the first line of such a statement holds
@@ -863,8 +860,7 @@ ignores.
 multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
 comment region before a description opener]
 
-Titles and sections keep their original multiline trivia layout, because their
-value padding belongs to the Db.
+Titles and sections keep their original multiline trivia layout.
 
 [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept]

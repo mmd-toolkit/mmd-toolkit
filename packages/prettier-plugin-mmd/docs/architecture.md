@@ -593,9 +593,9 @@ gaps, and the spaces, tabs, and no-break spaces next to the brackets of the
 label, as for the title of a group or a service (see
 [Label content](#label-content)): `a:R -[ Label ]- L:b` is printed
 `a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.
-mermaid.js trims the label, so the Db is the same. Preserve the rest of the
-label range, including empty quoted content. A label with a comment or a
-directive stays as written, and so does a padding with a U+2028 or U+2029 in it.
+Preserve the rest of the label range, including empty quoted content. A label
+with a comment or a directive stays as written, and so does a padding with a
+U+2028 or U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
@@ -3972,10 +3972,12 @@ architecture-beta
 
 ### Multiline values
 
-Do not wrap at printWidth. Visible LF between ordinary components can reject
-input, and reflowing text icons or labels can change their Db. Keep authored
-physical label and text-icon lines, continuation columns and internal blanks.
-Description bodies use the shared indentation above.
+Do not wrap at printWidth. Visible LF between ordinary components is rejected in
+11.7.0, 11.17.2, 12.0.0 and 12.3.0; physical lines inside text icons stay as
+written, while joining physical lines inside labels changes the drawing in
+11.17.2, 12.0.0 and 12.3.0. Keep authored physical label and text-icon lines,
+continuation columns and internal blanks. Description bodies use the shared
+indentation above.
 
 [fixture: architecture/multiline-values/continuation-columns]
 

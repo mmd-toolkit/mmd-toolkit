@@ -3537,8 +3537,7 @@ NBSP/BOM も、一般の余白に変えると対象にする版のすべてで�
 文、子文、段階、装飾、参照、空の代入を、全出現とともに原順で保ちます。
 繰り返した宣言と pipeline、未反映の evolve、最初の annotations box、
 最後の size、evolution、共通代入も書かれたまま残します。
-実効 Db から再構築しません。
-並べ替えや削除は読みを変えるためです。
+文の原順は、並べ替えると対象にするどの版でも SVG が変わるため、保ちます。
 
 [fixture: wardley/source-order/order-repeated-components]
 

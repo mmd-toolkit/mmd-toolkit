@@ -690,17 +690,13 @@ mermaid.js の正規表現が最後の `)` まで読むので、書かれたま�
 `box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、
 関数のほかにテキストがある `rect` も、書かれたままです。
 コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、書かれたままです。
-`rect` の `rgb(191 ,223 ,255)` のコンマの前の空白を残すのは、
-対象にする版の mermaid.js のうちいくつかが、
-`rgb(191, 223, 255)` を Db の別のメッセージ値として読むためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+
 `rect` の `(` の直後と `)` の直前の空白も残します。
 対象にする版の mermaid.js のすべてが、
-`rect rgb( 1,2,3)` と `rect rgb(1,2,3 )` に別の `fill`
-属性を描くためです（同じ表を参照）。
-`box` でも、同じ理由で残します。
-コンマの前の空白は、Db の `boxes[0].fill` を変え、描画は変わらないためです。
+`rect rgb( 1,2,3)` と `rect rgb(1,2,3 )` に別の `fill` 属性を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept]
@@ -1227,8 +1223,7 @@ sequenceDiagram
 ```
 
 キーワードと本文の間にコメント行があるタイトルは、本文の字下げを含め、
-全体を原文のまま残します。
-その空白も Db のタイトルの一部だからです（[複数行の文](#複数行の文)を参照）。
+全体を原文のまま残します（[複数行の文](#複数行の文)を参照）。
 コメント行は mermaid.js がテキストを読む前に取り除かれるので、
 その次の行がタイトルです。
 空白 1 つの後に印字すると、コメントがキーワードの行に乗り、
@@ -1747,8 +1742,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
     `#` とそれ以降は値の一部です。
   - `title` と、テキストのある `box`。
     テキストがこの文字を含みます。
-    Db の title はこの文字で終わり、
-    この文字を含む box の fill もその Db で `transparent` です。
+    タイトルの末尾のこの文字は、書かれたまま残します。
+    box の色のテキスト内では、空白に置き換えると、
+    対象にするどの版でも描画が変わるため、書かれたまま残します。
 
   [test: a `#` comment after U+2028, which joins no lines]
   [test: a `%%` comment line after U+2028, which joins the next line]
@@ -2197,9 +2193,8 @@ mermaid.js が受理します（詳しくは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-本文に文字がある未完の説明ブロックでも、mermaid.js の Db では、
-説明が空になります。
-閉じると本文が説明の値になるため、`}` は足しません。
+本文に文字がある未完の説明ブロックも、閉じると対象にするどの版でも、
+アクセシビリティのテキストが変わるため、`}` は足しません。
 
 [corpus fixture: sequence/db-acc-descr-block-unclosed]
 [corpus fixture: sequence/db-acc-descr-block-after-message]

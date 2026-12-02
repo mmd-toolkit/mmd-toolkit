@@ -151,14 +151,14 @@ Put the domain word on its own line.
 level deeper than its domain line, as Prettier prints the lines inside a block.
 The grammar requires no EOL between a domain and its items, adjacent strings or
 adjacent domains, so splitting these units keeps the Db. Keep empty strings,
-repeated items and multiline strings. For an empty string, mermaid.js records an
-empty-labeled item, and for repeated items it records a separate list entry for
-each occurrence. Removing an empty item or a duplicate changes the domain's item
-list in the Db. Comments, directives, blanks and hidden forms between items
-leave the sequence open. Protected or hidden inline neighbors take precedence;
-add no closing delimiter. The Cynefin grammar has no braces around a domain, and
-mermaid.js rejects braces used as domain delimiters, so no closing delimiter is
-added.
+repeated items and multiline strings. An empty string and each occurrence of a
+repeated item stay because deleting an occurrence changes the drawing in every
+version that counts. Removing an empty item or a duplicate changes the drawing
+in every version that counts. Comments, directives, blanks and hidden forms
+between items leave the sequence open. Protected or hidden inline neighbors take
+precedence; add no closing delimiter. The Cynefin grammar has no braces around a
+domain, and mermaid.js rejects braces used as domain delimiters, so no closing
+delimiter is added.
 
 [corpus fixture: cynefin/gram-domain-braces]
 
@@ -314,12 +314,12 @@ whitespace before the colon (step 3 of
 write a space after the colon write a space before it (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Retain an absent label, an empty quoted label and a whitespace-only label as
-distinct authored forms. For a whitespace-only transition label, mermaid.js
-records the space, while an empty or absent label has no label field in the Db.
-Removing that space would change the label, so a whitespace-only label stays.
-Hidden and global trivia gaps override ordinary spacing; before the label colon,
-a space between the endpoint name and a global directive keeps the name separate
-from the directive instead of joining them as `clear%%{wrap}%%`.
+distinct authored forms. A whitespace-only transition label stays because
+removing its space changes the SVG in every version that counts; empty and
+absent labels stay as written. Hidden and global trivia gaps override ordinary
+spacing; before the label colon, a space between the endpoint name and a global
+directive keeps the name separate from the directive instead of joining them as
+`clear%%{wrap}%%`.
 
 [corpus fixture: cynefin/db-empty-texts]
 
@@ -806,8 +806,8 @@ protection and change the next formatting. This preserves line placement without
 changing which node owns the form.
 
 Print each semicolon-protected stretch once, even when a native suffix keeps the
-same line. Retain that suffix at its owner; protection must not duplicate an
-item and change the Db.
+same line. Retain that suffix at its owner; duplicating an item before it
+changes the drawing in every version that counts.
 
 [fixture: cynefin/hidden-boundaries/semicolon-hidden-header-directive]
 

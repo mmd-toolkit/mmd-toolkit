@@ -124,10 +124,10 @@ as written.
 [fixture: packet/block-forms-and-order/equal-range-single]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
-Never merge or reconstruct statements from the Db: deleting empty assignments
-can change the final value. The mermaid.js Db records separate packet blocks for
-repeated labels at different positions; merging or deleting an occurrence
-changes those blocks.
+Never merge or reconstruct statements: deleting empty assignments changes the
+drawing in every version that counts. Repeated labels at different positions
+stay because merging or deleting an occurrence changes the drawing in every
+version that counts.
 
 [corpus fixture: packet/db-same-label]
 
@@ -348,9 +348,10 @@ gives one space between `title` and its value, as Prettier prints `return  x` as
 `return x;`, while keeping interior text, quotes and escapes, apart from a run
 of spaces and tabs inside the value, which is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-Quotes and backslashes are literal title text in the mermaid.js Db, so they
-remain as written. Removing quotes or decoding an escape changes the title. With
-no title text, spaces and tabs after `title` stand at the end of the line, where
+Quotes in title text stay because removing them changes the drawing in every
+version that counts; backslashes stay because every version that counts rejects
+decoding them. With no title text, spaces and tabs after `title` stand at the
+end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them. Never
 take a value from the next physical line, even across blank/comment/directive
 gaps. Keep empty final assignments and frontmatter fallback; protected
@@ -556,11 +557,11 @@ packet
 
 ### Multiline values
 
-Do not wrap components or values at printWidth: visible LF between block
-components rejects, and changing label line breaks changes its Db. Keep existing
-physical label lines, their continuation columns and internal blanks.
-Description bodies use the shared indentation above; hidden consumed LFs use
-their boundary rules.
+Do not wrap components or values at printWidth: every version that counts
+rejects a visible LF inserted between block components, and existing label line
+breaks stay as written. Keep existing physical label lines, their continuation
+columns and internal blanks. Description bodies use the shared indentation
+above; hidden consumed LFs use their boundary rules.
 
 [fixture: packet/multiline-values/long-no-wrap]
 

@@ -195,18 +195,17 @@ at the end of a line. Print a run of spaces and tabs inside the value as one
 space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and preserve quotes and backslashes, and all repeated assignments, including
-frontmatter fallback. The quotes and backslashes in a title are literal title
-characters in the Db read by mermaid.js. Removing the quotes or decoding a
-backslash sequence would change that title, so those characters stay as written.
-The pinned grammar never joins the next physical line into a title: even across
-blank/comment/directive gaps, a following section is a separate statement, and
-where the oldest version that counts reads it otherwise, the cases below say so.
-Protected trivia and semicolon groups take precedence. A whitespace character
-that is no space or tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to
-U+200A, U+202F, U+205F, U+3000, or U+FEFF) between the text and a `%%` comment
-stays where it is, with the spaces and tabs beside it printed as one space each:
-the oldest version that counts draws it as a part of the title, where the later
-versions trim it (see
+frontmatter fallback. The quotes in a title stay because removing them changes
+the drawing in every version that counts; backslash sequences stay because every
+version that counts rejects the decoded form. The pinned grammar never joins the
+next physical line into a title: even across blank/comment/directive gaps, a
+following section is a separate statement, and where the oldest version that
+counts reads it otherwise, the cases below say so. Protected trivia and
+semicolon groups take precedence. A whitespace character that is no space or tab
+(U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+202F, U+205F,
+U+3000, or U+FEFF) between the text and a `%%` comment stays where it is, with
+the spaces and tabs beside it printed as one space each: the oldest version that
+counts draws it as a part of the title, where the later versions trim it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The spaces and tabs on each side take the one-space form before a comment that
 stands after something on its line from
@@ -316,19 +315,17 @@ and that of an `accTitle` stays as written, since the browser shows it as a
 tooltip, and some of the versions of mermaid.js that count draw different text
 for `accTitle: A B` than for `accTitle: A   B` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Quotes and line-form braces remain text: they are characters of the value that
-mermaid.js keeps in the Db (`accDescr: { A }` has the description `{ A }`), and
-removing them is no kind of change of the Db that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-Repeated assignments and percent comment attachment remain. The pinned grammar
-never joins next-line values, including after blank/comment/directive gaps,
-because its composite line forms stop at physical EOL, but the oldest version
-that counts does: its lexer takes the whitespace after the `:` of an empty
-`accTitle:` or `accDescr:` for the line breaks too, and reads the next
-statement, after the blank lines and the comments and directives that mermaid.js
-removes first, as the value. That statement stays as written (`"A":1` is not
-printed `"A": 1`), as does the whitespace before a `%%` that follows an
-`accTitle` value, which that version reads as part of the title
+Quotes and line-form braces remain text because removing them changes the
+accessible text in every version that counts (`accDescr: { A }` has the
+description `{ A }`). Repeated assignments and percent comment attachment
+remain. The pinned grammar never joins next-line values, including after
+blank/comment/directive gaps, because its composite line forms stop at physical
+EOL, but the oldest version that counts does: its lexer takes the whitespace
+after the `:` of an empty `accTitle:` or `accDescr:` for the line breaks too,
+and reads the next statement, after the blank lines and the comments and
+directives that mermaid.js removes first, as the value. That statement stays as
+written (`"A":1` is not printed `"A": 1`), as does the whitespace before a `%%`
+that follows an `accTitle` value, which that version reads as part of the title
 (`accTitle: Value   %% note`), and before a `%%{` that no word character follows
 after its whitespace, such as `%%{}%%`, which it reads as text too
 (`accTitle: Value   %%{}%%`), and so does a whitespace character that is no
@@ -922,18 +919,23 @@ as in a flowchart, a form decided under
 a pie chart too. Keep physical label lines, their continuation columns and
 internal blanks; description bodies follow
 [Description blocks](#description-blocks). Line breaks inside a quoted label are
-label content for mermaid.js. Keeping physical label lines and internal blank
-lines preserves that content in the Db; removing an internal blank line would
-change the label. Do not reflow long statements at printWidth or wrap section
-components. A visible line break between a slice's quoted label, colon and
-number makes mermaid.js reject the section, so these components stay together
-even when the statement exceeds `printWidth`. Preserve insertion order,
+label content for mermaid.js. Do not reflow long statements at printWidth or
+wrap section components. A visible line break between a slice's quoted label,
+colon and number makes mermaid.js reject the section, so these components stay
+together even when the statement exceeds `printWidth`. Preserve insertion order,
 duplicate converted labels, prototype/numeric-looking keys, repeated/empty
 common assignments and zero/small slices; reconstructing the resolved Map can
 change the first value. Prototype-looking labels name real slices in mermaid.js,
-and numeric-looking labels keep Map insertion order. Keeping those entries and
-their order preserves the sections in the Db; dropping entries or reordering
-them as object keys would change the sections or their order.
+and numeric-looking labels keep Map insertion order. Insertion order stays
+because reordering changes the drawing in 11.17.2, 12.0.0 and 12.3.0; duplicate
+converted labels stay as written; prototype-looking keys stay because dropping
+them changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; numeric-looking
+keys keep their order because reordering them changes the drawing in 11.17.2,
+12.0.0 and 12.3.0; repeated common assignments stay because dropping them
+changes the accessible text in every version that counts; empty common
+assignments stay because dropping them changes the accessible text in 11.7.0,
+11.17.2, 12.0.0 and 12.3.0; zero and small slices stay because dropping them
+changes the drawing in every version that counts.
 
 [corpus fixture: pie/db-prototype-labels] [corpus fixture:
 pie/db-numeric-label-order]

@@ -667,16 +667,11 @@ all in lower case. `box rgb(33,66,99) Team (x)` stays as written, since the
 pattern of mermaid.js reads up to the last `)`, and so do
 `box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`, and a `rect` with more text
 than the function. The whitespace before a comma, immediately after the opening
-`(`, and immediately before the closing `)` stays as written. In a `rect`,
-`rgb(191 ,223 ,255)` keeps the spaces before the commas, since some of the
-versions of mermaid.js that count read `rgb(191, 223, 255)` as a different
-message value in the Db (see
+`(`, and immediately before the closing `)` stays as written. The whitespace
+immediately after the `(` and before the `)` of a `rect` stays too, since every
+version that counts draws another `fill` attribute for `rect rgb( 1,2,3)` and
+`rect rgb(1,2,3 )` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The whitespace immediately after the `(` and before the `)` of a `rect` stays
-too, since every version that counts draws another `fill` attribute for
-`rect rgb( 1,2,3)` and `rect rgb(1,2,3 )` (see the same table). In a `box` they
-stay for the same reasons, and so does the whitespace before a comma, which
-changes `boxes[0].fill` in the Db with the same drawing.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept] [fixture:
@@ -1170,11 +1165,11 @@ sequenceDiagram
 ```
 
 A title with a comment line between its keyword and text keeps its complete
-source, including the text's indentation: that whitespace is part of the Db
-title (see [Multi-line statements](#multi-line-statements)). The comment line is
-removed before mermaid.js reads the text, so the line after it is the title;
-printed after the one space, the comment would stand on the line of the keyword,
-and the next line would be read as a statement, which is rejected (see
+source, including the text's indentation (see
+[Multi-line statements](#multi-line-statements)). The comment line is removed
+before mermaid.js reads the text, so the line after it is the title; printed
+after the one space, the comment would stand on the line of the keyword, and the
+next line would be read as a statement, which is rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
@@ -1725,8 +1720,9 @@ characters as escapes too (see
   - `accTitle` and a line of `accDescr`: the `#` and what follows are part of
     the value.
   - A `title`, and a `box` that has a text: the text holds the character. The
-    title of the Db ends with it, and the fill of a box whose text holds it is
-    `transparent` in that Db.
+    character at the end of a title stays as written; in the color text of a box
+    it stays as written because replacing it with a space changes the drawing in
+    every version that counts.
 
   [test: a `#` comment after U+2028, which joins no lines] [test: a `%%` comment
   line after U+2028, which joins the next line] [test: a `%%` comment line after
@@ -2147,9 +2143,8 @@ and its body lines stand one level inside the statement as in a closed block; no
 `}` is added. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 this level: mermaid.js reads these lines without their indentation, so they are
 lines inside a block, one level deeper than the line that opens it. An
-unfinished description block sets an empty description in the mermaid.js Db even
-when its body contains text; closing it would set the description from that
-text, so no `}` is added.
+unfinished description block receives no `}` because closing it changes the
+accessible text in every version that counts, even when its body contains text.
 
 [corpus fixture: sequence/db-acc-descr-block-unclosed] [corpus fixture:
 sequence/db-acc-descr-block-after-message]

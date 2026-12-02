@@ -476,7 +476,8 @@ touches the type, however it was written.
 The keys are separated by a `,` followed by one space, with no space before it,
 as Prettier prints a comma where mermaid.js reads the list the same
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and keep the case
-in which they are written, since the Db keeps it.
+in which they are written, because changing it changes the drawing in every
+version that counts, including with the layout `dagre` in 12.0.0 and 12.3.0.
 
 [fixture: attribute-spacing/keys-comma-space] [fixture:
 attribute-spacing/keys-case-kept]
@@ -489,12 +490,14 @@ between values that follow one another, as Prettier prints the CSS
 
 [fixture: attribute-spacing/comment-one-space]
 
-The text of a type or a name is kept as written, except that a run of spaces and
-tabs inside a tilde word or a backquoted word is printed as one space (see
+The text of a type is kept as written because trimming its inner padding changes
+the drawing in every version that counts, including with the layout `dagre` in
+12.0.0 and 12.3.0, except that a run of spaces and tabs inside a tilde word is
+printed as one space. A name stays as written except that a run of spaces and
+tabs inside a backquoted word is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and the text of a comment is kept, since the Db holds the type, the name, and
-the comment of an attribute as written. Rule 1 does not decide the inside of a
-tilde word or a backquoted word
+and the text of a comment stays as written. Rule 1 does not decide the inside of
+a tilde word or a backquoted word
 ([A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed] [fixture:
@@ -1294,11 +1297,15 @@ and tokens that touch keep touching, unless a rule below says otherwise.
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/touching-kept]
 
-A keyword keeps the case in which it is written (`SUBGRAPH`, `END`, `DIRECTION`,
-`CLASS`, `CLASSDEF`, and `STYLE`: see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)), and so do the
-keys of an attribute, which the Db keeps. The words of a relationship are
-printed as symbols (see [Relationship spacing](#relationship-spacing)).
+`SUBGRAPH` and `END` keep their written case because lowercasing them changes
+the drawing in 10.9.8 and 11.7.0; `DIRECTION` keeps its written case because
+lowercasing it changes the drawing in 10.9.8; `CLASS`, `CLASSDEF` and `STYLE`
+keep their written case (see
+[Keywords in one case](./compatibility.md#keywords-in-one-case)); the keys of an
+attribute keep their written case because changing it changes the drawing in
+every version that counts, including with the layout `dagre` in 12.0.0 and
+12.3.0. The words of a relationship are printed as symbols (see
+[Relationship spacing](#relationship-spacing)).
 
 [fixture: whitespace-between-tokens/keyword-case-kept] [fixture:
 relationship-spacing/cardinality-words-case-one-form]
@@ -2100,8 +2107,7 @@ block is printed in the one-line form with the colon that the examples write
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it, as the colon of a key does (see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)); the text is
-without the whitespace at its ends, which the Db does not hold (for the
-description, see
+without the whitespace at its ends (for the description, see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: accessibility-statements/title-and-description] [corpus fixture:
@@ -3157,9 +3163,7 @@ after them. The `;` is handled as follows.
   `;` stays only where whitespace that is no space, tab, vertical tab, or form
   feed stands between the character and the `;` on the line of the style.
   Otherwise it is dropped with the character, as it is where a statement or the
-  end of the text follows without a comment line. A vertical tab and a form feed
-  that stand after the U+2028 or U+2029 are no text of the style in the Db of an
-  ER diagram, which is why they are no reason to keep the `;`.
+  end of the text follows without a comment line.
 
 So wherever the `;` is dropped, the U+2028 or U+2029 before it is dropped with
 it, also where other whitespace stands between them, and the statement is

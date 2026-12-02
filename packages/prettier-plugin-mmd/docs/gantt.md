@@ -5,8 +5,8 @@ Japanese version: [gantt.ja.md](./gantt.ja.md)
 How prettier-plugin-mmd formats a Gantt chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. Many values of a Gantt chart keep the
-whitespace at their ends in the Db, so they are printed as written; the rules
-say which whitespace is formatted.
+whitespace at their ends because removing it changes the drawing in every
+version that counts; the rules say which whitespace is formatted.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -341,10 +341,9 @@ gantt
 ### Task data
 
 A task is printed as its description, the colon, and its items. The text of the
-description is printed as written, and the whitespace between it and the colon
-is part of the description, which the Db keeps, so `A task           :a1` and
-`A task :a1` are two descriptions to mermaid.js. It draws the same chart
-whatever that whitespace is (see
+description is printed as written, with the whitespace before its colon
+formatted as described below. Mermaid.js draws the same chart whatever that
+whitespace is (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)),
 so the printer sets it, as the next paragraphs say.
 
@@ -774,7 +773,7 @@ of the text; the value of `todayMarker` ends at a `;`, and the value of
 
 Only the one whitespace character that separates the keyword from its value is
 formatted: one space stands there, whatever it was written, a tab or a line
-feed: the character is not in the Db, and the separator has one form.
+feed.
 
 [fixture: settings/one-space-after-keyword] [fixture:
 settings/value-on-next-line]
@@ -1147,9 +1146,9 @@ prints `a  in   b` as `a in b`).
 click-statements/parts-over-lines-joined]
 
 A `,` between ids touches the ids on both sides, since a space ends the id text,
-and an empty id stays. Mermaid.js records empty items in the id text of a click
-call in the Db, and an empty id can name a task whose id is empty. Removing an
-empty id changes that recorded text, so empty ids stay as written.
+and an empty id stays. Empty items in the id text of a click call stay because
+removing them changes the drawing in every version that counts; an empty id can
+name a task whose id is empty.
 
 [corpus fixture: gantt/db-click-call-ids-empty-id] [corpus fixture:
 gantt/db-click-empty-id]
@@ -1483,14 +1482,14 @@ quoted strings, call names and arguments remain whole.
 click-statements/trivia-continuation-under-section]
 
 Titles, sections, settings and tasks keep their original multiline trivia
-layout: their value padding is part of the Db. In a statement that formats its
-trivia lines, such as a click statement, a line break stays where joining it,
-with one space or with nothing, could change which `;` the line rule ignores,
-and where a `;` ends the last line; any other line break is joined as usual,
-also in a statement that holds a `;`. In a click statement, such a line break
-keeps the link: `click style`, a line break, and `href "x:#y;#z"` link a task
-`style` to a text in which `#y;` stays encoded, while the statement on one line
-links it to `x:#y#z`, in every version that counts (see
+layout. In a statement that formats its trivia lines, such as a click statement,
+a line break stays where joining it, with one space or with nothing, could
+change which `;` the line rule ignores, and where a `;` ends the last line; any
+other line break is joined as usual, also in a statement that holds a `;`. In a
+click statement, such a line break keeps the link: `click style`, a line break,
+and `href "x:#y;#z"` link a task `style` to a text in which `#y;` stays encoded,
+while the statement on one line links it to `x:#y#z`, in every version that
+counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region or a U+FEFF list separator also keeps the original
@@ -1678,8 +1677,7 @@ A U+2028 or U+2029 between them stays where it is.
 between the parentheses of a blank Gantt callback]
 
 Arguments with a comment line or a directive among them are printed as written
-through the `)`: the whitespace before the `)` is part of the arguments in the
-Db, so a comment line before the `)` must not indent it.
+through the `)`.
 
 [fixture: click-statements/callback-args-comment-line-kept]
 

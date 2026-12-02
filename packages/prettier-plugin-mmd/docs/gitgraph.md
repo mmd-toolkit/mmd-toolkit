@@ -282,8 +282,7 @@ gitGraph
 ### Messages
 
 Keep the bare quoted message and explicit `msg:` forms, including empty and
-repeated messages. Their introducer is kept as written. The Db summary omits
-message text, so summary equality does not authorize changing or deleting it.
+repeated messages. Their introducer is kept as written.
 
 [fixture: gitgraph/messages/message-forms] [fixture:
 gitgraph/messages/message-empty]

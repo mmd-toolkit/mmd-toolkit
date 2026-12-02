@@ -347,9 +347,10 @@ A directive in the gap is placed as under [Directives](#directives).
 
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
-The annotation line in a body is not an annotation of this kind: its text is
-part of the Db, and it stays as written (see [Member lines](#member-lines)). A
-U+2028 or U+2029 stays where it is.
+The annotation line in a body is not an annotation of this kind: it stays as
+written because removing its inner margins changes the drawing in every version
+that counts, also with the layout `dagre` in 12.0.0 and 12.3.0 (see
+[Member lines](#member-lines)). A U+2028 or U+2029 stays where it is.
 
 [test: U+2028 before the `<<` of a class annotation]
 
@@ -641,11 +642,10 @@ A U+2028 or U+2029 between them stays where it is.
 between the parentheses of a blank class callback]
 
 Arguments with a comment line or a directive among them are printed as written
-through the `)`: the whitespace before the `)` is part of the arguments in the
-Db, so a comment line before the `)` must not indent it.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written: the arguments are a value that spreads over several lines, whose text
-stays as written, as the text inside a template literal of JavaScript does.
+through the `)`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+keeps them as written: the arguments are a value that spreads over several
+lines, whose text stays as written, as the text inside a template literal of
+JavaScript does.
 
 [fixture: whitespace-between-tokens/callback-args-comment-line-kept] [fixture:
 whitespace-between-tokens/callback-name-kept] [fixture:
@@ -1007,9 +1007,9 @@ classDiagram
 
 ### Generic types
 
-A generic type is kept as written, from its first `~` to its second: the
-whitespace between them is part of the type in the Db, so `List~ T ~` has the
-type `" T "`, written as a string, with a space on each side of the `T`.
+A generic type is kept as written, from its first `~` to its second: removing
+the spaces around `T` in `List~ T ~` changes the drawing in every version that
+counts, also with the layout `dagre` in 12.0.0 and 12.3.0.
 
 [fixture: generic-types/kept] [fixture: generic-types/class-with-body-kept]
 [fixture: generic-types/in-member-and-note-kept] [fixture:
@@ -1520,12 +1520,14 @@ with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this depth when the `{` stands on the `accDescr` line: it puts the closing
 line at the level of the opening line, as Prettier prints the closing line of a
 block. Mermaid discards this indentation from the description. In an `accDescr`
-body, mermaid.js keeps spaces and tabs after text and before an interior line
-break in the description's Db text, so they stay as written. A string, a
+body, spaces and tabs after text and before an interior line break stay as
+written because removing them changes the accessible text in every version that
+counts, also with the layout `dagre` in 12.0.0 and 12.3.0. A string, a
 backquoted name, and a generic type written over several lines are kept as
-written too. Line feeds and indentation inside a note string or a backquoted
-class name are part of the note text or class name in mermaid.js's Db. Joining
-or reindenting those lines changes that text, so they stay as written.
+written too. Line feeds inside a note string stay as written because joining the
+lines changes the drawing in every version that counts, also with the layout
+`dagre` in 12.0.0 and 12.3.0; indentation inside a backquoted class name stays
+as written.
 
 [corpus fixture: class/lex-string-multi-line]
 

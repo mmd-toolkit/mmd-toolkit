@@ -75,9 +75,10 @@ opening brace with the initial keyword.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body one
 level deeper, as Prettier prints the lines inside a block. Do not change a value
 spanning that line or protected source boundaries. A quoted alias description
-includes its internal line breaks and margins in the Db. Changing them changes
-the stored description, so they stay as written when a header continues across
-trivia.
+includes its internal line breaks and margins in the Db. Internal line breaks
+stay as written when a header continues across trivia because changing them
+changes the drawing in every version that counts, including with the layout
+`dagre` in 12.0.0 and 12.3.0; internal margins stay as written.
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
 
@@ -675,13 +676,14 @@ composite state `x""`, and `state x "" {` the composite state `x`.
 The keywords of the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 are printed in the case shown there (`STATE A {` is `state A {`, `DIRECTION lr`
-is `direction LR`, `<<CHOICE>>` is `<<choice>>`). mermaid.js reads them in any
-case and the Db is the same. A keyword that the table does not list keeps the
-case in which it is written (`STYLE`, `CLASSDEF`, and `HIDE EMPTY DESCRIPTION`).
-`STYLE` and `CLASSDEF` are read by mermaid.js with a rule of its own (see
+is `direction LR`, `<<CHOICE>>` is `<<choice>>`). A keyword that the table does
+not list keeps the case in which it is written (`STYLE`, `CLASSDEF`, and
+`HIDE EMPTY DESCRIPTION`). `STYLE` and `CLASSDEF` are read by mermaid.js with a
+rule of its own (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)). The position
-of a note, such as `Left Of`, is part of the diagram as written: the Db keeps it
-as written.
+of a note, such as `Left Of`, stays as written because changing it changes the
+drawing in every version that counts, including with the layout `dagre` in
+12.0.0 and 12.3.0.
 
 [fixture: whitespace-between-tokens/keyword-case-one-form] [fixture:
 whitespace-between-tokens/keyword-case-more-one-form] [fixture:
@@ -1117,11 +1119,9 @@ notes/heading-at-paragraph-boundary-kept] [fixture: notes/markdown-code-kept]
 [fixture: notes/single-markup-row] [test: U+00A0 at the start of a later note
 row]
 
-Mermaid trims the first-line margin before storing the note, so this step keeps
-the raw Db identical even for HTML or Markdown. Keep every later margin as
-written; for example, indenting the inside of `<pre>` can change the drawing. A
-blank first row or leading whitespace other than ASCII spaces and tabs keeps its
-source.
+Keep every later margin as written; for example, indenting the inside of `<pre>`
+can change the drawing. A blank first row or leading whitespace other than ASCII
+spaces and tabs keeps its source.
 
 [fixture: notes/html-note-kept] [fixture: notes/html-pre-first-line] [fixture:
 notes/whitespace-only-body] [fixture: notes/html-break-first-line] [fixture:
@@ -1378,10 +1378,8 @@ stateDiagram-v2
 ### Aliases
 
 The string, the `as`, and the id of an alias definition have one space between
-them, also where they were written touching: mermaid.js reads `"d"as A` as it
-reads `"d" as A`, so the Db is the same, and the words of the statement stand
-apart in one form (`asA` is no `as`). Prettier separates a keyword between two
-things with one space on each side;
+them, also where they were written touching. Prettier separates a keyword
+between two things with one space on each side;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the alias `as`
 the same spacing.
 
@@ -1456,11 +1454,7 @@ stateDiagram-v2
 ### Pseudostates
 
 A pseudostate mark, `<<fork>>`, `<<join>>`, `<<choice>>`, or the same words in
-`[[ ]]`, has one space before it, also where it was written touching its name:
-mermaid.js reads the name without the whitespace at its end, so
-`state f1<<fork>>` is read as `state f1 <<fork>>` and the Db is the same; the
-mark stands apart from the name in one form, as the words of an alias definition
-do.
+`[[ ]]`, has one space before it, also where it was written touching its name.
 
 [corpus fixture: state/lex-fork-spaced-id] [corpus fixture:
 state/lex-choice-square-brackets] [fixture: pseudostates/mark-spaced] [fixture:
@@ -1748,12 +1742,11 @@ multi-line-values/accdescr-block-empty-and-comment-lines-kept]
 A closed block with no text prints `{}` internally: `accDescr { }` becomes
 `accDescr {}`, including whitespace runs, line breaks and Unicode whitespace
 (also U+2028 and U+2029) inside the braces; an already empty interior stays
-empty, and the keyword and opening brace have one space between them. There is
-no text for interior whitespace to surround, so the Db-equal choice follows
-[flowchart's accessibility lines](./flowchart.md#accessibility-lines), agentflow
-and usecase. An `accDescr` opening brace starts a block after its keyword, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that brace one
-space before it. A prior description stays in the Db.
+empty, and the keyword and opening brace have one space between them. The form
+follows [flowchart's accessibility lines](./flowchart.md#accessibility-lines),
+agentflow and usecase. An `accDescr` opening brace starts a block after its
+keyword, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+that brace one space before it. A prior description stays in the Db.
 
 [fixture: multi-line-values/empty-description-interiors] [test: accessibility
 revisions: state empty-description-nbsp]
@@ -1853,8 +1846,7 @@ ignores it: no whitespace lies between the `:` and the later `#`.
 [Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
 diagrams drop this statement terminator too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this form. Removing this terminator leaves the Db unchanged, also with several
-styles.
+this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -1891,14 +1883,13 @@ it as a state of its own (see
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-terminators]
 
 Keep `classDef c fill:red;;`, `classDef c ;` and `style A fill : #f00;`; they do
-not meet these conditions. In `classDef c ;`, mermaid.js removes the first
-semicolon from the present style text, leaving an empty style entry in the Db.
-Dropping that source semicolon leaves no style entry, so the semicolon stays. In
-`style A fill : #f00;`, mermaid.js reads the `#` and the `;` as an escaped
-character, so the style that the Db holds, and the drawing, differ from those of
-`style A fill : #f00`; the semicolon stays too. The same holds for
-`style A fill: #f00;`: every version that counts draws another figure without
-the `;`, and the Db holds another style (see
+not meet these conditions. In `classDef c ;`, the semicolon stays because
+dropping it changes the SVG in every version that counts, including with the
+layout `dagre` in 12.0.0 and 12.3.0. In `style A fill : #f00;`, mermaid.js reads
+the `#` and the `;` as an escaped character, so the style that the Db holds, and
+the drawing, differ from those of `style A fill : #f00`; the semicolon stays
+too. The same holds for `style A fill: #f00;`: every version that counts draws
+another figure without the `;`, and the Db holds another style (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/db-classdef-semicolon-in-each-part] [corpus fixture:

@@ -237,15 +237,12 @@ trivia stand one level inside the field.
 fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
 [fixture: fields/value-after-one-space]
 
-The whitespace at the ends of an unquoted value is not in the Db and is dropped;
-a run of spaces and tabs inside the value, or between the quotes of a string, is
-in the Db and is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The field colon is a key colon, and Prettier removes trailing spaces and tabs;
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes the
 padding outside an unquoted value. Internal runs of spaces and tabs inside
 quoted and unquoted single-line values are printed as one space, subject to the
-cited exclusions.
+exclusions in
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: fields/value-outer-whitespace-dropped] [fixture:
 fields/value-inner-runs-collapsed] [fixture:
