@@ -2230,7 +2230,14 @@ diagram or the input would be rejected:
 
 - a line that holds U+2028 or U+2029;
 
-- a statement protected by a semicolon line or a joining comment region;
+- a statement protected by a semicolon line or a joining comment region,
+  although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+  space on each side of a transition arrow, as another mark between two things,
+  and the released version does not print that spacing inside a protected
+  transition;
+
+  [fixture:
+  statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - the whitespace before the first line break of a gap containing trivia;
 

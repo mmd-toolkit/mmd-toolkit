@@ -99,14 +99,20 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-When such a line is the line of the header, the statements stay on the header's
-line. A `;` that the rule ignores at the end of the line is dropped, and the
-line that is printed has no `;` for the rule to read, so its whitespace is
-formatted as anywhere else.
+One space separates a title in quotes from the plot after it on such a line: the
+closing quote and the plot keyword already mark where the plot starts, so a
+wider gap adds no boundary. When such a line is the line of the header, the
+statements stay on the header's line. A `;` that the rule ignores at the end of
+the line is dropped, and the line that is printed has no `;` for the rule to
+read, so its whitespace is formatted as anywhere else, with one space between
+successive values and before their value list, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints values that
+follow one another.
 
 [fixture:
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
+statements-one-per-line/line-rule-title-plot-gap-one-space] [fixture:
 statements-one-per-line/line-rule-line-after-the-header-kept-together] [fixture:
 statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture:

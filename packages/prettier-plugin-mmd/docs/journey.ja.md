@@ -155,9 +155,11 @@ mermaid.js の行の規則は、`style`、その後の `:`、
 `A;B: 5` だけの行は拒否されます。
 `;` がタスクのテキストを終わらせ、どの規則にも取られないからです。
 そのため、そのような行の文はその行に残し、文の間の空白はほかと同じに整形し、
-`;` は書かれたまま残します。
+`;` は書かれたまま残し、説明ブロックと後続のタスクの間は空白 1 つにします。
+閉じる `}` がすでにタスクの始まりを示すので、隙間を広げても境界は増えません。
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/protected-description-task-gap]
 
 入力
 ([statements-one-per-line/description-block-then-task-input.mmd](../tests/fixtures/journey/statements-one-per-line/description-block-then-task-input.mmd)):

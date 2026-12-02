@@ -246,13 +246,18 @@ mermaid.js が拒否します。
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace, after a tilde in an attribute block, in a subgraph]
 
 `}` が、書かれたまま残る行にあるブロックは、`A {`、改行、`}1b` のように、
-属性があれば、その行と一緒に書かれたままにします。
+属性があれば、その行と一緒に書かれたままにしますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、値が続く並びとして、
+属性の各部分の間に空白 1 つを与え、
+リリース版はそのようなブロックでこの形を印字しません。
 空のブロックは、上と同じに印字します。
 
+[fixture: attribute-blocks/written-line-closing-brace]
 [fixture: attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
 [fixture: attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
 
-そのような行で書かれたまま残るもの、つまり `}` を含む行にあるブロックの属性と、
+属性の各部分の間の空白を除き、そのような行で書かれたまま残るもの、
+つまり `}` を含む行にあるブロックの属性と、
 `end` を含む行にある subgraph の形は、
 [印字する形の決め方](./printed-form.ja.md) のどの規則も与えません。
 今ある形は、決まるまで残します。
@@ -3529,7 +3534,9 @@ U+2028 か U+2029 の後のコメント領域が前後の行と結ぶ行にあ�
 [test: an attribute that goes on over a line, and an attribute after it, after a comment line after U+2028 inside the name of an ER entity]
 
 同じ行で別の文の後に立つエンティティと、行が続く名前の後に立つエンティティも、
-同じように印字します。
+同じように印字しますが、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+ブロックを開く `{` の前に空白 1 つを与え、
+リリース版はそのような行でこの形を印字しません。
 `{` までは、その前の隙間と一緒に書かれたままで、属性と `}` は、
 ほかのエンティティと同じ位置に置きます。
 ただし `}` が、書かれたまま残る行にあるときは、

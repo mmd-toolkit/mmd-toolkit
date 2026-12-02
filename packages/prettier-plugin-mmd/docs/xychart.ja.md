@@ -105,12 +105,20 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 の[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
 `;` は、書かれたままにします（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) を参照）。
+そのような行では、
+引用符付きのタイトルとその後のプロットの間を空白 1 つにします。
+閉じる引用符とプロットのキーワードがすでにプロットの始まりを示すので、
+それより広い隙間は境界を示すために要りません。
 その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
 行の末尾にある、規則が無視する `;` は落とします。
-印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。
+印字した行には規則が読む `;` がないので、その空白はほかと同じに整え、
+続けて並ぶ値の間と値リストの前は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が続けて並ぶ値を印字するように、
+空白 1 つにします。
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
+[fixture: statements-one-per-line/line-rule-title-plot-gap-one-space]
 [fixture: statements-one-per-line/line-rule-line-after-the-header-kept-together]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-becomes-one-space]
