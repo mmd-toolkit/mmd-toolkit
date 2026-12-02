@@ -137,13 +137,13 @@ block inside a `subgraph` of a flowchart, a swimlane diagram, or an ER diagram,
 or inside a `flow` of an agentflow diagram, whose text mermaid.js also reads,
 without the whitespace at its ends, as a node of the subgraph or the flow, with
 the columns of its later lines. So does the whitespace at the end of a line of a
-value that spreads over several lines, where the Db holds it, as Prettier keeps
-the whitespace at the end of the lines inside a template literal: the
-description of a requirement diagram with `x` and two spaces before a line break
-is another description than the one without them. Where the formatter aligns
-such lines, as the rules of [Notes](./state.md#notes) align the later lines of a
-note and those of [Data blocks](./eventmodeling.md#data-blocks) the body of a
-`data` block, the Db changes in a kind that
+value that spreads over several lines, where mermaid.js draws it, as Prettier
+keeps the whitespace at the end of the lines inside a template literal: a
+requirement diagram with `x` and two spaces before a line break is drawn with
+another description than the one without them. Where the formatter aligns such
+lines, as the rules of [Notes](./state.md#notes) align the later lines of a note
+and those of [Data blocks](./eventmodeling.md#data-blocks) the body of a `data`
+block, the Db changes in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 allows, and the alignment is not the form that this row gives. Which form such
 lines get is not decided where the aligned form, or the form that keeps the
@@ -187,6 +187,15 @@ the line that opens its block, as the closing line does in this row. This form
 corrects the form of this row, as AGENTS.md (item 4) says of a rule whose form
 reads worse than another form that draws the same (see
 [Indentation](./eventmodeling.md#indentation)).
+
+The whitespace at the end of a line of text of a description block of a timeline
+diagram stays as written, as it does in the other diagram types, where
+mermaid.js draws it, though the figure of a timeline diagram does not show the
+description. The form is that of the other diagram types: no kind of exception
+is made for the one diagram type whose figure shows no description. This form
+corrects the form of this row, as AGENTS.md (item 4) says of a rule whose form
+reads worse than another form that draws the same (see
+[Multi-line values](./timeline.md#multi-line-values)).
 
 A keyword stands between two things (`a in b`) or before what it takes
 (`return x`, `typeof y`, `throw e`, and in CSS `@media screen` and

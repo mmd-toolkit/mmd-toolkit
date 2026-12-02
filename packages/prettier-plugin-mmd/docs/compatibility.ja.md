@@ -969,9 +969,10 @@ mermaid.js は、`accTitle`、`accDescr`、`direction`、`click`、`call`、
 説明ブロック（`accDescr { … }`）のテキストの各行の行末の空白とタブを、
 最後のテキストの行を除いて、書かれたまま残します。
 最後のテキストの行は、図種ごとの文書が別に扱います。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は行末の空白とタブを与えず、
-Db が持つ空白は書かれたまま残します。
-そのため形は、mermaid.js がその空白をどう扱うかで決まります。
+[[規則 1](./printed-form.ja.md#1-記号の横の空白)は行末の空白とタブを与えません。
+mermaid.js が違うものとして描く書き方は書かれたまま残し、
+空白がテキストの一部である説明（図のアクセシビリティのテキスト）はそうです。
+そのため形は、mermaid.js がその空白をどう描くかで決まります。
 
 次の図種ごとのテキスト（`accDescr {`、改行、`x` と空白 2 つ、改行、
 空白 2 つだけの行、改行、`y` と空白 2 つ、改行、`}`）を、
@@ -1001,7 +1002,7 @@ Db が持つ空白は書かれたまま残します。
 | [sequence](./sequence.ja.md#複数行の値)                 | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: sequence/multi-line-values/block-trailing-whitespace]                         |
 | [state](./state.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: state/multi-line-values/block-trailing-whitespace]                            |
 | [swimlane](./flowchart.ja.md#アクセシビリティの行)      | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: flowchart/accessibility-lines/swimlane-block-trailing-whitespace]             |
-| [timeline](./timeline.ja.md#複数行の値)                 | 持つ                         | なし：図は同じ                   | 書かれたまま                            | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
+| [timeline](./timeline.ja.md#複数行の値)                 | 持つ                         | なし：図に説明が出ない           | 書かれたまま。ほかの図種と同じ          | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
 | [usecase](./usecase.ja.md#direction-and-accessibility)  | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: usecase/direction-and-accessibility/acc-descr-line-trailing-spaces-kept]      |
 | [xychart](./xychart.ja.md#アクセシビリティの文)         | 持つ                         | ブロックを最後まで読むすべての版 | 書かれたまま                            | [fixture: xychart/accessibility-statements/block-trailing-whitespace]                   |
 | [architecture](./architecture.ja.md#description-blocks) | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: architecture/description-blocks/block-trailing-whitespace]                    |

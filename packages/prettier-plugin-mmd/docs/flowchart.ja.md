@@ -2267,10 +2267,10 @@ flowchart LR
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-flowchart と swimlane 図では、Db は行末の空白を持つので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
-Prettier が JavaScript のテンプレートリテラルの中の行末の空白を残すのと同じく、
-それを書かれたまま残します。
+flowchart と swimlane 図では、規則 1 は行末にあたる所に空白を与えませんが、
+数えるどの版も、
+flowchart と swimlane 図の行末に空白やタブのあるテキストの説明を、
+ない説明とは違うものとして描くので、それらは書かれたまま残ります。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
@@ -2290,8 +2290,7 @@ YAML と Markdown では残します。
 詳しくは
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照してください。
-ほかの行の行末では Db がそれを持つので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白) が書かれたまま残します。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
 
 [fixture: accessibility-lines/block-trailing-whitespace]
 [fixture: accessibility-lines/block-trailing-tab]

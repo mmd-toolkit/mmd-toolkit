@@ -1262,10 +1262,10 @@ a block, one level deeper than the line that opens it. mermaid.js discards the
 indentation after a line feed from the description. Line breaks and directive
 interiors stay written. Keep line breaks and interior blank lines, and the
 whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. The Db holds the whitespace at the end of
-a line of text, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-keeps it as written, as Prettier keeps the whitespace at the end of the lines
-inside a template literal of JavaScript (see
+whitespace only becomes an empty line. Rule 1 gives the end of a line the form
+none, but every version that counts draws a description with the spaces or tabs
+at the end of a line of text differently from one without them, so they stay as
+written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1278,14 +1278,13 @@ text, such as a no-break space, a form: Prettier removes it from the end of a
 line in JavaScript and keeps it in YAML and Markdown. The released version drops
 it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the Db holds it, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written. The whitespace at the end of the last line of text
+is dropped where the closer stands on a line of its own, and is printed as one
+space where the closer follows it on that line. A separate `}` aligns with its
+statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+depth when the `{` stands on the `accDescr` line: it puts the closing line at
+the level of the opening line, as Prettier prints the closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept] [fixture:
