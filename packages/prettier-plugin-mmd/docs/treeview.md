@@ -10,6 +10,11 @@ tree supplies the forest column plan, and the source supplies the mode. Inputs
 the parser rejects are reported as syntax errors in standalone files and left to
 the Markdown host in fences. See [compatibility](./compatibility.md).
 
+11.14.0, the first version with the treeView diagram, reads a name in quotes
+only. It rejects both forms of a text with a bare name, so it shows no
+difference for such a text, and a sentence that names versions for a bare name
+names 11.17.2, 12.0.0, and 12.3.0.
+
 ## Rules
 
 ### Header
@@ -301,8 +306,8 @@ treeview/statements-one-per-line/review159-box-quoted-unprefixed-leading-ps]
 A branch whose name is a `;` alone is a node: nothing follows its prefix, and
 the prefix is drawn like any other. The treeview specification reads the `;`
 after a branch prefix as the node's bare name. Removing its only branch prefix
-would move that node to the top level and change the drawing in every version
-that counts, so the prefix remains.
+would move that node to the top level and change the drawing in 11.17.2, 12.0.0,
+and 12.3.0, so the prefix remains.
 
 [fixture: treeview/branch-prefixes/branch-semicolon-name]
 
@@ -1467,8 +1472,8 @@ treeView-beta
 
 Keep every class, icon and description occurrence in order, including
 overwritten assignments and empty resets. Moving a later class, icon or
-description annotation into a description changes the drawing in every version
-that counts.
+description annotation into a description changes the drawing in 11.17.2,
+12.0.0, and 12.3.0.
 
 [fixture: treeview/repeated-annotations/repeat-class]
 
@@ -1764,7 +1769,7 @@ trimmed by mermaid.js without changing the figure, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects a line
 without that tail. Percent text and annotation-looking text after `##` stay in
 the description because treating them as separate comments or annotations
-changes the drawing in every version that counts. Null stays null. Internal
+changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Null stays null. Internal
 whitespace changes can change the description. The gap before `##` follows
 Annotation gaps.
 
@@ -1806,10 +1811,11 @@ Keep complete bare-name and StringLiteral source spans: empty names,
 backslashes, internal whitespace, the whitespace inside quotes, HTML/entity
 spelling and directory slashes; only the spaces and tabs at the end of a bare
 name at the end of a line go (see [Trailing whitespace](#trailing-whitespace)).
-Empty quoted names, literal backslashes, whitespace inside quotes, HTML and
-entity spellings remain in node names because removing or rewriting them changes
-the drawing in every version that counts. A bare name's final slash selects a
-directory, so dropping it selects a file. Under
+Empty quoted names, literal backslashes, HTML and entity spellings remain in
+node names because removing or rewriting them changes the drawing in every
+version that counts, and whitespace inside quotes remains because removing it
+changes the drawing in 11.17.2, 12.0.0, and 12.3.0. A bare name's final slash
+selects a directory, so dropping it selects a file. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
 the end of a bare name's line are removed, where mermaid.js already trims them
 without changing the figure. For a bare name, `A   B` stays instead of `A B`,
@@ -2318,8 +2324,8 @@ but not that of an `accTitle`, which the browser shows as a tooltip, and retain
 brace-looking line values and trivia boundaries. The common converter permits
 these equivalent outer gaps. An `accDescr` run of spaces and tabs becomes one
 space. Braces after `accDescr:` stay as description characters because reading
-them as block delimiters changes the accessible text in every version that
-counts. Never borrow text from the next line. Where only directives follow the
+them as block delimiters changes the accessible text in 11.17.2, 12.0.0, and
+12.3.0. Never borrow text from the next line. Where only directives follow the
 text of an `accTitle:` or `accDescr:` line, they are printed as after the text
 of a title, unless a directive of the line holds a line break, a `;`, a U+2028,
 or a U+2029 (see
@@ -3287,7 +3293,7 @@ lines]
 At the end of a name or a description, U+2028 and U+2029 are characters of the
 text and no spaces or tabs: the spaces after one are left out, and the spaces
 before it stay. A name retains U+2028 and U+2029 and the spaces before them
-because removing them changes the drawing in every version that counts. Under
+because removing them changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), only the spaces and
 tabs after the separator at the end of the line are removed.
 
@@ -3458,10 +3464,10 @@ Use shared host EOL handling: CR and CRLF reach the printer as LF, and output
 follows endOfLine, including in quotes, blocks and directives. Keep LS/PS as
 value or native-comment characters and Unicode spaces as authored text rather
 than ASCII indentation. Unicode spaces in a bare name stay as written because
-replacing them with ASCII indentation changes the drawing in every version that
-counts. Replacing them with ASCII indentation changes the name and can change
-the parent. The host removes/restores a leading BOM with the shared frontmatter
-limitation.
+replacing them with ASCII indentation changes the drawing in 11.17.2, 12.0.0,
+and 12.3.0. Replacing them with ASCII indentation changes the name and can
+change the parent. The host removes/restores a leading BOM with the shared
+frontmatter limitation.
 
 [corpus fixture: treeview/space-indent-nbsp]
 
@@ -3552,11 +3558,11 @@ with standalone directives at column one: for `treeView-beta`, a comment line,
 the written text rejects the text when the directive is indented two spaces with
 the comment and the node. See [Comments](#comments) for the column-one rule.
 Repeated names stay in source order because dropping a duplicate changes the
-drawing in every version that counts. An empty final common assignment
+drawing in 11.17.2, 12.0.0, and 12.3.0. An empty final common assignment
 suppresses the earlier value, so it stays even though its value is empty. A line
 containing only `│` does not select box mode: mermaid.js reads it as a node in
 indentation mode, so the line stays because dropping it changes the drawing in
-every version that counts. Redraw only structural box forms and relocate
+11.17.2, 12.0.0, and 12.3.0. Redraw only structural box forms and relocate
 eligible prefixed annotations and their decoration as described above. Preserve
 arbitrary prefix text and value-owned box spellings. Structural weight, dash
 count, sibling marks and ordinary outer decoration are deliberately reselected
