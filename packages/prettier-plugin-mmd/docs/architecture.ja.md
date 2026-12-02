@@ -2770,7 +2770,9 @@ Prettier は、キーワードとそのブロックの `{` の間に空白を 1 
 規則 2 は、この区切り文字の形を 1 つに決めません。
 フォーマッタで `accDescr`、U+2028、コメントを走らせると、sequence、gantt、
 journey は書かれたまま印字し、radar は architecture と同じく改行で印字します。
-区切り文字の後にディレクティブだけが続くときは、決まるまで公開版の形を残します。
+区切り文字の後にディレクティブだけが続くときは、
+`{` が後の行にあれば空白 1 つで印字し、ディレクティブは `accDescr` の行に置き、
+`{` がディレクティブと同じ行に続けば、その行を書かれたままにします。
 （[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)）。
 
 [test: architecture description: U+2028 and a comment before an empty block]

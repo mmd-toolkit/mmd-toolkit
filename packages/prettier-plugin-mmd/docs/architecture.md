@@ -768,9 +768,9 @@ before a comment that stands after something on its line, as Prettier prints
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items, apart from item 4, say what the released version prints for the
-gaps and the characters that the rules do not decide, and a form that the other
-diagram types print differently stays as it is until it is decided (see
+other items, apart from item 4, say what is printed for the gaps and the
+characters that the rules do not decide, including forms that the other diagram
+types print differently (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
@@ -2651,10 +2651,9 @@ before a comment that stands after something on its line, as Prettier prints
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items, apart from the second sentence of item 2, say what the released
-version prints for the gaps and the characters that the rules do not decide, and
-a form that the other diagram types print differently stays as it is until it is
-decided (see
+other items, apart from the second sentence of item 2, say what is printed for
+the gaps and the characters that the rules do not decide, including forms that
+the other diagram types print differently (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
@@ -3839,7 +3838,9 @@ the directive on its line, the line stays as written. Rule 2 gives no one form
 for the separator: the formatter, run on `accDescr`, a U+2028, and a comment,
 prints them as written in sequence, gantt, and journey, and prints a line break
 in radar, as it does in architecture. Where only a directive follows the
-separator, the released form stays until it is decided (see
+separator, it is printed as one space when the `{` stands on a later line, with
+the directive on the line of `accDescr`, and the line stays as written when the
+`{` follows the directive on its line (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: architecture description: U+2028 and a comment before an empty block]
