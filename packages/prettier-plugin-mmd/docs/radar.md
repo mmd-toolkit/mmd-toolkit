@@ -216,7 +216,9 @@ axis, curve, options and entry lists. This makes lists consistent with xychart
 and quadrant. Do not insert visible newlines into axis/curve/options groups:
 those grammars reject them. A gap that holds a global directive is printed as
 under [Global directives](#global-directives), and a gap that holds a hidden
-form keeps its written contact (see [Hidden forms](#hidden-forms)).
+form keeps its written contact (see [Hidden forms](#hidden-forms)): removing the
+two spaces between `%%{!x}%%` and the comma in `axis North %%{!x}%%  , South`
+makes every version that counts draw the chart without the `South` axis.
 
 [fixture: radar/groups-and-commas/axis-comma]
 
@@ -225,6 +227,8 @@ form keeps its written contact (see [Hidden forms](#hidden-forms)).
 [fixture: radar/groups-and-commas/options-comma]
 
 [fixture: radar/groups-and-commas/entry-comma]
+
+[fixture: radar/groups-and-commas/hidden-before-comma-gap-kept]
 
 [corpus fixture: radar/gram-axis-before-comma-visible]
 
@@ -3640,11 +3644,14 @@ last"]
 
 ### Source order
 
-Keep body, axis/curve/option groups and entry order with every occurrence.
-Preserve forward references, duplicate axes/curves/entries, extra named entries,
-zero-first matches, prototype-shaped names and empty common assignments.
-Different curves may use different entry forms; never convert positional and
-named lists. Sorting or deleting these occurrences can change the Db's reading.
+Keep body, axis/curve/option groups and entry order with every occurrence: for
+the named entries `North: 4` and `North: 6`, every version that counts of this
+diagram type draws the value `4` on each `North` axis, and deleting the earlier
+entry changes the drawn value to `6`. Preserve forward references, duplicate
+axes/curves/entries, extra named entries, zero-first matches, prototype-shaped
+names and empty common assignments. Different curves may use different entry
+forms; never convert positional and named lists. Sorting or deleting these
+occurrences can change the Db's reading.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -3679,12 +3686,16 @@ the statements around it. Inline comments keep their line. A comment that
 touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding.
-Native comments end at physical EOL and keep LS/PS as content. Earlier
-strings/descriptions own enclosed percent text; removed common regions keep
-their complete source and continuation columns. These shared attachment rules
-prevent text from changing owner. The first column reads better than the written
-indentation, for the reasons that
+`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding;
+for the text before line-end padding,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says "The text of a
+comment, after its mark, is printed as written", including the third `%` of
+`%%%`, which follows the `%%` mark as comment text. Native comments end at
+physical EOL and keep LS/PS as content. Earlier strings/descriptions own
+enclosed percent text; removed common regions keep their complete source and
+continuation columns. These shared attachment rules prevent text from changing
+owner. The first column reads better than the written indentation, for the
+reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -3906,9 +3917,10 @@ radar-beta%%{}%% axis A%%{}%%
 
 When textBeforeHeader is present, keep the complete prefix through the header
 keyword: leading LF, comment columns, passed bare-line trivia, second-scan forms
-and real/hidden YAML order. Shared keepsPrefix prevents cleanup from turning
-ignored YAML into effective frontmatter and changing title/config. Ordinary
-comment-only prefixes still use root formatting.
+and real/hidden YAML order, since every version that counts draws the title
+`Ignored title`, where the written form draws none, when the leading LF before
+the hidden YAML with `title: Ignored title` is removed. Ordinary comment-only
+prefixes still use root formatting.
 
 [fixture: radar/retained-prefix/retained-leading-lf]
 

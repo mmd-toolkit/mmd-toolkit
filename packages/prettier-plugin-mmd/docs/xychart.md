@@ -70,7 +70,11 @@ orientation of the header stays on the header's line (see
 statements on a line moves with the statement after it. A `;` ends a statement
 as a line feed does and separates nothing once the statements are on lines of
 their own, so it is dropped, also where it stands first, twice in a row, or
-last.
+last. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop a statement-ending or
+standalone top-level `;` too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: statements-one-per-line/header-then-title] [fixture:
 statements-one-per-line/header-orientation-then-title] [fixture:
@@ -99,14 +103,23 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-When such a line is the line of the header, the statements stay on the header's
-line. A `;` that the rule ignores at the end of the line is dropped, and the
-line that is printed has no `;` for the rule to read, so its whitespace is
-formatted as anywhere else.
+One space separates a title in quotes from the plot after it on such a line: the
+closing quote and the plot keyword already mark where the plot starts, so a
+wider gap adds no boundary. When such a line is the line of the header, the
+statements stay on the header's line. A `;` that the rule ignores at the end of
+the line is dropped. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. The line that is printed has no `;` for the rule to read, so its
+whitespace is formatted as anywhere else, with one space between successive
+values and before their value list, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints values that
+follow one another.
 
 [fixture:
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
+statements-one-per-line/line-rule-title-plot-gap-one-space] [fixture:
 statements-one-per-line/line-rule-line-after-the-header-kept-together] [fixture:
 statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture:
@@ -319,7 +332,9 @@ which is another chart. Units apart cannot be joined, either: `title ba r` is
 the title `bar`, which `title bar` is not, since `bar` is a keyword. So the
 printer changes the amount of whitespace and nothing else, and one space is the
 least that keeps the units apart. The same holds between the title of an axis
-and the data after it, and between the words of a category.
+and the data after it, and between the words of a category; for the axis title
+and its data, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space between values that follow one another where they were written apart.
 
 [fixture: text-units/title-words-apart] [fixture:
 text-units/title-words-apart-by-a-tab] [fixture: text-units/words-touching-kept]
@@ -451,7 +466,8 @@ or not, is not read as part of it (`1-->-2` and `1 --> -2` have the same range).
 The documentation of mermaid.js writes the arrow with spaces. A title without
 quotes before the range follows [Text units](#text-units): it touches the range
 where it was written touching (`x-axis Title1 --> 5`), and one space apart
-otherwise.
+otherwise, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space between values that follow one another.
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side] [fixture:

@@ -767,6 +767,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>B:   x\u2028%% c\nC->>D: y\n",
   ],
   [
+    "a `%%` comment line after U+2028 after a message with one space, which joins the next line",
+    "sequenceDiagram\nA->>B: x\u2028%% c\nC->>D: y\n",
+    "sequenceDiagram\n  A->>B: x\u2028%% c\nC->>D: y\n",
+  ],
+  [
     "a `%%` comment line after U+2028 at the end of a block header",
     "sequenceDiagram\nalt a\u2028%% c\n b\nA->>B: x\nend\n",
     "sequenceDiagram\n  alt a\u2028%% c\n b\n    A ->> B: x\n  end\n",
@@ -830,6 +835,76 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "an ignored entity semicolon before U+2028 keeps end with its description block before and",
     "sequenceDiagram\npar outer\nloop x\nA->>B: body\naccDescr {style:#x} end #ab1;\u2028\nand other\nA->>C: other\nend\n",
     "sequenceDiagram\n  par outer\n    loop x\n      A ->> B: body\n      accDescr {style:#x} end #ab1;\u2028\n  and other\n    A ->> C: other\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2029end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end #;\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2028end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end #;\n",
+  ],
+  [
+    "a space and U+2029 between an accDescr block and an end whose comment ends in `#;`",
+    "sequenceDiagram\nloop x\naccDescr {style: x} \u2029end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end #;\n",
+  ],
+  [
+    "U+2029 between an accDescr block over lines and an end whose comment ends in `#;`",
+    "sequenceDiagram\nloop x\naccDescr {\nfirst\nsecond\n}\u2029end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr {\n      first\n      second\n    }\n  end #;\n",
+  ],
+  [
+    "U+2028 between an accDescr block over lines and an end whose comment ends in `#;`",
+    "sequenceDiagram\nloop x\naccDescr {\nfirst\nsecond\n}\u2028end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr {\n      first\n      second\n    }\n  end #;\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end whose comment ends in `#;`, in a block in a block",
+    "sequenceDiagram\nloop x\nalt y\naccDescr {style: x}\u2029end #;\nend\n",
+    "sequenceDiagram\n  loop x\n    alt y\n      accDescr: style: x\n    end #;\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end without a comment",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2029end\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end with a `%%` comment",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2029end %% c\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end %% c\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nalt x\nA->>B: y\naccDescr {style: x}\u2029else #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  alt x\n    A ->> B: y\n    accDescr: style: x\n  else #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\npar x\nA->>B: y\naccDescr {style: x}\u2029and #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  par x\n    A ->> B: y\n    accDescr: style: x\n  and #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\ncritical x\nA->>B: y\naccDescr {style: x}\u2029option #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  critical x\n    A ->> B: y\n    accDescr: style: x\n  option #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nalt x\nA->>B: y\naccDescr {style: x}\u2028else #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  alt x\n    A ->> B: y\n    accDescr: style: x\n  else #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\npar x\nA->>B: y\naccDescr {style: x}\u2028and #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  par x\n    A ->> B: y\n    accDescr: style: x\n  and #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\ncritical x\nA->>B: y\naccDescr {style: x}\u2028option #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  critical x\n    A ->> B: y\n    accDescr: style: x\n  option #;\n    A ->> B: z\n  end\n",
   ],
   [
     "U+2029 at the end of the text of a box",
@@ -1008,6 +1083,26 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 at the inline opening edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  \u2028  first\nsecond  }\nA\n",
+    "flowchart LR\n  accDescr {  \u2028  first\n    second }\n  A\n",
+  ],
+  [
+    "U+2029 at the inline opening edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  \u2029  first\nsecond  }\nA\n",
+    "flowchart LR\n  accDescr {  \u2029  first\n    second }\n  A\n",
+  ],
+  [
+    "U+2028 at the inline closing edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  first\nsecond \u2028  }\nA\n",
+    "flowchart LR\n  accDescr { first\n    second \u2028  }\n  A\n",
+  ],
+  [
+    "U+2029 at the inline closing edge of a multiline flowchart description",
+    "flowchart LR\naccDescr {  first\nsecond \u2029  }\nA\n",
+    "flowchart LR\n  accDescr { first\n    second \u2029  }\n  A\n",
+  ],
+  [
     "U+2028 between the value of a flowchart style and its comma",
     "flowchart LR\nA\nstyle A fill:red\u2028,stroke:blue\n",
     "flowchart LR\n  A\n  style A fill: red\u2028, stroke: blue\n",
@@ -1056,6 +1151,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 after a `;` and a space before an edge id",
     "flowchart LR\nA[style:#x] ;\u2029 e1@-->B\n",
     "flowchart LR\n  A[style:#x] ;\u2029 e1@-->B\n",
+  ],
+  [
+    "U+2028 at the start of the continuation line that closes a flowchart label",
+    'flowchart LR\nA["x"\n\u2028]\n',
+    "flowchart LR\n  A[x\n    ]\n",
+  ],
+  [
+    "U+2029 at the start of the continuation line that closes a flowchart label",
+    'flowchart LR\nA["x"\n\u2029]\n',
+    "flowchart LR\n  A[x\n    ]\n",
   ],
   [
     "U+2028 between the closing quote and the bracket of a flowchart label",
@@ -1670,6 +1775,16 @@ const classLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "U+2028 between a class relation end and its line",
+    "classDiagram\nA <|\u2028-- B\n",
+    "classDiagram\n  A <|\u2028-- B\n",
+  ],
+  [
+    "U+2029 between a class relation line and its end",
+    "classDiagram\nA --\u2029* B\n",
+    "classDiagram\n  A --\u2029* B\n",
+  ],
+  [
     "U+2028 inside the brackets of a class label",
     'classDiagram\nclass D[ "x"\u2028]\n',
     'classDiagram\n  class D["x"\u2028]\n',
@@ -1817,6 +1932,16 @@ const classLineSeparatorExamples: readonly (readonly [
  * one is printed as written (docs/er.md, Line separators).
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 at the inline closing edge of a multiline ER description",
+    "erDiagram\naccDescr {\none\ntwo\u2028  }\n",
+    "erDiagram\n  accDescr {\n    one\n    two\u2028  }\n",
+  ],
+  [
+    "U+2029 at the inline closing edge of a multiline ER description",
+    "erDiagram\naccDescr {\none\ntwo\u2029  }\n",
+    "erDiagram\n  accDescr {\n    one\n    two\u2029  }\n",
+  ],
   [
     "er/statements-one-per-line/class-names-after-directive-ls",
     "erDiagram\n\u2028class %%{init: {}}%%\nA a",
@@ -5808,6 +5933,29 @@ async function expectKept(
   ).toEqual(dbBefore)
 }
 
+it("flowchart description block before a removed comment after U+2029", async () => {
+  await expectKept(
+    "flowchart TD\naccDescr {a}\u2029%% c\n",
+    "flowchart TD\n  accDescr: a\n  %% c\n",
+  )
+})
+
+/**
+ * Interior comment characters follow rule 1's text-after-the-mark rule
+ * (docs/pie.md, Line terminators and unicode).
+ */
+describe("characters inside comment text", () => {
+  it.each([
+    [
+      "pie: comment-interior-nbsp-bom",
+      'pie\n%% c\u00a0\ufeff d\n"A":1\n',
+      'pie\n  %% c\u00a0\ufeff d\n  "A": 1\n',
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 /**
  * Each example is a timeline with U+2028 or U+2029: they are whitespace
  * between the units, so a gap between statements that holds one is printed as
@@ -6414,6 +6562,16 @@ const quadrantLineSeparatorExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "U+2028 before the directive of a title of directives only at the end of the text",
+    "quadrantChart\ntitle \u2028%%{x}%%\n",
+    "quadrantChart\n  title %%{x}%%\n",
+  ],
+  [
+    "U+2029 before the directive of a title of directives only at the end of the text",
+    "quadrantChart\ntitle \u2029%%{x}%%\n",
+    "quadrantChart\n  title %%{x}%%\n",
+  ],
   [
     "U+2028 between the words of a text",
     "quadrantChart\nquadrant-1 a\u2028b\n",
@@ -8571,6 +8729,11 @@ const blockLineSeparatorExamples: readonly (readonly [
  */
 const blockWhitespaceExamples: readonly (readonly [string, string, string])[] =
   [
+    [
+      "two U+00A0 between two statements of a row",
+      "block-beta\na\u00a0\u00a0b\n",
+      "block-beta\n  a b\n",
+    ],
     [
       "U+00A0 between two statements of a row",
       "block-beta\na\u00a0b\n",
@@ -16960,6 +17123,18 @@ const architectureDirectiveEndExamples: readonly (readonly [
 ]
 
 describe("the directives that end the title or the value of an accessibility line of an architecture diagram", () => {
+  it("architecture title: U+2028 before a closed directive at the end of the text", async () => {
+    await expectKept(
+      "architecture-beta\ntitle T\u2028%%{x}%%",
+      "architecture-beta\n  title T %%{x}%%\n",
+    )
+  })
+  it("architecture title: U+2029 before an unclosed directive at the end of the text", async () => {
+    await expectKept(
+      "architecture-beta\ntitle T\u2029%%{x}",
+      "architecture-beta\n  title T %%{x}",
+    )
+  })
   it.each(architectureDirectiveEndExamples)(
     "keeps %s as printed",
     async (_name, line, expected) => {
@@ -16969,6 +17144,21 @@ describe("the directives that end the title or the value of an accessibility lin
       )
     },
   )
+})
+
+describe("an architecture description with a separator before its comment", () => {
+  it("architecture description: U+2028 and a comment before an empty block", async () => {
+    await expectKept(
+      "architecture-beta\naccDescr\u2028%% c\n{}\n",
+      "architecture-beta\n  accDescr\n    %% c\n  {}\n",
+    )
+  })
+  it("architecture description: U+2029 before a directive and comment, an empty line and an empty block at the end", async () => {
+    await expectKept(
+      "architecture-beta\naccDescr\u2029%%{x}%% %% c\n\n{}",
+      "architecture-beta\n  accDescr\n    %%{x}%% %% c\n\n  {}\n",
+    )
+  })
 })
 
 const architectureDirectiveCommentExamples: readonly (readonly [
@@ -46291,6 +46481,33 @@ describe("the exceptions to the rule for a line that a comment line after a line
     await expectKept(
       "mindmap\nroot\n  a %% c\u2028%% d\n     b\n",
       "mindmap\n  root\n    a %% c\u2028%% d\n     b\n",
+    )
+  })
+})
+
+describe("description block opener directive gaps", () => {
+  it("flowchart: U+2028 before an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  \u2028  %%{init: {}}%%  \nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  \u2028  %%{init: {}}%%  \n    first\n  }\n  A --> B\n",
+    )
+  })
+  it("flowchart: U+2029 before an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  \u2029  %%{init: {}}%%  \nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  \u2029  %%{init: {}}%%  \n    first\n  }\n  A --> B\n",
+    )
+  })
+  it("flowchart: U+2028 after an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  %%{init: {}}%%\u2028\nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  %%{init: {}}%%\u2028\n    first\n  }\n  A --> B\n",
+    )
+  })
+  it("flowchart: U+2029 after an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  %%{init: {}}%%\u2029\nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  %%{init: {}}%%\u2029\n    first\n  }\n  A --> B\n",
     )
   })
 })

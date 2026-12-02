@@ -76,6 +76,10 @@ mermaid.js は、`;` で区切らない限り、1 行の 2 つの文を拒否し
 `;` は、改行と同じに文を終わらせます。
 文を別々の行に置けば、何も区切らなくなるので、落とします。
 先頭にあるとき、続けて 2 つあるとき、最後にあるときも同じです。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、
+文を終える `;` と最上位で単独の `;` を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: statements-one-per-line/header-then-axis]
 [fixture: statements-one-per-line/header-then-title]
@@ -115,8 +119,14 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 の[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
 `;` は、書かれたままにします（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) を参照）。
+`x-axis` とその値の間は、キーワードとそのキーワードが取るものの間なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
 その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
 行の末尾にある、規則が無視する `;` は落とします。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、
+この行末の無視される `;` を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。
 行末の、行の規則が無視する `;` を落とした後は、
 `classDef c color: #f00` のコロンはキーのコロンです。
@@ -127,6 +137,7 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 [fixture: statements-one-per-line/line-rule-line-kept-together]
 [fixture: statements-one-per-line/line-rule-line-after-the-header-kept-together]
 [fixture: statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
+[fixture: statements-one-per-line/protected-keyword-gap]
 
 入力
 ([statements-one-per-line/header-then-axis-input.mmd](../tests/fixtures/quadrant/statements-one-per-line/header-then-axis-input.mmd)):
@@ -1117,7 +1128,7 @@ quadrantChart
 Prettier がブロックの中の行をそう印字するためです。
 最後の文の後のコメント行は、その後ろに残ります。
 ヘッダーより前のコメント行は 1 列目に置きます。
-[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。
@@ -1310,6 +1321,8 @@ title、アクセシビリティのテキスト、説明ブロックのテキス
 後ろに何もないとき、それを除きます（`title`、空白、U+2028、`%%{x}%%` は、
 タイトルのすぐ後に文が続くか、そこでテキストが終わるとき、
 `title %%{x}%%` と印字します）。
+ここで除くのは、区切るタイトルのテキストがないディレクティブの前にある、
+目に見えない行区切り文字です。
 それらを含む隙間と、それらを含むテキストは、書かれたまま印字します。
 テキストの中の空白は、Db に入ります。
 U+2028 か U+2029 を含むテキストは、
@@ -1328,6 +1341,9 @@ U+2028 か U+2029 を含むテキストは、
 [test: U+2029 before the directive of a title of directives only]
 [test: a whitespace character that is no space or tab at the start of a title, in each group]
 [test: a whitespace character that is no space or tab at the start and at the end of an accessibility line, in each group]
+
+[test: U+2028 before the directive of a title of directives only at the end of the text]
+[test: U+2029 before the directive of a title of directives only at the end of the text]
 
 ### 空白文字
 

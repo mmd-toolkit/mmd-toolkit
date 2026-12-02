@@ -266,18 +266,22 @@ attribute block that stays over several lines with U+2028 after its opening
 brace, after a tilde in an attribute block, in a subgraph]
 
 A block whose `}` stands on a line that stays as written, as in `A {`, a line
-break, and `}1b`, stays as written with that line when it holds attributes; an
-empty block is printed as above.
+break, and `}1b`, stays as written with that line when it holds attributes,
+although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space between the parts of an attribute as values that follow one another, which
+the released version does not print in such a block; an empty block is printed
+as above.
 
-[fixture:
+[fixture: attribute-blocks/written-line-closing-brace] [fixture:
 attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
 [fixture:
 attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
 
-No rule of [How the printed form is decided](./printed-form.md) gives the form
-of what stays as written on such a line: the attributes of a block whose `}` it
-holds, and a subgraph whose `end` it holds. The released forms stay until they
-are decided (see
+Apart from the spacing between the parts of an attribute, no rule of
+[How the printed form is decided](./printed-form.md) gives the form of what
+stays as written on such a line: the attributes of a block whose `}` it holds,
+and a subgraph whose `end` it holds. The released forms stay until they are
+decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 A line that holds a `;` and stays as written for no other reason is formatted,
@@ -287,10 +291,17 @@ holds `direction`; the statements of such a line stay together on it. A block on
 it is printed as a block. An attribute on the line of its `{` stays there where
 that line is one of these lines: after one space where the source has whitespace
 between the `{` and the attribute (a run of spaces and tabs becomes one space),
-and touching the `{` where it touches it. The spaces and tabs after a `{` that
-ends its line are dropped. A block written on one line stays on one line, with
-one space before its `}` (`T {int a}` is `T {int a }`), except on a line that
-holds a `;`, where its `}` goes to a line of its own.
+and touching the `{` where it touches it; though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it a line of its own, as [state](./state.md#composite-states) splits a nonempty
+body into lines, the released version does not print that form. The spaces and
+tabs after a `{` that ends its line are dropped. A block written on one line
+stays on one line, with one space before its `}` (`T {int a}` is `T {int a }`),
+except on a line that holds a `;`, where its `}` goes to a line of its own;
+though [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+puts the attributes of a nonempty body on lines between its opening and closing
+braces, as [state](./state.md#composite-states) splits a body written on one
+line, the released version does not print that form.
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
@@ -2155,7 +2166,8 @@ the start or the end of the block. The released version keeps a run of empty
 lines and the empty lines at the start and the end of the block as written,
 which that row does not give. The whitespace at the end of the last line of text
 is dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. Inside a subgraph, mermaid.js
+space where the closer follows it on that line, since extra spaces before the
+closer add no information and look accidental. Inside a subgraph, mermaid.js
 also reads the text of such a block, without the whitespace at its ends, as a
 node of the subgraph, with the columns of its later lines (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -2199,6 +2211,9 @@ accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-whitespace-in-a-subgraph]
 [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line-in-a-subgraph]
+[fixture: accessibility-statements/block-inline-closer-end-of-text] [test:
+U+2028 at the inline closing edge of a multiline ER description] [test: U+2029
+at the inline closing edge of a multiline ER description]
 
 A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
@@ -3080,8 +3095,12 @@ erDiagram
 
 A line-ending `;` of a `classDef` or `style` statement is dropped when the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores it: no whitespace lies between the `:` and the later `#`. Removing this
-terminator leaves the Db unchanged, also with several styles.
+ignores it: no whitespace lies between the `:` and the later `#`.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. Removing this terminator leaves the Db unchanged, also with several
+styles.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -3101,7 +3120,10 @@ is dropped.
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 Without a `#` in the statement, its terminating `;` unit is dropped, with any
-whitespace before it.
+whitespace before it. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement terminator
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
 
@@ -3174,7 +3196,7 @@ after them. The `;` is handled as follows.
 - Where a statement follows the comment line, directive lines between them
   included, and nothing but U+2028, U+2029, spaces, tabs, vertical tabs, and
   form feeds stands after the first of those characters, the `;` is dropped
-  together with them: `style A fill:red`, U+2028, `;`, a line break, `%% c`, a
+  together with them. `style A fill:red`, U+2028, `;`, a line break, `%% c`, a
   line break, and `x` is printed `style A fill: red`, a line break, `%% c`, a
   line break, and `x`, as it is where whitespace stands before the U+2028 or
   U+2029.
@@ -3710,7 +3732,11 @@ class definition]
 
 Of an entity with a nonempty attribute block over several lines, what is printed
 as written is the line that opens the block, with what follows the `{` on it,
-and the lines that an attribute that starts there goes on over.
+and the lines that an attribute that starts there goes on over; though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) moves
+the first attribute off the opening line, as
+[state](./state.md#composite-states) splits a nonempty body into lines, the
+released version does not print that form.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the later
 attributes one level deeper than the statement's line and the separate `}` at
 that line's level, as Prettier prints the lines inside a block. The attributes
@@ -3766,7 +3792,10 @@ An entity that stands after another statement on that line, or after a name that
 the line goes on with, is printed so too: the line up to its `{` is printed as
 written, with the gap before it, and its attributes and its `}` stand as those
 of any entity, unless its `}` stands on a line that stays as written, which
-stays with the block, as it does for an entity that starts the line.
+stays with the block, as it does for an entity that starts the line;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before the `{` that opens the block, which the released version does not print
+on such a line.
 
 [test: an attribute block of an entity that follows another entity on the line,
 after a comment line after U+2028] [test: an attribute block of an entity after
@@ -3876,9 +3905,11 @@ attribute name]
 An entity header, a subgraph header, or a class definition with a comment line
 after U+2028 or U+2029 keeps the whitespace and the line breaks of that span as
 written: mermaid.js removes the comment line and its preceding whitespace,
-joining the continuation to the text before the separator. With a line feed in
-place of the separator, the continuation stands on a line of its own, and the
-versions of mermaid.js that count reject the text (see
+joining the continuation to the text before the separator, and every version
+that counts rejects replacing the separator-containing gap before the comment
+with one ASCII space in the U+2028 entity-header case. With a line feed in place
+of the separator, the continuation stands on a line of its own, and the versions
+of mermaid.js that count reject the text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The colors of a class definition on it are printed as under [Colors](#colors).
 

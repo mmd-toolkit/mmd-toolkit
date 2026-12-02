@@ -184,7 +184,7 @@ venn-beta
 ```
 
 ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
-[書かれた字下げより読みやすい形で、
+書かれた字下げより読みやすい形で、
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。
@@ -857,7 +857,9 @@ Prettier は行末の外側の空白とタブを除き、
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
-文の前後の空行とコメント行は、通常の配置に従います。
+文の前後の空行とコメント行は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)による通常の配置に従い、
+2 つのものの間の空行は最大 1 つにし、コメント行は周囲の行と同じ深さに置きます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
@@ -897,6 +899,8 @@ venn-beta
 
 宣言と、それと同じ行の明示のテキストの間にある、保つセミコロンは、
 別の宣言の前と同じように残します。
+その行では、`;` が宣言の終わりと `text` 文の始まりを示します。
+これがないと、2 つの文がつながって見えます。
 そのため、次の整形でもラベルは行の規則の同じ文脈に置かれます。
 
 [fixture: line-rule-and-kept-lines/semicolon-before-explicit-text]
@@ -1314,10 +1318,14 @@ text A "x
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 全ての宣言、対象、プロパティの順序を保ちます。
 重複と Db に効果のない項目も含みます。
+2つの `set A` 宣言は、この図種で対象にするすべての版が、
+一方を削除すると異なる図を描くため残します。
+Db にも `sets: ["A"]` と `size: 10` を持つ部分集合が2つあります。
 名前、キーと色の大小文字は保ちます。
 文のキーワードと異なり、セミコロンのテキストの印は大小文字を区別します。
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form]
+[fixture: venn/keyword-case-and-order/identical-set-occurrences]
 [fixture: venn/keyword-case-and-order/all-written-repeats]
 [corpus fixture: venn/db-style-three-definitions-same-target]
 [corpus fixture: venn/db-text-three-definitions]

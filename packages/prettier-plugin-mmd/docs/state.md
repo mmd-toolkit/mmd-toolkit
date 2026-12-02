@@ -1873,8 +1873,12 @@ an escape before the style's colon.
 
 A line-ending `;` of a `classDef` or `style` statement is dropped when the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores it: no whitespace lies between the `:` and the later `#`. Removing this
-terminator leaves the Db unchanged, also with several styles.
+ignores it: no whitespace lies between the `:` and the later `#`.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. Removing this terminator leaves the Db unchanged, also with several
+styles.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -1900,8 +1904,12 @@ is dropped.
 
 Without a `#` in the statement, a final `;` in the last style of a `classDef` is
 dropped when that style contains no other `;` and has non-whitespace text before
-it: mermaid.js removes the first `;` of each style. The `;` that ends a `style`
-stays, since a version that counts reads it as a state of its own (see
+it: mermaid.js removes the first `;` of each style.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. The `;` that ends a `style` stays, since a version that counts reads
+it as a state of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-terminators]
@@ -2001,7 +2009,9 @@ continuation indentation when joining would make a direction statement:
 case-insensitively, even after other value text. This preserves the title or
 description instead of changing the diagram's direction. Thus
 `"accTitle:\n direction LR"` prints `"  accTitle:\n    direction LR"`;
-`direction TD` still joins because `TD` is not a state direction.
+`direction TD` still joins because `TD` is not a state direction, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+before a key colon and one space after it, on the line of the key.
 
 [fixture: multi-line-statements/next-line-direction-title] [fixture:
 multi-line-statements/next-line-direction-description] [fixture:
@@ -2021,8 +2031,12 @@ the configured line ending and continuation indentation.
 accessibility revisions: state next-line-direction-nbsp]
 
 So `classDef c` followed by a line `fill:red` is printed as
-`classDef c fill: red`; a line `B --> C` after `classDef a` is a style of `a`,
-not a transition, and the printed text shows it.
+`classDef c fill: red`, since
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the same one-space gap before the first style as in
+[flowchart](./flowchart.md#whitespace-between-tokens) and
+[treemap](./treemap.md#style-gaps) diagrams; a line `B --> C` after `classDef a`
+is a style of `a`, not a transition, and the printed text shows it.
 
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/classdef-takes-next-line]
@@ -2289,7 +2303,14 @@ diagram or the input would be rejected:
 
 - a line that holds U+2028 or U+2029;
 
-- a statement protected by a semicolon line or a joining comment region;
+- a statement protected by a semicolon line or a joining comment region,
+  although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+  space on each side of a transition arrow, as another mark between two things,
+  and the released version does not print that spacing inside a protected
+  transition;
+
+  [fixture:
+  statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - the whitespace before the first line break of a gap containing trivia;
 

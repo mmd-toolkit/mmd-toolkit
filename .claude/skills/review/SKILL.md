@@ -168,8 +168,10 @@ tools, a CLI), the inputs are different and the list is this:
   permalinks of the pinned commit; Mermaid code blocks have the info string
   `mmd` and are written as the formatter prints them unless the example shows a
   way of writing.
-- A kept document names no working arrangement: not who works on what, not where
-  they talk to each other, not a scratch file.
+- A kept document is read against the section
+  [Documents](../conventions/SKILL.md#documents) of the `conventions` skill. A
+  sentence that it does not allow is a finding, also where an instruction asked
+  for it.
 - A claim in a document is checked against mermaid.js when it states a behavior,
   and against the code when it states what the code does.
 - Every changeset that the change adds or edits is read as the changelog will

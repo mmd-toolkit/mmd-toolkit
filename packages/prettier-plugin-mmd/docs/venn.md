@@ -804,7 +804,10 @@ spacing.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
-Blank lines and comment lines keep their usual layout around the statement.
+Blank lines and comment lines keep their usual layout around the statement under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): at most one blank
+line between two things, with a comment line at the level of the lines around
+it.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
@@ -845,8 +848,10 @@ venn-beta
 ### Line rule and kept lines
 
 A kept semicolon between a declaration and its same-line explicit text stays,
-just as it does before another declaration. The label therefore keeps the same
-line-rule context on the next formatting.
+just as it does before another declaration. On that line, the `;` marks where
+the declaration ends and the `text` statement begins; without it the two
+statements run together. The label therefore keeps the same line-rule context on
+the next formatting.
 
 [fixture: line-rule-and-kept-lines/semicolon-before-explicit-text]
 
@@ -1238,11 +1243,14 @@ the examples in the documentation of mermaid.js write them (see
 and `style` keeps the case in which it is written (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)), and every
 declaration, target and property remain in source order, including repeated or
-Db-ineffective entries. Names, keys and colors retain case; the textual
-semicolon markers have exact case even though statement keywords are
-case-insensitive.
+Db-ineffective entries: two `set A` declarations are kept because every version
+that counts of this diagram type draws a different figure when one is deleted.
+The Db also has two subsets with `sets: ["A"]` and `size: 10`. Names, keys and
+colors retain case; the textual semicolon markers have exact case even though
+statement keywords are case-insensitive.
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form] [fixture:
+venn/keyword-case-and-order/identical-set-occurrences] [fixture:
 venn/keyword-case-and-order/all-written-repeats] [corpus fixture:
 venn/db-style-three-definitions-same-target] [corpus fixture:
 venn/db-text-three-definitions] [corpus fixture: venn/db-three-definitions]

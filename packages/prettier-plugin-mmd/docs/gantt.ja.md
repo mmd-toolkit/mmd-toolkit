@@ -1791,6 +1791,10 @@ gantt
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
 コメントの本文を書かれたまま保つからです。
 Prettier は `//    spaced   text` を書かれたまま印字します。
+コメントの印 `%` は書かれたまま印字しますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与えるのは `%%` です。
+mermaid.js の文書の例は、`%%` を 3 回、`%` を 1 回も使わず、
+数える版のすべてが同じに描きます。
 
 [fixture: comments/lines-at-statement-level]
 [fixture: comments/directive-before-comment-line] [fixture: comments/text-kept]
@@ -1807,7 +1811,7 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: directives/levels-around-sections]
 
 ヘッダーより前のコメント行は 1 桁目に置き、テキストの末尾のコメント行は、
-[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。

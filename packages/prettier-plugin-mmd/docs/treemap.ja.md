@@ -191,7 +191,15 @@ treemap
 ER 図では属性ブロックの `}` の後の文も次の行に置きます。
 終端のない空のクラス名と次の引用行の接触は、間のディレクティブも含めて保ちます。
 空白を足すと行がスタイルに取り込まれるためです。
-完了したクラス定義にこの接触の制約はありませんが、セミコロンの保護が優先します。
+完了したクラス定義にこの接触の制約はありませんが、
+セミコロンの保護が優先するのは、
+保護で残す本体の最初の leaf のコロンだけを `"style:#red;": 2` に変えると、
+`"Following":3` や `"Child":4` と並ぶ同じ種類の区切りが 2 つの形になるためです。
+これらの leaf とコロンの空白をそろえる形は、
+leaf のコロンの後ろに空白 1 つを置く
+[規則 1](./printed-form.ja.md#コロンがどの種類かの決め方)の形を修正します。
+同じ図になる別の形より読みにくい形を与える規則について、
+AGENTS.md の項目 4 が定める修正です。
 タイトルやクラスのスタイルが既に所有する文字は、1 つの値であり、
 別文にはしません。
 
@@ -208,6 +216,8 @@ ER 図では属性ブロックの `}` の後の文も次の行に置きます。
 [fixture: treemap/statements-one-per-line/block-adjacent]
 
 [fixture: treemap/statements-one-per-line/title-owns-row]
+
+[fixture: semicolons/body-kept]
 
 入力（エスケープ表記）: `"treemap\"Top\"  \"Left\":1   \"Right\",2\"Last\""`
 
@@ -237,7 +247,8 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [コロンの前の空白を決める例](./compatibility.ja.md#コロンの前の空白を決める例)
 を参照してください。
 `NumericLiteral` の中のコンマは末尾も含めて数の一部として保ちます。
-注釈のある隙間は接触を保ちます。
+注釈のある隙間は接触を保ち、コロンの後の大域ディレクティブの前の空白により、
+コロンとディレクティブを `:%%` とつなげず分けます。
 
 [fixture: treemap/separators/colon]
 
@@ -260,6 +271,8 @@ treemap
 ### Selectors
 
 `"section":::class` と `"leaf": value:::class` にします。
+印と class 名を第 1 桁の別々の行に置くと、selector が、
+修飾先である字下げされた節や葉から離れるためです。
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
 そこでは字下げが許されないためです。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
@@ -444,6 +457,10 @@ treemap
 `null` でない style の前にも同じ隙間を与えます。
 最大区切り空白は空行を越えることもあります。
 次の行や classDef に見える原文でも、その空白を詰めます。
+これは、[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+[flowchart](./flowchart.ja.md#トークンの間の空白) と
+[ER](./er.ja.md#スタイルとクラス) の図と同じく、
+style の前に空白 1 つの隙間を与えるためです。
 AST が既に style として所有しているためです。
 コメントやディレクティブを含む区切りは改行を保ち、
 独立した注釈と style の継続行を `classDef` より 1 段深くそろえます。
@@ -596,8 +613,11 @@ treemap
 
 ### Colors
 
-`classDef` のスタイルの色は、小文字で印字します。
-（[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)）。
+`classDef` のスタイルの色は、
+文書の例がほかの形の 2 倍以上使う綴りを選ぶ
+[規則 3](./printed-form.ja.md#3-綴り)に従って、小文字で印字します。
+例の中の文字を含む 16 進数の色は、小文字が 64 個で、ほかの形はありません。
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照してください。
 `classDef zz fill:#ABCDEF` は `classDef zz fill: #abcdef` と印字します。
 対象にする版は、`#ABCDEF` と `#abcdef` を同じに描きます。
 `url(#ABC)` の `#ABC` は要素を指すもので、
@@ -646,8 +666,16 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 [fixture: semicolons/class-terminator-hash-dropped]
 
 消す `;` の直前の空白、タブ、改ページも、一緒に消します。
+[フローチャート](./flowchart.ja.md#セミコロン) と
+[スイムレーン図](./flowchart.ja.md#セミコロン) も文を終える `;` を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+`;` がなければ、空白とタブは行末の空白になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行末の空白とタブを落とします。
+その改ページは落とします。
 
 [fixture: semicolons/class-terminator-space-before-dropped]
+[test: treemap style terminators dropped with a form feed, a space, and a tab]
 
 `;` の前にある U+00A0、U+2028、U+2029、U+3000、U+000B（垂直タブ）、
 U+FEFF は残します。
@@ -757,6 +785,9 @@ U+2028 か U+2029 が `;` の前にあり、間に空白があってもよく、
 
 行の規則が無視する `;` の前にディレクティブがあるときは、
 ディレクティブを残して `;` を消します。
+[フローチャート](./flowchart.ja.md#セミコロン) と
+[スイムレーン図](./flowchart.ja.md#セミコロン) もこの形を印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons/class-terminator-hash-directive-dropped]
 
@@ -829,11 +860,16 @@ style のない `classDef` でも同じです。
 複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
 書かれたまま残します。
-それ以外の複数行の文は、1 行の文と同じように整形します。
+それ以外の複数行の文は、1 行の文と同じように整形し、
+`null` でない style の前には、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が
+[flowchart](./flowchart.ja.md#トークンの間の空白) と
+[ER](./er.ja.md#スタイルとクラス) の図から取る、空白 1 つの隙間を置きます。
 
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 [fixture: semicolons/protected-class-column]
+[fixture: semicolons/style-gap-joined]
 
 複数行にわたる文の保護区間は元の列を保ち、内部の行に字下げを足しません。
 保持する行が行の境界を拘束する場合は、本文を原文保持します。
@@ -918,6 +954,10 @@ U+2029 があるときを除きます。
 キーワードとディレクティブの間に何も書かれていなければ、空白は置きません。
 `title`、空白 1 つ、`%%{init: {}}%%` はそのまま印字し、`title`、空白 3 つ、
 `%%{init: {}}%%` も同じ形に印字します。
+ディレクティブの前の U+2028 か U+2029 を取り除くのは、
+エディターがそれを何も描かないか、記号か、改行として描くことがあり、
+その文字が title とそのディレクティブの間に、
+空白 1 つにはない境目を隠すからです。
 次の行と合わせて読まれるコメントの前に U+2028 か U+2029 がある形（`title`、
 空白 2 つ、その文字、`%% c` の後に行が続く形）は、行を書かれたまま残します。
 コメントが、その文字の後から始まるからです。
@@ -1421,7 +1461,7 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 [fixture: treemap/comments/aligned-zero]
 
 見出しの前のコメントと、文のない本文のコメントは第 1 列に置きます。
-[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。

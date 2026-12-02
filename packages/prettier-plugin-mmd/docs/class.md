@@ -335,9 +335,10 @@ The annotation of a class, `<<interface>>`, has one space before the `<<` (or
 after the `>>`, where it stands before the class) and nothing inside the
 delimiters: `class S<<i>>` and `class S <<  i  >>` are printed `class S <<i>>`,
 and `<<interface>>Class01` and `<< interface>>Class01` are printed
-`<<interface>> Class01`. mermaid.js trims the text of an annotation outside a
-body, so every spelling gives the same Db. The documentation of mermaid.js
-writes both placements with this spacing:
+`<<interface>> Class01`. The annotation is printed with one space outside its
+delimiters and nothing inside them. mermaid.js trims the text of an annotation
+outside a body, so every spelling gives the same Db. The documentation of
+mermaid.js writes both placements with this spacing:
 [`class Shape <<interface>>`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L544)
 and
 [`<<interface>> Shape`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L552).
@@ -687,19 +688,33 @@ classDiagram
 ### Arrow spacing
 
 A relation has one space before and after its arrow, and one on each side of
-each cardinality, as mermaid.js's documentation writes it:
-`Customer"1"-->"*"Ticket` becomes `Customer "1" --> "*" Ticket`.
+each cardinality, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space on each side of another mark between two things and one space
+between values that follow one another: `Customer"1"-->"*"Ticket` becomes
+`Customer "1" --> "*" Ticket`.
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/cardinality-on-one-side]
 [fixture: arrow-spacing/whitespace-runs-collapsed]
 
 The relation ends and the line of an arrow are tokens of their own, which may be
-written with whitespace between them; they are printed touching, as one arrow:
-`A <|  --  * B` becomes `A <|--* B`.
+written with whitespace between them; where only spaces or tabs stand between
+them, they are printed touching, as one arrow, because spaces inside `<| -- *`
+make its ends stand apart from the line they belong to: `A <|  --  * B` becomes
+`A <|--* B`.
 
 [fixture: arrow-spacing/spaced] [fixture:
 arrow-spacing/end-or-line-apart-joined] [fixture:
-arrow-spacing/directive-between-arrow-tokens]
+arrow-spacing/tabs-between-arrow-tokens] [fixture:
+arrow-spacing/end-and-line-at-eof]
+
+A directive or an ignored `;` between these tokens follows
+[Directives](#directives); a U+2028 or U+2029 in the gap stays where it is.
+
+[fixture: arrow-spacing/directive-between-arrow-tokens] [fixture:
+arrow-spacing/unclosed-directive-between-arrow-tokens] [fixture:
+arrow-spacing/ignored-semicolon-between-arrow-tokens] [test: U+2028 between a
+class relation end and its line] [test: U+2029 between a class relation line and
+its end]
 
 Input
 ([arrow-spacing/spaced-input.mmd](../tests/fixtures/class/arrow-spacing/spaced-input.mmd)):
@@ -1601,8 +1616,12 @@ whitespace-before-line-separators-kept]
 
 A line-ending `;` of a `classDef` or `style` statement is dropped when the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores it: no whitespace lies between the `:` and the later `#`. Removing this
-terminator leaves the Db unchanged, also with several styles.
+ignores it: no whitespace lies between the `:` and the later `#`.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. Removing this terminator leaves the Db unchanged, also with several
+styles.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -1832,8 +1851,10 @@ context reads it (the first rule of that context, tried at the start of every
 line): in a body, `direction LR` is a member line, and in a namespace body it is
 rejected. mermaid.js does not read the text before `direction` and after the
 value. That text is kept as written; the whitespace between it and `direction`,
-and between `direction` and the value, becomes one space, and text that touches
-the value keeps touching it.
+and between `direction` and the value, becomes one space, following
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)'s one space on each
+side of a keyword between two things and between a keyword and what it takes,
+and text that touches the value keeps touching it.
 
 [fixture: direction-lines/text-kept] [fixture:
 direction-lines/text-after-value-separated] [fixture:

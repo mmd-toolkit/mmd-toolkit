@@ -147,6 +147,12 @@ statement starts, and stands on a line of its own too.
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
 A directive between two statements on a line moves with the statement after it.
+The nonempty one-line description block before the directive takes the colon
+form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
+used at least twice as often as any other in the examples of the pinned
+mermaid.js: these examples use the colon three times and a one-line block never
+(see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: statements-one-per-line/directive-after-statement]
 
@@ -157,9 +163,26 @@ stop ignoring a `;`, or ignore another. After `accDescr { style:#x }`, `A;B: 5`
 is the task `AB`, while `A;B: 5` on a line of its own is rejected, since the `;`
 ends the task text and is taken by no rule. So the statements of such a line
 stay on it, with the whitespace between them formatted as anywhere else, and the
-`;` stays as written.
+`;` stays as written; one space separates a description block from the following
+task because the closing `}` already shows where the task starts, and a wider
+gap adds no boundary.
 
-[fixture: statements-one-per-line/ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/ignored-semicolon-line-kept] [fixture:
+statements-one-per-line/protected-description-task-gap]
+
+In `accDescr { style:#x } A ; : 5`, `A ; : 5` becomes `A;: 5`:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first task
+colon its touching form by step 3 of
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is), which says
+that where one form is written at least twice as often as the other, that form
+is printed, and the ten counted task colons all have no space before them (see
+[Task data](#task-data)). The padding that Task data keeps is two spaces or
+tabs, or more, directly before the colon, and in `A ; : 5` only the one space
+after the `;` stands there, so the task is not padded.
+
+[fixture: statements-one-per-line/ignored-semicolon-before-task-colon] [fixture:
+statements-one-per-line/ignored-semicolon-before-padded-task-colon] [fixture:
+statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
 
 Input
 ([statements-one-per-line/description-block-then-task-input.mmd](../tests/fixtures/journey/statements-one-per-line/description-block-then-task-input.mmd)):

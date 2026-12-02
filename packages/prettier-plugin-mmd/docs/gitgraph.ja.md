@@ -747,7 +747,7 @@ gitGraph
 ### Comments
 
 通常の独立コメントは本文 1 段、見出し前は第 1 列へ揃えます。
-[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。
@@ -1101,14 +1101,19 @@ gitGraph
 安全な実フロントマターだけ既存の YAML 整形処理に渡します。
 区切りの余白、不正・字下げあり・HTML の危険がある YAML、
 区切りを作る出力は書かれたままです。
+フロントマターに `title: <a` があり、
+`gitGraph` の下に `accTitle: b="c">d` がある場合、
+アクセシビリティ行は書かれたまま印字します。
 YAML は `tabWidth` 0 でも共有の正の最小字下げを使います。
 見出し前に保持する隠れたテキストがあれば、先頭 LF、コメント、単独行の注釈類、
 再走査で読む形、実際の形と隠れた形の順序を含む前置部分全体を残します。
-先頭 LF の削除は隠れた YAML を有効な title や設定に変え、Db を変えます。
+`title: Ignored` を含む前置部分の先頭 LF を削除すると、対象にする版はどれも、
+書かれた形では描かないタイトル `Ignored` を描くためです。
 隠れた形は YAML 整形処理に渡しません。
 
 [fixture: gitgraph/frontmatter-yaml/frontmatter-safe]
 [fixture: gitgraph/frontmatter-yaml/prefix-promote-change]
+[fixture: gitgraph/frontmatter-yaml/prefix-malformed-yaml-kept]
 [fixture: gitgraph/frontmatter-yaml/prefix-retained]
 [corpus fixture: gitgraph/detect-block-after-real-frontmatter]
 [corpus fixture: gitgraph/lex-hidden-directive-second-scan]

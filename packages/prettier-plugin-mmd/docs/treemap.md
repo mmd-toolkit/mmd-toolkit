@@ -186,8 +186,14 @@ this form: two statements on one line are printed on lines of their own in a
 of an attribute block also stands on the next line. Keep an empty unterminated
 class name touching its next quoted row, including intervening directives:
 whitespace would consume that row as style. A completed class definition has no
-such contact requirement; semicolon protection still takes precedence. Text
-already owned by a title or class style is one value, not a new statement.
+such contact requirement; semicolon protection still takes precedence, since
+changing only the first leaf's colon to `"style:#red;": 2` in a body that it
+keeps would give the same kind of separator two forms beside `"Following":3` and
+`"Child":4`. Keeping its colon spacing consistent with those leaves corrects the
+form of [rule 1](./printed-form.md#which-kind-a-colon-is), which puts one space
+after a leaf colon, as AGENTS.md (item 4) says of a rule whose form reads worse
+than another form that draws the same. Text already owned by a title or class
+style is one value, not a new statement.
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -202,6 +208,8 @@ already owned by a title or class style is one value, not a new statement.
 [fixture: treemap/statements-one-per-line/block-adjacent]
 
 [fixture: treemap/statements-one-per-line/title-owns-row]
+
+[fixture: semicolons/body-kept]
 
 Input (escaped): `"treemap\"Top\"  \"Left\":1   \"Right\",2\"Last\""`.
 
@@ -228,7 +236,9 @@ examples that write a space after the colon, 35 write no space before it and
 none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Commas inside NumericLiteral spans, including trailing commas, remain part of
-the number. Trivia-bearing gaps keep their contact.
+the number. Trivia-bearing gaps keep their contact; after a colon, a space
+before a global directive separates the colon from the directive instead of
+joining them as `:%%`.
 
 [fixture: treemap/separators/colon]
 
@@ -250,12 +260,14 @@ treemap
 
 ### Selectors
 
-Print `"section":::class` and `"leaf": value:::class`. Join trivia-free
-marker/name newlines and add no spaces around `:::`: indentation there is
-forbidden. Keep selector spelling and presence, including one-character and
-keyword-like identifiers. Mermaid.js stores the identifier of a selector in the
-Db as `classSelector`. A one-character or keyword-like identifier is therefore
-kept: replacing or removing it changes that field.
+Print `"section":::class` and `"leaf": value:::class`: putting the marker and
+class name on lines of their own at column one separates the selector from the
+indented section or leaf it modifies. Join trivia-free marker/name newlines and
+add no spaces around `:::`: indentation there is forbidden. Keep selector
+spelling and presence, including one-character and keyword-like identifiers.
+Mermaid.js stores the identifier of a selector in the Db as `classSelector`. A
+one-character or keyword-like identifier is therefore kept: replacing or
+removing it changes that field.
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -423,13 +435,17 @@ space in [flowchart](./flowchart.md#whitespace-between-tokens) and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same gap before a non-null style. Plain maximal separator whitespace may
 cross blank lines; join it even when the literal looks like another row or class
-definition. The AST already owns that text as style. Keep the line breaks in
-separator gaps containing comments/directives and align their standalone trivia
-and style continuation one level inside `classDef`, so the style remains visibly
-attached to its definition. The maximal separator discards this indentation; the
-style value itself is unchanged. Inline native comments that already supply an
-indentation run and semicolon-protected segments of a statement over several
-lines retain their existing columns.
+definition, because
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the one-space gap before a style, as in
+[flowchart](./flowchart.md#whitespace-between-tokens) and
+[ER](./er.md#styles-and-classes) diagrams. The AST already owns that text as
+style. Keep the line breaks in separator gaps containing comments/directives and
+align their standalone trivia and style continuation one level inside
+`classDef`, so the style remains visibly attached to its definition. The maximal
+separator discards this indentation; the style value itself is unchanged. Inline
+native comments that already supply an indentation run and semicolon-protected
+segments of a statement over several lines retain their existing columns.
 
 [fixture: treemap/style-gaps/spaces]
 
@@ -586,7 +602,10 @@ treemap
 
 ### Colors
 
-A color in the style of a `classDef` is printed in lower case (see
+A color in the style of a `classDef` is printed in lower case under
+[rule 3](./printed-form.md#3-a-spelling), which chooses the spelling that the
+documentation examples use at least twice as often as any other: the examples
+write 64 hexadecimal colors with letters in lower case and none otherwise (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
 `classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. The versions
 that count draw `#ABCDEF` and `#abcdef` the same. A `#` that is no color, such
@@ -633,9 +652,15 @@ as the paragraphs below describe, this one stays with it.
 semicolons/class-terminator-hash-dropped]
 
 Spaces, tabs, and form feeds immediately before the dropped `;` are dropped with
-it.
+it. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop the statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. Spaces and tabs would end the line without the `;`, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them there. A
+form feed there is dropped.
 
-[fixture: semicolons/class-terminator-space-before-dropped]
+[fixture: semicolons/class-terminator-space-before-dropped] [test: treemap style
+terminators dropped with a form feed, a space, and a tab]
 
 A U+00A0, U+2028, U+2029, U+3000, U+000B (a vertical tab), or U+FEFF before the
 `;` stays, and so does one after a `;` that the line rule ignores: CSS does not
@@ -645,7 +670,7 @@ mermaid.js that counts draws another figure without it (see
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
-such character, so `classDef zz fill:red`, U+00A0, `;` is printed
+such character. Thus `classDef zz fill:red`, U+00A0, `;` is printed
 `classDef zz fill: red`, U+00A0, and `classDef zz fill:red`, U+2028, a space,
 `;` is printed `classDef zz fill:red`, U+2028. A line that holds a U+2028 or
 U+2029 stays as written, without the `;`, and a line with such a character after
@@ -729,7 +754,10 @@ comment lines after a style terminator that follows U+2028] [test: treemap style
 terminators dropped with a form feed, a space, and a tab]
 
 A directive before a `;` that the line rule ignores stays and the `;` is
-dropped.
+dropped. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams print this form too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: semicolons/class-terminator-hash-directive-dropped]
 
@@ -795,10 +823,14 @@ diagram. Text that no part of the layout holds stays as written. A statement
 over several lines whose lines, joined with one space or with nothing, could
 change which `;` the line rule ignores keeps the text of each segment, up to its
 last kept `;`, as written; any other statement over several lines is formatted
-like one on a single line.
+like one on a single line, with the one-space gap before a non-null style that
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+from [flowchart](./flowchart.md#whitespace-between-tokens) and
+[ER](./er.md#styles-and-classes) diagrams.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture: semicolons/protected-class-column]
+[fixture: semicolons/style-gap-joined]
 
 Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line
@@ -877,12 +909,15 @@ whitespace is one character or more, a tab, or, before a directive, a space and
 a U+2028 or U+2029 (a title of whitespace only is a bare `title`), and with none
 where nothing is written between the keyword and the directive: `title`, a
 space, and `%%{init: {}}%%` is printed as it is, and `title`, three spaces, and
-`%%{init: {}}%%` as the first. A U+2028 or U+2029 before a comment that joins
-the next line (`title`, two spaces, the character, and `%% c`, with a row after
-it) keeps the line as written, as the comment starts after the character:
-mermaid.js reads the row after the comment as the text of the title, so the
-title is `"A":1` and there is no leaf, while with one space before the comment
-the title is empty and the row is a leaf (see
+`%%{init: {}}%%` as the first. The U+2028 or U+2029 before a directive goes
+because an editor may draw it as nothing, as a glyph, or as a line break, and
+the character hides a boundary between the title and its directive that one
+space does not. A U+2028 or U+2029 before a comment that joins the next line
+(`title`, two spaces, the character, and `%% c`, with a row after it) keeps the
+line as written, as the comment starts after the character: mermaid.js reads the
+row after the comment as the text of the title, so the title is `"A":1` and
+there is no leaf, while with one space before the comment the title is empty and
+the row is a leaf (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The one whitespace character after the keyword is part of the keyword to
 mermaid.js, so a title with no text ends at its keyword, and that character is a

@@ -729,9 +729,10 @@ Reuse
 keep split labels, with one space on each side of each half, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for another
 mark between two things (Prettier prints `x = a+b` as `x = a + b;`). Print an
-explicit id touching `@` and its opening/sole arrow. Usecase keeps only its
-allowed split halves, markdown labels, empty quoted labels, actor source
-keywords and both endpoint occurrences; a plain label is printed in quotes (see
+explicit id touching `@` and its opening/sole arrow: spaces on both sides of `@`
+separate it from the edge id it marks. Usecase keeps only its allowed split
+halves, markdown labels, empty quoted labels, actor source keywords and both
+endpoint occurrences; a plain label is printed in quotes (see
 [Quotes](#quotes)). The `actor` keyword at a relationship source declares an
 actor; mermaid.js otherwise reads an unresolved endpoint as an implicit use
 case. Removing the keyword from an otherwise unresolved source therefore changes
@@ -1006,7 +1007,10 @@ The same protection applies before U+2028 and U+2029; see
 before U+2029]
 
 A closed directive between the statement and an ignored terminator is kept while
-the `;` is dropped.
+the `;` is dropped. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement terminator
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]

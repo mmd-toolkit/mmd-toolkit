@@ -113,11 +113,17 @@ space between `title` and its value, as Prettier prints `return  x` as
 space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Never take a value from the next physical line, including across empty, comment
-or directive lines. Trivia-bearing values, hidden suffixes and semicolon
-protection retain their source boundaries. Where only directives follow the text
-of a title, they are printed with one space before each that has spaces or tabs
-before it, and the spaces and tabs after the last one are left out, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
+or directive lines:
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+each statement its own line, as a
+[packet diagram](./packet.md#statements-one-per-line) prints separate statements
+on separate lines, including an empty title followed by an accessibility line.
+Trivia-bearing values, hidden suffixes and semicolon protection retain their
+source boundaries. `title T%% c` is printed as written. Where only directives
+follow the text of a title, they are printed with one space before each that has
+spaces or tabs before it, and the spaces and tabs after the last one are left
+out, unless a directive of the line holds a line break, a `;`, a U+2028, or a
+U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -132,9 +138,15 @@ info/title/title-trim]
 
 [test: info/title/title-unicode-edges]
 
+[fixture: info/final-newline/final-common]
+
 [fixture: info/title/title-next-empty-line]
 
 [fixture: info/title/title-next-comment-directive]
+
+[fixture: info/title/title-next-unclosed-directive]
+
+[fixture: info/statements-one-per-line/order-and-empty]
 
 [fixture: info/title/title-comment-edge]
 
@@ -164,11 +176,15 @@ prints the colon as the colon of a key: no space before it and one before a
 nonempty value. Empty values end at the colon. This consistent compact form
 preserves interior text and touching comments. A brace after the colon remains
 line content. Empty values never take the next physical line across
-blank/comment/directive gaps; hidden suffixes and protected gaps remain. Where
-only directives follow the text of the value, they are printed with one space
-before each that has spaces or tabs before it, and the spaces and tabs after the
-last one are left out, unless a directive of the line holds a line break, a `;`,
-a U+2028, or a U+2029 (see
+blank/comment/directive gaps:
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+each statement its own line, as a
+[packet diagram](./packet.md#statements-one-per-line) prints an empty
+accessibility line and the next statement on separate lines; hidden suffixes and
+protected gaps remain. Where only directives follow the text of the value, they
+are printed with one space before each that has spaces or tabs before it, and
+the spaces and tabs after the last one are left out, unless a directive of the
+line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -182,6 +198,8 @@ info/accessibility-lines/a11y-lines]
 [fixture: info/accessibility-lines/a11y-empty]
 
 [fixture: info/accessibility-lines/a11y-next-forms]
+
+[fixture: info/accessibility-lines/a11y-next-unclosed-directive]
 
 [fixture: info/accessibility-lines/a11y-line-braces]
 
@@ -412,11 +430,14 @@ showInfo
 
 Apply the same source and boundary preservation to directive-kind
 InfoIgnoredText, separately from Root directives. Preserve its owner,
-arbitrary/multiline body, global cuts, consumed/spare LF and closing padding.
-All four common statements retain hidden textAfter forms, including space/tab,
-spare-LF and EOF boundaries. For example, mermaid.js rejects removing the
-trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on the
-next line (see
+arbitrary/multiline body, global cuts, consumed/spare LF and closing padding; an
+ordinary standalone body opener stands at the surrounding statements' level,
+since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment
+line at the level of the lines around it and applies that level to directive
+lines too. All four common statements retain hidden textAfter forms, including
+space/tab, spare-LF and EOF boundaries. For example, mermaid.js rejects removing
+the trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on
+the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
@@ -753,16 +774,21 @@ info
 
 Keep the complete prefix whenever textBeforeHeader holds a hidden form,
 including leading LF, comment columns, passed bare-line trivia, second-scan
-forms and real/hidden order. Removing leading LF could promote ignored YAML into
-real frontmatter and enable configuration or reject malformed YAML. Real
-frontmatter supplies YAML properties to mermaid.js and a following hidden YAML
-block does not, so the blocks keep their order. If the hidden block contains
-configuration, swapping the blocks would enable previously ignored settings.
-Passed percent-brace/unclosed lines remain shared Comments without duplicate
-printing. A prefix containing only ordinary passed comments uses the shared root
-path.
+forms and real/hidden order: every version that counts that accepts the written
+text rejects removing the leading LF from a hidden YAML block whose body is
+`x: [`, but for a prefix containing only a directive,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), Blank lines, gives
+no blank line at the start of the text, which the released version does not
+print. Real frontmatter supplies YAML properties to mermaid.js and a following
+hidden YAML block does not, so the blocks keep their order. If the hidden block
+contains configuration, swapping the blocks would enable previously ignored
+settings. Passed percent-brace/unclosed lines remain shared Comments without
+duplicate printing. A prefix containing only ordinary passed comments uses the
+shared root path.
 
 [fixture: info/retained-prefix/prefix-leading-lf-kept]
+
+[fixture: info/retained-prefix/prefix-malformed-yaml-kept]
 
 [fixture: info/retained-prefix/prefix-comment-columns-kept]
 

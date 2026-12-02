@@ -74,6 +74,10 @@ XY チャートでは、文の間に何も要りません（diagrams/xychart.md�
 `;` は、改行と同じに文を終わらせます。
 文を別々の行に置けば、何も区切らなくなるので、落とします。
 先頭にあるとき、続けて 2 つあるとき、最後にあるときも同じです。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、
+文を終える `;` と最上位で単独の `;` を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: statements-one-per-line/header-then-title]
 [fixture: statements-one-per-line/header-orientation-then-title]
@@ -105,12 +109,24 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 の[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
 `;` は、書かれたままにします（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) を参照）。
+そのような行では、
+引用符付きのタイトルとその後のプロットの間を空白 1 つにします。
+閉じる引用符とプロットのキーワードがすでにプロットの始まりを示すので、
+それより広い隙間は境界を示すために要りません。
 その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
 行の末尾にある、規則が無視する `;` は落とします。
-印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、
+この行末の無視される `;` を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+印字した行には規則が読む `;` がないので、その空白はほかと同じに整え、
+続けて並ぶ値の間と値リストの前は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が続けて並ぶ値を印字するように、
+空白 1 つにします。
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
+[fixture: statements-one-per-line/line-rule-title-plot-gap-one-space]
 [fixture: statements-one-per-line/line-rule-line-after-the-header-kept-together]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-becomes-one-space]
@@ -337,6 +353,9 @@ title は `Twowords`）ので、空白の連なりは空白 1 つにします。
 そのため、印字が変えるのは空白の量だけで、
 単位を離しておく最小の量が空白 1 つです。
 軸の title とその後ろのデータの間、分類の単語の間も同じです。
+軸の title とデータが離れて書かれているときは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+並んで続く値の間に空白 1 つを与えます。
 
 [fixture: text-units/title-words-apart]
 [fixture: text-units/title-words-apart-by-a-tab]
@@ -476,8 +495,9 @@ xychart
 mermaid.js の文書は、矢印を空白つきで書いています。
 範囲の前にある引用符なしの title は、
 [テキストの単位](#テキストの単位)に従います。
-接して書かれていれば範囲に接したまま（`x-axis Title1 --> 5`）、
-そうでなければ空白 1 つで離します。
+接して書かれていれば範囲に接したまま（`x-axis Title1 --> 5`）、そうでなければ、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+並んで続く値の間に与える空白 1 つで離します。
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side]
@@ -1109,7 +1129,7 @@ xychart
 Prettier がブロックの中の行をそう印字するためです。
 最後の文の後のコメント行は、その後ろに残ります。
 ヘッダーより前のコメント行は 1 列目に置きます。
-[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。
