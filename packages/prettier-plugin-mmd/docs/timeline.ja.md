@@ -57,6 +57,9 @@ Prettier がブロックの中の行を印字する形です。
 [fixture: indentation/header-leading-whitespace]
 
 `accDescr` ブロックの後ろのテキスト行は、その文より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
@@ -145,6 +148,9 @@ period は同じ行でその後ろに続く event をすべて取ります。
 前の文に接している文も、mermaid.js が同じに読むので、自分の行に移します。
 `timeline-x : 1` のヘッダーの後ろの period `-x ` と、
 空の説明ブロックの `}` の後ろの period です。
+[ER](./er.ja.md#1-行に-1-文) の図でも、
+ヘッダーや閉じた説明ブロックの後ろの文を自分の行に印字し、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
 [fixture: statements-one-per-line/header-glued-period]
 [fixture: statements-one-per-line/empty-description-block-glued-period]
@@ -158,6 +164,14 @@ event の前に書かれたときは、
 [fixture: statements-one-per-line/empty-description-block-then-event]
 
 行の上で 2 つの文の間にある指令は、後ろの文と一緒に移ります。
+指令の前にある、空でない 1 行の説明ブロックは、
+[規則 3](./printed-form.md#3-a-spelling)によってコロンの形にします。
+この規則は、固定された mermaid.js の例で、
+ほかのどの形よりも 2 倍以上使われる綴りを選びます。
+例はコロンの形を 3 回使い、1 行のブロックは使っていません。
+数え方は、
+[1 行の説明ブロック](./compatibility.md#a-description-block-on-one-line)
+を参照してください。
 
 [fixture: statements-one-per-line/directive-after-statement]
 
@@ -168,6 +182,9 @@ section の名前は、Db で `:` の前の空白を持つので、
 event を自分の行に移すと、section の行の末尾にその空白が残ってしまいます。
 そのため 2 つは同じ行に残し、間の空白は書かれたままにします。
 `section T: Google` のようにその空白がなければ、event は自分の行に移します。
+[ER](./er.ja.md#1-行に-1-文) の図でも、
+続けて書かれた文（`A B`）を自分の行に印字し、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
 [fixture: statements-one-per-line/section-with-trailing-whitespace-keeps-the-event]
 [fixture: statements-one-per-line/section-with-trailing-whitespace-keeps-the-events]
@@ -919,6 +936,8 @@ timeline について対象にする版は、どちらの形も同じに描き�
 書かれた場所に残します。
 `timeline TD    title T` は `timeline TD title T` と印字します。
 `timeline TD`、U+00A0、`title T` の形は、そのまま残ります。
+`TD` と `title` の間を広げても、
+行のほかの語を区切る空白 1 つ以上の境界は示しません。
 行末のコメントの前の隙間と、行の中の指令のまわりの隙間も、同じように印字します。
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
@@ -995,9 +1014,12 @@ timeline について対象にする版は、どちらの形も同じに描き�
 印字した `{}` では、行がつながるからです。
 中の空行は、空行のまま残ります。
 `}` の後ろの文は、その行に 1 つずつ残り、その間の隙間も同じ形で印字します。
+閉じ波括弧がブロックの終わりを既に示すので、
+後ろの period までの隙間を広げても新しい境界は示しません。
 
 [fixture: header-and-direction/description-block-over-lines-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-then-period-on-the-header-line-formatted]
+[fixture: header-and-direction/description-block-over-lines-wide-gap-before-period]
 [fixture: header-and-direction/description-block-over-lines-then-block-over-lines-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-blank-line-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-directive-before-the-text-on-the-header-line-formatted]
@@ -1092,6 +1114,9 @@ Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 本文が複数行のブロックでは、
 後ろのテキスト行はその文より 1
 段深く置きます（[複数行の値](#複数行の値)を参照）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
@@ -1354,6 +1379,9 @@ T
 ### 複数行の値
 
 `accDescr` ブロックの後ろのテキスト行は、その文より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 置き換えるのは、LF の直後の ASCII の空白とタブだけです。
 Db の設定処理はこの字下げを捨てるので、section の中でも、
 テキストをブロックの内側にそろえられます。
@@ -1370,6 +1398,31 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+timeline 図の図は説明を描かないので、数えるどの版も、
+テキストの行末の空白やタブを違って描きません。
+それでも、mermaid.js がそれを描くほかの図種と同じく、書かれたまま残します。
+図に説明が出ない図種のためだけの例外の種類は作りません。
+この形は、[規則 1](./printed-form.ja.md#1-記号の横の空白) の形を直すものです。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく、書かれたまま残ります。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -1386,6 +1439,14 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 [fixture: multi-line-values/description-line-ending-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: timeline no-break-space-at-line-ends]
+[test: accessibility blocks: timeline whitespace-before-line-separators-kept]
 
 ブロック内の `#` コメントはテキストなので、同じ字下げを使います。
 `%%` のコメント行もテキストにそろえます。
@@ -1498,7 +1559,11 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/single-percent-kept] [fixture: comments/bare-percent-lines]
 [fixture: comments/levels-around-sections]
 
-ヘッダーの前のコメント行は 1 列目に置き、
+ヘッダーの前のコメント行は 1 列目に置き、ヘッダーより前の行は、
+書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 テキストの末尾にあるものは自分の行に残して、改行を足します。
 改行は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier はテキストを改行 1 つで終えます。
@@ -1612,10 +1677,21 @@ Prettier がブロックの中の行をそう印字するためです。
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+指令の前にある、空でない 1 行の説明ブロックは、
+[規則 3](./printed-form.md#3-a-spelling)によってコロンの形にします。
+この規則は、固定された mermaid.js の例で、
+ほかのどの形よりも 2 倍以上使われる綴りを選びます。
+例はコロンの形を 3 回使い、1 行のブロックは使っていません。
+数え方は、
+[1 行の説明ブロック](./compatibility.md#a-description-block-on-one-line)
+を参照してください。
 
 [fixture: timeline/directives/whitespace-on-both-sides-collapsed]
 
-文の単位の間の指令は元の隙間に残し、[指令](#指令)のとおりに置きます。
+文の単位の間の指令は元の隙間に残し、[指令](#指令)のとおりに置き、
+イベントの後で次のコロンの前の指令には、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が 2
+つのものの間のコメントに与えるように、その前に空白 1 つを置きます。
 構造部分の続きの列は[複数行の文](#複数行の文)に従います。
 値の中の指令は、そのテキストの一部です。
 

@@ -244,6 +244,7 @@ ELK の配置のパッケージのどのリリースも、
 | [state](./state.ja.md#ノート)                                                                                                         | `note left of%%x A`                                                                                                                      | `note left of %%x A`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                             | [fixture: state/notes/kept]                                                                                                                                           |
 | [flowchart、swimlane](./flowchart.ja.md#ラベルの内側の空白)                                                                           | `A[ user@example.com ]`                                                                                                                  | `A[user@example.com]`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | flowchart: 11.7.0、11.17.2、12.0.0; swimlane: 11.16.1、11.17.2、12.0.0 が、空白のない形を拒否する                        | [fixture: flowchart/label-inner-whitespace/leading-whitespace-at-sign-kept]                                                                                           |
 | [flowchart、swimlane](./flowchart.ja.md#矢印の前後の空白)                                                                             | `A@{ shape: circle }e1@--> B`                                                                                                            | `A@{ shape: circle } e1@--> B`                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | flowchart: 11.7.0、11.17.2、12.0.0; swimlane: 11.16.1、11.17.2、12.0.0 が、空白のある形を拒否する                        | [fixture: flowchart/arrow-spacing/edge-id-after-data-block-touches]                                                                                                   |
+| [flowchart](./flowchart.ja.md#矢印の前後の空白)                                                                                       | `A[x] e1@--> B`                                                                                                                          | `A[x]e1@--> B`                                                            | なし                                                  | 11.7.0、11.17.2、12.0.0 が接する形を拒否する                                                                             | [fixture: flowchart/arrow-spacing/edge-id-not-arrow-like-gets-one-space]                                                                                              |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | `style A fill:#f00,color:white` を `style A fill: #f00,color: white` と印字                                                              | `style A fill: #f00, color: white`                                        | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、`color:` か `text-align:` で始まるスタイルからラベルの色を取る                                                | [fixture: flowchart/whitespace-between-tokens/style-color-touching-kept]                                                                                              |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | `linkStyle 0 stroke:#f00,color:red` を `linkStyle 0 stroke: #f00,color: red` と印字                                                      | `linkStyle 0 stroke: #f00, color: red`                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、辺のラベルでも同じことをする                                                                                  | [fixture: flowchart/whitespace-between-tokens/link-style-label-names-kept]                                                                                            |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | `linkStyle 0 fill :#f00` を `linkStyle 0 fill : #f00` と印字                                                                             | `linkStyle 0 fill: #f00`                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0 が、辺のラベルのスタイルで最初の `fill:` を `color:` に置き換える                                                 | [fixture: flowchart/whitespace-between-tokens/link-style-fill-colon-gap-kept]                                                                                         |
@@ -305,6 +306,7 @@ ELK の配置のパッケージのどのリリースも、
 | [sequence](./sequence.ja.md#コロン)                                                                                                   | `A->>B:%%{init: {}}%%` の後に空白 2 つ、または `:` の後にノーブレークスペース                                                            | 空白を落とした行                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、空白を落とした行を拒否する                                                                                    | [fixture: sequence/colons/directive-then-whitespace-kept]                                                                                                             |
 | [sequence](./sequence.ja.md#矢印の前後の空白)                                                                                         | `A () ->> () B`                                                                                                                          | `A() ->> ()B`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が `()` を名前の一部として読む                                                                          | [fixture: sequence/arrow-spacing/parentheses-touching]                                                                                                                |
 | [sequence](./sequence.ja.md#矢印の前後の空白)                                                                                         | `A<<->>B` を `A<<->> B` と印字                                                                                                           | `A <<->> B`                                                               | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、前の `<<` を名前の一部として読む                                                                              | [fixture: sequence/arrow-spacing/bidirectional-arrow-gap-before-kept]                                                                                                 |
+| [sequence](./sequence.ja.md#トークンの間の空白)                                                                                       | `participant A@{ "type": "queue" }`                                                                                                      | `participant A`、NBSP、`@{ "type": "queue" }`                             | なし                                                  | 11.17.2 と 12.0.0 が NBSP のある形を拒否する                                                                             | [test: no-break space between the id of a participant and its data block]                                                                                             |
 | [sequence](./sequence.ja.md#トークンの間の空白)                                                                                       | `:`、`,`、`;`、`>` を含まないデータブロックを持つ `participant A @{ x }`                                                                 | `participant A@{ x }`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、ブロックを参加者の名前の一部として、空白ごと読む                                                    | [fixture: sequence/whitespace-between-tokens/data-block-name-gap-before-kept]                                                                                         |
 | [sequence](./sequence.ja.md#トークンの間の空白)                                                                                       | `:`、`,`、`;`、`>` を含まないデータブロックを持ち、別名のない `participant A@{ x } %% c`、`%%` の前に空白 3 つ                           | `participant A@{ x } %% c`、`%%` の前に空白 1 つ                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、ブロックと空白を名前の一部として読む                                                                | [fixture: sequence/whitespace-between-tokens/data-block-name-comment-gap-kept]                                                                                        |
 | [sequence](./sequence.ja.md#トークンの間の空白)                                                                                       | `:`、`,`、`;`、`>` を含まないデータブロックを持つ `actor B@{ y }`、タブ、`%% d`                                                          | `actor B@{ y } %% d`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、ブロックと空白を名前の一部として読む                                                                | [fixture: sequence/whitespace-between-tokens/data-block-name-comment-gap-kept]                                                                                        |
@@ -334,11 +336,13 @@ ELK の配置のパッケージのどのリリースも、
 | [info](./info.ja.md#hidden-directives)                                                                                                | `title Topic%%{}%%` の末尾に空白 1 つ、次の行に `accTitle: Access`                                                                       | 同じ行の並びから末尾の空白を除く                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、末尾の空白のない形を拒否する                                                         | [fixture: info/hidden-directives/hidden-title-space]                                                                                                                  |
 | [pie](./pie.ja.md#accessibility-lines)                                                                                                | `accTitle: A B`、`A` と `B` の間に空白 3 つ                                                                                              | `accTitle: A B`、間に空白 1 つ                                            | なし                                                  | 10.9.8 が異なるテキストで描く                                                                                            | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept]                                                                                                        |
 | [gitGraph](./gitgraph.ja.md#hidden-directives)                                                                                        | 次行に `commit` が続く `commit%%{}%% `                                                                                                   | 同じ次行が続く `commit%%{}%%`                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 は末尾の空白のない行を拒否する                                                           | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                          |
+| [gitGraph](./gitgraph.ja.md#title-and-common-values)                                                                                  | `accDescr {`、`x` と空白 2 つ、改行、`y`、`}`                                                                                            | 行末の空白のない同じ形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が文字を違って描く                                                                                                | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                                                                                                 |
 | [gitGraph](./gitgraph.ja.md#authored-values)                                                                                          | `commit id:"Alpha Beta"` と並ぶ `commit id:"Alpha  Beta"`                                                                                | 連なりを空白 1 つ                                                         | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が 2 つを 1 つの commit に描く                                                   | [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept]                                                                                                       |
 | [gitGraph](./compatibility.ja.md#ヘッダーの後のコロン)                                                                                | 隠れた YAML ブロックの行の前の `gitGraph:%%{init: {}}%%---`                                                                              | `gitGraph%%{init: {}}%%---`                                               | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0、11.17.2、12.0.0、12.3.0 が、コロンのない形を拒否する                                                             | [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]                                                                                                    |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | 値のない `accTitle:` または `accDescr:` と、後ろの行の文（`"A":1`）                                                                      | 規則で印字される文（`"A": 1`）                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、空行・コメント・ディレクティブの後の文を値として読む                                                          | [fixture: pie/accessibility-lines/a11y-next-join-kept]                                                                                                                |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accTitle: Value %% note`。値の後の `%%` の前に空白 3 つ                                                                                 | `accTitle: Value %% note`、`%%` の前に空白 1 つ                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、`%%` とその後ろを title の一部として読む                                                                      | [fixture: pie/accessibility-lines/acc-title-percent-gap-kept]                                                                                                         |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accTitle: Value %%{}%%`。値の後の、空白を除いて語の文字が続かない `%%{` の前に空白 3 つ                                                 | `accTitle: Value %%{}%%`、`%%{` の前に空白 1 つ                           | なし                                                  | 10.9.8 は、`%%{}%%` を title の一部として読む                                                                            | [fixture: pie/accessibility-lines/acc-title-empty-directive-gap-kept]                                                                                                 |
+| [pie](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)                                                                   | 下記の pie のケースのディレクティブとコメントの前の U+2028、またはその代わりに印字した LF                                                | ASCII の空白 1 つで、ディレクティブとコメントを `title` の行に載せる形    | なし                                                  | 10.9.8 は別の図を描く                                                                                                    | [test: pie title: a directive before a U+2028 and a directive with a touching comment]                                                                                |
 | [pie](./pie.ja.md#title)                                                                                                              | `title T`、改行しない空白、`%% c`（改行しない空白の代わりに、空白でもタブでもない別の空白文字でも同じ）                                  | `title T %% c`                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、異なるテキストを描く                                                                                          | [test: a no-break space before a comment after the title of a pie chart]                                                                                              |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accDescr: Value`、改行しない空白、`%% note`（空白でもタブでもない別の空白文字でも同じ）                                                 | `accDescr: Value %% note`                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、異なるテキストを描く                                                                                          | [test: a no-break space before a comment after the accDescr line of a pie chart]                                                                                      |
 | [pie](./pie.ja.md#title)                                                                                                              | `title T`、改行しない空白、`%%{}%%`（改行しない空白の代わりに、空白でもタブでもない別の空白文字でも同じ）                                | `title T %%{}%%`                                                          | なし                                                  | 10.9.8 は、異なるテキストを描く                                                                                          | [test: a whitespace character that is no space or tab before an empty directive after the title of a pie chart]                                                       |
@@ -347,12 +351,14 @@ ELK の配置のパッケージのどのリリースも、
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accTitle: Value %%{`。閉じていない `%%{` と、改行のないテキストの終わりの `%%{}%%` で、どちらも `%%{` の前に空白 3 つ                   | `accTitle: Value %%{`、`accTitle: Value %%{}%%`、`%%{` の前に空白 1 つ    | なし                                                  | 10.9.8 は、`%%{` を title の一部として読む                                                                               | [fixture: pie/accessibility-lines/acc-title-unclosed-empty-directive-gap-kept] [fixture: pie/accessibility-lines/acc-title-empty-directive-no-final-newline-gap-kept] |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accDescr {a} %% c`。ブロックの `}` の後のコメント                                                                                       | `accDescr: a %% c`                                                        | なし                                                  | 10.9.8 は、コロンの形の説明に `%% c` を含めて読む                                                                        | [fixture: pie/description-blocks/block-then-comment]                                                                                                                  |
 | [architecture、cynefin、gitGraph、packet、pie、radar、railroad、treemap、treeView、Wardley](./compatibility.ja.md#1-行の説明ブロック) | `accDescr {a%%literal}`                                                                                                                  | `accDescr: a%%literal`                                                    | なし                                                  | 11.7.0 から 12.3.0 が異なるテキストを描く                                                                                | [fixture: pie/description-blocks/block-text-with-percent-kept]                                                                                                        |
+| [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {`、`x` と空白 2 つ、改行、`y`、`}`                                                                                            | 行末の空白のない同じ形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が文字を違って描く                                                                                                | [fixture: pie/description-blocks/block-trailing-whitespace]                                                                                                           |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | 別行の `accDescr`、`%% c`、`{D}`                                                                                                         | `accDescr %% c` と次行の `{D}`                                            | なし                                                  | 10.9.8 から 12.3.0 がもう一方の形を拒否する                                                                              | [fixture: pie/description-blocks/opener-comment-break-kept]                                                                                                           |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `}`                                                                                                            | `%% c` をブロックの 1 段内側の独立した行に                                | なし                                                  | 10.9.8 から 12.3.0 が文字と構造を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-only-kept]                                                                                                            |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `D}`                                                                                                           | `%% c` と `D` を 1 段内側の別行、`}` を別行に                             | なし                                                  | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-with-text-kept]                                                                                                       |
 | [pie](./pie.ja.md#directives-and-semicolons)                                                                                          | `accDescr {style:#x;y}`                                                                                                                  | `accDescr {style: #x;y}`                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]                                                                                                   |
 | [pie](./compatibility.ja.md#1-行の説明ブロック)                                                                                       | `accDescr {a%%{init: {}}%%b}` を `accDescr: a%%{init: {}}%%b` と印字する                                                                 | `accDescr: a %%{init: {}}%% b`                                            | なし                                                  | 10.9.8 から 12.3.0 が、ほかの形にアクセシブルな説明 `a b` を与える                                                       | [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]                                                                                               |
 | [pie](./pie.ja.md#hidden-yaml)                                                                                                        | 行で文の後にある隠れた YAML ブロック、閉じの `---` の後の空白、次の行の文                                                                | 空白を除いた形                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。10.9.8 は両方を拒否する                                        | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                  |
+| [pie](./pie.ja.md#hidden-directives)                                                                                                  | `title T%%{}%%`                                                                                                                          | `title T`                                                                 | なし                                                  | 10.9.8 は後置部分をタイトルの文字として読み、描く                                                                        | [fixture: pie/hidden-directives/empty-title-suffix-kept]                                                                                                              |
 | [pie](./pie.ja.md#hidden-directives)                                                                                                  | 行で文の後にある隠れたディレクティブ、その `}%%` の後の空白、次の行の文                                                                  | 空白を除いた形                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。10.9.8 は両方を同じに描く                                      | [fixture: pie/hidden-directives/hidden-after-space]                                                                                                                   |
 | [quadrant](./quadrant.ja.md#複数行の文)                                                                                               | `style \n: [0.2, 0.7]; title x:#y;`                                                                                                      | ` style: [0.2, 0.7]; title x:#y;`                                         | [1, 2](./printed-form.ja.md#形を決めるもの)           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が異なる title のテキストを描く                                                  | [fixture: quadrant/multi-line-statements/semicolon-joining-changes-kept]                                                                                              |
 | [quadrant](./quadrant.ja.md#複数行の文)                                                                                               | `classDef A\u2028%% c\nBar color: #ff0000`                                                                                               | ` classDef A\u2028%% c\n Bar color: #ff0000`                              | なし                                                  | 11.17.2、12.0.0、12.3.0 が規則の形を拒否する                                                                             | [test: a comment line after U+2028 inside the name of a class]                                                                                                        |
@@ -903,6 +909,175 @@ mermaid.js は、`accTitle`、`accDescr`、`direction`、`click`、`call`、
 [fixture: block/multi-line-statements/line-rule-semicolon-after-touching-arrow-kept]
 [fixture: block/multi-line-statements/line-rule-semicolon-after-an-id-kept]
 [fixture: block/multi-line-statements/semicolon-after-spaced-arrow-is-an-id]
+
+## ヘッダーより前のコメント行と指令の行
+
+ヘッダーより前のコメント行（行頭の `%%`）と指令の行（行に単独で置いた
+`%%{ … }%%`）は、書かれた字下げによらず、どの図種でも 1 列目に置きます。
+どの規則もこの形を与えません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行頭に形を与えるのは、
+ブロックの中の行だけです。
+そのため形は、読みやすいほうに決め、
+書かれた字下げより 1 列目のほうが読みやすい形です。
+行が、続くヘッダーと同じ左端から始まるので、
+何の下にもない字下げの行には読めません。
+ファイルの最初の行の前の空白には意味がなく、タブや空白の連なりは、
+道具によって別の幅で見えます。
+次の図種ごとのテキストで、ヘッダーより前に、
+コメント行を置いた形と指令の行を置いた形を、それぞれ空白 1 つ、空白 2 つ、
+空白 8 つ、タブで字下げして整形したところ、どの出力でも、
+その行は 1 列目にありました。
+字下げしたコメント行と指令の行が、フロントマターの後に、
+間に空行を挟んで続くテキストも同じで、空行は残りました。
+
+| 図種                                            | fixture                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [agentflow](./agentflow.ja.md#comments)         | [fixture: agentflow/comments/comments-align] [fixture: agentflow/directives/directives-align] [fixture: agentflow/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                              |
+| [architecture](./architecture.ja.md#comments)   | [fixture: architecture/indentation/comment-before-the-header-at-the-first-column] [fixture: architecture/indentation/directive-before-the-header-at-the-first-column] [fixture: architecture/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                   |
+| [block](./block.ja.md#コメント)                 | [fixture: block/indentation/comment-before-the-header-at-the-first-column] [fixture: block/indentation/directive-before-the-header-at-the-first-column] [fixture: block/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [C4](./c4.ja.md#コメント)                       | [fixture: c4/indentation/comment-before-the-header-at-the-first-column] [fixture: c4/indentation/directive-before-the-header-at-the-first-column] [fixture: c4/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                 |
+| [class](./class.ja.md#コメント)                 | [fixture: class/comments/before-header] [fixture: class/directives/before-header] [fixture: class/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                              |
+| [Cynefin](./cynefin.ja.md#comments)             | [fixture: cynefin/indentation/comment-before-the-header-at-the-first-column] [fixture: cynefin/indentation/directive-before-the-header-at-the-first-column] [fixture: cynefin/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [ER](./er.ja.md#コメント)                       | [fixture: er/indentation/comment-before-the-header-at-the-first-column] [fixture: er/directives/before-header] [fixture: er/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                    |
+| [eventmodeling](./eventmodeling.ja.md#comments) | [fixture: eventmodeling/comments/comment-line-before-header-indented] [fixture: eventmodeling/indentation/directive-before-the-header-at-the-first-column] [fixture: eventmodeling/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                             |
+| [flowchart](./flowchart.ja.md#コメント)         | [fixture: flowchart/indentation/comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                            |
+| [Gantt](./gantt.ja.md#コメント)                 | [fixture: gantt/indentation/comment-before-the-header-at-the-first-column] [fixture: gantt/indentation/directive-before-the-header-at-the-first-column] [fixture: gantt/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [gitGraph](./gitgraph.ja.md#comments)           | [fixture: gitgraph/comments/comment-placement] [fixture: gitgraph/indentation/directive-before-the-header-at-the-first-column] [fixture: gitgraph/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                              |
+| [info](./info.ja.md#comments)                   | [fixture: info/comments/comments-align] [fixture: info/indentation/directive-before-the-header-at-the-first-column] [fixture: info/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
+| [ishikawa](./ishikawa.ja.md#comments)           | [fixture: ishikawa/comments/comments-align] [fixture: ishikawa/standalone-directives/directives-align] [fixture: ishikawa/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                      |
+| [journey](./journey.ja.md#コメント)             | [fixture: journey/indentation/comment-before-the-header-at-the-first-column] [fixture: journey/indentation/directive-before-the-header-at-the-first-column] [fixture: journey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [kanban](./kanban.ja.md#コメント)               | [fixture: kanban/comments/header-leading-comment] [fixture: kanban/directives/directive-before-header] [fixture: kanban/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                        |
+| [mindmap](./mindmap.ja.md#コメント)             | [fixture: mindmap/indentation/comment-before-the-header-at-the-first-column] [fixture: mindmap/indentation/directive-before-the-header-at-the-first-column] [fixture: mindmap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [packet](./packet.ja.md#comments)               | [fixture: packet/comments/comments-placement] [fixture: packet/indentation/directive-before-the-header-at-the-first-column] [fixture: packet/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                   |
+| [pie](./pie.ja.md#comments)                     | [fixture: pie/comments/comments-align] [fixture: pie/directives-and-semicolons/global-align] [fixture: pie/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                     |
+| [quadrant](./quadrant.ja.md#コメント)           | [fixture: quadrant/indentation/comment-before-the-header-at-the-first-column] [fixture: quadrant/indentation/directive-before-the-header-at-the-first-column] [fixture: quadrant/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [radar](./radar.ja.md#comments)                 | [fixture: radar/comments/standalone-comments] [fixture: radar/indentation/directive-before-the-header-at-the-first-column] [fixture: radar/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                     |
+| [railroad](./railroad.ja.md#コメント)           | [fixture: railroad/comments/ir-indented-comments] [fixture: railroad/indentation/directive-before-the-header-at-the-first-column] [fixture: railroad/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                           |
+| [requirement](./requirement.ja.md#コメント)     | [fixture: requirement/indentation/comment-before-the-header-at-the-first-column] [fixture: requirement/indentation/directive-before-the-header-at-the-first-column] [fixture: requirement/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                      |
+| [sankey](./sankey.ja.md#コメント)               | [fixture: sankey/indentation/comment-before-the-header-at-the-first-column] [fixture: sankey/indentation/directive-before-the-header-at-the-first-column] [fixture: sankey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                     |
+| [sequence](./sequence.ja.md#コメント)           | [fixture: sequence/indentation/comment-before-the-header-at-the-first-column] [fixture: sequence/indentation/directive-before-the-header-at-the-first-column] [fixture: sequence/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [state](./state.ja.md#コメント)                 | [fixture: state/indentation/comment-before-the-header-at-the-first-column] [fixture: state/indentation/directive-before-the-header-at-the-first-column] [fixture: state/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [swimlane](./flowchart.ja.md#コメント)          | [fixture: flowchart/indentation/swimlane-comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-comment-and-directive-lines-after-frontmatter-at-the-first-column] |
+| [timeline](./timeline.ja.md#コメント)           | [fixture: timeline/indentation/comment-before-the-header-at-the-first-column] [fixture: timeline/indentation/directive-before-the-header-at-the-first-column] [fixture: timeline/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [treemap](./treemap.ja.md#comments)             | [fixture: treemap/indentation/comment-before-the-header-at-the-first-column] [fixture: treemap/indentation/directive-before-the-header-at-the-first-column] [fixture: treemap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [treeView](./treeview.ja.md#comments)           | [fixture: treeview/comments/before-header] [fixture: treeview/indentation/directive-before-the-header-at-the-first-column] [fixture: treeview/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                  |
+| [usecase](./usecase.ja.md#comments)             | [fixture: usecase/comments/comments-align] [fixture: usecase/directives/directives-align] [fixture: usecase/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                    |
+| [venn](./venn.ja.md#comments)                   | [fixture: venn/comments/comments-align] [fixture: venn/indentation/directive-before-the-header-at-the-first-column] [fixture: venn/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
+| [Wardley](./wardley.ja.md#コメント)             | [fixture: wardley/comments/comment-standalone] [fixture: wardley/indentation/directive-before-the-header-at-the-first-column] [fixture: wardley/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                |
+| [xychart](./xychart.ja.md#コメント)             | [fixture: xychart/indentation/comment-before-the-header-at-the-first-column] [fixture: xychart/indentation/directive-before-the-header-at-the-first-column] [fixture: xychart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+
+## 説明ブロックの行末の空白
+
+整形器は、次の表の図種で、
+説明ブロック（`accDescr { … }`）のテキストの各行の行末の空白とタブを、
+最後のテキストの行を除いて、書かれたまま残します。
+最後のテキストの行は、図種ごとの文書が別に扱います。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行末の空白とタブに「なし」という形を与えます。
+mermaid.js が別のものとして描く書き方は、書かれたまま残します。
+説明は、空白がテキストの一部になる所（図のアクセシビリティのテキスト）で、
+そのような書き方です。
+そのため形は、mermaid.js がその空白をどう描くかで決まります。
+
+次の図種ごとのテキスト（`accDescr {`、改行、`x` と空白 2 つ、改行、
+空白 2 つだけの行、改行、`y` と空白 2 つ、改行、`}`）を、
+その図種で数える版のそれぞれで Chromium に描き、
+その空白がある形とない形を比べました。
+また、固定した版の Db を、空白のない形の Db と比べました。
+`x` の後の空白 2 つをタブ、no-break space、U+3000 に替えても結果は同じで、
+最後のテキストの行の行末に空白や no-break space があるときは、
+どの図種でも図と Db が同じでした。
+版の名前は、版のために残す形があるとき、
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+に書きます。
+
+| 図種                                                    | 固定した版の Db が空白を持つ | 図を違って描く版                 | 印字                                    | fixture                                                                                 |
+| ------------------------------------------------------- | ---------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------- |
+| [gitGraph](./gitgraph.ja.md#title-and-common-values)    | 持たない                     | 1 つの版                         | その版のために書かれたまま              | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                   |
+| [pie](./pie.ja.md#description-blocks)                   | 持たない                     | 1 つの版                         | その版のために書かれたまま              | [fixture: pie/description-blocks/block-trailing-whitespace]                             |
+| [agentflow](./agentflow.ja.md#accessibility)            | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: agentflow/accessibility/block-trailing-whitespace]                            |
+| [C4](./c4.ja.md#説明ブロック)                           | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: c4/description-blocks/block-trailing-whitespace]                              |
+| [class](./class.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: class/multi-line-values/block-trailing-whitespace]                            |
+| [ER](./er.ja.md#アクセシビリティの文)                   | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: er/accessibility-statements/block-trailing-whitespace]                        |
+| [flowchart](./flowchart.ja.md#アクセシビリティの行)     | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: flowchart/accessibility-lines/block-trailing-whitespace]                      |
+| [Gantt](./gantt.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: gantt/multi-line-values/description-line-trailing-spaces-kept]                |
+| [journey](./journey.ja.md#複数行の値)                   | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: journey/multi-line-values/description-block-inner-line-trailing-spaces-kept]  |
+| [quadrant](./quadrant.ja.md#複数行の値)                 | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: quadrant/multi-line-values/description-block-inner-line-trailing-spaces-kept] |
+| [requirement](./requirement.ja.md#アクセシビリティの文) | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: requirement/accessibility-statements/block-trailing-whitespace]               |
+| [sequence](./sequence.ja.md#複数行の値)                 | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: sequence/multi-line-values/block-trailing-whitespace]                         |
+| [state](./state.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: state/multi-line-values/block-trailing-whitespace]                            |
+| [swimlane](./flowchart.ja.md#アクセシビリティの行)      | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: flowchart/accessibility-lines/swimlane-block-trailing-whitespace]             |
+| [timeline](./timeline.ja.md#複数行の値)                 | 持つ                         | なし：図に説明が出ない           | 書かれたまま。ほかの図種と同じ          | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
+| [usecase](./usecase.ja.md#direction-and-accessibility)  | 持つ                         | 数えるすべての版                 | 書かれたまま                            | [fixture: usecase/direction-and-accessibility/acc-descr-line-trailing-spaces-kept]      |
+| [xychart](./xychart.ja.md#アクセシビリティの文)         | 持つ                         | ブロックを最後まで読むすべての版 | 書かれたまま                            | [fixture: xychart/accessibility-statements/block-trailing-whitespace]                   |
+| [architecture](./architecture.ja.md#description-blocks) | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: architecture/description-blocks/block-trailing-whitespace]                    |
+| [Cynefin](./cynefin.ja.md#description-blocks)           | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: cynefin/description-blocks/block-trailing-whitespace]                         |
+| [info](./info.ja.md#description-blocks)                 | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: info/description-blocks/block-trailing-whitespace]                            |
+| [packet](./packet.ja.md#description-blocks)             | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: packet/description-blocks/block-trailing-whitespace]                          |
+| [radar](./radar.ja.md#description-blocks)               | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: radar/description-blocks/block-trailing-whitespace]                           |
+| [railroad](./railroad.ja.md#説明ブロック)               | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: railroad/description-blocks/block-trailing-whitespace]                        |
+| [treemap](./treemap.ja.md#description-blocks)           | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: treemap/description-blocks/block-trailing-whitespace]                         |
+| [treeView](./treeview.ja.md#description-blocks)         | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
+| [Wardley](./wardley.ja.md#アクセシビリティ)             | 持たない                     | なし                             | 書かれたまま。規則 1 が与える形は、なし | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
+
+Db
+も数える版の図も空白を持たない図種（上の表で「持たない」と「なし」の図種）では、
+リリース済みの版は、他の規則と出会う次の場所でも、
+その空白を書かれたまま残します。
+表は、場所ごとに、そこに書かれる形と、規則が与える形を示します。
+
+| 場所                                   | 書かれた形                                        | 規則が与える形                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| テキストの後の、その行で閉じる指令の前 | `x`、空白 2 つ、`%%{init: {}}%%`                  | 規則 1 は、指令の前に空白 1 つを与えます。表の「行の中で、何かの後にあるコメント」の行が、ブロックコメントの前に与える形です。 |
+| その行で閉じる指令の後の、行末         | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 規則 1 は、行末の指令の後に何も与えません。同じ行が、ブロックコメントの後に与える形です。                                      |
+| 行の規則が無視する `;` の後の、行末    | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 規則 1 は、行末にあたる所に空白を与えません。                                                                                  |
+| 行の規則が無視する `;` の前            | `style:#x`、空白 2 つ、`;`                        | どの規則も形を与えません。                                                                                                     |
+| `{` と同じ行のテキストの終わり         | `accDescr {x` と空白 2 つ                         | 規則 1 は、行末にあたる所に空白を与えません。                                                                                  |
+| U+2028 や U+2029 の前                  | `a`、空白 2 つ、U+2028、`b`                       | どの規則も形を与えません。空白は行末になく、U+2028 も U+2029 もテキストの行を終わらせません。                                  |
+
+[fixture: architecture/description-blocks/block-trailing-before-closed-directive]
+[fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
+[fixture: info/description-blocks/block-trailing-before-closed-directive]
+[fixture: packet/description-blocks/block-trailing-before-closed-directive]
+[fixture: radar/description-blocks/block-trailing-before-closed-directive]
+[fixture: railroad/description-blocks/block-trailing-before-closed-directive]
+[fixture: treemap/description-blocks/block-trailing-before-closed-directive]
+[fixture: treeview/description-blocks/block-trailing-before-closed-directive]
+[fixture: wardley/accessibility/block-trailing-before-closed-directive]
+[fixture: architecture/description-blocks/block-trailing-semicolon]
+[fixture: cynefin/description-blocks/block-trailing-semicolon]
+[fixture: info/description-blocks/block-trailing-semicolon]
+[fixture: packet/description-blocks/block-trailing-semicolon]
+[fixture: radar/description-blocks/block-trailing-semicolon]
+[fixture: railroad/description-blocks/block-trailing-semicolon]
+[fixture: treemap/description-blocks/block-trailing-semicolon]
+[fixture: treeview/description-blocks/block-trailing-semicolon]
+[fixture: wardley/accessibility/block-trailing-semicolon]
+[fixture: architecture/description-blocks/block-trailing-text-on-brace-line]
+[fixture: cynefin/description-blocks/block-trailing-text-on-brace-line]
+[fixture: info/description-blocks/block-trailing-text-on-brace-line]
+[fixture: packet/description-blocks/block-trailing-text-on-brace-line]
+[fixture: radar/description-blocks/block-trailing-text-on-brace-line]
+[fixture: railroad/description-blocks/block-trailing-text-on-brace-line]
+[fixture: treemap/description-blocks/block-trailing-text-on-brace-line]
+[fixture: treeview/description-blocks/block-trailing-text-on-brace-line]
+[fixture: wardley/accessibility/block-trailing-text-on-brace-line]
+[test: accessibility blocks: architecture whitespace-before-line-separators-kept]
+[test: accessibility blocks: cynefin whitespace-before-line-separators-kept]
+[test: accessibility blocks: info whitespace-before-line-separators-kept]
+[test: accessibility blocks: packet whitespace-before-line-separators-kept]
+[test: accessibility blocks: radar whitespace-before-line-separators-kept]
+[test: accessibility blocks: railroad whitespace-before-line-separators-kept]
+[test: accessibility blocks: treemap whitespace-before-line-separators-kept]
+[test: accessibility blocks: treeview whitespace-before-line-separators-kept]
+[test: accessibility blocks: wardley whitespace-before-line-separators-kept]
+
+そのようなブロックのない図種や、
+数えるどの版でも mermaid.js がブロックを拒否する図種は、表にありません。
+eventmodeling のブロックはヘッダーの行にあり、
+整形器は全体を書かれたまま残します。
+詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
+を参照してください。
 
 ## スタイルの末尾の空白
 
@@ -1660,11 +1835,29 @@ user journey のタスクの説明は、最初のコロンの前の空白とタ�
 U+3000、U+2003 など）は、
 pie 図を除く Langium の型では空白 1 つにして印字し（radar 図で `T\u3000%% c` は
 `T %% c`）、quadrant、Gantt、user journey、timeline、sequence、Venn、
-C4 の図では書かれたままにします。
-空白 1 つの形は、この 7 つの型のどれでも、
-対象にするどの版でも別のテキストか別の形状を描きます。
-ただしフォームフィードは、quadrant、Gantt、user journey、timeline、sequence、
-C4 の図では同じに描きます。
+C4 の図では書かれたままにし、どの規則もその空白 1 つを与えず、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+Langium の型の空白 1 つでも、12.3.0 の Db も、対象にするどの版の描画も同じです。
+これらの型はタイトルをコメントの前で終えて、
+その末尾の空白を落とすからです（radar 図は、`T`、フォームフィード、
+`%% c` でも `T %% c` でも、title は `T` です）。
+その空白 1 つを [printed-form.ja.md](./printed-form.ja.md)
+のどの規則も与えません。
+たとえば Prettier は、コメントの前のフォームフィードを、JavaScript と CSS では、
+空白 1 つにし、YAML では残します。
+Markdown のコメント `<!-- c -->` は Prettier が書かれたまま通す HTML
+ブロックで、どの規則も数えません。
+pie 図を書かれたままにするのは、
+10.9.8 が `%%` とその後をタイトルの一部として読み、
+空白 1 つでは異なるテキストを描くからです。
+ほかの 7 つの型は `%%` とその後をタイトルの一部として読むので、
+その文字は Db に入り（title は `T`、フォームフィード、`%% c`）、
+空白でもタブでもない文字を認める例外はなく、空白 1 つの形は、
+この 7 つの型のどれでも、対象にするどの版でも別のテキストか別の形状を描きます。
+フォームフィードも同じです。
 テキストの後にディレクティブだけが続く場合は、
 それぞれの前に空白かタブがあるかないかを保ち、
 空白とタブの連続は空白 1 つにします。
@@ -1726,7 +1919,13 @@ usecase 図では、U+2028 と U+2029 も同じです。
 Gantt、user journey、timeline、sequence、Venn、C4 の図のタイトルでは、
 その文字は書かれたままにします。
 
-[corpus fixture: gantt/db-axis-format]
+[corpus fixture: gantt/db-axis-format] [test: a whitespace character that is no
+space or tab before a comment after the text of a title, in each group] [test: a
+radar chart has the same Db with a form feed and with one space before a comment
+after the text of a title] [test: the Db of a quadrant chart, a Gantt chart, a
+user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram
+changes with one space in place of a form feed before a comment after the text
+of a title]
 
 改行しない空白、U+3000、U+2003、U+2028、U+2029 は空白でもタブでもなく、
 ディレクティブやコメントを含むタイトルは、
@@ -1749,8 +1948,10 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 そこでテキストが終わるタイトルについてのものです。
 タイトルの後にほかの行（空行、空白だけの行、コメント行、
 ディレクティブの行）があるときは、これらの行の形を示しません。
-リリース済みの版が印字する形は、決めるまで変えません。
-（[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)）。
+どの決まりもこれらの行の形を与えず、リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 
 | 書かれた形（`title ` の後）    | Langium の型                    | quadrant               | Gantt、journey、timeline、sequence | Venn、C4              |
 | ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | --------------------- |
@@ -1914,7 +2115,11 @@ U+2028 か U+2029 の前にディレクティブやテキストがある行、�
 改行か `;` か U+2028 か U+2029 を含むディレクティブの行、
 `;` を含むコメントの行、ディレクティブが 2 つの行、
 コメントのないディレクティブの行、ディレクティブのないコメントの行、
-区切りやコメントの周りに、ほかの空白がある行がそうです。
+区切りやコメントの周りに、ほかの空白がある行がそうで、
+どの決まりもその形を与えず、リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 表の第 1 列に書いていないタイトルの後の行と、タイトルの後のほかの行の並びも、
 表の外にあります。
 この表は、それらの形を示しません。
@@ -1922,6 +2127,20 @@ U+2028 か U+2029 の前にディレクティブやテキストがある行、�
 上の最初の表は、その行 `\u2028%%{x}%%` と `\u2029%%{x}%%` だけを、
 文がすぐ後に続くか、そこでテキストが終わるときに示します。
 U+2028 か U+2029 を含むほかの形は示しません。
+その 2 行の Langium と quadrant の列では、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の、
+行の最後の単位の後のディレクティブについての段落により、
+最後のディレクティブの前に空白 1 つを置き、行末のその後には何も置きません。
+
+[test: pie title with U+2028 before its only directive and a statement after it]
+[test: pie title with U+2029 before its only directive and a statement after it]
+[test: pie title with U+2028 before its only directive at the end of the text]
+[test: pie title with U+2029 before its only directive at the end of the text]
+[test: quadrant title with U+2028 before its only directive at the end of the text]
+[test: quadrant title with U+2029 before its only directive at the end of the text]
+[test: U+2028 before the directive of a title of directives only]
+[test: U+2029 before the directive of a title of directives only]
+
 ほかの形について、リリース済みの版が印字する形は、決めるまで変えません。
 （[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)）。
 info は、空行、空白だけの行、
@@ -1932,6 +2151,69 @@ treemap は、ディレクティブとコメントの間に空白があるとき
 
 [corpus fixture: gantt/lex-title-line-separator-comment-line-end-of-text]
 [corpus fixture: gantt/lex-title-at-end]
+
+pie 図では、この表の次のケースで、
+ディレクティブとコメントの前に印字する境界を残します。
+タイトルの後に何もない場合、空白 3 つの行だけかその後に文がある場合、
+先頭の空白の有無を問わずディレクティブの行だけかその後に文がある場合、
+ディレクティブとコメントの行がある場合、空行と文がある場合、
+コメント行だけかその後に空行と文がある場合です。
+U+2028、またはその代わりに印字した LF を ASCII の空白 1 つに変えると、
+ディレクティブとコメントが `title` の行に載ります。
+対象にする版の mermaid.js に、空白 1 つの形を別の図として描く版があるため、
+この境界を残します（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of spaces, then a statement]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive after a space, alone or then a statement]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of spaces]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: nothing, or an empty line]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a comment line]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive and a comment, with or without a space before it]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: an empty line, then a statement]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a comment line, an empty line, then a statement]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive, then a statement]
+
+表の外の次の pie 図のケースも、描画が異なる同じ理由で境界を残します。
+ディレクティブが LF を含む場合、U+2028 の前にディレクティブがある場合、
+その後にディレクティブ 2 つが接する場合、U+2028 の両側に空白 2 つがあり、
+ディレクティブの後のコメントの前に空白 3 つがある場合、
+`%%` だけの行と文が続く場合、コメント行 2 つの後でテキストが終わる場合です。
+どれも、`title` の行の空白 1 つの形にせず、U+2028、
+またはその代わりに印字した LF を残します（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[test: pie title: a U+2028 before a directive containing LF and a touching comment]
+[test: pie title: a directive before a U+2028 and a directive with a touching comment]
+[test: pie title: two spaces around a U+2028 and three before a comment after a directive]
+[test: pie title: a U+2028 before two touching directives and a touching comment]
+[test: pie title: a U+2028 before a directive and a touching comment, then a bare percent line and a statement]
+[test: pie title: a U+2028 before a directive and a touching comment, then two comment lines at the end]
+
+quadrant 図の末尾の行が `title`、空白、U+2028、空白、
+`%%{init: {a;b}}%%%% c` のとき、U+2028 を ASCII の空白に変えると、
+対象にするどの版も別のタイトルを描きます。
+Db のタイトルも空文字列から `%% c` に変わります。
+`%%{x}%%%% c` の後に空白 3 つの行が続く場合も、同じ変化になります。
+コメントを描画のタイトルにしないため、前者は U+2028 を保ち、
+後者はその代わりに改行を印字します。
+
+[test: quadrant title: a U+2028 before a directive containing a semicolon and a touching comment]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of spaces]
+
+C4 と Gantt の入力の末尾の行が `title`、空白、U+2028 が 2 つ、空白、
+`%%{x}%%%% c` のとき、印字した形は最初の U+2028 を保ち、
+2 つ目の代わりに改行を印字します。
+ディレクティブとコメントを ASCII の空白 1 つの後で `title` の行に載せると、
+対象にするどの版も別のタイトルを描きます。
+Db のタイトルも U+2028 から `%% c` に変わります。
+描画のタイトルを保つために、境界を残します。
+
+[test: C4 title: two U+2028 before a directive and a touching comment at the end]
+[test: Gantt title: two U+2028 before a directive and a touching comment at the end]
 
 | タイトルの後                                                                   | Langium の型（treeView を除く） | treeView     | quadrant     | そのほかの型 |
 | ------------------------------------------------------------------------------ | ------------------------------- | ------------ | ------------ | ------------ |
@@ -1949,6 +2231,28 @@ treemap は、ディレクティブとコメントの間に空白があるとき
 | ディレクティブとコメントの行、次に文                                           | 書かれたまま                    | 書かれたまま | 書かれたまま | 書かれたまま |
 | 文                                                                             | 書かれたまま                    | 書かれたまま | 書かれたまま | 書かれたまま |
 
+タイトルの後にコメント行、ディレクティブとコメントの行、文が続き、
+その次に文が続く行（4 番目、12 番目、最後の行）は、
+どの列も「書かれたまま」です。
+「移す」は mermaid.js にとって別のテキストだからです。
+U+2028 の後のディレクティブとコメントは、
+コメントの領域を始め（詳しくは
+[U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行) を参照）、
+その後のコメント行や、ディレクティブとコメントの行も、それぞれ領域を始めます。
+mermaid.js は領域を、それを終える改行ごと除くので、
+その後の行はタイトルの行に続きます。
+pie 図は、`title`、空白、U+2028、空白、`%%{x}%%%% c`、改行、
+`"a": 1` の `"a": 1` をタイトルとして読みます（12.3.0 の Db は title が `"a": 1`
+で、スライスがありません）。
+ディレクティブとコメントを別の行に置くと、title はなく、
+スライス `a` ができます。
+radar、treeView、quadrant の図も同じように変わります。
+Gantt、user journey、timeline、sequence、Venn、C4 の図は、
+どちらの形でもそのテキストがタイトルで、
+「移す」はそこから U+2028 を除きます（sequence 図の `\u2028A->>B: x` と
+`  A->>B: x`）。
+どちらの変更も、認める例外がありません。
+
 タイトルが書かれたまま残るとき、その次の行も書かれたまま残ります。
 文、文の前のコメント行 `%% z`、空白だけの行、ディレクティブの行、
 ディレクティブとコメントの行は、書かれた桁のままです。
@@ -1959,6 +2263,22 @@ treemap は、ディレクティブとコメントの間に空白があるとき
 空行を落とし、
 文のあるコメント行（`%% z`）とディレクティブとコメントの行は桁を合わせ、
 C4 は書かれたまま残します。
+Gantt、user journey、timeline、sequence、Venn、C4 の図では、
+タイトルの後の行はタイトルのテキストなので、字下げすると、
+Db のタイトルの U+2028 とテキストの間に空白が加わります（Gantt 図の
+`\u2028section S` と `\u2028  section S`）。
+その空白はタイトルの両端ではなく中にあるので、認める例外がありません。
+ほかの型も、その桁のまま印字します。
+領域がつなぐ行は、
+どれもそう印字するからです（詳しくは
+[U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行) を参照）。
+
+[test: the Db of a diagram changes when the directive and the comment after the
+U+2028 of a title go to a line of their own, before a statement] [test: a pie
+chart reads the statement after a title with a U+2028 and a comment region as
+the title] [test: the Db of a Gantt chart, a user journey, a timeline, a
+sequence diagram, a Venn diagram, and a C4 diagram changes when the lines after
+a title with a U+2028 and a comment region are indented]
 
 ディレクティブとコメントの間に空白があるときは、何もなし、空行、
 コメント行が続いてテキストが終わるとき（第 1 行、第 3 行、第 11 行）、Gantt、
@@ -1966,7 +2286,31 @@ user journey、timeline、sequence、Venn はその間を空白 1 つにし、
 C4 は空白を残します。
 ほかは表のとおりです。
 空白でもタブでもなく、U+2028 でも U+2029 でもない空白文字は、
-Langium の型と quadrant では除き、ほかの型では残します（`\u00a0%%{x}%%%% c`）。
+Langium の型と quadrant では除き、ほかの型では残しますが、
+改行しない空白を除く形は、どの規則も与えず、リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+フォームフィードを落とす最初の形も、どの規則も与えず、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+Prettier は、JavaScript の `return`、フォームフィード、`x` を `return x` と、
+CSS の `@media`、フォームフィード、`screen` を `@media screen` と印字しますが、
+YAML の指令 `%YAML\u000c1.2` のフォームフィードは残します。
+radar 図と quadrant 図では、それを除いても 12.3.0 の Db も、
+対象にするどの版の描画も同じです。
+改行しない空白では、Prettier が JavaScript では空白 1 つにし、
+CSS では文字を残す（`@media`、改行しない空白、`screen`）ので、
+どの規則も最初の形を与えません。
+ただし radar 図と quadrant 図では、それを除いても Db も描画も同じです。
+Gantt、user journey、timeline、sequence、Venn、C4 の図では、
+その文字がタイトルのテキストの先頭になり（Db の title は、
+その文字と `%% c` です）、
+タイトルの先頭の空白とタブについての例外はそれを認めません。
+どの図も、それを除くと別のタイトルを描きます。
+フォームフィードでも改行しない空白でも同じです。
 コメントの前後に空白があるとき（`\u00a0%%{x}%%  %% c  `）は、Langium の型、
 Venn、C4 は書かれたままにし、quadrant は `%%{x}%%%% c` と印字し、Gantt、
 user journey、timeline、sequence は、文字とコメントの前の空白を残して、
@@ -1979,13 +2323,67 @@ Langium の型はそれがあってもなくても同じに描き、Gantt、user
 sequence、Venn、C4 の図は、それがないと別のテキストを描きます。
 
 テキストの後のディレクティブ 2 つとコメント（`T  %%{x}%%  %%{y}%%  %% c`）は、
-Langium の型ではそれぞれの前に空白 1 つを置いて印字し、
-ほかの型では書かれたままです。
-描画は同じです。
+Langium の型ではそれぞれの前に空白 1 つを置いて印字します。
+この形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+行の中の何かの後ろのディレクティブはブロックコメントで、
+Prettier は `x = a /*c*/ /*d*/` を `x = a; /*c*/ /*d*/` と、
+`x = 1;   // c` を `x = 1; // c` と印字します。
+12.3.0 の Db も、対象にするどの版の描画も同じです（radar 図は、
+どちらの形でも title は `T` です）。
+ほかの型は、テキストの後の `%%` をタイトルの一部として読むので、
+ディレクティブとコメントの前の空白はテキストの空白で、
+12.3.0 の Db がそれを持ちます。
+書かれたタイトルは `T`、空白 6 つ、`%% c` で、
+それぞれの前に空白 1 つの形は `T`、空白 3 つ、`%% c` です。
+[テキスト中の空白の連続](#同じに描かれるテキスト中の空白の連なり)の節は、
+ディレクティブやコメントを中に持つテキストを、
+書かれたままのテキストに挙げていて、整形器の比べも、
+そのようなテキストの連続を戻しません。
+対象にするどの版も 2 つの形を同じに描きます（quadrant、Gantt、user journey、
+timeline、sequence、Venn、C4 の図で、画像は同じで、
+SVG は連続の分だけが違います）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前に空白 1 つの形を与えますが、
+その形による Db の変化を認める例外の種類はないので、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 テキストの後のコメントとその後ろのディレクティブ（`T %% c %%{x}%%`）と、
 ディレクティブとコメントの間の改行しない空白（`T %%{x}%%\u00a0%% c`）は、
 どの型でも書かれたままです。
 テキストに接するコメント（`T%% c`）も同じです。
+
+[test: a whitespace character that is no space or tab before the directive of a title of a directive and a comment only, in each group]
+[test: the Db of a radar chart is the same with the form of rule 1 for two directives and a comment, and for a comment with whitespace after it]
+[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of a title]
+[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for a comment with whitespace after it that ends a title]
+[test: the Db of a Venn diagram and a C4 diagram is the same without the whitespace after a comment that ends a title]
+[test: a radar chart and a quadrant chart have the same Db without a form feed or a no-break space before a directive and a comment that make the whole title]
+[test: the Db of a Gantt chart, a sequence diagram, a Venn diagram, and a C4 diagram changes without a form feed or a no-break space before a directive and a comment that make the whole title]
+
+タイトルの末尾のコメントの後に空白があるとき（`T  %%{x}%%  %% c  `）は、
+Langium の型では `T %%{x}%% %% c  `、quadrant、Gantt、user journey、timeline、
+sequence では `T  %%{x}%%  %% c` と印字し、
+Venn と C4 では書かれたままです（最初の表の 2 番目の行）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)では行の終わりに空白がないので、
+コメントの後の空白はどの型でも除きます。
+quadrant、Gantt、user journey、timeline、sequence は除き、
+タイトルの末尾の空白とタブの例外がそれを認めます（Venn と C4 も、
+それを除いても Db は同じです）。
+Langium の型、Venn、C4 は残していて、規則 1 はそれを与えません。
+ディレクティブの前とコメントの前の連続は、
+コメントをタイトルのテキストとして読む型（quadrant、Gantt、user journey、
+timeline、sequence、Venn、C4 の図）では残ります。
+12.3.0 の Db はそれを持ち、対象にするどの版も、
+それぞれの前に空白 1 つの形を同じに描きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)はその形を与えますが、
+上のとおり、その形による Db の変化を認める例外の種類はないので、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+Langium の型は、規則 1 のとおり、それぞれの前に空白 1 つを置いて印字します。
 
 ディレクティブのないタイトルの末尾の U+2028 か U+2029 は、その前の空白と一緒に、
 Langium の型と quadrant では除き、ほかの型では残します。
@@ -1995,10 +2393,45 @@ Gantt、user journey、timeline、sequence、C4、Venn の図では、
 区切りを除くと、その値が変わり、Gantt、user journey、timeline、sequence、
 C4 の図では、描画も変わるので、区切りを残します。
 
-テキストのある `accTitle:` と `accDescr:` の行は、次の表のとおりに印字します。
+テキストのある `accTitle:` と `accDescr:` の行は、次の表のとおりに印字しますが、
+コメントの前の U+3000 を Langium の型が空白 1 つにする形は、どの規則も与えず、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 Langium の型は最初の表と同じ形ですが、値の先頭のディレクティブは、
 その後ろの文字と一緒に残ります。
 ほかの型は表の最後の列のとおりです（Venn 図にはこの行がありません）。
+テキストの後のディレクティブ 2 つとコメント（`T  %%{x}%%  %%{y}%%  %% c`）の
+Langium の型の形は、
+タイトルと同じく[規則 1](./printed-form.ja.md#1-記号の横の空白)が与え、
+どちらの形でも、値は 12.3.0 の Db でも、
+対象にするどの版の描画でも `T` です（radar 図）。
+コメントの前の U+3000（`T\u3000%% c`）は、
+pie 図と gitGraph を除く Langium の型が空白 1 つにして印字しますが、
+その空白 1 つはどの規則も与えません。
+Db も描画も同じです。
+最後の列は、`T  %%{x}%%  %%{y}%%  %% c` を両方の行で書かれたままにします。
+12.3.0 の Db は `%%` の前の空白を値に持ち（`T`、空白 6 つ、`%% c`）、
+対象にするどの版も 2 つの形を同じに描きます（timeline
+はどちらの行も描きません）。
+[テキスト中の空白の連続](#同じに描かれるテキスト中の空白の連なり)の節は、
+ディレクティブやコメントを中に持つテキストを、
+書かれたままのテキストに挙げていて、整形器の比べも、
+そのようなテキストの連続を戻しません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前に空白 1 つの形を与えますが、
+その形による Db の変化を認める例外の種類はないので、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+`accTitle:` の行の連続も、リリース済みの印字では残ります。
+コメントの前の U+3000 は、最後の列では両方の行で書かれたままです。
+12.3.0 の Db が値にそれを持ち、
+空白 1 つではアクセシビリティのテキストが変わるからです（timeline
+はどちらの行も描かないので当たりません。C4 図は `accTitle:` が設定する、
+描かれる title も変わります）。
 quadrant 図では、mermaid.js は `%%` とその後ろを、
 `accTitle:` と `accDescr:` の値の一部として読みます。
 そのため `%%` の前の U+3000 は両方の行で、同じ位置のタブは `accTitle:` の行で、
@@ -2046,6 +2479,10 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [corpus fixture: quadrant/db-grid-tab-acc-title]
 [corpus fixture: quadrant/db-acc-title-comment-kept]
 [corpus fixture: quadrant/db-acc-descr-comment-kept]
+[test: a whitespace character that is no space or tab before a comment after the text of an accessibility line, in each group]
+[test: a radar chart has the same Db for an accTitle: line and an accDescr: line with the form of rule 1 for two directives and a comment and with one space in place of U+3000]
+[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of an accDescr: line]
+[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram changes with one space in place of U+3000 before a comment after the text of an accTitle: line and of an accDescr: line]
 
 | 書かれた形（`accTitle: ` か `accDescr: ` の後） | Langium の型                                               | quadrant、Gantt、journey、timeline、sequence、C4  |
 | ----------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------- |
@@ -3372,7 +3809,11 @@ railroad 図の文字列と特殊シーケンスです。
 上の表のテキストの先頭のディレクティブの後ろには、書かれたテキストでは空白、
 何もなし、別のディレクティブのどれかが続き、
 ディレクティブから後ろの印字はテキストによって異なります。
-次の表は、同じに印字するテキストごとの印字を、列ごとに 1 つの形で示します。
+次の表は、同じに印字するテキストごとの印字を、列ごとに 1 つの形で示し、
+どの規則もセルが印字する形を与えない所では、リリース済みの形が、
+形が決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 形は、空白 1 つ、空白 2 つ、タブ、ノーブレークスペース、U+2028、何もなし、
 空白をはさんだ 2 つのディレクティブ、接する 2 つのディレクティブ、
 改行を含むディレクティブ、`;` を含むディレクティブで、
@@ -3907,6 +4348,99 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the link text of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
 [test: the label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
 [test: the right label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
+
+class diagram の本体のメンバーは、ディレクティブの後ろの空白のために、
+その表に載っていて、この空白は、空白かタブが書かれたときは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与え、ノーブレークスペース、
+U+2028、U+2029 が書かれたときは、どの規則も形を与えず、リリース済みの形、
+つまり空白 1 つが、
+形が決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+その表が印字する行は、ディレクティブの後ろに空白を 1 つ置きます。
+ディレクティブのないテキストの行は、字下げの後ろに空白を置きません。
+ディレクティブは、行でメンバーの前に立つブロックコメントです。
+Prettier は、ブロックコメントと、その後ろに立つものの間に、
+空白を 1 つ印字します。
+`f( /* c */ a )` は `f(/* c */ a);` と印字します。
+そのため、ディレクティブの後ろに書かれた空白とタブは、空白 1 つに印字します。
+空白をはさんだ 2 つのディレクティブの最後の後ろでも、
+改行を含むディレクティブの後ろでも同じです。
+`%%{x}%%`、空白 2 つ、`+x  y` は `%%{x}%% +x y` と印字します。
+`%%{x}%% %%{y}%% +x  y` は `%%{x}%% %%{y}%% +x y` と印字します。
+`%%{init: {`、改行、`}}%% +x  y` は、2 行目を `}}%% +x y` と印字します。
+mermaid.js は、行を読む前にディレクティブを外します。
+メンバーの行の先頭の空白は、メンバーの一部ではありません。
+そのため、ディレクティブの後ろが空白 1 つでも、いくつかでも、なくても、
+同じメンバーを読みます。
+12.3.0 の Db のメンバーは同じで、違うのは中の空白の連なりだけです。
+その連なりは、整形器が空白 1 つに印字します。
+10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は、この 3 つの形から同じ図を描きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白を与えるのは、
+空白とタブだけです。
+ほかの空白文字には、その場所を持つすべての言語が同じに印字する所でだけ、
+形を与えます。
+ディレクティブの後の改行しない空白と U+2028 は、JavaScript では空白 1 つになり、
+CSS では値の文字として残るので、形を与える規則がありません。
+
+[test: two spaces after a directive at the start of a member of a class diagram]
+[test: a tab after a directive at the start of a member of a class diagram]
+[test: two directives with a space between them at the start of a member of a class diagram]
+[test: a directive that holds a line break at the start of a member of a class diagram]
+[test: runs after a directive at the start of a member of a class diagram]
+[test: a no-break space after a directive at the start of a member of a class diagram]
+[test: a U+2028 after a directive at the start of a member of a class diagram]
+[test: a U+2029 after a directive at the start of a member of a class diagram]
+
+Wardley map と railroad diagram の `title` では、`;` を含み、
+テキストの先頭にあるディレクティブの後ろに、何も書かれていなくても、
+空白かタブが書かれていても、空白を 1 つ置いて印字します。
+この空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+ノーブレークスペースか U+2028 が書かれたときは、どの規則も形を与えず、
+リリース済みの形、つまり空白 1 つが、
+形が決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+`%%{init: {a;b}}%%A  b` と、
+ディレクティブと `A  b` の間に空白 2 つかタブを置いた同じテキストは、
+どれも `%%{init: {a;b}}%% A b` と印字し、
+ノーブレークスペースか U+2028 を置いたテキストも同じです。
+ディレクティブは、キーワードとテキストの間にあるブロックコメントです。
+Prettier は、2 つのものの間にあるブロックコメントの両側に、
+空白を 1 つずつ印字します。
+`x = a/* c */+b` は `x = a /* c */ + b;` と印字します。
+mermaid.js は、空白のある形からも、テキストに接する形からも、
+同じ title を読みます。
+空白をなくす読み方はありません。
+12.3.0 の Db は同じで、11.14.0（Wardley map）か 11.16.1（railroad diagram）、
+11.17.2、12.0.0、12.3.0 は、書かれた形からも印字した形からも同じ図を描きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白を与えるのは、
+空白とタブだけです。
+ほかの空白文字には、その場所を持つすべての言語が同じに印字する所でだけ、
+形を与えます。
+ディレクティブの後の改行しない空白と U+2028 は、JavaScript では空白 1 つになり、
+CSS では値の文字として残るので、形を与える規則がありません。
+ディレクティブの後ろにテキストがないとき、コメントがあるとき、
+別のディレクティブの後ろにあるときは、その行を書かれたままにします。
+
+[test: the title of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
+[test: the title of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
+[test: nothing after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: nothing after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: two spaces after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: two spaces after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a tab after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a tab after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a no-break space after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a no-break space after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a U+2028 after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a U+2028 after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a directive that holds a semicolon and no text after it in the title of a Wardley map]
+[test: a directive that holds a semicolon and no text after it in the title of a railroad diagram]
+[test: a directive that holds a semicolon and a comment after it in the title of a Wardley map]
+[test: a directive that holds a semicolon and a comment after it in the title of a railroad diagram]
+[test: a directive that holds a semicolon after another directive at the start of the text of a Wardley map]
+[test: a directive that holds a semicolon after another directive at the start of the text of a railroad diagram]
 
 書かれたテキストと、書かれたままではないセルの印字したテキストを、
 各行のテキスト 1 つと上に挙げた各文字について、その図種で数える版で描き、
@@ -5231,7 +5765,10 @@ mermaid.js は、`accDescr {text}` と `accDescr: text` を、
 ブロック図は空のブロックだけを受理し、ishikawa 図は両方の形をノードとして読み、
 説明に本文を与えず、イベントモデリング図はトークンを書かれたまま格納するため、
 説明が一方では ` accDescr {a}`、他方では ` accDescr: a` になります。
-本文が 1 行のブロックは、コロンの形で独立した行に印字します。
+本文が 1 行のブロックは、
+例がほかのどの形の 2 倍以上使う綴りを取る
+[規則 3](./printed-form.ja.md#3-綴り)により、
+コロンの形で独立した行に印字します。
 `accDescr {a}`、`accDescr { a }`、`accDescr{ a }` は、`accDescr: a` になります。
 [ER 図](./er.ja.md#1-行に-1-文) と [sequence 図](./sequence.ja.md#1-行に-1-文)
 は、各文を独立した行に印字します。
@@ -5277,12 +5814,39 @@ treeView、ユースケース、wardley の図（残りの 12 図種）では、
 `accDescr %%{init: {}}%%: c`、
 ほかの 23 図種では `accDescr%%{init: {}}%%: c` と印字します。
 どれも、同じ本文をコロンの形で書いた場合の出力です。
+2 つ目のグループの形、flowchart、agentflow、
+swimlane の図のキーワードとコロンの間の形、本文の後のディレクティブの空白は、
+ディレクティブをブロックコメントとして読む
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の空白です。
+本文の後では、Prettier が行の中で何かの後にあるコメントを印字するのと同じく、
+ディレクティブの前に空白を 1 つ置きます。
+`x = { a: 1/* c */ }` は `x = { a: 1 /* c */ };` に印字されます。
+2 つ目のグループのコロンと本文の間では、
+Prettier が 2 つのものの間にあるコメントを印字するのと同じく、
+ディレクティブの両側に空白を 1 つずつ置きます。
+`x = { a:/* c */ 1 }` は `x = { a: /* c */ 1 };` に印字されます。
+キーワードとコロンの間では、キーのコロンは前に空白を取らないので、
+ディレクティブの前に空白を 1 つ置き、後ろには置きません。
+`x = { a/* c */: 1 }` は `x = { a /* c */: 1 };` に印字されます。
+ほかの 23 図種は、
+この形をキーワードに接して `accDescr%%{init: {}}%%: c` と印字します。
+規則 1 は、ディレクティブの前に空白を 1 つ与えます。
+リリース済みの版は接した形を印字し、これは規則 1 が与えない形です。
+空白がほかの形である同じ本文、
+つまり pie の `accDescr: %%{init: {}}%%a` と `accDescr: a%%{init: {}}%%`、
+flowchart、agentflow、swimlane の `accDescr%%{init: {}}%%: c` は、
+それぞれの図種について数える版のどれでも、受け付けられ、
+同じ説明を持つ同じ図に描かれます。
+したがって、もう一方の形の空白を求める版はありません。
 
+[fixture: class/multi-line-values/block-text-on-one-line-padded]
 [fixture: class/multi-line-values/block-with-directive-before-the-text]
 [fixture: class/multi-line-values/colon-with-directive-before-the-text]
 [fixture: pie/accessibility-lines/block-with-directive-before-the-text]
 [fixture: pie/accessibility-lines/colon-with-directive-before-the-text]
 [fixture: flowchart/accessibility-lines/block-with-directive-before-the-text]
+[fixture: agentflow/accessibility/block-with-directive-before-the-brace]
+[fixture: flowchart/accessibility-lines/swimlane-block-with-directive-before-the-brace]
 [fixture: flowchart/accessibility-lines/colon-with-directive-before-the-text]
 [fixture: flowchart/accessibility-lines/block-tight-text]
 [fixture: flowchart/accessibility-lines/block-spaced-text]
@@ -5321,7 +5885,9 @@ treeView、ユースケース、wardley の図（残りの 12 図種）では、
 改行、`direction` との分離、treeView の箱の文字を調べるときは、
 ディレクティブとそれが取り除く空白を除いた後の図のテキストを読みます。
 そのため、閉じたディレクティブの中の改行や箱の文字は、
-波かっこを残す理由になりません。
+波かっこを残す理由にならず、[規則 3](./printed-form.ja.md#3-綴り)が、
+残りの 1 行の説明に、
+上で数えた例がほかのどの形の 2 倍以上使うコロンの綴りを与えます。
 ブロックが 1 行にあるかを判断するときは、
 開き波かっこの前のディレクティブにも同じ規則を適用します。
 
@@ -5332,15 +5898,34 @@ treeView、ユースケース、wardley の図（残りの 12 図種）では、
 [test: accessibility blocks: pie separator-inside-directive-converted]
 
 閉じ波かっこの後の共通コメント領域は、図が文を読む前に取り除かれるため、
+[規則 3](./printed-form.ja.md#3-綴り)が、
+上で数えた例がほかのどの形の 2 倍以上使う綴りとして与える、
 コロンの形への変換を妨げません。
 波かっこの後で行の規則が無視する `;` も後続の文としては数えず、
 書かれた `;` は説明の後に残します。
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
+[test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
 
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
 `}` の後の `%%` で始まるコメントは本文の後に残します。
+architecture、cynefin、info、packet、radar、railroad、Wardley の図では、
+原文で `}` と `%%` の間に空白かタブがあれば、
+コメントは本文の後に空白 1 つを置いて立ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+Prettier が行の中で何かの後にあるコメントを印字するのと同じく、
+これを与えます（`x = 1;   // c` は `x = 1; // c` に印字されます）。
+`accDescr {a} %% c` と `accDescr {a}   %% c` は `accDescr: a %% c`
+に印字されます。
+コメントが本文に接している同じ本文も、これらの図種について数える版のうち、
+それを読む版のどれでも、受け付けられ、同じ説明を持つ同じ図に描かれます。
+したがって、空白を求める版はありません。
+treemap と treeView の図は、
+コメントを本文に接して `accDescr: a%% c` と印字します。
+同じ本文をコロンで書くと、`accDescr: a %% c` と空白を残します。
+規則 1 は空白を与え、リリース済みの版は接した形を印字します。
+これは規則 1 が与えない形です。
 同じ行でブロックの後に続く文は、その行が文を同じ行に保つ行でなければ、
 ほかの文と同じく独立した行に移します。
 `accDescr { %%{init: {}}%% a } A` は、
@@ -5352,7 +5937,9 @@ treeView、ユースケース、wardley の図（残りの 12 図種）では、
 1 回で置き換わります。
 1 回目はブロックのまま、2 回目にコロンの形になる、ということはありません。
 ブロックが終わる行が文を同じ行に保つ行のとき（`} B["x;y"]`）は、
-ブロックのままです。
+対象にする版の mermaid.js はどれも flowchart の行 `accDescr: d B["x;y"]` を、
+説明が `d B["x;y"]` で頂点 `B` がないものとして読み、
+ブロックなら説明が `d` で頂点 `B` があるため、ブロックのままです。
 文を同じ行に保つ行のブロックは、その行の最後の文で、後ろに空白、コメント、
 ディレクティブだけが続く場合に、コロンの形で印字します。
 `A --> B; accDescr {a;b}` は `A --> B; accDescr: a;b` になり、
@@ -5372,8 +5959,19 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 `accDescr {x} activate A; %% c`、railroad 図の `accDescr {x} r = "a"; %% c`）。
 枝の文字で描く treeView 図（箱）では、
 キーワードの前とキーワードと `{` の間の描画の文字は、印字せずに描き直すため、
-それらの文字があることは、ブロックを残す理由になりません。
+それらの文字があることは、ブロックを残す理由にならず、
+[規則 3](./printed-form.ja.md#3-綴り)が、空でない 1 行の説明に、
+上で数えた例がほかのどの形の 2 倍以上使うコロンの綴りを与えます。
 
+[fixture: architecture/description-blocks/block-then-comment]
+[fixture: cynefin/description-blocks/block-then-comment]
+[fixture: info/comments/comments-inline]
+[fixture: packet/description-blocks/block-then-comment]
+[fixture: radar/description-blocks/block-then-comment]
+[fixture: railroad/description-blocks/abnf-percent-comment-after-block]
+[fixture: treemap/description-blocks/block-then-comment]
+[fixture: treeview/description-blocks/block-then-comment]
+[fixture: wardley/accessibility/block-then-comment]
 [fixture: flowchart/accessibility-lines/block-last-on-a-line-with-a-semicolon]
 [fixture: sequence/multi-line-values/accdescr-block-before-message-with-kept-semicolon-between-directives]
 [fixture: sequence/multi-line-values/accdescr-block-before-message-with-kept-semicolon-touching-directives]
@@ -5469,7 +6067,12 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [`;` を含む行](#-を含む行)を参照してください。
   C4 でブロックが空のブロックの隣にある行も、そのような行です。
   このようなブロックをコロンの形で印字するのは、ブロックが 1 行にあり、
-  その行が文を同じ行に保つ行でない場合だけです。
+  その行が文を同じ行に保つ行でない場合だけで、
+  flowchart では対象にする版の mermaid.js はどれも
+  `accDescr: %%{init: {}}%%a;b A` を、
+  説明が `a;b A` で頂点 `A` がないものとして読み、
+  `accDescr { %%{init: {}}%% a;b } A` なら説明が `a;b` で頂点 `A`
+  があるためです。
   それ以外ではブロックの形で印字し、2 回目の整形でも変わりません。
 
   [fixture: flowchart/accessibility-lines/block-with-directive-before-the-text-over-lines]
@@ -5598,9 +6201,20 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [test: flowchart PS semicolon inside block]
 
   ブロックの前の文が別の行に印字されるとき、または規則が、
-  どちらの形でも同じ `;` を無視するときは、ブロックをコロンの形で印字します。
+  どちらの形でも同じ `;` を無視するときは、次の場合を除いて、
+  上で数えた例がほかのどの形の 2 倍以上使う綴りを取る
+  [規則 3](./printed-form.ja.md#3-綴り)により、
+  ブロックをコロンの形で印字します。
+  flowchart の `A["style:#x"]; accDescr {d;e}` では、
+  波かっこが説明の範囲を示し、`A["style:#x"]; accDescr: d;e` では、
+  同じ行がすでに `;` で文を区切っているため、
+  `d;e` の中の `;` も文の区切りに見えます。
+  この形は、AGENTS.md の項目 4 が、
+  同じ図を描くほかの形より読みにくい形を与える規則について定めるとおり、
+  [規則 3](./printed-form.ja.md#3-綴り)の形を訂正するものです。
 
   [fixture: flowchart/accessibility-lines/block-text-semicolon-after-plain-text-converted]
+  [fixture: flowchart/accessibility-lines/block-semicolon-after-statement-separator-extent-kept]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-statement-after-brace]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-no-following-statement]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-on-closing-line]
@@ -5706,10 +6320,13 @@ architecture、packet、radar、railroad、cynefin、wardley、info の各図は
 そのため、`}` の後にコメントがあるブロックは、
 pie 図と gitGraph ではテキストの両端に空白を足したブロックのまま残し、
 `%%` をテキストの一部として読む図種でもブロックのまま残し、
-ほかの図種ではコロンの形で印字します。
+info を含むほかの図種では、空でない 1 行の説明を、
+上で数えた例がほかのどの形の 2 倍以上使う綴りを取る
+[規則 3](./printed-form.ja.md#3-綴り)により、コロンの綴りにします。
 
 [fixture: pie/description-blocks/block-then-comment]
 [fixture: gitgraph/title-and-common-values/block-then-comment-kept]
+[fixture: info/comments/comments-inline]
 
 ### テキストの引用符
 
@@ -6072,7 +6689,9 @@ mindmap と kanban のボードでは、引用符で囲んだ形のテキスト�
 引用符なしで印字します。
 `(` と `-` は開き `(-` になり、`)` の前の `-` は閉じ `-)` になるためです。
 ダッシュの形は `(-"x"-)` で、その閉じ `-)` は文字列の後にだけ続きます。
-markdown 文字列は残します。
+markdown 文字列は残しますが、
+[規則 3](./printed-form.ja.md#3-綴り)がそのテキストに与える、
+引用符を外した形は、リリース済みの版が印字しません。
 
 [fixture: architecture/quotes/labels-without-quotes]
 [fixture: architecture/quotes/labels-that-need-quotes]
@@ -6100,6 +6719,12 @@ ASCII の空白以外の空白を挟んで立つテキスト、行の頭にあ�
 まったく書かれないので、書かれたまま残します。
 名前付き属性も、どの形でも値が文字列で、キーに引用符が含まれるので、
 書かれたまま残します。
+`UpdateElementStyle(a, red, white,)` のような引用符なしの色の組では、
+両方を引用符なしで残すことで、同じ役割であることが分かります。
+`red` だけに引用符を加えると、同じ種類の設定が違う形に見えます。
+[引用符](./c4.ja.md#quotes)を参照してください。
+
+[fixture: c4/quotes/style-colors-as-written]
 
 [fixture: c4/quotes/names-without-quotes]
 [fixture: c4/quotes/names-that-need-quotes]
@@ -6657,11 +7282,34 @@ mermaid.js が、`x-axis` の題の後の空白を、
 構造の部分の間にある普通のコメントとディレクティブは必要な改行を残し、
 構造の列はそろえます。
 続きの行と間の独立した注釈は文より 1 段深く置きます。
+コメント行は、その後ろの改行を残します。
+コメント行は行の終わりまで続くので、後ろの部分をその行につなぐと、
+その部分はコメントのテキストとして読まれるからです。
+block 図の `classDef %% c c fill:red` と、
+quadrant 図の `A: %% c [0.3,0.6]` は拒否され、
+C4 図の `accTitle: %% c Text` は `%% c Text` という title を持ちます。
+コメント行は、それが隔てる 2 つの部分の間に残ります。
+コメントを文の前や後ろに動かしても、block 図、quadrant 図、C4 図では、
+数える版のどれでも同じに描かれます。
+したがって、Db と図が置き場所を決めるわけではなく、
+この節を参照する図種のすべてで、どの規則も、コメントの置き場所と、
+コメント行とその後ろの部分が文の 1 段内側に立つことを与えず、
+リリース済みの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 ほかの規則が配置を書かれたまま残す所は別です（Db が空白ごとテキストを持つ所や、
 動かすと mermaid.js がテキストを拒否する所などです）。
 LF の前に必要な空白を含め、各隙間の最初の行末を保ち、
 値とディレクティブの内部は分割しません。
 コメントで結合される領域、セミコロンの保護、図種ごとの値の境界を優先します。
+
+[fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
+[fixture: block/multi-line-statements/comment-lines-empty-line-and-directive-after-classdef-kept]
+[fixture: quadrant/multi-line-statements/comment-after-point-colon-kept]
+[fixture: quadrant/multi-line-statements/comment-lines-empty-line-and-directive-after-point-colon-kept]
+[fixture: c4/accessibility-lines/acc-colon-comment]
+[fixture: c4/accessibility-lines/acc-colon-comment-lines-empty-line-and-directive]
 
 class と state の文、ER の文、requirement のヘッダー・フィールド・文、
 sequence の文に適用します。
@@ -6673,10 +7321,8 @@ requirement と element の本文内の空の説明ブロックも、
 開始の `{` が文と同じ行にある場合に、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
-規則 1 は、ブロックの境界にあるこれらの独立した注釈の段を決めません。
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がその段を与えます。
-[block](./block.ja.md#空の説明ブロック) と [c4](./c4.ja.md#説明ブロック)も、
-独立した注釈をブロックの 1 段内側に置きます。
+規則 1 は、これらの独立した注釈にも、ブロックの 1 段内側の段を与えます。
+Db が字下げを持たない、ブロックの中の行だからです。
 
 [fixture: requirement/empty-description-blocks/in-body-with-comment-line-kept]
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]
@@ -7381,6 +8027,11 @@ sequence のメッセージは、矢印の両側に空白を 1 つずつ置き�
 `title->>B: x` の `title ->> B: x` はタイトルです（仕様の
 [文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈)）。
 そうしたメッセージは、矢印の両側を接したままにします。
+対象の版は、どれも数の矢印の前の空白を拒否し、
+`title` の矢印の前の空白は別の図に描きます。
+矢印の後だけの空白は、受け付けられ、同じに描かれますが、印字しません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+2 つのものの間にある印に両側の空白を与え、片側だけの空白は与えないからです。
 [矢印の前後の空白](./sequence.ja.md#矢印の前後の空白)を参照してください。
 
 [fixture: sequence/arrow-spacing/touching-before-read-otherwise-kept]
@@ -7539,6 +8190,9 @@ mermaid.js の行単位の規則は、`:` の直後から `#` までのテキス
 
 通常の閉じた複数行の `accDescr` 本文は文の継続行の字下げを使い、
 独立した `}` は文と同じ段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 開始の `{` が文と同じ行にある場合に、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
@@ -7661,6 +8315,11 @@ mermaid.js はノートの本文を id の直後から読み、最初の 2 文�
 字下げが ASCII 空白とタブだけならその行だけをそろえます。
 Mermaid はこの余白を取り除くため、mermaid.js の素の Db は一致します。
 先頭行には、後続行の余白や内容行の有無によらず、設定された本文の段を使います。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+mermaid.js は 1 行目を余白なしで読むので、1 行目はブロックの中の行として、
+`note` の行より 1 段深く置きます。
+Db は 2 行目以降の余白を持ち、ここでは整形器はそれを揃えないので、
+2 行目以降は書かれたまま残ります。
 原文の後続行の字下げを先頭へコピーしません。
 後続の余白が先頭行と異なる場合も、後続のバイト列は正確に保ちます。
 
@@ -7841,11 +8500,15 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
   数の後の `.`（`12.a`）や引用符（`12"x"`）は違いを生まず、行は分けます。
+  [state](./state.ja.md#1-行に-1-文) の図も、接した文を別々の行に置きます。
+  [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
   数とその文字の間にディレクティブがあっても、変わりません。
   mermaid.js が先に取り除くからです。
 
   [fixture: er/statements-one-per-line/number-name-then-name-kept]
   [fixture: er/statements-one-per-line/number-name-before-directive-kept]
+  [fixture: er/statements-one-per-line/number-name-then-dot-split]
+  [fixture: er/statements-one-per-line/number-name-then-quote-split]
   [corpus fixture: er/lex-name-number2-then-letter]
 
 - キーワード `subgraph` と後ろの名前、キーワード `end` と後ろの文の間に、
@@ -8355,7 +9018,11 @@ mermaid.js は、timeline の period、event、section の名前の空白を保�
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
   アクセシビリティ行は、
-  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえます。
+  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえますが、
+  どの規則も、継続行のこの深さを与えず、リリース済みの形は、
+  決まるまで残ります（詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照）。
   `;` を含む行は、その行の文をまとめて残します。
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept]
@@ -8539,7 +9206,11 @@ Db や字句解析器が読むものは変えません。
   [fixture: multi-line-statements/semicolon-inside-joined]
 
 - コメント行や指令を含む文は必要な改行を残し、
-  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえます。
+  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえますが、
+  どの規則も、継続行のこの深さを与えず、リリース済みの形は、
+  決まるまで残ります（詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照）。
 
   [fixture: multi-line-statements/comment-line-inside-kept]
   [fixture: multi-line-statements/directive-inside-kept]
@@ -8629,7 +9300,11 @@ Db や字句解析器が読むものは変えません。
   [fixture: multi-line-statements/semicolon-on-the-last-line-joined]
 
 - コメント行や指令を含む点とアクセシビリティの文は必要な改行を残し、
-  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえます。
+  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえますが、
+  どの規則も、継続行のこの深さを与えず、リリース済みの形は、
+  決まるまで残ります（詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照）。
 
   [fixture: multi-line-statements/comment-line-inside-kept]
   [fixture: multi-line-statements/directive-inside-kept]
@@ -8717,7 +9392,11 @@ Db や字句解析器が読むものは変えません。
   [fixture: multi-line-statements/line-rule-line-kept-with-composite]
 
 - コメント行や指令を含む文は必要な改行を残し、
-  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえます。
+  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえますが、
+  どの規則も、継続行のこの深さを与えず、リリース済みの形は、
+  決まるまで残ります（詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照）。
 
   [fixture: multi-line-statements/comment-line-inside-kept]
   [fixture: multi-line-statements/directive-inside-kept]
@@ -9155,6 +9834,14 @@ composite ブロックの開始行は、コロンの行に名前があるとき�
 コロンの後の隙間を普通の開始行と同じに印字し、
 コメント領域がコロンにすぐ続くときは、書かれたまま残します。
 [複数行の文](./block.ja.md#複数行の文)を参照してください。
+`block:`、空白 3 つ、U+2028、`%% keep`、次の行の `G:2` では、その隙間を除くと、
+対象にするどの版も別の図を描きます。
+composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
+`A` の前に `keep` と `G` を子として読みます。
+この隙間は、描かれる図を保つために残します。
+
+[test: block: composite colon followed by a U+2028 comment region and a name at column one]
+
 どの文でも、文が続かず、空白でない最後の行がコメントを含むとき、
 コメント行の前の U+2028 や U+2029 は落とし（前の行に `;` があるときと、`style`、
 `classDef`、`class` ではない文の後に空白を挟んでコメントが続くときは別です。
@@ -9263,8 +9950,13 @@ composite ブロックの開始行は、コロンの行に名前があるとき�
   空行、空白だけの行、単独の行にあるディレクティブ（その行の終わりで）、
   そしてテキストの終わりです。
   次の行が何になるかは、図種によります。
-  改行の後も文が続く図種では、次の行は文の残りで、それも書かれたまま印字します。
-  たとえば、flowchart の辺の残り、requirement のブロック、xychart の向きです。
+  改行の後も文が続く図種では、次の行は文の残りで、
+  それも書かれたまま印字しますが、flowchart の辺の後続行が `-->`、空行、
+  `B` である場合、
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)は矢印の両側を空白 1 つとし、
+  その行を `--> B` につなぐ形を与えるものの、リリース版はその形を印字しません。
+  文の残りには、flowchart の辺の残り、requirement のブロック、
+  xychart の向きがあります。
 
   [test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
   [test: an empty line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
@@ -9508,6 +10200,10 @@ C4 は書かれた引数の単位と位置をすべて保ちます。
 
 空の説明ブロックは隣接したままにし、二つの `beforeBody` の隙間も保ちます。
 意味のある文も改行も供給しないためです。
+対象にする版の mermaid.js はどれも、
+空の説明ブロックを自分の行に置いた
+`C4Context\n  accDescr {}\n  Person(a, "A")\n` を拒否し、
+ヘッダーの行に置いた形を受理します。
 複数行の引数の値は行と列を保ちます。
 名前付きキーの外側の隙間は改行を保ち、通常の継続行の字下げを使います。
 direction の文字を結合すると、先頭列でも受理される入力を、
@@ -9535,7 +10231,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: c4/boundary-bodies/empty-beforebody-comment-columns]
 
 コロン形式のアクセシビリティは注釈の改行を残し、
-値の外側の構造と独立した注釈を継続行として字下げします。
+値の外側の構造と独立した注釈を継続行として字下げしますが、どの規則も、
+この字下げを与えず、リリース済みの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 説明ブロックの独立したディレクティブは本文にそろえ、内容と接触は変えません。
 図固有の `title` と `accDescription` の値の前置空白、方向の文字を含む行、
 セミコロンの保護、コメントで結合される領域は、それぞれの保持規則に従います。
@@ -9689,10 +10389,15 @@ Markdown のホストの処理は、共有の経路を使います。
 [test: ishikawa: eol-crlf] [test: ishikawa Markdown: quote-list-clamped]
 
 見出し行で見出しに接するディレクティブは、空白で離れた根を下へ移しても残します。
+除去しても見出しの後に空白が残らないので、根を自分の行に置いたテキストは、
+対象の版のどれでも、受け付けられ、同じに描かれます。
 空白で隔てられたディレクティブは、同じ行の根と一緒に移し、
 その後ろの隙間を [行内のディレクティブ](./ishikawa.ja.md#inline-directives)
 の根の字下げに数えます。
-残すと、除去後に見出しの行末に空白が残り、Mermaid が拒否するためです。
+残すと、除去後に見出しの行末に空白が残り、
+対象の版のどれもがそれを拒否するためです。
+`ishikawa %%{init: {}}%%` に、根と子を自分の行に置いたテキストは、11.13.0、
+11.17.2、12.0.0、12.3.0 が拒否します。
 根に接するディレクティブは見出しとの組全体を保ちます。
 同じ行に根がないディレクティブは、仕様の読みを保ちます。
 
@@ -9763,10 +10468,14 @@ CR/LFとMarkdownも共通のホスト処理に従います。
 usecase は書かれた AST に従います。
 境界の所属、端点の出現、矢印と id の境界、宣言と更新の役割、
 原文の順序を解決後の Db から作り直しません。
+同じ `A --> B` 文が 2 つある場合、この図種で対象にするすべての版は、
+2 本の関連を描き、片方を削除すると 1 本になるためです。
 本文の字下げは構造の表示なので `tabWidth: 0` は 0 のままです。
 保護条件付きの YAML は共有の最小幅 1 を保ちます。
 `A --order` は `A --o rder`、`A -- order` は端点全体を保ちます。
 [usecase の規則](./usecase.ja.md)を参照してください。
+
+[fixture: usecase/multiline-values-and-order/repeated-order]
 
 [fixture: usecase/arrow-id-boundaries/circle-prefix-suffixes]
 [fixture: usecase/indentation/indent-zero]
@@ -10153,8 +10862,10 @@ C4 の検出、
 [packet の規則](./packet.ja.md)は、
 見出しの名前を書かれたまま保ち（[見出しの名前](#ヘッダーの名前)を参照）、
 範囲指定・単一位置指定・相対指定の 3 形式を保ちます。
-公開行から block を再構成せず、公開上限後の出現も除きません。
-同じ label は別々に残し、空の共通代入も残します。
+公開行から block を再構成せず、公開上限後の出現も除かず、同じ label は、
+この図種で対象にするすべての版が各位置に別々の block を描き、
+出現を 1 つ削除すると描かれる block が 1 つ減るため、別々に残します。
+空の共通代入も残します。
 空 title の削除は、それ以前の title を復活させ得るためです。
 label の余白、エスケープ、HTML、実体参照と物理的な継続列は、
 書き換えが Db を変え得るため保ちます。
@@ -10162,6 +10873,8 @@ label の余白、エスケープ、HTML、実体参照と物理的な継続列�
 [同じに描かれる綴り](#同じに描かれる綴り)に従って `"` で囲んで印字します。
 数値は倍精度浮動小数点数で丸め・桁あふれしても原綴です。
 指数・Infinity は packet の構文ではありません。
+
+[corpus fixture: packet/db-same-label]
 
 [fixture: packet/block-forms-and-order/block-three-forms]
 [fixture: packet/block-forms-and-order/keep-interleaving]
@@ -10556,7 +11269,12 @@ treemap に図固有の隠れた YAML やディレクティブのノードはあ
 4 列の部品で一つの形にそろえます。
 元の太さだけを保つと、二つの描き方が混ざるためです。
 枝付きや混在の根は全部に枝を付け、
-それ以外は根と第 1 世代の枝を第 1 列に置きます。
+それ以外は根と第 1 世代の枝を第 1 列に置きますが、
+mermaid.js の文書にある罫線の木 3 つは、どれもすべての根に枝を持つので、
+どの規則もこの形を与えず、リリース済みの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 誤った見た目の列、兄弟の印、太さとダッシュの数を、読む木の形に置き換えます。
 同じ物理行のノードも原順で行を分け、その木から枝を描きます。
 
@@ -10639,6 +11357,17 @@ treemap に図固有の隠れた YAML やディレクティブのノードはあ
 それ以外の構造は説明ブロックの規則で整え、罫線モードの本文は元の列を保ちます。
 共通文と図固有のコメントの前置部分を外し、
 コメントが運んだ枝はノードへ 1 回描きます。
+コメントは木の子ではありません。
+`R`、`├─ %%! kept`、`│`、`C` は、`R`、`%%! kept`、`│`、`└── C` と同じく、
+`R` が子 `C` を持つ木を与えます。
+mermaid.js は、両方の行に枝を書いた形（`├── %%! kept` と `└── C`）を、
+罫線の図を読む対象の版のどれでも拒否します。
+コメントの行に枝を描くと、木にない兄弟を示します。
+枝のないノードは、mermaid.js が子として読むのに、根のように見えます。
+したがって、枝をノードに描くときだけ、
+描かれたものが mermaid.js の読みを表します。
+[規則 3](./printed-form.ja.md#3-綴り)が、
+罫線の図のすべての枝について述べるとおりです。
 枝付き注釈は、前に description が無く、
 間に共有の注釈類や選ばれるセミコロンが無い場合だけ、原順で同じ行へ寄せます。
 字下げモードの注釈の行は分けたままです。
@@ -11094,6 +11823,10 @@ flow の内部は空ラベル、バックスラッシュ、継続行の列を含
 空白とタブの連なりを空白 1 つで印字します。
 詳しくは [セミコロンのラベル](./wardley.ja.md#セミコロンのラベル)
 を参照してください。
+名前、port、矢印の間の外側の空白は、`Source` と `Target` を記号から分けます。
+そのため、`Source+<+' keep flow '<>Target+>` のような連なりを分解せずに、
+名前を見つけられます。
+詳しくは [link](./wardley.ja.md#link) を参照してください。
 裸の `;` は拒否されます。
 共有のテキストの前置部分保護はその開始印を除外します。
 後続のセミコロンは区間と交差する値と注釈類全体を保護します。

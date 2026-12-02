@@ -266,18 +266,22 @@ attribute block that stays over several lines with U+2028 after its opening
 brace, after a tilde in an attribute block, in a subgraph]
 
 A block whose `}` stands on a line that stays as written, as in `A {`, a line
-break, and `}1b`, stays as written with that line when it holds attributes; an
-empty block is printed as above.
+break, and `}1b`, stays as written with that line when it holds attributes,
+although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space between the parts of an attribute as values that follow one another, which
+the released version does not print in such a block; an empty block is printed
+as above.
 
-[fixture:
+[fixture: attribute-blocks/written-line-closing-brace] [fixture:
 attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
 [fixture:
 attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
 
-No rule of [How the printed form is decided](./printed-form.md) gives the form
-of what stays as written on such a line: the attributes of a block whose `}` it
-holds, and a subgraph whose `end` it holds. The released forms stay until they
-are decided (see
+Apart from the spacing between the parts of an attribute, no rule of
+[How the printed form is decided](./printed-form.md) gives the form of what
+stays as written on such a line: the attributes of a block whose `}` it holds,
+and a subgraph whose `end` it holds. The released forms stay until they are
+decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 A line that holds a `;` and stays as written for no other reason is formatted,
@@ -287,10 +291,17 @@ holds `direction`; the statements of such a line stay together on it. A block on
 it is printed as a block. An attribute on the line of its `{` stays there where
 that line is one of these lines: after one space where the source has whitespace
 between the `{` and the attribute (a run of spaces and tabs becomes one space),
-and touching the `{` where it touches it. The spaces and tabs after a `{` that
-ends its line are dropped. A block written on one line stays on one line, with
-one space before its `}` (`T {int a}` is `T {int a }`), except on a line that
-holds a `;`, where its `}` goes to a line of its own.
+and touching the `{` where it touches it; though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it a line of its own, as [state](./state.md#composite-states) splits a nonempty
+body into lines, the released version does not print that form. The spaces and
+tabs after a `{` that ends its line are dropped. A block written on one line
+stays on one line, with one space before its `}` (`T {int a}` is `T {int a }`),
+except on a line that holds a `;`, where its `}` goes to a line of its own;
+though [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+puts the attributes of a nonempty body on lines between its opening and closing
+braces, as [state](./state.md#composite-states) splits a body written on one
+line, the released version does not print that form.
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
@@ -521,9 +532,14 @@ breaks. Later structural parts and standalone trivia stand one level inside the
 attribute, also in a subgraph; type, name and quoted-comment interiors stay as
 written, since the Db holds them as written. An attribute that holds a comment
 region that joins two of its lines stays as written whole (see below). The line
-breaks next to the comment line or the directive stay.
+breaks next to the comment line or the directive stay, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks.
 
 [fixture: attribute-spacing/comment-line-inside-kept] [fixture:
+attribute-spacing/comment-and-empty-line-kept] [fixture:
 attribute-spacing/directive-inside-kept] [fixture:
 attribute-spacing/comment-continuation-with-multiline-value] [fixture:
 attribute-spacing/directive-continuation-tabs]
@@ -1610,15 +1626,21 @@ lexer reads `direction`, white space (a line break too), and the name of a
 direction as one line, which a name without quotes would join with the line
 before or after it. The quotes of a name that starts with `-` and of a number
 have a reason: some of the versions that count reject them without the quotes.
-The versions that were run read `"a-"` and `a-`, and `"a--b"` and `a--b`, alike,
-so the quotes of those names are kept without a reason and their row is in the
-list (D04).
 
 [fixture: entities/plain-names-without-quotes] [fixture:
 entities/hyphenated-names-without-quotes] [fixture:
 entities/names-that-need-quotes] [fixture: entities/name-with-dot-kept]
 [fixture: entities/names-next-to-a-direction-line] [fixture:
 entities/names-kept]
+
+A name that ends with a `-` on the left of a relationship keeps its quotes by
+the correction of [rule 3](./printed-form.md#3-a-spelling): without them, the
+name runs into the line of the relationship.
+
+[fixture: entities/left-name-with-a-trailing-dash]
+
+The versions that were run read `"a--b"` and `a--b` alike, so the quotes of that
+name are kept without a reason and its row is in the list (D04).
 
 A directive between the parts of an entity is placed as under
 [Directives](#directives).
@@ -1874,9 +1896,14 @@ between a keyword and its text (Prettier prints `return  x` as `return x;`).
 er/lex-direction-value-next-line]
 
 A direction line with a directive or comment keeps its line breaks and indents
-structural continuations one level deeper.
+structural continuations one level deeper, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks.
 
-[fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/directive-and-comment-line-kept] [fixture:
+direction/comment-and-empty-line-kept]
 
 Input
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
@@ -2121,9 +2148,11 @@ er/lex-acc-title-line-feed-after-colon] [fixture:
 multi-line-statements/acc-colon-and-brace-joined]
 
 Later text lines of an ordinary `accDescr { ... }` block stand one level inside
-its statement, replacing only ASCII spaces and tabs immediately after LF. The
-description setter drops that indentation; line breaks and directive interiors
-stay written (see
+its statement, replacing only ASCII spaces and tabs immediately after LF.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. The description setter
+drops that indentation; line breaks and directive interiors stay written (see
 [Description block indentation](./compatibility.md#description-block-indentation),
 which states the level and why replacing the indentation keeps the Db). Keep
 line breaks and interior blank lines, and the whitespace at the end of each line
@@ -2230,16 +2259,16 @@ and usecase.
 [test: accessibility revisions: er empty-description-nbsp]
 
 Blocks with comments or directives keep their line breaks and complete contents,
-while ordinary standalone trivia aligns inside the block. Rule 1 does not decide
-the depth of these comment lines at a block boundary, so
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-decides their depth, as [flowchart](./flowchart.md#multi-line-values) keeps the
-comment lines of a block without text and puts them one level inside the block.
-Its `}` stands at the level of the `accDescr`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block. A block that holds
-a directive is another case: [flowchart](./flowchart.md#multi-line-values),
+while ordinary standalone trivia aligns inside the block.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
+lines one level inside the block, as lines inside a block whose indentation the
+Db does not hold, also in a block without text, as
+[flowchart](./flowchart.md#multi-line-values) does. Its `}` stands at the level
+of the `accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the closer that level where the opening `{` stands on the statement's
+line, as Prettier prints the closing line at the level of the line that opens a
+block. A block that holds a directive is another case:
+[flowchart](./flowchart.md#multi-line-values),
 [xychart](./xychart.md#empty-description-blocks), and
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
 breaks, but their documents give that form no reason, and it is a question of
@@ -2409,6 +2438,35 @@ accTitle: direction BT
   end
 ```
 
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: accessibility-statements/block-trailing-whitespace] [fixture:
+accessibility-statements/block-trailing-tab] [fixture:
+accessibility-statements/block-trailing-before-comment-line] [fixture:
+accessibility-statements/block-trailing-before-directive-line] [fixture:
+accessibility-statements/block-trailing-before-closed-directive] [fixture:
+accessibility-statements/block-trailing-semicolon] [fixture:
+accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
+blocks: er no-break-space-at-line-ends] [test: accessibility blocks: er
+whitespace-before-line-separators-kept]
+
 ### Comments
 
 A comment line, `%%` at the start of a line, stands at the level of the
@@ -2425,7 +2483,10 @@ Prettier prints the lines inside a block.
 [fixture: comments/kept] [fixture: comments/in-blocks] [fixture:
 comments/last-in-body] [fixture: comments/text-kept]
 
-A comment line before the header stands at the first column.
+A comment line before the header stands at the first column. The first column
+reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header]
 
@@ -3660,7 +3721,11 @@ class definition]
 
 Of an entity with a nonempty attribute block over several lines, what is printed
 as written is the line that opens the block, with what follows the `{` on it,
-and the lines that an attribute that starts there goes on over.
+and the lines that an attribute that starts there goes on over; though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) moves
+the first attribute off the opening line, as
+[state](./state.md#composite-states) splits a nonempty body into lines, the
+released version does not print that form.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the later
 attributes one level deeper than the statement's line and the separate `}` at
 that line's level, as Prettier prints the lines inside a block. The attributes
@@ -3716,7 +3781,10 @@ An entity that stands after another statement on that line, or after a name that
 the line goes on with, is printed so too: the line up to its `{` is printed as
 written, with the gap before it, and its attributes and its `}` stand as those
 of any entity, unless its `}` stands on a line that stays as written, which
-stays with the block, as it does for an entity that starts the line.
+stays with the block, as it does for an entity that starts the line;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before the `{` that opens the block, which the released version does not print
+on such a line.
 
 [test: an attribute block of an entity that follows another entity on the line,
 after a comment line after U+2028] [test: an attribute block of an entity after
@@ -3826,9 +3894,11 @@ attribute name]
 An entity header, a subgraph header, or a class definition with a comment line
 after U+2028 or U+2029 keeps the whitespace and the line breaks of that span as
 written: mermaid.js removes the comment line and its preceding whitespace,
-joining the continuation to the text before the separator. With a line feed in
-place of the separator, the continuation stands on a line of its own, and the
-versions of mermaid.js that count reject the text (see
+joining the continuation to the text before the separator, and every version
+that counts rejects replacing the separator-containing gap before the comment
+with one ASCII space in the U+2028 entity-header case. With a line feed in place
+of the separator, the continuation stands on a line of its own, and the versions
+of mermaid.js that count reject the text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The colors of a class definition on it are printed as under [Colors](#colors).
 

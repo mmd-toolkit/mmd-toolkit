@@ -53,6 +53,9 @@ Prettier がブロックの中の行を印字する形です。
 
 原文を保つ値は行ごとの列を保ちます。
 説明本文の行は[複数行の値](#複数行の値)に従って文より 1 段深くします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
@@ -1357,6 +1360,9 @@ gantt
 [fixture: accessibility-statements/block-then-percent-kept]
 
 本文が複数行のブロックでは、本文を文より 1 段深くします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 mermaid.js が説明から LF 後の字下げを除くためです。
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
@@ -1445,7 +1451,8 @@ Prettier は、
 
 ディレクティブやコメント行の内容と改行は保ち、
 本文の字下げは [アクセシビリティの文](#アクセシビリティの文)に従います。
-規則 1 は、ブロックの境界にあるこれらのコメント行の段を決めません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、これらのコメント行を、
+Db が字下げを持たないブロックの中の行として、ブロックの内側に 1 段深く置きます。
 独立した閉じ括弧は文の段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 開始の `{` が文と同じ行にある場合に、
@@ -1538,6 +1545,11 @@ click 文では、この改行がリンク先を保ちます。
 を参照してください。
 最終行の別の文にある `;` も、同じ判定をします。
 物理行を結ぶコメント領域とリスト区切りの U+FEFF も、元の配置を保ちます。
+物理行を結ぶコメント領域では、対象にする版はどれも、`accDescr`、U+2028、`%% c`、
+改行、`{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
@@ -1545,6 +1557,7 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/semicolon-joining-changes-link-kept]
 [fixture: multi-line-statements/comment-line-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
+[test: gantt keeps a comment region before a description opener]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
@@ -1611,6 +1624,9 @@ T
 中の改行と空白も含めて書かれたまま残します。
 説明本文の行は、
 [アクセシビリティの文](#アクセシビリティの文)に従って文より 1 段深くそろえます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 説明の内側の行の末尾の空白は、Db が持ち、数える版はどれも、
 それを除くと SVG に別の説明のテキストを書くので、残します。
 詳しくは
@@ -1668,6 +1684,41 @@ gantt
     b
   }
 ```
+
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: multi-line-values/description-line-trailing-spaces-kept]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: gantt no-break-space-at-line-ends]
+[test: accessibility blocks: gantt whitespace-before-line-separators-kept]
 
 ### トークンの間の空白
 
@@ -1756,6 +1807,10 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: directives/levels-around-sections]
 
 ヘッダーより前のコメント行は 1 桁目に置き、テキストの末尾のコメント行は、
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 改行を足して自分の行に残します。
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]

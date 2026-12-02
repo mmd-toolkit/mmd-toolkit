@@ -564,8 +564,11 @@ A style that starts with the `:` is printed as any other: one space after the
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 
 U+2028 and U+2029 after the `}` that closes a class body or a namespace are
-whitespace to mermaid.js, and are dropped with the whitespace at the end of the
-line.
+whitespace to mermaid.js. No rule gives them a form at the end of a line:
+Prettier reads them as a line break in JavaScript and keeps them in YAML and
+Markdown. The released version drops them with the whitespace at the end of the
+line (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: U+2029 after the `}` of a class body] [test: U+2028 after the `}` of a
 namespace]
@@ -684,19 +687,33 @@ classDiagram
 ### Arrow spacing
 
 A relation has one space before and after its arrow, and one on each side of
-each cardinality, as mermaid.js's documentation writes it:
-`Customer"1"-->"*"Ticket` becomes `Customer "1" --> "*" Ticket`.
+each cardinality, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space on each side of another mark between two things and one space
+between values that follow one another: `Customer"1"-->"*"Ticket` becomes
+`Customer "1" --> "*" Ticket`.
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/cardinality-on-one-side]
 [fixture: arrow-spacing/whitespace-runs-collapsed]
 
 The relation ends and the line of an arrow are tokens of their own, which may be
-written with whitespace between them; they are printed touching, as one arrow:
-`A <|  --  * B` becomes `A <|--* B`.
+written with whitespace between them; where only spaces or tabs stand between
+them, they are printed touching, as one arrow, because spaces inside `<| -- *`
+make its ends stand apart from the line they belong to: `A <|  --  * B` becomes
+`A <|--* B`.
 
 [fixture: arrow-spacing/spaced] [fixture:
 arrow-spacing/end-or-line-apart-joined] [fixture:
-arrow-spacing/directive-between-arrow-tokens]
+arrow-spacing/tabs-between-arrow-tokens] [fixture:
+arrow-spacing/end-and-line-at-eof]
+
+A directive or an ignored `;` between these tokens follows
+[Directives](#directives); a U+2028 or U+2029 in the gap stays where it is.
+
+[fixture: arrow-spacing/directive-between-arrow-tokens] [fixture:
+arrow-spacing/unclosed-directive-between-arrow-tokens] [fixture:
+arrow-spacing/ignored-semicolon-between-arrow-tokens] [test: U+2028 between a
+class relation end and its line] [test: U+2029 between a class relation line and
+its end]
 
 Input
 ([arrow-spacing/spaced-input.mmd](../tests/fixtures/class/arrow-spacing/spaced-input.mmd)):
@@ -1120,6 +1137,13 @@ comments/whitespace-lines-run-kept-as-one] [fixture:
 comments/whitespace-line-at-end-of-text-dropped] [fixture:
 comments/empty-line-after-comment-kept]
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: comments/before-header] [fixture: directives/before-header]
+
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
@@ -1252,6 +1276,13 @@ directives/semicolon-on-next-line-after-unclosed-directive-kept] [fixture:
 directives/unclosed-free-text-takes-the-rest] [corpus fixture:
 class/unclosed-directive-separator-whitespace-5cfdfca6]
 
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: directives/before-header]
+
 ### Colors
 
 A color in a style is printed in lower case, as the examples in the
@@ -1354,7 +1385,10 @@ a U+2028 or U+2029, which the printer puts on a line of its own
 comment on the next line), and so does the text of a body after its `{`, which
 the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
 `class Alpha {` and `Word %% c` on the next lines, while a name inside the body
-keeps its backquotes on a line with a comment.
+keeps its backquotes on a line with a comment, although
+[rule 3](./printed-form.md#3-a-spelling) gives a name on a line that holds a
+comment or a directive without backquotes, which the released version does not
+print.
 
 [fixture: quotes/name-before-a-body-with-a-comment-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-as-written]
@@ -1486,18 +1520,20 @@ classDiagram
 ### Multi-line values
 
 As in [flowchart's top-level descriptions](./flowchart.md#multi-line-values),
-align the lines of an `accDescr { ... }` body one step inside its statement. A
-separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block. Mermaid
-discards this indentation from the description. In an `accDescr` body,
-mermaid.js keeps spaces and tabs after text and before an interior line break in
-the description's Db text, so they stay as written. A string, a backquoted name,
-and a generic type written over several lines are kept as written too. Line
-feeds and indentation inside a note string or a backquoted class name are part
-of the note text or class name in mermaid.js's Db. Joining or reindenting those
-lines changes that text, so they stay as written.
+align the lines of an `accDescr { ... }` body one step inside its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth when the `{` stands on the `accDescr` line: it puts the closing
+line at the level of the opening line, as Prettier prints the closing line of a
+block. Mermaid discards this indentation from the description. In an `accDescr`
+body, mermaid.js keeps spaces and tabs after text and before an interior line
+break in the description's Db text, so they stay as written. A string, a
+backquoted name, and a generic type written over several lines are kept as
+written too. Line feeds and indentation inside a note string or a backquoted
+class name are part of the note text or class name in mermaid.js's Db. Joining
+or reindenting those lines changes that text, so they stay as written.
 
 [corpus fixture: class/lex-string-multi-line]
 
@@ -1545,6 +1581,35 @@ classDiagram
   class A~T,
   U~
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: multi-line-values/block-trailing-whitespace] [fixture:
+multi-line-values/block-trailing-tab] [fixture:
+multi-line-values/block-trailing-before-comment-line] [fixture:
+multi-line-values/block-trailing-before-directive-line] [fixture:
+multi-line-values/block-trailing-before-closed-directive] [fixture:
+multi-line-values/block-trailing-semicolon] [fixture:
+multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
+blocks: class no-break-space-at-line-ends] [test: accessibility blocks: class
+whitespace-before-line-separators-kept]
 
 ### Semicolons at the end of a style statement
 
@@ -1781,8 +1846,10 @@ context reads it (the first rule of that context, tried at the start of every
 line): in a body, `direction LR` is a member line, and in a namespace body it is
 rejected. mermaid.js does not read the text before `direction` and after the
 value. That text is kept as written; the whitespace between it and `direction`,
-and between `direction` and the value, becomes one space, and text that touches
-the value keeps touching it.
+and between `direction` and the value, becomes one space, following
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)'s one space on each
+side of a keyword between two things and between a keyword and what it takes,
+and text that touches the value keeps touching it.
 
 [fixture: direction-lines/text-kept] [fixture:
 direction-lines/text-after-value-separated] [fixture:

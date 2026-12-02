@@ -332,7 +332,9 @@ cynefin-beta
 mermaid.js は空白だけの遷移ラベルの空白を記録しますが、
 空または省略されたラベルは Db にラベルのフィールドを持ちません。
 その空白を削るとラベルが変わるため、空白だけのラベルは残します。
-隠れた形と大域的な注釈類の隙間を普通の空白より優先します。
+隠れた形と大域的な注釈類の隙間を普通の空白より優先し、
+ラベルのコロンの前では端点名と大域ディレクティブの間の空白により、
+名前とディレクティブを `clear%%{wrap}%%` とつなげず分けます。
 
 [corpus fixture: cynefin/db-empty-texts]
 
@@ -645,11 +647,39 @@ Prettier がブロックを閉じる行を印字する形です。
 `{` のある行は、`accDescr` の行か、
 `{` の前にコメントかディレクティブがあるときは、文と同じ段の後の行です。
 通常の説明本文と独立したコメント行は文より1段内側に揃えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 改行と内部の空行は保ちます。
 mermaid.js は説明本文の改行を Db に記録するので、
 改行を空白に替えると値が変わります。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えず、固定した版の Db も、数える版の図も、
+テキストの行末の空白とタブがなくても変わりません。
+そのため規則 1 の形は空白とタブのない形で、
+リリース済みの版はその空白とタブを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+リリース済みの版は、その空白とタブを、
+他の規則と出会う場所でも書かれたまま残します。
+その場所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
@@ -663,6 +693,14 @@ mermaid.js は説明本文の改行を Db に記録するので、
 [fixture: cynefin/description-blocks/description-empty]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: cynefin no-break-space-at-line-ends]
+[test: accessibility blocks: cynefin whitespace-before-line-separators-kept]
 
 [fixture: cynefin/description-blocks/description-touching]
 
@@ -928,6 +966,10 @@ cynefin-beta
 見出しキーワードを含む前置部分全体を保ちます。
 先頭 LF、通過した注釈類、再走査で読むディレクティブ、
 実際の YAML と保持された YAML の順を保ちます。
+無視された YAML の前の先頭 LF は、
+[対象にする版の規則](./printed-form.ja.md#対象にする-mermaidjs-の版)
+によって残します。
+この規則は、対象にする版が別の形を異なって読むか描く場合に、元の形を残します。
 掃除すると無視された YAML が有効なフロントマターになり、
 対象にする版の mermaid.js のすべてで、title、設定、
 受理が変わり得るためです（詳しくは
@@ -1012,6 +1054,10 @@ cynefin-beta
 ### Comments
 
 普通の独立コメントは所属本文の段、項目間は項目の段、前置部分は第 1 列にします。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のコメント行は、そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中のコメント行をそう印字するためです。
@@ -1142,16 +1188,24 @@ cynefin-beta
 `style` か `classDef` の後の最初の `:` から、
 最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
-範囲の外は、この図種の通常の規則に従います。
+範囲の外は、この図種の通常の規則に従い、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、引数を取るキーワードと、
+値が続く並びに与える空白 1 つを、ドメインのキーワードと項目の間、
+および続く項目の間に置きます。
 どの部分の配置も持たないテキストは、書かれたまま残します。
 複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
-書かれたまま残します。
+書かれたまま残し、そのテキストの外のドメインと項目の隙間は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロック内の行を開く行より 1 段深く置く形に従い、ドメインを単独の行に、
+項目を 1 段深く置きます。
 それ以外の複数行の文は、1 行の文と同じように整形します。
 
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 [fixture: semicolons/semi-line-other-value]
+[fixture: semicolons/protected-domain-and-item-gaps]
+[fixture: semicolons/protected-multiline-domain-item-gap]
 
 保護した最初の行は所属本文の段にし、項目なら項目の段にします。
 中身と後続行の列は保ちます。

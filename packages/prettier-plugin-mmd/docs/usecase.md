@@ -207,7 +207,12 @@ usecase-beta
 ### Labels
 
 A markdown label keeps its kind, since markdown changes the label type, and
-every label keeps its interior characters, including empty quoted values.
+every label keeps its interior characters, including empty quoted values. The
+quotes of an empty parenthesized label (`A("")`) stay because the pinned
+mermaid.js rejects `A()`.
+
+[fixture: labels/label-empty-quotes]
+
 No-break spaces at a label's ends and literal backslashes are part of its Db
 text; entity decoding and HTML stripping also change the text mermaid.js
 records. Those characters therefore stay as written. The figure and the Db
@@ -724,9 +729,10 @@ Reuse
 keep split labels, with one space on each side of each half, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for another
 mark between two things (Prettier prints `x = a+b` as `x = a + b;`). Print an
-explicit id touching `@` and its opening/sole arrow. Usecase keeps only its
-allowed split halves, markdown labels, empty quoted labels, actor source
-keywords and both endpoint occurrences; a plain label is printed in quotes (see
+explicit id touching `@` and its opening/sole arrow: spaces on both sides of `@`
+separate it from the edge id it marks. Usecase keeps only its allowed split
+halves, markdown labels, empty quoted labels, actor source keywords and both
+endpoint occurrences; a plain label is printed in quotes (see
 [Quotes](#quotes)). The `actor` keyword at a relationship source declares an
 actor; mermaid.js otherwise reads an unresolved endpoint as an implicit use
 case. Removing the keyword from an otherwise unresolved source therefore changes
@@ -1147,12 +1153,16 @@ direction-and-accessibility/a11y-trimmed] [test: usecase: a11y-unicode-exterior]
 direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 
 In description blocks, align body lines one step inside the statement, including
-a block whose only content is a comment line. A separate `}` aligns with its
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-depth when the `{` stands on the `accDescr` line: it puts the closing line at
-the level of the opening line, as Prettier prints the closing line of a block.
-mermaid.js discards the indentation after a line feed from the description.
-Structural indentation keeps the same layout with zero width or tabs.
+a block whose only content is a comment line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth when the `{` stands on the `accDescr` line: it puts the closing
+line at the level of the opening line, as Prettier prints the closing line of a
+block. mermaid.js discards the indentation after a line feed from the
+description. Structural indentation keeps the same layout with zero width or
+tabs.
 
 [fixture: direction-and-accessibility/a11y-closer-aligned] [fixture:
 direction-and-accessibility/a11y-closer-tabs] [fixture:
@@ -1322,6 +1332,35 @@ usecase-beta
   A[Keyword gap]
 ```
 
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
+[fixture: direction-and-accessibility/block-trailing-tab] [fixture:
+direction-and-accessibility/block-trailing-before-comment-line] [fixture:
+direction-and-accessibility/block-trailing-before-directive-line] [fixture:
+direction-and-accessibility/block-trailing-before-closed-directive] [fixture:
+direction-and-accessibility/block-trailing-semicolon] [fixture:
+direction-and-accessibility/block-trailing-text-on-brace-line] [test:
+accessibility blocks: usecase no-break-space-at-line-ends] [test: accessibility
+blocks: usecase whitespace-before-line-separators-kept]
+
 ### Blank lines
 
 Reuse [class blank grouping](./class.md#blank-lines): collapse ordinary blank
@@ -1360,7 +1399,10 @@ retaining all comment text and terminal HWS.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Comments before the header stand at
-column one.
+column one. The first column reads better than the written indentation, for the
+reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: system-boundaries/boundary-header-comment-empty] [test: usecase:
 terminal-comment-tab]

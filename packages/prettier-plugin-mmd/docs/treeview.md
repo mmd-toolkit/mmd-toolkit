@@ -1752,8 +1752,10 @@ treeView-beta
 One space stands between `##` and the text of a description, whether the spaces
 and tabs there were many, or none: `##   text` and `##text` are printed
 `## text`, since mermaid.js trims them from the description and draws the same
-figure. The spaces and tabs at the end of the description go for the same reason
-(see [Trailing whitespace](#trailing-whitespace)). Keep the rest of the
+figure, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space on each side of another mark between two things, here the node and its
+description. The spaces and tabs at the end of the description go for the same
+reason (see [Trailing whitespace](#trailing-whitespace)). Keep the rest of the
 description literal, including whitespace-only text, LS/PS, percent text and
 apparent annotation syntax. The spaces and tabs at the end of a description are
 trimmed by mermaid.js without changing the figure, so
@@ -2467,20 +2469,26 @@ compaction, retain the `;` and use the empty block layout.
 description-blocks/block-ignored-semicolon-interior]
 
 For blocks that keep their braces, put one space between `accDescr` and `{`,
-even when originally touching, to distinguish the keyword from its body.
-Prettier puts one space before the brace that opens a block, so plain whitespace
-between `accDescr` and `{` becomes one space under
+even when originally touching, to distinguish the keyword from its body; for
+`accDescr%%{init: {}}%%{│}`, however, [rule 3](./printed-form.md#3-a-spelling)
+gives `accDescr%%{init: {}}%%: │`, since it takes the spelling used at least
+twice as often as any other in the documentation of the pinned mermaid.js (three
+colon descriptions and no equivalent one-line blocks), and the released version
+does not print that form. Prettier puts one space before the brace that opens a
+block, so plain whitespace between `accDescr` and `{` becomes one space under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join plain opener
 whitespace, align ordinary body lines one step inside the statement, and
-preserve trivia contents. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. The lines of the description's body text are outside the
-"Lines inside a block" row of rule 1. Mermaid discards indentation after LF from
-the description. The body uses the configured indentation, including tabs and
-the positive minimum step at width zero. In box mode remove ordinary
+preserve trivia contents.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth: it puts the closing line at the level of the line that holds
+the `{`, as Prettier prints the closing line of a block, and that line is the
+`accDescr` line or, where a comment or a directive stands before the `{`, a
+later line at the level of the statement. Mermaid discards indentation after LF
+from the description. The body uses the configured indentation, including tabs
+and the positive minimum step at width zero. In box mode remove ordinary
 keyword/opener prefixes and place the common statement at column one, while
 keeping the body's authored columns: indenting a plain physical line can make
 box syntax reject it. Value-owned box geometry still keeps its complete brace
@@ -2636,6 +2644,35 @@ treeview/annotation-lines/box-redraw-sole-common-mode-selector-preserved]
 
 [fixture: treeview/decorations/opener-owner]
 
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, and neither the Db of the pinned
+version nor the figure of a version that counts changes without the spaces and
+tabs at the end of a line of text (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also in the places where they meet another rule, which
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+names. The spaces and tabs at the end of the last line of text are dropped, as
+the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+[fixture: description-blocks/block-trailing-whitespace] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: treeview no-break-space-at-line-ends] [test: accessibility blocks:
+treeview whitespace-before-line-separators-kept]
+
 ### Comments
 
 In indentation mode, align standalone comment lines with the next statement, or
@@ -2660,6 +2697,9 @@ minimum step at tabWidth zero.
 treeview/comments/aligned-zero]
 
 Comments before the header or in a body without statements stand at column one.
+The first column reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: treeview/comments/before-header] [fixture:
 treeview/comments/only-comments]
@@ -3517,7 +3557,11 @@ treeview/line-terminators-and-unicode/branch-added-name-line-separator-directive
 ### Source order
 
 Keep every authored node, name, annotation, common assignment and shared trivia
-in source order, including duplicates, empty values and overwritten assignments.
+in source order, including duplicates, empty values and overwritten assignments,
+with standalone directives at column one: for `treeView-beta`, a comment line,
+`%%{x}%%`, and `R` on successive lines, every version that counts that accepts
+the written text rejects the text when the directive is indented two spaces with
+the comment and the node. See [Comments](#comments) for the column-one rule.
 Repeated names stay in source order because mermaid.js creates a separate Db
 node for each occurrence; dropping a duplicate removes a node. An empty final
 common assignment suppresses the earlier value, so it stays even though its
@@ -3535,6 +3579,8 @@ treeview/common-repeat-empty]
 [corpus fixture: treeview/box-decoration-only]
 
 [fixture: treeview/source-order/source-duplicate]
+
+[fixture: treeview/source-order/comment-before-standalone-directive]
 
 [fixture: treeview/source-order/source-unused-title]
 
