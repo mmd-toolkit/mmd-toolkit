@@ -1755,12 +1755,13 @@ characters as escapes too (see
   [test: U+2028 after the `end` of a block of a sequence diagram] [test: U+2029
   and whitespace around it after the last `end` of a sequence diagram]
 
-- Between a statement and the `end` of its block, where the `end` goes to a line
-  of its own, also where the comment of the `end` ends in `#;`:
-  `accDescr {style: x}`, U+2029, and `end #;` is printed as `accDescr: style: x`
-  and `end #;` on lines of their own, with the character dropped, as it is where
-  the `end` has no comment or a `%%` comment, since mermaid.js reads the
-  character there as whitespace.
+- Between a statement and the `end` of its block or a divider (`else`, `and`,
+  `option`), where the `end` or the divider goes to a line of its own, also
+  where its comment ends in `#;`: `accDescr {style: x}`, U+2029, and `end #;` is
+  printed as `accDescr: style: x` and `end #;` on lines of their own, with the
+  character dropped. This is the form of the item After the `end` of a block,
+  and of the `end` that has no comment or a `%%` comment, since mermaid.js reads
+  the character there as whitespace.
 
   [test: U+2029 between an accDescr block and an end whose comment ends in `#;`,
   which goes to a line of its own] [test: U+2028 between an accDescr block and
@@ -1771,7 +1772,16 @@ characters as escapes too (see
   an end whose comment ends in `#;`] [test: U+2029 between an accDescr block and
   an end whose comment ends in `#;`, in a block in a block] [test: U+2029
   between an accDescr block and an end without a comment] [test: U+2029 between
-  an accDescr block and an end with a `%%` comment]
+  an accDescr block and an end with a `%%` comment] [test: U+2029 between an
+  accDescr block and an else whose comment ends in `#;`, which goes to a line of
+  its own] [test: U+2029 between an accDescr block and an and whose comment ends
+  in `#;`, which goes to a line of its own] [test: U+2029 between an accDescr
+  block and an option whose comment ends in `#;`, which goes to a line of its
+  own] [test: U+2028 between an accDescr block and an else whose comment ends in
+  `#;`, which goes to a line of its own] [test: U+2028 between an accDescr block
+  and an and whose comment ends in `#;`, which goes to a line of its own] [test:
+  U+2028 between an accDescr block and an option whose comment ends in `#;`,
+  which goes to a line of its own]
 
 - Between two parts of a statement, in every diagram type: the whitespace
   between them stays as written when it holds a U+2028 or U+2029, since the

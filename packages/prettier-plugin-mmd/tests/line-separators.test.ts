@@ -872,6 +872,36 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end %% c\n",
   ],
   [
+    "U+2029 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nalt x\nA->>B: y\naccDescr {style: x}\u2029else #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  alt x\n    A ->> B: y\n    accDescr: style: x\n  else #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\npar x\nA->>B: y\naccDescr {style: x}\u2029and #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  par x\n    A ->> B: y\n    accDescr: style: x\n  and #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\ncritical x\nA->>B: y\naccDescr {style: x}\u2029option #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  critical x\n    A ->> B: y\n    accDescr: style: x\n  option #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nalt x\nA->>B: y\naccDescr {style: x}\u2028else #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  alt x\n    A ->> B: y\n    accDescr: style: x\n  else #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\npar x\nA->>B: y\naccDescr {style: x}\u2028and #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  par x\n    A ->> B: y\n    accDescr: style: x\n  and #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\ncritical x\nA->>B: y\naccDescr {style: x}\u2028option #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  critical x\n    A ->> B: y\n    accDescr: style: x\n  option #;\n    A ->> B: z\n  end\n",
+  ],
+  [
     "U+2029 at the end of the text of a box",
     "sequenceDiagram\nbox aqua\u2029\nparticipant A\nend\n",
     "sequenceDiagram\n  box aqua\u2029\n    participant A\n  end\n",
