@@ -1870,8 +1870,12 @@ Prettier がブロックの中の行をそう印字するためです。
 閉じたディレクティブを含む `text` の値は、引用符を保ちますが、
 [規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
 リリース済みの版が印字しません。
+`id`、名前、`type`、`docRef` の値も、閉じたディレクティブを含めば同じです。
 
-[fixture: directives/inside-values-kept]
+[fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
+[fixture: directives/name-in-quotes-kept]
+[fixture: directives/type-in-quotes-kept]
+[fixture: directives/docref-in-quotes-kept]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
