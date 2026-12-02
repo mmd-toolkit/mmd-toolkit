@@ -1719,11 +1719,16 @@ line, although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 (Parentheses and square brackets: none inside) gives `A[x]` for the ordinary
 line break before `]`, and the released version does not print that form. A
 U+2028 or U+2029 at the start of a continuation line is read as its indentation,
-so it is replaced by the indentation that the printer gives the line.
+so it is replaced by the indentation that the printer gives the line: its
+indentation shows the closing bracket's column without leaving an invisible line
+or paragraph separator at the start of the line.
 
 [fixture: label-inner-whitespace/string-closing-break-and-directive-kept] [test:
 U+2028 between the closing quote and the bracket of a flowchart label] [test:
-U+2029 between the closing quote and the bracket of a flowchart label]
+U+2029 between the closing quote and the bracket of a flowchart label] [test:
+U+2028 at the start of the continuation line that closes a flowchart label]
+[test: U+2029 at the start of the continuation line that closes a flowchart
+label]
 
 The closing `|` of the label of a link touches the closing quote in the same
 way: `A-->|"x" |B` is printed `A -->|"x"| B`, and a directive, or a U+2028 or
