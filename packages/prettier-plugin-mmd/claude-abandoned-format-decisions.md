@@ -35,13 +35,13 @@ Decisions still to be made when a run in the versions that count shows no
 difference.
 
 Each form is decided in this way. The other form is run in the versions that
-count. Where it changes the Db in a way that no kind of exception allows,
-changes the drawing, or is rejected, the reason goes into the rules of the
-diagram type, with a row in [Forms kept for versions of mermaid.js that
-count][versions] where a version that counts needs it. Otherwise the form that
-reads best is decided as AGENTS.md (item 4) says and written into the rules with
-a reason that anyone would accept. A form leaves this list when it is decided,
-and this file is deleted when the list is empty.
+count. Where it changes the drawing or is rejected, the reason goes into the
+rules of the diagram type, with a row in [Forms kept for versions of mermaid.js
+that count][versions] where a version that counts needs it. Otherwise the form
+that reads best is decided as AGENTS.md (item 4) says and written into the rules
+with a reason that anyone would accept. A difference of the Db alone gives no
+reason. A form leaves this list when it is decided, and this file is deleted
+when the list is empty.
 
 Each link of the Rules document cell leads to the heading of a rule, and the
 quoted words after it open the sentence of the row under that heading: a search
@@ -2679,13 +2679,16 @@ state, swimlane, timeline, treemap, treeview, usecase, venn, wardley, xychart.
 
 The forms of this section have a reason that Claude did not write into the rules
 of the diagram type: a form kept as written whose other form, when it is run,
-changes the Db in a way that no kind of exception allows, changes the drawing,
-or is rejected; a form that the formatter prints changed, which Claude chose in
-a conversation for a reason (also where the reason is only that it reads
-better); and a form that the user chose in a conversation where no rule gives
-one. Each reason is written into the rules of the diagram type, with its
-fixture, and the form leaves this list. A form is added here after a search
-finds its unwritten reason.
+changes the drawing or is rejected; a form that the formatter prints changed,
+which Claude chose in a conversation for a reason, a reason that it reads better
+standing as
+[Where none of these rules gives a form](./docs/printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says; and a form that was decided in a conversation where no rule gives one,
+which also goes into
+[Forms decided under rule 4](./docs/printed-form.md#forms-decided-under-rule-4).
+Each reason is written into the rules of the diagram type, with its fixture, and
+the form leaves this list. A form is added here after a search finds its
+unwritten reason.
 
 83 forms have a reason that no rules document states yet.
 
