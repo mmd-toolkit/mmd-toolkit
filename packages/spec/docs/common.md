@@ -969,7 +969,10 @@ that comment start: from there it looks ahead over whitespace, line terminators,
 and directives, and when it reaches a comment, the region starts where the
 look-ahead started. Comment regions do not overlap. The whole region is trivia.
 
-[fixture: common/comment-blank-line-before-in-string]
+[fixture: common/comment-blank-line-before-in-string] [fixture:
+er/lex-subgraph-nodes-acc-descr-block-comment-line] [fixture:
+flowchart/lex-subgraph-member-acc-descr-block-comment-line] [fixture:
+flowchart/lex-swimlane-subgraph-member-acc-descr-block-comment-line]
 
 In the tree, only its directives appear, in `Root.directives`; its whitespace
 and line terminators belong to no node. The region still matters beyond them:
@@ -1536,13 +1539,13 @@ which `;` is ignored:
   [fixture:
   sequence/tokens-ignored-semicolon-separator-unclosed-directive-paragraph-separator]
 
-- An unclosed directive whose free-text argument meets a line terminator takes
-  the rest of the text, and so does one whose free-text argument starts after
-  the separator, as when a U+2028 or U+2029 right after its name or its `:` is
-  taken as whitespace: in `%%{wrap`, U+2028, and `;participant D`, the argument
-  is `;participant D` and all that follows. The last `;` of the segment is then
-  the one between `C` and `participant E`, and the participants are A and
-  `Cparticipant E`.
+- An unclosed directive whose free-text argument meets a line terminator goes on
+  across it (see [Where a directive is](#where-a-directive-is)), and so does one
+  whose free-text argument starts after the separator, as when a U+2028 or
+  U+2029 right after its name or its `:` is taken as whitespace: in `%%{wrap`,
+  U+2028, and `;participant D`, the argument is `;participant D` and all that
+  follows. The last `;` of the segment is then the one between `C` and
+  `participant E`, and the participants are A and `Cparticipant E`.
 
   [fixture:
   sequence/tokens-ignored-semicolon-separator-unclosed-directive-line-feed]

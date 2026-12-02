@@ -396,15 +396,19 @@ label with a `)`, a `]`, a `(`, or a `}`; a label that starts with a `-`
 (`card6("-x")`, since `(-` opens another shape, and a `-` before a `)` closes
 one); a string next to a dash of the dash form (`card4(-"x"-)`); a label with
 padding or a line break. A string after the opener `(-` loses its quotes, since
-mermaid.js reads `card8(-x)` as it reads `card8(-"x")`. A markdown string stays
-as written. Directives between the string and the dash change nothing, since
-mermaid.js removes them before it reads the text: `card7("x"%%{init: {}}%%-)`
-keeps its quotes, and `card9(-%%{init: {}}%%"y z")` loses them.
+mermaid.js reads `card8(-x)` as it reads `card8(-"x")`. A label with a `:` and a
+`;` keeps its quotes by the correction of
+[rule 3](./printed-form.md#3-a-spelling): without them, `A[aStyle:#x;yb]` looks
+like a card that holds a style. A markdown string stays as written. Directives
+between the string and the dash change nothing, since mermaid.js removes them
+before it reads the text: `card7("x"%%{init: {}}%%-)` keeps its quotes, and
+`card9(-%%{init: {}}%%"y z")` loses them.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:
 quotes/dash-closer-after-a-directive-kept] [fixture:
-quotes/dash-opener-string-unquoted]
+quotes/dash-opener-string-unquoted] [fixture:
+line-rule-and-kept-lines/lex-label-style-rule-upper]
 
 Input
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/kanban/quotes/labels-without-quotes-input.mmd)):
@@ -570,8 +574,8 @@ both rules in one formatting: the block gets one space inside each end, and the
 spaces and tabs after the last directive are left out (see
 [Trailing whitespace](#trailing-whitespace)), so formatting the output again
 changes nothing. The block does not stay as written because of those spaces and
-tabs. This holds for a directive that is closed and for one that is not closed,
-which runs to the end of the text, for a card with a shape and for one without,
+tabs. This holds for a directive that is closed and for one that is not closed
+and reaches the end of the text, for a card with a shape and for one without,
 and for directives that touch the block, that follow each other, or that also
 start the card. A block whose line is too long is not split where a directive
 follows its `}`, as in [Data blocks](./flowchart.md#data-blocks): it is printed
@@ -1285,10 +1289,15 @@ alone is a node, and `:::c;d` has a `;` in the class. The printer keeps every
 `;`, the ones that the line rule of mermaid.js ignores included (see
 [Line rule and kept lines](#line-rule-and-kept-lines)); dropping one, or
 splitting a line at it, would change the text that the Db holds or which `;` the
-line rule ignores. A `;` right after a shape is not part of the shape and is
+line rule ignores. The `;` that the rule ignores between the text of a card or a
+column and its shape stays with the whitespace before it (`style:#a ;[x]`):
+without it, `style:#a;b ;[x]` would be `style:#a;b[x]`, whose id the rule reads
+as `style:#ab`. A `;` right after a shape is not part of the shape and is
 rejected (`S[x];`).
 
-[fixture: semicolons/values] [fixture: semicolons/semicolon-remove]
+[fixture: semicolons/values] [fixture: semicolons/semicolon-remove] [fixture:
+semicolons/ignored-before-shape-kept] [fixture:
+semicolons/ignored-before-shape-at-end-of-text]
 
 Input
 ([semicolons/values-input.mmd](../tests/fixtures/kanban/semicolons/values-input.mmd)):
@@ -1533,10 +1542,10 @@ that a line break follows or an empty line precedes (the gap stays whole, see
 [Blank lines](#blank-lines)), while a last line of whitespace with neither is
 left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line break, and one
 space print `S[x]`, the `%%` aligned, and a line break). On the header line, an
-open directive takes the rest as on a line of its own: `kanban %%{unfinished`
-and two spaces print `kanban %%{unfinished` and a line break. In Markdown, the
-indentation of the code fence or of its list item is the indentation of the
-host, and is not part of the indentation of the board.
+open directive that reaches the end of the text takes the rest as on a line of
+its own: `kanban %%{unfinished` and two spaces print `kanban %%{unfinished` and
+a line break. In Markdown, the indentation of the code fence or of its list item
+is the indentation of the host, and is not part of the indentation of the board.
 
 [fixture: final-newline/accepted] [fixture: final-newline/no-final-lf] [fixture:
 final-newline/empty-board] [fixture: final-newline/open-directive-at-eof]

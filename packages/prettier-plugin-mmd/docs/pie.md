@@ -463,13 +463,16 @@ Ordinary later-line text and standalone comment lines align one level inside the
 statement. Keep line breaks and interior blank lines, and the whitespace at the
 end of each line of text except the last one.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
-these lines, since mermaid.js reads them without their indentation, and keeps
+these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
 the line breaks between the lines of text, since mermaid.js keeps them in the
-value. A run of blank lines between two lines of text stays as written. A line
-of whitespace only becomes an empty line. The whitespace at the end of the last
-line of text is dropped where the closer stands on a line of its own, and is
-printed as one space where the closer follows it on that line. A separate `}`
-aligns with its statement.
+value and joining two lines changes the description, and the row Blank lines of
+rule 1 gives the empty lines among them: a run of them becomes one, and none
+stands at the start or the end of the block. The released version keeps a run of
+empty lines and the empty lines at the start and the end of the block as
+written, which that row does not give. A line of whitespace only becomes an
+empty line. The whitespace at the end of the last line of text is dropped where
+the closer stands on a line of its own, and is printed as one space where the
+closer follows it on that line. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -478,7 +481,8 @@ of the statement. Directives and shared removed comment regions keep their
 complete source. Trivia-bearing interiors keep their trivia. The first closing
 brace still closes the block, even inside quote/backslash/hidden-looking text.
 
-[fixture: pie/description-blocks/brace-on-a-later-line]
+[fixture: pie/description-blocks/blank-lines-at-the-ends-kept] [fixture:
+pie/description-blocks/brace-on-a-later-line]
 
 [fixture: pie/description-blocks/block-runs] [fixture:
 pie/description-blocks/blank-line-run-kept] [fixture:
@@ -531,13 +535,23 @@ Keep opaque malformed/empty/nested-looking contents, internal trivia and
 multiple forms. Do not insert a break before a form: each of these edits changes
 what Mermaid accepts. A break added before a form, or a form moved onto its own
 line, turns the line feed that the form consumed into a visible one inside the
-statement. Removing a form exposes the line feed that it consumed. Removing the
-closing space lets the form consume the line feed that the next statement needs,
-and that statement is rejected. The closing fence of a hidden YAML block also
+statement. Removing a form exposes the line feed that it consumed. Where the
+form follows a statement on its line and the next statement stands on the next
+line, also with comment lines between, removing the closing space lets the form
+consume the line feed that the next statement needs, and every version of
+mermaid.js that counts and reads such a form rejects that statement (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+for a form on lines of its own, after the header or its `showData`, before an
+empty line or a directive line, or at the end of the text, no version that
+counts needs the closing space. The closing fence of a hidden YAML block also
 stays at column one: it is the closer only there, and an indented closing fence
 is rejected. Ordinary opener padding can compact and a body opener can be
 indented; its interior and unindented closer keep their columns. Already-started
 string/title/block text retains priority.
+
+[fixture: pie/hidden-yaml/yaml-after-space-comment-line] [fixture:
+pie/hidden-yaml/yaml-after-space-empty-line] [fixture:
+pie/hidden-yaml/yaml-after-space-directive-line]
 
 Keep closing padding for standalone forms at the start or middle of the body,
 indented forms, forms after the header or showData, and forms at EOF. The same
@@ -595,12 +609,17 @@ nonqualifying closer can be a real comment, or a later closer can qualify;
 preserve that classification instead of adding a boundary: a space added after
 such a `}%%` would make the comment that Mermaid reads a hidden token instead.
 Strings and blocks retain earlier lexical priority. Closing spaces and spare LF
-remain significant before another statement; a closed form at EOF can gain the
-shared final LF.
+remain significant where they are under [Hidden yaml](#hidden-yaml): before a
+statement on the next line, also with comment lines between (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+a closed form at EOF can gain the shared final LF.
 
 [fixture: pie/hidden-directives/hidden-number-gap] [fixture:
 pie/hidden-directives/hidden-before-colon] [fixture:
 pie/hidden-directives/hidden-after-space] [fixture:
+pie/hidden-directives/hidden-after-space-comment-line] [fixture:
+pie/hidden-directives/hidden-after-space-empty-line] [fixture:
+pie/hidden-directives/hidden-after-space-directive-line] [fixture:
 pie/hidden-directives/hidden-after-extra-lf] [fixture:
 pie/hidden-directives/hidden-after-title] [fixture:
 pie/hidden-directives/hidden-after-block] [fixture:
@@ -656,15 +675,24 @@ before a comment that stands after something on its line, as Prettier prints
 that follows an `accTitle` value is the exception: the oldest version that
 counts reads it as part of the title (see
 [Accessibility lines](#accessibility-lines)). Keep bare/triple-percent marks and
-trailing comment spaces. Pie native comments end at LF, retaining LS/PS inside
-them, because pie does not treat them as separators: ending a comment at one
-would expose the rest of the line as a statement and change the Db; strings and
-block interiors keep percent content, while line common values stop at it.
-Common removed regions keep their complete swallowed source and joined
-continuation columns, because re-indenting a continuation adds spaces to the
-joined label. A protected preheader prefix overrides ordinary alignment.
+trailing comment spaces. The whitespace at the end of the line of a comment,
+which stays too, is not the form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
+out, as Prettier does at the end of every line. Pie native comments end at LF,
+retaining LS/PS inside them, because pie does not treat them as separators:
+ending a comment at one would expose the rest of the line as a statement and
+change the Db; strings and block interiors keep percent content, while line
+common values stop at it. Common removed regions keep their complete swallowed
+source and joined continuation columns, because re-indenting a continuation adds
+spaces to the joined label. The whitespace at the start of the text of a comment
+and the runs of whitespace inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
+comment as written but for the whitespace at the end of its line, as Prettier
+prints `//    spaced   text` as written. A protected preheader prefix overrides
+ordinary alignment.
 
-[fixture: pie/comments/comments-align] [fixture:
+[fixture: pie/comments/comment-text-as-written] [fixture:
+pie/comments/comments-align] [fixture:
 pie/comments/inline-gap-run-before-comment] [fixture: pie/comments/comment-bare]
 [fixture: pie/comments/comment-value-text] [test:
 pie/comments/comment-region-join] [fixture:

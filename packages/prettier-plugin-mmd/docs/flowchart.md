@@ -2810,9 +2810,14 @@ does not cover it.
 data blocks: flowchart U+2029]
 
 An indented comment line inside an eligible block moves with the other body
-lines, keeping its authored line and text.
+lines, keeping its authored line and text. The whitespace at the start of the
+text of a comment and the runs of whitespace inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
+comment as written but for the whitespace at the end of its line, as Prettier
+prints `//    spaced   text` as written.
 
-[fixture: data-blocks/indented-comment-line]
+[fixture: flowchart/data-blocks/comment-text-as-written] [fixture:
+data-blocks/indented-comment-line]
 
 Input
 ([data-blocks/deep-nested-yaml-input.mmd](../tests/fixtures/flowchart/data-blocks/deep-nested-yaml-input.mmd)):
@@ -3030,9 +3035,16 @@ comments/after-frontmatter-before-header] [fixture: comments/before-header]
 [fixture: comments/before-end] [fixture: comments/at-end-of-text]
 
 The text of a comment is kept as written, including whitespace at its end;
-mermaid.js does not read it. An otherwise empty comment line keeps `%% `, since
-every version of mermaid.js that counts reads `%%` as a vertex named `%%` and
-draws a different figure (see
+mermaid.js does not read it. The whitespace at the start of the text of a
+comment and the runs of whitespace inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
+comment as written but for the whitespace at the end of its line, as Prettier
+prints `//    spaced   text` as written. The whitespace at the end of the line
+of a comment, which stays too, is not the form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
+out, as Prettier does at the end of every line. An otherwise empty comment line
+keeps `%% `, since every version of mermaid.js that counts reads `%%` as a
+vertex named `%%` and draws a different figure (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: comments/trailing-whitespace-kept] [fixture:
@@ -3297,13 +3309,26 @@ flowchart %%{init: {}}%%LR
   B %%{init: {}}%%--> C
 ```
 
-A directive that is not closed runs to the end of the text, as mermaid.js reads
-it.
+A directive that is not closed is kept as written, with the text that goes on
+its line. An argument that starts with a word character ends with that word,
+also on the next line, and the directive takes the whitespace after it, line
+breaks included, so the text after it goes on the line of the directive (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
+`A`, `%%{x`, `B`, and `C` give the nodes `A` and `C`. Any other argument, as in
+`%%{init: {}`, runs to the next U+2028 or U+2029, which the directive takes as
+whitespace, so that the text after it goes on the line of the directive, or else
+to the end of the text, as mermaid.js reads it.
 
 [fixture: directives/compat-unclosed-directive-joins-next-line] [fixture:
-directives/unclosed-after-statement-on-same-line]
+directives/unclosed-after-statement-on-same-line] [fixture:
+directives/unclosed-takes-the-next-word] [test: flowchart: U+2028 after the
+free-text argument of a directive that is not closed, before two lines] [test:
+flowchart: U+2029 after the free-text argument of a directive that is not
+closed, before two lines] [fixture:
+directives/unclosed-word-argument-stops-after-word]
 
-Its range ends at its last character that is not whitespace (the specification's
+The range of a directive that reaches the end of the text ends at its last
+character that is not whitespace (the specification's
 [Comments, directives, and frontmatter](../../spec/docs/ast.md#directives-and-frontmatter)),
 so the whitespace after it is whitespace at the end of the text and is formatted
 as such: the text ends with one line break after the directive. When the text
@@ -4006,9 +4031,9 @@ style-trailing-whitespace/removed-after-directive]
 mermaid.js keeps them at the end of the last style, so this is one of the rules
 that change what mermaid.js stores (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same));
-the tests compare styles without their trailing spaces and tabs. Whitespace of
-another kind at the end, such as a no-break space, stays, and the line is
-printed as written (see
+the tests compare styles without the spaces, tabs, and form feeds at their end,
+which CSS reads as whitespace. Whitespace of another kind at the end, such as a
+no-break space, stays, and the line is printed as written (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
 [test: keeps whitespace other than a space and a tab at the end of a style]

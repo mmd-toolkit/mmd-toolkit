@@ -554,14 +554,20 @@ one level inside it: the Db removes indentation after LF.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The whitespace at
-the end of the last line of text is dropped where the closer stands on a line of
-its own, and is printed as one space where the closer follows it on that line.
-Directives and shared removed comment regions keep their complete source.
-Whitespace-only interiors print `{}` because there is no text for interior
-whitespace to surround; tabs, line breaks and Unicode whitespace follow the same
-rule.
+the last one; a line of whitespace only becomes an empty line. Rule 1 keeps the
+line breaks between the lines of text, since mermaid.js keeps them in the value
+and joining two lines changes the description, and the row Blank lines of rule 1
+gives the empty lines among them: a run of them becomes one, and none stands at
+the start or the end of the block. The released version keeps a run of empty
+lines and the empty lines at the start and the end of the block as written,
+which that row does not give. The whitespace at the end of the last line of text
+is dropped where the closer stands on a line of its own, and is printed as one
+space where the closer follows it on that line. Directives and shared removed
+comment regions keep their complete source. Whitespace-only interiors print `{}`
+because there is no text for interior whitespace to surround; tabs, line breaks
+and Unicode whitespace follow the same rule.
 
+[fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed] [fixture:
@@ -569,6 +575,8 @@ title-and-common-values/empty-whitespace-interiors] [test: gitgraph Unicode and
 tab interiors] [fixture: title-and-common-values/block-trailing-whitespace]
 [fixture:
 title-and-common-values/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: gitgraph/title-and-common-values/blank-line-kept] [fixture:
+gitgraph/title-and-common-values/blank-line-run-kept]
 
 Comment/directive-only blocks keep their trivia. Keep every repeated, empty and
 interleaved assignment, including frontmatter fallback. The pinned grammar reads
@@ -685,11 +693,20 @@ touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Keep marks, content and trailing whitespace.
-Native comments keep LS/PS as content; strings/blocks own percent text while
-line values stop before it. Common removed regions retain complete source spans.
-Retained prefixes override ordinary alignment.
+The whitespace at the start of the text of a comment and the runs of whitespace
+inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
+comment as written but for the whitespace at the end of its line, as Prettier
+prints `//    spaced   text` as written. The whitespace at the end of the line
+of a comment, which stays too, is not the form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
+out, as Prettier does at the end of every line. Native comments keep LS/PS as
+content; strings/blocks own percent text while line values stop before it.
+Common removed regions retain complete source spans. Retained prefixes override
+ordinary alignment.
 
-[fixture: gitgraph/comments/comment-placement] [fixture:
+[fixture: gitgraph/comments/comment-text-as-written] [fixture:
+gitgraph/comments/comment-placement] [fixture:
 gitgraph/comments/comment-bare-triple] [fixture:
 gitgraph/comments/comment-in-values] [corpus fixture: gitgraph/comment-string]
 [corpus fixture: gitgraph/comment-between-mark-characters] [corpus fixture:

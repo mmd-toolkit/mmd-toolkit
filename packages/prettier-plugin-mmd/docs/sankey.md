@@ -462,7 +462,12 @@ a,b,1
 
 A comment is a line that starts with `%%`, and it is removed before mermaid.js
 reads the text. Its text and mark are kept as written, and it stands at the
-first column, like every other line (see [Indentation](#indentation)).
+first column, like every other line (see [Indentation](#indentation)). The
+whitespace at the start of the text of a comment and the runs of whitespace
+inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
+comment as written but for the whitespace at the end of its line, as Prettier
+prints `//    spaced   text` as written.
 
 [fixture: comments/lines-at-the-first-column] [fixture: comments/text-kept]
 [fixture: comments/comment-line-only-in-the-body]
@@ -519,10 +524,22 @@ directive touches it (see [Commas](#commas) for a field of spaces only).
 [fixture: directives/next-to-commas]
 
 A directive inside a field or a string is part of the text and stays. A
-directive that is not closed takes the rest of the text, and is kept as written.
+directive that is not closed is kept as written, with the text that goes on its
+line. An argument that starts with a word character ends with that word, also on
+the next line, and the directive takes the whitespace after it, line breaks
+included, so the text after it goes on the line of the directive (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
+`%%{x`, `y`, and `c,d,2` keep the link from `c` to `d`. Any other argument, as
+in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
+whitespace, so that the text after it goes on the line of the directive, or else
+to the end of the text, and the directive then takes the rest of the text.
 
 [fixture: directives/inside-fields-kept] [fixture:
-directives/unclosed-at-the-end-kept]
+directives/unclosed-at-the-end-kept] [fixture:
+directives/unclosed-takes-the-next-word] [test: sankey: U+2028 after the
+free-text argument of a directive that is not closed, before two lines] [test:
+sankey: U+2029 after the free-text argument of a directive that is not closed,
+before two lines]
 
 Input
 ([directives/after-the-value-input.mmd](../tests/fixtures/sankey/directives/after-the-value-input.mmd)):

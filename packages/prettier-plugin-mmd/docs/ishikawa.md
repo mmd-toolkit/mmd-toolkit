@@ -1202,10 +1202,16 @@ the specification that is no space or tab (a no-break space, a U+3000, U+2028,
 and U+2029 among them), U+0085, U+180E, and U+200B on a line of its own, and on
 the line of a node every one of them but the spaces and tabs; the empty lines
 are dropped, and one line break ends the text. A directive that is not closed
-reaches the end of the text and takes the rest up to its last character that is
-no whitespace; U+2028, U+2029, U+0085, U+180E, and U+200B are no whitespace
-here. The whitespace after that character is dropped, on the line of a statement
-too: U+0009 to U+000D (the tab, the line breaks, the vertical tab, and the form
+whose argument is a word takes only that word and the whitespace after it, so
+the text after it goes on its line (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
+`A`, `%%{x`, `y`, `B`, and `C` keep `A`, `B`, and `C`. When a directive that is
+not closed reaches the end of the text, as one whose argument does not start
+with a word character, such as `%%{init: {`, does where no U+2028 or U+2029
+stops it, it takes the rest up to its last character that is no whitespace;
+U+2028, U+2029, U+0085, U+180E, and U+200B are no whitespace here. The
+whitespace after that character is dropped, on the line of a statement too:
+U+0009 to U+000D (the tab, the line breaks, the vertical tab, and the form
 feed), U+0020, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and
 U+FEFF, and with them the empty lines; one line break ends the text; nothing is
 added only where the text ends right after the character and it is no U+2028 or
@@ -1214,19 +1220,20 @@ U+2029. Terminal literal padding is left out under Trailing whitespace.
 [fixture: ishikawa/final-newline/final-comment] [corpus fixture:
 ishikawa/directive-open-root-eof] [fixture:
 ishikawa/final-newline/final-value-spaces] [fixture:
-ishikawa/final-newline/open-directive-trailing-blanks] [test: an open directive
-with nothing after it] [test: an open directive followed by two spaces] [test:
-an open directive followed by a tab] [test: an open directive followed by a
-no-break space] [test: an open directive followed by U+3000] [test: an open
-directive followed by U+FEFF] [test: an open directive followed by a vertical
-tab] [test: an open directive followed by a form feed] [test: an open directive
-followed by a line break] [test: an open directive followed by CR and LF] [test:
-an open directive followed by spaces and a line break] [test: an open directive
-followed by empty lines] [test: an open directive followed by a line break and
-spaces] [test: an open directive followed by U+2028] [test: an open directive
-followed by U+2029] [test: an open directive followed by a space and U+2028]
-[test: an open directive followed by U+2028 and a space] [test: an open
-directive followed by U+0085] [test: an open directive followed by U+200B]
+ishikawa/final-newline/open-directive-trailing-blanks] [fixture:
+ishikawa/standalone-directives/unclosed-takes-the-next-word] [test: an open
+directive with nothing after it] [test: an open directive followed by two
+spaces] [test: an open directive followed by a tab] [test: an open directive
+followed by a no-break space] [test: an open directive followed by U+3000]
+[test: an open directive followed by U+FEFF] [test: an open directive followed
+by a vertical tab] [test: an open directive followed by a form feed] [test: an
+open directive followed by a line break] [test: an open directive followed by CR
+and LF] [test: an open directive followed by spaces and a line break] [test: an
+open directive followed by empty lines] [test: an open directive followed by a
+line break and spaces] [test: an open directive followed by U+2028] [test: an
+open directive followed by U+2029] [test: an open directive followed by a space
+and U+2028] [test: an open directive followed by U+2028 and a space] [test: an
+open directive followed by U+0085] [test: an open directive followed by U+200B]
 [test: an open directive followed by U+180E] [test: an open directive followed
 by U+2003] [test: an open directive followed by U+1680] [test: an open directive
 followed by U+2000] [test: an open directive followed by U+200A] [test: an open

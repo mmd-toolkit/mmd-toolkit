@@ -308,6 +308,28 @@ Db はその空白を id の一部として持ちますが、描かれるノー�
 [fixture: node-text/trailing-whitespace-dropped]
 [fixture: node-text/space-before-a-shape-dropped]
 
+id と形の間の、mermaid.js の行の規則が無視する `;` は、
+それがないと行の規則が行のほかの `;` を無視する所では、前の空白とともに残し、
+後ろの空白は、形の前の空白と同じく除きます。
+`style:#a;b ; [x]` は `style:#a;b ;[x]` と印字します。
+mermaid.js は `style:#` を持つ行の最後の `;` を無視するので（仕様の
+[`style` 行と `classDef` 行](../../spec/docs/common.ja.md#style-行と-classdef-行)）、
+その `;` を除いた行 `style:#a;b[x]` の id は `style:#ab` です。
+
+[fixture: node-text/ignored-semicolon-before-shape-kept]
+[fixture: node-text/ignored-semicolon-before-shape-kept-at-end-of-text]
+
+そのほかの所では、`;` をまわりの空白とともに除き、
+`style:#a ;[x]` は同じノードの `style:#a[x]` と印字します。
+この形はどの決まりも与えず、決まっていない形の一覧（D17）の問いです。
+そのため、決まるまでリリース済みの形を残します。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+
+[fixture: node-text/ignored-semicolon-before-shape-dropped]
+[fixture: node-text/ignored-semicolon-before-shape-dropped-at-end-of-text]
+
 ノードのテキストの中の空白は残します。
 最大の幅に達したノードのテキストは折り返され、空白の連なりをそのまま描きます。
 折り返すかどうかはフォントと幅の設定で決まり、整形器はそれを知りません。
@@ -838,9 +860,25 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: directives/between-units] [fixture: directives/inside-a-text]
 
-閉じられていないディレクティブはテキストの残りを取り、書かれたまま残します。
+閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+語の文字で始まる引数は、次の行にあってもその語で終わり、
+ディレクティブはその後ろの空白を改行ごと取り込みます。
+そのため、その後ろのテキストはディレクティブの行に乗ります。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+`    %%{x` の行、`y` の行、`    b` の行では、ノード `b` が残り、
+ディレクティブの前の空白がその字下げになります。
+`%%{init: {` のようにそれ以外の引数は、次の U+2028 か U+2029 まで続き、
+ディレクティブはその文字を空白として取り込むので、
+その後ろのテキストはディレクティブの行に乗ります。
+それがなければ、引数はテキストの終わりまで続き、
+ディレクティブはテキストの残りを取り込みます。
 
 [fixture: directives/unclosed] [fixture: directives/unclosed-after-a-node]
+[fixture: directives/unclosed-takes-the-next-word]
+[test: mindmap: U+2028 after the free-text argument of a directive that is not closed, before two lines]
+[test: mindmap: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
 行頭のディレクティブの後ろの空白は、ノードの字下げの数に入ります。
 Db は字下げを、ディレクティブを除いたテキストで読むからです。

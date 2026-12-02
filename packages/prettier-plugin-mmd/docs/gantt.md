@@ -1406,12 +1406,13 @@ empty-description-blocks/blank-lines-inside]
 
 A block with a directive or a comment line keeps its contents and line breaks,
 with body indentation under
-[Accessibility statements](#accessibility-statements). Rule 1 does not decide
-the depth of these comment lines at a block boundary. A separate closer stands
-at statement level. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the closer that level where the opening `{` stands on the statement's
-line, as Prettier prints the closing line at the level of the line that opens a
-block.
+[Accessibility statements](#accessibility-statements).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
+lines one level inside the block, as lines inside a block whose indentation
+mermaid.js does not draw. A separate closer stands at statement level.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
+level where the opening `{` stands on the statement's line, as Prettier prints
+the closing line at the level of the line that opens a block.
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
@@ -1688,7 +1689,11 @@ gantt
 
 A comment starts with `%%` or `%`, where a unit starts, and runs to the end of
 the line. A comment on a line of its own stands at the level of the statement
-after it, and its text and its mark are kept as written.
+after it, and its text and its mark are kept as written. The whitespace at the
+start of the text of a comment and the runs of whitespace inside it stay as
+written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
+text of a comment as written but for the whitespace at the end of its line, as
+Prettier prints `//    spaced   text` as written.
 
 [fixture: comments/lines-at-statement-level] [fixture:
 comments/directive-before-comment-line] [fixture: comments/text-kept] [fixture:
@@ -1862,11 +1867,22 @@ part of that text.
 directives/between-task-parts-kept] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]
 
-A directive that is not closed takes the rest of the text, and is kept as
-written.
+A directive that is not closed is kept as written, with the text that goes on
+its line. An argument that starts with a word character ends with that word,
+also on the next line, and the directive takes the whitespace after it, line
+breaks included, so the text after it goes on the line of the directive (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
+`%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
+`%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
+whitespace, so that the text after it goes on the line of the directive, or else
+to the end of the text, and the directive then takes the rest of the text.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
-directives/unclosed-after-statement-kept]
+directives/unclosed-after-statement-kept] [fixture:
+directives/unclosed-takes-the-next-word] [test: Gantt: U+2028 after the
+free-text argument of a directive that is not closed, before two lines] [test:
+Gantt: U+2029 after the free-text argument of a directive that is not closed,
+before two lines]
 
 Input
 ([directives/kept-input.mmd](../tests/fixtures/gantt/directives/kept-input.mmd)):

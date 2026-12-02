@@ -155,6 +155,16 @@ whitespace only, and the directive lines at the start and the end of the block,
 are no part of the node. The closing `}` of a description block stands at the
 level of the line that opens it.
 
+The statements of an eventmodeling diagram stand at column one, and not one
+level deeper than its header. Every version of mermaid.js that counts rejects
+the `}` that closes a `data` or a `note` block indented, so that `}` stands at
+column one; with the statements one level deeper, it would stand to the left of
+the line that opens its block. At column one, each `}` stands at the column of
+the line that opens its block, as the closing line does in this row. This form
+corrects the form of this row, as AGENTS.md (item 4) says of a rule whose form
+reads worse than another form that draws the same (see
+[Indentation](./eventmodeling.md#indentation)).
+
 A keyword stands between two things (`a in b`) or before what it takes
 (`return x`, `typeof y`, `throw e`, and in CSS `@media screen` and
 `@import "a.css"`). Its role decides the row, as the role of a colon decides its
@@ -186,6 +196,12 @@ the comment stays touching, and the document of the diagram type gives that
 fact: in an XY chart, mermaid.js reads a `%%` that touches a unit of one
 character together with that character, so `title A B%% c` has the title `A` and
 `title A B %% c` has the title `AB`.
+
+The text of a comment, after its mark, is printed as written, with the
+whitespace at its start and the runs of whitespace inside it: Prettier prints
+`//no space` and `//    spaced   text` in JavaScript, and `#    spaced   text`
+in YAML, as written, and leaves out only the whitespace at the end of the line,
+as at the end of every line.
 
 The end of a line, the end of the text, and blank lines are the same in
 JavaScript, CSS, YAML, and Markdown, and a line of whitespace only is a blank
@@ -415,6 +431,16 @@ a tree written with indentation, which rule 3 prints with indentation: not every
 such tree has a box form, since mermaid.js rejects, in a box diagram, an
 indented line that goes on without a branch prefix, such as the second line of a
 name in quotes or an annotation on a line of its own.
+
+A string keeps its quotes where its text holds the mark that closes the call it
+stands in, or the marks of a style, also where mermaid.js reads the text the
+same without them: an alias with a `)` in a C4 diagram (`Person("a)", "A")`),
+and the label of a kanban card with a `:` and a `;` (`A["aStyle:#x;yb"]`).
+Without the quotes, `Person(a), "A")` looks like a call that ends after `a`, and
+`A[aStyle:#x;yb]` looks like a card that holds a style. This form corrects the
+form of rule 3, as AGENTS.md (item 4) says of a rule whose form reads worse than
+another form that draws the same (see [Quotes](./c4.md#quotes) and
+[Quotes](./kanban.md#quotes)).
 
 ## 4. Where none of these rules gives a form
 

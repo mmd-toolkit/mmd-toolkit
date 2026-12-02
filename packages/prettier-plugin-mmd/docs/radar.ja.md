@@ -2726,6 +2726,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 文と同じ段の後の行です。
 最初の閉じ波括弧で値を終えます。
 
+[fixture: radar/description-blocks/blank-lines-at-the-ends-kept]
+[fixture: radar/description-blocks/blank-line-run-kept]
 [fixture: radar/description-blocks/brace-on-a-later-line]
 
 [fixture: radar/description-blocks/block-touching-with-text-fixed]

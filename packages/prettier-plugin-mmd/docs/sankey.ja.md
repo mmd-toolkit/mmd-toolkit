@@ -479,6 +479,10 @@ a,b,1
 コメントは `%%` で始まる行で、mermaid.js がテキストを読む前に取り除かれます。
 テキストと印は書かれたまま残し、
 ほかの行と同じく 1 列目に置きます（[インデント](#インデント)を参照）。
+コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
+コメントの本文を書かれたまま保つからです。
+Prettier は `//    spaced   text` を書かれたまま印字します。
 
 [fixture: comments/lines-at-the-first-column] [fixture: comments/text-kept]
 [fixture: comments/comment-line-only-in-the-body]
@@ -536,10 +540,24 @@ mermaid.js に拒否されるからです。
 [fixture: directives/next-to-commas]
 
 欄や文字列の中の指令は、テキストの一部なので残します。
-閉じていない指令はテキストの残りを取り、書かれたまま残します。
+閉じていない指令は、その行に乗るテキストとともに書かれたまま残します。
+語の文字で始まる引数は、次の行にあってもその語で終わり、
+指令はその後ろの空白を改行ごと取り込みます。
+そのため、その後ろのテキストは指令の行に乗ります。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+`%%{x`、`y`、`c,d,2` では、`c` から `d` へのリンクが残ります。
+`%%{init: {` のようにそれ以外の引数は、次の U+2028 か U+2029 まで続き、
+指令はその文字を空白として取り込むので、その後ろのテキストは指令の行に乗ります。
+それがなければ、引数はテキストの終わりまで続き、
+指令はテキストの残りを取り込みます。
 
 [fixture: directives/inside-fields-kept]
 [fixture: directives/unclosed-at-the-end-kept]
+[fixture: directives/unclosed-takes-the-next-word]
+[test: sankey: U+2028 after the free-text argument of a directive that is not closed, before two lines]
+[test: sankey: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
 入力
 ([directives/after-the-value-input.mmd](../tests/fixtures/sankey/directives/after-the-value-input.mmd)):

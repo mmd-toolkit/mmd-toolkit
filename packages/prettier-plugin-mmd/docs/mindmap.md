@@ -311,6 +311,26 @@ whitespace at its end (see
 [fixture: node-text/trailing-whitespace-dropped] [fixture:
 node-text/space-before-a-shape-dropped]
 
+A `;` between the id and the shape that the line rule of mermaid.js ignores
+stays with the whitespace before it where the rule would ignore another `;` of
+the line without it, and the whitespace after it goes as the space before a
+shape does: `style:#a;b ; [x]` is printed `style:#a;b ;[x]`. mermaid.js ignores
+the last `;` of a line that holds `style:#` (the specification's
+[`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)),
+so `style:#a;b[x]`, the line without that `;`, has the id `style:#ab`.
+
+[fixture: node-text/ignored-semicolon-before-shape-kept] [fixture:
+node-text/ignored-semicolon-before-shape-kept-at-end-of-text]
+
+Elsewhere the `;` is left out with the whitespace around it: `style:#a ;[x]` is
+printed `style:#a[x]`, the same node. No rule gives this form, and it is a
+question of the list of undecided forms (D17), so the released form stays until
+it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+[fixture: node-text/ignored-semicolon-before-shape-dropped] [fixture:
+node-text/ignored-semicolon-before-shape-dropped-at-end-of-text]
+
 The whitespace inside a node text stays: a node text that reaches its maximum
 width wraps and draws its runs, and whether it does depends on the font and on
 the width setting, which the formatter does not know. 11.17.2, 12.0.0, and
@@ -824,10 +844,22 @@ is part of the text.
 
 [fixture: directives/between-units] [fixture: directives/inside-a-text]
 
-A directive that is not closed takes the rest of the text, and is kept as
-written.
+A directive that is not closed is kept as written, with the text that goes on
+its line. An argument that starts with a word character ends with that word,
+also on the next line, and the directive takes the whitespace after it, line
+breaks included, so the text after it goes on the line of the directive (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
+a line `    %%{x`, a line `y`, and a line `    b` keep the node `b`, with the
+whitespace before the directive as its indentation. Any other argument, as in
+`%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
+whitespace, so that the text after it goes on the line of the directive, or else
+to the end of the text, and the directive then takes the rest of the text.
 
 [fixture: directives/unclosed] [fixture: directives/unclosed-after-a-node]
+[fixture: directives/unclosed-takes-the-next-word] [test: mindmap: U+2028 after
+the free-text argument of a directive that is not closed, before two lines]
+[test: mindmap: U+2029 after the free-text argument of a directive that is not
+closed, before two lines]
 
 The whitespace after a directive that starts a line counts as indentation of the
 node, since the Db reads the indentation in the text without its directives.

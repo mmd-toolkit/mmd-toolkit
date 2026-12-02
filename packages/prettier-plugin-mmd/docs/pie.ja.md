@@ -494,10 +494,15 @@ mermaid.js が拒否するためです（詳しくは
 を参照してください）。
 通常の後続本文と独立したコメント行は、文より 1 段内側に揃えます。
 改行と内部の空行は保ちます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの行の段を与え、
-テキストの行の間の改行を残します。
-mermaid.js は、これらの行を字下げなしで読み、改行を値に残すからです。
-2 つのテキスト行の間の空行の連なりは、書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの行の段を与えます。
+mermaid.js は、これらの行を字下げなしで読むからです。
+規則 1 は、テキストの行の間の改行を残します。
+mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
+その間の空行は、規則 1 の「空行」の行が与えます。
+空行の連なりは 1 つにし、ブロックの頭と終わりには空行を置きません。
+リリース済みの版は、空行の連なりと、
+ブロックの頭と終わりの空行を書かれたまま残し、
+これはその行が与える形ではありません。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
@@ -512,6 +517,7 @@ Prettier がブロックを閉じる行を印字する形です。
 注釈類のある内部は残します。
 引用符・バックスラッシュ・隠れた形に見える文字列でも最初の `}` が閉じます。
 
+[fixture: pie/description-blocks/blank-lines-at-the-ends-kept]
 [fixture: pie/description-blocks/brace-on-a-later-line]
 
 [fixture: pie/description-blocks/block-runs]
@@ -570,12 +576,24 @@ EOF も含む閉じの空白を保ちます。
 形の前に改行を加える、または形を別の行へ移すと、
 形が消費していた LF が文の途中の見える LF になります。
 形を削ると、消費されていた LF が現れます。
-閉じの空白を削ると、形が次の文に必要な LF を消費し、その文が拒否されます。
+形が行で文の後にあり、次の文が次の行に、またはコメント行だけを挟んであるときは、
+閉じの空白を削ると、形が次の文に必要な LF を消費し、
+そのような形を読む対象の版の mermaid.js はどれもその文を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+形が自分の行にあるとき、ヘッダーかその `showData` の後にあるとき、
+空行かディレクティブの行の前にあるとき、テキストの終わりにあるときは、
+閉じの空白を要る対象の版はありません。
 隠れた YAML の閉じ囲み記号は先頭列に置きます。
 先頭列にあるときだけ閉じとなり、字下げした閉じ囲み記号は拒否されます。
 通常の開きの前の空白は縮められ、本文の開きには字下げできます。
 内部と先頭列の閉じは元の列です。
 すでに始まった文字列・title・ブロックを優先します。
+
+[fixture: pie/hidden-yaml/yaml-after-space-comment-line]
+[fixture: pie/hidden-yaml/yaml-after-space-empty-line]
+[fixture: pie/hidden-yaml/yaml-after-space-directive-line]
 
 本文の先頭・途中の単独の形、字下げされた形、ヘッダー・`showData` の後、
 EOF の形でも、閉じの空白を保持します。
@@ -639,12 +657,19 @@ ignored
 そのような `}%%` の後に空白を加えると、
 Mermaid が読むコメントが隠れたトークンに変わるためです。
 文字列とブロックは先に適用します。
-次の文がある場合の閉じの空白と余分な LF は重要です。
+閉じの空白と余分な LF は、[隠れた YAML](#hidden-yaml)と同じ所で重要です。
+次の行に、またはコメント行だけを挟んで次の文があるときです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 EOF の閉じた形には共有の最後の LF を加えられます。
 
 [fixture: pie/hidden-directives/hidden-number-gap]
 [fixture: pie/hidden-directives/hidden-before-colon]
 [fixture: pie/hidden-directives/hidden-after-space]
+[fixture: pie/hidden-directives/hidden-after-space-comment-line]
+[fixture: pie/hidden-directives/hidden-after-space-empty-line]
+[fixture: pie/hidden-directives/hidden-after-space-directive-line]
 [fixture: pie/hidden-directives/hidden-after-extra-lf]
 [fixture: pie/hidden-directives/hidden-after-title]
 [fixture: pie/hidden-directives/hidden-after-block]
@@ -703,14 +728,22 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 数える版のうち最も古い版が、その空白をタイトルの一部として読むためです。
 詳しくは [アクセシビリティの行](#accessibility-lines) を参照してください。
 裸・3つのパーセントと末尾の空白を残します。
+その行の終わりの空白も残りますが、
+これは[規則 1](./printed-form.ja.md#1-記号の横の空白)の形ではありません。
+規則 1 は、Prettier がどの行の終わりでもそうするように、それを外します。
 pie 固有のコメントは LF で終わり、LS・PS は内部に残ります。
 LS・PS は区切りではなく、
 そこで終えると行の残りが文として現れて Db が変わるためです。
 文字列とブロック内のパーセントは内容で、共通の行形式の値はその直前で終わります。
 共通の削除領域は飲み込んだ範囲と結合後の継続列を保ちます。
 継続行を字下げし直すと、結合したラベルに空白が加わるためです。
+コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
+コメントの本文を書かれたまま保つからです。
+Prettier は `//    spaced   text` を書かれたまま印字します。
 保持する前置きは通常の整列より優先します。
 
+[fixture: pie/comments/comment-text-as-written]
 [fixture: pie/comments/comments-align] [fixture: pie/comments/comment-bare]
 [fixture: pie/comments/inline-gap-run-before-comment]
 [fixture: pie/comments/comment-value-text]

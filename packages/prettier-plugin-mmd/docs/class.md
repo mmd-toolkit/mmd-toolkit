@@ -1038,7 +1038,12 @@ classDiagram
 ### Comments
 
 A comment on a line of its own stands at the level of the statements around it,
-or of the member lines in a body, and its text is kept as written.
+or of the member lines in a body, and its text is kept as written. The
+whitespace at the start of the text of a comment and the runs of whitespace
+inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
+comment as written but for the whitespace at the end of its line, as Prettier
+prints `//    spaced   text` as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.
@@ -1238,11 +1243,14 @@ printed as written: a `;` after a directive that a word argument ends
 directives/ignored-semicolon-next-to-another-kept]
 
 A directive with a free-text argument that is not closed runs to the end of the
-text, and the `;` after it is part of it: the lines it joins are printed as
-written.
+text, unless a U+2028 or U+2029 stops it first (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)),
+and the `;` after it is part of it: the lines it joins are printed as written.
 
 [fixture: directives/semicolon-after-unclosed-directive-kept] [fixture:
-directives/semicolon-on-next-line-after-unclosed-directive-kept]
+directives/semicolon-on-next-line-after-unclosed-directive-kept] [fixture:
+directives/unclosed-free-text-takes-the-rest] [corpus fixture:
+class/unclosed-directive-separator-whitespace-5cfdfca6]
 
 ### Colors
 

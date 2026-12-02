@@ -2132,23 +2132,79 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 固定した版の Db はそれを持ちます。
 `x`、空白 2 つ、改行、`y` は、`x`、改行、`y` と accDescr が違います。
 空白だけの行は空行にします。
+規則 1 は、テキストの行の間の改行を残します。
+mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
+その間の空行は、規則 1 の「空行」の行が与えます。
+空行の連なりは 1 つにし、ブロックの頭と終わりには空行を置きません。
+リリース済みの版は、空行の連なりと、
+ブロックの頭と終わりの空行を書かれたまま残し、
+これはその行が与える形ではありません。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
-subgraph 内では、生の説明がその所属の読みにも使われるため、
-本文の元の列を保ちます。
-mermaid.js はその行を列ごと subgraph の節点として読むので、
-そろえると Db が変わります。
+subgraph の中では、mermaid.js はそのようなブロックのテキストも、
+両端の空白なしで、2 行目以降の列とともに subgraph のノードとして読みます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-そこでは空白だけの行は書かれたまま残し、最後のテキスト行の行末の空白は、
-上と同じく落とすか、同じ行に閉じ括弧が続くときは空白 1 つで印字します。
+ノードが持つものは書かれたまま残します。
+変えると、どの種類の例外も許さない形で Db が変わるからです。
+詳しくは
+[確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
+を参照してください。
+ノードが持つのは、2 行目以降のテキストの字下げ、
+テキストの行の間の空白だけの行と空行の連なり、
+テキストの行の間のディレクティブの行の字下げです。
+mermaid.js がディレクティブを取り除いても、その前の空白はノードに残ります。
+ノードが持たないものは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+ノードが持たないのは、テキストの 1 行目の字下げと、
+mermaid.js が字下げごと取り除くコメント行と、
+ブロックの頭と終わりのディレクティブの行です。
+規則 1 は、1 行目と、コメント行と、そのディレクティブの行を、
+ブロックの中の行として、ブロックを開く行より 1 段深く置き、
+ブロックの頭と終わりには、空行も空白だけの行も置きません。
+リリース済みの版は、それらの行を書かれた所に残し、それらの空行も残します。
+空白だけの行は、頭では空白ごと残し、終わりでは空行にします。
+これは規則 1 が与える形ではありません。
+最後のテキスト行の行末の空白は、上と同じく落とすか、
+同じ行に閉じ括弧が続くときは空白 1 つで印字します。
 
+[fixture: er/accessibility-statements/blank-lines-at-the-ends-kept]
+[fixture: er/accessibility-statements/blank-line-run-kept]
+[fixture: er/accessibility-statements/blank-line-run-in-subgraph-kept]
+[fixture: er/accessibility-statements/first-line-in-subgraph-kept]
+[fixture: er/accessibility-statements/blank-lines-at-the-ends-in-subgraph-kept]
+[fixture: er/accessibility-statements/comment-lines-in-subgraph-kept]
+[fixture: er/accessibility-statements/directive-line-in-subgraph-kept]
+[fixture: er/accessibility-statements/directive-lines-at-the-ends-in-subgraph-kept]
+[fixture: er/accessibility-statements/whitespace-line-in-subgraph-kept]
+[fixture: er/accessibility-statements/whitespace-lines-at-the-ends-in-subgraph-kept]
+[corpus fixture: er/db-subgraph-nodes-acc-descr-block-blank-lines]
+[corpus fixture: er/db-subgraph-nodes-acc-descr-block-edge-blank-lines]
+[corpus fixture: er/lex-subgraph-nodes-acc-descr-block-comment-line]
+[corpus fixture: er/lex-subgraph-nodes-acc-descr-block-directive-line]
 [corpus fixture: er/db-subgraph-nodes-acc-descr-block-lines]
 [fixture: accessibility-statements/block-trailing-whitespace]
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-whitespace-in-a-subgraph]
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line-in-a-subgraph]
+
+そのようなブロックの閉じていないディレクティブは、
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+のとおりに印字します。
+そこには、
+`}` がディレクティブの行に乗るときにリリース済みの版が残すものも書いてあります。
+subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
+ブロックのほかのディレクティブの行と同じく印字します。
+リリース済みの版は、ブロックの頭や終わりでも、その行を書かれた所に残します。
+これは規則 1 が与える形ではありません。
+
+[fixture: accessibility-statements/unclosed-directive-line-at-the-start]
+[fixture: accessibility-statements/unclosed-directive-line-among-the-text]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+[fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-kept]
+[fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
 
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
@@ -2183,11 +2239,11 @@ agentflow、usecase に合わせます。
 
 コメントやディレクティブがあるブロックは、改行と完全な内容を保ち、
 普通の独立した注釈類はブロックの内側にそろえます。
-規則 1 は、ブロックの境界にあるこれらのコメント行の段を決めないので、
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がその段を決めます。
-[flowchart](./flowchart.ja.md#複数行の値)は、
-本文のないブロックのコメント行をそのまま残し、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、これらのコメント行を、
+mermaid.js が字下げを描かないブロックの中の行として、
 ブロックの内側に 1 段深く置きます。
+本文のないブロックでも同じで、
+[flowchart](./flowchart.ja.md#複数行の値)も同じです。
 `}` は `accDescr` と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 開始の `{` が文と同じ行にある場合に、
@@ -2365,6 +2421,10 @@ accTitle: direction BT
 コメント行、つまり行頭の `%%` は、周りの文と同じ段に置き、
 テキストは書かれたまま残します。
 この図にほかのコメントはありません（diagrams/er.md、コメント）。
+コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
+コメントの本文を書かれたまま保つからです。
+Prettier は `//    spaced   text` を書かれたまま印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のコメント行は、ブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -2613,10 +2673,25 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 [test: U+2029 and a directive in the gap between the keyword of a class definition and its name of an ER diagram: the gap stays as written]
 [test: U+2029 and a directive with a space after it in the gap between the type and the name of an ER attribute]
 
-閉じていないディレクティブはテキストの残りを取り込むので、書かれたまま残します。
+閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+語の文字で始まる引数は、次の行にあってもその語で終わり、
+ディレクティブはその後ろの空白を改行ごと取り込みます。
+そのため、その後ろのテキストはディレクティブの行に乗ります。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+`A`、`%%{x`、`B`、`C` は、実体 `A` と `C` になります。
+`%%{init: {` のようにそれ以外の引数は、次の U+2028 か U+2029 まで続き、
+ディレクティブはその文字を空白として取り込むので、
+その後ろのテキストはディレクティブの行に乗ります。
+それがなければ、引数はテキストの終わりまで続き、
+ディレクティブはテキストの残りを取り込みます。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]
+[fixture: directives/unclosed-takes-the-next-word]
+[test: ER: U+2028 after the free-text argument of a directive that is not closed, before two lines]
+[test: ER: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間の directive を次の単位に付けます。

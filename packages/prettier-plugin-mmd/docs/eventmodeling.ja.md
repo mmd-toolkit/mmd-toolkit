@@ -88,9 +88,12 @@ eventmodeling tf 01 evt A %%{{x}}%%
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-固定している Mermaid は `data` と `note`
-の閉じ波括弧の前の空白を受理しないため、見出しを閉じ波括弧にそろえ、
-同じ階層の文も字下げせず、存在しない親子関係を示さないようにします。
+対象の版の mermaid.js はどれも、
+`data` と `note` の閉じ波括弧の前の空白を受理しないため、
+見出しを閉じ波括弧にそろえ、同じ階層の文も字下げせず、
+存在しない親子関係を示さないようにし、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が eventmodeling
+図に与えるとおり、どの閉じ波括弧も、そのブロックを開く行と同じ桁に置きます。
 固定している Mermaid が閉じ波括弧の前の空白を受理するようになったら、
 本文の変換前の値と描画が変わらないことを確かめた上で、
 トップレベルの字下げを再検討します。
@@ -1331,6 +1334,13 @@ U+2028 と U+2029 の前では、sequence、journey、timeline は、
 単位を行に分けるとき、
 間の行内のコメントはディレクティブと同じく次の単位へ付けます。
 印、内容、末尾空白、ブロックコメントの継続列を保ちます。
+コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
+コメントの本文を書かれたまま保つからです。
+Prettier は `//    spaced   text` を書かれたまま印字します。
+その行の終わりの空白も残りますが、
+これは[規則 1](./printed-form.ja.md#1-記号の横の空白)の形ではありません。
+規則 1 は、Prettier がどの行の終わりでもそうするように、それを外します。
 図固有の `//` と `%%` は LS・PS を越えて物理 LF まで読みます。
 data ブロック、note、`accDescr` ブロック、スラッシュのブロックコメント、
 隠れた形の内部の `%%` のコメント行は、そのテキストの一部です。
@@ -1340,6 +1350,7 @@ data ブロック、note、`accDescr` ブロック、スラッシュのブロッ
 検出が拒否するため、スラッシュのコメントを見出し前へ移しません。
 見出しの前のコメント行は第 1 列に置きます。
 
+[fixture: eventmodeling/comments/comment-text-as-written]
 [fixture: eventmodeling/comments/inline-gap-run-and-touching]
 [test: an em space before a `//` comment after a statement of an eventmodeling diagram]
 [test: a sequence diagram keeps U+2029 before a comment that a statement follows as written]

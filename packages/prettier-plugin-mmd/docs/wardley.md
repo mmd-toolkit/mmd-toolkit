@@ -3780,7 +3780,9 @@ the list of undecided forms (D34), so their printing is no decided form, and the
 released form stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
-[fixture: wardley/accessibility/brace-on-a-later-line]
+[fixture: wardley/accessibility/blank-lines-at-the-ends-kept] [fixture:
+wardley/accessibility/blank-line-run-kept] [fixture:
+wardley/accessibility/brace-on-a-later-line]
 
 [fixture: wardley/accessibility/description-closer] [fixture:
 wardley/accessibility/description-comment-only] [fixture:

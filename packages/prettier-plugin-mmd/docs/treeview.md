@@ -2622,13 +2622,24 @@ misalign the starts of successive lines.
 
 Between statements, keep a line of only `%%`, a line starting with `%%{` without
 being a directive, and a standalone directive at column one: mermaid.js rejects
-them when indented in indentation mode. Keep this distinction in mixed runs and
-at EOF.
+the first two when indented in indentation mode, and with a standalone directive
+indented, alone on its line and with no comment line after it, every version
+that counts reads the next node as a child of the node before it, also after an
+empty line, or rejects the text where no node follows (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A comment on the line of the directive, or a comment line after it, keeps the
+next node beside the node before it whether the directive is indented or not.
+Keep this distinction in mixed runs and at EOF.
+
+[fixture: treeview/comments/standalone-directive-empty-line-after] [fixture:
+treeview/comments/standalone-directive-comment-on-its-line] [fixture:
+treeview/comments/standalone-directive-comment-line-after]
 
 [fixture: treeview/comments/comment-bare-native] [fixture:
 treeview/comments/native-nonword] [fixture:
 treeview/comments/unclosed-directive] [fixture:
 treeview/comments/mixed-directives] [fixture: treeview/comments/native-final]
+[fixture: treeview/comments/standalone-directive-column-one]
 
 Comment lines around an empty description block or a semicolon-protected title
 still align with the following statement.
@@ -2640,6 +2651,21 @@ Keep inline comments on their line, preserving marks, contents and tails,
 including native LS/PS.
 
 [test: treeview/comments/standalone-ls] [test: treeview/comments/standalone-ps]
+
+A comment that touches the closing quote of a name stays touching it. Every
+version of mermaid.js that counts reads whitespace between the quote and the
+`%%` as the indentation of the next node, also after an empty line, so that this
+node becomes a child of the name; it rejects the text where no node follows and
+where the next node is indented.
+
+[fixture: treeview/comments/comment-quoted-inline] [fixture:
+treeview/comments/comment-quoted-inline-final] [fixture:
+treeview/comments/comment-quoted-inline-blank-line] [fixture:
+treeview/comments/comment-inline-carried] [corpus fixture:
+treeview/tail-quoted-space-comment] [fixture:
+treeview/comments/comment-quoted-inline-indented-next] [corpus fixture:
+treeview/gram-quoted-tail-space-comment-end-of-text] [corpus fixture:
+treeview/gram-quoted-tail-space-comment-next-indent]
 
 Move meaningful indentation runs once to their assigned node. In a drawable box
 diagram remove a native comment's structural prefix and draw that assigned

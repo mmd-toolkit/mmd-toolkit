@@ -3540,7 +3540,9 @@ or a directive stands before the `{`, a later line at the level of the
 statement. Directives and shared removed comment regions keep their complete
 source. The first closing brace still ends the value.
 
-[fixture: radar/description-blocks/brace-on-a-later-line]
+[fixture: radar/description-blocks/blank-lines-at-the-ends-kept] [fixture:
+radar/description-blocks/blank-line-run-kept] [fixture:
+radar/description-blocks/brace-on-a-later-line]
 
 [fixture: radar/description-blocks/block-touching-with-text-fixed] [fixture:
 radar/description-blocks/block-empty-fixed] [fixture:

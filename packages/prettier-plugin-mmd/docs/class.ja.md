@@ -1117,6 +1117,10 @@ classDiagram
 
 行に単独のコメントは、周りの文、本体の中ではメンバーの行と同じ段に置き、
 本文は書かれたまま残します。
+コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
+コメントの本文を書かれたまま保つからです。
+Prettier は `//    spaced   text` を書かれたまま印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のコメント行は、ブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -1325,12 +1329,18 @@ classDiagram
 [fixture: directives/semicolon-after-word-argument-directive-kept]
 [fixture: directives/ignored-semicolon-next-to-another-kept]
 
-自由なテキストの引数を持つ閉じていないディレクティブはテキストの終わりまで続き、
+自由なテキストの引数を持つ閉じていないディレクティブは、
+U+2028 か U+2029 で先に止まらない限り、テキストの終わりまで続き、
 その後の `;` はその一部です。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
 それが連れていく行は、書かれたまま印字します。
 
 [fixture: directives/semicolon-after-unclosed-directive-kept]
 [fixture: directives/semicolon-on-next-line-after-unclosed-directive-kept]
+[fixture: directives/unclosed-free-text-takes-the-rest]
+[corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
 ### 色
 

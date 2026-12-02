@@ -2912,7 +2912,12 @@ CRLF と CR は `endOfLine` に従い、値の U+2028 と U+2029 は文字とし
 
 移動できるブロック内の字下げしたコメント行は、ほかの本文行と一緒に動かし、
 書かれた行とテキストを保ちます。
+コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
+コメントの本文を書かれたまま保つからです。
+Prettier は `//    spaced   text` を書かれたまま印字します。
 
+[fixture: flowchart/data-blocks/comment-text-as-written]
 [fixture: data-blocks/indented-comment-line]
 
 入力
@@ -3142,6 +3147,13 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: comments/at-end-of-text]
 
 コメントのテキストは、末尾の空白も含めて書かれたまま残します。
+コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
+コメントの本文を書かれたまま保つからです。
+Prettier は `//    spaced   text` を書かれたまま印字します。
+その行の終わりの空白も残りますが、
+これは[規則 1](./printed-form.ja.md#1-記号の横の空白)の形ではありません。
+規則 1 は、Prettier がどの行の終わりでもそうするように、それを外します。
 mermaid.js は読みません。
 ほかに文字のないコメント行は、`%% ` を保ちます。
 対象にする版の mermaid.js のすべてが、`%%` を名前が `%%` の頂点として読み、
@@ -3410,13 +3422,27 @@ flowchart %%{init: {}}%%LR
   B %%{init: {}}%%--> C
 ```
 
-閉じていないディレクティブは、mermaid.js が読むとおり、
-テキストの終わりまで続きます。
+閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
+語の文字で始まる引数は、次の行にあってもその語で終わり、
+ディレクティブはその後ろの空白を改行ごと取り込みます。
+そのため、その後ろのテキストはディレクティブの行に乗ります。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
+`A`、`%%{x`、`B`、`C` は、ノード `A` と `C` になります。
+`%%{init: {}` のようにそれ以外の引数は、次の U+2028 か U+2029 まで続き、
+ディレクティブはその文字を空白として取り込むので、
+その後ろのテキストはディレクティブの行に乗ります。
+それがなければ、mermaid.js が読むとおり、引数はテキストの終わりまで続きます。
 
 [fixture: directives/compat-unclosed-directive-joins-next-line]
 [fixture: directives/unclosed-after-statement-on-same-line]
+[fixture: directives/unclosed-takes-the-next-word]
+[test: flowchart: U+2028 after the free-text argument of a directive that is not closed, before two lines]
+[test: flowchart: U+2029 after the free-text argument of a directive that is not closed, before two lines]
+[fixture: directives/unclosed-word-argument-stops-after-word]
 
-その範囲は、
+テキストの終わりに届くディレクティブの範囲は、
 空白でない最後の文字で終わります（仕様の
 [コメント、ディレクティブ、フロントマター](../../spec/docs/ast.ja.md#ディレクティブとフロントマター)）。
 そのため、その後の空白はテキストの末尾の空白で、そのとおりに整形します。
@@ -4158,7 +4184,8 @@ mermaid.js はそれらを最後のスタイルの末尾に残すので、
 この規則は mermaid.js が保存するものを変える規則の 1
 つです（ [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください）。
-テストは、末尾の空白とタブを除いたスタイルを比べます。
+テストは、CSS が空白として読む末尾の空白、タブ、
+改ページを除いたスタイルを比べます。
 末尾にあるノーブレークスペースなど、ほかの種類の空白は残し、
 その行を書かれたままにします。
 詳しくは [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)

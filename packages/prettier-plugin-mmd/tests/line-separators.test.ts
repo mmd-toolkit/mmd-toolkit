@@ -517,9 +517,10 @@ const semicolonExamples: readonly (readonly [string, string, string])[] = [
  *   in place of the U+2029 it is a message. The comment, the comment line, and
  *   the text after it are printed as written, with no indentation. This holds
  *   for each mark of a diagram comment, `#`, `%%`, and `%`.
- * - A directive that is not closed stops before U+2028 and U+2029, which it
- *   takes as whitespace: its line is printed as written, and the next line
- *   goes on as part of the directive, without indentation.
+ * - The free-text argument of a directive that is not closed stops before
+ *   U+2028 and U+2029, which the directive takes as whitespace, as it takes
+ *   them after a word argument: its line is printed as written, and the next
+ *   line goes on the line of the directive, without indentation.
  * - U+2028 and U+2029 as the whitespace character after `title`, and between
  *   two parts of a statement (an id and an arrow, an arrow and an id, an id
  *   and `as`, a `+`, `-`, or `()` and an id, an id and `()`, an id of a note
@@ -859,6 +860,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 after a directive that is not closed",
     "sequenceDiagram\nA->>B: x %%{wrap foo\u2029\nB->>A: y\n",
     "sequenceDiagram\n  A->>B: x %%{wrap foo\u2029\nB->>A: y\n",
+  ],
+  [
+    "U+2028 after a directive that is not closed, before two lines",
+    "sequenceDiagram\nA->>B: x %%{wrap foo\u2028\nB->>A: y\nB->>A: z\n",
+    "sequenceDiagram\n  A->>B: x %%{wrap foo\u2028\nB->>A: y\n  B ->> A: z\n",
   ],
   [
     "a `;` after U+2029 after a directive that is not closed",
@@ -8613,6 +8619,130 @@ describe("a sequence diagram with a line separator", () => {
   })
 })
 
+/**
+ * The free-text argument of a directive that is not closed, as in
+ * `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes
+ * as whitespace, so the line after it goes on the line of the directive and
+ * the lines after that are read as usual; without the character, the argument
+ * runs to the end of the text (docs/compatibility.md, A line that a directive
+ * that is not closed joins).
+ */
+const unclosedFreeTextLineSeparatorExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "ER: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "erDiagram\nA\n%%{init: {}\u2028\nB\nC\n",
+    "erDiagram\n  A\n  %%{init: {}\u2028\nB\n  C\n",
+  ],
+  [
+    "ER: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "erDiagram\nA\n%%{init: {}\u2029\nB\nC\n",
+    "erDiagram\n  A\n  %%{init: {}\u2029\nB\n  C\n",
+  ],
+  [
+    "flowchart: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "flowchart LR\nA\n%%{init: {}\u2028\nB\nC\n",
+    "flowchart LR\n  A\n  %%{init: {}\u2028\nB\n  C\n",
+  ],
+  [
+    "flowchart: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "flowchart LR\nA\n%%{init: {}\u2029\nB\nC\n",
+    "flowchart LR\n  A\n  %%{init: {}\u2029\nB\n  C\n",
+  ],
+  [
+    "Gantt: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "gantt\ntitle T\n%%{init: {\u2028\nsection S\nt1 :a1, 2024-01-01, 1d\n",
+    "gantt\n  title T\n  %%{init: {\u2028\nsection S\n    t1 : a1, 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "gantt\ntitle T\n%%{init: {\u2029\nsection S\nt1 :a1, 2024-01-01, 1d\n",
+    "gantt\n  title T\n  %%{init: {\u2029\nsection S\n    t1 : a1, 2024-01-01, 1d\n",
+  ],
+  [
+    "journey: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "journey\ntitle T\n%%{init: {\u2028\nsection S\nA: 5: me\n",
+    "journey\n  title T\n  %%{init: {\u2028\nsection S\n    A: 5: me\n",
+  ],
+  [
+    "journey: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "journey\ntitle T\n%%{init: {\u2029\nsection S\nA: 5: me\n",
+    "journey\n  title T\n  %%{init: {\u2029\nsection S\n    A: 5: me\n",
+  ],
+  [
+    "timeline: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "timeline\ntitle T\n%%{init: {\u2028\nsection S\n2024 : e\n",
+    "timeline\n  title T\n  %%{init: {\u2028\nsection S\n    2024 : e\n",
+  ],
+  [
+    "timeline: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "timeline\ntitle T\n%%{init: {\u2029\nsection S\n2024 : e\n",
+    "timeline\n  title T\n  %%{init: {\u2029\nsection S\n    2024 : e\n",
+  ],
+  [
+    "requirement: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "requirementDiagram\nrequirement r {\nid: 1\n}\n%%{init: {\u2028\nelement e {\n}\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n  }\n  %%{init: {\u2028\nelement e {\n  }\n",
+  ],
+  [
+    "requirement: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "requirementDiagram\nrequirement r {\nid: 1\n}\n%%{init: {\u2029\nelement e {\n}\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n  }\n  %%{init: {\u2029\nelement e {\n  }\n",
+  ],
+  [
+    "sankey: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "sankey\na,b,1\n%%{init: {\u2028\nc,d,2\ne,f,3\n",
+    "sankey\na,b,1\n%%{init: {\u2028\nc,d,2\ne,f,3\n",
+  ],
+  [
+    "sankey: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "sankey\na,b,1\n%%{init: {\u2029\nc,d,2\ne,f,3\n",
+    "sankey\na,b,1\n%%{init: {\u2029\nc,d,2\ne,f,3\n",
+  ],
+  [
+    "mindmap: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    "mindmap\n  root\n    a\n    %%{init: {\u2028\n    b\n    c\n",
+    "mindmap\n  root\n    a\n    %%{init: {\u2028\n    b\n    c\n",
+  ],
+  [
+    "mindmap: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    "mindmap\n  root\n    a\n    %%{init: {\u2029\n    b\n    c\n",
+    "mindmap\n  root\n    a\n    %%{init: {\u2029\n    b\n    c\n",
+  ],
+  [
+    "treemap title: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    'treemap\ntitle T \u2028 %%{x\n\n"A":1\u2028\n"B":2\n',
+    'treemap\ntitle T \u2028 %%{x\n\n"A":1\u2028\n"B":2\n',
+  ],
+  [
+    "treemap title: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    'treemap\ntitle T \u2028 %%{x\n\n"A":1\u2029\n"B":2\n',
+    'treemap\ntitle T \u2028 %%{x\n\n"A":1\u2029\n"B":2\n',
+  ],
+  [
+    "pie title: U+2028 after the free-text argument of a directive that is not closed, before two lines",
+    'pie\ntitle T %%{x\n"a": 1\u2028\n"b": 2\n',
+    'pie\n  title T %%{x\n"a": 1\u2028\n"b": 2\n',
+  ],
+  [
+    "pie title: U+2029 after the free-text argument of a directive that is not closed, before two lines",
+    'pie\ntitle T %%{x\n"a": 1\u2029\n"b": 2\n',
+    'pie\n  title T %%{x\n"a": 1\u2029\n"b": 2\n',
+  ],
+]
+
+describe("a directive with a free-text argument that a line separator stops", () => {
+  it.each(unclosedFreeTextLineSeparatorExamples)(
+    "keeps %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
 /** Texts that every version of mermaid.js that counts rejects (docs/sequence.md, Line separators). */
 const rejectedSequenceExamples: readonly (readonly [string, string])[] = [
   [
@@ -8825,6 +8955,151 @@ describe("a block diagram with a line separator", () => {
       await expectKept(input, output)
     },
   )
+})
+
+/**
+ * Each example ends with a U+2028 and a comment line that no statement
+ * follows, where mermaid.js reads the U+2028 as a character of a text or of a
+ * name, or as a node, or rejects the text without it, so the line stays as
+ * written (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a Gantt title that ends with U+2028 before a comment line at the end of the text",
+    "gantt\ntitle T\u2028%% c\n",
+    "gantt\n  title T\u2028%% c\n",
+  ],
+  [
+    "a user journey title that ends with U+2028 before a comment line at the end of the text",
+    "journey\ntitle T\u2028%% c\n",
+    "journey\n  title T\u2028%% c\n",
+  ],
+  [
+    "a timeline event that ends with U+2028 before a comment line at the end of the text",
+    "timeline\n2020 : e\u2028%% c\n",
+    "timeline\n  2020 : e\u2028%% c\n",
+  ],
+  [
+    "a mindmap node that ends with U+2028 before a comment line at the end of the text",
+    "mindmap\nroot\u2028%% c\n",
+    "mindmap\n  root\u2028%% c\n",
+  ],
+  [
+    "a kanban card that ends with U+2028 before a comment line at the end of the text",
+    "kanban\nS\n  A\u2028%% c\n",
+    "kanban\n  S\n    A\u2028%% c\n",
+  ],
+  [
+    "an ER entity name that ends with U+2028 before a comment line at the end of the text",
+    "erDiagram\nA\u2028%% c\n",
+    "erDiagram\n  A\u2028%% c\n",
+  ],
+  [
+    "a treeView node, U+2028, and a comment line at the end of the text",
+    'treeView-beta\n"root"\u2028%% c\n',
+    'treeView-beta\n"root"\u2028%% c\n',
+  ],
+  [
+    "a timeline period that ends with U+2028 before a comment line at the end of the text",
+    "timeline\n2020\u2028%% c\n",
+    "timeline\n  2020\u2028%% c\n",
+  ],
+  [
+    "an ER relationship label that ends with U+2028 before a comment line at the end of the text",
+    "erDiagram\nA ||--o{ B : x\u2028%% c\n",
+    "erDiagram\n  A ||--o{ B : x\u2028%% c\n",
+  ],
+  [
+    "an ER relationship label in quotes, U+2028, and a comment line at the end of the text",
+    'erDiagram\nA ||--o{ B : "x"\u2028%% c\n',
+    'erDiagram\n  A ||--o{ B : "x"\u2028%% c\n',
+  ],
+  [
+    "a class style that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A fill:#F00\u2028%% c\n",
+    "classDiagram\n  class A\n  style A fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a flowchart style that ends with U+2028 before a comment line at the end of the text",
+    "flowchart LR\nA\nstyle A fill:#F00\u2028%% c\n",
+    "flowchart LR\n  A\n  style A fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a treemap title, U+2028, a comment line, and a line of whitespace only at the end of the text",
+    "treemap\ntitle T\u2028%% c\n  \n",
+    "treemap\ntitle T\u2028%% c\n  \n",
+  ],
+  [
+    "a class style that ends with U+2028 before a comment line and a directive line at the end of the text",
+    "classDiagram\nclass A\nstyle A fill:#F00\u2028%% c\n%%{x}%%\n",
+    "classDiagram\n  class A\n  style A fill:#F00\u2028%% c\n%%{x}%%\n",
+  ],
+  [
+    "a class style that ends with U+2028 before two comment lines and a directive line at the end of the text",
+    "classDiagram\nclass A\nstyle A fill:#F00\u2028%% c\n%% d\n%%{x}%%\n",
+    "classDiagram\n  class A\n  style A fill:#F00\u2028%% c\n%% d\n%%{x}%%\n",
+  ],
+  [
+    "a class style that ends with U+2028 before a comment line, an empty line, and a statement",
+    "classDiagram\nclass A\nstyle A fill:#F00\u2028%% c\n\nclass B\n",
+    "classDiagram\n  class A\n  style A fill:#F00\u2028%% c\n\n  class B\n",
+  ],
+  [
+    "a flowchart style that ends with U+2028 before a comment line and a directive line at the end of the text",
+    "flowchart LR\nA\nstyle A fill:#F00\u2028%% c\n%%{x}%%\n",
+    "flowchart LR\n  A\n  style A fill:#F00\u2028%% c\n%%{x}%%\n",
+  ],
+  [
+    "a flowchart style that ends with U+2028 before two comment lines and a directive line at the end of the text",
+    "flowchart LR\nA\nstyle A fill:#F00\u2028%% c\n%% d\n%%{x}%%\n",
+    "flowchart LR\n  A\n  style A fill:#F00\u2028%% c\n%% d\n%%{x}%%\n",
+  ],
+  [
+    "a flowchart style that ends with U+2028 before a comment line, an empty line, and a statement",
+    "flowchart LR\nA\nstyle A fill:#F00\u2028%% c\n\nB\n",
+    "flowchart LR\n  A\n  style A fill:#F00\u2028%% c\n\n  B\n",
+  ],
+  [
+    "a swimlane style that ends with U+2028 before a comment line at the end of the text",
+    "swimlane-beta TB\nA\nstyle A fill:#F00\u2028%% c\n",
+    "swimlane-beta TB\n  A\n  style A fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a swimlane style that ends with U+2028 before a comment line and a directive line at the end of the text",
+    "swimlane-beta TB\nA\nstyle A fill:#F00\u2028%% c\n%%{x}%%\n",
+    "swimlane-beta TB\n  A\n  style A fill:#F00\u2028%% c\n%%{x}%%\n",
+  ],
+  [
+    "a swimlane style that ends with U+2028 before two comment lines and a directive line at the end of the text",
+    "swimlane-beta TB\nA\nstyle A fill:#F00\u2028%% c\n%% d\n%%{x}%%\n",
+    "swimlane-beta TB\n  A\n  style A fill:#F00\u2028%% c\n%% d\n%%{x}%%\n",
+  ],
+  [
+    "a swimlane style that ends with U+2028 before a comment line, an empty line, and a statement",
+    "swimlane-beta TB\nA\nstyle A fill:#F00\u2028%% c\n\nB\n",
+    "swimlane-beta TB\n  A\n  style A fill:#F00\u2028%% c\n\n  B\n",
+  ],
+  [
+    "a treemap classDef that ends with U+2028 before a comment line at the end of the text",
+    'treemap\n"a": 1:::cc\nclassDef cc fill: red\u2028%% c\n',
+    'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n',
+  ],
+  [
+    "a treemap classDef that ends with U+2028 before a comment line and a directive line at the end of the text",
+    'treemap\n"a": 1:::cc\nclassDef cc fill: red\u2028%% c\n%%{x}%%\n',
+    'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n%%{x}%%\n',
+  ],
+  [
+    "a treemap classDef that ends with U+2028 before a comment line, an empty line, and a statement",
+    'treemap\n"a": 1:::cc\nclassDef cc fill: red\u2028%% c\n\n"b": 2\n',
+    'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n\n  "b": 2\n',
+  ],
+]
+
+describe("a separator before a comment line that mermaid.js reads or needs", () => {
+  it.each(separatorKeptExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
 })
 
 describe("a block diagram with a whitespace character that no fixture file holds", () => {

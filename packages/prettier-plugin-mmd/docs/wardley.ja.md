@@ -2960,6 +2960,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照してください。
 
+[fixture: wardley/accessibility/blank-lines-at-the-ends-kept]
+[fixture: wardley/accessibility/blank-line-run-kept]
 [fixture: wardley/accessibility/brace-on-a-later-line]
 
 [fixture: wardley/accessibility/description-closer]
