@@ -280,8 +280,8 @@ attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-lin
 Apart from the spacing between the parts of an attribute, no rule of
 [How the printed form is decided](./printed-form.md) gives the form of what
 stays as written on such a line: the attributes of a block whose `}` it holds,
-and a subgraph whose `end` it holds. The released forms stay until they are
-decided (see
+and a subgraph whose `end` it holds. The attributes and the subgraph are kept as
+written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 A line that holds a `;` and stays as written for no other reason is formatted,
@@ -842,8 +842,8 @@ mermaid.js removes the directives before it reads the text. Any other number,
 such as `2.5x`, is split from the statement after it. The line of such an entity
 is printed as written, and so is a subgraph that ends on it, from its header to
 its `end`, without the indentation of a level for its lines. No rule gives the
-form of that line and of that subgraph: the released forms stay until they are
-decided (see
+form of that line and of that subgraph: the line and the subgraph are kept as
+written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
@@ -1870,8 +1870,8 @@ erDiagram
 
 A direction line is `direction` and its value, with the text that mermaid.js
 does not read before and after them. The text is kept as written, which no rule
-of [How the printed form is decided](./printed-form.md) gives, so the released
-form stays until it is decided (see
+of [How the printed form is decided](./printed-form.md) gives, so it is kept as
+written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 One space stands between it and `direction`, where they were written apart, and
 between `direction` and the value, as
@@ -2273,7 +2273,7 @@ block. A block that holds a directive is another case:
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
 breaks, but their documents give that form no reason, and it is a question of
 the list of undecided forms (D34), so their printing gives no form, and the
-released form stays until it is decided (see
+block keeps its contents and line breaks (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: accessibility-statements/empty-blocks] [fixture:
@@ -2567,8 +2567,8 @@ closed, below, and a line that a comment region joins, see
 [Multi-line statements](#multi-line-statements). A gap that holds U+2028 or
 U+2029 is not a gap that is printed so: class, sequence, state, and flowchart
 keep it as written, and no precedent gives a form that ER prints for it except
-where ER keeps the gap as written too, so the forms that the released version
-prints stay until they are decided (see
+where ER keeps the gap as written too, so the gap is printed with one space, no
+added space, or line breaks, or kept as written, as described below (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 In a relationship, where no space or tab comes before the character, it stays
 and the directive stands after one space and touches the unit that follows it,

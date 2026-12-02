@@ -789,9 +789,9 @@ before a comment that stands after something on its line, as Prettier prints
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items say what the released version prints for the gaps and the characters
-that the rules do not decide, and a form that the other diagram types print
-differently stays as it is until it is decided (see
+other items say what is printed for the gaps and the characters that the rules
+do not decide, and a form that the other diagram types print differently is
+printed as those items state (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
@@ -804,8 +804,7 @@ keyword included, is one space.
 
 The undecided lines are not stated: the output there depends on each character
 on each side of the `;` and of the U+2028 or U+2029, rule 1 names no mark for
-these gaps, and the diagram types do not print them alike. The forms that the
-released version prints there stay until they are decided (see
+these gaps, and the diagram types do not print them alike (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
 difference to it, so a line that holds one only there is not undecided, unless a
@@ -826,8 +825,7 @@ The other titles that hold a directive before their text are not stated: a
 directive that touches the keyword, a second whitespace character before the
 first directive, whitespace between two directives, and a directive, a comment,
 a `;`, a wide space, a U+2028, or a U+2029 elsewhere in the line, and the
-`accTitle:` and `accDescr:` lines whose text starts with a directive. The
-released version prints them as it prints them until they are decided (see
+`accTitle:` and `accDescr:` lines whose text starts with a directive (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
@@ -2670,9 +2668,9 @@ before a comment that stands after something on its line, as Prettier prints
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items say what the released version prints for the gaps and the characters
-that the rules do not decide, and a form that the other diagram types print
-differently stays as it is until it is decided (see
+other items say what is printed for the gaps and the characters that the rules
+do not decide, and a form that the other diagram types print differently is
+printed as those items state (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
@@ -2685,8 +2683,7 @@ keyword included, is one space.
 
 The undecided lines are not stated: the output there depends on each character
 on each side of the `;` and of the U+2028 or U+2029, rule 1 names no mark for
-these gaps, and the diagram types do not print them alike. The forms that the
-released version prints there stay until they are decided (see
+these gaps, and the diagram types do not print them alike (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
 difference to it, so a line that holds one only there is not undecided, unless a
@@ -3854,7 +3851,7 @@ deeper, as the comment does. Where the `{` follows the directive on its line,
 the line stays as written. Rule 2 gives no one form for the separator: the
 formatter, run on `accDescr`, a U+2028, and a comment, prints them as written in
 sequence, gantt, and journey, and prints a line break in radar, as it does in
-architecture, so the released form stays until it is decided (see
+architecture, so a line break is printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 The line that holds the `{` after a comment or a directive stands at the level
@@ -3863,7 +3860,7 @@ er, flowchart, gantt, journey, quadrant, requirement, sequence, state, timeline,
 and xychart print it one level deeper, with the comment line, and cynefin,
 gitgraph, info, ishikawa, packet, pie, radar, railroad, treemap, treeview, and
 wardley print it at the level of the statement. Rule 2 gives no one form for it,
-so the released form stays until it is decided.
+so the line that holds the `{` stands at the level of its statement.
 
 [fixture: architecture/description-blocks/opener-trivia] [test:
 architecture/description-blocks/keyword-u2028-before-directive-touching-comment]
@@ -3910,7 +3907,7 @@ the interior of a block that holds a directive:
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
 breaks, but their documents give that form no reason, and it is a question of
 the list of undecided forms (D34), so their printing is no decided form, and the
-released form stays until it is decided (see
+contents and line breaks are kept as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Ordinary description body and standalone comment lines align one level inside
 the statement, since the Db removes indentation after LF. Keep line breaks and
@@ -4492,8 +4489,7 @@ but in one case (the line rule is in
 depends on the text after the `;` that the rule ignores, on a second `;`, on a
 directive, on a comment, on a U+2028 or U+2029, and on the gap after the
 keyword, and no rule of [How the printed form is decided](./printed-form.md)
-gives these forms; the released version prints them as it prints them until they
-are decided (see
+gives these forms; those parts of the line determine what is printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The ordinary rules decide the one case: a line that holds one `;`, which ends it
 (spaces and tabs may follow it), and no directive, comment, U+2028, or U+2029

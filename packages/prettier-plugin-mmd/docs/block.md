@@ -175,8 +175,8 @@ that a `columns` statement sets, and the documentation of mermaid.js writes them
 so (`a b c`, `a["A label"] b:2 c:2 d`, `Start(("Start")) space:2`). Putting each
 node on a line of its own would hide the rows, and the number of columns would
 have to be counted again from the `columns` statement. No rule of
-[How the printed form is decided](./printed-form.md) gives this form. The
-released form stays until it is decided (see
+[How the printed form is decided](./printed-form.md) gives this form. A run of
+nodes and `space` blocks on one line stays on that line (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: rows/documentation-row-with-widths] [fixture: rows/space-in-a-row]
@@ -639,7 +639,7 @@ gives the shortest form for it ([A spelling](./printed-form.md#3-a-spelling)).
 It writes no other kind of line (`---`, `-.->`, `==>`, `<-->`, `--x`, `--o`,
 `~~~`, `-.-`) at all, so no rule gives the length of the lines that the
 formatter shortens (`-----`, `-..->`, `====>`, `<--->`, `-..-`): the shortest
-form, which the released version prints, stays until it is decided (see
+form is printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 A line that starts with `<` is shortened whatever it ends in, since the versions
 that count draw it the same: `<---x` is `<--x`, and `<====` is `<===`. A line
@@ -1076,7 +1076,7 @@ Joining comment regions retain their original layout. Every version that counts
 draws another figure when the U+2028 between `block: G` and `%% c` is an ASCII
 space (`%%` and `c` become two extra nodes in the composite), and the same
 figure when it is a line break. No rule gives the printed form of that U+2028,
-so the form that the released version prints stays until it is decided (see
+so it is kept as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: block: ls-comment-after-composite-head-name]
@@ -1703,8 +1703,9 @@ on a line of its own, as block does, and state and ER keep the line as written
 empty line stands before the statement that follows it,
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 gives the comment line a line of its own without the U+2028 or U+2029, the form
-of the rows above that drop it; elsewhere no rule gives the form, and the
-released form, which the conditions above state, stays until it is decided (see
+of the rows above that drop it; elsewhere no rule gives the form, and the U+2028
+or U+2029 is kept or dropped, with the lines on their own or kept together, as
+the conditions above state (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 On such a line, a color before a comma on its line, also after a space, a tab,
 or a form feed, and the last color of the last line, where no `;` that the line

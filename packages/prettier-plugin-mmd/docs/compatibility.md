@@ -1748,8 +1748,7 @@ is no space or tab and no U+2028 or U+2029, among them a no-break space, U+3000,
 and U+2003, is printed as one space by the Langium types but a pie chart
 (`T\u3000%% c` is printed `T %% c` in a radar chart), and stays as written in a
 quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a
-Venn diagram, and a C4 diagram, though no rule gives that one space, and the
-form that the released version prints stays until it is decided (see
+Venn diagram, and a C4 diagram, though no rule gives that one space (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The Db of 12.3.0 and the drawing of every version that counts are the same with
 the one space of the Langium types, since these types end the title before the
@@ -1838,9 +1837,8 @@ likewise: the form that they keep is stated with the pie rules. The nine rows
 `\u2029%%{x}%%`, `T\u2028%%{x}%%`, `T %%{x}%%\u2028  `, and `T %%{x}%%\u2029  `
 are for a title that a statement follows directly or after which the text ends.
 With another line after the title (an empty line, a line of spaces, a comment
-line, or a line of a directive), no form is stated for them, and the forms that
-the released version prints stay until they are decided, as no rule gives them a
-form (see
+line, or a line of a directive), no form is stated for them, as no rule gives
+them a form (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 | Written after `title `         | Langium types                   | quadrant               | Gantt, journey, timeline, sequence | Venn, C4              |
@@ -1996,8 +1994,7 @@ directive, a directive without a comment, a comment without a directive, other
 whitespace around the separator or the comment), a line after the title that the
 first column of the table does not write, and the other sequences of lines after
 the title are outside the table, and no form of this table is stated for them,
-since no rule gives a form for them, and the form that the released version
-prints stays until it is decided (see
+since no rule gives a form for them (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 A title of a directive without a comment is outside this table: the first table
 above states its rows `\u2028%%{x}%%` and `\u2029%%{x}%%`, where a statement
@@ -2016,9 +2013,6 @@ text] [test: quadrant title with U+2029 before its only directive at the end of
 the text] [test: U+2028 before the directive of a title of directives only]
 [test: U+2029 before the directive of a title of directives only]
 
-The forms that the released version prints for the others stay until they are
-decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 An info diagram rejects a statement after an empty line, a line of spaces, or a
 line of a directive (mermaid.js rejects it too), so the rows that put a
 statement there hold for the other Langium types. A treemap with spaces between
@@ -2167,11 +2161,9 @@ keeps the spaces; everything else is as in the table. A whitespace character
 that is no space or tab and no U+2028 or U+2029 before the directive of such a
 title is left out by the Langium types and a quadrant chart and stays in the
 other types (`\u00a0%%{x}%%%% c`), though no rule gives the form that leaves out
-a no-break space, and the form that the released version prints stays until it
-is decided (see
+a no-break space (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-No rule gives the first form for a form feed, and the form that the released
-version prints stays until it is decided (see
+No rule gives the first form for a form feed, and the form feed is left out (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Prettier prints `return`, a form feed, and `x` as `return x` in JavaScript and
 `@media`, a form feed, and `screen` as `@media screen` in CSS, but keeps the
@@ -2217,12 +2209,11 @@ a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram,
 and a C4 diagram: the image is the same and the SVG differs only in the run).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form with
 one space before each, but no kind of exception covers the change of the Db that
-it makes, so the form that the released version prints stays until it is decided
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-After the text, a comment and then a directive (`T %% c %%{x}%%`), and a
-no-break space between a directive and a comment (`T %%{x}%%\u00a0%% c`), stay
-as written in every type, and so does a comment that touches the text (`T%% c`).
+it makes, so the runs of spaces before the directives and the comment are kept
+as written. After the text, a comment and then a directive (`T %% c %%{x}%%`),
+and a no-break space between a directive and a comment (`T %%{x}%%\u00a0%% c`),
+stay as written in every type, and so does a comment that touches the text
+(`T%% c`).
 
 [test: a whitespace character that is no space or tab before the directive of a
 title of a directive and a comment only, in each group] [test: the Db of a radar
@@ -2258,9 +2249,8 @@ and a C4 diagram). The Db of 12.3.0 holds them, and every version that counts
 draws the form with one space before each the same.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form, but,
 as above, no kind of exception covers the change of the Db that it makes, so the
-form that the released version prints stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-The Langium types print one space before each, as rule 1 gives it.
+runs before the directive and before the comment are kept as written. The
+Langium types print one space before each, as rule 1 gives it.
 
 A U+2028 or U+2029 at the end of a title with no directive, with the spaces
 before it, is left out by the Langium types and a quadrant chart and stays in
@@ -2274,8 +2264,7 @@ An `accTitle:` or `accDescr:` line that holds text is printed as the next table
 gives: the Langium types as in the first table, except that a directive that
 starts the value stays with what follows it, and the other types as its last
 column (a Venn diagram has no such line), but for the one space that the Langium
-types print for a U+3000 before a comment, which no rule gives and which stays
-as the released version prints it until it is decided (see
+types print for a U+3000 before a comment, which no rule gives (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of the
 Langium types for two directives and a comment after the text
@@ -2293,50 +2282,47 @@ lists a text with a directive or a comment in it among the texts that stay as
 written, and the check of the formatter does not restore the runs of such a
 text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
 with one space before each, but no kind of exception covers the change of the Db
-that it makes, so the form that the released version prints stays until it is
-decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-The runs of an `accTitle:` line stay in the released output too. A U+3000 before
-the comment stays as written in the last column in both lines, since the Db of
-12.3.0 has it in the value, and the accessible text differs with one space in
-every one of these types but a timeline, which draws neither line (a C4 diagram
-draws the title that `accTitle:` sets, and it differs too). In a quadrant chart,
-mermaid.js reads `%%` and what follows as part of an `accTitle:` or `accDescr:`
-value. A U+3000 before `%%` in either value, and a tab there in `accTitle:`,
-therefore stay as written: replacing them with an ASCII space changes the Db
-beyond the permitted whitespace exceptions. The seven rows `T %%{x}%%\u2028  `,
-`T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`, `T  \u2028`, `T\u2029`, and
-`T\u2028  ` of that table are for a line that a statement follows directly or
-after which the text ends, as the same rows of the first table are. A line of
-directives only is not in the table: the Langium types print it as written,
-mermaid.js rejects it in a Gantt chart, a user journey, and a timeline, and in a
-quadrant chart, a sequence diagram, and a C4 diagram the next line is its value.
-In a C4 diagram, the Db of 12.3.0 has an empty `accTitle` for an `accTitle:`
-line of directives only and the next line as the title of the diagram
-(`accTitle:` sets the title of a C4 diagram), and the next line as the
-`accDescr` for an `accDescr:` line; the formatter prints the next line as
-written, one level deeper. A line of a directive and a comment with no text is
-in the last rows of the table: the types of the last column print `%%{x}%%%% c`,
-and the Langium types keep the line as written, the written and the printed
-forms being drawn the same in every version that counts. In a quadrant chart, a
-Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram,
-the Db of 12.3.0 and the drawing are the same with and without a no-break space,
-U+3000, U+2003, U+2028, or U+2029 at the start or at the end of the value of
-these lines, once the directives are removed, whereas the same characters at the
-ends of the `title` of a Gantt chart, a user journey, a timeline, a sequence
-diagram, and a C4 diagram change the Db and the drawing (a form feed does not,
-as above), so the last column leaves them out at the end where the title of the
-same type keeps them. At the start, a quadrant chart, a Gantt chart, a user
-journey, a timeline, a sequence diagram, and a C4 diagram leave out every such
-character but a U+2028 and a U+2029, which stay (`\u2028T` and `\u2029T` in the
-table). The `accTitle:` line of a pie chart and of a gitGraph stays as written
-in the rows with a comment that stands after the text or after a directive,
-after two directives, or after a tab (`T  %%{x}%%  %% c  `, `T`, a no-break
-space, `%% c`, `T  %% c  `, `T`, a no-break space, `%%{x}%%%% c`,
-`T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab, U+3000, U+2003, a vertical tab, a
-form feed, or U+FEFF, `%% c`), since 10.9.8 reads the `%%` and what follows as
-part of the title and draws other text for the form of the column (see the pie
-and gitGraph row of
+that it makes, so the runs are kept as written. The runs of an `accTitle:` line
+stay in the released output too. A U+3000 before the comment stays as written in
+the last column in both lines, since the Db of 12.3.0 has it in the value, and
+the accessible text differs with one space in every one of these types but a
+timeline, which draws neither line (a C4 diagram draws the title that
+`accTitle:` sets, and it differs too). In a quadrant chart, mermaid.js reads
+`%%` and what follows as part of an `accTitle:` or `accDescr:` value. A U+3000
+before `%%` in either value, and a tab there in `accTitle:`, therefore stay as
+written: replacing them with an ASCII space changes the Db beyond the permitted
+whitespace exceptions. The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `,
+`T\u2028%%{x}%%`, `T\u2028`, `T  \u2028`, `T\u2029`, and `T\u2028  ` of that
+table are for a line that a statement follows directly or after which the text
+ends, as the same rows of the first table are. A line of directives only is not
+in the table: the Langium types print it as written, mermaid.js rejects it in a
+Gantt chart, a user journey, and a timeline, and in a quadrant chart, a sequence
+diagram, and a C4 diagram the next line is its value. In a C4 diagram, the Db of
+12.3.0 has an empty `accTitle` for an `accTitle:` line of directives only and
+the next line as the title of the diagram (`accTitle:` sets the title of a C4
+diagram), and the next line as the `accDescr` for an `accDescr:` line; the
+formatter prints the next line as written, one level deeper. A line of a
+directive and a comment with no text is in the last rows of the table: the types
+of the last column print `%%{x}%%%% c`, and the Langium types keep the line as
+written, the written and the printed forms being drawn the same in every version
+that counts. In a quadrant chart, a Gantt chart, a user journey, a timeline, a
+sequence diagram, and a C4 diagram, the Db of 12.3.0 and the drawing are the
+same with and without a no-break space, U+3000, U+2003, U+2028, or U+2029 at the
+start or at the end of the value of these lines, once the directives are
+removed, whereas the same characters at the ends of the `title` of a Gantt
+chart, a user journey, a timeline, a sequence diagram, and a C4 diagram change
+the Db and the drawing (a form feed does not, as above), so the last column
+leaves them out at the end where the title of the same type keeps them. At the
+start, a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence
+diagram, and a C4 diagram leave out every such character but a U+2028 and a
+U+2029, which stay (`\u2028T` and `\u2029T` in the table). The `accTitle:` line
+of a pie chart and of a gitGraph stays as written in the rows with a comment
+that stands after the text or after a directive, after two directives, or after
+a tab (`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
+no-break space, `%%{x}%%%% c`, `T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab,
+U+3000, U+2003, a vertical tab, a form feed, or U+FEFF, `%% c`), since 10.9.8
+reads the `%%` and what follows as part of the title and draws other text for
+the form of the column (see the pie and gitGraph row of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and [Accessibility lines](./pie.md#accessibility-lines)).
 
@@ -3685,8 +3671,7 @@ each group of texts that print alike, with one form in each column: a space, two
 spaces, a tab, a no-break space, a U+2028, nothing, two directives with a space
 between them, two directives that touch, and a directive that holds a line break
 or a `;`, each followed by a space, and where no rule gives the form that a cell
-prints, the form that the released version prints stays until a form is decided
-(see
+prints, the form shown in that cell is printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The text is `A  b`, and `+x  y` for a member of a class diagram; `\t`, `\u00a0`,
 `\u2028`, and `\n` stand for a tab, a no-break space, a U+2028, and a line
@@ -4395,8 +4380,8 @@ the directive: the line printed there has one space after it, and the line of
 the text without the directive has none after its indentation;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space
 where spaces or tabs were written after the directive, and where a no-break
-space, a U+2028, or a U+2029 was, no rule gives the form, and the form that the
-released version prints, one space, stays until a form is decided (see
+space, a U+2028, or a U+2029 was, no rule gives the form, and one space is
+printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The directive is a block comment that stands before the member on its line, and
 Prettier prints one space between a block comment and what it stands before: it
@@ -4432,8 +4417,8 @@ In the `title` of a Wardley map and of a railroad diagram, a directive that
 holds a `;` and starts the text is followed by one space, whether nothing,
 spaces, or a tab was written after it, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives; where a
-no-break space or a U+2028 was, no rule gives the form, and the form that the
-released version prints, one space, stays until a form is decided (see
+no-break space or a U+2028 was, no rule gives the form, and one space is printed
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 `%%{init: {a;b}}%%A  b`, and the same text with two spaces or a tab between the
 directive and `A  b`, are printed `%%{init: {a;b}}%% A b`, and so is the text
@@ -7129,8 +7114,9 @@ Moving the comment before or after the statement draws the same in a block
 diagram, a quadrant chart, and a C4 diagram, in every version that counts, so
 the Db and the figure do not force the place, and no rule gives the place of the
 comment, or the one level inside the statement of the comment line and of the
-part after it, in every diagram type that refers to this section: the released
-form stays until it is decided (see
+part after it, in every diagram type that refers to this section: the comment
+stays between the two parts, and the comment line and the part after it stand
+one level deeper than the statement (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Other rules keep the layout as written where the Db holds the text with its
 whitespace, where moving a line makes mermaid.js reject the text, and the like.
@@ -8818,8 +8804,8 @@ it. See [Periods and events](./timeline.md#periods-and-events),
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
   Accessibility lines instead follow
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
-  no rule gives the depth of the continuations, and the released form stays
-  until it is decided (see
+  no rule gives the depth of the continuations, and the continuations stand one
+  level deeper than the statement (see
   [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
   A line that holds a `;` keeps its statements together.
 
@@ -8997,8 +8983,8 @@ the Db or the lexer reads stays. See [Text units](./xychart.md#text-units) and
 - A statement with a comment or directive keeps the required line breaks while
   structural continuations align under
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
-  no rule gives the depth of the continuations, and the released form stays
-  until it is decided (see
+  no rule gives the depth of the continuations, and the continuations stand one
+  level deeper than the statement (see
   [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
@@ -9088,8 +9074,8 @@ around them. What the Db or the lexer reads stays. See
 - A point or accessibility statement with a comment or directive keeps the
   required line breaks while structural continuations align under
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
-  no rule gives the depth of the continuations, and the released form stays
-  until it is decided (see
+  no rule gives the depth of the continuations, and the continuations stand one
+  level deeper than the statement (see
   [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
@@ -9173,8 +9159,8 @@ What the Db or the lexer reads stays. See [Rows](./block.md#rows),
 - A statement with a comment or directive keeps the required line breaks while
   structural continuations align under
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
-  no rule gives the depth of the continuations, and the released form stays
-  until it is decided (see
+  no rule gives the depth of the continuations, and the continuations stand one
+  level deeper than the statement (see
   [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
@@ -10066,7 +10052,7 @@ c4/boundary-bodies/empty-beforebody-comment-columns]
 
 Colon accessibility forms keep trivia line breaks while ordinary exterior tokens
 and standalone trivia use continuation indentation; no rule gives that
-indentation, and the released form stays until it is decided (see
+indentation, and they stand one level deeper than the statement (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Own-line directives in description blocks align with the body, keeping directive
 contents and contact unchanged. Native `title` and `accDescription` value
@@ -11008,8 +10994,7 @@ already being drawn anew; keeping only authored weights would mix two ways of
 drawing. Mixed or prefixed roots all receive root branches; otherwise roots and
 first-generation branches start at column one, where no rule gives that form,
 since each of the three trees drawn with box characters in the documentation of
-mermaid.js gives every root a branch, and the released form stays until it is
-decided (see
+mermaid.js gives every root a branch (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 This deliberately replaces misleading source columns, sibling marks, heavy
 strokes and dash counts with the tree Mermaid reads. Nodes sharing a physical

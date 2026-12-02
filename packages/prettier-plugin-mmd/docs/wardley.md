@@ -412,9 +412,8 @@ gap before a `(` that follows a `]`, which holds a strategy or `(inertia)` in
 parentheses, has none: the documents of the other printers name no such gap, no
 printed fixture of another diagram type holds a `] (`, and the one space that
 [ER](./er.md#attribute-spacing) prints between the keys of an attribute and its
-comment stands before a quoted string, not before a `(`. So the form that the
-released version prints, one space, stays for the gap before a `(` that follows
-a `]` until it is decided (see
+comment stands before a quoted string, not before a `(`. So one space is printed
+for the gap before a `(` that follows a `]` (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Keep bare inertia and (inertia) distinct, along with build, buy, outsource and
 market. The inertia forms can share a Db; do not supply defaults.
@@ -595,9 +594,9 @@ gives the attachment. The row of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for a `;` is for the
 `;` that ends a statement (`a ;` is printed `a;`), and this `;` opens the label
 of the link, which runs to the end of the line, so it is no statement end. The
-forms with and without whitespace before the `;` have the same Db, and the
-released version prints it touching what precedes it (`Alpha ->Beta ;label` is
-printed `Alpha -> Beta;label`), which stays until it is decided (see
+forms with and without whitespace before the `;` have the same Db, and the `;`
+is printed touching what precedes it (`Alpha ->Beta ;label` is printed
+`Alpha -> Beta;label`) (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Do not add padding or trim it: ; followed by space is accepted with a
 whitespace-only label, whereas bare ; rejects in every version of mermaid.js
@@ -846,7 +845,7 @@ before a comment that stands after something on its line, as Prettier prints
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
 other items say what the released version prints for the gaps and the characters
 that the rules do not decide, and a form that the other diagram types print
-differently stays as it is until it is decided (see
+differently is printed as those items state (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
@@ -859,8 +858,7 @@ keyword included, is one space.
 
 The undecided lines are not stated: the output there depends on each character
 on each side of the `;` and of the U+2028 or U+2029, rule 1 names no mark for
-these gaps, and the diagram types do not print them alike. The forms that the
-released version prints there stay until they are decided (see
+these gaps, and the diagram types do not print them alike (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 A `;` inside a comment makes a line undecided, since Wardley keeps such a line
 as written. The lines that make the formatter throw there are not stated.
@@ -871,8 +869,7 @@ a comment, nothing but spaces and tabs follow it, and no U+2028 or U+2029 stands
 in the line, and the spaces and tabs after the last `;` are left out:
 `title   T;` and `title A   B;` are not changed, and `title T;` followed by two
 spaces is printed `title T;`. The other lines that hold a `;` and no directive
-are not stated here: the released version prints them as it prints them until
-they are decided (see
+are not stated here (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
 except the lines that hold `style` or `classDef`, which the
 [Semicolons](#semicolons) section states.
@@ -891,8 +888,7 @@ The other titles that hold a directive before their text are not stated: a
 directive that touches the keyword, a second whitespace character before the
 first directive, whitespace between two directives, and a directive, a comment,
 a `;`, a wide space, a U+2028, or a U+2029 elsewhere in the line, and the
-`accTitle:` and `accDescr:` lines whose text starts with a directive. The
-released version prints them as it prints them until they are decided (see
+`accTitle:` and `accDescr:` lines whose text starts with a directive (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
@@ -2657,7 +2653,7 @@ before a comment that stands after something on its line, as Prettier prints
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
 other items say what the released version prints for the gaps and the characters
 that the rules do not decide, and a form that the other diagram types print
-differently stays as it is until it is decided (see
+differently is printed as those items state (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
@@ -2670,8 +2666,7 @@ keyword included, is one space.
 
 The undecided lines are not stated: the output there depends on each character
 on each side of the `;` and of the U+2028 or U+2029, rule 1 names no mark for
-these gaps, and the diagram types do not print them alike. The forms that the
-released version prints there stay until they are decided (see
+these gaps, and the diagram types do not print them alike (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 A `;` inside a comment makes a line undecided, since Wardley keeps such a line
 as written. The lines that make the formatter throw there are not stated.
@@ -2682,8 +2677,7 @@ holds neither `style` nor `classDef`, the last `;` stands outside a comment,
 nothing but spaces and tabs follow it, and no U+2028 or U+2029 stands in the
 line, and the spaces and tabs after the last `;` are left out: `accTitle : T;`
 and `accDescr:   A   B;` are not changed. The other lines that hold a `;` and no
-directive are not stated here: the released version prints them as it prints
-them until they are decided (see
+directive are not stated here (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
 except the lines that hold `style` or `classDef`, which the
 [Semicolons](#semicolons) section states.
@@ -3748,7 +3742,7 @@ er, flowchart, gantt, journey, quadrant, requirement, sequence, state, timeline,
 and xychart print it one level deeper, with the comment line, and architecture,
 cynefin, gitgraph, info, ishikawa, packet, pie, radar, railroad, treemap, and
 treeview print it at the level of the statement. Rule 2 gives no one form for
-it, so the released form stays until it is decided.
+it; the line stands at the level of the statement.
 
 [fixture: wardley/accessibility/description-opener-comment-line]
 
@@ -3803,7 +3797,7 @@ statement. No rule gives the interior of a block that holds a directive:
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
 breaks, but their documents give that form no reason, and it is a question of
 the list of undecided forms (D34), so their printing is no decided form, and the
-released form stays until it is decided (see
+contents and line breaks are kept as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: wardley/accessibility/blank-lines-at-the-ends-kept] [fixture:
@@ -4334,13 +4328,11 @@ remain written. [Frontmatter](./compatibility.md#frontmatter) gives the reason
 for the HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag before it
 reads the YAML) and for a body that would create a fence (`--- !!map` after
 `%YAML 1.2`, which every version that counts accepts and rejects once it is
-split); the indented fences stay as written until they are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-YAML uses the shared positive indentation minimum at tabWidth zero. Its
-indentation carries block scalars and nested values: at zero width every version
-that counts rejects a block scalar and draws a diagram differently where a
-nested `config` value is no longer nested (see
-[Frontmatter](./compatibility.md#frontmatter) and the rows of
+split); the indented fences stay as written. YAML uses the shared positive
+indentation minimum at tabWidth zero. Its indentation carries block scalars and
+nested values: at zero width every version that counts rejects a block scalar
+and draws a diagram differently where a nested `config` value is no longer
+nested (see [Frontmatter](./compatibility.md#frontmatter) and the rows of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 If textBeforeHeader is present, keep the complete prefix, including leading LF,
 passed trivia, second-scan forms and real/retained order. The shared keepsPrefix

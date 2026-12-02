@@ -352,7 +352,7 @@ U+2028, and U+2029. Before a comment,
 for a wide space, as under [Comments](#comments). After a comment, and for
 U+2028 and U+2029, no rule gives that form: no other diagram type has a type
 tag, and the printers that [Comments](#comments) cites print these characters
-before a comment differently. The released form stays until it is decided (see
+before a comment differently. One space is printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
@@ -686,8 +686,8 @@ body of a note or of a `data` block that no frame reads as written where the
 rules below keep a body; neither is the form that rule 1 gives. Which form such
 a body gets is not decided where the aligned form, or the form that keeps the
 nesting of the lines and moves them together, may read better than the written
-one: that question is on the list of undecided forms (D35), and the released
-form stays until it is decided (see
+one: that question is on the list of undecided forms (D35), and the body is
+aligned or kept as written as described above (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Use `2 * tabWidth` spaces when an ordinary header continuation remains, putting
 the body one further step inside its opening line, as
@@ -1280,8 +1280,8 @@ as line terminators, not as whitespace, so rule 1 gives no form for them, and
 the printers above print them otherwise: before U+2028 or U+2029, sequence,
 journey, and timeline keep the line as written where a statement follows the
 comment and put the comment on a line of its own where the text ends. So no rule
-gives the form of U+2028 and U+2029 before a comment, and the form that the
-released version prints, one space, stays until it is decided (see
+gives the form of U+2028 and U+2029 before a comment, and one space is printed
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 When units split into separate lines, attach intervening inline comments to the
 following unit, in the same direction as directives. Keep marks, contents,

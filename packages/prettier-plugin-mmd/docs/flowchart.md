@@ -1069,8 +1069,7 @@ up no column. Where successive lines have the same width before the colon
 in one column with one space already, so the longer run adds width and aligns
 nothing. No rule gives the form of lines of different widths before the colon
 whose longer runs put the colons in one column (`linkStyle 0 fill    : red` and
-`linkStyle 1,2 fill  : blue`), so the form that the released version prints, one
-space, stays until it is decided (see
+`linkStyle 1,2 fill  : blue`), so one space is printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 A version that counts makes the style of the label of a link from the styles of
 the link and puts `color:` in the place of the first `fill:` in them, or, in a
@@ -1494,8 +1493,8 @@ the id of the edge and not a mark between two things
 form either: [agentflow](./agentflow.md#arrows) and
 [usecase](./usecase.md#relationship-labels-and-ids) print an edge id as this
 page does, and no other diagram type has one. Rule 3 gives no form either, since
-it decides spellings and not whitespace, so no rule gives this form, and the
-released form stays until it is decided (see
+it decides spellings and not whitespace, so no rule gives this form, and an edge
+id touches its `@` and the arrow (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds] [fixture:
@@ -3351,8 +3350,8 @@ printed `x = a; /*c*/`), and one between two block comments
 directive can be another directive: `A   %%{x}%%   %%{y}%%` is printed
 `A %%{x}%% %%{y}%%`. A U+2028 or U+2029 in that run becomes the space too,
 beside a unit or beside another directive, with the same Db and the same
-drawing; no rule gives this form, and the form of the released version stays
-until one is decided (see
+drawing; no rule gives this form, and a U+2028 or U+2029 in that run is printed
+as one space (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: directives/line-edge-whitespace] [fixture:

@@ -1522,8 +1522,9 @@ Comments and directives keep line breaks without freezing structural columns:
 continuations and intervening trivia stand one level deeper. This applies to
 block headers, fields, relationships and other statements. The line that holds
 the name and the `{` of a block stands at the level of its statement. No rule of
-[How the printed form is decided](./printed-form.md) gives these levels, so the
-form that the released version prints stays until they are decided (see
+[How the printed form is decided](./printed-form.md) gives these levels, so
+continuations and intervening trivia stand one level deeper, and the line that
+holds the name and the `{` of a block stands at the level of its statement (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Whitespace inside values and before the first line break of each gap stays.
 After the `-` of a relation, before such a line break, it is needed: every
@@ -2106,10 +2107,9 @@ requirementDiagram
 U+2028 and U+2029 are whitespace between the units of a requirement diagram and
 characters of a name, a value, and a string. Between statements they are printed
 as a line break, putting the statements on lines of their own; no rule gives
-this form, so the form that the released version prints stays until it is
-decided under
+this form, so a line break is printed between statements (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
-(see [Statements one per line](#statements-one-per-line)). A gap inside a
+and [Statements one per line](#statements-one-per-line)). A gap inside a
 statement that holds one is printed as written, and so is a text: a name, a
 class, a value, and an accessibility text keep them. Rule 1 names no mark for a
 gap that holds one, so

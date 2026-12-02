@@ -2121,7 +2121,9 @@ title, an `accTitle:` line, or an `accDescr:` line that holds a U+2028 or a
 U+2029 with a directive and a comment, the whitespace around the separators and
 between the directive and the comment is printed in forms that depend on each
 character beside each separator, and an `accDescr:` line differs from the other
-two. The forms that the released version prints stay until they are decided (see
+two. The whitespace around the separators and between the directive and the
+comment is printed according to each character beside each separator, with an
+`accDescr:` line differing from the other two (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 Where the last directive holds a line break or a `;` (`%%{init: {`, a line

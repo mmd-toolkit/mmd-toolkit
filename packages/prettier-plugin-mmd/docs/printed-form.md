@@ -93,8 +93,7 @@ or the place prints it alike (JavaScript, CSS, HTML, YAML, and Markdown, for
 example), each of them that has it. A language in which the character is no
 whitespace, because it stays a character of a value or of a text or the language
 rejects it, counts as printing it otherwise. Where they differ, no rule gives a
-form, and the form that the released version prints stays until it is decided
-(see
+form (see
 [Where none of these rules gives a form](#4-where-none-of-these-rules-gives-a-form)).
 A form feed after a keyword is one space in JavaScript (`return\u000cx` is
 printed `return x`) and in CSS (`@media\u000cscreen` is printed `@media screen`)
@@ -170,8 +169,7 @@ does not, in a kind that
 allows. The alignment is not the form that this row gives. Which form such lines
 get is not decided where the aligned form, or the form that keeps the nesting of
 the lines and moves them together, may read better than the written one: that
-question is on the list of undecided forms (D35), and the released alignment
-stays until it is decided (see
+question is on the list of undecided forms (D35) (see
 [Where none of these rules gives a form](#4-where-none-of-these-rules-gives-a-form)).
 Three kinds of lines hold their indentation in the Db, and every version that
 counts and accepts them draws them the same whatever it is: the later lines of a
@@ -489,8 +487,7 @@ documentation of the pinned mermaid.js use at least twice as often as any other:
 `"CUSTOMER" ||--o{ "ORDER" : places` in an ER diagram is printed
 `CUSTOMER ||--o{ ORDER : places`. Where no form is used that often, or the
 examples use none, rule 3 gives no form, and the spelling is kept as written
-until a form is decided under
-[rule 4](#4-where-none-of-these-rules-gives-a-form).
+(see [rule 4](#4-where-none-of-these-rules-gives-a-form)).
 
 The name of a header with and without `-beta` is an exception. Where every
 version that counts and has the diagram type reads both names and draws them the

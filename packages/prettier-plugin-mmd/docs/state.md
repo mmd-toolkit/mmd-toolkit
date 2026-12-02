@@ -93,8 +93,9 @@ Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
 line breaks; the brace aligns with the state keyword, and the intervening trivia
 stands one level deeper. The line that holds the `{` of a block, with its name
 or on a line of its own, stands at the level of its statement. No rule of
-[How the printed form is decided](./printed-form.md) gives these levels, so the
-form that the released version prints stays until they are decided (see
+[How the printed form is decided](./printed-form.md) gives these levels, and the
+brace stands at the level of its statement while the intervening trivia stands
+one level deeper (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: composite-states/split] [fixture:
@@ -1140,7 +1141,8 @@ margins of the later lines,
 written, as Prettier keeps the text inside a template literal of JavaScript, and
 the alignment of a later line is not the form that rule 1 gives. Which form the
 later lines get is a question of the list of undecided forms (D35), and the
-released alignment stays until it is decided (see
+later lines of an eligible paragraph stand one level deeper than the line of
+`note` (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The first line, whose margin mermaid.js trims, is a line inside a block of rule
 1, one level deeper than the line of `note`. Both texts of each fixture of this

@@ -324,8 +324,8 @@ node-text/ignored-semicolon-before-shape-kept-at-end-of-text]
 
 Elsewhere the `;` is left out with the whitespace around it: `style:#a ;[x]` is
 printed `style:#a[x]`, the same node. No rule gives this form, and it is a
-question of the list of undecided forms (D17), so the released form stays until
-it is decided (see
+question of the list of undecided forms (D17), so the `;` is left out with the
+whitespace around it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: node-text/ignored-semicolon-before-shape-dropped] [fixture:

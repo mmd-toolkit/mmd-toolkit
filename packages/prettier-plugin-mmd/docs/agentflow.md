@@ -705,8 +705,8 @@ before the colon (`classDef c stroke   : red` and `classDef d stroke   : blue`),
 their colons stand in one column with one space already, so the longer run adds
 width and aligns nothing. No rule gives the form of lines of different widths
 before the colon whose longer runs put the colons in one column
-(`classDef c stroke   : red` and `classDef dd stroke  : blue`), so the form that
-the released version prints, one space, stays until it is decided (see
+(`classDef c stroke   : red` and `classDef dd stroke  : blue`), so one space is
+printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
