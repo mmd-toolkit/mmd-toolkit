@@ -319,7 +319,9 @@ which is another chart. Units apart cannot be joined, either: `title ba r` is
 the title `bar`, which `title bar` is not, since `bar` is a keyword. So the
 printer changes the amount of whitespace and nothing else, and one space is the
 least that keeps the units apart. The same holds between the title of an axis
-and the data after it, and between the words of a category.
+and the data after it, and between the words of a category; for the axis title
+and its data, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space between values that follow one another where they were written apart.
 
 [fixture: text-units/title-words-apart] [fixture:
 text-units/title-words-apart-by-a-tab] [fixture: text-units/words-touching-kept]
@@ -451,7 +453,8 @@ or not, is not read as part of it (`1-->-2` and `1 --> -2` have the same range).
 The documentation of mermaid.js writes the arrow with spaces. A title without
 quotes before the range follows [Text units](#text-units): it touches the range
 where it was written touching (`x-axis Title1 --> 5`), and one space apart
-otherwise.
+otherwise, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space between values that follow one another.
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side] [fixture:

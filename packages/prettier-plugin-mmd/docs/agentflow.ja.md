@@ -696,6 +696,10 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
+`:` の前の空白 1 つは後ろの空白 1 つとそろい、
+`stroke   : red` の長い空白の連続はどの列もそろえません。
+
+[fixture: single-space-gaps/stroke-colon-gap-run]
 [fixture: single-space-gaps/link-style-stroke-before-colon-kept]
 [fixture: single-space-gaps/class-def-stroke-before-colon-kept]
 

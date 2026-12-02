@@ -10862,7 +10862,10 @@ backslashes and continuation columns. A link's grammatical label-opening `;`
 attaches to the preceding component, and everything after it through the
 physical line end is the label: a label of whitespace only stays as written, and
 in a label with text each run of spaces and tabs, also at its ends, is printed
-as one space (see [Semicolon labels](./wardley.md#semicolon-labels)). Bare `;`
+as one space (see [Semicolon labels](./wardley.md#semicolon-labels)). The
+exterior spaces between names, ports and arrows separate `Source` and `Target`
+from their marks, so the names can be found without taking apart a run such as
+`Source+<+' keep flow '<>Target+>` (see [Links](./wardley.md#links)). Bare `;`
 rejects. The shared textual-prefix protection excludes that opener; further
 semicolons protect their segment and whole crossing values/trivia. Keep both
 labels and ports even when only one affects the Db.

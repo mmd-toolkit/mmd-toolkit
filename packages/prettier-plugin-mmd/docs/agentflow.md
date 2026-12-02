@@ -699,8 +699,11 @@ the commas between the ordinary link styles. In a `linkStyle` or a `classDef`,
 which can reach a link, a name that ends with `stroke` keeps whether whitespace
 stands between it and the `:`, a run of whitespace becoming one space (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+The single space before the colon matches the one after it; the longer run in
+`stroke   : red` lines up no column.
 
-[fixture: single-space-gaps/link-style-stroke-before-colon-kept] [fixture:
+[fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
+single-space-gaps/link-style-stroke-before-colon-kept] [fixture:
 single-space-gaps/class-def-stroke-before-colon-kept]
 
 A `style` styles a node, and uses the one form. Prettier prints a comma with no
