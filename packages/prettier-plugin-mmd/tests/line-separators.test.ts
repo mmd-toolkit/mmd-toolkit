@@ -5888,6 +5888,29 @@ async function expectKept(
   ).toEqual(dbBefore)
 }
 
+it("flowchart description block before a removed comment after U+2029", async () => {
+  await expectKept(
+    "flowchart TD\naccDescr {a}\u2029%% c\n",
+    "flowchart TD\n  accDescr: a\n  %% c\n",
+  )
+})
+
+/**
+ * Interior comment characters follow rule 1's text-after-the-mark rule
+ * (docs/pie.md, Line terminators and unicode).
+ */
+describe("characters inside comment text", () => {
+  it.each([
+    [
+      "pie: comment-interior-nbsp-bom",
+      'pie\n%% c\u00a0\ufeff d\n"A":1\n',
+      'pie\n  %% c\u00a0\ufeff d\n  "A": 1\n',
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 /**
  * Each example is a timeline with U+2028 or U+2029: they are whitespace
  * between the units, so a gap between statements that holds one is printed as

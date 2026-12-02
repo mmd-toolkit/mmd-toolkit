@@ -2064,7 +2064,10 @@ The YAML is kept as written when Prettier cannot read it.
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-A comment line between the frontmatter and the header is kept.
+A comment line between the frontmatter and the header is kept, although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose row The end of
+a line gives no whitespace there, gives a comment line without trailing spaces,
+which the released version does not print.
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 

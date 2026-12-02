@@ -241,6 +241,8 @@ axis・curve・options の群には可視改行を追加しません。
 [Global directives](#global-directives)のとおりに印字します。
 隠れた形のある隙間は、
 書かれた接触を保ちます（[Hidden forms](#hidden-forms)を参照）。
+`axis North %%{!x}%%  , South` の `%%{!x}%%` とカンマの間の空白 2
+個を削除すると、対象にする版はどれも `South` 軸のない図を描くためです。
 
 [fixture: radar/groups-and-commas/axis-comma]
 
@@ -249,6 +251,8 @@ axis・curve・options の群には可視改行を追加しません。
 [fixture: radar/groups-and-commas/options-comma]
 
 [fixture: radar/groups-and-commas/entry-comma]
+
+[fixture: radar/groups-and-commas/hidden-before-comma-gap-kept]
 
 [corpus fixture: radar/gram-axis-before-comma-visible]
 
@@ -2884,7 +2888,12 @@ Prettier がブロックの中の行をそう印字するためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-印、本文、末尾の空白を保ちます。
+印、本文、末尾の空白を保ちますが、行末の空白より前の本文については、
+「コメントの本文は、印の後から、先頭の空白と中の空白の連なりも含めて、
+書かれたまま印字する」と述べる
+[規則 1](./printed-form.ja.md#1-記号の横の空白)によります。
+この本文には、
+印の `%%` に続くコメントの本文である `%%%` の 3 つ目の `%` も含みます。
 図固有のコメントは物理 EOL で終わり、LS・PS は内容のままです。
 先に始まった文字列と説明がパーセントの文字を所有する場合もあります。
 除去された共通領域は完全な原文と継続列を保ちます。
@@ -3117,8 +3126,9 @@ radar-beta%%{}%% axis A%%{}%%
 `textBeforeHeader` があれば、見出しキーワードまでの前置部分全体を保ちます。
 先頭 LF、コメントの列、渡された単独行の注釈類、再走査の形、
 実際の・隠れた YAML の順を含みます。
-共有の `keepsPrefix` で、無視された YAML のフロントマターへの昇格を防ぎます。
-title と設定が変わりうるためです。
+`title: Ignored title` の隠れた YAML の前の先頭 LF を削除すると、
+対象にする版はどれも、
+書かれた形では描かないタイトル `Ignored title` を描くためです。
 普通のコメントだけの前置部分は最上位の整形を使います。
 
 [fixture: radar/retained-prefix/retained-leading-lf]

@@ -291,10 +291,17 @@ holds `direction`; the statements of such a line stay together on it. A block on
 it is printed as a block. An attribute on the line of its `{` stays there where
 that line is one of these lines: after one space where the source has whitespace
 between the `{` and the attribute (a run of spaces and tabs becomes one space),
-and touching the `{` where it touches it. The spaces and tabs after a `{` that
-ends its line are dropped. A block written on one line stays on one line, with
-one space before its `}` (`T {int a}` is `T {int a }`), except on a line that
-holds a `;`, where its `}` goes to a line of its own.
+and touching the `{` where it touches it; though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it a line of its own, as [state](./state.md#composite-states) splits a nonempty
+body into lines, the released version does not print that form. The spaces and
+tabs after a `{` that ends its line are dropped. A block written on one line
+stays on one line, with one space before its `}` (`T {int a}` is `T {int a }`),
+except on a line that holds a `;`, where its `}` goes to a line of its own;
+though [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+puts the attributes of a nonempty body on lines between its opening and closing
+braces, as [state](./state.md#composite-states) splits a body written on one
+line, the released version does not print that form.
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
@@ -3714,7 +3721,11 @@ class definition]
 
 Of an entity with a nonempty attribute block over several lines, what is printed
 as written is the line that opens the block, with what follows the `{` on it,
-and the lines that an attribute that starts there goes on over.
+and the lines that an attribute that starts there goes on over; though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) moves
+the first attribute off the opening line, as
+[state](./state.md#composite-states) splits a nonempty body into lines, the
+released version does not print that form.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the later
 attributes one level deeper than the statement's line and the separate `}` at
 that line's level, as Prettier prints the lines inside a block. The attributes
@@ -3883,9 +3894,11 @@ attribute name]
 An entity header, a subgraph header, or a class definition with a comment line
 after U+2028 or U+2029 keeps the whitespace and the line breaks of that span as
 written: mermaid.js removes the comment line and its preceding whitespace,
-joining the continuation to the text before the separator. With a line feed in
-place of the separator, the continuation stands on a line of its own, and the
-versions of mermaid.js that count reject the text (see
+joining the continuation to the text before the separator, and every version
+that counts rejects replacing the separator-containing gap before the comment
+with one ASCII space in the U+2028 entity-header case. With a line feed in place
+of the separator, the continuation stands on a line of its own, and the versions
+of mermaid.js that count reject the text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The colors of a class definition on it are printed as under [Colors](#colors).
 

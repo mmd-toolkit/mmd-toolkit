@@ -5701,8 +5701,10 @@ block diagram accepts only an empty block, an ishikawa diagram reads both forms
 as nodes and gives the description no text, and an event modeling diagram stores
 the token as it is written, so that the description is ` accDescr {a}` in one
 form and ` accDescr: a` in the other. A block with a text of one line is printed
-in the form with the colon, on a line of its own: `accDescr {a}`,
-`accDescr { a }`, and `accDescr{ a }` become `accDescr: a`.
+in the form with the colon, on a line of its own, under
+[rule 3](./printed-form.md#3-a-spelling), which takes the spelling used at least
+twice as often as any other in the examples: `accDescr {a}`, `accDescr { a }`,
+and `accDescr{ a }` become `accDescr: a`.
 [ER diagrams](./er.md#statements-one-per-line) and
 [sequence diagrams](./sequence.md#statements-one-per-line) print each statement
 on a line of its own.
@@ -5759,13 +5761,13 @@ flowchart, an agentflow, and a swimlane diagram, is accepted and drawn the same,
 with the same description, by every version that counts for each of them, so no
 version asks for the whitespace of the other form.
 
-[fixture: class/multi-line-values/block-with-directive-before-the-text]
-[fixture: class/multi-line-values/colon-with-directive-before-the-text]
-[fixture: pie/accessibility-lines/block-with-directive-before-the-text]
-[fixture: pie/accessibility-lines/colon-with-directive-before-the-text]
-[fixture: flowchart/accessibility-lines/block-with-directive-before-the-text]
-[fixture: agentflow/accessibility/block-with-directive-before-the-brace]
-[fixture:
+[fixture: class/multi-line-values/block-text-on-one-line-padded] [fixture:
+class/multi-line-values/block-with-directive-before-the-text] [fixture:
+class/multi-line-values/colon-with-directive-before-the-text] [fixture:
+pie/accessibility-lines/block-with-directive-before-the-text] [fixture:
+pie/accessibility-lines/colon-with-directive-before-the-text] [fixture:
+flowchart/accessibility-lines/block-with-directive-before-the-text] [fixture:
+agentflow/accessibility/block-with-directive-before-the-brace] [fixture:
 flowchart/accessibility-lines/swimlane-block-with-directive-before-the-brace]
 [fixture: flowchart/accessibility-lines/colon-with-directive-before-the-text]
 [fixture: flowchart/accessibility-lines/block-tight-text] [fixture:
@@ -5804,8 +5806,10 @@ pie/accessibility-lines/block-with-directive-inside-the-text]
 The tests for line breaks, separation from `direction`, and treeView box
 characters read the diagram text, after directives and the whitespace they take
 are removed. A line break or box character inside a closed directive therefore
-does not keep the braces. A directive before the opening brace follows the same
-rule when deciding whether the block is on one line.
+does not keep the braces: [rule 3](./printed-form.md#3-a-spelling) gives the
+remaining one-line description the colon spelling used at least twice as often
+as any other in the examples counted above. A directive before the opening brace
+follows the same rule when deciding whether the block is on one line.
 
 [fixture: flowchart/accessibility-lines/block-hidden-line-break] [fixture:
 flowchart/accessibility-lines/block-hidden-direction-gap] [fixture:
@@ -5814,11 +5818,14 @@ treeview/description-blocks/block-hidden-box-glyph] [test: accessibility blocks:
 pie separator-inside-directive-converted]
 
 A common comment region after the closing brace is removed before the diagram
-reads the statement, so it does not prevent the colon form. A `;` that the line
+reads the statement, so it does not prevent the colon form that
+[rule 3](./printed-form.md#3-a-spelling) gives as the spelling used at least
+twice as often as any other in the examples counted above. A `;` that the line
 rule ignores after the brace does not count as a following statement either; its
 written source is retained after the description.
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
+[test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
 
 A comment that starts with a `%%` after the `}` stays after the text in the
@@ -5844,25 +5851,29 @@ not is printed in the form with the colon too, with the statement after its `}`
 on a line of its own, so that `A["x;y"] accDescr {`, `d`, and `} Z` are
 `A["x;y"] accDescr: d` and `Z` at once, and not the block the first time and the
 form with the colon the second. Where the line that the block ends on keeps its
-statements together, as in `} B["x;y"]`, the block stays. A block on a line that
-keeps its statements together is printed in the form with the colon where it is
-the last statement of the line and only whitespace, comments, and directives
-follow it: `A --> B; accDescr {a;b}` is `A --> B; accDescr: a;b`, and in a C4
-diagram a block after an empty block, `accDescr {}accDescr {D}`, is
-`accDescr {}accDescr: D`. A `;` that stays on the line after the block, with a
-comment or a directive after it, is none of these: the line rule of mermaid.js
-does not ignore it, and the form with the colon would read it as a character of
-the text, so the block stays (`accDescr {style:#x}; %% #a;` in a quadrant
-diagram, `accDescr {D}; %% c` in an XY chart, `accDescr {style:#x} ; %% #a;` in
-an agentflow diagram). A `;` that a statement after the block holds is none of
-these: that statement is printed on a line of its own with its `;`, and the
-block is printed in the form with the colon
-(`accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` and
+statements together, as in `} B["x;y"]`, the block stays, because every version
+that counts reads the flowchart line `accDescr: d B["x;y"]` as the description
+`d B["x;y"]` with no vertex `B`, where the block has description `d` and vertex
+`B`. A block on a line that keeps its statements together is printed in the form
+with the colon where it is the last statement of the line and only whitespace,
+comments, and directives follow it: `A --> B; accDescr {a;b}` is
+`A --> B; accDescr: a;b`, and in a C4 diagram a block after an empty block,
+`accDescr {}accDescr {D}`, is `accDescr {}accDescr: D`. A `;` that stays on the
+line after the block, with a comment or a directive after it, is none of these:
+the line rule of mermaid.js does not ignore it, and the form with the colon
+would read it as a character of the text, so the block stays
+(`accDescr {style:#x}; %% #a;` in a quadrant diagram, `accDescr {D}; %% c` in an
+XY chart, `accDescr {style:#x} ; %% #a;` in an agentflow diagram). A `;` that a
+statement after the block holds is none of these: that statement is printed on a
+line of its own with its `;`, and the block is printed in the form with the
+colon (`accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` and
 `accDescr {x} activate A; %% c` in a sequence diagram,
 `accDescr {x} r = "a"; %% c` in a railroad diagram). In a treeView diagram drawn
 with branch characters (a box), the characters of the drawing before the keyword
 and between the keyword and the `{` are redrawn, not printed, so they do not
-keep the block.
+keep the block: [rule 3](./printed-form.md#3-a-spelling) gives the nonempty
+one-line description the colon spelling used at least twice as often as any
+other in the examples counted above.
 
 [fixture: architecture/description-blocks/block-then-comment] [fixture:
 cynefin/description-blocks/block-then-comment] [fixture:
@@ -5996,8 +6007,11 @@ block holds, or would not be read as the block is:
   [Lines that hold a `;`](#lines-that-hold-a-): a C4 line that holds a block
   beside an empty block is such a line). The printer writes such a block with
   the colon only where it stands on one line and its line does not keep its
-  statements together; elsewhere it prints the block as a block, and a second
-  pass changes nothing.
+  statements together, because in a flowchart every version that counts reads
+  `accDescr: %%{init: {}}%%a;b A` as the description `a;b A` with no vertex `A`,
+  where `accDescr { %%{init: {}}%% a;b } A` has description `a;b` and vertex
+  `A`; elsewhere it prints the block as a block, and a second pass changes
+  nothing.
 
   [fixture:
   flowchart/accessibility-lines/block-with-directive-before-the-text-over-lines]
@@ -6129,10 +6143,20 @@ flowchart/accessibility-lines/empty-block-directive-line-kept]
 
   Where the statement before the block is printed on a line of its own, or the
   rule ignores the same `;` in both forms, the block is printed in the form with
-  the colon.
+  the colon under [rule 3](./printed-form.md#3-a-spelling), which takes the
+  spelling used at least twice as often as any other in the examples counted
+  above, except in the following case. In the flowchart
+  `A["style:#x"]; accDescr {d;e}`, the braces mark the extent of the
+  description; in `A["style:#x"]; accDescr: d;e`, the line has already used a
+  `;` to separate statements, so the `;` inside `d;e` looks like another
+  statement separator. This form corrects the form of
+  [rule 3](./printed-form.md#3-a-spelling), as AGENTS.md (item 4) says of a rule
+  whose form reads worse than another form that draws the same.
 
   [fixture:
   flowchart/accessibility-lines/block-text-semicolon-after-plain-text-converted]
+  [fixture:
+  flowchart/accessibility-lines/block-semicolon-after-statement-separator-extent-kept]
   [fixture:
   er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-statement-after-brace]
   [fixture:
@@ -6232,10 +6256,14 @@ colon. An architecture, packet, radar, railroad, cynefin, wardley, and info
 diagram was drawn the same with both forms in every version that accepts the
 input. So a block with a comment after the `}` stays a block in a pie chart and
 a gitGraph, with its text padded, and in the diagram types that take the `%%` as
-part of the text, and is printed in the form with the colon in the others.
+part of the text, and is printed in the form with the colon in the others,
+including info, under [rule 3](./printed-form.md#3-a-spelling), which gives a
+nonempty one-line description the colon spelling because it takes the spelling
+used at least twice as often as any other in the examples counted above.
 
 [fixture: pie/description-blocks/block-then-comment] [fixture:
-gitgraph/title-and-common-values/block-then-comment-kept]
+gitgraph/title-and-common-values/block-then-comment-kept] [fixture:
+info/comments/comments-inline]
 
 ### The quotes of a text
 

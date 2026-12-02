@@ -146,6 +146,14 @@ journey には文を区切るものがなく（diagrams/journey.md、図と文�
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
 同じ行の 2 つの文の間のディレクティブは、後ろの文と一緒に置きます。
+指令の前にある、空でない 1 行の説明ブロックは、
+[規則 3](./printed-form.md#3-a-spelling)によってコロンの形にします。
+この規則は、固定された mermaid.js の例で、
+ほかのどの形よりも 2 倍以上使われる綴りを選びます。
+例はコロンの形を 3 回使い、1 行のブロックは使っていません。
+数え方は、
+[1 行の説明ブロック](./compatibility.md#a-description-block-on-one-line)
+を参照してください。
 
 [fixture: statements-one-per-line/directive-after-statement]
 
@@ -163,6 +171,21 @@ mermaid.js の行の規則は、`style`、その後の `:`、
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 [fixture: statements-one-per-line/protected-description-task-gap]
+
+`accDescr { style:#x } A ; : 5` では、`A ; : 5` を `A;: 5` にします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+の手順 3 により、タスクの最初のコロンを前に接する形にします。
+一方の形がもう一方の 2 倍以上書かれるならその形を印字するという規定で、
+数えたタスクのコロン 10
+個はすべて前に空白がありません（[タスクのデータ](#タスクのデータ)）。
+タスクのデータが残す余白は、コロンの直前の 2 つ以上の空白かタブで、
+`A ; : 5` でそこに立つのは `;` の後の空白 1 つだけなので、
+このタスクは余白を持ちません。
+
+[fixture: statements-one-per-line/ignored-semicolon-before-task-colon]
+[fixture: statements-one-per-line/ignored-semicolon-before-padded-task-colon]
+[fixture: statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
 
 入力
 ([statements-one-per-line/description-block-then-task-input.mmd](../tests/fixtures/journey/statements-one-per-line/description-block-then-task-input.mmd)):

@@ -158,6 +158,12 @@ which is then an event statement (see [Event statements](#event-statements)).
 statements-one-per-line/empty-description-block-then-event]
 
 A directive between two statements on a line moves with the statement after it.
+The nonempty one-line description block before the directive takes the colon
+form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
+used at least twice as often as any other in the examples of the pinned
+mermaid.js: these examples use the colon three times and a one-line block never
+(see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: statements-one-per-line/directive-after-statement]
 
@@ -1632,14 +1638,21 @@ directives/statement-after-directive-line]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. The nonempty one-line description blocks before the
+directives take the colon form under [rule 3](./printed-form.md#3-a-spelling),
+which selects the spelling used at least twice as often as any other in the
+examples of the pinned mermaid.js: these examples use the colon three times and
+a one-line block never (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: timeline/directives/whitespace-on-both-sides-collapsed]
 
 A directive between two units stays in its authored gap, placed as under
-[Directives](#directives). Structural continuation columns follow
-[Multi-line statements](#multi-line-statements). A directive inside a value is
-part of that text.
+[Directives](#directives); before a directive after an event and before the next
+colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one
+space before a comment between two things. Structural continuation columns
+follow [Multi-line statements](#multi-line-statements). A directive inside a
+value is part of that text.
 
 [fixture: directives/between-units] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]

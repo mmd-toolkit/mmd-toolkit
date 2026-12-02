@@ -317,7 +317,9 @@ Retain an absent label, an empty quoted label and a whitespace-only label as
 distinct authored forms. For a whitespace-only transition label, mermaid.js
 records the space, while an empty or absent label has no label field in the Db.
 Removing that space would change the label, so a whitespace-only label stays.
-Hidden and global trivia gaps override ordinary spacing.
+Hidden and global trivia gaps override ordinary spacing; before the label colon,
+a space between the endpoint name and a global directive keeps the name separate
+from the directive instead of joining them as `clear%%{wrap}%%`.
 
 [corpus fixture: cynefin/db-empty-texts]
 
@@ -922,9 +924,13 @@ cynefin-beta
 
 When textBeforeHeader is nonempty, use the shared keepsPrefix rule to retain the
 complete prefix through the header keyword. Preserve leading LF, passed trivia,
-second-scan directives and real/retained YAML order. Cleaning that prefix can
-promote ignored YAML to effective frontmatter, changing the title, configuration
-or acceptance in every version of mermaid.js that counts (see
+second-scan directives and real/retained YAML order, with the leading LF before
+ignored YAML kept under
+[the rule for versions that count](./printed-form.md#the-versions-of-mermaidjs-that-count),
+which keeps a form when a counting version reads or draws its alternative
+differently. Cleaning that prefix can promote ignored YAML to effective
+frontmatter, changing the title, configuration or acceptance in every version of
+mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: cynefin/retained-prefix/prefix-retained-yaml]

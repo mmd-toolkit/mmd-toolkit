@@ -439,11 +439,21 @@ mermaid.js はそれを拒否します。
 
 [fixture: header/directive-glued-to-the-header]
 
-ヘッダーの前のコメント行と指令の行、後ろのコメント行は、その場所に残します。
+ヘッダーの前のコメント行と指令の行、後ろのコメント行は、その場所に残しますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) の「行末」の行は、
+そこに空白を置かず、ヘッダーの前のコメント行の末尾の空白を除く形を与えるのに、
+公開版はその形を印字しません。
+ヘッダーの前の指令については、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[空行](#空行)のとおりにテキストの先頭の空行を除きます。
+ヘッダーの後のコメント行は、同じ規則の「ブロックの中の行」の行により、
+周りの行と同じ段、
+つまりレコードと同じ第 1 列に置きます（[インデント](#インデント) を参照）。
 
 [fixture: header/comment-line-before-the-header]
 [fixture: header/directive-line-before-the-header]
 [fixture: header/comment-lines-after-the-header]
+[fixture: header/directive-leading-blank-line]
 
 入力
 ([header/leading-whitespace-dropped-input.mmd](../tests/fixtures/sankey/header/leading-whitespace-dropped-input.mmd)):
