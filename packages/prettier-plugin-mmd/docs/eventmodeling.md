@@ -683,10 +683,12 @@ deeper than the line that opens the block, as
 The released version aligns the body of a `data` block that a frame reads, a
 change of the Db of the kind that the exception below defines, and keeps the
 body of a note or of a `data` block that no frame reads as written where the
-rules below keep a body; neither is the form that rule 1 gives. Which form a
-body with lines at several margins gets is a question of the list of undecided
-forms (D35), and the released form stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+rules below keep a body; neither is the form that rule 1 gives. Which form such
+a body gets is not decided where the aligned form, or the form that keeps the
+nesting of the lines and moves them together, may read better than the written
+one: that question is on the list of undecided forms (D35), and the released
+form stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Use `2 * tabWidth` spaces when an ordinary header continuation remains, putting
 the body one further step inside its opening line, as
 [sequence](./sequence.md#indentation) and [state](./state.md#indentation) stand
