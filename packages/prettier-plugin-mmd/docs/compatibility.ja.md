@@ -6889,9 +6889,6 @@ mermaid.js は、前に空白がないとき、
 文字の後ろにほかの空白があるときは、`;` を残します。
 block 図はコメント行の後ろまで読み続けないので、`;` とその文字を削除し、
 `classDef c fill: coral` と印字します。
-文末の `;` を削除するのは、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: block style terminators and U+2028 and U+2029 dropped before comments]
@@ -6902,14 +6899,14 @@ block 図はコメント行の後ろまで読み続けないので、`;` とそ�
 
 class、state、ER、requirement、block、Venn、usecase の図では、
 `classDef` と `style` の行末のセミコロンを、Db が変わらない形で削除します。
-これは、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[flowchart 図](./flowchart.ja.md#セミコロン)と
+[swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 無視される終端は直前の空白と一緒に削除し、
 その前にある閉じたディレクティブは残します。
-この文末の `;` を削除するのも、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[flowchart 図](./flowchart.ja.md#セミコロン)と
+[swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 [fixture: state/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -6932,9 +6929,9 @@ treemap の `classDef` 文は、style があり同じ条件のとき、
 
 state のスタイル文と block の `classDef` 文では、最後のスタイルの末尾の `;` が、
 そのスタイルで唯一のセミコロンで、前に空白以外のテキストがある場合に削除します。
-これは、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[flowchart 図](./flowchart.ja.md#セミコロン)と
+[swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 ほかのスタイルのセミコロンは、削除で Db が変わる形で残します。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
@@ -6997,9 +6994,9 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
 
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
 落としても何も変わらないので、落とします。
-これは、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[flowchart 図](./flowchart.ja.md#セミコロン)と
+[swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 `A-->B %%{init: {}}%% ;` は `A --> B %%{init: {}}%%` と印字します。
 
 [fixture: flowchart/semicolons/closed-directive-formatted]

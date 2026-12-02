@@ -6753,10 +6753,7 @@ which the tests compare without (see
 [Semicolons at the end of a style statement](./er.md#semicolons-at-the-end-of-a-style-statement)).
 Where other whitespace stands after the character, the `;` stays. A block
 diagram does not read on after the comment line, and drops the `;` and the
-character: the line is printed `classDef c fill: coral`. Dropping the
-statement-ending `;` is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+character: the line is printed `classDef c fill: coral`.
 
 [fixture:
 er/semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
@@ -6767,14 +6764,15 @@ and tabs after the character keeps the terminator]
 
 In class, state, ER, requirement, block, Venn and usecase diagrams, line-ending
 `classDef` and `style` semicolons are dropped where this leaves the Db
-unchanged, a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
-This includes the ignored terminator and its preceding whitespace, with a closed
-directive before it retained: dropping that statement-ending `;` is a form
-decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+unchanged. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. This includes the ignored terminator and its preceding
+whitespace, with a closed directive before it retained.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement-ending `;` too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture:
 class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -6803,10 +6801,11 @@ treemap/semicolons/class-terminator-entity-kept]
 
 State style statements and block `classDef` statements drop a final `;` from the
 last style only when it is that style's sole semicolon and follows
-non-whitespace text, a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
-Other style semicolons remain where deleting them changes the Db.
+non-whitespace text. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. Other style semicolons remain where deleting them changes the
+Db.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture:
@@ -6872,10 +6871,11 @@ one of those two things. That is the case on a line that holds
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
 
 A `;` after a directive that is closed, with no other `;`, changes nothing when
-it is dropped, so it is dropped, a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
-`A-->B %%{init: {}}%% ;` is printed as `A --> B %%{init: {}}%%`.
+it is dropped, so it is dropped: `A-->B %%{init: {}}%% ;` is printed as
+`A --> B %%{init: {}}%%`. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form.
 
 [fixture: flowchart/semicolons/closed-directive-formatted] [fixture:
 sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]

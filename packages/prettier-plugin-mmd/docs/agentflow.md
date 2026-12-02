@@ -1192,15 +1192,16 @@ agentflow-beta TB
 ### Semicolons
 
 Reuse [Semicolons](./flowchart.md#semicolons): ordinary separators and top-level
-EmptyStatements add no meaning and are dropped, a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
-Body EmptyStatements can be members and stay on their own lines. Keep them in
-both flow and global bodies, including after nested end. In mermaid.js 12.3.0,
-removing the two `;` after the nested `end` of a global removes the member `;`
-from the enclosing flow's Db. Do not flatten global membership. Kept lines and
-style statements with a final empty style and following empty description blocks
-override separator deletion.
+EmptyStatements add no meaning and are dropped.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop these separators and top-level EmptyStatements too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. Body EmptyStatements can be members and stay on their own lines. Keep
+them in both flow and global bodies, including after nested end. In mermaid.js
+12.3.0, removing the two `;` after the nested `end` of a global removes the
+member `;` from the enclosing flow's Db. Do not flatten global membership. Kept
+lines and style statements with a final empty style and following empty
+description blocks override separator deletion.
 
 [fixture: semicolons/semicolon-before-directive] [fixture:
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
@@ -1234,10 +1235,11 @@ a semicolon can change which one Mermaid ignores. A line with a semicolon inside
 a value or comment therefore keeps all its statements and semicolons together.
 The presence of whitespace between a colon and a later `#` is kept, since those
 characters select the ignored semicolon. Ordinary token gaps still format. A
-sole terminal ignored semicolon can drop when no other candidate remains, a form
-decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+sole terminal ignored semicolon can drop when no other candidate remains.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this terminal ignored semicolon too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:
@@ -1434,9 +1436,7 @@ agentflow-beta TB
 ### Comments
 
 Consecutive ordinary separators and top-level EmptyStatements before a real
-comment are removed as well, a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+comment are removed as well.
 
 [fixture: comments/repeated-separators-before-comment] [fixture:
 comments/comment-looking-values] [fixture: comments/comments-align]
@@ -1463,11 +1463,9 @@ comments/trailing-comment-semicolon-trailing-whitespace-header-and-lines]
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Agentflow recognizes real comments after
 semicolons and description closers; ordinary separator semicolons before them
-can drop, a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). At
-normal size comments continue through LS/PS until LF/EOF, and a percent pair
-inside an already-started id is id text. Label-side padding stays under Labels.
+can drop. At normal size comments continue through LS/PS until LF/EOF, and a
+percent pair inside an already-started id is id text. Label-side padding stays
+under Labels.
 
 [fixture: comments/comment-label] [fixture:
 comments/comment-label-spaces-unsafe]

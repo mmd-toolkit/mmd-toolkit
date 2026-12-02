@@ -633,10 +633,10 @@ as the paragraphs below describe, this one stays with it.
 semicolons/class-terminator-hash-dropped]
 
 Spaces, tabs, and form feeds immediately before the dropped `;` are dropped with
-it. Dropping the statement-ending `;` is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
-whitespace would end the line without it, and
+it. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop the statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. The whitespace would end the line without it, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no whitespace
 at the end of a line.
 
@@ -651,14 +651,11 @@ mermaid.js that counts draws another figure without it (see
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
-such character. Dropping this statement-ending `;` is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
-Thus `classDef zz fill:red`, U+00A0, `;` is printed `classDef zz fill: red`,
-U+00A0, and `classDef zz fill:red`, U+2028, a space, `;` is printed
-`classDef zz fill:red`, U+2028. A line that holds a U+2028 or U+2029 stays as
-written, without the `;`, and a line with such a character after a `;` that the
-line rule ignores stays as written with it.
+such character. Thus `classDef zz fill:red`, U+00A0, `;` is printed
+`classDef zz fill: red`, U+00A0, and `classDef zz fill:red`, U+2028, a space,
+`;` is printed `classDef zz fill:red`, U+2028. A line that holds a U+2028 or
+U+2029 stays as written, without the `;`, and a line with such a character after
+a `;` that the line rule ignores stays as written with it.
 
 [test: treemap spaces and tabs after U+2028 or U+2029 go with the dropped
 terminator] [test: treemap/line-terminators-and-unicode/unicode-values] [test:
@@ -738,9 +735,10 @@ comment lines after a style terminator that follows U+2028] [test: treemap style
 terminators dropped with a form feed, a space, and a tab]
 
 A directive before a `;` that the line rule ignores stays and the `;` is
-dropped, a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+dropped. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams print this form too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: semicolons/class-terminator-hash-directive-dropped]
 

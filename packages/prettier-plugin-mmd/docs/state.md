@@ -1814,11 +1814,12 @@ an escape before the style's colon.
 
 A line-ending `;` of a `classDef` or `style` statement is dropped when the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores it: no whitespace lies between the `:` and the later `#`. Dropping this
-statement terminator is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
-Removing this terminator leaves the Db unchanged, also with several styles.
+ignores it: no whitespace lies between the `:` and the later `#`.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. Removing this terminator leaves the Db unchanged, also with several
+styles.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -1844,12 +1845,12 @@ is dropped.
 
 Without a `#` in the statement, a final `;` in the last style of a `classDef` is
 dropped when that style contains no other `;` and has non-whitespace text before
-it: mermaid.js removes the first `;` of each style. Dropping this statement
-terminator is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
-`;` that ends a `style` stays, since a version that counts reads it as a state
-of its own (see
+it: mermaid.js removes the first `;` of each style.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. The `;` that ends a `style` stays, since a version that counts reads
+it as a state of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-terminators]

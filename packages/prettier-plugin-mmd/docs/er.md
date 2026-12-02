@@ -3030,11 +3030,12 @@ erDiagram
 
 A line-ending `;` of a `classDef` or `style` statement is dropped when the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores it: no whitespace lies between the `:` and the later `#`. Dropping this
-statement terminator is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
-Removing this terminator leaves the Db unchanged, also with several styles.
+ignores it: no whitespace lies between the `:` and the later `#`.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. Removing this terminator leaves the Db unchanged, also with several
+styles.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -3054,9 +3055,10 @@ is dropped.
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 Without a `#` in the statement, its terminating `;` unit is dropped, with any
-whitespace before it. Dropping this statement terminator is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+whitespace before it. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement terminator
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
 
@@ -3129,12 +3131,10 @@ after them. The `;` is handled as follows.
 - Where a statement follows the comment line, directive lines between them
   included, and nothing but U+2028, U+2029, spaces, tabs, vertical tabs, and
   form feeds stands after the first of those characters, the `;` is dropped
-  together with them. Dropping this statement terminator is a form decided under
-  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
-  `style A fill:red`, U+2028, `;`, a line break, `%% c`, a line break, and `x`
-  is printed `style A fill: red`, a line break, `%% c`, a line break, and `x`,
-  as it is where whitespace stands before the U+2028 or U+2029.
+  together with them. `style A fill:red`, U+2028, `;`, a line break, `%% c`, a
+  line break, and `x` is printed `style A fill: red`, a line break, `%% c`, a
+  line break, and `x`, as it is where whitespace stands before the U+2028 or
+  U+2029.
 - Where other whitespace stands after the first character, a no-break space for
   instance, the `;` stays, with the character and that whitespace.
 - Where the end of the text follows the comment line, nothing continues, and the
@@ -3149,9 +3149,7 @@ So wherever the `;` is dropped, the U+2028 or U+2029 before it is dropped with
 it, also where other whitespace stands between them, and the statement is
 printed as one that has neither: `style A fill:red`, U+2028, `;` is printed
 `style A fill: red` whatever follows, a statement, a comment line, or the end of
-the text. Dropping the statement terminator here too is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+the text.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]

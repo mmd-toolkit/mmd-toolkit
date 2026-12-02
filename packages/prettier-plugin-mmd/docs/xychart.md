@@ -70,9 +70,11 @@ orientation of the header stays on the header's line (see
 statements on a line moves with the statement after it. A `;` ends a statement
 as a line feed does and separates nothing once the statements are on lines of
 their own, so it is dropped, also where it stands first, twice in a row, or
-last. Dropping a statement-ending or standalone top-level `;` is a form decided
-under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+last. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop a statement-ending or
+standalone top-level `;` too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: statements-one-per-line/header-then-title] [fixture:
 statements-one-per-line/header-orientation-then-title] [fixture:
@@ -102,12 +104,12 @@ else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
 When such a line is the line of the header, the statements stay on the header's
-line. A `;` that the rule ignores at the end of the line is dropped, a form
-decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
-line that is printed has no `;` for the rule to read, so its whitespace is
-formatted as anywhere else.
+line. A `;` that the rule ignores at the end of the line is dropped.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this final ignored `;` too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. The line that is printed has no `;` for the rule to read, so its
+whitespace is formatted as anywhere else.
 
 [fixture:
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]

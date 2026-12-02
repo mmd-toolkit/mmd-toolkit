@@ -646,9 +646,9 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 [fixture: semicolons/class-terminator-hash-dropped]
 
 消す `;` の直前の空白、タブ、改ページも、一緒に消します。
-文を終える `;` を落とすのは、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[フローチャート](./flowchart.ja.md#セミコロン) と
+[スイムレーン図](./flowchart.ja.md#セミコロン) も文を終える `;` を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 `;` がなければ、その空白は行末の空白になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、行末に空白を残しません。
 
@@ -665,9 +665,6 @@ CSS はこれらを空白として読まないので、最後のスタイルの�
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 消すのは `;` と、最後のそれらの文字の後ろの空白、タブ、改ページだけです。
-この文を終える `;` を落とすのは、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 `classDef zz fill:red`、U+00A0、`;` は、`classDef zz fill: red`、
 U+00A0 と印字します。
 `classDef zz fill:red`、U+2028、空白、`;` は、`classDef zz fill:red`、
@@ -766,9 +763,9 @@ U+2028 か U+2029 が `;` の前にあり、間に空白があってもよく、
 
 行の規則が無視する `;` の前にディレクティブがあるときは、
 ディレクティブを残して `;` を消します。
-この終端を落とすのは、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[フローチャート](./flowchart.ja.md#セミコロン) と
+[スイムレーン図](./flowchart.ja.md#セミコロン) もこの形を印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons/class-terminator-hash-directive-dropped]
 

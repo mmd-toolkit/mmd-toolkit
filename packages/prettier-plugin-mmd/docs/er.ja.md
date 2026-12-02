@@ -2973,9 +2973,9 @@ erDiagram
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が無視するときに削除します。
 `:` と後の `#` の間に空白がない形です。
-この文の終端を削除する形は、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[flowchart](./flowchart.ja.md#セミコロン) と
+[swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 この終端を削除しても Db は変わらず、スタイルが複数でも同じです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
@@ -2994,9 +2994,9 @@ erDiagram
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 文に `#` がない場合は、文を終える `;` の単位も、直前の空白と一緒に削除します。
-この文の終端を削除する形は、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[flowchart](./flowchart.ja.md#セミコロン) と
+[swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
 
@@ -3071,9 +3071,6 @@ mermaid.js はコメント行を、
 - コメント行の後ろに文が続き（間に指令の行があってもよい）、
   最初のその文字の後ろに U+2028、U+2029、空白、タブ、垂直タブ、
   改ページしかないときは、それらといっしょに `;` を削除します。
-  この文の終端を削除する形は、
-  [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-  [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を見てください。
   `style A fill:red`、U+2028、`;`、改行、`%% c`、改行、`x` は、
   `style A fill: red`、改行、`%% c`、改行、`x` と印字します。
   U+2028 や U+2029 の前に空白があるときも同じです。
@@ -3091,9 +3088,6 @@ mermaid.js はコメント行を、
 間にそのほかの空白があるときも同じで、どちらもない文として印字します。
 `style A fill:red`、U+2028、`;` は、後ろに文、コメント行、
 テキストの終わりのどれが続いても、`style A fill: red` と印字します。
-ここで文の終端を削除するのも、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 `;` とコメント行の間の指令の行は、コメント行とともに取り除かれるので、
 何も変えません。
