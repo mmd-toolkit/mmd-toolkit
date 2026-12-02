@@ -1545,6 +1545,11 @@ click 文では、この改行がリンク先を保ちます。
 を参照してください。
 最終行の別の文にある `;` も、同じ判定をします。
 物理行を結ぶコメント領域とリスト区切りの U+FEFF も、元の配置を保ちます。
+物理行を結ぶコメント領域では、対象にする版はどれも、`accDescr`、U+2028、`%% c`、
+改行、`{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
@@ -1552,6 +1557,7 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/semicolon-joining-changes-link-kept]
 [fixture: multi-line-statements/comment-line-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
+[test: gantt keeps a comment region before a description opener]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
@@ -1801,6 +1807,10 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: directives/levels-around-sections]
 
 ヘッダーより前のコメント行は 1 桁目に置き、テキストの末尾のコメント行は、
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 改行を足して自分の行に残します。
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]

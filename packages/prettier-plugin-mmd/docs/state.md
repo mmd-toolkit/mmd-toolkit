@@ -1563,6 +1563,14 @@ stateDiagram-v2
   }
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/comment-before-the-header-at-the-first-column] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
@@ -1606,6 +1614,13 @@ stateDiagram-v2
   }
   Foo %%{init: {}}%%--> B
 ```
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### Colors
 

@@ -1546,7 +1546,11 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/single-percent-kept] [fixture: comments/bare-percent-lines]
 [fixture: comments/levels-around-sections]
 
-ヘッダーの前のコメント行は 1 列目に置き、
+ヘッダーの前のコメント行は 1 列目に置き、[ヘッダーより前の行は、
+書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 テキストの末尾にあるものは自分の行に残して、改行を足します。
 改行は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier はテキストを改行 1 つで終えます。

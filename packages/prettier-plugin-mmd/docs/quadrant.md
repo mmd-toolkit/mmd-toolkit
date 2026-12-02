@@ -432,12 +432,16 @@ after the `[`, around the comma, and before the `]`, and before the `:` when a
 whitespace character comes first. A point written over several lines is printed
 on one line, where the line break is whitespace to the lexer, so that each
 statement is on one line; a point with a comment line or a directive in it is
-printed with its line breaks and continuation indentation (see
-[Multi-line statements](#multi-line-statements)).
+printed with its line breaks and continuation indentation, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks (see [Multi-line statements](#multi-line-statements)).
 
 [fixture: points/line-breaks-joined] [fixture:
 points/line-break-with-a-comment-line-kept] [fixture:
 points/line-break-with-a-directive-kept] [fixture:
+points/comment-and-empty-line-kept] [fixture:
 multi-line-statements/point-over-lines-joined] [fixture:
 multi-line-statements/name-then-colon-on-the-next-line-joined]
 
@@ -1067,7 +1071,10 @@ statement stays after it, and one before the header stands at the first column.
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. A `%%` inside a title, an accessibility text, a description
 block, or a string is a character of it, and inside the brackets of a point it
-makes the input rejected.
+makes the input rejected. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-line-at-the-end] [fixture:

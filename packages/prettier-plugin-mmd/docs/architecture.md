@@ -17,7 +17,14 @@ line of their header;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the first statement its line. A header at column one is easier to find than an
 indented one. Keep empty bodies. Hidden boundaries and protected header/body
-segments take precedence; never invent a glued keyword.
+segments take precedence, though
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this gap the form printed by [sequence](./sequence.md#statements-one-per-line)
+and [ER](./er.md#statements-one-per-line) diagrams, placing the first statement
+of `architecture-beta%%{}%% group a` and its hidden prefix below the header; the
+released version does not print that form; never invent a glued keyword.
+
+[fixture: architecture/hidden-boundaries/header-and-statement]
 
 [fixture: architecture/header/header-empty]
 
@@ -4043,7 +4050,10 @@ before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding
 for attachment. Native comments end at LF/CR and keep LS/PS as content. Earlier
 values own enclosed percent text; common lines stop at it. Removed common
-regions keep complete source and continuation columns.
+regions keep complete source and continuation columns. The first column reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: architecture/comments/comment-attachments] [fixture:
 architecture/comments/inline-gap-run-before-comment]

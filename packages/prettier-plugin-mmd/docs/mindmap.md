@@ -706,7 +706,10 @@ and mark are kept as written.
 comments/at-the-end] [fixture: comments/bare-and-brace-lines] [fixture:
 comments/only-comments]
 
-A comment line before the header stands at the first column.
+A comment line before the header stands at the first column. The first column
+reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-the-header]
 

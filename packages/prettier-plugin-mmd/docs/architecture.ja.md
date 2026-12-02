@@ -18,8 +18,15 @@
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
 最初の文を置く行を決めます。
 空の本文も保ちます。
-隠れた形の境界と保護された見出し・本文の区間を優先し、
+隠れた形の境界と保護された見出し・本文の区間を優先しますが、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの隙間に与える、
+[sequence](./sequence.ja.md#1-行に-1-文) と [ER](./er.ja.md#1-行に-1-文)
+の図と同じく `architecture-beta%%{}%% group a`
+の最初の文とその隠れた接頭部を見出しの下に置く形は、
+リリース済みの版が印字しません。
 接着したキーワードを作りません。
+
+[fixture: architecture/hidden-boundaries/header-and-statement]
 
 [fixture: architecture/header/header-empty]
 
@@ -2974,6 +2981,10 @@ C" ["D
 ### Comments
 
 通常の独立コメントは本文の1段、見出し前は第1列に揃えます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のコメント行は、そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。

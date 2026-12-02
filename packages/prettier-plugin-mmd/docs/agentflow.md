@@ -699,8 +699,20 @@ the commas between the ordinary link styles. In a `linkStyle` or a `classDef`,
 which can reach a link, a name that ends with `stroke` keeps whether whitespace
 stands between it and the `:`, a run of whitespace becoming one space (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+The single space before the colon matches the one after it; the longer run in
+`stroke   : red` lines up no column. Where successive lines have the same width
+before the colon (`classDef c stroke   : red` and `classDef d stroke   : blue`),
+their colons stand in one column with one space already, so the longer run adds
+width and aligns nothing. No rule gives the form of lines of different widths
+before the colon whose longer runs put the colons in one column
+(`classDef c stroke   : red` and `classDef dd stroke  : blue`), so the form that
+the released version prints, one space, stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
-[fixture: single-space-gaps/link-style-stroke-before-colon-kept] [fixture:
+[fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
+single-space-gaps/stroke-colon-gap-run-same-width] [fixture:
+single-space-gaps/stroke-colon-gap-run-aligned] [fixture:
+single-space-gaps/link-style-stroke-before-colon-kept] [fixture:
 single-space-gaps/class-def-stroke-before-colon-kept]
 
 A `style` styles a node, and uses the one form. Prettier prints a comma with no
@@ -1491,6 +1503,13 @@ agentflow-beta TB
   B
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: comments/comments-align] [fixture: directives/directives-align]
+
 ### Directives
 
 Removal supplies no separator. Keep contents, order and continuation columns,
@@ -1536,6 +1555,13 @@ Output
 agentflow-beta TB
   %%{init: {}}%%A
 ```
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: directives/directives-align]
 
 ### Default size branches
 

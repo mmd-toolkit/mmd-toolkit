@@ -729,9 +729,10 @@ Reuse
 keep split labels, with one space on each side of each half, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for another
 mark between two things (Prettier prints `x = a+b` as `x = a + b;`). Print an
-explicit id touching `@` and its opening/sole arrow. Usecase keeps only its
-allowed split halves, markdown labels, empty quoted labels, actor source
-keywords and both endpoint occurrences; a plain label is printed in quotes (see
+explicit id touching `@` and its opening/sole arrow: spaces on both sides of `@`
+separate it from the edge id it marks. Usecase keeps only its allowed split
+halves, markdown labels, empty quoted labels, actor source keywords and both
+endpoint occurrences; a plain label is printed in quotes (see
 [Quotes](#quotes)). The `actor` keyword at a relationship source declares an
 actor; mermaid.js otherwise reads an unresolved endpoint as an implicit use
 case. Removing the keyword from an otherwise unresolved source therefore changes
@@ -1398,7 +1399,10 @@ retaining all comment text and terminal HWS.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Comments before the header stand at
-column one.
+column one. The first column reads better than the written indentation, for the
+reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: system-boundaries/boundary-header-comment-empty] [test: usecase:
 terminal-comment-tab]

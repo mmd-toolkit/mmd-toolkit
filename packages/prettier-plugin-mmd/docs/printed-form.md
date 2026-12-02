@@ -122,24 +122,27 @@ them one level deeper than the line that opens the block in JavaScript
 rule), and HTML (an element), and so for the lines of a nested mapping in YAML,
 which has no closing line. The closing line stands at the level of the opening
 line, and so does a line that closes one body and opens the next (`} else {`). A
-comment line (`// c`, `/* c */`, `# c`, `<!-- c -->`) stands at the level of the
-lines around it. The header of a diagram, a `section` line, and the domain line
-of a cynefin diagram open such a block with no closing line, as the key of a
-YAML mapping does: the lines after it stand one level deeper, up to the next
-line at the level of the line that opens it. Every line inside a block stands at
-that level, whatever it holds: a statement, a comment line, or, in these
-diagrams, a directive line (`%%{x}%%` on a line of its own), which mermaid.js
-removes before it reads the text, as it removes a comment. For the same reason,
-a directive within a line, between two units or after the last unit of a line,
-is the same kind of mark as the comment of JavaScript and CSS that can stand
-between two tokens or after the last one, a block comment (`/* c */`). Between
-two units, the whitespace beside it is that of the row A comment between two
-things, what Prettier prints beside a block comment at the same place, as
-`x = a/*c*/+b;` is printed `x = a /*c*/ + b;`, `x = [/*c*/1];` is printed
-`x = [/*c*/ 1];`, and `x = {  /*c*/  };` is printed `x = {/*c*/};`. After the
-last unit of a line, it is that of the row A comment after something on its
-line: one space before the directive and none after it at the end of the line,
-as `x = a;/*c*/` is printed `x = a; /*c*/`, `x = a;   /*c*/   ` is printed
+comment line (`// c` and `/* c */` in JavaScript, `/* c */` in CSS, `# c` in
+YAML, `<!-- c -->` in HTML) stands at the level of the lines around it. Markdown
+is not one of these languages for this row: Prettier prints the lines of an HTML
+block in Markdown as written, so a comment line there is no place where Prettier
+prints the whitespace by the kind of mark. The header of a diagram, a `section`
+line, and the domain line of a cynefin diagram open such a block with no closing
+line, as the key of a YAML mapping does: the lines after it stand one level
+deeper, up to the next line at the level of the line that opens it. Every line
+inside a block stands at that level, whatever it holds: a statement, a comment
+line, or, in these diagrams, a directive line (`%%{x}%%` on a line of its own),
+which mermaid.js removes before it reads the text, as it removes a comment. For
+the same reason, a directive within a line, between two units or after the last
+unit of a line, is the same kind of mark as the comment of JavaScript and CSS
+that can stand between two tokens or after the last one, a block comment
+(`/* c */`). Between two units, the whitespace beside it is that of the row A
+comment between two things, what Prettier prints beside a block comment at the
+same place, as `x = a/*c*/+b;` is printed `x = a /*c*/ + b;`, `x = [/*c*/1];` is
+printed `x = [/*c*/ 1];`, and `x = {  /*c*/  };` is printed `x = {/*c*/};`.
+After the last unit of a line, it is that of the row A comment after something
+on its line: one space before the directive and none after it at the end of the
+line, as `x = a;/*c*/` is printed `x = a; /*c*/`, `x = a;   /*c*/   ` is printed
 `x = a; /*c*/`, and `x = a /*c*/ /*d*/` is printed `x = a; /*c*/ /*d*/`. Where
 that last unit opens a block whose lines stand one level deeper, as a `{` does
 and as the `(` of a railroad `sequence`, `choice`, `optional`, `oneOrMore`, or

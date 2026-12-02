@@ -800,9 +800,11 @@ A direction line is `direction` and its value, with the text that mermaid.js
 does not read before and after them. The text is kept as written (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 One space stands between it and `direction`, where they were written apart, and
-between `direction` and the value; the value `lr` is printed `LR`; the other
-values keep the case in which they are written, since the examples use only `LR`
-(see
+between `direction` and the value, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+each side of a keyword between two things and between a keyword and what it
+takes; the value `lr` is printed `LR`; the other values keep the case in which
+they are written, since the examples use only `LR` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
@@ -1734,7 +1736,10 @@ Prettier prints the lines inside a block.
 comments/single-mark-lines-kept]
 
 A comment line before the header stands at the first column, and one at the end
-of a body or of the text stays on a line of its own.
+of a body or of the text stays on a line of its own. The first column reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 

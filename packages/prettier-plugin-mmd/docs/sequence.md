@@ -455,9 +455,12 @@ mermaid.js takes the whole text as the name of the box.
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/box-text-runs-collapsed]
 
-The data block of a participant, `@{ ... }`, touches its id: mermaid.js reads
-the same diagram with whitespace between them as without, so the whitespace is
-dropped, also a no-break space, an ideographic space or a byte order mark.
+The data block of a participant, `@{ ... }`, touches its id, also where a
+no-break space, an ideographic space or a byte order mark stood between them:
+some of the versions that count reject `participant A` followed by a no-break
+space and `@{ "type": "queue" }`, but accept `participant A@{ "type": "queue" }`
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: no-break space between the id of a participant and its data block] [test:
 byte order mark between the id of a participant and its data block] [test:
@@ -828,7 +831,8 @@ arrow-spacing/touching-beside-directive]
 
 A line break in the gap is joined as in
 [Multi-line statements](#multi-line-statements), and the whitespace goes with
-it; a comment line keeps the lines.
+it; a comment line keeps the lines, since every version that counts rejects
+`A ->> + %% c` followed by `B: a` on the next line.
 
 [fixture: arrow-spacing/touching-over-line-breaks-joined] [fixture:
 arrow-spacing/touching-with-comment-line-kept]
@@ -1649,6 +1653,14 @@ sequenceDiagram
   end
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/comment-before-the-header-at-the-first-column] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Line separators
 
 U+2028 and U+2029 are whitespace, but some readings of mermaid.js depend on
@@ -1791,6 +1803,37 @@ characters as escapes too (see
   [test: U+2028 after the `end` of a block of a sequence diagram] [test: U+2029
   and whitespace around it after the last `end` of a sequence diagram]
 
+- Between a statement and the `end` of its block or a divider (`else`, `and`,
+  `option`), where the `end` or the divider goes to a line of its own, also
+  where its comment ends in `#;`: `accDescr {style: x}`, U+2029, and `end #;` is
+  printed as `accDescr: style: x` and `end #;` on lines of their own, with the
+  character dropped. mermaid.js reads the character there as whitespace. No rule
+  gives it a form: Prettier reads it as a line break in JavaScript and keeps it
+  in YAML and Markdown. The released version drops it, as it does in the item
+  After the `end` of a block and before an `end` that has no comment or a `%%`
+  comment (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+  [test: U+2029 between an accDescr block and an end whose comment ends in `#;`,
+  which goes to a line of its own] [test: U+2028 between an accDescr block and
+  an end whose comment ends in `#;`, which goes to a line of its own] [test: a
+  space and U+2029 between an accDescr block and an end whose comment ends in
+  `#;`] [test: U+2029 between an accDescr block over lines and an end whose
+  comment ends in `#;`] [test: U+2028 between an accDescr block over lines and
+  an end whose comment ends in `#;`] [test: U+2029 between an accDescr block and
+  an end whose comment ends in `#;`, in a block in a block] [test: U+2029
+  between an accDescr block and an end without a comment] [test: U+2029 between
+  an accDescr block and an end with a `%%` comment] [test: U+2029 between an
+  accDescr block and an else whose comment ends in `#;`, which goes to a line of
+  its own] [test: U+2029 between an accDescr block and an and whose comment ends
+  in `#;`, which goes to a line of its own] [test: U+2029 between an accDescr
+  block and an option whose comment ends in `#;`, which goes to a line of its
+  own] [test: U+2028 between an accDescr block and an else whose comment ends in
+  `#;`, which goes to a line of its own] [test: U+2028 between an accDescr block
+  and an and whose comment ends in `#;`, which goes to a line of its own] [test:
+  U+2028 between an accDescr block and an option whose comment ends in `#;`,
+  which goes to a line of its own]
+
 - Between two parts of a statement, in every diagram type: the whitespace
   between them stays as written when it holds a U+2028 or U+2029, since the
   character is not whitespace to every rule of mermaid.js (`class A`, U+2028,
@@ -1904,6 +1947,13 @@ sequenceDiagram
   end
 ```
 
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### Quotes
 
 The printer neither adds nor removes quotes: sequence diagrams have no string,
@@ -2007,15 +2057,19 @@ multi-line-statements/autonumber-comment-continuation] [fixture:
 multi-line-statements/autonumber-directive-continuation]
 
 A title with trivia between its keyword and text keeps its complete source,
-since its text includes indentation. Joining regions also stay as written. A
-line break stays where joining it, with one space or with nothing, could change
-which `;` the line rule ignores (`style ->>`, a line break, and `B: x:#y;` is
-drawn with another message when joined; see
+since its text includes indentation. Joining regions also stay as written: every
+version that counts accepts `accDescr`, U+2028, `%% c`, a line break, and
+`{ D }`, but rejects the same text with a space in place of U+2028 (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A line break stays where joining it, with one space or with nothing, could
+change which `;` the line rule ignores (`style ->>`, a line break, and
+`B: x:#y;` is drawn with another message when joined; see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and where a `;` decides the end of the last line; any other line break is joined
 as usual, also in a statement that holds a `;`.
 
-[fixture: multi-line-statements/semicolon-joining-changes-kept]
+[fixture: multi-line-statements/semicolon-joining-changes-kept] [test: sequence
+keeps a comment region before a description opener]
 
 A `;` alone does not prevent joining.
 

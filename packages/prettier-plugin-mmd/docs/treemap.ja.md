@@ -260,6 +260,8 @@ treemap
 ### Selectors
 
 `"section":::class` と `"leaf": value:::class` にします。
+印と class 名を第 1 桁の別々の行に置くと、selector が、
+修飾先である字下げされた節や葉から離れるためです。
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
 そこでは字下げが許されないためです。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
@@ -1421,6 +1423,10 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 [fixture: treemap/comments/aligned-zero]
 
 見出しの前のコメントと、文のない本文のコメントは第 1 列に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 
 [fixture: treemap/prefix/comment] [fixture: treemap/comments/only-comments]
 

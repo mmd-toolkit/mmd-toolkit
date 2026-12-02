@@ -1035,6 +1035,9 @@ mermaid.js はリンクのスタイルから `stroke:` を探し、
 そう始まるスタイルをノードのラベルのスタイルに入れるものがあるためです。
 `style A color   :red,fill:#f00` は `style A color : red, fill: #f00`
 と印字します。
+コンマの後ろの幅を空白 1 つにするのは、コンマの前に空白を置かず、
+後ろに空白を 1 つ置く
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 前に空白があるスタイルは、名前と `:` の間に空白があってもなくても、
 そう始まりません。
 `style A fill:#f00, color :red` は `style A fill: #f00, color: red`
@@ -1067,6 +1070,9 @@ mermaid.js がラベルのスタイルとして読みません。
 `linkStyle` も、`color:` か `text-align:` で始まるスタイルに同じ空白を残します。
 対象にする版に、
 そう始まるスタイルを辺のラベルのスタイルに入れるものがあるためです。
+コンマの後ろの幅を空白 1 つにするのは、コンマの前に空白を置かず、
+後ろに空白を 1 つ置く
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 
 [fixture: whitespace-between-tokens/link-style-label-names-kept]
 
@@ -1074,6 +1080,19 @@ mermaid.js がラベルのスタイルとして読みません。
 名前と `:` の間に空白があるかないかを、書かれたまま残し、
 空白の連続は 1 つの空白にします。
 `linkStyle 0 fill  :#f00` は `linkStyle 0 fill : #f00` と印字します。
+`:` の前の空白 1 つは後ろの空白 1 つとそろい、
+`fill   :red` の長い空白の連続はどの列もそろえません。
+`:` の前の幅が同じ連続する行（`linkStyle 0 fill   : red` と
+`linkStyle 1 fill   : blue`）では、
+空白 1 つでも `:` は 1 つの列にそろっているので、
+長い空白の連続は幅を足すだけで、何もそろえません。
+`:` の前の幅が違う行で、
+長い空白の連続が `:` を 1 つの列にそろえる形（`linkStyle 0 fill    : red` と
+`linkStyle 1,2 fill  : blue`）は、どの規則も形を決めないので、
+リリース済みの版が印字する空白 1 つの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 対象にする版に、辺のラベルのスタイルを辺のスタイルから作り、
 その中の最初の `fill:` を `color:` に置き換えるものがあります。
 swimlane 図では、最初のスタイルの中だけを置き換えます。
@@ -1084,6 +1103,8 @@ swimlane 図では、最初のスタイルの中だけを置き換えます。
 を参照してください。
 
 [fixture: whitespace-between-tokens/link-style-fill-colon-gap-kept]
+[fixture: whitespace-between-tokens/link-style-fill-colon-gap-run-same-width]
+[fixture: whitespace-between-tokens/link-style-fill-colon-gap-run-aligned]
 [fixture: whitespace-between-tokens/link-style-fill-colon-gap-swimlane-kept]
 
 ラベルが読まないスタイルは、1 つの形で印字します。
@@ -1559,6 +1580,10 @@ flowchart LR
 
 それ以外の辺の id の前には、空白を 1 つ置きます（`=a`、`~~a`、`.a`、`x-a`、
 `x~~~a` など）。
+形の閉じ括弧の後では、対象にする版の一部が、接する形の `A[x]e1@--> B` を拒否し、
+`A[x] e1@--> B` を受理するからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
 
@@ -2104,6 +2129,9 @@ Mermaidはコロンの次行の通常の文字を値と読むので、語と同�
 [fixture: accessibility-lines/next-line-values]
 
 文中の実コメントやディレクティブがあれば短い形につなぎません。
+対象にする版はどれも、
+`accTitle: %% actual comment` の後に `Comment-separated title` とノード `A`
+を別々の行に置いた形を拒否するからです。
 従来の[複数行の文](#複数行の文)の配置を保ち、
 コメントやディレクティブを含む継続行はキーワードより1段深く置きます。
 コメントやディレクティブの文字と、著者が文を区切った改行を保ちます。
@@ -3231,6 +3259,10 @@ flowchart LR
 ブロックの中の単独のコメント行は、ブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 ヘッダーの前でも同じで、行の先頭に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 
 [fixture: comments/only-comment-in-subgraph] [fixture: comments/after-end]
 [fixture: comments/tab-indented-and-consecutive]

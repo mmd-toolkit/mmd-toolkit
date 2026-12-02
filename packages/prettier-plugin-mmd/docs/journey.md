@@ -825,13 +825,18 @@ first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
 written (where the Db holds the text with its whitespace, where moving a line
 makes mermaid.js reject the text, and the like). Joining comment regions keep
-their original layout. A `;` does not keep a statement over several lines from
-being joined: no `;` separates statements in a journey, and the first line of
-such a statement holds only its keyword, so joining its lines cannot change
-which `;` the line rule ignores.
+their original layout. In such a region, every version that counts accepts
+`accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text
+with a space in place of U+2028 (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A `;` does not keep a statement over several lines from being joined: no `;`
+separates statements in a journey, and the first line of such a statement holds
+only its keyword, so joining its lines cannot change which `;` the line rule
+ignores.
 
 [fixture: multi-line-statements/semicolon-value-joined] [fixture:
-multi-line-statements/accessibility-trivia-continuations]
+multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
+comment region before a description opener]
 
 Titles and sections keep their original multiline trivia layout, because their
 value padding belongs to the Db.
@@ -1026,7 +1031,10 @@ A comment line before the header stands at the first column, and one at the end
 of the text stays on a line of its own, with the line break added. Prettier ends
 the text with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the single line
-break after the final comment.
+break after the final comment. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 

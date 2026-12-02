@@ -319,7 +319,9 @@ which is another chart. Units apart cannot be joined, either: `title ba r` is
 the title `bar`, which `title bar` is not, since `bar` is a keyword. So the
 printer changes the amount of whitespace and nothing else, and one space is the
 least that keeps the units apart. The same holds between the title of an axis
-and the data after it, and between the words of a category.
+and the data after it, and between the words of a category; for the axis title
+and its data, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space between values that follow one another where they were written apart.
 
 [fixture: text-units/title-words-apart] [fixture:
 text-units/title-words-apart-by-a-tab] [fixture: text-units/words-touching-kept]
@@ -451,7 +453,8 @@ or not, is not read as part of it (`1-->-2` and `1 --> -2` have the same range).
 The documentation of mermaid.js writes the arrow with spaces. A title without
 quotes before the range follows [Text units](#text-units): it touches the range
 where it was written touching (`x-axis Title1 --> 5`), and one space apart
-otherwise.
+otherwise, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space between values that follow one another.
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side] [fixture:
@@ -904,7 +907,9 @@ multi-line-statements/text-over-several-line-breaks-joined] [fixture:
 multi-line-statements/next-statement-after-trailing-whitespace]
 
 Keep line breaks between structural parts with a comment or directive in their
-gaps: titles, headers, axes, plots and accessibility line statements. Place
+gaps: titles, headers, axes, plots and accessibility line statements. For
+example, every version that counts rejects `xychart %% orientation` followed by
+`horizontal` on the next line, so the comment cannot move onto the header. Place
 later parts and standalone trivia lines one continuation level inside their
 statement. Preserve each gap's first line tail, including complete inline
 directives: its whitespace must start before LF for the statement to continue.
@@ -1050,7 +1055,10 @@ statement stays after it, and one before the header stands at the first column.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. A `%%` inside a string, an accessibility text, or a description
-block is a character of it.
+block is a character of it. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-line-at-the-end] [fixture:
