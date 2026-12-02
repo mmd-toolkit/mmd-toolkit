@@ -652,10 +652,12 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 `;` がなければ、空白とタブは行末の空白になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 行末の空白とタブを落とします。
-[フローチャート](./flowchart.ja.md#セミコロン)も、
-落とす `;` の直前の改ページを落とすので、
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
-改ページのない形を与えます。
+その `;` の直前の改ページには、どの規則も形を決めません。
+行末の改ページは、JavaScript と CSS では落とされ、YAML では残るためです。
+そのため、リリース済みの版が印字する改ページのない形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 
 [fixture: semicolons/class-terminator-space-before-dropped]
 [test: treemap style terminators dropped with a form feed, a space, and a tab]
