@@ -1898,6 +1898,16 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
 [fixture: directives/inside-values-kept]
 
+閉じたディレクティブを含む `text` の値は、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
+`id`、名前、`type`、`docRef` の値も、閉じたディレクティブを含めば同じです。
+
+[fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
+[fixture: directives/name-in-quotes-kept]
+[fixture: directives/type-in-quotes-kept]
+[fixture: directives/docref-in-quotes-kept]
+
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
 ディレクティブはその後ろの空白を改行ごと取り込みます。
@@ -2116,7 +2126,10 @@ requirementDiagram
 
 U+2028 と U+2029 は、requirement の図の単位の間の空白であり、名前、値、
 文字列の文字でもあります。
-文の間では、どの空白とも同じ改行として扱い、文はそれぞれの行に移ります。
+文の間では文をそれぞれの行に移す改行として印字し、この形を与える規則はないため、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+に従って形が決まるまでは、公開済みの版が印字する形を保ちます。
+[1 行に 1 文](#1-行に-1-文)を参照してください。
 文の中で、これを含む間隔は書かれたまま印字し、名前、クラス、値、
 アクセシビリティのテキストの中のものも書かれたまま残します。
 規則 1 の表に、これを含む間隔の印はないので、
@@ -2125,7 +2138,8 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 も、これを含む間隔を書かれたまま印字します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
 
-[test: U+2028 after the closing brace of a body] [test: U+2028 inside a name]
+[test: U+2028 after the closing brace of a body]
+[test: U+2029 after the closing brace of a body] [test: U+2028 inside a name]
 [test: U+2028 inside a class] [test: U+2028 after the keyword of a requirement]
 [test: U+2028 inside a value] [test: U+2029 inside a string]
 [test: U+2028 before the colon of a field]

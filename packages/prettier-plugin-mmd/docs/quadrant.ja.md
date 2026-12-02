@@ -225,8 +225,13 @@ quadrantChart
 
 ヘッダー `quadrantChart` は書かれたままに印字します。
 mermaid.js はこの大文字小文字だけを検出するので、印字側が選ぶものはありません。
-前後の空白は落とし、
-同じ行の後ろの文は自分の行に移します（[1 行 1 文](#1-行-1-文)を参照）。
+前後の空白は落とし、同じ行の後ろの文は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+自分の行に移します。
+[ER 図](./er.ja.md#1-行に-1-文)と
+[Gantt チャート](./gantt.ja.md#1-行に-1-文)も、
+ヘッダーと同じ行の文を自分の行に移します。
+[1 行 1 文](#1-行-1-文)を参照してください。
 Prettier は、行末の空白とタブを落とします。
 ヘッダー行の末尾からも空白とタブを落とす形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -236,6 +241,8 @@ Prettier は、行末の空白とタブを落とします。
 [fixture: header/comment-glued-to-the-header]
 [fixture: header/directive-after-the-header]
 [fixture: header/directive-glued-to-the-header]
+[fixture: header/unclosed-directive-kept]
+[fixture: statements-one-per-line/header-then-axis]
 
 入力
 ([header/comment-after-the-header-input.mmd](../tests/fixtures/quadrant/header/comment-after-the-header-input.mmd)):
@@ -629,7 +636,16 @@ mermaid.js の文書の例のとおりに、引用符なしで印字します。
 
 [fixture: quotes/texts-before-a-semicolon]
 
-それ以外の文字列と markdown 文字列は、書かれたまま印字します。
+閉じたディレクティブを含む点のテキストは、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
+
+[fixture: quotes/point-with-a-closed-directive]
+
+それ以外の文字列と markdown 文字列は、書かれたまま印字しますが、
+[規則 3](./printed-form.ja.md#3-綴り)が引用符なしで与える markdown 文字列と、
+引用符なしのテキストが持てない文字を持たない文字列は、
+リリース済みの版が引用符なしでは印字しません。
 引用符とテキストを残し、中の空白とタブの連なりは空白 1 つにして印字します。
 mermaid.js は `"L"` と `L`、`"a b"` と `a b` を同じテキストとして読みますが、
 文字列は引用符なしのテキストが持てないものを持てます。

@@ -399,7 +399,9 @@ padding or a line break. A string after the opener `(-` loses its quotes, since
 mermaid.js reads `card8(-x)` as it reads `card8(-"x")`. A label with a `:` and a
 `;` keeps its quotes by the correction of
 [rule 3](./printed-form.md#3-a-spelling): without them, `A[aStyle:#x;yb]` looks
-like a card that holds a style. A markdown string stays as written. Directives
+like a card that holds a style. A markdown string stays as written, though
+[rule 3](./printed-form.md#3-a-spelling) gives its text without the quotes of
+the markdown string, which the released version does not print. Directives
 between the string and the dash change nothing, since mermaid.js removes them
 before it reads the text: `card7("x"%%{init: {}}%%-)` keeps its quotes, and
 `card9(-%%{init: {}}%%"y z")` loses them.
@@ -409,6 +411,12 @@ quotes/labels-that-need-quotes] [fixture:
 quotes/dash-closer-after-a-directive-kept] [fixture:
 quotes/dash-opener-string-unquoted] [fixture:
 line-rule-and-kept-lines/lex-label-style-rule-upper]
+
+A card label that holds a closed directive keeps its quotes, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
+
+[fixture: quotes/card-label-with-a-closed-directive]
 
 Input
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/kanban/quotes/labels-without-quotes-input.mmd)):

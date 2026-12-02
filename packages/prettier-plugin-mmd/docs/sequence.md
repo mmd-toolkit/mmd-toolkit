@@ -1369,8 +1369,11 @@ a `#` comment leaves no entity, the statements take separate lines, as in
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this separation. The comment and its directive stay with the message. The line
 of a divider of a block (`else`, `and`, `option`) and the line of the `end` that
-closes a block are decided in the same way, since each of them stands on a line
-of its own once the statements are printed.
+closes a block are decided in the same way: where the comment is read the same
+on a line of its own,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it the separate divider and closing lines that
+[state](./state.md#composite-states) diagrams print.
 
 [fixture:
 statements-one-per-line/message-comment-entity-split-by-directive-trigger-in-other-statement]
@@ -1388,19 +1391,25 @@ statements-one-per-line/critical-option-comment-ignored-semicolon-trigger-in-oth
 statements-one-per-line/end-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture:
 statements-one-per-line/end-comment-empty-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/alt-else-comment-empty-entity-trigger-in-other-statement]
 
 The `end` that closes a block is decided as the line of any other statement is.
 Where the comment after it is read the same on a line of its own, because it
 ends in `#;`, `# a;`, or another form that is no entity, or starts with `%%`,
 the `end` and its comment are printed on a line of their own, with or without
-whitespace after the `;`: `A->>B: style:#x;; end #;` is printed on two lines, as
-it is with two spaces or a tab after the `;`. Where the comment ends in an
-entity, as `end #a;` does, the `end` stays on the line of the text before it,
-also where whitespace follows the `;`, and also where a directive splits the
-name (`end #a%%{init: {}}%%;`). An `accDescr {…}` block before the `end` is
-printed as `accDescr: …` where the `end` goes to a line of its own, also in a
-block that stands before the `else` or `and` of the block around it, and it
-stays as written where the `end` stays on its line.
+whitespace after the `;`, following
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), which
+takes the separate closing line from
+[flowchart](./flowchart.md#statements-one-per-line) and
+[state](./state.md#composite-states) diagrams: `A->>B: style:#x;; end #;` is
+printed on two lines, as it is with two spaces or a tab after the `;`. Where the
+comment ends in an entity, as `end #a;` does, the `end` stays on the line of the
+text before it, also where whitespace follows the `;`, and also where a
+directive splits the name (`end #a%%{init: {}}%%;`). An `accDescr {…}` block
+before the `end` is printed as `accDescr: …` where the `end` goes to a line of
+its own, also in a block that stands before the `else` or `and` of the block
+around it, and it stays as written where the `end` stays on its line.
 `accDescr {style:#x} end #a;` with two trailing spaces at the end of the text
 stays on one line, since every version of mermaid.js that counts rejects
 `accDescr: style:#x` followed by `end #a;` on its own line (see
@@ -1408,7 +1417,8 @@ stays on one line, since every version of mermaid.js that counts rejects
 
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
-[fixture:
+[fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
+[fixture: statements-one-per-line/end-comment-tab-after-separator] [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch]
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-tab]
@@ -1581,7 +1591,11 @@ description block or the `;` before it is decided in the same way as one that
 whitespace parts from them: `accDescr {style:#x}end #a;` stays on one line, with
 the block as written, since the form with the colon would take the `end` into
 the text, and `accDescr {style: x}end #;`, whose comment is read the same on a
-line of its own, is printed `accDescr: style: x` and `end #;`. So is a divider:
+line of its own, is printed `accDescr: style: x` and `end #;`, following
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[flowchart](./flowchart.md#statements-one-per-line) and
+[state](./state.md#statements-one-per-line) diagrams print the statement after a
+closed description block on a line of its own too. So is a divider:
 `accDescr {style:#x}else x#a;` stays on one line. In
 `accDescr {style:#x}else x#a;`, the divider stays on that line, since every
 version of mermaid.js that counts draws the divider text differently when

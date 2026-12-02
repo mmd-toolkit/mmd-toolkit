@@ -872,10 +872,13 @@ arrows.
 Pipes touch the arrow and their label; split text has one exterior space. Print
 one post-pipe gap. Only sequence/failure support split labels. Keep
 string/markdown kind, bare continuation, and split semicolons, percent text and
-line breaks; do not invent another string or split reference form. A semicolon
-or line break inside split-label text is part of the label value that mermaid.js
-reads before the closing arrow. Removing a semicolon or replacing a line break
-with a space changes the edge text in the Db, so both stay as written.
+line breaks; do not invent another string or split reference form, though
+[rule 3](./printed-form.md#3-a-spelling) gives `A -- firstsecond --> B` for
+`A -- "first"second --> B`, which the released version does not print. A
+semicolon or line break inside split-label text is part of the label value that
+mermaid.js reads before the closing arrow. Removing a semicolon or replacing a
+line break with a space changes the edge text in the Db, so both stay as
+written.
 
 [corpus fixture: agentflow/lex-split-edge-semicolon-newline]
 
@@ -1193,10 +1196,15 @@ agentflow-beta TB
 
 Reuse [Semicolons](./flowchart.md#semicolons): ordinary separators and top-level
 EmptyStatements add no meaning and are dropped; body EmptyStatements can be
-members and stay on their own lines. Keep them in both flow and global bodies,
-including after nested end. Do not flatten global membership. Kept lines and
-style statements with a final empty style and following empty description blocks
-override separator deletion.
+members and stay on their own lines. Splitting statements separated by `;`,
+including a retained body EmptyStatement, follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[flowchart](./flowchart.md#statements-one-per-line) and
+[swimlane](./flowchart.md#statements-one-per-line) diagrams print each statement
+on a line of its own. Keep them in both flow and global bodies, including after
+nested end. Do not flatten global membership. Kept lines and style statements
+with a final empty style and following empty description blocks override
+separator deletion.
 
 [fixture: semicolons/semicolon-before-directive] [fixture:
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
@@ -1497,6 +1505,12 @@ directive after a header separator moves into the body with its following
 statement, keeping whether they touch. A line already kept under Kept lines
 stays together.
 
+Moving the following statement to a line of its own follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[flowchart](./flowchart.md#statements-one-per-line) and
+[swimlane](./flowchart.md#statements-one-per-line) diagrams print a statement
+after the header's `;` separator on a line of its own.
+
 [fixture: directives/header-directive-before-body] [fixture:
 directives/header-directive-touching-body] [fixture:
 directives/header-touching-kept-line] [fixture: directives/directive-gap]
@@ -1611,7 +1625,12 @@ This includes a line that stays as written because an ignored `;` stands next to
 another `;`: `accDescr {style:#x} direction LR;;` stays at the first column,
 also in a `flow`, since mermaid.js reads an empty description where it is
 indented. Without the `;`, or with only one, the description and the direction
-move to lines of their own, as before.
+move to lines of their own, following
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[flowchart](./flowchart.md#statements-one-per-line),
+[state](./state.md#statements-one-per-line), and
+[ER](./er.md#statements-one-per-line) diagrams also print a statement after a
+closed description block on a line of its own.
 
 [fixture: direction/verbatim-direction-description] [fixture:
 direction/verbatim-direction-description-in-flow] [fixture:

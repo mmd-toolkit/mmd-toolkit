@@ -426,7 +426,9 @@ mermaid.js は `card8(-x)` を `card8(-"x")` と同じに読むからです。
 `:` と `;` を持つラベルは、
 [規則 3](./printed-form.ja.md#3-綴り)の直しにより引用符を保ちます。
 引用符がないと、`A[aStyle:#x;yb]` はスタイルを持つカードに見えるからです。
-markdown 文字列は書かれたまま残します。
+markdown 文字列は書かれたまま残しますが、
+[規則 3](./printed-form.ja.md#3-綴り)がそのテキストに与える、
+引用符を外した形は、リリース済みの版が印字しません。
 文字列とダッシュの間にディレクティブがあっても、変わりません。
 mermaid.js は、テキストを読む前にそれらを取り除くので、
 `card7("x"%%{init: {}}%%-)` は引用符を残し、
@@ -437,6 +439,12 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [fixture: quotes/dash-closer-after-a-directive-kept]
 [fixture: quotes/dash-opener-string-unquoted]
 [fixture: line-rule-and-kept-lines/lex-label-style-rule-upper]
+
+閉じたディレクティブを含むカードのラベルは、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
+
+[fixture: quotes/card-label-with-a-closed-directive]
 
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/kanban/quotes/labels-without-quotes-input.mmd)):

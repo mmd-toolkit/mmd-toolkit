@@ -1357,7 +1357,10 @@ a U+2028 or U+2029, which the printer puts on a line of its own
 comment on the next line), and so does the text of a body after its `{`, which
 the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
 `class Alpha {` and `Word %% c` on the next lines, while a name inside the body
-keeps its backquotes on a line with a comment.
+keeps its backquotes on a line with a comment, although
+[rule 3](./printed-form.md#3-a-spelling) gives a name on a line that holds a
+comment or a directive without backquotes, which the released version does not
+print.
 
 [fixture: quotes/name-before-a-body-with-a-comment-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-as-written]

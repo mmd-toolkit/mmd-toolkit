@@ -148,6 +148,9 @@ period は同じ行でその後ろに続く event をすべて取ります。
 前の文に接している文も、mermaid.js が同じに読むので、自分の行に移します。
 `timeline-x : 1` のヘッダーの後ろの period `-x ` と、
 空の説明ブロックの `}` の後ろの period です。
+[ER](./er.ja.md#1-行に-1-文) の図でも、
+ヘッダーや閉じた説明ブロックの後ろの文を自分の行に印字し、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
 [fixture: statements-one-per-line/header-glued-period]
 [fixture: statements-one-per-line/empty-description-block-glued-period]
@@ -171,6 +174,9 @@ section の名前は、Db で `:` の前の空白を持つので、
 event を自分の行に移すと、section の行の末尾にその空白が残ってしまいます。
 そのため 2 つは同じ行に残し、間の空白は書かれたままにします。
 `section T: Google` のようにその空白がなければ、event は自分の行に移します。
+[ER](./er.ja.md#1-行に-1-文) の図でも、
+続けて書かれた文（`A B`）を自分の行に印字し、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
 [fixture: statements-one-per-line/section-with-trailing-whitespace-keeps-the-event]
 [fixture: statements-one-per-line/section-with-trailing-whitespace-keeps-the-events]

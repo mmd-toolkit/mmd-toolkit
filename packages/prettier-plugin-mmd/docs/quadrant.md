@@ -222,7 +222,10 @@ quadrantChart
 The header `quadrantChart` is printed as written; mermaid.js detects it in
 exactly this case, so the printer has nothing to choose. The whitespace before
 it and after it is dropped, and a statement after it on its line goes to a line
-of its own (see [Statements one per line](#statements-one-per-line)). Prettier
+of its own, as in [ER diagrams](./er.md#statements-one-per-line) and
+[Gantt charts](./gantt.md#statements-one-per-line);
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form (see [Statements one per line](#statements-one-per-line)). Prettier
 drops spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them when
 they end the header line.
@@ -230,7 +233,9 @@ they end the header line.
 [fixture: header/header-only] [fixture: header/trailing-whitespace-dropped]
 [fixture: header/comment-after-the-header] [fixture:
 header/comment-glued-to-the-header] [fixture: header/directive-after-the-header]
-[fixture: header/directive-glued-to-the-header]
+[fixture: header/directive-glued-to-the-header] [fixture:
+header/unclosed-directive-kept] [fixture:
+statements-one-per-line/header-then-axis]
 
 Input
 ([header/comment-after-the-header-input.mmd](../tests/fixtures/quadrant/header/comment-after-the-header-input.mmd)):
@@ -603,12 +608,20 @@ is printed `quadrant-1 A`.
 
 [fixture: quotes/texts-before-a-semicolon]
 
+The text of a point keeps its quotes where it holds a closed directive, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
+
+[fixture: quotes/point-with-a-closed-directive]
+
 Any other string and a markdown string are printed as written: their quotes and
-their text, with a run of spaces and tabs inside them printed as one space.
-mermaid.js reads `"L"` and `L`, and `"a b"` and `a b`, as the same text, but a
-string can hold what a text without quotes cannot (`"a: b"` has a colon, which a
-text without quotes is rejected for), so the quotes of such a text stay, and a
-quote is never added.
+their text, with a run of spaces and tabs inside them printed as one space,
+though [rule 3](./printed-form.md#3-a-spelling) gives a markdown string, and a
+string that holds no character that a text without quotes cannot hold, without
+quotes, which the released version does not print. mermaid.js reads `"L"` and
+`L`, and `"a b"` and `a b`, as the same text, but a string can hold what a text
+without quotes cannot (`"a: b"` has a colon, which a text without quotes is
+rejected for), so the quotes of such a text stay, and a quote is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/plain-texts-without-quotes] [fixture:

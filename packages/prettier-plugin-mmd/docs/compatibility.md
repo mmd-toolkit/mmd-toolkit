@@ -6419,7 +6419,9 @@ where it holds none of `)`, `]`, `(`, and `}`, which end a text without quotes
 or are read as a closer, has no padding or line break, does not start with a `-`
 (`(` and a `-` make the opener `(-`, and a `-` before a `)` makes the closer
 `-)`), and does not stand next to a dash of the dash form (`(-"x"-)`, whose
-closer `-)` follows only a string). A markdown string stays.
+closer `-)` follows only a string). A markdown string stays, though
+[rule 3](./printed-form.md#3-a-spelling) gives its text without the quotes of
+the markdown string, which the released version does not print.
 
 [fixture: architecture/quotes/labels-without-quotes] [fixture:
 architecture/quotes/labels-that-need-quotes] [fixture:
@@ -6445,7 +6447,12 @@ arguments of `RelIndex`, the sprite, the tags, the link, the settings of an
 update, and the tags that stand at the third place of `Enterprise_Boundary`,
 `System_Boundary`, and `Container_Boundary` are written as named attributes in
 the examples, or not at all, and stay as written, and so does a named attribute,
-whose value is a string in every form and whose key holds the quotes.
+whose value is a string in every form and whose key holds the quotes. For a bare
+color pair such as `UpdateElementStyle(a, red, white,)`, keeping both colors
+bare shows their shared role; adding quotes to only `red` would make two
+settings of the same kind look different (see [Quotes](./c4.md#quotes)).
+
+[fixture: c4/quotes/style-colors-as-written]
 
 [fixture: c4/quotes/names-without-quotes] [fixture:
 c4/quotes/names-that-need-quotes] [fixture:
@@ -8137,11 +8144,16 @@ comment line]
   same (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
   A `.` after the number (`12.a`) and a quote (`12"x"`) make no difference, and
-  the line is split. Directives between the number and the character change
+  the line is split, as adjacent statements are in
+  [state](./state.md#statements-one-per-line) diagrams;
+  [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+  gives this form. Directives between the number and the character change
   nothing, since mermaid.js removes them first.
 
   [fixture: er/statements-one-per-line/number-name-then-name-kept] [fixture:
-  er/statements-one-per-line/number-name-before-directive-kept] [corpus fixture:
+  er/statements-one-per-line/number-name-before-directive-kept] [fixture:
+  er/statements-one-per-line/number-name-then-dot-split] [fixture:
+  er/statements-one-per-line/number-name-then-quote-split] [corpus fixture:
   er/lex-name-number2-then-letter]
 
 - The keyword `subgraph` and the name after it, and the keyword `end` and the
@@ -9848,11 +9860,13 @@ contents intact.
 c4/named-attributes/named-multiline]
 
 Empty description blocks remain adjacent, with both `beforeBody` gaps retained,
-because they supply neither a significant statement nor a newline. Multiline
-argument values retain their lines and columns. Named-key exterior gaps retain
-their line breaks with ordinary continuation indentation; joining direction text
-can make every version of mermaid.js that counts reject an accepted input even
-at column one (see
+because they supply neither a significant statement nor a newline. Every version
+that counts rejects `C4Context\n  accDescr {}\n  Person(a, "A")\n`, where the
+empty description block is on a line of its own, while it accepts the block on
+the header's line. Multiline argument values retain their lines and columns.
+Named-key exterior gaps retain their line breaks with ordinary continuation
+indentation; joining direction text can make every version of mermaid.js that
+counts reject an accepted input even at column one (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: c4/empty-description-blocks/empty-header-gap] [fixture:

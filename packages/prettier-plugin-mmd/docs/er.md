@@ -1610,15 +1610,21 @@ lexer reads `direction`, white space (a line break too), and the name of a
 direction as one line, which a name without quotes would join with the line
 before or after it. The quotes of a name that starts with `-` and of a number
 have a reason: some of the versions that count reject them without the quotes.
-The versions that were run read `"a-"` and `a-`, and `"a--b"` and `a--b`, alike,
-so the quotes of those names are kept without a reason and their row is in the
-list (D04).
 
 [fixture: entities/plain-names-without-quotes] [fixture:
 entities/hyphenated-names-without-quotes] [fixture:
 entities/names-that-need-quotes] [fixture: entities/name-with-dot-kept]
 [fixture: entities/names-next-to-a-direction-line] [fixture:
 entities/names-kept]
+
+A name that ends with a `-` on the left of a relationship keeps its quotes by
+the correction of [rule 3](./printed-form.md#3-a-spelling): without them, the
+name runs into the line of the relationship.
+
+[fixture: entities/left-name-with-a-trailing-dash]
+
+The versions that were run read `"a--b"` and `a--b` alike, so the quotes of that
+name are kept without a reason and its row is in the list (D04).
 
 A directive between the parts of an entity is placed as under
 [Directives](#directives).

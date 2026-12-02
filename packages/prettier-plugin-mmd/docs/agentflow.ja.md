@@ -885,7 +885,9 @@ Markdown ラベルは矢印の間には印字できず、
 分割した文字の外側と閉じパイプの後を空白1つにします。
 分割形式があるのは通常辺と失敗辺だけです。
 文字列とmarkdownの種類、後続の裸の文字、分割ラベル内のセミコロン、
-パーセント文字と改行を保ちます。
+パーセント文字と改行を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が `A -- "first"second --> B` に与える
+`A -- firstsecond --> B` は、リリース済みの版が印字しません。
 別の文字列や参照辺の分割形式を補いません。
 mermaid.js は、分割ラベル内のセミコロンと改行を、
 閉じ矢印までラベルの文字として読みます。
@@ -1240,6 +1242,10 @@ agentflow-beta TB
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく、
 意味を足さない通常の区切りと最上位の空文を取り除きます。
 本文の空文は所属に影響するので独立した行に保ちます。
+`;` で区切られた文を、本文に残す空文も含めて別の行にするのは、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と
+[swimlane](./flowchart.ja.md#1-行に-1-文) の図も、各文を自分の行に置きます。
 flowとglobalの両方で、入れ子のendの後の空文も保ちます。
 globalの所属を平坦化しません。
 行の保持と、空のstyleに続く空の説明ブロックの同じ行の保持が優先します。
@@ -1544,6 +1550,12 @@ Prettier がブロックの中の行をそう印字するためです。
 本文へ移します。
 行の保持ですでに保つ行は分けません。
 
+後続の文を自分の行に移すのは、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と
+[swimlane](./flowchart.ja.md#1-行に-1-文) の図も、
+ヘッダーの区切り `;` の後の文を自分の行に置きます。
+
 [fixture: directives/header-directive-before-body]
 [fixture: directives/header-directive-touching-body]
 [fixture: directives/header-touching-kept-line]
@@ -1658,8 +1670,11 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 無視される `;` が別の `;` と隣り合い、行を書かれたまま残す場合も同じです。
 `accDescr {style:#x} direction LR;;` は、`flow` の中でも、先頭の桁に残します。
 字下げすると、mermaid.js が空の説明を読むからです。
-`;` がない場合や 1 つだけの場合は、これまでどおり、
-説明と方向を別の行に移します。
+`;` がない場合や 1 つだけの場合は、説明と方向を別の行に移します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従う形です。
+[flowchart](./flowchart.ja.md#1-行に-1-文)、[state](./state.ja.md#1-行に-1-文)、
+[ER](./er.ja.md#1-行に-1-文) の図も、
+閉じた説明ブロックの後の文を自分の行に置きます。
 
 [fixture: direction/verbatim-direction-description]
 [fixture: direction/verbatim-direction-description-in-flow]
