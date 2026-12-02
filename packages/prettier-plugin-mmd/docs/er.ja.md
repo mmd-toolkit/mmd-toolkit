@@ -246,13 +246,18 @@ mermaid.js が拒否します。
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace, after a tilde in an attribute block, in a subgraph]
 
 `}` が、書かれたまま残る行にあるブロックは、`A {`、改行、`}1b` のように、
-属性があれば、その行と一緒に書かれたままにします。
+属性があれば、その行と一緒に書かれたままにしますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、値が続く並びとして、
+属性の各部分の間に空白 1 つを与え、
+リリース版はそのようなブロックでこの形を印字しません。
 空のブロックは、上と同じに印字します。
 
+[fixture: attribute-blocks/written-line-closing-brace]
 [fixture: attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
 [fixture: attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
 
-そのような行で書かれたまま残るもの、つまり `}` を含む行にあるブロックの属性と、
+属性の各部分の間の空白を除き、そのような行で書かれたまま残るもの、
+つまり `}` を含む行にあるブロックの属性と、
 `end` を含む行にある subgraph の形は、
 [印字する形の決め方](./printed-form.ja.md) のどの規則も与えません。
 今ある形は、決まるまで残します。
@@ -266,13 +271,20 @@ mermaid.js が拒否します。
 同じです。
 そのような行の文は、行に一緒に残ります。
 その行にあるブロックはブロックとして印字します。
-`{` の行にある属性は、その行が上の行のどれかであれば、そこに残ります。
+`{` の行にある属性は、その行が上の行のどれかであれば、そこに残り、
 `{` と属性の間に空白があれば、空白とタブの連なりは 1 つの空白になり、
-接していれば接したままです。
+接していれば接したままですが、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+[state](./state.ja.md#複合状態)が空でない本体を複数行に分けるのと同じく、
+属性を単独の行に置く形を与えるものの、公開版はその形を印字しません。
 行末にある `{` の後ろの空白とタブは落とします。
 1 行に書かれたブロックは 1 行のままで、
-`}` の前に空白が 1 つ入ります（`T {int a}` は `T {int a }` です）。
-ただし `;` を含む行では `}` が単独の行に移ります。
+`}` の前に空白が 1 つ入り（`T {int a}` は `T {int a }` です）、
+ただし `;` を含む行では `}` が単独の行に移りますが、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+[state](./state.ja.md#複合状態)が 1 行の本体を分けるのと同じく、
+空でない本体の属性を開始と終了の波括弧の間の行に置く形を与えるものの、
+公開版はその形を印字しません。
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace]
 [fixture: attribute-blocks/block-on-one-line-space-before-the-closing-brace]
@@ -503,8 +515,12 @@ Prettier は CSS の `margin: 1px`、改行、
 書かれたまま残します。
 2 つの行を結ぶコメント領域を含む属性は、全体を書かれたまま残します（下を参照）。
 コメント行やディレクティブの隣の改行は残ります。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+[sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
 
 [fixture: attribute-spacing/comment-line-inside-kept]
+[fixture: attribute-spacing/comment-and-empty-line-kept]
 [fixture: attribute-spacing/directive-inside-kept]
 [fixture: attribute-spacing/comment-continuation-with-multiline-value]
 [fixture: attribute-spacing/directive-continuation-tabs]
@@ -1574,8 +1590,6 @@ ASCII 以外の文字を含む名前（`"Zoë"`）は、
 引用符を外した名前は、前の行か後の行と結ばれるためです。
 `-` で始まる名前と数の引用符には理由があります。
 対象にする版のいくつかが、引用符を外した形を拒否するためです。
-走らせた版は `"a-"` と `a-`、`"a--b"` と `a--b` を同じに読むので、
-それらの名前の引用符は理由なしに残し、その行は一覧（D04）にあります。
 
 [fixture: entities/plain-names-without-quotes]
 [fixture: entities/hyphenated-names-without-quotes]
@@ -1583,6 +1597,15 @@ ASCII 以外の文字を含む名前（`"Zoë"`）は、
 [fixture: entities/name-with-dot-kept]
 [fixture: entities/names-next-to-a-direction-line]
 [fixture: entities/names-kept]
+
+関係の左側で末尾に `-` がある名前は、
+[規則 3](./printed-form.ja.md#3-綴り)の直しにより引用符を保ちます。
+引用符がないと、名前が関係の線に連なって見えるためです。
+
+[fixture: entities/left-name-with-a-trailing-dash]
+
+走らせた版は `"a--b"` と `a--b` を同じに読むので、
+その名前の引用符は理由なしに残し、その行は一覧（D04）にあります。
 
 実体の部分の間にあるディレクティブは、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
@@ -1852,8 +1875,12 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 
 ディレクティブやコメント行がある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+[sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
 
 [fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/comment-and-empty-line-kept]
 
 入力
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
@@ -2415,6 +2442,41 @@ accTitle: direction BT
   end
 ```
 
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: accessibility-statements/block-trailing-whitespace]
+[fixture: accessibility-statements/block-trailing-tab]
+[fixture: accessibility-statements/block-trailing-before-comment-line]
+[fixture: accessibility-statements/block-trailing-before-directive-line]
+[fixture: accessibility-statements/block-trailing-before-closed-directive]
+[fixture: accessibility-statements/block-trailing-semicolon]
+[fixture: accessibility-statements/block-trailing-text-on-brace-line]
+[test: accessibility blocks: er no-break-space-at-line-ends]
+[test: accessibility blocks: er whitespace-before-line-separators-kept]
+
 ### コメント
 
 コメント行、つまり行頭の `%%` は、周りの文と同じ段に置き、
@@ -2432,6 +2494,10 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: comments/last-in-body] [fixture: comments/text-kept]
 
 ヘッダーより前のコメント行は 1 桁目に置きます。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 
 [fixture: comments/before-header]
 
@@ -3492,7 +3558,11 @@ U+2029 が色を `;` から離すときも、書かれたまま残します。
 [test: a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition]
 
 空でない複数行の属性ブロックを持つエンティティでは、書かれたまま印字するのは、
-ブロックを開く行で、`{` の後ろにあるものと、そこで始まる属性が続く行も含みます。
+ブロックを開く行で、`{` の後ろにあるものと、
+そこで始まる属性が続く行も含みますが、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+[state](./state.ja.md#複合状態)が空でない本体を複数行に分けるのと同じく、
+最初の属性を開始行の外へ移す形を与えるものの、公開版はその形を印字しません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、その後の属性は 1 段深く、
 `}` は文の位置に置きます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -3531,7 +3601,9 @@ U+2028 か U+2029 の後のコメント領域が前後の行と結ぶ行にあ�
 [test: an attribute that goes on over a line, and an attribute after it, after a comment line after U+2028 inside the name of an ER entity]
 
 同じ行で別の文の後に立つエンティティと、行が続く名前の後に立つエンティティも、
-同じように印字します。
+同じように印字しますが、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+ブロックを開く `{` の前に空白 1 つを与え、
+リリース版はそのような行でこの形を印字しません。
 `{` までは、その前の隙間と一緒に書かれたままで、属性と `}` は、
 ほかのエンティティと同じ位置に置きます。
 ただし `}` が、書かれたまま残る行にあるときは、
@@ -3631,6 +3703,9 @@ U+2028 や U+2029 の後にコメント行がある範囲は、
 クラス定義の色は[色](#色)と同じに印字します。
 mermaid.js がコメント行とその前の空白を除き、
 後続の行を区切り文字の前のテキストにつなぐためです。
+また、U+2028 のある実体ヘッダーで、
+コメント前の区切り文字を含む隙間全体を ASCII 空白 1 個に置き換えると、
+対象にする版の mermaid.js はどれも拒否します。
 区切り文字を改行にすると、後続の行が独立した行になり、
 数える版の mermaid.js はそのテキストを拒否します。
 詳しくは

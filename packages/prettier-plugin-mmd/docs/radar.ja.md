@@ -241,6 +241,8 @@ axis・curve・options の群には可視改行を追加しません。
 [Global directives](#global-directives)のとおりに印字します。
 隠れた形のある隙間は、
 書かれた接触を保ちます（[Hidden forms](#hidden-forms)を参照）。
+`axis North %%{!x}%%  , South` の `%%{!x}%%` とカンマの間の空白 2
+個を削除すると、対象にする版はどれも `South` 軸のない図を描くためです。
 
 [fixture: radar/groups-and-commas/axis-comma]
 
@@ -249,6 +251,8 @@ axis・curve・options の群には可視改行を追加しません。
 [fixture: radar/groups-and-commas/options-comma]
 
 [fixture: radar/groups-and-commas/entry-comma]
+
+[fixture: radar/groups-and-commas/hidden-before-comma-gap-kept]
 
 [corpus fixture: radar/gram-axis-before-comma-visible]
 
@@ -584,6 +588,8 @@ mermaid.js の文書の例は、`'` で囲んだ文字列も読む図種の文�
 408 件を `"` で囲んで書いています。
 詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)にあります。
 空ラベルを削除すると、代わりに ID を使う処理が変わります。
+固定した mermaid.js は、引用符なしのラベル `[<b>N</b> &amp; #35;]` を、
+先頭の `<` で拒否するため、`["<b>N</b> &amp; #35;"]` の引用符は残します。
 
 [fixture: radar/quotes/single-quote-sensitive-kept]
 [fixture: radar/quotes/quotes-and-empty]
@@ -2708,6 +2714,31 @@ Db が字下げを持たないブロックの中の行として、その段を�
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えず、固定した版の Db も、数える版の図も、
+テキストの行末の空白とタブがなくても変わりません。
+そのため規則 1 の形は空白とタブのない形で、
+リリース済みの版はその空白とタブを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+リリース済みの版は、その空白とタブを、
+他の規則と出会う場所でも書かれたまま残します。
+その場所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -2734,6 +2765,14 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: radar/description-blocks/block-empty-fixed]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: radar no-break-space-at-line-ends]
+[test: accessibility blocks: radar whitespace-before-line-separators-kept]
 
 [fixture: radar/description-blocks/block-touching-fixed]
 
@@ -2801,6 +2840,9 @@ last"]
 ### Source order
 
 本文、axis・curve・option の群、項目の順と全出現を保ちます。
+名前つき項目 `North: 4` と `North: 6` では、
+この図種で対象にするすべての版が各 `North` 軸の値を `4` として描き、
+先の項目を削ると描かれる値が `6` に変わるためです。
 前方参照、重複軸・curve・項目、余分な名前つき項目、最初の値 0、
 プロトタイプに似た名前、空の共通代入を残します。
 別の curve は異なる項目形式を選べます。
@@ -2833,6 +2875,10 @@ radar-beta
 ### Comments
 
 普通の独立コメントは本文 1 段、見出し前は第 1 列にそろえます。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -2842,7 +2888,12 @@ Prettier がブロックの中の行をそう印字するためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-印、本文、末尾の空白を保ちます。
+印、本文、末尾の空白を保ちますが、行末の空白より前の本文については、
+「コメントの本文は、印の後から、先頭の空白と中の空白の連なりも含めて、
+書かれたまま印字する」と述べる
+[規則 1](./printed-form.ja.md#1-記号の横の空白)によります。
+この本文には、
+印の `%%` に続くコメントの本文である `%%%` の 3 つ目の `%` も含みます。
 図固有のコメントは物理 EOL で終わり、LS・PS は内容のままです。
 先に始まった文字列と説明がパーセントの文字を所有する場合もあります。
 除去された共通領域は完全な原文と継続列を保ちます。
@@ -3075,8 +3126,9 @@ radar-beta%%{}%% axis A%%{}%%
 `textBeforeHeader` があれば、見出しキーワードまでの前置部分全体を保ちます。
 先頭 LF、コメントの列、渡された単独行の注釈類、再走査の形、
 実際の・隠れた YAML の順を含みます。
-共有の `keepsPrefix` で、無視された YAML のフロントマターへの昇格を防ぎます。
-title と設定が変わりうるためです。
+`title: Ignored title` の隠れた YAML の前の先頭 LF を削除すると、
+対象にする版はどれも、
+書かれた形では描かないタイトル `Ignored title` を描くためです。
 普通のコメントだけの前置部分は最上位の整形を使います。
 
 [fixture: radar/retained-prefix/retained-leading-lf]

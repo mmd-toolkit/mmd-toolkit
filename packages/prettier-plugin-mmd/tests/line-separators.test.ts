@@ -832,6 +832,76 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  par outer\n    loop x\n      A ->> B: body\n      accDescr {style:#x} end #ab1;\u2028\n  and other\n    A ->> C: other\n  end\n",
   ],
   [
+    "U+2029 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2029end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end #;\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2028end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end #;\n",
+  ],
+  [
+    "a space and U+2029 between an accDescr block and an end whose comment ends in `#;`",
+    "sequenceDiagram\nloop x\naccDescr {style: x} \u2029end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end #;\n",
+  ],
+  [
+    "U+2029 between an accDescr block over lines and an end whose comment ends in `#;`",
+    "sequenceDiagram\nloop x\naccDescr {\nfirst\nsecond\n}\u2029end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr {\n      first\n      second\n    }\n  end #;\n",
+  ],
+  [
+    "U+2028 between an accDescr block over lines and an end whose comment ends in `#;`",
+    "sequenceDiagram\nloop x\naccDescr {\nfirst\nsecond\n}\u2028end #;\n",
+    "sequenceDiagram\n  loop x\n    accDescr {\n      first\n      second\n    }\n  end #;\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end whose comment ends in `#;`, in a block in a block",
+    "sequenceDiagram\nloop x\nalt y\naccDescr {style: x}\u2029end #;\nend\n",
+    "sequenceDiagram\n  loop x\n    alt y\n      accDescr: style: x\n    end #;\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end without a comment",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2029end\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an end with a `%%` comment",
+    "sequenceDiagram\nloop x\naccDescr {style: x}\u2029end %% c\n",
+    "sequenceDiagram\n  loop x\n    accDescr: style: x\n  end %% c\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nalt x\nA->>B: y\naccDescr {style: x}\u2029else #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  alt x\n    A ->> B: y\n    accDescr: style: x\n  else #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\npar x\nA->>B: y\naccDescr {style: x}\u2029and #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  par x\n    A ->> B: y\n    accDescr: style: x\n  and #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2029 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\ncritical x\nA->>B: y\naccDescr {style: x}\u2029option #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  critical x\n    A ->> B: y\n    accDescr: style: x\n  option #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\nalt x\nA->>B: y\naccDescr {style: x}\u2028else #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  alt x\n    A ->> B: y\n    accDescr: style: x\n  else #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\npar x\nA->>B: y\naccDescr {style: x}\u2028and #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  par x\n    A ->> B: y\n    accDescr: style: x\n  and #;\n    A ->> B: z\n  end\n",
+  ],
+  [
+    "U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own",
+    "sequenceDiagram\ncritical x\nA->>B: y\naccDescr {style: x}\u2028option #;\nA->>B: z\nend\n",
+    "sequenceDiagram\n  critical x\n    A ->> B: y\n    accDescr: style: x\n  option #;\n    A ->> B: z\n  end\n",
+  ],
+  [
     "U+2029 at the end of the text of a box",
     "sequenceDiagram\nbox aqua\u2029\nparticipant A\nend\n",
     "sequenceDiagram\n  box aqua\u2029\n    participant A\n  end\n",
@@ -1669,6 +1739,16 @@ const classLineSeparatorExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "U+2028 between a class relation end and its line",
+    "classDiagram\nA <|\u2028-- B\n",
+    "classDiagram\n  A <|\u2028-- B\n",
+  ],
+  [
+    "U+2029 between a class relation line and its end",
+    "classDiagram\nA --\u2029* B\n",
+    "classDiagram\n  A --\u2029* B\n",
+  ],
   [
     "U+2028 inside the brackets of a class label",
     'classDiagram\nclass D[ "x"\u2028]\n',
@@ -5206,6 +5286,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirementDiagram\n  requirement r {\n  }\n  element e {\n  }\n",
   ],
   [
+    "U+2029 after the closing brace of a body",
+    "requirementDiagram\nrequirement r {\n}\u2029element e {\n}\n",
+    "requirementDiagram\n  requirement r {\n  }\n  element e {\n  }\n",
+  ],
+  [
     "U+2028 inside a name",
     "requirementDiagram\nrequirement a\u2028b {\n}\n",
     "requirementDiagram\n  requirement a\u2028b {\n  }\n",
@@ -5802,6 +5887,29 @@ async function expectKept(
     ),
   ).toEqual(dbBefore)
 }
+
+it("flowchart description block before a removed comment after U+2029", async () => {
+  await expectKept(
+    "flowchart TD\naccDescr {a}\u2029%% c\n",
+    "flowchart TD\n  accDescr: a\n  %% c\n",
+  )
+})
+
+/**
+ * Interior comment characters follow rule 1's text-after-the-mark rule
+ * (docs/pie.md, Line terminators and unicode).
+ */
+describe("characters inside comment text", () => {
+  it.each([
+    [
+      "pie: comment-interior-nbsp-bom",
+      'pie\n%% c\u00a0\ufeff d\n"A":1\n',
+      'pie\n  %% c\u00a0\ufeff d\n  "A": 1\n',
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
 
 /**
  * Each example is a timeline with U+2028 or U+2029: they are whitespace
@@ -19618,6 +19726,11 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     "c4: ls-description-block",
     'C4Context\naccDescr { A\u2028B }Person(a,"A")',
     'C4Context\n  accDescr: A\u2028B\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-comment-after-empty-header-block-opener-kept",
+    'C4Context accDescr {\u2028%% note\n}\nPerson(a,"A")\n',
+    'C4Context accDescr {\u2028%% note\n}\n  Person(a, "A")\n',
   ],
   [
     "c4: ps-empty-block-gap",
@@ -45836,6 +45949,108 @@ const directiveAtTheStartLikeANoBreakSpaceExamples: readonly (readonly [
   ],
 ]
 
+/**
+ * A directive that holds a `;` at the start of the title of a Wardley map
+ * and of a railroad diagram: what the table of docs/compatibility.md, Runs
+ * of whitespace in a text that are drawn the same, does not give. One space
+ * follows it whatever stands between it and the text.
+ */
+const semicolonDirectiveBeforeTheTitleExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "nothing after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "nothing after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "two spaces after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%  A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "two spaces after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%  A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "a tab after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%\tA  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a tab after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%\tA  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "a no-break space after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%\u00a0A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a no-break space after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%\u00a0A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "a U+2028 after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%\u2028A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a U+2028 after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%\u2028A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "a directive that holds a semicolon and no text after it in the title of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a directive that holds a semicolon and no text after it in the title of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%%\n  r = "a";\n',
+  ],
+  [
+    "a directive that holds a semicolon and a comment after it in the title of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%% %% c\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% %% c\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a directive that holds a semicolon and a comment after it in the title of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%% %% c\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% %% c\n  r = "a";\n',
+  ],
+  [
+    "a directive that holds a semicolon after another directive at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{x}%% %%{init: {a;b}}%% A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{x}%% %%{init: {a;b}}%% A  b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a directive that holds a semicolon after another directive at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{x}%% %%{init: {a;b}}%% A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{x}%% %%{init: {a;b}}%% A  b\n  r = "a";\n',
+  ],
+]
+
+describe("the whitespace after a directive that holds a semicolon at the start of the title of a Wardley map and of a railroad diagram", () => {
+  it.each(semicolonDirectiveBeforeTheTitleExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
 describe("the whitespace after a directive at the start of a text", () => {
   it.each(directiveAtTheStartFormExamples)(
     "prints %s",
@@ -46191,6 +46406,126 @@ describe("description block opener directive gaps", () => {
     await expectKept(
       "flowchart LR\naccDescr {  %%{init: {}}%%\u2029\nfirst\n}\nA --> B\n",
       "flowchart LR\n  accDescr {  %%{init: {}}%%\u2029\n    first\n  }\n  A --> B\n",
+    )
+  })
+})
+
+describe("titles of one directive at line boundaries", () => {
+  it.each([
+    [
+      "pie title with U+2028 before its only directive and a statement after it",
+      'pie\ntitle \u2028%%{x}%%\n"a": 1\n',
+      'pie\n  title %%{x}%%\n  "a": 1\n',
+    ],
+    [
+      "pie title with U+2029 before its only directive and a statement after it",
+      'pie\ntitle \u2029%%{x}%%\n"a": 1\n',
+      'pie\n  title %%{x}%%\n  "a": 1\n',
+    ],
+    [
+      "pie title with U+2028 before its only directive at the end of the text",
+      "pie\ntitle \u2028%%{x}%%\n",
+      "pie\n  title %%{x}%%\n",
+    ],
+    [
+      "pie title with U+2029 before its only directive at the end of the text",
+      "pie\ntitle \u2029%%{x}%%\n",
+      "pie\n  title %%{x}%%\n",
+    ],
+    [
+      "quadrant title with U+2028 before its only directive at the end of the text",
+      "quadrantChart\ntitle \u2028%%{x}%%\n",
+      "quadrantChart\n  title %%{x}%%\n",
+    ],
+    [
+      "quadrant title with U+2029 before its only directive at the end of the text",
+      "quadrantChart\ntitle \u2029%%{x}%%\n",
+      "quadrantChart\n  title %%{x}%%\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("title and composite-head boundaries beside hidden forms", () => {
+  it.each([
+    [
+      "pie title: a U+2028 before a directive containing LF and a touching comment",
+      "pie\ntitle \u2028 %%{init: {\na: 1}}%%%% c\n",
+      "pie\n  title\n  %%{init: {\na: 1}}%%%% c\n",
+    ],
+    [
+      "quadrant title: a U+2028 before a directive containing a semicolon and a touching comment",
+      "quadrantChart\ntitle \u2028 %%{init: {a;b}}%%%% c\n",
+      "quadrantChart\n  title \u2028 %%{init: {a;b}}%%%% c\n",
+    ],
+    [
+      "pie title: a directive before a U+2028 and a directive with a touching comment",
+      "pie\ntitle %%{y}%% \u2028 %%{x}%%%% c\n",
+      "pie\n  title %%{y}%% \u2028 %%{x}%%%% c\n",
+    ],
+    [
+      "pie title: two spaces around a U+2028 and three before a comment after a directive",
+      "pie\ntitle  \u2028  %%{x}%%   %% c   \n",
+      "pie\n  title\n  %%{x}%% %% c   \n",
+    ],
+    [
+      "pie title: a U+2028 before two touching directives and a touching comment",
+      "pie\ntitle \u2028 %%{x}%%%%{y}%%%% c\n",
+      "pie\n  title\n  %%{x}%%%%{y}%%%% c\n",
+    ],
+    [
+      "pie title: a U+2028 before a directive and a touching comment, then a bare percent line and a statement",
+      'pie\ntitle \u2028 %%{x}%%%% c\n%%\n"a": 1\n',
+      'pie\n  title \u2028 %%{x}%%%% c\n%%\n  "a": 1\n',
+    ],
+    [
+      "pie title: a U+2028 before a directive and a touching comment, then two comment lines at the end",
+      "pie\ntitle \u2028 %%{x}%%%% c\n%% z\n%% w\n",
+      "pie\n  title\n  %%{x}%%%% c\n  %% z\n  %% w\n",
+    ],
+    [
+      "C4 title: two U+2028 before a directive and a touching comment at the end",
+      "C4Context\ntitle \u2028\u2028 %%{x}%%%% c\n",
+      "C4Context\n  title \u2028\n  %%{x}%%%% c\n",
+    ],
+    [
+      "Gantt title: two U+2028 before a directive and a touching comment at the end",
+      "gantt\ntitle \u2028\u2028 %%{x}%%%% c\n",
+      "gantt\n  title \u2028\n  %%{x}%%%% c\n",
+    ],
+    [
+      "block: composite colon followed by a U+2028 comment region and a name at column one",
+      "block-beta\nblock:   \u2028%% keep\nG:2\nA\nend\n",
+      "block-beta\n  block:   \u2028%% keep\nG:2\n    A\n  end\n",
+    ],
+    [
+      "Venn title: two U+2028 before a directive and a touching comment, then a set",
+      "venn-beta\ntitle \u2028\u2028 %%{x}%%%% c\nset A\n",
+      "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n",
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a comment region before a description opener", () => {
+  it("gantt keeps a comment region before a description opener", async () => {
+    await expectKept(
+      "gantt\naccDescr\u2028%% c\n{ D }\nsection S\nt : 2024-01-01, 1d\n",
+      "gantt\n  accDescr\u2028%% c\n{ D }\n  section S\n    t : 2024-01-01, 1d\n",
+    )
+  })
+  it("journey keeps a comment region before a description opener", async () => {
+    await expectKept(
+      "journey\naccDescr\u2028%% c\n{ D }\nsection S\nt: 5: Me\n",
+      "journey\n  accDescr\u2028%% c\n{ D }\n  section S\n    t: 5: Me\n",
+    )
+  })
+  it("sequence keeps a comment region before a description opener", async () => {
+    await expectKept(
+      "sequenceDiagram\naccDescr\u2028%% c\n{ D }\nA->>B: x\n",
+      "sequenceDiagram\n  accDescr\u2028%% c\n{ D }\n  A ->> B: x\n",
     )
   })
 })
