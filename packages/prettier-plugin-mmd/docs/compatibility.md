@@ -7423,18 +7423,17 @@ mermaid.js reads the whitespace after the `{`, line breaks included, with the
 `{`, so the text starts after it and the Db is the same. `accDescr { ` followed
 by a line break is printed `accDescr {`, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: its row The
-end of a line leaves no whitespace at the end of the line of the `{`, which is a
-line of the block. A comment or a directive after the `{` stays, with the gap
-before it as under [Directives between tokens](#directives-between-tokens),
-where a run or a tab becomes one space; the whitespace after a directive at the
-end of the line is left out like the whitespace after the `{`. The whitespace
-after a comment stays, for a reason that depends on the diagram type. A
-flowchart, an agentflow diagram, a C4 diagram, a use case diagram, and a class
-diagram read the `%% c` after the `{` as text of the description, so the
-whitespace after it is part of the description, which every version that counts
-draws as an accessibility text. A pie chart reads the `%% c` as a comment,
-except that a version that counts reads it, with the whitespace after it, as
-text of the description (see
+end of a line leaves no whitespace at the end of the line of the `{`. A comment
+or a directive after the `{` stays, with the gap before it as under
+[Directives between tokens](#directives-between-tokens), where a run or a tab
+becomes one space; the whitespace after a directive at the end of the line is
+left out like the whitespace after the `{`. The whitespace after a comment
+stays, for a reason that depends on the diagram type. A flowchart, an agentflow
+diagram, a C4 diagram, a use case diagram, and a class diagram read the `%% c`
+after the `{` as text of the description, so the whitespace after it is part of
+the description, which every version that counts draws as an accessibility text.
+A pie chart reads the `%% c` as a comment, except that a version that counts
+reads it, with the whitespace after it, as text of the description (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A treeView reads it as a comment in every version that counts, which draw the
 same with and without the whitespace, so
