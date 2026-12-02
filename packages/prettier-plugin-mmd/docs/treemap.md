@@ -1064,11 +1064,15 @@ becoming the title's value.
 A title that was not written indented is printed at the start of its line, and
 the rows below it stay one step in: one that starts its line stays there, and
 one that follows the header on its line (`treemaptitle T`) goes to the start of
-the next line. The first version with the diagram rejects a title, an
-`accTitle`, and an `accDescr` that is indented, while the later versions read
-the same statement at the start of its line and one step in and draw both the
-same, so printing it one step in would give a text that the first version
-rejects (see
+the next line. The separation from the header follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[ER diagrams](./er.md#statements-one-per-line) and
+[Gantt charts](./gantt.md#statements-one-per-line) print a statement written on
+the header's line on a line of its own too. The first version with the diagram
+rejects a title, an `accTitle`, and an `accDescr` that is indented, while the
+later versions read the same statement at the start of its line and one step in
+and draw both the same, so printing it one step in would give a text that the
+first version rejects (see
 [Treemap parentage and authored values](./compatibility.md#treemap-parentage-and-authored-values)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

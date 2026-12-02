@@ -8326,11 +8326,15 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
   数の後の `.`（`12.a`）や引用符（`12"x"`）は違いを生まず、行は分けます。
+  [state](./state.ja.md#1-行に-1-文) の図も、接した文を別々の行に置きます。
+  [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
   数とその文字の間にディレクティブがあっても、変わりません。
   mermaid.js が先に取り除くからです。
 
   [fixture: er/statements-one-per-line/number-name-then-name-kept]
   [fixture: er/statements-one-per-line/number-name-before-directive-kept]
+  [fixture: er/statements-one-per-line/number-name-then-dot-split]
+  [fixture: er/statements-one-per-line/number-name-then-quote-split]
   [corpus fixture: er/lex-name-number2-then-letter]
 
 - キーワード `subgraph` と後ろの名前、キーワード `end` と後ろの文の間に、
@@ -10009,6 +10013,10 @@ C4 は書かれた引数の単位と位置をすべて保ちます。
 
 空の説明ブロックは隣接したままにし、二つの `beforeBody` の隙間も保ちます。
 意味のある文も改行も供給しないためです。
+対象にする版の mermaid.js はどれも、
+空の説明ブロックを自分の行に置いた
+`C4Context\n  accDescr {}\n  Person(a, "A")\n` を拒否し、
+ヘッダーの行に置いた形を受理します。
 複数行の引数の値は行と列を保ちます。
 名前付きキーの外側の隙間は改行を保ち、通常の継続行の字下げを使います。
 direction の文字を結合すると、先頭列でも受理される入力を、

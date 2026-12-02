@@ -5206,6 +5206,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirementDiagram\n  requirement r {\n  }\n  element e {\n  }\n",
   ],
   [
+    "U+2029 after the closing brace of a body",
+    "requirementDiagram\nrequirement r {\n}\u2029element e {\n}\n",
+    "requirementDiagram\n  requirement r {\n  }\n  element e {\n  }\n",
+  ],
+  [
     "U+2028 inside a name",
     "requirementDiagram\nrequirement a\u2028b {\n}\n",
     "requirementDiagram\n  requirement a\u2028b {\n  }\n",
