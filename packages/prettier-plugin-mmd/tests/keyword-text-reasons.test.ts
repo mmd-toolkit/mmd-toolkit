@@ -10,8 +10,6 @@
 import { describe, expect, it } from "vitest"
 import { dbForFormattingComparison } from "./db-comparison.ts"
 import { dbOfText, defaultEmbedded } from "./db-reading.ts"
-import { withoutBlanks } from "./db-values.ts"
-import { withoutRuns } from "./text-run-margins.ts"
 
 /** The text of a diagram type with `{line}` where the line under test goes. */
 const templates = {
@@ -46,37 +44,6 @@ function sameDb(written: string, other: string): boolean {
   expect(dbOther).not.toBeNull()
   const restored = dbForFormattingComparison(dbWritten, dbOther, written, other)
   return JSON.stringify(restored) === JSON.stringify(dbWritten)
-}
-
-/**
- * Whether the Db of the other text differs from the Db of the written text only
- * in the runs of spaces and tabs inside a title or an accDescr: line, and in the
- * spaces and tabs at their ends, the two exceptions that the check of the
- * formatter allows for a text that mermaid.js draws without them. The text
- * that directives split holds a run of single spaces, so the Db of the form
- * that rule 1 gives holds a run where the written one holds a longer one.
- */
-function differsOnlyInRuns(written: string, other: string): boolean {
-  const dbWritten = dbOfText(written, defaultEmbedded()) as unknown as Record<
-    string,
-    unknown
-  >
-  const dbOther = dbOfText(other, defaultEmbedded()) as unknown as Record<
-    string,
-    unknown
-  >
-  for (const key of Object.keys(dbWritten)) {
-    const a = dbWritten[key]
-    const b = dbOther[key]
-    if ((key === "title" || key === "accDescr") && typeof a === "string") {
-      if (
-        typeof b !== "string" ||
-        withoutRuns(withoutBlanks(a)) !== withoutRuns(withoutBlanks(b))
-      )
-        return false
-    } else if (JSON.stringify(a) !== JSON.stringify(b)) return false
-  }
-  return true
 }
 
 const typesThatReadTheCommentAsTitleText: readonly TemplateName[] = [
@@ -185,7 +152,7 @@ describe("a title that a U+2028 and a comment region continue on the next line",
   })
 })
 
-describe("the forms that rule 1 gives for two directives and a comment, and for a comment with whitespace after it, after the text of a title", () => {
+describe("two directives and a comment, and a comment with whitespace after it, after the text of a title", () => {
   it("the Db of a radar chart is the same with the form of rule 1 for two directives and a comment, and for a comment with whitespace after it", () => {
     expect(
       sameDb(
@@ -201,26 +168,34 @@ describe("the forms that rule 1 gives for two directives and a comment, and for 
     ).toBe(true)
   })
 
-  it("the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram differs from the written title only in runs with the form of rule 1 for two directives and a comment, and for a comment with whitespace after it", () => {
-    for (const name of [
-      "quadrant",
-      "gantt",
-      "journey",
-      "timeline",
-      "sequence",
-      "venn",
-      "c4",
-    ] as const) {
+  it("the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of a title", () => {
+    for (const name of typesThatReadTheCommentAsTitleText) {
       expect(
-        differsOnlyInRuns(
+        sameDb(
           textOf(name, "title T  %%{x}%%  %%{y}%%  %% c"),
           textOf(name, "title T %%{x}%% %%{y}%% %% c"),
         ),
-      ).toBe(true)
+      ).toBe(false)
+    }
+  })
+
+  it("the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for a comment with whitespace after it that ends a title", () => {
+    for (const name of typesThatReadTheCommentAsTitleText) {
       expect(
-        differsOnlyInRuns(
+        sameDb(
           textOf(name, "title T  %%{x}%%  %% c  "),
           textOf(name, "title T %%{x}%% %% c"),
+        ),
+      ).toBe(false)
+    }
+  })
+
+  it("the Db of a Venn diagram and a C4 diagram is the same without the whitespace after a comment that ends a title", () => {
+    for (const name of ["venn", "c4"] as const) {
+      expect(
+        sameDb(
+          textOf(name, "title T  %%{x}%%  %% c  "),
+          textOf(name, "title T  %%{x}%%  %% c"),
         ),
       ).toBe(true)
     }
@@ -245,7 +220,7 @@ describe("the forms of an accessibility line after the text with two directives 
     }
   })
 
-  it("the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram differs from the written accDescr: line only in runs with the form of rule 1 for two directives and a comment", () => {
+  it("the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of an accDescr: line", () => {
     for (const name of [
       "quadrant",
       "gantt",
@@ -255,11 +230,11 @@ describe("the forms of an accessibility line after the text with two directives 
       "c4",
     ] as const) {
       expect(
-        differsOnlyInRuns(
+        sameDb(
           textOf(name, "accDescr: T  %%{x}%%  %%{y}%%  %% c"),
           textOf(name, "accDescr: T %%{x}%% %%{y}%% %% c"),
         ),
-      ).toBe(true)
+      ).toBe(false)
     }
   })
 
