@@ -1560,25 +1560,27 @@ wardleyである。
 
 ### D52. 構造単位を分けるとき間のディレクティブを後の文に付けるか
 
-22件の形があり、図種はarchitecture、block、cynefin、er、eventmodeling、gantt、
+24件の形があり、図種はarchitecture、block、cynefin、er、eventmodeling、gantt、
 gitgraph、info、journey、packet、pie、quadrant、railroad、requirement、
 sequence、state、treeview、venn、wardleyである。
 
 | 図種          | 規則の文書                                                                                                                                                                          | 書かれた形                                                                         |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| architecture  | [Global directives（architecture.ja.md）](./docs/architecture.ja.md#global-directives) 「元は同じ行にあった単位を別の行へ分けるときは、」                                           | `architecture-beta%%{wrap}%% service boundary(cloud)\n`                            |
+| architecture  | [Global directives（architecture.ja.md）](./docs/architecture.ja.md#global-directives) 「ディレクティブが前の見出しの語と空白で離れている場合と、`}` の後にある場合は、」           | `architecture-beta %%{wrap}%% service a(server)[A]\n`                              |
 | block         | [指令（block.ja.md）](./docs/block.ja.md#指令) 「元は同じ行にあった単位を別の行へ分けるときは、」                                                                                   | `block-beta\ncolumns 3 %%{init: {}}%% a\n`                                         |
 | cynefin       | [Global directives（cynefin.ja.md）](./docs/cynefin.ja.md#global-directives) 「元は同じ行にあった単位を別の行へ分けるときは、」                                                     | `cynefin-beta\ncomplex \"OneGlobal\"%%{wrap}%%\"TwoGlobal\"`                       |
 | er            | [ディレクティブ（er.ja.md）](./docs/er.ja.md#ディレクティブ) 「元は同じ行にあった単位を別の行へ分けるときは、」                                                                     | `erDiagram\nC  %%{init: {}}%%  D\n`                                                |
-| eventmodeling | [Global directives（eventmodeling.ja.md）](./docs/eventmodeling.ja.md#global-directives) 「文・節・項目を行に分ける場合、間のディレクティブは次の単位へ付け、」                     | `eventmodeling tf 01 evt Alpha%%{wrap}%% rf 02 cmd Beta\n`                         |
+| eventmodeling | [Global directives（eventmodeling.ja.md）](./docs/eventmodeling.ja.md#global-directives) 「ディレクティブが前の名前と空白で離れている場合と、`}` の後にある場合は、」               | `eventmodeling tf 01 evt Alpha %%{wrap}%% rf 02 cmd Beta`                          |
+| eventmodeling | [Global directives（eventmodeling.ja.md）](./docs/eventmodeling.ja.md#global-directives) 「ディレクティブが前の名前と空白で離れている場合と、`}` の後にある場合は、」               | `eventmodeling accDescr {}%%{wrap}%% tf 01 evt Alpha`                              |
 | gantt         | [タスクのデータ（gantt.ja.md）](./docs/gantt.ja.md#タスクのデータ) 「それ以外の行でその前にある文は、周りのディレクティブとともに、」                                               | `gantt\naxisFormat %m %%{init: {}}%% #a: 1d\n`                                     |
 | gantt         | [1 行に 1 文（gantt.ja.md）](./docs/gantt.ja.md#1-行に-1-文) 「同じ行の 2 つの文の間のディレクティブは、後ろの文と一」                                                              | `gantt\nweekday monday %%{init: {}}%% inclusiveEndDates\n`                         |
-| gantt         | [ディレクティブ（gantt.ja.md）](./docs/gantt.ja.md#ディレクティブ) 「元は同じ行にあった単位を別の行へ分けるときは、 間のディ」                                                      | `gantt%%{wrap}%% dateFormat YYYY-MM-DD`                                            |
+| gantt         | [ディレクティブ（gantt.ja.md）](./docs/gantt.ja.md#ディレクティブ) 「ディレクティブが前のヘッダーの語と空白で離れている場合と、`}` の後にある場合は、」                             | `gantt %%{wrap}%%accDescr {}`                                                      |
+| gantt         | [ディレクティブ（gantt.ja.md）](./docs/gantt.ja.md#ディレクティブ) 「ディレクティブが前のヘッダーの語と空白で離れている場合と、`}` の後にある場合は、」                             | `gantt accDescr {}%%{wrap}%% dateFormat YYYY-MM-DD`                                |
 | gitgraph      | [Global directives（gitgraph.ja.md）](./docs/gitgraph.ja.md#global-directives) 「元は同じ行にあった単位を別の行へ分けるときは、 間のディ」                                          | `gitGraph%%{wrap}%% commit`                                                        |
-| info          | [Global directives（info.ja.md）](./docs/info.ja.md#global-directives) 「元は同じ行にあった単位を別の行へ分けるときは、 間のディ」                                                  | `info%%{wrap}%% accTitle: InfoDirectiveBoundary`                                   |
-| journey       | [ディレクティブ（journey.ja.md）](./docs/journey.ja.md#ディレクティブ) 「右側の接触・分離は保ち、左側の接触は切れます。」                                                           | `journey%%{wrap}%% title Boundary`                                                 |
+| info          | [Global directives（info.ja.md）](./docs/info.ja.md#global-directives) 「ディレクティブが前の見出しの語と空白で離れている場合と、`}` の後にある場合は、」                           | `info %%{wrap}%%accDescr {}`                                                       |
 | journey       | [ディレクティブ（journey.ja.md）](./docs/journey.ja.md#ディレクティブ) 「右側の接触・分離は保ち、左側の接触は切れます。」                                                           | `journey accDescr {}%%{init: {}}%%A: 5\n`                                          |
-| packet        | [Global directives（packet.ja.md）](./docs/packet.ja.md#global-directives) 「元は同じ行にあった単位を別の行へ分けるときは、 間のディ」                                              | `packet%%{wrap}%% 0:\"PacketDirectiveBoundary\"`                                   |
+| journey       | [ディレクティブ（journey.ja.md）](./docs/journey.ja.md#ディレクティブ) 「ディレクティブが前のヘッダーの語と空白で離れている場合と、`}` の後にある場合は、」                         | `journey %%{wrap}%%accDescr {}`                                                    |
+| packet        | [Global directives（packet.ja.md）](./docs/packet.ja.md#global-directives) 「ディレクティブが前の見出しの語と空白で離れている場合と、`}` の後にある場合は、」                       | `packet %%{wrap}%%accDescr {}`                                                     |
 | pie           | [Directives and semicolons（pie.ja.md）](./docs/pie.ja.md#directives-and-semicolons) 「元は同じ行にあった単位を別の行へ分けるときは、」                                             | `pie showData %%{wrap}%% \"A\": 1\n`                                               |
 | quadrant      | [指令（quadrant.ja.md）](./docs/quadrant.ja.md#指令) 「右側の接触・分離は保ち、左側の接触は切れます。」                                                                             | `quadrantChart\nx-axis L; %%{init: {}}%% quadrant-1 A\n`                           |
 | railroad      | [共有 directive（railroad.ja.md）](./docs/railroad.ja.md#共有-directive) 「元は同じ行にあった単位を別の行へ分けるときは、」                                                         | `railroad-beta\na=terminal(\"RailBefore\");%%{wrap}%%b=terminal(\"RailAfter\");\n` |
