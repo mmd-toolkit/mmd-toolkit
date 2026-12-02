@@ -779,6 +779,30 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
+    name: "treeview/carried-indentation/box-redraw-carry-name-over-lines-directive-crlf",
+    input:
+      'treeView-beta\r\nroot\r\n├── "one\r\n│\r\ntwo" %%{wrap}%%\r\nZ\r\n│\r\n└── tail\r\n',
+    output:
+      'treeView-beta\nroot\n├── "one\n│\ntwo"%%{wrap}%%\n└── Z\n    │\n    └── tail\n',
+    options: {},
+  },
+  {
+    name: "treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-free-text-line-separator",
+    input:
+      'treeView-beta\nroot\n├── "one\n│\ntwo" %%{init: {\u2028\nZ\n│\n└── tail\n',
+    output:
+      'treeView-beta\nroot\n├── "one\n│\ntwo" %%{init: {\u2028\nZ\n│\n└── tail\n',
+    options: {},
+  },
+  {
+    name: "treeview/branch-prefixes/retained-unclosed-directive-joins-name-over-lines-line-separator",
+    input:
+      'treeView-beta\nroot\n├── "one\n│\ntwo" %%{wrap\u2028Z\n│\n└── tail\n',
+    output:
+      'treeView-beta\nroot\n├── "one\n│\ntwo" %%{wrap\u2028Z\n│\n└── tail\n',
+    options: {},
+  },
+  {
     name: "treeview/branch-prefixes/continued-name-line-separator-comment-line-follows",
     input: "treeView-beta\nroot\n├── a\u2028%% c\n%% d\n└── z\n",
     output: "treeView-beta\nroot\n└── a\u2028%% c\n%% d\n└── z\n",

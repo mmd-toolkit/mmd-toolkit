@@ -455,17 +455,28 @@ export function planTreeviewBox(
    * Whether trivia follow a node line on its line so that the whitespace
    * before them stays in the printed line and carries to the next node: after
    * a comment on any line, and after a directive on a line without a branch.
+   * The line where a node ends has a branch only if the node has one and its
+   * text ends on the physical line where its name starts: the later lines of a
+   * name in quotes written over lines have none, whatever the node is given.
    */
-  function keepsRunBeforeTrivia(line: TreeviewLine): boolean {
+  function keepsRunBeforeTrivia(
+    line: TreeviewLine,
+    node: TreeviewNode,
+  ): boolean {
     const lineFeed = source.text.indexOf("\n", line.range[1])
     const tail = findTriviaBetween(
       source,
       line.range[1],
       lineFeed === -1 ? source.text.length : lineFeed,
     )
+    const branchLine = physicalLineAt(node.name.range[0])
+    const endsOnBranchLine =
+      heads.get(node) !== "" &&
+      branchLine !== undefined &&
+      line.range[1] <= branchLine.range[1]
     return (
       tail.some((item) => item.type === "Comment") ||
-      (tail.length > 0 && heads.get(line.item as TreeviewNode) === "")
+      (tail.length > 0 && !endsOnBranchLine)
     )
   }
 
@@ -497,7 +508,8 @@ export function planTreeviewBox(
   // disappears, and the trivia that stood after it touch the thing before them
   // (docs/treeview.md, Carried indentation).
   const relocated: Range[] = []
-  let previous: TreeviewLine | undefined
+  let previous:
+    { readonly line: TreeviewLine; readonly node: TreeviewNode } | undefined
   for (const line of lines) {
     const { item } = line
     if (item.type === "TreeviewIgnoredText") continue
@@ -508,10 +520,13 @@ export function planTreeviewBox(
       heads.get(item) !== "" &&
       item.indent > 0 &&
       !isWhitespace(physicalLineAt(item.name.range[0])?.text[0] ?? "x") &&
-      keepsRunBeforeTrivia(previous)
+      keepsRunBeforeTrivia(previous.line, previous.node)
     )
-      relocated.push([previous.range[1], treeviewContentStart(source, item)])
-    previous = item.type === "TreeviewNode" ? line : undefined
+      relocated.push([
+        previous.line.range[1],
+        treeviewContentStart(source, item),
+      ])
+    previous = item.type === "TreeviewNode" ? { line, node: item } : undefined
   }
   return {
     kind: "drawn",
