@@ -5675,10 +5675,7 @@ written, a form decided under
 label must be plain text (letters, digits, spaces, `_`, `,`, `?`, and `!`); a
 label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
 and an empty label stay as written. For a swimlane label containing a directive,
-`A -- text %%{x}%% --> B` is printed as written, though
-[rule 3](./printed-form.md#3-a-spelling) gives the pipe form
-`A -->|text %%{x}%%| B`: the examples use the pipe form 12 times and the split
-form none.
+`A -- text %%{x}%% --> B` is printed as written.
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:
@@ -11559,13 +11556,9 @@ exterior spaces between names, ports and arrows separate `Source` and `Target`
 from their marks, so the names can be found without taking apart a run such as
 `Source+<+' keep flow '<>Target+>` (see [Links](./wardley.md#links)). Bare `;`
 rejects, but the protected line `"style:#x"  -> "Tail";` followed by a space is
-printed as written, though
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
-at the end of the line, and every version that counts accepts that line without
-the space before its final LF and draws it the same. The shared textual-prefix
-protection excludes that opener; further semicolons protect their segment and
-whole crossing values/trivia. Keep both labels and ports even when only one
-affects the Db.
+printed as written. The shared textual-prefix protection excludes that opener;
+further semicolons protect their segment and whole crossing values/trivia. Keep
+both labels and ports even when only one affects the Db.
 
 [fixture: wardley/flows/flow-ports-and-label] [fixture:
 wardley/flows/flow-padding-escapes] [fixture:

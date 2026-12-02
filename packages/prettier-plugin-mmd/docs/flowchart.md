@@ -1932,12 +1932,10 @@ digits, spaces, `_`, `,`, `?`, and `!`) and for the eight arrows `-->`, `---`,
 `--o`, `--x`, `-.->`, `-.-`, `==>`, and `===`: `A -- text --> B` is printed
 `A -->|text| B`. A label that holds a `|` or a `%%`, a string, and a Markdown
 label stay in the written link form in a flowchart. A swimlane label containing
-`%%` stays in the written link form, though
-[rule 3](./printed-form.md#3-a-spelling) gives the pipe form, `A -->|a%%b| B`. A
-swimlane label whose quotes can be removed is printed between `|` by the same
-rule 3: `A -- "text" --> B` becomes `A -->|text| B`. In a swimlane diagram,
-`I -- left|right --> J` stays, since every version of mermaid.js that counts
-rejects `I -->|left|right| J` (see
+`%%` stays in the written link form. A swimlane label whose quotes can be
+removed is printed between `|` by the same rule 3: `A -- "text" --> B` becomes
+`A -->|text| B`. In a swimlane diagram, `I -- left|right --> J` stays, since
+every version of mermaid.js that counts rejects `I -->|left|right| J` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: link-label-form/swimlane-arrows-to-pipes]
