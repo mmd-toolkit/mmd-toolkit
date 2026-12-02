@@ -6578,8 +6578,8 @@ Moving the comment before or after the statement draws the same in a block
 diagram, a quadrant chart, and a C4 diagram, in every version that counts, so
 the Db and the figure do not force the place, and no rule gives the place of the
 comment, or the one level inside the statement of the comment line and of the
-part after it, in these three diagram types: the released form stays until it is
-decided (see
+part after it, in every diagram type that refers to this section: the released
+form stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Other rules keep the layout as written where the Db holds the text with its
 whitespace, where moving a line makes mermaid.js reject the text, and the like.
@@ -8257,7 +8257,10 @@ it. See [Periods and events](./timeline.md#periods-and-events),
   11.17.2, 12.0.0, and 12.3.0 draw both the same (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
   Accessibility lines instead follow
-  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives).
+  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
+  no rule gives the depth of the continuations, and the released form stays
+  until it is decided (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
   A line that holds a `;` keeps its statements together.
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept] [fixture:
@@ -8433,7 +8436,10 @@ the Db or the lexer reads stays. See [Text units](./xychart.md#text-units) and
 
 - A statement with a comment or directive keeps the required line breaks while
   structural continuations align under
-  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives).
+  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
+  no rule gives the depth of the continuations, and the released form stays
+  until it is decided (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
   multi-line-statements/directive-inside-kept]
