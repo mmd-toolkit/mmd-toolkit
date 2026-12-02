@@ -1797,9 +1797,16 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   そのコメントが `#;` で終わるときも同じです）。
   `accDescr {style: x}`、U+2029、`end #;` は、
   `accDescr: style: x` と `end #;` をそれぞれの行に印字し、文字は落とします。
-  これは、項目「ブロックの `end` の後」と同じ形で、
-  `end` にコメントがないときや、`%%` のコメントのときと同じです。
-  mermaid.js はそこでこの文字を空白として読むからです。
+  mermaid.js は、そこでこの文字を空白として読みます。
+  どの規則も、それに形を与えません。
+  Prettier は、それを JavaScript では改行として読み、
+  YAML と Markdown では残します。
+  リリース済みの版は、項目「ブロックの `end` の後」と、
+  `end` にコメントがないときや、`%%` のコメントのときと同じに、
+  それを落とします。
+  詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照してください。
 
   [test: U+2029 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own]
   [test: U+2028 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own]
@@ -1808,13 +1815,13 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 between an accDescr block over lines and an end whose comment ends in `#;`]
   [test: U+2029 between an accDescr block and an end whose comment ends in `#;`, in a block in a block]
   [test: U+2029 between an accDescr block and an end without a comment]
-  [test: U+2029 between an accDescr block and an end with a `%%` comment
+  [test: U+2029 between an accDescr block and an end with a `%%` comment]
   [test: U+2029 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own]
   [test: U+2029 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own]
   [test: U+2029 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own]
   [test: U+2028 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own]
   [test: U+2028 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own]
-  [test: U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own]]
+  [test: U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own]
 
 - 文の 2 つの部分の間（すべての図種）。
   間の空白に U+2028 か U+2029 があるときは、書かれたまま残します。

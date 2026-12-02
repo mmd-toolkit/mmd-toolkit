@@ -1759,9 +1759,12 @@ characters as escapes too (see
   `option`), where the `end` or the divider goes to a line of its own, also
   where its comment ends in `#;`: `accDescr {style: x}`, U+2029, and `end #;` is
   printed as `accDescr: style: x` and `end #;` on lines of their own, with the
-  character dropped. This is the form of the item After the `end` of a block,
-  and of the `end` that has no comment or a `%%` comment, since mermaid.js reads
-  the character there as whitespace.
+  character dropped. mermaid.js reads the character there as whitespace. No rule
+  gives it a form: Prettier reads it as a line break in JavaScript and keeps it
+  in YAML and Markdown. The released version drops it, as it does in the item
+  After the `end` of a block and before an `end` that has no comment or a `%%`
+  comment (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [test: U+2029 between an accDescr block and an end whose comment ends in `#;`,
   which goes to a line of its own] [test: U+2028 between an accDescr block and
