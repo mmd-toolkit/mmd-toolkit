@@ -2171,23 +2171,20 @@ closer add no information and look accidental. Inside a subgraph, mermaid.js
 also reads the text of such a block, without the whitespace at its ends, as a
 node of the subgraph, with the columns of its later lines (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-What the node holds stays as written, since changing it changes the Db in a way
-that no kind of exception allows (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)):
-the indentation of the later lines of text, a line of whitespace only and a run
-of empty lines among the lines of text, and the indentation of a directive line
-among them, which stays in the node when mermaid.js removes the directive. What
-the node does not hold is printed by
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): the indentation of
-the first line of text, a comment line, which mermaid.js removes with its
-indentation, and a directive line at the start or the end of the block. Rule 1
-puts the first line, the comment lines, and those directive lines one level
-deeper than the line that opens the block, as lines inside a block, and no empty
-line and no line of whitespace only stands at the start or the end of the block.
-The released version keeps those lines where they are written and keeps those
-empty lines, and it keeps a line of whitespace only at the start as written and
-prints one at the end as an empty line, which rule 1 does not give. The
-whitespace at the end of the last line of text is dropped, or printed as one
+What the node holds is kept as written: the indentation of the later lines of
+text, a line of whitespace only and a run of empty lines among the lines of
+text, and the indentation of a directive line among them, which stays in the
+node when mermaid.js removes the directive. What the node does not hold is
+printed by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): the
+indentation of the first line of text, a comment line, which mermaid.js removes
+with its indentation, and a directive line at the start or the end of the block.
+Rule 1 puts the first line, the comment lines, and those directive lines one
+level deeper than the line that opens the block, as lines inside a block, and no
+empty line and no line of whitespace only stands at the start or the end of the
+block. The released version keeps those lines where they are written and keeps
+those empty lines, and it keeps a line of whitespace only at the start as
+written and prints one at the end as an empty line, which rule 1 does not give.
+The whitespace at the end of the last line of text is dropped, or printed as one
 space before a closer on that line, as above.
 
 [fixture: er/accessibility-statements/blank-lines-at-the-ends-kept] [fixture:
@@ -3446,31 +3443,34 @@ next to a comment or a directive stays, and so does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written (where the Db holds the text with its whitespace, where moving a line
-makes mermaid.js reject the text). A joining region keeps the line that it joins
-as written (see below). A line break stays where joining it, with one space or
-with nothing, could change which `;` the line rule ignores, and where a `;` ends
-the last line; any other line break is joined as usual, also in a statement that
-holds a `;`. A statement that keeps a line break prints a run of spaces, tabs,
-no-break spaces, and U+3000 after a comma between two styles, and a run of
-spaces and tabs before it, as one space, on the first line and on the lines
-after it. A vertical tab, a form feed, and every other wide space (U+1680,
-U+2000 to U+200A, U+202F, U+205F, and U+FEFF) after a comma are printed as one
-space too, and so are a vertical tab and a form feed before it. The statement
-keeps a run at the end of a line, a run around the colon of a style, a run
-inside the text of a style, and a wide space (a no-break space, U+1680, U+2000
-to U+200A, U+202F, U+205F, U+3000, or U+FEFF) or a U+2028 before a comma as
-written, with its color. Its colors are printed as under [Colors](#colors) where
-a comma follows the color, also after whitespace and a line break, and for the
-last color of the statement where no `;` follows it on its line. A color that
-characters follow after whitespace stays as written, as under Colors, and so
-does a color that a `;` touches (`#ABC;`, `#ABC;;`, and `#ABC; ;`) and a color
-that a wide space other than the vertical tab and the form feed, a U+2028, or a
-U+2029 separates from the `;`. A color that a space, a tab, a vertical tab, or a
-form feed separates from the `;` is printed as under Colors where no comment
-region follows it on its line: where one does, the color stays as written, since
-the U+2028 or U+2029 that the text of the style keeps after the color makes it a
-word that the character touches (see [Attribute spacing](#attribute-spacing)).
+written (where moving a line changes what mermaid.js draws, where it makes
+mermaid.js reject the text, and the like). Where mermaid.js draws the same and
+only the Db holds the text with its whitespace, the layout is kept as written
+unless a kind of exception covers the change. A joining region keeps the line
+that it joins as written (see below). A line break stays where joining it, with
+one space or with nothing, could change which `;` the line rule ignores, and
+where a `;` ends the last line; any other line break is joined as usual, also in
+a statement that holds a `;`. A statement that keeps a line break prints a run
+of spaces, tabs, no-break spaces, and U+3000 after a comma between two styles,
+and a run of spaces and tabs before it, as one space, on the first line and on
+the lines after it. A vertical tab, a form feed, and every other wide space
+(U+1680, U+2000 to U+200A, U+202F, U+205F, and U+FEFF) after a comma are printed
+as one space too, and so are a vertical tab and a form feed before it. The
+statement keeps a run at the end of a line, a run around the colon of a style, a
+run inside the text of a style, and a wide space (a no-break space, U+1680,
+U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF) or a U+2028 before a comma
+as written, with its color. Its colors are printed as under [Colors](#colors)
+where a comma follows the color, also after whitespace and a line break, and for
+the last color of the statement where no `;` follows it on its line. A color
+that characters follow after whitespace stays as written, as under Colors, and
+so does a color that a `;` touches (`#ABC;`, `#ABC;;`, and `#ABC; ;`) and a
+color that a wide space other than the vertical tab and the form feed, a U+2028,
+or a U+2029 separates from the `;`. A color that a space, a tab, a vertical tab,
+or a form feed separates from the `;` is printed as under Colors where no
+comment region follows it on its line: where one does, the color stays as
+written, since the U+2028 or U+2029 that the text of the style keeps after the
+color makes it a word that the character touches (see
+[Attribute spacing](#attribute-spacing)).
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept] [fixture:
 multi-line-statements/style-comment-continuation] [fixture:

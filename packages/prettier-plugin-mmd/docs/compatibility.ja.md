@@ -262,7 +262,7 @@ ELK の配置のパッケージのどのリリースも、
 | [flowchart](./flowchart.ja.md#アクセシビリティの行)                                                                                   | 3 行に書いた `accTitle:direction`、コメント行、`TB`                                                                                      | `accTitle: direction TB` と、その後のコメント行                           | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が別の図を描き、12.3.0 は Db の `accTitle` と `vertices` も変える                | [fixture: flowchart/accessibility-lines/direction-text-after-comment-kept]                                                                                                            |
 | [flowchart](./flowchart.ja.md#スタイルの行末の空白)                                                                                   | `linkStyle default stroke-width:4px\ `、その後に `linkStyle 0 stroke:#0f0`                                                               | 同じ行から空白を除いた形                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0 が違う style を描く                                                                                               | [fixture: flowchart/style-trailing-whitespace/link-style-backslash-at-end-kept]                                                                                                       |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | `style` の値と、その後の `,` の間の U+2028 か U+2029                                                                                     | `,` の前に空白なし                                                        | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、U+2028 か U+2029 のない形を違って描く                                                                         | [test: U+2028 between the value of a flowchart style and its comma] [test: U+2029 between the value of a flowchart style and its comma]                                               |
-| [flowchart](./flowchart.ja.md#複数行の文)                                                                                             | `click C "x`、改行、`y"`。文字列か呼び出しの引数の中の改行                                                                               | `y"` を字下げした同じ形                                                   | [2](./printed-form.ja.md#2-prettier-にない種類の隙間) | 12.0.0 と 12.3.0 が、別のリンクを開き、別の引数で関数を呼ぶ                                                              | [fixture: flowchart/multi-line-statements/click-string-over-lines-collapsed]                                                                                                          |
+| [flowchart](./flowchart.ja.md#複数行の文)                                                                                             | `click C "x`、改行、`y"`。文字列か、呼び出しの引数の引用符の中の改行                                                                     | `y"` を字下げした同じ形                                                   | [2](./printed-form.ja.md#2-prettier-にない種類の隙間) | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、別のリンクを開き、別の引数で関数を呼ぶ                                       | [fixture: flowchart/multi-line-statements/click-string-over-lines-collapsed]                                                                                                          |
 | [flowchart](./flowchart.ja.md#複数行の文)                                                                                             | `flowchart`、U+2028、`%% c`、` TD`                                                                                                       | U+2028 の代わりの改行                                                     | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、ほかの形で `TD` を頂点として読む                                             | [test: a comment line after U+2028 in a flowchart header]                                                                                                                             |
 | [flowchart](./flowchart.ja.md#ラベルの内側の空白)                                                                                     | 長いノードのラベルの中の空白の連なり                                                                                                     | 空白 1 つのラベル                                                         | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、空白 1 つの形を違う形に描く                                                          | [fixture: flowchart/label-inner-whitespace/long-label-run-kept]                                                                                                                       |
 | [flowchart](./flowchart.ja.md#subgraph-のヘッダー)                                                                                    | subgraph の長い markdown の題の中の空白の連なり。名前でも角括弧の中でも                                                                  | 空白 1 つの題                                                             | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、空白 1 つの形を違う形に描く                                                  | [fixture: flowchart/subgraph-header/long-markdown-title-runs-kept]                                                                                                                    |
@@ -1788,13 +1788,14 @@ title、軸の書式、`accDescription`、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ただし、Gantt、user journey、timeline、sequence、C4 の title と、
-Gantt の軸の書式と、
-C4 の `accDescription` の先頭か末尾にあるフォームフィードは、
-あってもなくても同じに描かれ、それでも書かれたままです。
-gantt の日付の書式の末尾と、timeline の行の最後の event の末尾にあると、
-12.3.0 の Db だけが違い、描画は対象にするどの版でも同じです。
-そこでも書かれたままです。
+ただし、user journey、timeline、sequence、C4 の title の末尾と、
+C4 の `accDescription` の末尾にあるフォームフィードは、あってもなくても、
+対象にするどの版でも同じ画素に描かれます。
+gantt の日付の書式の末尾と、timeline の行の最後の event の末尾にあるものも、
+描画は対象にするどの版でも同じです。
+これらの場所のフォームフィードは、書かれたままです。
+title の先頭と、Gantt の title と軸の書式の末尾にあるフォームフィードは、
+対象にするどの版でも別のテキストを描くので、その理由で書かれたままです。
 pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、
 treeView、info、railroad、quadrant の図の title は、末尾の空白文字を除き、
 先頭の空白文字も、quadrant 図を除いて除きます。
@@ -2468,7 +2469,8 @@ quadrant、Gantt、user journey、timeline、sequence、C4 の図では、
 U+2029 があってもなくても、
 ディレクティブを除いた後の 12.3.0 の Db も描画も同じです。
 Gantt、user journey、timeline、sequence、C4 の `title` の末尾では、
-同じ文字の有無で Db も描画も変わります（フォームフィードは変わりません）。
+同じ文字の有無で Db も描画も変わります（user journey、timeline、sequence、
+C4 の title の末尾のフォームフィードは、Db を変えますが、描画は変えません）。
 そのため、同じ図種の title が残す場合も、最後の列は末尾のそれらを除きます。
 先頭では、quadrant、Gantt、user journey、timeline、sequence、C4 の図は、
 U+2028 と U+2029 を除くそのような文字を除き、
@@ -7310,8 +7312,11 @@ C4 図の `accTitle: %% c Text` は `%% c Text` という title を持ちます�
 決まるまで残ります（詳しくは
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照）。
-ほかの規則が配置を書かれたまま残す所は別です（Db が空白ごとテキストを持つ所や、
-動かすと mermaid.js がテキストを拒否する所などです）。
+ほかの規則が配置を書かれたまま残す所は別で、
+行を動かすと mermaid.js が描くものが変わる所や、
+動かすと mermaid.js がテキストを拒否する所などです。
+mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所では、
+例外の種類が変化を許すのでなければ、配置を書かれたまま残します。
 LF の前に必要な空白を含め、各隙間の最初の行末を保ち、
 値とディレクティブの内部は分割しません。
 コメントで結合される領域、セミコロンの保護、図種ごとの値の境界を優先します。
