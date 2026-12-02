@@ -2245,10 +2245,9 @@ multi-line-statements/click-comment-inside-kept]
 A line break inside a string, or between the `(` and the `)` of a call with
 arguments, is part of that value (a comment or a directive there included),
 which is printed as written, and no later line of the statement is indented.
-Indenting a later line inside a string would change what a click does: in 12.0.0
-and 12.3.0, the link of `click C "x`, a line break, and `y"` goes to `xy`, and
-with four spaces before `y"` to `x`, four spaces, and `y`, while 10.9.8, 11.7.0,
-and 11.17.2 reject such a statement (see
+Indenting a later line inside a string would change what a click does: in every
+version that counts, the link of `click C "x`, a line break, and `y"` goes to
+`xy`, and with four spaces before `y"` to `x`, four spaces, and `y` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A line inside the quotes of an argument of a call written over lines changes the
 argument in the same way in every version that counts: the function gets the
