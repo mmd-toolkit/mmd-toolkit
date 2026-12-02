@@ -1504,8 +1504,8 @@ items split into lines, attach an intervening directive to the following unit,
 retaining its right-side contact or separation; where the written directive
 touches the preceding name, leaving it there makes it look like part of that
 name. Where a space separates the directive from the preceding name, or the
-directive follows a `}`, no rule gives the form, so the form printed by the
-released version stays until it is decided (see
+directive follows a `}`, no rule gives the form, so the directive moves with the
+following unit, retaining its right-side contact or separation (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture:
