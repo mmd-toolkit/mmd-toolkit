@@ -985,7 +985,11 @@ strings, common values, comments and ignored bodies, and invalid in structural
 places, and splitting at them changes the Db; unprotected common value edges
 trim
 [common whitespace as defined in the specification](../../spec/docs/common.md#notation)
-at either end.
+at either end; for NBSP and BOM in a comment's interior whitespace,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form by
+saying "The text of a comment, after its mark, is printed as written".
+
+[test: pie: comment-interior-nbsp-bom]
 
 [corpus fixture: pie/review-common-all-whitespace-trim]
 

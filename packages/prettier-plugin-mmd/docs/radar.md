@@ -3682,12 +3682,16 @@ the statements around it. Inline comments keep their line. A comment that
 touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding.
-Native comments end at physical EOL and keep LS/PS as content. Earlier
-strings/descriptions own enclosed percent text; removed common regions keep
-their complete source and continuation columns. These shared attachment rules
-prevent text from changing owner. The first column reads better than the written
-indentation, for the reasons that
+`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding;
+for the text before line-end padding,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says "The text of a
+comment, after its mark, is printed as written", including the third `%` of
+`%%%`, which follows the `%%` mark as comment text. Native comments end at
+physical EOL and keep LS/PS as content. Earlier strings/descriptions own
+enclosed percent text; removed common regions keep their complete source and
+continuation columns. These shared attachment rules prevent text from changing
+owner. The first column reads better than the written indentation, for the
+reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
