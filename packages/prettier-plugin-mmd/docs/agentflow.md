@@ -1197,16 +1197,13 @@ EmptyStatements add no meaning and are dropped.
 diagrams drop these separators and top-level EmptyStatements too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form. Body EmptyStatements can be members and stay on their own lines. Keep
-them in both flow and global bodies, including after nested end. In mermaid.js
-12.3.0, removing the two `;` after the nested `end` of a global removes the
-member `;` from the enclosing flow's Db. Do not flatten global membership. Kept
-lines and style statements with a final empty style and following empty
-description blocks override separator deletion.
+them in both flow and global bodies, including after nested end. Do not flatten
+global membership. Kept lines and style statements with a final empty style and
+following empty description blocks override separator deletion.
 
 [fixture: semicolons/semicolon-before-directive] [fixture:
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
-[fixture: semicolons/semicolons-global] [fixture:
-semicolons/semicolons-after-nested-global-end]
+[fixture: semicolons/semicolons-global]
 
 The line rule reads the text of a `%%` comment in the middle of a line, which an
 agentflow accepts, but not a directive: `A[style:]-->B %% #x;` keeps its arrow

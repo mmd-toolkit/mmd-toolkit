@@ -6904,9 +6904,6 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 無視される終端は直前の空白と一緒に削除し、
 その前にある閉じたディレクティブは残します。
-[flowchart 図](./flowchart.ja.md#セミコロン)と
-[swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 [fixture: state/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -6995,8 +6992,11 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
 落としても何も変わらないので、落とします。
 [flowchart 図](./flowchart.ja.md#セミコロン)と
-[swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+[swimlane 図](./flowchart.ja.md#セミコロン)では、文末の `;` を削除するこの形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+この節が扱うほかの図種では、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+flowchart 図と swimlane 図を前例として、この形を与えます。
 `A-->B %%{init: {}}%% ;` は `A --> B %%{init: {}}%%` と印字します。
 
 [fixture: flowchart/semicolons/closed-directive-formatted]

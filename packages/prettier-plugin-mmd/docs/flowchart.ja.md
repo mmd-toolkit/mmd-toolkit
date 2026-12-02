@@ -3162,9 +3162,12 @@ flowchart LR
 
 flowchart、agentflow 図、sequence 図、quadrant 図、XY 図では、
 `;` が文を区切るので、テキストの末尾の `;` はどの文も表さず、印字しません。
-この形は、
+この形は、flowchart 図と swimlane 図では、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+agentflow 図、sequence 図、quadrant 図、XY 図では、
+flowchart 図と swimlane 図を前例として、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 U+2028 か U+2029 の後のコメント行が次の行をその行につなぐのは、
 字句解析器がコメント行の後にそれらの `;` 以外のものを読むときです。
 文かディレクティブがあるとき、
@@ -3175,9 +3178,12 @@ U+2028 か U+2029 の後のコメント行が次の行をその行につなぐ�
 その `;` とその後のコメント行はテキストではありません。
 コメント行の前にあるものは、それらがないものとして印字し、
 2 回目の整形も同じ結果になります。
-ここで最上位の `;` を取り除くのは、
+ここで最上位の `;` を取り除くのは、flowchart 図と swimlane 図では、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+agentflow 図、sequence 図、quadrant 図、XY 図では、
+flowchart 図と swimlane 図を前例として、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 そのほかの図の種類では、`;` はテキストか、それだけで 1 つの文で、
 コメント行の後のどこにあってもテキストとして数えます。
 文、U+2028、`%% c`、空行、`;` の行は、state 図、block 図、treeView で、

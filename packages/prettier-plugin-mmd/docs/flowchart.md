@@ -3051,9 +3051,13 @@ flowchart LR
 
 In a flowchart, an agentflow diagram, a sequence diagram, a quadrant chart, and
 an XY chart, a `;` separates statements, so the `;` that end the text stand for
-no statement and are not printed, a form decided under
+no statement and are not printed. In a flowchart and a swimlane diagram, this
+form is decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)); in
+an agentflow diagram, a sequence diagram, a quadrant chart, and an XY chart,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form with the flowchart and the swimlane diagram as its precedent. A
 comment line after a U+2028 or U+2029 joins the next line to its line where the
 lexer reads something after the comment line besides those `;`: a statement or a
 directive, or a `;` on the line right after the comment line, which stays with
@@ -3063,11 +3067,15 @@ comment lines follow, and no `;` stands on the line right after the comment
 line, the `;` and the comment lines after it are no text: what stands before the
 comment line is printed as it is without them, and a second formatting finds the
 same. Dropping the top-level `;` here is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). In
-every other diagram type a `;` is text or a statement of its own, and it counts
-as text after the comment line wherever it stands: a statement, U+2028, `%% c`,
-an empty line, and a line of `;` are printed as they are in a state diagram, a
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) for a
+flowchart and a swimlane diagram (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)); in
+an agentflow diagram, a sequence diagram, a quadrant chart, and an XY chart,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form with the flowchart and the swimlane diagram as its precedent. In every
+other diagram type a `;` is text or a statement of its own, and it counts as
+text after the comment line wherever it stands: a statement, U+2028, `%% c`, an
+empty line, and a line of `;` are printed as they are in a state diagram, a
 block diagram, and a treeView.
 
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a

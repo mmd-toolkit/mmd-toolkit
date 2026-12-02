@@ -1245,16 +1245,12 @@ agentflow-beta TB
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 本文の空文は所属に影響するので独立した行に保ちます。
 flowとglobalの両方で、入れ子のendの後の空文も保ちます。
-mermaid.js 12.3.0 では、
-入れ子の global の `end` の後の 2 つの `;` を取り除くと、
-外側の flow の Db の所属一覧から `;` がなくなるためです。
 globalの所属を平坦化しません。
 行の保持と、空のstyleに続く空の説明ブロックの同じ行の保持が優先します。
 
 [fixture: semicolons/semicolon-before-directive]
 [fixture: semicolons/semicolons-drop-member-unsafe]
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
-[fixture: semicolons/semicolons-after-nested-global-end]
 
 行の規則は、
 agentflow が受け付ける行の途中の `%%` コメントのテキストを読みますが、

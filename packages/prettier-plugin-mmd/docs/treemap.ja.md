@@ -649,8 +649,13 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 [フローチャート](./flowchart.ja.md#セミコロン) と
 [スイムレーン図](./flowchart.ja.md#セミコロン) も文を終える `;` を落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
-`;` がなければ、その空白は行末の空白になります。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行末に空白を残しません。
+`;` がなければ、空白とタブは行末の空白になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行末の空白とタブを落とします。
+[フローチャート](./flowchart.ja.md#セミコロン)も、
+落とす `;` の直前の改ページを落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+改ページのない形を与えます。
 
 [fixture: semicolons/class-terminator-space-before-dropped]
 [test: treemap style terminators dropped with a form feed, a space, and a tab]

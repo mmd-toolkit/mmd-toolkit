@@ -636,9 +636,12 @@ Spaces, tabs, and form feeds immediately before the dropped `;` are dropped with
 it. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop the statement-ending `;`
 too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-gives this form. The whitespace would end the line without it, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no whitespace
-at the end of a line.
+gives this form. Spaces and tabs would end the line without the `;`, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them there. A
+[flowchart](./flowchart.md#semicolons) drops a form feed immediately before the
+dropped `;` too, so
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the form without the form feed.
 
 [fixture: semicolons/class-terminator-space-before-dropped] [test: treemap style
 terminators dropped with a form feed, a space, and a tab]
