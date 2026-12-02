@@ -799,16 +799,14 @@ without a trailing comma (see
 
 Keep `terminal`, `nonterminal` and `special` together with their quoted value as
 a compact unit. An inline block comment between the constructor and `(` or
-between the value and `)` makes the leaf call multiline, though
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the compact
-form. The unit has no whitespace before its `(` or inside its parentheses, a
-line break included, as rule 1 prints the `(` and the parentheses of a call that
-fits on its line: `f (a)` and `f( a )` are printed `f(a);`, and so is a call
-written with a line break before its `(`, after it, and before its `)`. A
-comment, global directive or native hidden form at any boundary between the
-constructor, opening parenthesis, value and closing parenthesis makes that leaf
-call multiline too. String contents retain their physical newlines and written
-continuation columns.
+between the value and `)` makes the leaf call multiline. The unit has no
+whitespace before its `(` or inside its parentheses, a line break included, as
+rule 1 prints the `(` and the parentheses of a call that fits on its line:
+`f (a)` and `f( a )` are printed `f(a);`, and so is a call written with a line
+break before its `(`, after it, and before its `)`. A comment, global directive
+or native hidden form at any boundary between the constructor, opening
+parenthesis, value and closing parenthesis makes that leaf call multiline too.
+String contents retain their physical newlines and written continuation columns.
 
 [fixture: railroad/calls/ir-singletons]
 

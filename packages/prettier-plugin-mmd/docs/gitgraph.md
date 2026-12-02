@@ -1043,9 +1043,7 @@ Output (escaped): `"gitGraph\n  commit id: \"A\"\n"`.
 Send only safe real frontmatter to the existing YAML formatter. Keep delimiter
 padding and malformed, indented, HTML-hazard or delimiter-producing YAML as
 written; with `title: <a` in the frontmatter and `accTitle: b="c">d` below
-`gitGraph`, the accessibility line is printed as written, though
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts it one level
-below the header, as its row Lines inside a block requires. YAML uses the shared
+`gitGraph`, the accessibility line is printed as written. YAML uses the shared
 positive indentation minimum even at tabWidth zero. If retained preheader hidden
 text exists, keep the entire prefix, including leading LF, comments, bare-line
 trivia, second-scan forms and real/hidden order: removing the leading LF from

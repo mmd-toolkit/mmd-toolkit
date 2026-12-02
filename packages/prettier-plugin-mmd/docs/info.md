@@ -119,13 +119,11 @@ each statement its own line, as a
 [packet diagram](./packet.md#statements-one-per-line) prints separate statements
 on separate lines, including an empty title followed by an accessibility line.
 Trivia-bearing values, hidden suffixes and semicolon protection retain their
-source boundaries. `title T%% c` is printed as written, though
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment after something on its line (`title T %% c`). Where only
-directives follow the text of a title, they are printed with one space before
-each that has spaces or tabs before it, and the spaces and tabs after the last
-one are left out, unless a directive of the line holds a line break, a `;`, a
-U+2028, or a U+2029 (see
+source boundaries. `title T%% c` is printed as written. Where only directives
+follow the text of a title, they are printed with one space before each that has
+spaces or tabs before it, and the spaces and tabs after the last one are left
+out, unless a directive of the line holds a line break, a `;`, a U+2028, or a
+U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
