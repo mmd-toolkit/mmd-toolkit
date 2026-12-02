@@ -374,8 +374,9 @@ quotes/labels-with-runs-without-quotes] [fixture:
 quotes/labels-with-tab-words-kept] [fixture:
 quotes/labels-with-quotes-beside-tab-words-kept]
 
-A service label that holds a closed directive is an exception: it keeps its
-quotes by the correction of [rule 3](./printed-form.md#3-a-spelling).
+A service label that holds a closed directive keeps its quotes, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
 
 [fixture: quotes/service-label-with-a-closed-directive]
 

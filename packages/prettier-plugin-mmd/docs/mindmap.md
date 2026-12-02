@@ -489,8 +489,9 @@ quotes/labels-that-need-quotes] [fixture:
 quotes/dash-closer-after-a-directive-kept] [fixture:
 quotes/dash-opener-string-unquoted]
 
-The text of a node keeps its quotes where it holds a closed directive, by the
-correction of [rule 3](./printed-form.md#3-a-spelling).
+The text of a node keeps its quotes where it holds a closed directive, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
 
 [fixture: directives/inside-a-text]
 

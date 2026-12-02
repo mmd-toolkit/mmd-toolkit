@@ -412,8 +412,9 @@ quotes/dash-closer-after-a-directive-kept] [fixture:
 quotes/dash-opener-string-unquoted] [fixture:
 line-rule-and-kept-lines/lex-label-style-rule-upper]
 
-A card label that holds a closed directive keeps its quotes by the correction of
-[rule 3](./printed-form.md#3-a-spelling).
+A card label that holds a closed directive keeps its quotes, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
 
 [fixture: quotes/card-label-with-a-closed-directive]
 

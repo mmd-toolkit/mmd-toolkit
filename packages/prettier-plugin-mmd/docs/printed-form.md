@@ -442,29 +442,22 @@ text the same without them:
   spaces belong to the alias and that the argument is empty; without them,
   `Person( a , "A")` looks like a call with padding, and `Person(, "A")` looks
   like a call from which an argument was left out.
-- its text starts or ends with a `-`, or holds two together, where the line of a
-  relationship or a link stands beside it: the name of an entity in an ER
-  diagram (`"a-" ||--o{ B : x`, `"-a" ||--o{ B : x`, `"a--b" ||--o{ B : x`), and
-  a name that starts with `-` of a subgraph in a flowchart or a swimlane diagram
-  (`subgraph "-S"`). Without the quotes, the name runs into the line of the
-  relationship, or starts like a link.
+- its text ends with a `-` on the left of a relationship in an ER diagram
+  (`"a-" ||--o{ B : x`). Without the quotes, the name runs into the line of the
+  relationship.
+- its text starts with a `-` where the name of a subgraph stands in a flowchart
+  or a swimlane diagram (`subgraph "-S"`). Without the quotes, the name starts
+  like a link.
 - its text is the word `direction` where the name of a subgraph stands in a
   flowchart or a swimlane diagram (`subgraph "direction"`). Without the quotes,
   it looks like the direction of the subgraph.
-- its text holds a `%%`: a text, an id, a name, a type, or a docref of a
-  requirement diagram (`text: "x%%{init: {}}%%y"`), and, where the text holds a
-  closed directive, a label of a kanban card, a mindmap node, a quadrant point,
-  an architecture service, or a Venn set. Without the quotes, the `%%` looks
-  like the start of a directive or of a comment.
 
 This form corrects the form of rule 3, as AGENTS.md (item 4) says of a rule
 whose form reads worse than another form that draws the same. The rules of each
 diagram type name its cases (see [Quotes of C4](./c4.md#quotes),
-[Entities of ER](./er.md#entities),
-[Quotes of flowchart](./flowchart.md#quotes),
-[Quotes of kanban](./kanban.md#quotes),
-[Directives of requirement](./requirement.md#directives), and the other diagram
-types).
+[Entities of ER](./er.md#entities), and
+[Quotes of flowchart](./flowchart.md#quotes), which also covers swimlane
+diagrams).
 
 ## 4. Where none of these rules gives a form
 

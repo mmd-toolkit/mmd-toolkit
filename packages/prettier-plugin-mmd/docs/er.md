@@ -1617,20 +1617,14 @@ entities/names-that-need-quotes] [fixture: entities/name-with-dot-kept]
 [fixture: entities/names-next-to-a-direction-line] [fixture:
 entities/names-kept]
 
-A name with a `-` at its start or its end, or two together, keeps its quotes by
-the correction of [rule 3](./printed-form.md#3-a-spelling), on either side of a
-relationship and in an entity block: without them, the name runs into the line
-of the relationship.
+A name that ends with a `-` on the left of a relationship keeps its quotes by
+the correction of [rule 3](./printed-form.md#3-a-spelling): without them, the
+name runs into the line of the relationship.
 
-[fixture: entities/name-dash-start-in-quotes-kept] [fixture:
-entities/left-name-with-a-trailing-dash] [fixture:
-entities/left-name-with-two-dashes] [fixture:
-entities/right-name-with-a-leading-dash] [fixture:
-entities/right-name-with-a-trailing-dash] [fixture:
-entities/right-name-with-two-dashes] [fixture:
-entities/block-name-with-a-leading-dash] [fixture:
-entities/block-name-with-a-trailing-dash] [fixture:
-entities/block-name-with-two-dashes]
+[fixture: entities/left-name-with-a-trailing-dash]
+
+The versions that were run read `"a--b"` and `a--b` alike, so the quotes of that
+name are kept without a reason and its row is in the list (D04).
 
 A directive between the parts of an entity is placed as under
 [Directives](#directives).

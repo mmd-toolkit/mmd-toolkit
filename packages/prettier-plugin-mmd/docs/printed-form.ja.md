@@ -480,33 +480,21 @@ mermaid.js の文書の木の図 13 件のうち、10 件は字下げで書か�
   引用符は、空白が別名に属することと、引数が空であることを示し、引用符がないと、
   `Person( a , "A")` は余白のある呼び出しに見え、
   `Person(, "A")` は引数を書き落とした呼び出しに見える。
-- 関係やリンクの線が横に立つ所で、テキストの先頭か末尾が `-` であるか、
-  `-` が 2 つ続くとき。
-  ER 図のエンティティの名前（`"a-" ||--o{ B : x`、`"-a" ||--o{ B : x`、
-  `"a--b" ||--o{ B : x`）と、flowchart や swimlane 図の、
-  `-` で始まるサブグラフの名前（`subgraph "-S"`）である。
-  引用符がないと、名前が関係の線につながって見えるか、
-  リンクのように始まって見える。
+- ER 図の関係の左側で、テキストの末尾が `-` であるとき（`"a-" ||--o{ B : x`）。
+  引用符がないと、名前が関係の線につながって見える。
+- flowchart や swimlane 図のサブグラフの名前が立つ所で、
+  テキストが `-` で始まるとき（`subgraph "-S"`）。
+  引用符がないと、名前がリンクのように始まって見える。
 - flowchart や swimlane 図のサブグラフの名前が立つ所で、
   テキストが `direction` という語であるとき（`subgraph "direction"`）。
   引用符がないと、サブグラフの向きに見える。
-- テキストが `%%` を持つとき。
-  requirement 図の text、id、名前、type、
-  docref （`text: "x%%{init: {}}%%y"`）と、
-  テキストが閉じたディレクティブを持つ場合の、kanban のカード、
-  mindmap のノード、quadrant の点、architecture のサービス、
-  Venn の集合のラベルである。
-  引用符がないと、`%%` はディレクティブやコメントの始まりに見える。
 
 この形は、AGENTS.md の 4 が、
 同じに描かれるほかの形より読みにくい形を与える規則として、
 直すものと述べる規則 3 の形を直したものである。
 それぞれの図種の決まりは、その場合を挙げる。
 （C4 の [Quotes](./c4.ja.md#quotes)、ER の [実体](./er.ja.md#実体)、
-flowchart の [Quotes](./flowchart.ja.md#quotes)、
-kanban の [Quotes](./kanban.ja.md#quotes)、
-requirement の [ディレクティブ](./requirement.ja.md#ディレクティブ)、
-そのほかの図種を参照）。
+swimlane 図も扱う flowchart の [Quotes](./flowchart.ja.md#quotes) を参照）。
 
 ## 4. どの決まりも形を決めない所
 

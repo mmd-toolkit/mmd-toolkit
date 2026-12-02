@@ -622,8 +622,9 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 [fixture: quotes/names-before-a-comment-as-written]
 [fixture: quotes/texts-on-a-kept-line-as-written]
 
-閉じたディレクティブを含む集合の名前は、
-[規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を保ちます。
+閉じたディレクティブを含む集合の名前は、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
 
 [fixture: directives/directive-in-value]
 

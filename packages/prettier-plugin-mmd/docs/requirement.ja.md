@@ -1865,19 +1865,11 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
 [fixture: directives/inside-values-kept]
 
-`text`、`id`、名前、`type`、`docRef` として使う文字列は、
-閉じたディレクティブの一部であるかどうかによらず、テキストが `%%` を含む場合、
-[規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を残します。
+閉じたディレクティブを含む `text` の値は、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
 
-[fixture: directives/inside-values-kept] [fixture:
-requirement/comments/percent-in-values-kept] [fixture:
-directives/id-in-quotes-kept] [fixture: directives/name-in-quotes-kept]
-[fixture: directives/type-in-quotes-kept] [fixture:
-directives/docref-in-quotes-kept] [fixture:
-directives/id-with-percent-in-quotes-kept] [fixture:
-directives/name-with-percent-in-quotes-kept] [fixture:
-directives/type-with-percent-in-quotes-kept] [fixture:
-directives/docref-with-percent-in-quotes-kept]
+[fixture: directives/inside-values-kept]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
 語の文字で始まる引数は、次の行にあってもその語で終わり、

@@ -1582,20 +1582,14 @@ ASCII 以外の文字を含む名前（`"Zoë"`）は、
 [fixture: entities/names-next-to-a-direction-line]
 [fixture: entities/names-kept]
 
-先頭か末尾に `-` がある名前と、`-` が 2 つ続く名前は、
-関係の左右どちらの端でも実体ブロックでも、
+関係の左側で末尾に `-` がある名前は、
 [規則 3](./printed-form.ja.md#3-綴り)の直しにより引用符を保ちます。
 引用符がないと、名前が関係の線に連なって見えるためです。
 
-[fixture: entities/name-dash-start-in-quotes-kept]
 [fixture: entities/left-name-with-a-trailing-dash]
-[fixture: entities/left-name-with-two-dashes]
-[fixture: entities/right-name-with-a-leading-dash]
-[fixture: entities/right-name-with-a-trailing-dash]
-[fixture: entities/right-name-with-two-dashes]
-[fixture: entities/block-name-with-a-leading-dash]
-[fixture: entities/block-name-with-a-trailing-dash]
-[fixture: entities/block-name-with-two-dashes]
+
+走らせた版は `"a--b"` と `a--b` を同じに読むので、
+その名前の引用符は理由なしに残し、その行は一覧（D04）にあります。
 
 実体の部分の間にあるディレクティブは、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。

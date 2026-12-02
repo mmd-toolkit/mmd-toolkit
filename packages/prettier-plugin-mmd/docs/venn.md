@@ -580,8 +580,9 @@ which the released version does not print.
 quotes/names-before-a-comment-as-written] [fixture:
 quotes/texts-on-a-kept-line-as-written]
 
-The name of a set keeps its quotes where it holds a closed directive, by the
-correction of [rule 3](./printed-form.md#3-a-spelling).
+The name of a set keeps its quotes where it holds a closed directive, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
 
 [fixture: directives/directive-in-value]
 
