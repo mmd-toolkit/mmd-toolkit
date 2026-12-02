@@ -2010,8 +2010,8 @@ swimlane、wardleyである。
 
 ## 決まりで直す形
 
-理由を探しても見つからず、決まり1・2・3が印字する形をすでに与えているとき、
-その形をこの節に足す。
+理由を探しても見つからず、決まり1・2・3か、決まり4の下で決めた形が、
+印字する形をすでに与えているとき、その形をこの節に足す。
 
 721件の形があり、図種はagentflow、architecture、block、c4、class、cynefin、er、
 error、eventmodeling、flowchart、gantt、gitgraph、info、ishikawa、journey、

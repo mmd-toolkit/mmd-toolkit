@@ -2000,7 +2000,8 @@ timeline, treemap, treeview, venn, wardley, xychart.
 ## To fix by the rule
 
 A form is added here after its reason has been searched for and none is found,
-when rule 1, 2, or 3 already gives the form to print.
+when rule 1, 2, or 3, or a form decided under rule 4, already gives the form to
+print.
 
 721 forms in agentflow, architecture, block, c4, class, cynefin, er, error,
 eventmodeling, flowchart, gantt, gitgraph, info, ishikawa, journey, kanban,
