@@ -9765,10 +9765,13 @@ whitespace inside a label, an icon, or a class text remains value text, and the
 spaces and tabs at the ends of a bare label, an icon, and a class text are
 dropped, and so are those after the bare id of a card, while those after the
 bare id of a column stay, and a bare label, an icon, or a class text of spaces
-and tabs only keeps one space (`A[ ]`) (see
-[Trailing whitespace](./kanban.md#trailing-whitespace)). Brackets have no inner
-padding under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), so
-eligible spaces and tabs at the edges of a bare kanban label are dropped. The
+and tabs only keeps one space (`A[ ]`), since every version that counts rejects
+an empty label `S[]`, and the parser rejects an empty icon or class text (a
+known divergence,
+[`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.md))
+(see [Trailing whitespace](./kanban.md#trailing-whitespace)). Brackets have no
+inner padding under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+so eligible spaces and tabs at the edges of a bare kanban label are dropped. The
 same rule removes trailing line whitespace, so exterior spaces and tabs after a
 bare card id are dropped. Decorations align with their node; a decoration line
 is a line inside the block of its section, and rule 1 puts every line inside a
@@ -11622,11 +11625,14 @@ written. There are no grammatical semicolons, so a style/classDef word alone
 does not freeze the entire line. Directives keep both contacts within a printed
 line; when units split, the directive moves with the following unit.
 Common-value intervals override this ordinary placement. Comments keep their
-marks and contents; native line comments include LS/PS. When units split,
-intervening inline comments and directives move with the following unit in
-source order.
+marks and contents; native line comments include LS/PS. A block comment `/*…*/`
+between two units of a line is not respelt `%%…`, since a `%%` comment runs to
+the end of the line and takes the frame after it, which every version that
+counts then draws differently. When units split, intervening inline comments and
+directives move with the following unit in source order.
 
 [fixture: eventmodeling/comments/mixed-directive-order] [fixture:
+eventmodeling/comments/slash-comment-before-frame-kept] [fixture:
 eventmodeling/semicolons/gwt-protected-opening-kept] [fixture:
 eventmodeling/semicolons/no-grammar-semicolon-style-word-line-formats] [fixture:
 eventmodeling/global-directives/directive-follows-split-next-gwt-item] [test:

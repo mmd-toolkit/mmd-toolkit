@@ -1084,7 +1084,8 @@ agentflow の文法は、ID、形、`:::` の class 接尾辞、データの接�
 IDの分割、並べ替え、末尾コンマの補完はしません。
 スタイルの対象、classの接尾辞、2つ目のclassのID、
 コンマを含む頂点IDは1つのIdentifierで、
-コンマで分かれるのは文法上のIDリストだけです。
+コンマで分かれるのは文法上のIDリストだけで、`class A c` にコンマは足しません。
+`class A, c` は、2 つのノードのリストで class がないように読めるためです。
 プロパティのオペランドはIdentifierであり、書き換える数値ではありません。
 
 [fixture: vertices-and-lists/class-list-holes]

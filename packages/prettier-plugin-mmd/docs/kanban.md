@@ -466,8 +466,10 @@ and passes no class on to what it draws
 ([`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L54-L97)),
 so the board is the same, and a space or a tab does not belong to a class name
 in HTML. A class or an icon of only whitespace is printed as one space, which is
-the least that keeps it (an empty one is rejected), so `::icon(  )` is printed
-`::icon( )` and `:::` followed by two spaces is printed `:::` followed by one.
+the least that keeps it (the parser rejects an empty one, a known divergence,
+[`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.md)),
+so `::icon(  )` is printed `::icon( )` and `:::` followed by two spaces is
+printed `:::` followed by one.
 
 [fixture: icons-and-classes/gram-whitespace-icon] [fixture:
 icons-and-classes/gram-whitespace-class]

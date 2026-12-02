@@ -515,6 +515,12 @@ EBNF の連鎖順と PEG の一つの後置部分を保ちます。
 EBNF の special sequence の優先は AST に表れているため、
 原文の leaf 内の疑問符を後置演算子に読み替えません。
 呼び出しや group に置き換えません。
+EBNF の後置演算子 `?` も残しますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与えるのは、
+省略の角括弧です（`reference ?` に対して `[reference]`）。
+mermaid.js の文書の例は、角括弧を 2 回、後置の `?` を 1 回書き、
+数える版のすべてが同じに描きます。
+リリース済みの版は、その形を印字しません。
 
 [fixture: railroad/postfixes/ebnf-chain]
 

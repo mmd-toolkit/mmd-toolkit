@@ -1052,10 +1052,12 @@ The Agentflow grammar rejects whitespace separating an id, its shape, `:::`
 class and data suffixes, so those parts stay joined. Do not split ids, sort
 lists or manufacture a trailing comma: a style target, a class suffix, a second
 class id or a vertex id that contains commas is one Identifier, and only the
-grammar's own id lists split at commas; property operands are Identifiers, not
-numbers to rewrite.
+grammar's own id lists split at commas, so `class A c` gets no comma, since
+`class A, c` reads as a list of two nodes and no class; property operands are
+Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
+vertices-and-lists/class-id-no-comma-added] [fixture:
 vertices-and-lists/groups-suffixes]
 
 Input (escaped): `"agentflow-beta TB\nA&B"`.

@@ -1722,7 +1722,11 @@ after it, and its text and its mark are kept as written. The whitespace at the
 start of the text of a comment and the runs of whitespace inside it stay as
 written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
 text of a comment as written but for the whitespace at the end of its line, as
-Prettier prints `//    spaced   text` as written.
+Prettier prints `//    spaced   text` as written. The mark `%` of a comment
+stays as written, though [rule 3](./printed-form.md#3-a-spelling) gives `%%`,
+which the examples in the documentation of mermaid.js use three times and `%`
+never, and every version that counts draws the same; the released version does
+not print it.
 
 [fixture: comments/lines-at-statement-level] [fixture:
 comments/directive-before-comment-line] [fixture: comments/text-kept] [fixture:
