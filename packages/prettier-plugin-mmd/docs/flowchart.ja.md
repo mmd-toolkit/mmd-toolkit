@@ -2619,13 +2619,21 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 Prettier が 2 つの形から選び、行が収まる場合は 1 行のままにします。
 `{` までの行も長すぎる場合（前にノードの長いテキストがある場合）は、
-複数行にしても長すぎる部分は短くならないので、1 行のままにします。
+複数行にしても長すぎる部分は短くならないので、1 行のままにするのは、
+複数行のほうが読みやすいときだけブロックを分ける、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
 
 [fixture: data-blocks/long-split]
 [fixture: data-blocks/long-prefix-too-long-kept]
+[fixture: data-blocks/one-line-padded]
+[fixture: data-blocks/long-surrounding-trivia]
 
 行の幅には Prettier が測る幅を使い、タブは幅に数えないため、
-タブがある行は測った幅より画面上で広くても、1 行のままになることがあります。
+タブがある行は測った幅より画面上で広くても、1 行のままになることがあり、
+複数行のほうが読みやすいときだけブロックを分ける、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
 
 [fixture: data-blocks/long-tabs-not-counted]
 
@@ -2648,6 +2656,10 @@ mermaid.js は、1 行のブロックのテキストを、
   [fixture: usecase/native-metadata/long-block-kept]
 
 - 複数行のブロックと同じく、`tabWidth` が 0 でないこと。
+  0 の場合にブロックを 1 行のままにするのは、
+  複数行のほうが読みやすいときだけブロックを分ける、
+  [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+  [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
 
   [fixture: data-blocks/long-zero-width-kept]
 
@@ -2664,12 +2676,21 @@ mermaid.js は、1 行のブロックのテキストを、
   `}` の後にテキストがあると、単独行の `}` の後にそのテキストが置かれ、
   ブロックを 1 行に置いたときと形が変わります。
   最初の行は文の段を決めるために使います。
+  これらの制限は、
+  [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた、
+  複数行のほうが読みやすいときだけブロックを分ける形の一部です。
+  [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
 
   [fixture: data-blocks/long-text-after-kept]
   [fixture: data-blocks/long-two-blocks-kept]
+  [fixture: data-blocks/long-continuation-kept]
 
 - 項目が 2 つ以上あること。
-  1 項目を複数行にしても行は短くならず、行数が増えるだけです。
+  1 項目を複数行にしても行は短くならず、
+  行数が増えるだけなので 1 行のままにするのは、
+  複数行のほうが読みやすいときだけブロックを分ける、
+  [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+  [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
 
   [fixture: data-blocks/long-one-entry-kept]
 
