@@ -1694,7 +1694,11 @@ characters as escapes too (see
 - Between a comment and the comment line that follows it on the same line, and
   between the end of a statement or of a block header and such a comment line. A
   diagram comment goes on past such a comment line to the next line, so a line
-  break in place of the character would turn the text after it into a statement.
+  break in place of the character would turn the text after it into a statement,
+  and a space would keep the comment line in the text before it: `A->>B: x`,
+  U+2028, `%% c`, a line break, and `C->>D: y` are one message, and every
+  version that counts draws another figure when a space or a line break stands
+  in place of the U+2028.
 
   [corpus fixture: sequence/lex-hash-comment-across-comment-line]
 
@@ -1726,42 +1730,44 @@ characters as escapes too (see
 
   [test: a `#` comment after U+2028, which joins no lines] [test: a `%%` comment
   line after U+2028, which joins the next line] [test: a `%%` comment line after
-  U+2028 at the end of a block header] [test: a `%%` comment line after U+2028
-  at the end of a participant] [test: U+2029 after a comment that a comment line
-  follows] [test: U+2028 after a `%%` comment that a comment line follows]
-  [test: U+2029 after a `%` comment that a comment line follows] [test: a `#`
-  comment and a comment line after U+2028 inside a message text] [test: a `#`
-  comment after U+2028 after a note] [test: a `#` comment after U+2028 after a
-  block header] [test: a `#` comment after U+2028 after a link] [test: a `#`
-  comment after U+2028 after a participant with an alias] [test: a `#` comment
-  after U+2028 after the header of the diagram] [test: a `#` comment after
-  U+2028 after autonumber] [test: a `#` comment after U+2028 after a box without
-  a text] [test: a `#` comment after U+2028 after the id of a participant]
-  [test: a `#` comment after U+2028 after the id of a create] [test: a `#`
-  comment after U+2028 after the id of a destroy] [test: a `#` comment after
-  U+2028 after activate and deactivate] [test: a `#` comment after U+2028 after
-  accTitle] [test: a `#` comment after U+2028 after an accDescr line] [test: a
-  `#` comment after U+2028 after a title] [test: a `#` comment after U+2028
-  after a box with a text] [test: a `#` comment after U+2028 after an actor and
-  a data block] [test: a `#` comment after U+2028 after links, properties, and
-  details] [test: a `#` comment after U+2028 after block headers and end] [test:
-  a `#` comment after U+2028 after an accDescr block] [test: a `#` comment after
-  U+2028 after autonumber off] [test: a `#` comment after U+2029 after a message
-  and a note] [test: a `#` comment after U+2029 where the character stays]
-  [test: a `#` comment after U+2029 after an actor and a data block] [test: a
-  `#` comment after U+2029 after links, properties, and details] [test: a `#`
-  comment after U+2029 after block headers and end] [test: a `#` comment after
-  U+2029 after an accDescr block] [test: a `#` comment after U+2029 after
-  autonumber off] [test: a `#` comment after U+2029 after a link, an alias, and
-  the header] [test: a `#` comment after U+2028 after the id of an actor] [test:
-  a `#` comment after U+2029 after the id of a create and a destroy] [test: a
-  `#` comment after U+2028 after autonumber 5 and a space] [test: a `#` comment
-  after U+2029 after autonumber 5 and a space] [test: a `#` comment after U+2028
-  after a create with an alias] [test: a `#` comment after U+2029 after the id
-  of an actor] [test: a `#` comment after U+2029 after autonumber] [test: a `#`
-  comment after U+2029 after a box without a text] [test: a `#` comment after
-  U+2028 and U+2029 after a data block that is read as a name] [test: autonumber
-  5, U+2028, and a `#` comment] [test: autonumber 5, U+2029, and a `#` comment]
+  U+2028 after a message with one space, which joins the next line] [test: a
+  `%%` comment line after U+2028 at the end of a block header] [test: a `%%`
+  comment line after U+2028 at the end of a participant] [test: U+2029 after a
+  comment that a comment line follows] [test: U+2028 after a `%%` comment that a
+  comment line follows] [test: U+2029 after a `%` comment that a comment line
+  follows] [test: a `#` comment and a comment line after U+2028 inside a message
+  text] [test: a `#` comment after U+2028 after a note] [test: a `#` comment
+  after U+2028 after a block header] [test: a `#` comment after U+2028 after a
+  link] [test: a `#` comment after U+2028 after a participant with an alias]
+  [test: a `#` comment after U+2028 after the header of the diagram] [test: a
+  `#` comment after U+2028 after autonumber] [test: a `#` comment after U+2028
+  after a box without a text] [test: a `#` comment after U+2028 after the id of
+  a participant] [test: a `#` comment after U+2028 after the id of a create]
+  [test: a `#` comment after U+2028 after the id of a destroy] [test: a `#`
+  comment after U+2028 after activate and deactivate] [test: a `#` comment after
+  U+2028 after accTitle] [test: a `#` comment after U+2028 after an accDescr
+  line] [test: a `#` comment after U+2028 after a title] [test: a `#` comment
+  after U+2028 after a box with a text] [test: a `#` comment after U+2028 after
+  an actor and a data block] [test: a `#` comment after U+2028 after links,
+  properties, and details] [test: a `#` comment after U+2028 after block headers
+  and end] [test: a `#` comment after U+2028 after an accDescr block] [test: a
+  `#` comment after U+2028 after autonumber off] [test: a `#` comment after
+  U+2029 after a message and a note] [test: a `#` comment after U+2029 where the
+  character stays] [test: a `#` comment after U+2029 after an actor and a data
+  block] [test: a `#` comment after U+2029 after links, properties, and details]
+  [test: a `#` comment after U+2029 after block headers and end] [test: a `#`
+  comment after U+2029 after an accDescr block] [test: a `#` comment after
+  U+2029 after autonumber off] [test: a `#` comment after U+2029 after a link,
+  an alias, and the header] [test: a `#` comment after U+2028 after the id of an
+  actor] [test: a `#` comment after U+2029 after the id of a create and a
+  destroy] [test: a `#` comment after U+2028 after autonumber 5 and a space]
+  [test: a `#` comment after U+2029 after autonumber 5 and a space] [test: a `#`
+  comment after U+2028 after a create with an alias] [test: a `#` comment after
+  U+2029 after the id of an actor] [test: a `#` comment after U+2029 after
+  autonumber] [test: a `#` comment after U+2029 after a box without a text]
+  [test: a `#` comment after U+2028 and U+2029 after a data block that is read
+  as a name] [test: autonumber 5, U+2028, and a `#` comment] [test: autonumber
+  5, U+2029, and a `#` comment]
 
 - Right after a directive that is not closed. The free text of such a directive,
   as in `%%{init: {}`, stops before the character: with the character printed as
@@ -2061,9 +2067,11 @@ since its text includes indentation. Joining regions also stay as written: every
 version that counts accepts `accDescr`, U+2028, `%% c`, a line break, and
 `{ D }`, but rejects the same text with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-A line break stays where joining it, with one space or with nothing, could
-change which `;` the line rule ignores (`style ->>`, a line break, and
-`B: x:#y;` is drawn with another message when joined; see
+A message that a comment line after U+2028 joins to the next line stays as
+written, for the reason that [Line separators](#line-separators) gives. A line
+break stays where joining it, with one space or with nothing, could change which
+`;` the line rule ignores (`style ->>`, a line break, and `B: x:#y;` is drawn
+with another message when joined; see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and where a `;` decides the end of the last line; any other line break is joined
 as usual, also in a statement that holds a `;`.

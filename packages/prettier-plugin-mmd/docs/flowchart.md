@@ -3536,9 +3536,11 @@ direction/header-graph-tb-without-subgraph] [fixture:
 direction/header-tb-subgraph-word-is-no-subgraph] [fixture:
 direction/header-tb-with-direction-statement] [fixture:
 direction/header-td-kept] [fixture: direction/header-tb-unlinked-subgraph-kept]
-[fixture: direction/header-tb-subgraph-linked-out] [fixture:
+[fixture: direction/header-graph-tb-unlinked-subgraph-kept] [fixture:
+direction/header-tb-subgraph-linked-out] [fixture:
 direction/header-tb-link-to-subgraph-id-kept] [fixture:
 direction/header-tb-link-from-inside-to-subgraph-id-kept] [fixture:
+direction/header-graph-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-tb-nested-inner-unlinked-kept] [fixture:
 direction/header-tb-nested-inner-linked] [fixture:
 direction/header-tb-subgraph-own-direction] [fixture:
@@ -3557,6 +3559,23 @@ direction/header-elk-tb-linked-subgraph] [fixture:
 direction/header-keyword-kept] [fixture:
 direction/statement-td-kept-with-other-header] [fixture:
 direction/statement-values-kept]
+
+A header without a direction (`flowchart`, `graph`, or `flowchart-elk` alone) is
+printed as written, though [rule 3](./printed-form.md#3-a-spelling) gives `TD`:
+none of the examples in the documentation of mermaid.js writes a header without
+a direction, and every version that counts draws the same figure with and
+without `TD`, except in the cases that the table of
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+names, where the header stays as written for that reason.
+
+[fixture: direction/header-no-direction-kept] [fixture:
+direction/header-graph-no-direction-kept] [fixture:
+direction/header-elk-no-direction-kept] [fixture:
+direction/header-no-direction-unlinked-subgraph-kept] [fixture:
+direction/header-graph-no-direction-unlinked-subgraph-kept] [fixture:
+direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
+direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 A `direction` statement is kept as written: mermaid.js keeps the `TD` of a
 `direction` statement in a subgraph as written, so changing it there would

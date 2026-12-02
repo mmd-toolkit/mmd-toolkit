@@ -498,7 +498,11 @@ EBNF chain order and the single PEG suffix. Swapping the two postfixes of
 `"chain" * +` gives another Db in the pinned version. EBNF special-sequence
 priority is already represented by the AST: question marks inside its raw leaf
 are not reinterpreted as postfixes. Attached operators stay, without replacing
-them with calls or groups.
+them with calls or groups. In EBNF the postfix `?` is printed as written too,
+though [rule 3](./printed-form.md#3-a-spelling) gives the optional brackets
+(`[reference]` for `reference ?`), which the examples in the documentation of
+mermaid.js write twice against the postfix once, and which every version that
+counts draws the same.
 
 [fixture: railroad/postfixes/ebnf-chain]
 

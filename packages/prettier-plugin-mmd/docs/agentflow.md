@@ -40,13 +40,17 @@ examples in the documentation of mermaid.js use (10 times, and `TD` never; see
 diagram type is later than the version of mermaid.js that made `TD` behave as
 `TB`, so every version that counts and reads it draws the two the same (see
 [Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
-Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction
-stays absent, symbol directions stay written, a direction that stands after a
-directive which follows the header is printed like any other (`TD` as `TB`, and
-`agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%%TB`), and
-next-line LR remains a vertex. Ordinary header followers move into the body;
-directive attachment follows Directives. A directive that touches the end of the
-header, with no direction after it, stays touching it.
+Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
+printed as absent, though [rule 3](./printed-form.md#3-a-spelling) gives
+`agentflow-beta TB`: the examples in the documentation of mermaid.js write a
+direction in all 12 of their headers (`TB` 10 times, `LR` twice) and every
+version that counts draws the two the same. Symbol directions stay written, a
+direction that stands after a directive which follows the header is printed like
+any other (`TD` as `TB`, and `agentflow-beta%%{init: {}}%% TD` as
+`agentflow-beta %%{init: {}}%%TB`), and next-line LR remains a vertex. Ordinary
+header followers move into the body; directive attachment follows Directives. A
+directive that touches the end of the header, with no direction after it, stays
+touching it.
 
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated] [fixture:
@@ -1063,10 +1067,13 @@ The Agentflow grammar rejects whitespace separating an id, its shape, `:::`
 class and data suffixes, so those parts stay joined. Do not split ids, sort
 lists or manufacture a trailing comma: a style target, a class suffix, a second
 class id or a vertex id that contains commas is one Identifier, and only the
-grammar's own id lists split at commas; property operands are Identifiers, not
-numbers to rewrite.
+grammar's own id lists split at commas, so `class A c` gets no comma, since
+`class A, c` looks like a list of two nodes and no class, though mermaid.js
+reads it as `class A c` and every version that counts draws the two alike;
+property operands are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
+vertices-and-lists/class-id-no-comma-added] [fixture:
 vertices-and-lists/groups-suffixes]
 
 Input (escaped): `"agentflow-beta TB\nA&B"`.
