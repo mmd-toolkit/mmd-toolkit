@@ -653,8 +653,8 @@ too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 gives this form. Spaces and tabs would end the line without the `;`, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them there. No
 rule gives the form of a form feed there, since a form feed at the end of a line
-is dropped in JavaScript and in CSS and stays in YAML, so the form that the
-released version prints, without the form feed, stays until it is decided (see
+is dropped in JavaScript and in CSS and stays in YAML, so the form feed is
+dropped there (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: semicolons/class-terminator-space-before-dropped] [test: treemap style
