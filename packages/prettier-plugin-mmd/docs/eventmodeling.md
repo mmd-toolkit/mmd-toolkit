@@ -352,10 +352,7 @@ one space; each of these places has a row for a no-break space, U+3000, U+2028,
 and U+2029. Before a comment,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for a wide space, as under [Comments](#comments). For a wide space after a
-comment, and for U+2028 and U+2029, no rule gives that form: no other diagram
-type has a type tag, and the printers that [Comments](#comments) cites print
-these characters before a comment differently. One space is printed (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+comment, and for U+2028 and U+2029, one space is printed.
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
 

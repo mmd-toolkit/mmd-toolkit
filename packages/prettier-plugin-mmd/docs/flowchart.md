@@ -4321,12 +4321,12 @@ The text after the frontmatter is kept as written when a tag starts in the
 frontmatter and ends after it, since mermaid.js rewrites the quotes of a value
 in that tag up to its first `>`, which can lie in the text, while the
 specification reads the text without that tag (see
-[HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter));
-for the body `flowchart LR` followed by `A-->B` with `title: <a` in the
-frontmatter, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-`A --> B` one level below the header, as the rows Lines inside a block and
-Another mark between two things require, and the released version does not print
-that form.
+[HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter)).
+The body `flowchart LR` followed by `A-->B` with `title: <a` in the frontmatter
+is kept as written, though
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `A --> B` one
+level below the header, as the rows Lines inside a block and Another mark
+between two things require.
 
 [fixture: frontmatter-yaml/tag-open-into-body-kept] [fixture:
 frontmatter-yaml/tag-open-ends-in-comment-kept] [fixture:
