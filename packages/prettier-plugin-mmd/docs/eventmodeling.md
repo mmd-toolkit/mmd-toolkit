@@ -425,9 +425,9 @@ space, or U+3000 around the dot as `a.b` in JavaScript (`x = a . b;` is printed
 `x = a.b;`). The dot connects the existing identifier segments rather than
 starting another component. Keep each complete identifier's spelling because
 changing it changes the drawing in every version that counts; keep every owned
-hidden gap because every version that counts rejects removing its required
-whitespace after the consumed line feed, and keep every owned comment gap as
-written. After a hidden consumed LF, a `title` segment gains no new padding.
+hidden gap and every owned comment gap as written. After a hidden consumed LF, a
+`title` segment gains no new padding, since every version that counts rejects
+the padded form.
 
 [test: eventmodeling/qualified-names/qualified-padded]
 
