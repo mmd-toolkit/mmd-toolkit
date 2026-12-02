@@ -24,17 +24,20 @@ These hold for this work too:
 
 Read them first. A review also follows the skill [review](../review/SKILL.md).
 
-Each rule of sections 2 to 6 gives one wrong form that was written before, so
-that a writer and a reviewer recognize it. The other wrong forms that were
-written before, each with what is wrong with it, are in
-[references/wrong-forms.md](references/wrong-forms.md): before writing a
-sentence, a row of the list, or a review, search it for the words, the marks,
-and the diagram types that the text is about.
+Some rules of sections 2 to 6 end with a wrong form that was written before,
+after "Wrong:", so that a writer and a reviewer recognize it. These and the
+other wrong forms, each with what is wrong with it, are listed in
+[references/wrong-forms.md](references/wrong-forms.md), in one section for each
+of sections 2 to 6, and each of sections 2 to 6 links to its own. Before writing
+a sentence, a row of the list, or a review, search that file for the words, the
+marks, and the diagram types that the text is about.
 
 Each time a wrong form of this work is found, by a review, a check, or a reader,
-the change that corrects it adds the form to that file, with what is wrong with
-it. Where no rule of this skill would have caught it, the same change adds the
-rule to the section it belongs to, or corrects the rule that let it through.
+the change that corrects it adds the form to that file, in the section that
+corresponds to the rule it breaks: the form and what is wrong with it, as facts,
+with no pull request, round of review, or date. Where no rule of this skill
+would have caught it, the same change adds the rule to the section it belongs
+to, or corrects the rule that let it through.
 
 ## 1. The documents and their form
 
@@ -57,10 +60,13 @@ rule to the section it belongs to, or corrects the rule that let it through.
   limitations. The root README links to the heading
   `Guarantees and limitations`; when changing it, change the link in the root
   README too.
-- After writing, run `pnpm run format:check`, `pnpm run lint:docs`, and
-  `pnpm run lint:chars`.
+- After writing, run `pnpm run format:check`, `pnpm run lint:docs`,
+  `pnpm run lint:md`, and `pnpm run lint:chars`.
 
 ## 2. What makes a reason
+
+The wrong forms of this section are listed in
+[references/wrong-forms.md, section 1](references/wrong-forms.md#1-what-makes-a-reason).
 
 - A reason names the rule of the printed-form document that decides the form
   (rule 1, 2, or 3) and the facts that rule needs: what Prettier prints, what
@@ -69,21 +75,34 @@ rule to the section it belongs to, or corrects the rule that let it through.
   sentence follows from what stands before it. Wrong: "a field is read without
   the whitespace at its ends, so the comma touches the fields" (trimming makes
   every spacing draw the same; it picks no form).
-- Where no rule gives a form, a reason that the printed form reads better stands
-  only where every disinterested reader, set the two forms side by side, picks
-  it on the point that the reason names. Check it with two or three readers on
-  different models who are not told which form is printed, and have the reasons
-  of a reader who picks the other form assessed before calling the question one
-  where readers differ. The point agrees with how mermaid.js reads the text: a
-  point that the other form looks like something that mermaid.js does not read
-  it as can stand, and a point that states a reading that mermaid.js does not
-  have fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
-  given as what mermaid.js reads (it gives `A` the class `c` in both forms).
+- The examples are counted as
+  [The examples that decide the whitespace before a colon](../../../packages/prettier-plugin-mmd/docs/compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)
+  counts them: the frontmatter of a block, the comment lines, and the directive
+  lines are left out. They decide a spelling, and the whitespace before a colon
+  of the kind that
+  [Which kind a colon is](../../../packages/prettier-plugin-mmd/docs/printed-form.md#which-kind-a-colon-is)
+  names; other whitespace is not left out because the examples write a text
+  without it
+  ([What decides a form](../../../packages/prettier-plugin-mmd/docs/printed-form.md#what-decides-a-form)).
+  Wrong: a C4 `$key = "value"` changed to `$key="value"` because the examples
+  write it tight.
+- Where no rule gives a form, a claim that one form reads better than the other
+  is checked before it goes to the user as item 4 of AGENTS.md says, and it
+  holds only where every disinterested reader, set the two forms side by side,
+  picks that form on the point that the claim names. Check it with two or three
+  readers on different models who are not told which form is printed, and have
+  the reasons of a reader who picks the other form assessed before calling the
+  question one where readers differ. The point agrees with how mermaid.js reads
+  the text: a point that the other form looks like something that mermaid.js
+  does not read it as can stand, and a point that states a reading that
+  mermaid.js does not have fails. Wrong: "`class A, c` is read as a list of two
+  nodes and no class", given as what mermaid.js reads (it gives `A` the class
+  `c` in both forms).
 - The Db is the check, not a reason. A form is kept as written because of what
   mermaid.js draws (the SVG, link targets, the functions a click calls and their
   arguments, tooltips, accessibility texts) or because a version that counts
   rejects the other form. A difference of the Db alone is no reason. Wrong: "the
-  Db of 12.3.0 holds the whitespace, so it stays".
+  Db of 12.3.0 holds it", given as the reason to keep an agentflow `end;;`.
 - A version that rejects both forms, or only the written form, shows no
   difference; a text that draws in neither form gives no reason.
 - A fact about a version outside the versions that count for the diagram type is
@@ -98,11 +117,12 @@ rule to the section it belongs to, or corrects the rule that let it through.
   every language that has that mark or place (JavaScript, CSS, HTML, YAML,
   Markdown) prints it alike, which is run for that exact place. Wrong: a rule 1
   reason for a no-break space at the end of a comment.
-- Rule 2 takes the form of another diagram type only where that type's own
-  document states the form with a reason of its own. Each precedent is opened
-  and run, and the sentence cites it only for what its section prints. Wrong: a
-  precedent that is itself a row of the list of forms printed without a reason
-  (`state f1 <<fork>>` for the space before a class annotation).
+- Rule 2 takes the form of another diagram type only from a precedent that
+  [section 2 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+  counts. Each precedent is opened and run, and the sentence cites it only for
+  what its section prints. Wrong: a precedent that is itself a row of the list
+  of forms printed without a reason (`state f1 <<fork>>` for the space before a
+  class annotation).
 - The other form that a reason compares with is exactly the form that rules 1 to
   3 print from the kept form, and a run shows that a version that counts rejects
   it or draws it differently. A form that moves, joins, or hides a comment, a
@@ -124,6 +144,9 @@ rule to the section it belongs to, or corrects the rule that let it through.
   `window["fn "]`.
 
 ## 3. What a sentence states
+
+The wrong forms of this section are listed in
+[references/wrong-forms.md, section 2](references/wrong-forms.md#2-what-a-sentence-states).
 
 - A sentence states what the formatter prints and why, and is true whenever it
   is read (the section [Documents](../conventions/SKILL.md#documents) of the
@@ -167,10 +190,15 @@ rule to the section it belongs to, or corrects the rule that let it through.
   the first */" printed as `_/ … /_`.
 - An example is written as the formatter prints it, and a Db value that a
   document states is run through mermaid.js. `#word;` is not used in an example
-  unless entities are the point. Wrong: `S["style:#x;y"]` documented as the
-  label `style:#x;y` (mermaid.js reads an entity).
+  unless entities are the point, since mermaid.js reads it as an entity. Wrong:
+  `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
+  rule drops the `;` of a line that holds `style` and `:#`, and the label is
+  `style:#xy`.
 
 ## 4. How a sentence is backed
+
+The wrong forms of this section are listed in
+[references/wrong-forms.md, section 3](references/wrong-forms.md#3-how-a-sentence-is-backed).
 
 - Every case that a sentence distinguishes, and every other rule that meets it
   at the place it names, has a fixture (AGENTS.md, Principles). A fixture of a
@@ -208,6 +236,8 @@ rule to the section it belongs to, or corrects the rule that let it through.
   pixels prove nothing alone. Wrong: `subgraph  S` with `click S href`, where
   the pixels were equal and the cluster lost its `clickable` class. A pixel
   count and an SVG verdict that disagree are resolved before either is written.
+  A helper that builds the Db from the tree follows the printer, and shows
+  nothing of the drawing.
 - The printed side of a drawing pair comes from running the formatter on the
   written input, never from typing it by analogy.
 - A claim that a whitespace character draws like a space covers only what was
@@ -245,7 +275,9 @@ rule to the section it belongs to, or corrects the rule that let it through.
 
 ## 5. Reviewing a change of these documents
 
-These checks come with those of the skill [review](../review/SKILL.md).
+These checks come with those of the skill [review](../review/SKILL.md). The
+wrong forms of this section are listed in
+[references/wrong-forms.md, section 4](references/wrong-forms.md#4-reviewing-a-change-of-these-documents).
 
 - When a finding names a phrase as no reason, every rules document, English and
   Japanese, is searched for the phrase and its variants in the same report. The
@@ -256,8 +288,8 @@ These checks come with those of the skill [review](../review/SKILL.md).
   sentence that it explains, the linked section holds both, every cell of an
   added Japanese row is translated, and every fact of every counted version has
   a run behind it.
-- Every precedent of a rule 2 reason is opened and run; a precedent without a
-  reason of its own is a finding.
+- Every precedent of a rule 2 reason is opened and run; a precedent that section
+  2 of the printed-form document does not count is a finding.
 - The other form of a reason is compared with the form that rules 1 to 3 print,
   run in every counted version of the type; a partly normalized or moved form is
   a finding.
@@ -274,7 +306,9 @@ its Japanese pair hold the printed forms that have no reason, and its opening
 paragraphs say what a row holds. A change that writes a reason for a form, or
 moves it to the section To fix by the rule, takes its rows out of the list in
 the same change; a change that rewrites a sentence that a row of the list quotes
-changes the quote of that row in the same change.
+changes the quote of that row in the same change. The wrong forms of this
+section are listed in
+[references/wrong-forms.md, section 5](references/wrong-forms.md#5-the-list-of-forms-printed-without-a-reason).
 
 - A row is taken out as it stands in the list, quote and input alike. A row is
   taken out whole only where every input that it holds has a reason or is moved;
@@ -306,8 +340,8 @@ changes the quote of that row in the same change.
   where it holds the same input.
 - A form that seems missing is searched for by its written form before it is
   added, and the place where it already stands is named.
-- A row whose reason rests on rule 2 is taken out only where every precedent of
-  that reason has a reason of its own.
+- A row whose reason rests on rule 2 is taken out only where section 2 of the
+  printed-form document counts every precedent of that reason.
 - A row whose two forms draw the same in every version that counts moves to To
   fix by the rule; it is moved only after both forms were drawn.
 - A region of forms that no rule gives is entered as rows that name its

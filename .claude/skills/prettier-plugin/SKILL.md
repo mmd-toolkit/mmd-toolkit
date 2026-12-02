@@ -95,7 +95,8 @@ text as written and both outputs, and what is decided is added to those rules.
    - wrapping long lines, statements and values written over several lines
    - where comments and directives stand
    - the YAML of the frontmatter
-   - what is kept as written (what affects the Db)
+   - what is kept as written (what another form would draw differently, or what
+     a version that counts rejects in another form)
 2. For each item, find the rule of that document that decides its form, taking
    the rules in their order, and the facts it needs: the whitespace that
    Prettier prints beside the same kind of mark or at the same kind of place,
@@ -115,16 +116,12 @@ text as written and both outputs, and what is decided is added to those rules.
    output, the rule that gives the new form if there is one, and a
    recommendation; the user decides it, and the decision is added to the rules.
 5. Write each decision into the rules document `docs/<diagram>.md` (English and
-   Japanese) as a rule with its reason. The reason is the rule of that document
-   that decided the form, with the facts that rule needs. A reason that says
-   only "reads better" tells a reader nothing: name the rule that says why it
-   reads better. Where a rule gives a form that reads worse than another form
-   that draws the same, say so and propose the other form to the user as under
-   step 4 of this section, since the rule is then what is wrong. Write what is
-   kept as written because it affects the Db, and the differences from
-   mermaid.js, into `docs/compatibility.md` too. Keep decisions in these two
-   documents only. How a reason is written, backed, and reviewed is in the skill
-   [prettier-plugin-docs](../prettier-plugin-docs/SKILL.md).
+   Japanese) with its reason, and the differences from mermaid.js into
+   `docs/compatibility.md` too, as the skill
+   [prettier-plugin-docs](../prettier-plugin-docs/SKILL.md) says. Keep decisions
+   in these two documents only. Where a rule gives a form that reads worse than
+   another form that draws the same, say so and propose the other form to the
+   user as under step 4 of this section, since the rule is then what is wrong.
 
 ## 4. Writing the printer
 

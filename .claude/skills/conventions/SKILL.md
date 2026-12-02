@@ -146,7 +146,8 @@ The procedures of a package are in the skill of that package.
   decided" or "for now", no dates of decisions, and no history of earlier forms.
   A reason is written as a fact. A sentence that would be false once the work
   moves on is not written, and an instruction that asks another person or agent
-  to write one is not given.
+  to write one is not given. A changeset and an entry of a `CHANGELOG.md` are
+  records of a release and follow the skill `changesets`.
 
 ## Running tests
 
