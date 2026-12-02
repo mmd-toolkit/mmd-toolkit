@@ -380,11 +380,14 @@ showInfo
 
 Apply the same source and boundary preservation to directive-kind
 InfoIgnoredText, separately from Root directives. Preserve its owner,
-arbitrary/multiline body, global cuts, consumed/spare LF and closing padding.
-All four common statements retain hidden textAfter forms, including space/tab,
-spare-LF and EOF boundaries. For example, mermaid.js rejects removing the
-trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on the
-next line (see
+arbitrary/multiline body, global cuts, consumed/spare LF and closing padding; an
+ordinary standalone body opener stands at the surrounding statements' level,
+since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment
+line at the level of the lines around it and applies that level to directive
+lines too. All four common statements retain hidden textAfter forms, including
+space/tab, spare-LF and EOF boundaries. For example, mermaid.js rejects removing
+the trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on
+the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
@@ -718,16 +721,21 @@ info
 
 Keep the complete prefix whenever textBeforeHeader holds a hidden form,
 including leading LF, comment columns, passed bare-line trivia, second-scan
-forms and real/hidden order. Removing leading LF could promote ignored YAML into
-real frontmatter and enable configuration or reject malformed YAML. Real
-frontmatter supplies YAML properties to mermaid.js and a following hidden YAML
-block does not, so the blocks keep their order. If the hidden block contains
-configuration, swapping the blocks would enable previously ignored settings.
-Passed percent-brace/unclosed lines remain shared Comments without duplicate
-printing. A prefix containing only ordinary passed comments uses the shared root
-path.
+forms and real/hidden order: every version that counts that accepts the written
+text rejects removing the leading LF from a hidden YAML block whose body is
+`x: [`, but for a prefix containing only a directive,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), Blank lines, gives
+no blank line at the start of the text, which the released version does not
+print. Real frontmatter supplies YAML properties to mermaid.js and a following
+hidden YAML block does not, so the blocks keep their order. If the hidden block
+contains configuration, swapping the blocks would enable previously ignored
+settings. Passed percent-brace/unclosed lines remain shared Comments without
+duplicate printing. A prefix containing only ordinary passed comments uses the
+shared root path.
 
 [fixture: info/retained-prefix/prefix-leading-lf-kept]
+
+[fixture: info/retained-prefix/prefix-malformed-yaml-kept]
 
 [fixture: info/retained-prefix/prefix-comment-columns-kept]
 

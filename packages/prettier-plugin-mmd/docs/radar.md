@@ -216,7 +216,9 @@ axis, curve, options and entry lists. This makes lists consistent with xychart
 and quadrant. Do not insert visible newlines into axis/curve/options groups:
 those grammars reject them. A gap that holds a global directive is printed as
 under [Global directives](#global-directives), and a gap that holds a hidden
-form keeps its written contact (see [Hidden forms](#hidden-forms)).
+form keeps its written contact (see [Hidden forms](#hidden-forms)): removing the
+two spaces between `%%{!x}%%` and the comma in `axis North %%{!x}%%  , South`
+makes every version that counts draw the chart without the `South` axis.
 
 [fixture: radar/groups-and-commas/axis-comma]
 
@@ -225,6 +227,8 @@ form keeps its written contact (see [Hidden forms](#hidden-forms)).
 [fixture: radar/groups-and-commas/options-comma]
 
 [fixture: radar/groups-and-commas/entry-comma]
+
+[fixture: radar/groups-and-commas/hidden-before-comma-gap-kept]
 
 [corpus fixture: radar/gram-axis-before-comma-visible]
 
@@ -3875,9 +3879,10 @@ radar-beta%%{}%% axis A%%{}%%
 
 When textBeforeHeader is present, keep the complete prefix through the header
 keyword: leading LF, comment columns, passed bare-line trivia, second-scan forms
-and real/hidden YAML order. Shared keepsPrefix prevents cleanup from turning
-ignored YAML into effective frontmatter and changing title/config. Ordinary
-comment-only prefixes still use root formatting.
+and real/hidden YAML order, since every version that counts draws the title
+`Ignored title`, where the written form draws none, when the leading LF before
+the hidden YAML with `title: Ignored title` is removed. Ordinary comment-only
+prefixes still use root formatting.
 
 [fixture: radar/retained-prefix/retained-leading-lf]
 

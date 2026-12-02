@@ -2045,7 +2045,10 @@ Prettier が YAML を読めないときは、書かれたまま残します。
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-フロントマターとヘッダーの間のコメント行は残します。
+フロントマターとヘッダーの間のコメント行は残しますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) の「行末」の行は、
+そこに空白を置かず、コメント行の末尾の空白を除く形を与えるのに、
+公開版はその形を印字しません。
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 

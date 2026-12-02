@@ -418,7 +418,15 @@ sankey/header-directive-after-space-on-header-line]
 [fixture: header/directive-glued-to-the-header]
 
 A comment line or a directive line before the header, and comment lines after
-it, stay where they are.
+it, stay where they are, although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose row The end of
+a line gives no whitespace there, gives a preheader comment line without
+trailing spaces, which the released version does not print. For a directive
+before the header, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives no blank line at the start of the text, as in [Blank lines](#blank-lines).
+For a comment line after the header, its row Lines inside a block puts a comment
+line at the level of the lines around it, at the first column with the records
+(see [Indentation](#indentation)).
 
 [fixture: header/comment-line-before-the-header] [fixture:
 header/directive-line-before-the-header] [fixture:

@@ -133,7 +133,13 @@ before the `[` of an index (`f (a) [0]` is printed `f(a)[0];`).
 of a node touching its id too (`A ("x")` is printed `A("x")`, and `a (x)` is
 printed `a(x)`). A quoted text icon is an independent value, so print
 `service a "I" [A]`. Missing optional parts stay absent. Trivia-bearing gaps
-keep their contact.
+keep their contact, although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+each side of a directive between the keyword and ID, as for a comment between
+two things (`service %%{wrap}%% a`), and the released version does not print
+that form.
+
+[fixture: architecture/global-directives/global-both-separated]
 
 [fixture: architecture/declaration-spacing/double-text-icon]
 

@@ -3522,7 +3522,12 @@ ASCII の字下げへ変えると、名前が変わり、親も変わりえま�
 ### Source order
 
 ノード、名前、注釈、共通の代入と共有の付随要素は、重複、
-空値と上書きも含めて全出現を原順に保ちます。
+空値と上書きも含めて全出現を原順に保ち、
+独立したディレクティブは第 1 列に置きます。
+`treeView-beta`、コメント行、`%%{x}%%`、`R` が順に並ぶ入力では、
+コメントとノードに合わせてディレクティブを空白 2 つで字下げすると、
+書かれた形を受理する版がどれも拒否するためです。
+第 1 列に置く規則は [Comments](#comments) を参照してください。
 重複する名前も原順に残すのは、mermaid.js が出現ごとに別の Db ノードを作り、
 重複を除くとノードが失われるためです。
 空値の最後の共通代入は、前の値の反映を抑えるので、空値でも残します。
@@ -3541,6 +3546,8 @@ mermaid.js は字下げモードのノードとして読みます。
 [corpus fixture: treeview/box-decoration-only]
 
 [fixture: treeview/source-order/source-duplicate]
+
+[fixture: treeview/source-order/comment-before-standalone-directive]
 
 [fixture: treeview/source-order/source-unused-title]
 
