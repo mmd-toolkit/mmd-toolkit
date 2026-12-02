@@ -1248,6 +1248,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  A %%{init: {}}%%\u2029--> B\n",
   ],
   [
+    "U+2028 between two directives at the end of a flowchart line",
+    "flowchart LR\nA %%{x}%%\u2028%%{y}%%\n",
+    "flowchart LR\n  A %%{x}%% %%{y}%%\n",
+  ],
+  [
+    "U+2029 between two directives at the end of a flowchart line",
+    "flowchart LR\nA %%{x}%%\u2029 %%{y}%%\n",
+    "flowchart LR\n  A %%{x}%% %%{y}%%\n",
+  ],
+  [
     "U+2028 beside a directive between a `:` and a `#` of a flowchart",
     "flowchart LR\nsubgraph style:\u2028%%{init: {}}%%[#x;]\nA\nend\n",
     "flowchart LR\n  subgraph style:\u2028%%{init: {}}%%[#x;]\n    A\n  end\n",
