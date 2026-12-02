@@ -354,6 +354,7 @@ U+2028 と U+2029 は、そのまま残します。
 `class S<<i>>` と `class S <<  i  >>` は `class S <<i>>` に、
 `<<interface>>Class01` と `<< interface>>Class01` は `<<interface>> Class01`
 になります。
+注釈は、区切りの外に空白 1 つを置き、内側には何も置かずに印字します。
 本体の外の注釈は mermaid.js が文字を trim するので、
 どの書き方も同じ Db になります。
 mermaid.js の文書は、両方の置き場所をこの空白で書いています。
@@ -1727,6 +1728,9 @@ YAML と Markdown では残します。
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が無視するときに削除します。
 `:` と後の `#` の間に空白がない形です。
+[flowchart](./flowchart.ja.md#セミコロン) と
+[swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 この終端を削除しても Db は変わらず、スタイルが複数でも同じです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]

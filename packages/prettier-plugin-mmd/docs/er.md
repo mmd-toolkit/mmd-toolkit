@@ -2166,7 +2166,8 @@ the start or the end of the block. The released version keeps a run of empty
 lines and the empty lines at the start and the end of the block as written,
 which that row does not give. The whitespace at the end of the last line of text
 is dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. Inside a subgraph, mermaid.js
+space where the closer follows it on that line, since extra spaces before the
+closer add no information and look accidental. Inside a subgraph, mermaid.js
 also reads the text of such a block, without the whitespace at its ends, as a
 node of the subgraph, with the columns of its later lines (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -2210,6 +2211,9 @@ accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-whitespace-in-a-subgraph]
 [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line-in-a-subgraph]
+[fixture: accessibility-statements/block-inline-closer-end-of-text] [test:
+U+2028 at the inline closing edge of a multiline ER description] [test: U+2029
+at the inline closing edge of a multiline ER description]
 
 A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
@@ -3091,8 +3095,12 @@ erDiagram
 
 A line-ending `;` of a `classDef` or `style` statement is dropped when the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores it: no whitespace lies between the `:` and the later `#`. Removing this
-terminator leaves the Db unchanged, also with several styles.
+ignores it: no whitespace lies between the `:` and the later `#`.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. Removing this terminator leaves the Db unchanged, also with several
+styles.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -3112,7 +3120,10 @@ is dropped.
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 Without a `#` in the statement, its terminating `;` unit is dropped, with any
-whitespace before it.
+whitespace before it. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement terminator
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
 
@@ -3185,7 +3196,7 @@ after them. The `;` is handled as follows.
 - Where a statement follows the comment line, directive lines between them
   included, and nothing but U+2028, U+2029, spaces, tabs, vertical tabs, and
   form feeds stands after the first of those characters, the `;` is dropped
-  together with them: `style A fill:red`, U+2028, `;`, a line break, `%% c`, a
+  together with them. `style A fill:red`, U+2028, `;`, a line break, `%% c`, a
   line break, and `x` is printed `style A fill: red`, a line break, `%% c`, a
   line break, and `x`, as it is where whitespace stands before the U+2028 or
   U+2029.

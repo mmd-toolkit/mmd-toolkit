@@ -906,8 +906,11 @@ quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`.
 
 [fixture: edge-labels/pipe-label-string-kept]
 
-So does a closing pipe that was written apart from the closing quote:
-`A-->|"x" |B` is printed `A -->|"x"| B`.
+So does a closing pipe that was written apart from the closing quote, unless
+[rule 3](./printed-form.md#3-a-spelling) prints the label without quotes and
+between two arrows as under [Quotes](#quotes), since the documentation's two
+labels use that form and none uses the quoted pipe form: `A-->|"x" |B` is
+printed `A -- x --> B`.
 
 [fixture: edge-labels/pipe-string-closing-touches] [test: agentflow: U+2028
 between the closing quote and the `|` of an edge label]
@@ -1214,9 +1217,13 @@ agentflow-beta TB
 ### Semicolons
 
 Reuse [Semicolons](./flowchart.md#semicolons): ordinary separators and top-level
-EmptyStatements add no meaning and are dropped; body EmptyStatements can be
-members and stay on their own lines. Splitting statements separated by `;`,
-including a retained body EmptyStatement, follows
+EmptyStatements add no meaning and are dropped.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop these separators and top-level EmptyStatements too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. Body EmptyStatements can be members and stay on their own lines.
+Splitting statements separated by `;`, including a retained body EmptyStatement,
+follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [flowchart](./flowchart.md#statements-one-per-line) and
 [swimlane](./flowchart.md#statements-one-per-line) diagrams print each statement
@@ -1257,6 +1264,10 @@ a value or comment therefore keeps all its statements and semicolons together.
 The presence of whitespace between a colon and a later `#` is kept, since those
 characters select the ignored semicolon. Ordinary token gaps still format. A
 sole terminal ignored semicolon can drop when no other candidate remains.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this terminal ignored semicolon too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:

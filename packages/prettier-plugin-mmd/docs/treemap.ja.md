@@ -613,8 +613,11 @@ treemap
 
 ### Colors
 
-`classDef` のスタイルの色は、小文字で印字します。
-（[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)）。
+`classDef` のスタイルの色は、
+文書の例がほかの形の 2 倍以上使う綴りを選ぶ
+[規則 3](./printed-form.ja.md#3-綴り)に従って、小文字で印字します。
+例の中の文字を含む 16 進数の色は、小文字が 64 個で、ほかの形はありません。
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照してください。
 `classDef zz fill:#ABCDEF` は `classDef zz fill: #abcdef` と印字します。
 対象にする版は、`#ABCDEF` と `#abcdef` を同じに描きます。
 `url(#ABC)` の `#ABC` は要素を指すもので、
@@ -663,8 +666,16 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 [fixture: semicolons/class-terminator-hash-dropped]
 
 消す `;` の直前の空白、タブ、改ページも、一緒に消します。
+[フローチャート](./flowchart.ja.md#セミコロン) と
+[スイムレーン図](./flowchart.ja.md#セミコロン) も文を終える `;` を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+`;` がなければ、空白とタブは行末の空白になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行末の空白とタブを落とします。
+その改ページは落とします。
 
 [fixture: semicolons/class-terminator-space-before-dropped]
+[test: treemap style terminators dropped with a form feed, a space, and a tab]
 
 `;` の前にある U+00A0、U+2028、U+2029、U+3000、U+000B（垂直タブ）、
 U+FEFF は残します。
@@ -774,6 +785,9 @@ U+2028 か U+2029 が `;` の前にあり、間に空白があってもよく、
 
 行の規則が無視する `;` の前にディレクティブがあるときは、
 ディレクティブを残して `;` を消します。
+[フローチャート](./flowchart.ja.md#セミコロン) と
+[スイムレーン図](./flowchart.ja.md#セミコロン) もこの形を印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons/class-terminator-hash-directive-dropped]
 

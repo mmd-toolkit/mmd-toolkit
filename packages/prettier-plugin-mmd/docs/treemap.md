@@ -602,7 +602,10 @@ treemap
 
 ### Colors
 
-A color in the style of a `classDef` is printed in lower case (see
+A color in the style of a `classDef` is printed in lower case under
+[rule 3](./printed-form.md#3-a-spelling), which chooses the spelling that the
+documentation examples use at least twice as often as any other: the examples
+write 64 hexadecimal colors with letters in lower case and none otherwise (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
 `classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. The versions
 that count draw `#ABCDEF` and `#abcdef` the same. A `#` that is no color, such
@@ -649,9 +652,15 @@ as the paragraphs below describe, this one stays with it.
 semicolons/class-terminator-hash-dropped]
 
 Spaces, tabs, and form feeds immediately before the dropped `;` are dropped with
-it.
+it. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop the statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. Spaces and tabs would end the line without the `;`, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them there. A
+form feed there is dropped.
 
-[fixture: semicolons/class-terminator-space-before-dropped]
+[fixture: semicolons/class-terminator-space-before-dropped] [test: treemap style
+terminators dropped with a form feed, a space, and a tab]
 
 A U+00A0, U+2028, U+2029, U+3000, U+000B (a vertical tab), or U+FEFF before the
 `;` stays, and so does one after a `;` that the line rule ignores: CSS does not
@@ -661,7 +670,7 @@ mermaid.js that counts draws another figure without it (see
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
-such character, so `classDef zz fill:red`, U+00A0, `;` is printed
+such character. Thus `classDef zz fill:red`, U+00A0, `;` is printed
 `classDef zz fill: red`, U+00A0, and `classDef zz fill:red`, U+2028, a space,
 `;` is printed `classDef zz fill:red`, U+2028. A line that holds a U+2028 or
 U+2029 stays as written, without the `;`, and a line with such a character after
@@ -745,7 +754,10 @@ comment lines after a style terminator that follows U+2028] [test: treemap style
 terminators dropped with a form feed, a space, and a tab]
 
 A directive before a `;` that the line rule ignores stays and the `;` is
-dropped.
+dropped. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams print this form too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: semicolons/class-terminator-hash-directive-dropped]
 

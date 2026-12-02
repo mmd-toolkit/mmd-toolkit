@@ -1412,9 +1412,13 @@ the whitespace at the ends of their styles away before it uses them
 [`styles2Map`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/shapes/handDrawnShapeStyles.ts#L44-L51)),
 and the pixels of both spellings were the same. A `classDef` of a class diagram
 that stands before the class it is put on is trimmed too, and the pixels were
-the same, but the formatter keeps it as written either way, since only the order
-of the statements tells the two apart. ER, requirement, and treemap diagrams
-reject a backslash in a style.
+the same, but the formatter keeps that whitespace either way, since only the
+order of the statements tells the two apart; apart from that whitespace,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+before the colon of a key or a comma and one space after each, so
+`classDef c fill:abc\ ,stroke:green` is printed
+`classDef c fill: abc\ , stroke: green` even before the class. ER, requirement,
+and treemap diagrams reject a backslash in a style.
 
 [fixture: flowchart/whitespace-between-tokens/link-style-backslash-space-kept]
 [fixture: agentflow/single-space-gaps/link-style-backslash-space-kept] [fixture:
@@ -1429,7 +1433,8 @@ agentflow/single-space-gaps/style-backslash-space-dropped] [fixture:
 state/whitespace-between-tokens/style-backslash-space-dropped] [fixture:
 block/styles/class-def-backslash-space-dropped] [fixture:
 class/whitespace-between-tokens/class-def-backslash-space-kept] [fixture:
-class/whitespace-between-tokens/class-def-backslash-at-end-kept]
+class/whitespace-between-tokens/class-def-backslash-at-end-kept] [fixture:
+class/whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
 The start of a style of a node of a block diagram is read too.
 [`getStylesFromArray`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/utils.ts#L443-L459)
@@ -5681,7 +5686,8 @@ written, a form decided under
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
 label must be plain text (letters, digits, spaces, `_`, `,`, `?`, and `!`); a
 label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
-and an empty label stay as written.
+and an empty label stay as written. For a swimlane label containing a directive,
+`A -- text %%{x}%% --> B` is printed as written.
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:
@@ -7386,8 +7392,11 @@ and tabs after the character keeps the terminator]
 
 In class, state, ER, requirement, block, Venn and usecase diagrams, line-ending
 `classDef` and `style` semicolons are dropped where this leaves the Db
-unchanged. This includes the ignored terminator and its preceding whitespace,
-with a closed directive before it retained.
+unchanged. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. This includes the ignored terminator and its preceding
+whitespace, with a closed directive before it retained.
 
 [fixture:
 class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -7416,8 +7425,11 @@ treemap/semicolons/class-terminator-entity-kept]
 
 State style statements and block `classDef` statements drop a final `;` from the
 last style only when it is that style's sole semicolon and follows
-non-whitespace text. Other style semicolons remain where deleting them changes
-the Db.
+non-whitespace text. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. Other style semicolons remain where deleting them changes the
+Db.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture:
@@ -7484,7 +7496,13 @@ one of those two things. That is the case on a line that holds
 
 A `;` after a directive that is closed, with no other `;`, changes nothing when
 it is dropped, so it is dropped: `A-->B %%{init: {}}%% ;` is printed as
-`A --> B %%{init: {}}%%`.
+`A --> B %%{init: {}}%%`. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;` as
+a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). For the
+other diagram types covered here,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form, with a flowchart and a swimlane diagram as its precedent.
 
 [fixture: flowchart/semicolons/closed-directive-formatted] [fixture:
 sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]
@@ -9151,7 +9169,11 @@ Ordinary point and class styles use `name: value`. A style property gives its
 name one value, so its first colon is the colon of a key.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 before that colon and one space after it. Only ASCII spaces and tabs next to the
-first colon are normalized; the value spelling stays intact. A style with
+first colon are normalized; the value spelling stays intact apart from the lower
+case of ordinary `color` and `stroke-color` values, which
+[rule 3](./printed-form.md#3-a-spelling) gives because the examples of quadrant
+charts write seven colors in lower case and none otherwise (see
+[Colors that are drawn the same](#colors-that-are-drawn-the-same)). A style with
 trivia, whitespace other than ASCII spaces and tabs, a semicolon or a second
 colon, or on a protected semicolon line, keeps its interior as written. The
 suffix after a second colon is not interpreted.
@@ -11585,9 +11607,10 @@ as one space (see [Semicolon labels](./wardley.md#semicolon-labels)). The
 exterior spaces between names, ports and arrows separate `Source` and `Target`
 from their marks, so the names can be found without taking apart a run such as
 `Source+<+' keep flow '<>Target+>` (see [Links](./wardley.md#links)). Bare `;`
-rejects. The shared textual-prefix protection excludes that opener; further
-semicolons protect their segment and whole crossing values/trivia. Keep both
-labels and ports even when only one affects the Db.
+rejects, but the protected line `"style:#x"  -> "Tail";` followed by a space is
+printed as written. The shared textual-prefix protection excludes that opener;
+further semicolons protect their segment and whole crossing values/trivia. Keep
+both labels and ports even when only one affects the Db.
 
 [fixture: wardley/flows/flow-ports-and-label] [fixture:
 wardley/flows/flow-padding-escapes] [fixture:

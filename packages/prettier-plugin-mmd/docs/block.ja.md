@@ -1062,6 +1062,9 @@ block-beta
 文に `#` がない `classDef` では、最後のスタイルの末尾の `;` も削除します。
 そのスタイルで唯一のセミコロンで、前に空白以外のテキストがある場合に限ります。
 mermaid.js が最初の `;` を取り除くためです。
+[フローチャート](./flowchart.ja.md#セミコロン)と
+[スイムレーン](./flowchart.ja.md#セミコロン)でも、この文の終端を落とすので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 

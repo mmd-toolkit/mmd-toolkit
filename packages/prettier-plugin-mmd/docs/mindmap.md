@@ -323,10 +323,8 @@ so `style:#a;b[x]`, the line without that `;`, has the id `style:#ab`.
 node-text/ignored-semicolon-before-shape-kept-at-end-of-text]
 
 Elsewhere the `;` is left out with the whitespace around it: `style:#a ;[x]` is
-printed `style:#a[x]`, the same node. No rule gives this form, and it is a
-question of the list of undecided forms (D17), so the released form stays until
-it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+printed `style:#a[x]`, the same node. The space and `;` before `[x]` suggest a
+break between the id and its shape, although the shape belongs to that id.
 
 [fixture: node-text/ignored-semicolon-before-shape-dropped] [fixture:
 node-text/ignored-semicolon-before-shape-dropped-at-end-of-text]
@@ -394,8 +392,11 @@ mindmap
 
 ### Shapes
 
-The opener and the closer of a shape are printed as written. The closer need not
-match the opener: `[text)` is a rectangle and `((x)` a circle.
+The opener and the closer of a shape are printed as written because matching
+them changes the figure that every version that counts draws: `b(z]` and `b(z)`
+are drawn as different shapes, and the Db has type `4` for the first and type
+`1` for the second. The closer need not match the opener: `[text)` is a
+rectangle and `((x)` a circle.
 
 [fixture: shapes/openers-and-closers-kept] [fixture:
 shapes/mismatched-closers-kept]
