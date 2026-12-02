@@ -6492,15 +6492,16 @@ above. The formatter leaves out the `:` that follows the closing `---` of a
 hidden YAML block after the header of a gitGraph diagram (see
 [Header](./gitgraph.md#header)), which mermaid.js rejects after a space; and it
 prints both titles of an xychart diagram in quotes, where mermaid.js rejects a
-space after the title of an `x-axis` without quotes only when a later `title`
-without quotes holds a digit, as `title Q1` does; that is the case that the
-known divergence
+space after the title of an `x-axis`, with or without quotes, only when a later
+`title` without quotes holds a digit, as `title Q1` does; that is the case that
+the known divergence
 [`title-digit-after-axis-statement`](../../spec/docs/known-divergences/title-digit-after-axis-statement.md)
 defines, and the specification accepts it.
 
 [fixture:
 gitgraph/hidden-yaml/header-closer-directive-before-colon-touching-kept] [corpus
 fixture: xychart/div-title-digit-after-axis-trailing-space] [corpus fixture:
+xychart/div-title-digit-after-quoted-axis-title-trailing-space] [corpus fixture:
 xychart/div-title-digit-after-axis-space-and-directive]
 
 ## Structural continuations around comments and directives

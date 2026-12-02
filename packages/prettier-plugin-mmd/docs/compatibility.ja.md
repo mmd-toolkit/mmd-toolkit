@@ -6613,14 +6613,16 @@ gitGraph のヘッダーの後の隠れた YAML ブロックを閉じる `---` �
 を除きます（[Header](./gitgraph.ja.md#header)を参照）。
 mermaid.js は、その `:` を空白の後では拒否します。
 また、xychart の 2 つの題を引用符の中に印字します。
-mermaid.js が、引用符のない `x-axis` の題の後の空白を拒否するのは、
-後ろに続く引用符のない `title` が、`title Q1` のように数字を含むときだけです。
+mermaid.js が、`x-axis` の題の後の空白を、
+題の引用符の有無にかかわらず拒否するのは、後ろに続く引用符のない `title` が、
+`title Q1` のように数字を含むときだけです。
 既知の相違
 [`title-digit-after-axis-statement`](../../spec/docs/known-divergences/title-digit-after-axis-statement.ja.md)
 が定める場合で、仕様は受理します。
 
 [fixture: gitgraph/hidden-yaml/header-closer-directive-before-colon-touching-kept]
 [corpus fixture: xychart/div-title-digit-after-axis-trailing-space]
+[corpus fixture: xychart/div-title-digit-after-quoted-axis-title-trailing-space]
 [corpus fixture: xychart/div-title-digit-after-axis-space-and-directive]
 
 ## コメントやディレクティブの前後の構造の継続行
