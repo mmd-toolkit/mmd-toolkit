@@ -1775,11 +1775,29 @@ user journey のタスクの説明は、最初のコロンの前の空白とタ�
 U+3000、U+2003 など）は、
 pie 図を除く Langium の型では空白 1 つにして印字し（radar 図で `T\u3000%% c` は
 `T %% c`）、quadrant、Gantt、user journey、timeline、sequence、Venn、
-C4 の図では書かれたままにします。
-空白 1 つの形は、この 7 つの型のどれでも、
-対象にするどの版でも別のテキストか別の形状を描きます。
-ただしフォームフィードは、quadrant、Gantt、user journey、timeline、sequence、
-C4 の図では同じに描きます。
+C4 の図では書かれたままにし、どの規則もその空白 1 つを与えず、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+Langium の型の空白 1 つでも、12.3.0 の Db も、対象にするどの版の描画も同じです。
+これらの型はタイトルをコメントの前で終えて、
+その末尾の空白を落とすからです（radar 図は、`T`、フォームフィード、
+`%% c` でも `T %% c` でも、title は `T` です）。
+その空白 1 つを [printed-form.ja.md](./printed-form.ja.md)
+のどの規則も与えません。
+たとえば Prettier は、コメントの前のフォームフィードを、JavaScript と CSS では、
+空白 1 つにし、YAML では残します。
+Markdown のコメント `<!-- c -->` は Prettier が書かれたまま通す HTML
+ブロックで、どの規則も数えません。
+pie 図を書かれたままにするのは、
+10.9.8 が `%%` とその後をタイトルの一部として読み、
+空白 1 つでは異なるテキストを描くからです。
+ほかの 7 つの型は `%%` とその後をタイトルの一部として読むので、
+その文字は Db に入り（title は `T`、フォームフィード、`%% c`）、
+空白でもタブでもない文字を認める例外はなく、空白 1 つの形は、
+この 7 つの型のどれでも、対象にするどの版でも別のテキストか別の形状を描きます。
+フォームフィードも同じです。
 テキストの後にディレクティブだけが続く場合は、
 それぞれの前に空白かタブがあるかないかを保ち、
 空白とタブの連続は空白 1 つにします。
@@ -1836,7 +1854,13 @@ usecase 図では、U+2028 と U+2029 も同じです。
 Gantt、user journey、timeline、sequence、Venn、C4 の図のタイトルでは、
 その文字は書かれたままにします。
 
-[corpus fixture: gantt/db-axis-format]
+[corpus fixture: gantt/db-axis-format] [test: a whitespace character that is no
+space or tab before a comment after the text of a title, in each group] [test: a
+radar chart has the same Db with a form feed and with one space before a comment
+after the text of a title] [test: the Db of a quadrant chart, a Gantt chart, a
+user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram
+changes with one space in place of a form feed before a comment after the text
+of a title]
 
 改行しない空白、U+3000、U+2003、U+2028、U+2029 は空白でもタブでもなく、
 ディレクティブやコメントを含むタイトルは、
@@ -1859,8 +1883,10 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 そこでテキストが終わるタイトルについてのものです。
 タイトルの後にほかの行（空行、空白だけの行、コメント行、
 ディレクティブの行）があるときは、これらの行の形を示しません。
-リリース済みの版が印字する形は、決めるまで変えません。
-（[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)）。
+どの決まりもこれらの行の形を与えず、リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 
 | 書かれた形（`title ` の後）    | Langium の型                    | quadrant               | Gantt、journey、timeline、sequence | Venn、C4              |
 | ------------------------------ | ------------------------------- | ---------------------- | ---------------------------------- | --------------------- |
@@ -2024,7 +2050,11 @@ U+2028 か U+2029 の前にディレクティブやテキストがある行、�
 改行か `;` か U+2028 か U+2029 を含むディレクティブの行、
 `;` を含むコメントの行、ディレクティブが 2 つの行、
 コメントのないディレクティブの行、ディレクティブのないコメントの行、
-区切りやコメントの周りに、ほかの空白がある行がそうです。
+区切りやコメントの周りに、ほかの空白がある行がそうで、
+どの決まりもその形を与えず、リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 表の第 1 列に書いていないタイトルの後の行と、タイトルの後のほかの行の並びも、
 表の外にあります。
 この表は、それらの形を示しません。
@@ -2059,6 +2089,28 @@ treemap は、ディレクティブとコメントの間に空白があるとき
 | ディレクティブとコメントの行、次に文                                           | 書かれたまま                    | 書かれたまま | 書かれたまま | 書かれたまま |
 | 文                                                                             | 書かれたまま                    | 書かれたまま | 書かれたまま | 書かれたまま |
 
+タイトルの後にコメント行、ディレクティブとコメントの行、文が続き、
+その次に文が続く行（4 番目、12 番目、最後の行）は、
+どの列も「書かれたまま」です。
+「移す」は mermaid.js にとって別のテキストだからです。
+U+2028 の後のディレクティブとコメントは、
+コメントの領域を始め（詳しくは
+[U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行) を参照）、
+その後のコメント行や、ディレクティブとコメントの行も、それぞれ領域を始めます。
+mermaid.js は領域を、それを終える改行ごと除くので、
+その後の行はタイトルの行に続きます。
+pie 図は、`title`、空白、U+2028、空白、`%%{x}%%%% c`、改行、
+`"a": 1` の `"a": 1` をタイトルとして読みます（12.3.0 の Db は title が `"a": 1`
+で、スライスがありません）。
+ディレクティブとコメントを別の行に置くと、title はなく、
+スライス `a` ができます。
+radar、treeView、quadrant の図も同じように変わります。
+Gantt、user journey、timeline、sequence、Venn、C4 の図は、
+どちらの形でもそのテキストがタイトルで、
+「移す」はそこから U+2028 を除きます（sequence 図の `\u2028A->>B: x` と
+`  A->>B: x`）。
+どちらの変更も、認める例外がありません。
+
 タイトルが書かれたまま残るとき、その次の行も書かれたまま残ります。
 文、文の前のコメント行 `%% z`、空白だけの行、ディレクティブの行、
 ディレクティブとコメントの行は、書かれた桁のままです。
@@ -2069,6 +2121,22 @@ treemap は、ディレクティブとコメントの間に空白があるとき
 空行を落とし、
 文のあるコメント行（`%% z`）とディレクティブとコメントの行は桁を合わせ、
 C4 は書かれたまま残します。
+Gantt、user journey、timeline、sequence、Venn、C4 の図では、
+タイトルの後の行はタイトルのテキストなので、字下げすると、
+Db のタイトルの U+2028 とテキストの間に空白が加わります（Gantt 図の
+`\u2028section S` と `\u2028  section S`）。
+その空白はタイトルの両端ではなく中にあるので、認める例外がありません。
+ほかの型も、その桁のまま印字します。
+領域がつなぐ行は、
+どれもそう印字するからです（詳しくは
+[U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行) を参照）。
+
+[test: the Db of a diagram changes when the directive and the comment after the
+U+2028 of a title go to a line of their own, before a statement] [test: a pie
+chart reads the statement after a title with a U+2028 and a comment region as
+the title] [test: the Db of a Gantt chart, a user journey, a timeline, a
+sequence diagram, a Venn diagram, and a C4 diagram changes when the lines after
+a title with a U+2028 and a comment region are indented]
 
 ディレクティブとコメントの間に空白があるときは、何もなし、空行、
 コメント行が続いてテキストが終わるとき（第 1 行、第 3 行、第 11 行）、Gantt、
@@ -2076,7 +2144,31 @@ user journey、timeline、sequence、Venn はその間を空白 1 つにし、
 C4 は空白を残します。
 ほかは表のとおりです。
 空白でもタブでもなく、U+2028 でも U+2029 でもない空白文字は、
-Langium の型と quadrant では除き、ほかの型では残します（`\u00a0%%{x}%%%% c`）。
+Langium の型と quadrant では除き、ほかの型では残しますが、
+改行しない空白を除く形は、どの規則も与えず、リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+フォームフィードを落とす最初の形も、どの規則も与えず、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+Prettier は、JavaScript の `return`、フォームフィード、`x` を `return x` と、
+CSS の `@media`、フォームフィード、`screen` を `@media screen` と印字しますが、
+YAML の指令 `%YAML\u000c1.2` のフォームフィードは残します。
+radar 図と quadrant 図では、それを除いても 12.3.0 の Db も、
+対象にするどの版の描画も同じです。
+改行しない空白では、Prettier が JavaScript では空白 1 つにし、
+CSS では文字を残す（`@media`、改行しない空白、`screen`）ので、
+どの規則も最初の形を与えません。
+ただし radar 図と quadrant 図では、それを除いても Db も描画も同じです。
+Gantt、user journey、timeline、sequence、Venn、C4 の図では、
+その文字がタイトルのテキストの先頭になり（Db の title は、
+その文字と `%% c` です）、
+タイトルの先頭の空白とタブについての例外はそれを認めません。
+どの図も、それを除くと別のタイトルを描きます。
+フォームフィードでも改行しない空白でも同じです。
 コメントの前後に空白があるとき（`\u00a0%%{x}%%  %% c  `）は、Langium の型、
 Venn、C4 は書かれたままにし、quadrant は `%%{x}%%%% c` と印字し、Gantt、
 user journey、timeline、sequence は、文字とコメントの前の空白を残して、
@@ -2089,13 +2181,67 @@ Langium の型はそれがあってもなくても同じに描き、Gantt、user
 sequence、Venn、C4 の図は、それがないと別のテキストを描きます。
 
 テキストの後のディレクティブ 2 つとコメント（`T  %%{x}%%  %%{y}%%  %% c`）は、
-Langium の型ではそれぞれの前に空白 1 つを置いて印字し、
-ほかの型では書かれたままです。
-描画は同じです。
+Langium の型ではそれぞれの前に空白 1 つを置いて印字します。
+この形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+行の中の何かの後ろのディレクティブはブロックコメントで、
+Prettier は `x = a /*c*/ /*d*/` を `x = a; /*c*/ /*d*/` と、
+`x = 1;   // c` を `x = 1; // c` と印字します。
+12.3.0 の Db も、対象にするどの版の描画も同じです（radar 図は、
+どちらの形でも title は `T` です）。
+ほかの型は、テキストの後の `%%` をタイトルの一部として読むので、
+ディレクティブとコメントの前の空白はテキストの空白で、
+12.3.0 の Db がそれを持ちます。
+書かれたタイトルは `T`、空白 6 つ、`%% c` で、
+それぞれの前に空白 1 つの形は `T`、空白 3 つ、`%% c` です。
+[テキスト中の空白の連続](#同じに描かれるテキスト中の空白の連なり)の節は、
+ディレクティブやコメントを中に持つテキストを、
+書かれたままのテキストに挙げていて、整形器の比べも、
+そのようなテキストの連続を戻しません。
+対象にするどの版も 2 つの形を同じに描きます（quadrant、Gantt、user journey、
+timeline、sequence、Venn、C4 の図で、画像は同じで、
+SVG は連続の分だけが違います）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前に空白 1 つの形を与えますが、
+その形による Db の変化を認める例外の種類はないので、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 テキストの後のコメントとその後ろのディレクティブ（`T %% c %%{x}%%`）と、
 ディレクティブとコメントの間の改行しない空白（`T %%{x}%%\u00a0%% c`）は、
 どの型でも書かれたままです。
 テキストに接するコメント（`T%% c`）も同じです。
+
+[test: a whitespace character that is no space or tab before the directive of a title of a directive and a comment only, in each group]
+[test: the Db of a radar chart is the same with the form of rule 1 for two directives and a comment, and for a comment with whitespace after it]
+[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of a title]
+[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for a comment with whitespace after it that ends a title]
+[test: the Db of a Venn diagram and a C4 diagram is the same without the whitespace after a comment that ends a title]
+[test: a radar chart and a quadrant chart have the same Db without a form feed or a no-break space before a directive and a comment that make the whole title]
+[test: the Db of a Gantt chart, a sequence diagram, a Venn diagram, and a C4 diagram changes without a form feed or a no-break space before a directive and a comment that make the whole title]
+
+タイトルの末尾のコメントの後に空白があるとき（`T  %%{x}%%  %% c  `）は、
+Langium の型では `T %%{x}%% %% c  `、quadrant、Gantt、user journey、timeline、
+sequence では `T  %%{x}%%  %% c` と印字し、
+Venn と C4 では書かれたままです（最初の表の 2 番目の行）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)では行の終わりに空白がないので、
+コメントの後の空白はどの型でも除きます。
+quadrant、Gantt、user journey、timeline、sequence は除き、
+タイトルの末尾の空白とタブの例外がそれを認めます（Venn と C4 も、
+それを除いても Db は同じです）。
+Langium の型、Venn、C4 は残していて、規則 1 はそれを与えません。
+ディレクティブの前とコメントの前の連続は、
+コメントをタイトルのテキストとして読む型（quadrant、Gantt、user journey、
+timeline、sequence、Venn、C4 の図）では残ります。
+12.3.0 の Db はそれを持ち、対象にするどの版も、
+それぞれの前に空白 1 つの形を同じに描きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)はその形を与えますが、
+上のとおり、その形による Db の変化を認める例外の種類はないので、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+Langium の型は、規則 1 のとおり、それぞれの前に空白 1 つを置いて印字します。
 
 ディレクティブのないタイトルの末尾の U+2028 か U+2029 は、その前の空白と一緒に、
 Langium の型と quadrant では除き、ほかの型では残します。
@@ -2105,10 +2251,45 @@ Gantt、user journey、timeline、sequence、C4、Venn の図では、
 区切りを除くと、その値が変わり、Gantt、user journey、timeline、sequence、
 C4 の図では、描画も変わるので、区切りを残します。
 
-テキストのある `accTitle:` と `accDescr:` の行は、次の表のとおりに印字します。
+テキストのある `accTitle:` と `accDescr:` の行は、次の表のとおりに印字しますが、
+コメントの前の U+3000 を Langium の型が空白 1 つにする形は、どの規則も与えず、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 Langium の型は最初の表と同じ形ですが、値の先頭のディレクティブは、
 その後ろの文字と一緒に残ります。
 ほかの型は表の最後の列のとおりです（Venn 図にはこの行がありません）。
+テキストの後のディレクティブ 2 つとコメント（`T  %%{x}%%  %%{y}%%  %% c`）の
+Langium の型の形は、
+タイトルと同じく[規則 1](./printed-form.ja.md#1-記号の横の空白)が与え、
+どちらの形でも、値は 12.3.0 の Db でも、
+対象にするどの版の描画でも `T` です（radar 図）。
+コメントの前の U+3000（`T\u3000%% c`）は、
+pie 図と gitGraph を除く Langium の型が空白 1 つにして印字しますが、
+その空白 1 つはどの規則も与えません。
+Db も描画も同じです。
+最後の列は、`T  %%{x}%%  %%{y}%%  %% c` を両方の行で書かれたままにします。
+12.3.0 の Db は `%%` の前の空白を値に持ち（`T`、空白 6 つ、`%% c`）、
+対象にするどの版も 2 つの形を同じに描きます（timeline
+はどちらの行も描きません）。
+[テキスト中の空白の連続](#同じに描かれるテキスト中の空白の連なり)の節は、
+ディレクティブやコメントを中に持つテキストを、
+書かれたままのテキストに挙げていて、整形器の比べも、
+そのようなテキストの連続を戻しません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前に空白 1 つの形を与えますが、
+その形による Db の変化を認める例外の種類はないので、
+リリース済みの版が印字する形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+`accTitle:` の行の連続も、リリース済みの印字では残ります。
+コメントの前の U+3000 は、最後の列では両方の行で書かれたままです。
+12.3.0 の Db が値にそれを持ち、
+空白 1 つではアクセシビリティのテキストが変わるからです（timeline
+はどちらの行も描かないので当たりません。C4 図は `accTitle:` が設定する、
+描かれる title も変わります）。
 quadrant 図では、mermaid.js は `%%` とその後ろを、
 `accTitle:` と `accDescr:` の値の一部として読みます。
 そのため `%%` の前の U+3000 は両方の行で、同じ位置のタブは `accTitle:` の行で、
@@ -2156,6 +2337,10 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [corpus fixture: quadrant/db-grid-tab-acc-title]
 [corpus fixture: quadrant/db-acc-title-comment-kept]
 [corpus fixture: quadrant/db-acc-descr-comment-kept]
+[test: a whitespace character that is no space or tab before a comment after the text of an accessibility line, in each group]
+[test: a radar chart has the same Db for an accTitle: line and an accDescr: line with the form of rule 1 for two directives and a comment and with one space in place of U+3000]
+[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of an accDescr: line]
+[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram changes with one space in place of U+3000 before a comment after the text of an accTitle: line and of an accDescr: line]
 
 | 書かれた形（`accTitle: ` か `accDescr: ` の後） | Langium の型                                               | quadrant、Gantt、journey、timeline、sequence、C4  |
 | ----------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------- |
