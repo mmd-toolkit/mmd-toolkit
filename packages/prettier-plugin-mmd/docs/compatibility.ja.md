@@ -5742,11 +5742,11 @@ flowchart は最初の形が 14 個、もう一方が 8 個で、2 倍以上で�
 `!` の通常のテキストでなければなりません。
 `|` や `%%` があるラベル、文字列、Markdown のラベル、空白だけのラベル、
 空のラベルは、書かれたまま残します。
-ディレクティブを含む swimlane のラベルには、例がパイプ形式を 12 回使い、
-分割形式を使わないため、
-[規則 3](./printed-form.ja.md#3-綴り)がパイプ形式を与え、
-`A -- text %%{x}%% --> B` は `A -->|text %%{x}%%| B` になりますが、
-リリース版はその形を印字しません。
+ディレクティブを含む swimlane のラベルでは、
+`A -- text %%{x}%% --> B` は書かれたまま印字しますが、
+例がパイプ形式を 12 回使い、分割形式を使わないため、
+[規則 3](./printed-form.ja.md#3-綴り)が `A -->|text %%{x}%%| B`
+のパイプ形式を与えます。
 
 [fixture: agentflow/edge-labels/pipes-to-arrows]
 [fixture: agentflow/edge-labels/blank-pipe-label-kept]

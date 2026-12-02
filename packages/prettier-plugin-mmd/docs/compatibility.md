@@ -5675,9 +5675,10 @@ written, a form decided under
 label must be plain text (letters, digits, spaces, `_`, `,`, `?`, and `!`); a
 label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
 and an empty label stay as written. For a swimlane label containing a directive,
-[rule 3](./printed-form.md#3-a-spelling) gives the pipe form, since the examples
-use that form 12 times and the split form none: `A -- text %%{x}%% --> B` would
-become `A -->|text %%{x}%%| B`, which the released version does not print.
+`A -- text %%{x}%% --> B` is printed as written, though
+[rule 3](./printed-form.md#3-a-spelling) gives the pipe form
+`A -->|text %%{x}%%| B`: the examples use the pipe form 12 times and the split
+form none.
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:

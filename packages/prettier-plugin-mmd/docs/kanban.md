@@ -1551,13 +1551,10 @@ therefore gives the omission and the line break after the comment. A last line
 that holds a U+2028 or a U+2029, alone or beside whitespace, stays after the
 comment of the header line and of a statement, a column or a card, with a line
 break added after it where none follows (`S[x] %% c`, a line break, and a U+2028
-print the comment, the line of the U+2028, and a line break). No rule gives the
-form of a last line that holds only U+2028 or U+2029, since JavaScript drops it,
-Markdown and HTML keep it, YAML keeps it after a comment, and CSS rejects it, so
-that last line stays as written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Prettier ends a text with one line break. For a retained last line that holds
-U+2028 or U+2029 after a header or statement comment,
+print the comment, the line of the U+2028, and a line break). A last line that
+holds only U+2028 or U+2029 stays as written there. Prettier ends a text with
+one line break. For a retained last line that holds U+2028 or U+2029 after a
+header or statement comment,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the missing
 final line break without replacing the retained character. After a comment line
 with text, every last line of whitespace is left out, one that holds a U+2028 or
