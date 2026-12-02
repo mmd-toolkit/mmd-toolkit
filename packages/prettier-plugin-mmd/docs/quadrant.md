@@ -1055,11 +1055,10 @@ statement stays after it, and one before the header stands at the first column.
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. A `%%` inside a title, an accessibility text, a description
 block, or a string is a character of it, and inside the brackets of a point it
-makes the input rejected.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a comment line and a directive line before the header the first column: every
-diagram type prints them there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+makes the input rejected. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-line-at-the-end] [fixture:

@@ -2691,10 +2691,9 @@ minimum step at tabWidth zero.
 treeview/comments/aligned-zero]
 
 Comments before the header or in a body without statements stand at column one.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a comment line and a directive line before the header the first column: every
-diagram type prints them there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+The first column reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: treeview/comments/before-header] [fixture:
 treeview/comments/only-comments]

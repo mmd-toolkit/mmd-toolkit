@@ -716,11 +716,10 @@ and the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
 comment as written but for the whitespace at the end of its line, as Prettier
 prints `//    spaced   text` as written. A protected preheader prefix overrides
-ordinary alignment.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a comment line and a directive line before the header the first column: every
-diagram type prints them there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+ordinary alignment. The first column reads better than the written indentation,
+for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: pie/comments/comment-text-as-written] [fixture:
 pie/comments/comments-align] [fixture:

@@ -1481,10 +1481,10 @@ agentflow-beta TB
   B
 ```
 
-A comment line or a directive line before the header stands at the first column:
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it that column, since every diagram type prints it there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comments-align] [fixture: directives/directives-align]
 
@@ -1528,10 +1528,10 @@ agentflow-beta TB
   %%{init: {}}%%A
 ```
 
-A directive line before the header stands at the first column:
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it that column, since every diagram type prints it there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: directives/directives-align]
 

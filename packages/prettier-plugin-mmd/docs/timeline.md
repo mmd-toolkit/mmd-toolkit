@@ -1512,11 +1512,10 @@ Prettier prints the lines inside a block.
 A comment line before the header stands at the first column, and one at the end
 of the text stays on a line of its own, with the line break added.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the line break,
-as Prettier ends a text with one line break.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a comment line and a directive line before the header the first column: every
-diagram type prints them there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+as Prettier ends a text with one line break. The first column reads better than
+the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 

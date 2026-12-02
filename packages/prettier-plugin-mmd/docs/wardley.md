@@ -4079,11 +4079,10 @@ so does one after the last child. A comment line between `accDescr` and its `{`
 is the exception: it stands one level inside the statement, deeper than the `{`
 line that follows. Enclosing strings, flows and link labels retain percent text.
 Common comment-region joins keep their source columns, preventing text from
-changing owner.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a comment line and a directive line before the header the first column: every
-diagram type prints them there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+changing owner. The first column reads better than the written indentation, for
+the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [test: wardley/comments/native-separators] [fixture:
 wardley/comments/comment-standalone] [fixture:

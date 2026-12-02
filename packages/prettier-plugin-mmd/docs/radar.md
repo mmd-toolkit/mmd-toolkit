@@ -3681,11 +3681,10 @@ before a comment that stands after something on its line, as Prettier prints
 Native comments end at physical EOL and keep LS/PS as content. Earlier
 strings/descriptions own enclosed percent text; removed common regions keep
 their complete source and continuation columns. These shared attachment rules
-prevent text from changing owner.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a comment line and a directive line before the header the first column: every
-diagram type prints them there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+prevent text from changing owner. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: radar/comments/standalone-comments]
 

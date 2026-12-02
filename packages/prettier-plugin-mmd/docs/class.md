@@ -1120,10 +1120,10 @@ comments/whitespace-lines-run-kept-as-one] [fixture:
 comments/whitespace-line-at-end-of-text-dropped] [fixture:
 comments/empty-line-after-comment-kept]
 
-A comment line or a directive line before the header stands at the first column:
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it that column, since every diagram type prints it there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: directives/before-header]
 
@@ -1259,10 +1259,10 @@ directives/semicolon-on-next-line-after-unclosed-directive-kept] [fixture:
 directives/unclosed-free-text-takes-the-rest] [corpus fixture:
 class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-A directive line before the header stands at the first column:
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it that column, since every diagram type prints it there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: directives/before-header]
 

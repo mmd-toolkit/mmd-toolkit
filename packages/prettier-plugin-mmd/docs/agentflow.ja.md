@@ -1523,11 +1523,10 @@ agentflow-beta TB
 ```
 
 ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) がその列を与えます。
-どの図種も、それらを 1 列目に印字するからです。
-詳しくは
+[書かれた字下げより読みやすい形で、
+その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
-を参照してください。
+に書きます。
 
 [fixture: comments/comments-align] [fixture: directives/directives-align]
 
@@ -1575,11 +1574,10 @@ agentflow-beta TB
 ```
 
 ヘッダーより前の指令の行は、1 列目に置きます。
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) がその列を与えます。
-どの図種も、それを 1 列目に印字するからです。
-詳しくは
+[書かれた字下げより読みやすい形で、
+その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
-を参照してください。
+に書きます。
 
 [fixture: directives/directives-align]
 

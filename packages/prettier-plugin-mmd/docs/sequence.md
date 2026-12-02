@@ -1619,10 +1619,10 @@ sequenceDiagram
   end
 ```
 
-A comment line or a directive line before the header stands at the first column:
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it that column, since every diagram type prints it there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: indentation/comment-before-the-header-at-the-first-column] [fixture:
 indentation/directive-before-the-header-at-the-first-column]
@@ -1876,10 +1876,10 @@ sequenceDiagram
   end
 ```
 
-A directive line before the header stands at the first column:
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it that column, since every diagram type prints it there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: indentation/directive-before-the-header-at-the-first-column]
 

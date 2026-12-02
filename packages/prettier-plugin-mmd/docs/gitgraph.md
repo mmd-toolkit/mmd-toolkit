@@ -728,11 +728,10 @@ of a comment, which stays too, is not the form of
 out, as Prettier does at the end of every line. Native comments keep LS/PS as
 content; strings/blocks own percent text while line values stop before it.
 Common removed regions retain complete source spans. Retained prefixes override
-ordinary alignment.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a comment line and a directive line before the header the first column: every
-diagram type prints them there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+ordinary alignment. The first column reads better than the written indentation,
+for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: gitgraph/comments/comment-text-as-written] [fixture:
 gitgraph/comments/comment-placement] [fixture:

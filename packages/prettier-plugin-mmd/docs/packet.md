@@ -601,11 +601,10 @@ before a comment that stands after something on its line, as Prettier prints
 Native comments end at physical LF/CR, keeping LS/PS as content. Earlier
 strings/blocks own percent text; common lines stop at it. Common removed regions
 keep complete source and joined columns, because moving them can change
-ownership.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a comment line and a directive line before the header the first column: every
-diagram type prints them there (see
-[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+ownership. The first column reads better than the written indentation, for the
+reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: packet/comments/comments-placement]
 

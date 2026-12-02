@@ -1204,11 +1204,10 @@ mermaid.js は、文の後のコメントの後の改行をコメントの一部
 [fixture: comments/empty-line-after-comment-kept]
 
 ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) がその列を与えます。
-どの図種も、それらを 1 列目に印字するからです。
-詳しくは
+[書かれた字下げより読みやすい形で、
+その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
-を参照してください。
+に書きます。
 
 [fixture: comments/before-header] [fixture: directives/before-header]
 
@@ -1352,11 +1351,10 @@ U+2028 か U+2029 で先に止まらない限り、テキストの終わりま�
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
 ヘッダーより前の指令の行は、1 列目に置きます。
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) がその列を与えます。
-どの図種も、それを 1 列目に印字するからです。
-詳しくは
+[書かれた字下げより読みやすい形で、
+その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
-を参照してください。
+に書きます。
 
 [fixture: directives/before-header]
 
