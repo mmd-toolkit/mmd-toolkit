@@ -1921,6 +1921,9 @@ stateDiagram-v2
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が無視するときに削除します。
 `:` と後の `#` の間に空白がない形です。
+この文の終端を削除する形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 この終端を削除しても Db は変わらず、スタイルが複数でも同じです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
@@ -1947,6 +1950,9 @@ stateDiagram-v2
 ただし、そのスタイルにほかの `;` がなく、
 前に空白以外のテキストがある場合に限ります。
 mermaid.js は各スタイルの最初の `;` を取り除くためです。
+この文の終端を削除する形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 `style` の終わりの `;` は残します。
 対象にする版の 1 つが、その `;` を 1 つの状態として読むからです。
 詳しくは

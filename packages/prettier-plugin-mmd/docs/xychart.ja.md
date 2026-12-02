@@ -74,6 +74,9 @@ XY チャートでは、文の間に何も要りません（diagrams/xychart.md�
 `;` は、改行と同じに文を終わらせます。
 文を別々の行に置けば、何も区切らなくなるので、落とします。
 先頭にあるとき、続けて 2 つあるとき、最後にあるときも同じです。
+文を終える `;` と、最上位で単独の `;` を落とすのは、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: statements-one-per-line/header-then-title]
 [fixture: statements-one-per-line/header-orientation-then-title]
@@ -107,6 +110,9 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) を参照）。
 その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
 行の末尾にある、規則が無視する `;` は落とします。
+この終端を落とすのは、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]

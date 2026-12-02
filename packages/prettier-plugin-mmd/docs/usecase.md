@@ -1001,7 +1001,9 @@ The same protection applies before U+2028 and U+2029; see
 before U+2029]
 
 A closed directive between the statement and an ignored terminator is kept while
-the `;` is dropped.
+the `;` is dropped. Dropping this statement terminator is a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]

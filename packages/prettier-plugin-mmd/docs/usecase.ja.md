@@ -1094,6 +1094,9 @@ U+2028 と U+2029 の前も同じように保護します。
 [test: style semicolons: usecase before U+2029]
 
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
+この文の終端を削除する形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 

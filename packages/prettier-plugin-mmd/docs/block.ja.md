@@ -1051,6 +1051,9 @@ block-beta
 文に `#` がない `classDef` では、最後のスタイルの末尾の `;` も削除します。
 そのスタイルで唯一のセミコロンで、前に空白以外のテキストがある場合に限ります。
 mermaid.js が最初の `;` を取り除くためです。
+この文の終端を削除する形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 

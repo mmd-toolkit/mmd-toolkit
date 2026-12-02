@@ -4171,12 +4171,18 @@ first line with its body; keep its content and all later columns. Count a line
 as Mermaid reads it, including directive-spanning words and comment regions
 after U+2028/U+2029. The line rule can ignore a grammatical label opener, so
 preserving the complete line avoids predicting its selection after moving text.
-Keep all authored semicolons. Exclude grammatical link-label openers from shared
-textual-prefix protection; other semicolons protect their source segment through
-the last semicolon and whole crossing values/trivia. Words inside removed Root
-directives alone do not trigger complete-line protection. A Root directive
-before the header is omitted in the same way, and the lines of the body after it
-are protected or formatted as before.
+Keep all authored semicolons. In `Alpha -> Beta; style:#tone;`, the first `;`
+opens the link label; pinned mermaid.js 12.3.0 rejects
+`Alpha -> Beta style:#tone`, with both removed.
+
+[fixture: semicolons/style-label]
+
+Exclude grammatical link-label openers from shared textual-prefix protection;
+other semicolons protect their source segment through the last semicolon and
+whole crossing values/trivia. Words inside removed Root directives alone do not
+trigger complete-line protection. A Root directive before the header is omitted
+in the same way, and the lines of the body after it are protected or formatted
+as before.
 
 The whitespace around a `;` of a word line stays as written, since it changes
 how mermaid.js reads the line: `A -> B;` at the end of a line is rejected, while

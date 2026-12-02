@@ -280,6 +280,7 @@ ELK の配置のパッケージのどのリリースも、
 | [cynefin](./cynefin.ja.md#header)                                                                                                     | `cynefin-beta:%%{x y`、改行、`complex "A"`                                                                                               | `cynefin-beta%%{x y`、改行、`complex "A"`                                 | [3](./printed-form.ja.md#3-綴り)                      | 11.16.1、11.17.2、12.0.0、12.3.0 がコロンのない見出しを拒否する                                                          | [fixture: cynefin/header/colon-unclosed-directive-kept]                                                                                                               |
 | [cynefin](./cynefin.ja.md#retained-prefix)                                                                                            | `---`、`title: IgnoredByLeadingLf`、`---` の前の空白 1 つと LF                                                                           | 先頭の空白と LF を除いた同じ前置部分                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.16.1、11.17.2、12.0.0、12.3.0 が、別の形でだけタイトルを描き、12.3.0 では Db の `title` が変わる                      | [fixture: cynefin/retained-prefix/prefix-leading-lf]                                                                                                                  |
 | [cynefin](./cynefin.ja.md#semicolons)                                                                                                 | `%%{%%{wrap}%%init: {"label":"style:#x"}}%% cynefin-beta ;complex "A"`                                                                   | 同じ入力の `cynefin-beta;complex "A"`                                     | なし                                                  | 12.0.0、12.3.0 が空白のない見出しを拒否する                                                                              | [fixture: cynefin/semicolons/ignored-semicolon-after-header-keyword-kept]                                                                                             |
+| [cynefin](./cynefin.ja.md#semicolons)                                                                                                 | `%%{%%{wrap}%%init: {"label":"style:#x"}}%% cynefin-beta ;complex "A"`                                                                   | 同じ入力から `;` を除いた `cynefin-beta complex "A"`                      | なし                                                  | 11.16.1、11.17.2 が書かれた形を拒否し、`;` のない形を読む                                                                | [fixture: cynefin/semicolons/ignored-semicolon-after-header-keyword-kept]                                                                                             |
 | [cynefin](./cynefin.ja.md#hidden-boundaries)                                                                                          | 遷移の終わりの隠れた形、空白、次の行の文（`complex-->clear%%{!padding}%%`、空白、`chaotic "Pad"`）                                       | 空白を除いた形                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.16.1、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                | [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space]                                                                                                  |
 | [block](./block.ja.md#辺)                                                                                                             | `A ---x B`、`A ---o B`                                                                                                                   | `A --x B`、`A --o B`                                                      | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が違って描く                                                                                            | [fixture: block/edges/arrow-length-kept-where-drawn-differently]                                                                                                      |
 | [block](./block.ja.md#辺)                                                                                                             | `A ===x B`、`A ===o B`                                                                                                                   | `A ==x B`、`A ==o B`                                                      | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が違って描く                                                                                            | [fixture: block/edges/arrow-length-kept-where-drawn-differently]                                                                                                      |
@@ -6889,6 +6890,9 @@ mermaid.js は、前に空白がないとき、
 文字の後ろにほかの空白があるときは、`;` を残します。
 block 図はコメント行の後ろまで読み続けないので、`;` とその文字を削除し、
 `classDef c fill: coral` と印字します。
+文末の `;` を削除するのは、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: block style terminators and U+2028 and U+2029 dropped before comments]
@@ -6899,8 +6903,14 @@ block 図はコメント行の後ろまで読み続けないので、`;` とそ�
 
 class、state、ER、requirement、block、Venn、usecase の図では、
 `classDef` と `style` の行末のセミコロンを、Db が変わらない形で削除します。
+これは、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 無視される終端は直前の空白と一緒に削除し、
 その前にある閉じたディレクティブは残します。
+この文末の `;` を削除するのも、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 [fixture: state/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -6923,6 +6933,9 @@ treemap の `classDef` 文は、style があり同じ条件のとき、
 
 state のスタイル文と block の `classDef` 文では、最後のスタイルの末尾の `;` が、
 そのスタイルで唯一のセミコロンで、前に空白以外のテキストがある場合に削除します。
+これは、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 ほかのスタイルのセミコロンは、削除で Db が変わる形で残します。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
@@ -6985,6 +6998,9 @@ state のスタイル文と block の `classDef` 文では、最後のスタイ�
 
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
 落としても何も変わらないので、落とします。
+これは、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 `A-->B %%{init: {}}%% ;` は `A --> B %%{init: {}}%%` と印字します。
 
 [fixture: flowchart/semicolons/closed-directive-formatted]

@@ -1239,14 +1239,21 @@ agentflow-beta TB
 
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく、
 意味を足さない通常の区切りと最上位の空文を取り除きます。
+この形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 本文の空文は所属に影響するので独立した行に保ちます。
 flowとglobalの両方で、入れ子のendの後の空文も保ちます。
+mermaid.js 12.3.0 では、
+入れ子の global の `end` の後の 2 つの `;` を取り除くと、
+外側の flow の Db の所属一覧から `;` がなくなるためです。
 globalの所属を平坦化しません。
 行の保持と、空のstyleに続く空の説明ブロックの同じ行の保持が優先します。
 
 [fixture: semicolons/semicolon-before-directive]
 [fixture: semicolons/semicolons-drop-member-unsafe]
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
+[fixture: semicolons/semicolons-after-nested-global-end]
 
 行の規則は、
 agentflow が受け付ける行の途中の `%%` コメントのテキストを読みますが、
@@ -1279,6 +1286,9 @@ agentflow-beta TB
 その文字が無視するセミコロンを選ぶためです。
 通常のトークン間の隙間は整形します。
 ほかに候補がない末尾の無視セミコロン1つは落とせます。
+この形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal]
@@ -1467,6 +1477,9 @@ agentflow-beta TB
 ### Comments
 
 実コメントの前に連続する通常の区切りと最上位の空文も取り除きます。
+この形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: comments/repeated-separators-before-comment]
 [fixture: comments/comment-looking-values] [fixture: comments/comments-align]
@@ -1494,6 +1507,9 @@ Prettier は取り除きます。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 agentflowではセミコロンや説明の閉じ記号の後も実コメントです。
 その直前の通常の区切りセミコロンは落とせます。
+この形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 通常サイズのコメントはLS/PSを通ってLFかEOFまで続きます。
 開始済みのID内の%%はIDの文字です。
 ラベル側の空白はラベルの節に従います。

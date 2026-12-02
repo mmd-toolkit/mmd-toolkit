@@ -323,10 +323,8 @@ so `style:#a;b[x]`, the line without that `;`, has the id `style:#ab`.
 node-text/ignored-semicolon-before-shape-kept-at-end-of-text]
 
 Elsewhere the `;` is left out with the whitespace around it: `style:#a ;[x]` is
-printed `style:#a[x]`, the same node. No rule gives this form, and it is a
-question of the list of undecided forms (D17), so the released form stays until
-it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+printed `style:#a[x]`, the same node. The space and `;` before `[x]` suggest a
+break between the id and its shape, although the shape belongs to that id.
 
 [fixture: node-text/ignored-semicolon-before-shape-dropped] [fixture:
 node-text/ignored-semicolon-before-shape-dropped-at-end-of-text]
@@ -1002,10 +1000,12 @@ inside a shape text] [test: U+2028 inside an icon] [test: U+2028 after the
 header]
 
 A `;` beside the separator changes none of this. The `;` that the line rule
-ignores stays at the end of the comment, and a `;` in the text of the node after
-the separator is a character of that text, also after an icon. A wide
-indentation after the separator is written again at the width of its step, and
-with a tab width of 0 or with tabs the line is indented as any other.
+ignores stays at the end of the comment:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints the text of a
+comment after its mark as written. A `;` in the text of the node after the
+separator is a character of that text, also after an icon. A wide indentation
+after the separator is written again at the width of its step, and with a tab
+width of 0 or with tabs the line is indented as any other.
 
 [test: mindmap: selected-comment-ls-kept] [test: mindmap:
 comment-ps-semicolon-after] [test: mindmap: comment-ls-semicolon-both] [test:

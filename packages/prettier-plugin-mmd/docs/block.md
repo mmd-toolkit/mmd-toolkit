@@ -987,7 +987,10 @@ is dropped.
 
 For `classDef` without a `#` in the statement, a final `;` of the last style is
 dropped when it is the only semicolon of that style and follows non-whitespace
-text: mermaid.js removes its first `;`.
+text: mermaid.js removes its first `;`. Dropping this statement terminator is a
+form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 

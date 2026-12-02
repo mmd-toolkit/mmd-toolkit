@@ -1255,6 +1255,10 @@ cynefin-beta
 `cynefin-beta;complex "A"` を拒否するためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+`;` そのものも残します。
+11.16.1 と 11.17.2 は `cynefin-beta ;complex "A"` を拒否し、
+`cynefin-beta complex "A"` を読みます。
+`;` を除くと、その版がテキストに対して行うことが変わるためです。
 
 [fixture: semicolons/ignored-semicolon-space-before-attached]
 [fixture: semicolons/ignored-semicolon-space-both-attached]

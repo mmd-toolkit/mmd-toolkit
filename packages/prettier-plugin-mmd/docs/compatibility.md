@@ -259,6 +259,7 @@ The table also names the pinned version where it needs the kept form.
 | [cynefin](./cynefin.md#header)                                                                                                                  | `cynefin-beta:%%{x y`, a line break, and `complex "A"`                                                                                                                       | `cynefin-beta%%{x y`, a line break, and `complex "A"`                            | [3](./printed-form.md#3-a-spelling)                                  | 11.16.1, 11.17.2, 12.0.0 and 12.3.0 reject the header without the colon                                                                    | [fixture: cynefin/header/colon-unclosed-directive-kept]                                                                                                               |
 | [cynefin](./cynefin.md#retained-prefix)                                                                                                         | one space and LF before `---`, `title: IgnoredByLeadingLf`, `---`                                                                                                            | the same prefix without the leading space and LF                                 | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.16.1, 11.17.2, 12.0.0 and 12.3.0 draw a title only for the other form; 12.3.0 changes Db `title`                                        | [fixture: cynefin/retained-prefix/prefix-leading-lf]                                                                                                                  |
 | [cynefin](./cynefin.md#semicolons)                                                                                                              | `%%{%%{wrap}%%init: {"label":"style:#x"}}%% cynefin-beta ;complex "A"`                                                                                                       | the same input with `cynefin-beta;complex "A"`                                   | none                                                                 | 12.0.0 and 12.3.0 reject the header without the space                                                                                      | [fixture: cynefin/semicolons/ignored-semicolon-after-header-keyword-kept]                                                                                             |
+| [cynefin](./cynefin.md#semicolons)                                                                                                              | `%%{%%{wrap}%%init: {"label":"style:#x"}}%% cynefin-beta ;complex "A"`                                                                                                       | the same input without the `;` (`cynefin-beta complex "A"`)                      | none                                                                 | 11.16.1 and 11.17.2 reject the kept form and read the other form                                                                           | [fixture: cynefin/semicolons/ignored-semicolon-after-header-keyword-kept]                                                                                             |
 | [cynefin](./cynefin.md#hidden-boundaries)                                                                                                       | a hidden form at the end of a transition, a space, and a statement on the next line (`complex-->clear%%{!padding}%%`, a space, `chaotic "Pad"`)                              | the space left out                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.16.1, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                  | [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space]                                                                                                  |
 | [block](./block.md#edges)                                                                                                                       | `A ---x B`, `A ---o B`                                                                                                                                                       | `A --x B`, `A --o B`                                                             | [3](./printed-form.md#3-a-spelling)                                  | 10.9.8 and 11.7.0 draw them differently                                                                                                    | [fixture: block/edges/arrow-length-kept-where-drawn-differently]                                                                                                      |
 | [block](./block.md#edges)                                                                                                                       | `A ===x B`, `A ===o B`                                                                                                                                                       | `A ==x B`, `A ==o B`                                                             | [3](./printed-form.md#3-a-spelling)                                  | 10.9.8 and 11.7.0 draw them differently                                                                                                    | [fixture: block/edges/arrow-length-kept-where-drawn-differently]                                                                                                      |
@@ -6753,7 +6754,10 @@ which the tests compare without (see
 [Semicolons at the end of a style statement](./er.md#semicolons-at-the-end-of-a-style-statement)).
 Where other whitespace stands after the character, the `;` stays. A block
 diagram does not read on after the comment line, and drops the `;` and the
-character: the line is printed `classDef c fill: coral`.
+character: the line is printed `classDef c fill: coral`. Dropping the
+statement-ending `;` is a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture:
 er/semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
@@ -6764,8 +6768,14 @@ and tabs after the character keeps the terminator]
 
 In class, state, ER, requirement, block, Venn and usecase diagrams, line-ending
 `classDef` and `style` semicolons are dropped where this leaves the Db
-unchanged. This includes the ignored terminator and its preceding whitespace,
-with a closed directive before it retained.
+unchanged, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+This includes the ignored terminator and its preceding whitespace, with a closed
+directive before it retained: dropping that statement-ending `;` is a form
+decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture:
 class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -6794,8 +6804,10 @@ treemap/semicolons/class-terminator-entity-kept]
 
 State style statements and block `classDef` statements drop a final `;` from the
 last style only when it is that style's sole semicolon and follows
-non-whitespace text. Other style semicolons remain where deleting them changes
-the Db.
+non-whitespace text, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+Other style semicolons remain where deleting them changes the Db.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture:
@@ -6861,8 +6873,10 @@ one of those two things. That is the case on a line that holds
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
 
 A `;` after a directive that is closed, with no other `;`, changes nothing when
-it is dropped, so it is dropped: `A-->B %%{init: {}}%% ;` is printed as
-`A --> B %%{init: {}}%%`.
+it is dropped, so it is dropped, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
+`A-->B %%{init: {}}%% ;` is printed as `A --> B %%{init: {}}%%`.
 
 [fixture: flowchart/semicolons/closed-directive-formatted] [fixture:
 sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]

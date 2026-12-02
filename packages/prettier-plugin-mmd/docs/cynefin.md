@@ -1205,6 +1205,9 @@ written. After `%%{%%{wrap}%%init: {"label":"style:#x"}}%%`,
 `cynefin-beta ;complex "A"` keeps its space, since some of the versions of
 mermaid.js that count reject `cynefin-beta;complex "A"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The `;` itself stays too: 11.16.1 and 11.17.2 reject `cynefin-beta ;complex "A"`
+and read `cynefin-beta complex "A"`, so dropping the `;` would change what those
+versions do with the text.
 
 [fixture: semicolons/ignored-semicolon-space-before-attached] [fixture:
 semicolons/ignored-semicolon-space-both-attached] [fixture:
