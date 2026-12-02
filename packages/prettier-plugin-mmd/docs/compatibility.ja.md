@@ -1610,6 +1610,11 @@ C4 の `accDescription` の先頭か末尾にあるフォームフィードは�
 gantt の日付の書式の末尾と、timeline の行の最後の event の末尾にあると、
 12.3.0 の Db だけが違い、描画は対象にするどの版でも同じです。
 そこでも書かれたままです。
+これらの変化を許す例外の種類はないので、どの規則もその形を与えず、
+リリース済みの版が残しています。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、
 treeView、info、railroad、quadrant の図の title は、末尾の空白文字を除き、
 先頭の空白文字も、quadrant 図を除いて除きます。

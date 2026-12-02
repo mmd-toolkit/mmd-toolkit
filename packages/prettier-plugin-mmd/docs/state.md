@@ -1133,13 +1133,13 @@ notes/html-first-line-tabs] [fixture: notes/html-first-line-zero-width]
 [fixture: notes/first-tab-markup-margin]
 
 Mermaid keeps the margins in the Db, so the Db of the printed note differs from
-the Db of the written note, but it draws the same figure. Since the Db keeps the
-margins of the later lines,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps those lines as
-written, as Prettier keeps the text inside a template literal of JavaScript, and
-the alignment of a later line is not the form that rule 1 gives. Which form the
-later lines get is a question of the list of undecided forms (D35), and the
-released alignment stays until it is decided (see
+the Db of the written note, but it draws the same figure. Since the figure is
+the same whatever the margins of the later lines are,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts those lines as
+lines inside a block, as it puts the first line, and the alignment of a later
+line is not the form that rule 1 gives. Which form the later lines get is a
+question of the list of undecided forms (D35), and the released alignment stays
+until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The first line, whose margin mermaid.js trims, is a line inside a block of rule
 1, one level deeper than the line of `note`. Both texts of each fixture of this

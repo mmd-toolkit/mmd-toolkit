@@ -1535,23 +1535,27 @@ format of a Gantt chart, and of the `accDescription` of a C4 diagram, which are
 drawn the same with and without it and stay as written all the same. With one at
 the end of the date format of a Gantt chart or of the last event of a line of a
 timeline, the drawing is the same in every version that counts and only the Db
-of 12.3.0 differs, and it stays as written there too. The title of a pie chart,
-a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin
-diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad
-diagram, and a quadrant chart loses the whitespace of the specification at its
-end, and at its start in every one of them but a quadrant chart, which keeps a
-U+2028 or a U+2029 at its start where text follows it, and drops any other
-whitespace character there, since it keeps a gap that holds a U+2028 or a U+2029
-as written (`\u2028T`, `\u2029T`, and `\u2028%%{x}%% T` in the first table
-below; see [Line separators](./quadrant.md#line-separators)); a title of
-directives only loses them there in a quadrant chart too (`\u2028%%{x}%%`, the
-separator touching the directive with nothing after it, where a statement
-follows the title directly or the text ends after it). The whitespace is U+0009
-to U+000D, U+0020, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F,
-U+205F, U+3000, and U+FEFF, the characters that `String.prototype.trim` removes
-(see [Notation](../../spec/docs/common.md#notation)). The title loses them
-because the Db of 12.3.0 is the same with and without them and the drawing is
-the same in every version that counts. That reason holds for a title in which no
+of 12.3.0 differs, and it stays as written there too. No kind of exception
+covers a change of these, so no rule gives their form, and the released version
+keeps them (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+The title of a pie chart, a radar chart, a packet diagram, an architecture
+diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an
+info diagram, a railroad diagram, and a quadrant chart loses the whitespace of
+the specification at its end, and at its start in every one of them but a
+quadrant chart, which keeps a U+2028 or a U+2029 at its start where text follows
+it, and drops any other whitespace character there, since it keeps a gap that
+holds a U+2028 or a U+2029 as written (`\u2028T`, `\u2029T`, and
+`\u2028%%{x}%% T` in the first table below; see
+[Line separators](./quadrant.md#line-separators)); a title of directives only
+loses them there in a quadrant chart too (`\u2028%%{x}%%`, the separator
+touching the directive with nothing after it, where a statement follows the
+title directly or the text ends after it). The whitespace is U+0009 to U+000D,
+U+0020, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F,
+U+3000, and U+FEFF, the characters that `String.prototype.trim` removes (see
+[Notation](../../spec/docs/common.md#notation)). The title loses them because
+the Db of 12.3.0 is the same with and without them and the drawing is the same
+in every version that counts. That reason holds for a title in which no
 directive and no comment stands; beside one, a whitespace character that is no
 space or tab is printed as the tables below say. A U+2028 or a U+2029 that a
 title loses according to the tables below, at its end or before a directive, is

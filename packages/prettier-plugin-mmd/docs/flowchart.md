@@ -1202,14 +1202,16 @@ single-quoted string and inside a comment that is not closed stays as written,
 and so does the escape after a backslash, since CSS reads it as part of the
 value: the hexadecimal digits (at most six) and the one space or tab that
 follows them, or else the next character. A run inside a comment that is not
-closed stays as written because the Db holds it: `fill:red/* a   b` and
-`fill:red/* a b` differ in the Db, and
+closed stays as written: `fill:red/* a   b` and `fill:red/* a b` differ in the
+Db and are drawn the same in every version that counts, and
 [the exception for styles](./compatibility.md#styles-that-are-drawn-the-same)
-names only the runs between the words of a style. The run after the escape is a
-run like any other: `font-family:a\   b` is printed `font-family: a\  b`,
-`font-family:Arial\20   Black` is printed `font-family: Arial\20  Black`, and
-`font-family:Arial\0000201   Black`, where the escape ends after six digits, is
-printed `font-family: Arial\0000201 Black`.
+names only the runs between the words of a style, so no rule gives the form and
+the released version keeps it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+The run after the escape is a run like any other: `font-family:a\   b` is
+printed `font-family: a\  b`, `font-family:Arial\20   Black` is printed
+`font-family: Arial\20  Black`, and `font-family:Arial\0000201   Black`, where
+the escape ends after six digits, is printed `font-family: Arial\0000201 Black`.
 
 [fixture: whitespace-between-tokens/style-inner-whitespace-collapsed] [fixture:
 whitespace-between-tokens/style-words-run-spaced] [fixture:
