@@ -1562,13 +1562,10 @@ flowchart LR
 隙間のどこかに空白が書かれていれば、ディレクティブの前に空白 1 つを置き、
 書かれていなければ、空白を置きません。
 ディレクティブと `;` は、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-12.3.0 は `A[style:#x];%%{init: {}}%%--a@-->B` を id が `--a` の辺と読み、
-隙間のどこかに空白があるだけの同じテキストを、
+固定版の mermaid.js は `A[style:#x];%%{init: {}}%%--a@-->B` を id が `--a`
+の辺と読み、隙間のどこかに空白があるだけの同じテキストを、
 リンクのテキストが `a@` の辺と読んで、2 つを異なる図に描きます。
 そのため、書かれていない所に空白は足しません。
-11.7.0、11.17.2、12.0.0 は、空白のない形を拒否して空白のある形を受理し、
-10.9.8 は両方を同じに描きます。
-空白のある形が残す空白は 1 つです。
 
 [fixture: arrow-spacing/edge-id-arrow-like-after-directive]
 [fixture: arrow-spacing/edge-id-arrow-like-after-directive-runs]
@@ -3313,13 +3310,18 @@ mermaid.js の行の規則が空白を読む可能性のある隙間では、
 `x = a; /*c*/ /*d*/` と印字されます）ためです。
 そのためディレクティブの隣の単位は、別のディレクティブでもかまいません。
 `A   %%{x}%%   %%{y}%%` は `A %%{x}%% %%{y}%%` と印字します。
-その連なりの中の U+2028 と U+2029 も、連なりの空白として空白 1 つにします。
-反対側に単位がなく、置き換えても前のテキストにつながるものがないからです。
+その連なりの中の U+2028 と U+2029 も、単位の隣でも別のディレクティブの隣でも、
+空白 1 つにします。
+Db も描画も同じです。
 
 [fixture: directives/line-edge-whitespace]
 [fixture: directives/line-edge-two-directives]
 [test: U+2028 between two directives at the end of a flowchart line]
 [test: U+2029 between two directives at the end of a flowchart line]
+[test: U+2028 between a unit and a directive at the end of a flowchart line]
+[test: U+2029 between a unit and a directive at the end of a flowchart line]
+[test: U+2028 between a directive and a unit at the start of a flowchart line]
+[test: U+2029 between a directive and a unit at the start of a flowchart line]
 
 2 つの単位の間にある、U+2028 か U+2029 を含む隙間は、書かれたまま残します。
 その文字を置き換えると、行の規則が読む 2 つの区間をつないでしまうからです。

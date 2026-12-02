@@ -1513,13 +1513,11 @@ The whitespace of the gap between the shape and the edge id decides whether the
 edge id is one, so the gap has no ordinary rule: where whitespace was written
 anywhere in the gap, around a directive or an ignored `;` or between them, one
 space stands in it, before the directive, and none where it was not. The
-directive and the `;` are placed as under [Directives](#directives). 12.3.0
-reads `A[style:#x];%%{init: {}}%%--a@-->B` as an edge with the id `--a`, and the
-same text with whitespace anywhere in the gap as an edge with the link text
-`a@`, and draws the two differently, so no space is added where none was
-written. 11.7.0, 11.17.2, and 12.0.0 reject the form without whitespace and
-accept the form with it, and 10.9.8 draws both the same, so one space is what
-the form with whitespace keeps.
+directive and the `;` are placed as under [Directives](#directives). The pinned
+mermaid.js reads `A[style:#x];%%{init: {}}%%--a@-->B` as an edge with the id
+`--a`, and the same text with whitespace anywhere in the gap as an edge with the
+link text `a@`, and draws the two differently, so no space is added where none
+was written.
 
 [fixture: arrow-spacing/edge-id-arrow-like-after-directive] [fixture:
 arrow-spacing/edge-id-arrow-like-after-directive-runs] [fixture:
@@ -3197,13 +3195,17 @@ one space before a comment after something on its line (`x = a;   /*c*/` is
 printed `x = a; /*c*/`), and one between two block comments
 (`x = a   /*c*/   /*d*/` is printed `x = a; /*c*/ /*d*/`), so the unit beside a
 directive can be another directive: `A   %%{x}%%   %%{y}%%` is printed
-`A %%{x}%% %%{y}%%`. A U+2028 or U+2029 in that run is whitespace of it and
-becomes the space too, since no unit stands on its other side for the
-replacement to join to the text before it.
+`A %%{x}%% %%{y}%%`. A U+2028 or U+2029 in that run becomes the space too,
+beside a unit or beside another directive, with the same Db and the same
+drawing.
 
 [fixture: directives/line-edge-whitespace] [fixture:
 directives/line-edge-two-directives] [test: U+2028 between two directives at the
 end of a flowchart line] [test: U+2029 between two directives at the end of a
+flowchart line] [test: U+2028 between a unit and a directive at the end of a
+flowchart line] [test: U+2029 between a unit and a directive at the end of a
+flowchart line] [test: U+2028 between a directive and a unit at the start of a
+flowchart line] [test: U+2029 between a directive and a unit at the start of a
 flowchart line]
 
 A gap between two units that holds a U+2028 or U+2029 stays as written, since
