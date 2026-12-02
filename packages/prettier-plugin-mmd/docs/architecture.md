@@ -4488,8 +4488,7 @@ but in one case (the line rule is in
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Its form
 depends on the text after the `;` that the rule ignores, on a second `;`, on a
 directive, on a comment, on a U+2028 or U+2029, and on the gap after the
-keyword, and no rule of [How the printed form is decided](./printed-form.md)
-gives these forms; those parts of the line determine what is printed (see
+keyword, and these forms are not stated (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The ordinary rules decide the one case: a line that holds one `;`, which ends it
 (spaces and tabs may follow it), and no directive, comment, U+2028, or U+2029

@@ -54,7 +54,8 @@ Two directives in one gap touch each other in a flowchart, and the gap keeps
 whether it holds whitespace at the end of a line (`A %%{x}%% %%{y}%%` stays as
 written), but in it these are a question of the list of undecided forms (D50),
 so no rule gives the contact of two directives, and two directives touch each
-other before a colon and keep their separating whitespace with no colon (see
+other before a colon, and with no colon keep whether whitespace separates them,
+a run becoming one space (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The colon stays before an unclosed directive too: `radar-beta:%%{x y`, a line
 break, and `axis North` stay as written, since mermaid.js takes the directive
@@ -3970,8 +3971,7 @@ but in one case (the line rule is in
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Its form
 depends on the text after the `;` that the rule ignores, on a second `;`, on a
 directive, on a comment, on a U+2028 or U+2029, and on the gap after the
-keyword, and no rule of [How the printed form is decided](./printed-form.md)
-gives these forms (see
+keyword, and these forms are not stated (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The ordinary rules decide the one case: a line that holds one `;`, which ends it
 (spaces and tabs may follow it), and no directive, comment, U+2028, or U+2029

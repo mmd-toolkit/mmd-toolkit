@@ -2163,7 +2163,7 @@ title is left out by the Langium types and a quadrant chart and stays in the
 other types (`\u00a0%%{x}%%%% c`), though no rule gives the form that leaves out
 a no-break space (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-No rule gives the first form for a form feed, and the form feed is left out (see
+The Langium types and a quadrant chart leave the form feed out (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Prettier prints `return`, a form feed, and `x` as `return x` in JavaScript and
 `@media`, a form feed, and `screen` as `@media screen` in CSS, but keeps the
