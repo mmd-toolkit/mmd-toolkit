@@ -242,6 +242,31 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えず、固定した版の Db も、数える版の図も、
+テキストの行末の空白とタブがなくても変わりません。
+そのため規則 1 の形は空白とタブのない形で、
+リリース済みの版はその空白とタブを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+リリース済みの版は、その空白とタブを、
+他の規則と出会う場所でも書かれたまま残します。
+その場所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 規則 1 は、テキストの行の間の改行を残します。
 ブロックの中の各行を自分の行に置くからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -260,6 +285,14 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 
 [fixture: info/description-blocks/block-gap-presence]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: info no-break-space-at-line-ends]
+[test: accessibility blocks: info whitespace-before-line-separators-kept]
 
 [test: info/description-blocks/block-opener-multiline]
 

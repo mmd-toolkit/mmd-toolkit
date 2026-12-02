@@ -45836,6 +45836,108 @@ const directiveAtTheStartLikeANoBreakSpaceExamples: readonly (readonly [
   ],
 ]
 
+/**
+ * A directive that holds a `;` at the start of the title of a Wardley map
+ * and of a railroad diagram: what the table of docs/compatibility.md, Runs
+ * of whitespace in a text that are drawn the same, does not give. One space
+ * follows it whatever stands between it and the text.
+ */
+const semicolonDirectiveBeforeTheTitleExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "nothing after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "nothing after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "two spaces after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%  A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "two spaces after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%  A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "a tab after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%\tA  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a tab after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%\tA  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "a no-break space after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%\u00a0A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a no-break space after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%\u00a0A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "a U+2028 after a directive that holds a semicolon at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%\u2028A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% A b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a U+2028 after a directive that holds a semicolon at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%\u2028A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% A b\n  r = "a";\n',
+  ],
+  [
+    "a directive that holds a semicolon and no text after it in the title of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a directive that holds a semicolon and no text after it in the title of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%%\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%%\n  r = "a";\n',
+  ],
+  [
+    "a directive that holds a semicolon and a comment after it in the title of a Wardley map",
+    "wardley-beta\ntitle %%{init: {a;b}}%% %% c\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{init: {a;b}}%% %% c\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a directive that holds a semicolon and a comment after it in the title of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{init: {a;b}}%% %% c\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{init: {a;b}}%% %% c\n  r = "a";\n',
+  ],
+  [
+    "a directive that holds a semicolon after another directive at the start of the text of a Wardley map",
+    "wardley-beta\ntitle %%{x}%% %%{init: {a;b}}%% A  b\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{x}%% %%{init: {a;b}}%% A  b\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "a directive that holds a semicolon after another directive at the start of the text of a railroad diagram",
+    'railroad-abnf-beta\ntitle %%{x}%% %%{init: {a;b}}%% A  b\nr="a";\n',
+    'railroad-abnf-beta\n  title %%{x}%% %%{init: {a;b}}%% A  b\n  r = "a";\n',
+  ],
+]
+
+describe("the whitespace after a directive that holds a semicolon at the start of the title of a Wardley map and of a railroad diagram", () => {
+  it.each(semicolonDirectiveBeforeTheTitleExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
 describe("the whitespace after a directive at the start of a text", () => {
   it.each(directiveAtTheStartFormExamples)(
     "prints %s",

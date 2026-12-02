@@ -1256,9 +1256,12 @@ after it into the style (`classDef a, b fill:red` gives `a` the style
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
 
-U+2028 and U+2029 after the `end` of a subgraph are whitespace to mermaid.js,
-and are dropped with the whitespace at the end of the line: `end`, U+2028, and a
-line break is printed as `end`.
+U+2028 and U+2029 after the `end` of a subgraph are whitespace to mermaid.js. No
+rule gives them a form at the end of a line: Prettier reads them as a line break
+in JavaScript and keeps them in YAML and Markdown. The released version drops
+them with the whitespace at the end of the line: `end`, U+2028, and a line break
+is printed as `end` (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: U+2028 after the `end` of a subgraph] [test: U+2029 and whitespace around
 it after the `end` of a subgraph]
@@ -2203,6 +2206,45 @@ flowchart LR
     Title after directive
   A[Continuation]
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text of a
+flowchart and of a swimlane diagram differently from one without them, so they
+stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: accessibility-lines/block-trailing-whitespace] [fixture:
+accessibility-lines/block-trailing-tab] [fixture:
+accessibility-lines/block-trailing-before-comment-line] [fixture:
+accessibility-lines/block-trailing-before-directive-line] [fixture:
+accessibility-lines/block-trailing-before-closed-directive] [fixture:
+accessibility-lines/block-trailing-semicolon] [fixture:
+accessibility-lines/block-trailing-text-on-brace-line] [fixture:
+accessibility-lines/swimlane-block-trailing-whitespace] [fixture:
+accessibility-lines/swimlane-block-trailing-tab] [fixture:
+accessibility-lines/swimlane-block-trailing-before-comment-line] [fixture:
+accessibility-lines/swimlane-block-trailing-before-directive-line] [fixture:
+accessibility-lines/swimlane-block-trailing-before-closed-directive] [fixture:
+accessibility-lines/swimlane-block-trailing-semicolon] [fixture:
+accessibility-lines/swimlane-block-trailing-text-on-brace-line] [test:
+accessibility blocks: flowchart no-break-space-at-line-ends] [test:
+accessibility blocks: flowchart whitespace-before-line-separators-kept] [test:
+accessibility blocks: swimlane no-break-space-at-line-ends] [test: accessibility
+blocks: swimlane whitespace-before-line-separators-kept]
 
 ### Multi-line statements
 

@@ -592,6 +592,29 @@ Db で LF 後の字下げが取り除かれるためです。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えませんが、数える版のうちの 1 つは、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白) と、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -613,6 +636,14 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 [test: gitgraph Unicode and tab interiors]
 [fixture: title-and-common-values/block-trailing-whitespace]
 [fixture: title-and-common-values/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: title-and-common-values/block-trailing-tab]
+[fixture: title-and-common-values/block-trailing-before-comment-line]
+[fixture: title-and-common-values/block-trailing-before-directive-line]
+[fixture: title-and-common-values/block-trailing-before-closed-directive]
+[fixture: title-and-common-values/block-trailing-semicolon]
+[fixture: title-and-common-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: gitgraph no-break-space-at-line-ends]
+[test: accessibility blocks: gitgraph whitespace-before-line-separators-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-run-kept]
 

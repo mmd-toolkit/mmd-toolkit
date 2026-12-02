@@ -923,11 +923,25 @@ and one or two digits, which must be followed by whitespace or `%%`; and
 `title`, in any case, followed by one whitespace character. So `1 ->> 2: x` is
 rejected, and `title ->> B: x` is a title, while `1->>2: x` and `title->>B: x`
 are messages. Ids such as `1a`, `1.234`, or `titles` are spaced as any other.
+Every version that counts rejects `1 ->> 2: x` and `1 ->>2: x`, and draws
+another figure for `title ->> B: x` and `title ->>B: x`, which are titles. A
+space after the arrow alone, as in `1->> 2: x` and `title->> B: x`, is accepted
+and drawn the same by every version that counts, and it is not printed. The
+arrow cannot have the space before it, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
+two things a space on each side, as Prettier prints `x = 1+ 2` and `x = 1 +2` as
+`x = 1 + 2;`, and none on one side only. So where mermaid.js rejects the space
+before the arrow, none is printed after it either, as the colon of the width of
+a block has no space before it where mermaid.js rejects the space after it (see
+[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
+A tab or a run of spaces after the arrow is dropped in the same way, and a
+directive after the arrow stays, touching it.
 
 [fixture: arrow-spacing/touching-before-read-otherwise-kept] [corpus fixture:
 sequence/lex-number-as-id] [corpus fixture: sequence/lex-number-before-space]
 [fixture: arrow-spacing/number-and-title-forms-kept] [fixture:
-arrow-spacing/near-misses-spaced]
+arrow-spacing/near-misses-spaced] [fixture:
+arrow-spacing/touching-before-space-after-dropped]
 
 Input
 ([arrow-spacing/touching-before-read-otherwise-kept-input.mmd](../tests/fixtures/sequence/arrow-spacing/touching-before-read-otherwise-kept-input.mmd)):
@@ -1643,8 +1657,11 @@ characters as escapes too (see
   last event of a line, keep U+2028 and U+2029 as characters of the text and
   leave out the spaces after one. The whitespace after the last of them is
   dropped. A block header other than a box, `loop x`, U+2028, and ` ;` for one,
-  is trimmed by mermaid.js, and the character is dropped with the whitespace at
-  the end of its text.
+  is trimmed by mermaid.js. No rule gives the character a form at the end of a
+  line: Prettier reads it as a line break in JavaScript and keeps it in YAML and
+  Markdown. The released version drops it with the whitespace at the end of its
+  text (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [test: U+2028 at the end of the text of a box] [test: whitespace around U+2028
   at the end of the text of a box] [test: U+2029 at the end of the text of a
@@ -1751,8 +1768,11 @@ characters as escapes too (see
 
   [test: U+2028 and spaces at the end of a title]
 
-- After the `end` of a block, which is not kept: `end`, U+2028, and a line break
-  is printed as `end`, as mermaid.js reads the character there as whitespace.
+- After the `end` of a block, which is not kept: mermaid.js reads the character
+  there as whitespace. No rule gives it a form: Prettier reads it as a line
+  break in JavaScript and keeps it in YAML and Markdown. The released version
+  drops it: `end`, U+2028, and a line break is printed as `end` (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [test: U+2028 after the `end` of a block of a sequence diagram] [test: U+2029
   and whitespace around it after the last `end` of a sequence diagram]
@@ -2178,6 +2198,35 @@ sequenceDiagram
   }
   A ->> B: x
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: multi-line-values/block-trailing-whitespace] [fixture:
+multi-line-values/block-trailing-tab] [fixture:
+multi-line-values/block-trailing-before-comment-line] [fixture:
+multi-line-values/block-trailing-before-directive-line] [fixture:
+multi-line-values/block-trailing-before-closed-directive] [fixture:
+multi-line-values/block-trailing-semicolon] [fixture:
+multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
+blocks: sequence no-break-space-at-line-ends] [test: accessibility blocks:
+sequence whitespace-before-line-separators-kept]
 
 ## Kept as written
 
