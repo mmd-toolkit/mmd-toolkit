@@ -335,6 +335,7 @@ ELK の配置のパッケージのどのリリースも、
 | [pie](./pie.ja.md#accessibility-lines)                                                                                                | `accTitle: A B`、`A` と `B` の間に空白 3 つ                                                                                              | `accTitle: A B`、間に空白 1 つ                                            | なし                                                  | 10.9.8 が異なるテキストで描く                                                                                            | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept]                                                                                                        |
 | [gitGraph](./gitgraph.ja.md#hidden-directives)                                                                                        | 次行に `commit` が続く `commit%%{}%% `                                                                                                   | 同じ次行が続く `commit%%{}%%`                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 は末尾の空白のない行を拒否する                                                           | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                          |
 | [gitGraph](./gitgraph.ja.md#authored-values)                                                                                          | `commit id:"Alpha Beta"` と並ぶ `commit id:"Alpha  Beta"`                                                                                | 連なりを空白 1 つ                                                         | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が 2 つを 1 つの commit に描く                                                   | [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept]                                                                                                       |
+| [gitGraph](./gitgraph.ja.md#messages)                                                                                                 | `commit "bare" msg:"explicit" "last"`                                                                                                    | `commit msg:"explicit" "last"`                                            | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 は先の導入語のないメッセージを削除すると違って描く                                       | [fixture: gitgraph/messages/message-forms]                                                                                                                            |
 | [gitGraph](./compatibility.ja.md#ヘッダーの後のコロン)                                                                                | 隠れた YAML ブロックの行の前の `gitGraph:%%{init: {}}%%---`                                                                              | `gitGraph%%{init: {}}%%---`                                               | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0、11.17.2、12.0.0、12.3.0 が、コロンのない形を拒否する                                                             | [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]                                                                                                    |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | 値のない `accTitle:` または `accDescr:` と、後ろの行の文（`"A":1`）                                                                      | 規則で印字される文（`"A": 1`）                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、空行・コメント・ディレクティブの後の文を値として読む                                                          | [fixture: pie/accessibility-lines/a11y-next-join-kept]                                                                                                                |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accTitle: Value %% note`。値の後の `%%` の前に空白 3 つ                                                                                 | `accTitle: Value %% note`、`%%` の前に空白 1 つ                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、`%%` とその後ろを title の一部として読む                                                                      | [fixture: pie/accessibility-lines/acc-title-percent-gap-kept]                                                                                                         |
@@ -9758,10 +9759,14 @@ CR/LFとMarkdownも共通のホスト処理に従います。
 usecase は書かれた AST に従います。
 境界の所属、端点の出現、矢印と id の境界、宣言と更新の役割、
 原文の順序を解決後の Db から作り直しません。
+同じ `A --> B` 文が 2 つある場合、この図種で対象にするすべての版は、
+2 本の関連を描き、片方を削除すると 1 本になるためです。
 本文の字下げは構造の表示なので `tabWidth: 0` は 0 のままです。
 保護条件付きの YAML は共有の最小幅 1 を保ちます。
 `A --order` は `A --o rder`、`A -- order` は端点全体を保ちます。
 [usecase の規則](./usecase.ja.md)を参照してください。
+
+[fixture: usecase/multiline-values-and-order/repeated-order]
 
 [fixture: usecase/arrow-id-boundaries/circle-prefix-suffixes]
 [fixture: usecase/indentation/indent-zero]
@@ -10148,8 +10153,10 @@ C4 の検出、
 [packet の規則](./packet.ja.md)は、
 見出しの名前を書かれたまま保ち（[見出しの名前](#ヘッダーの名前)を参照）、
 範囲指定・単一位置指定・相対指定の 3 形式を保ちます。
-公開行から block を再構成せず、公開上限後の出現も除きません。
-同じ label は別々に残し、空の共通代入も残します。
+公開行から block を再構成せず、公開上限後の出現も除かず、同じ label は、
+この図種で対象にするすべての版が各位置に別々の block を描き、
+出現を 1 つ削除すると描かれる block が 1 つ減るため、別々に残します。
+空の共通代入も残します。
 空 title の削除は、それ以前の title を復活させ得るためです。
 label の余白、エスケープ、HTML、実体参照と物理的な継続列は、
 書き換えが Db を変え得るため保ちます。
@@ -10157,6 +10164,8 @@ label の余白、エスケープ、HTML、実体参照と物理的な継続列�
 [同じに描かれる綴り](#同じに描かれる綴り)に従って `"` で囲んで印字します。
 数値は倍精度浮動小数点数で丸め・桁あふれしても原綴です。
 指数・Infinity は packet の構文ではありません。
+
+[corpus fixture: packet/db-same-label]
 
 [fixture: packet/block-forms-and-order/block-three-forms]
 [fixture: packet/block-forms-and-order/keep-interleaving]
@@ -10501,6 +10510,10 @@ treemap で対象にする版で同じに描かれました。
 class style は内部と末尾の余白を含め、作者の値全体として保ちます。
 CSS としては整形しません。
 class の再定義、空代入、未解決の selector、元順を保ちます。
+`classDef aa x` 文が 2 つある場合、片方を削除すると、
+この図種で対象にするすべての版が異なる図を描くためです。
+Db もそれらのスタイルを `["x", "x"]` として蓄積し、
+1 つ削除すると `["x"]` になります。
 共通の値と説明ブロックは共有の外側の配置を使い、内側の文字と注釈類を保ちます。
 全セミコロンを保ち、複数行にわたる文の保護区間の内部に字下げを足さず、
 列を保ちます。
@@ -10509,6 +10522,7 @@ class の再定義、空代入、未解決の selector、元順を保ちます�
 [fixture: treemap/names/quotes] [fixture: treemap/names/physical-columns]
 [fixture: treemap/styles/written] [fixture: treemap/styles/trailing]
 [fixture: treemap/source-order/repetitions]
+[fixture: treemap/source-order/repeated-class-style]
 [fixture: treemap/accessibility-lines/title-padding]
 [fixture: treemap/description-blocks/continuation]
 [fixture: treemap/semicolons/protected-class-column]

@@ -314,6 +314,7 @@ The table also names the pinned version where it needs the kept form.
 | [pie](./pie.md#accessibility-lines)                                                                                                             | `accTitle: A B`, with three spaces between `A` and `B`                                                                                                                       | `accTitle: A B`, with one space between them                                     | none                                                                 | 10.9.8 draws different text                                                                                                                | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept]                                                                                                        |
 | [gitGraph](./gitgraph.md#hidden-directives)                                                                                                     | `commit%%{}%% ` before a following `commit` on the next line                                                                                                                 | `commit%%{}%%` before the same following line                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the line without its final space                                                                 | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                          |
 | [gitGraph](./gitgraph.md#authored-values)                                                                                                       | `commit id:"Alpha  Beta"` beside `commit id:"Alpha Beta"`                                                                                                                    | the run as one space                                                             | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw one commit for the two                                                                     | [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept]                                                                                                       |
+| [gitGraph](./gitgraph.md#messages)                                                                                                              | `commit "bare" msg:"explicit" "last"`                                                                                                                                        | `commit msg:"explicit" "last"`                                                   | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw differently when the earlier bare message is deleted                                               | [fixture: gitgraph/messages/message-forms]                                                                                                                            |
 | [gitGraph](./compatibility.md#the-colon-after-a-header)                                                                                         | `gitGraph:%%{init: {}}%%---` before the lines of a hidden YAML block                                                                                                         | `gitGraph%%{init: {}}%%---`                                                      | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the form without the colon                                                                       | [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]                                                                                                    |
 | [pie, gitGraph](./pie.md#accessibility-lines)                                                                                                   | `accTitle:` or `accDescr:` with no value, and a statement on a later line (`"A":1`)                                                                                          | the statement printed by its rules (`"A": 1`)                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 reads the next statement, after blank lines, comments, and directives, as the value                                                 | [fixture: pie/accessibility-lines/a11y-next-join-kept]                                                                                                                |
 | [pie, gitGraph](./pie.md#accessibility-lines)                                                                                                   | `accTitle: Value %% note`, with three spaces before a `%%` after the value                                                                                                   | `accTitle: Value %% note`, with one space before the `%%`                        | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 reads the `%%` and what follows as part of the title                                                                                | [fixture: pie/accessibility-lines/acc-title-percent-gap-kept]                                                                                                         |
@@ -9619,10 +9620,14 @@ agentflow Markdown: null style host limitation]
 
 Usecase follows its written AST: boundary membership, endpoint occurrences,
 arrow/id boundaries, declaration/update roles and source order are not rebuilt
-from the resolved Db. Body indentation is structural presentation, so
-`tabWidth: 0` stays zero; guarded YAML retains the shared minimum of one.
-`A --order` prints `A --o rder`, while `A -- order` keeps its complete target.
-See the [usecase rules](./usecase.md).
+from the resolved Db, since every version that counts of this diagram type draws
+two associations for two identical `A --> B` statements, and deleting either
+leaves only one. Body indentation is structural presentation, so `tabWidth: 0`
+stays zero; guarded YAML retains the shared minimum of one. `A --order` prints
+`A --o rder`, while `A -- order` keeps its complete target. See the
+[usecase rules](./usecase.md).
+
+[fixture: usecase/multiline-values-and-order/repeated-order]
 
 [fixture: usecase/arrow-id-boundaries/circle-prefix-suffixes] [fixture:
 usecase/indentation/indent-zero] [fixture:
@@ -9982,14 +9987,18 @@ info/div-bare-before-header-ls] [test: info Markdown: rejected]
 The [packet rules](./packet.md) keep the header name as written (see
 [The names of a header](#the-names-of-a-header)) and all three block forms:
 range, single and relative. Never reconstruct blocks from published rows or
-remove occurrences after the publication cap. Repeated labels stay separate, and
-empty common assignments remain: deleting an empty title can restore an earlier
+remove occurrences after the publication cap; repeated labels stay separate
+because every version that counts of this diagram type draws separate blocks at
+their positions, and deleting one of the occurrences removes a drawn block.
+Empty common assignments remain: deleting an empty title can restore an earlier
 title. Labels retain padding, escapes, HTML, entities and physical continuation
 columns because rewriting these can change the Db; a label between `'` is
 printed between `"` as under
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same). Numeric
 digits remain written even when double conversion rounds or overflows them;
 exponent/Infinity output is not packet syntax.
+
+[corpus fixture: packet/db-same-label]
 
 [fixture: packet/block-forms-and-order/block-three-forms] [fixture:
 packet/block-forms-and-order/keep-interleaving] [fixture:
@@ -10293,15 +10302,19 @@ columns, with a run of spaces and tabs inside a name printed as one space; a
 name between `'` is printed between `"` as under the same section. Class styles
 remain whole authored literals, including internal and trailing padding; they
 are not reformatted as CSS. Retain repeated classes, empty assignments,
-unresolved selectors and source order. Common values and description blocks use
-shared exterior spacing while retaining internal text and trivia. Every
-semicolon stays, and the protected segments of a statement over several lines
-retain their columns without extra indentation inside them.
+unresolved selectors and source order: every version that counts of this diagram
+type draws a different figure when one of two `classDef aa x` statements is
+deleted. The Db also accumulates their styles as `["x", "x"]`, which becomes
+`["x"]` when one is deleted. Common values and description blocks use shared
+exterior spacing while retaining internal text and trivia. Every semicolon
+stays, and the protected segments of a statement over several lines retain their
+columns without extra indentation inside them.
 
 [fixture: treemap/numbers/underscore] [fixture: treemap/numbers/precision]
 [fixture: treemap/names/quotes] [fixture: treemap/names/physical-columns]
 [fixture: treemap/styles/written] [fixture: treemap/styles/trailing] [fixture:
 treemap/source-order/repetitions] [fixture:
+treemap/source-order/repeated-class-style] [fixture:
 treemap/accessibility-lines/title-padding] [fixture:
 treemap/description-blocks/continuation] [fixture:
 treemap/semicolons/protected-class-column]

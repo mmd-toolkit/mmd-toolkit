@@ -1297,10 +1297,14 @@ text A "x
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 全ての宣言、対象、プロパティの順序を保ちます。
 重複と Db に効果のない項目も含みます。
+2つの `set A` 宣言は、この図種で対象にするすべての版が、
+一方を削除すると異なる図を描くため残します。
+Db にも `sets: ["A"]` と `size: 10` を持つ部分集合が2つあります。
 名前、キーと色の大小文字は保ちます。
 文のキーワードと異なり、セミコロンのテキストの印は大小文字を区別します。
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form]
+[fixture: venn/keyword-case-and-order/identical-set-occurrences]
 [fixture: venn/keyword-case-and-order/all-written-repeats]
 [corpus fixture: venn/db-style-three-definitions-same-target]
 [corpus fixture: venn/db-text-three-definitions]

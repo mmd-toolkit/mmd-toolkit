@@ -280,8 +280,11 @@ gitGraph
 ### Messages
 
 Keep the bare quoted message and explicit `msg:` forms, including empty and
-repeated messages. Their introducer is kept as written. The Db summary omits
-message text, so summary equality does not authorize changing or deleting it.
+repeated messages, because every version that counts draws a different figure
+when `"bare"` is deleted from `commit "bare" msg:"explicit" "last"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Their introducer is kept as written. The Db summary omits message text, so its
+equality does not show that the drawing is unchanged.
 
 [fixture: gitgraph/messages/message-forms] [fixture:
 gitgraph/messages/message-empty]
