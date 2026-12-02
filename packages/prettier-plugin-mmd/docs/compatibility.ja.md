@@ -1718,6 +1718,11 @@ railroad の図のタイトルと、usecase 図の `accTitle:` と `accDescr:` �
 空白 1 つに印字します。
 usecase 図では、U+2028 と U+2029 も同じです。
 `title T`、U+00A0、`%%{x}%%`、空白は `title T %%{x}%%` と印字します。
+通常の ASCII の空白を使うと、同じ見た目の改行しない空白が隙間からなくなります。
+改行しない空白は普通の空白と同じに見えますが、別の文字です。
+
+[test: pie title: U+00A0 before the directive]
+
 Gantt、user journey、timeline、sequence、Venn、C4 の図のタイトルでは、
 その文字は書かれたままにします。
 

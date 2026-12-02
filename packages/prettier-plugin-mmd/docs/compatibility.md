@@ -1627,9 +1627,14 @@ packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a
 treemap, a Wardley map, a treeView, an info diagram, and a railroad diagram, and
 in the `accTitle:` and `accDescr:` lines of a usecase diagram, where a U+2028 or
 a U+2029 is printed so too: `title T`, U+00A0, `%%{x}%%`, and a space are
-printed `title T %%{x}%%`. In the title of a Gantt chart, a user journey, a
-timeline, a sequence diagram, a Venn diagram, and a C4 diagram the character
-stays as written.
+printed `title T %%{x}%%`. The ordinary ASCII space removes a lookalike no-break
+space from the gap: a no-break space looks the same but is a different
+character.
+
+[test: pie title: U+00A0 before the directive]
+
+In the title of a Gantt chart, a user journey, a timeline, a sequence diagram, a
+Venn diagram, and a C4 diagram the character stays as written.
 
 [corpus fixture: gantt/db-axis-format]
 

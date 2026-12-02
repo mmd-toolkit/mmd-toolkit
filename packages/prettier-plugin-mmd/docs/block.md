@@ -1657,30 +1657,32 @@ follows loses it (`b%% x`, `b-->c%% x`, `b:2-->c%% x`, `b["x"]-->c%% x`,
 `b -- "x" --> c%% x`, `b e%% x`, `columns%% x`), and a label or a shape, a
 width, a `columns` statement, a `space` statement, a block arrow, and `end` keep
 it (`b["x"]%% x`, `b("x")%% x`, `b:2%% x`, `b-->c["x"]%% x`, `b:2-->c["x"]%% x`,
-`columns 2%% x`, `space%% x`). The end of a composite block is a statement like
-the others: where it keeps the U+2028 (`end;`, `end%% x`, `end %% x`, or a
-statement after the comment line), the whole composite stays as written, its
-head and its body unindented (`block:G`, `  b`, `end;`, U+2028, and `%% c`), and
-where it loses it (`end`, `end %%{x}%%`) the composite is formatted as usual.
-The head of a composite block always has a statement after it (`end` at least),
-so it keeps the U+2028 or U+2029 also with a comment before it, whether the
-comment touches the head or follows it after whitespace, and is formatted as
-usual (`block:G%% x`, U+2028, and `%% c` print `block: G%% x`, U+2028, and
-`%% c`, and `block:G %% x` prints `block: G %% x`). A second U+2028 or U+2029 on
-the comment line (`b`, U+2028, `%% c`, U+2028, and `%% d`) is part of the
-comment, which runs to the next line feed, so it stays as written, whatever
-follows it on the line: nothing, a comment, or the text of a statement. The
-first one is dropped or stays as the rules above say, and where it is dropped
-the comment line stands on a line of its own (`b`, a line break, `%% c`, U+2028,
-and `%% d`; `b %% c`, U+2028, `%% d`, U+2028, and `%% d` are not changed). Two
-of them in a row before the comment (`b`, U+2028, U+2028, and `%% c`) follow the
-rules above, as one does, and so do two U+2029: they are both dropped where the
-first would be dropped, and one line break remains, and both stay where it stays
-(`b %% x`, `b;`, and `b` with a statement after the comment line). Where a
-statement follows, the color stays as written if the statement is on the line
-right after a comment line, and is in lower case if an empty line, a line of
-whitespace, or a directive line stands right before it. The case of every color
-in these rows is the case that the Colors rule gives
+`columns 2%% x`, `space%% x`). After `b%% x`, the line break in place of U+2028
+puts the following comment on a visible line of its own instead of after an
+invisible separator. The end of a composite block is a statement like the
+others: where it keeps the U+2028 (`end;`, `end%% x`, `end %% x`, or a statement
+after the comment line), the whole composite stays as written, its head and its
+body unindented (`block:G`, `  b`, `end;`, U+2028, and `%% c`), and where it
+loses it (`end`, `end %%{x}%%`) the composite is formatted as usual. The head of
+a composite block always has a statement after it (`end` at least), so it keeps
+the U+2028 or U+2029 also with a comment before it, whether the comment touches
+the head or follows it after whitespace, and is formatted as usual
+(`block:G%% x`, U+2028, and `%% c` print `block: G%% x`, U+2028, and `%% c`, and
+`block:G %% x` prints `block: G %% x`). A second U+2028 or U+2029 on the comment
+line (`b`, U+2028, `%% c`, U+2028, and `%% d`) is part of the comment, which
+runs to the next line feed, so it stays as written, whatever follows it on the
+line: nothing, a comment, or the text of a statement. The first one is dropped
+or stays as the rules above say, and where it is dropped the comment line stands
+on a line of its own (`b`, a line break, `%% c`, U+2028, and `%% d`; `b %% c`,
+U+2028, `%% d`, U+2028, and `%% d` are not changed). Two of them in a row before
+the comment (`b`, U+2028, U+2028, and `%% c`) follow the rules above, as one
+does, and so do two U+2029: they are both dropped where the first would be
+dropped, and one line break remains, and both stay where it stays (`b %% x`,
+`b;`, and `b` with a statement after the comment line). Where a statement
+follows, the color stays as written if the statement is on the line right after
+a comment line, and is in lower case if an empty line, a line of whitespace, or
+a directive line stands right before it. The case of every color in these rows
+is the case that the Colors rule gives
 ([Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
 a color is in lower case where it is a word of its own (whitespace, a `,`, or
 the `;` that ends the statement follows it), and stays as written where a
@@ -2166,14 +2168,17 @@ the end of the text, after a U+2028: the U+2028 is dropped]
 A tab, a vertical tab, a form feed, U+00A0, U+3000, and U+FEFF are whitespace
 between units. Where the printer chooses the whitespace, a run of them becomes
 one space, as a run of spaces does, and at the start or the end of a line they
-are dropped. Inside a label they are characters and stay. U+0085 is no
-whitespace to mermaid.js: it joins the two words around it into one id, and
-stays where it is.
+are dropped. Between nodes in a row, two no-break spaces look like ordinary
+spaces while being different characters; one ordinary space leaves no such
+difference. Inside a label they are characters and stay. U+0085 is no whitespace
+to mermaid.js: it joins the two words around it into one id, and stays where it
+is.
 
-[test: U+00A0 between two statements of a row] [test: U+00A0 at the ends of a
-line] [test: a tab, a vertical tab, a form feed, U+3000, and U+FEFF between
-units] [test: U+00A0 around the arrow of an edge] [test: U+00A0 between an id
-and its shape] [test: U+00A0 before the directions of a block arrow] [test:
-U+00A0 in a label] [test: U+00A0 in a class definition] [test: U+00A0 in a
-style] [test: U+00A0 inside an empty description block] [test: U+00A0 in a
-composite head] [test: U+0085 inside an id]
+[test: U+00A0 between two statements of a row] [test: two U+00A0 between two
+statements of a row] [test: U+00A0 at the ends of a line] [test: a tab, a
+vertical tab, a form feed, U+3000, and U+FEFF between units] [test: U+00A0
+around the arrow of an edge] [test: U+00A0 between an id and its shape] [test:
+U+00A0 before the directions of a block arrow] [test: U+00A0 in a label] [test:
+U+00A0 in a class definition] [test: U+00A0 in a style] [test: U+00A0 inside an
+empty description block] [test: U+00A0 in a composite head] [test: U+0085 inside
+an id]

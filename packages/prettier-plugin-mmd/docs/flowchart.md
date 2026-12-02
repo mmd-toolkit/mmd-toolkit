@@ -1690,11 +1690,15 @@ comment line, a directive, or a U+2028 or U+2029 on that line between the quote
 and the bracket stays, and a bracket after a line break stands as a continuation
 line. A U+2028 or U+2029 at the start of a continuation line is read as its
 indentation, so it is replaced by the indentation that the printer gives the
-line.
+line: its indentation shows the closing bracket's column without leaving an
+invisible line or paragraph separator at the start of the line.
 
 [fixture: label-inner-whitespace/string-closing-break-and-directive-kept] [test:
 U+2028 between the closing quote and the bracket of a flowchart label] [test:
-U+2029 between the closing quote and the bracket of a flowchart label]
+U+2029 between the closing quote and the bracket of a flowchart label] [test:
+U+2028 at the start of the continuation line that closes a flowchart label]
+[test: U+2029 at the start of the continuation line that closes a flowchart
+label]
 
 The closing `|` of the label of a link touches the closing quote in the same
 way: `A-->|"x" |B` is printed `A -->|"x"| B`, and a directive, or a U+2028 or
