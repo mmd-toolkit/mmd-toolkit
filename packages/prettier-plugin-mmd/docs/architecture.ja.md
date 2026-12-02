@@ -18,8 +18,15 @@
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
 最初の文を置く行を決めます。
 空の本文も保ちます。
-隠れた形の境界と保護された見出し・本文の区間を優先し、
+隠れた形の境界と保護された見出し・本文の区間を優先しますが、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの隙間に与える、
+[sequence](./sequence.ja.md#1-行に-1-文) と [ER](./er.ja.md#1-行に-1-文)
+の図と同じく `architecture-beta%%{}%% group a`
+の最初の文とその隠れた接頭部を見出しの下に置く形は、
+リリース済みの版が印字しません。
 接着したキーワードを作りません。
+
+[fixture: architecture/hidden-boundaries/header-and-statement]
 
 [fixture: architecture/header/header-empty]
 
@@ -250,6 +257,9 @@ architecture-beta
 空白 1 つにして印字します（[ラベルの内容](#label-content)を参照）。
 両端の空白を除いたりエスケープを復号したりすると、Db が変わりえます。
 `singleQuote` では書き換えません。
+`'It\'s'` のバックスラッシュは、文字列を閉じるアポストロフィをエスケープします。
+囲みだけを `"` に変えると、その囲みを閉じないアポストロフィの前に、
+エスケープが残ります。
 
 [fixture: architecture/text-icons/double-quote]
 
@@ -282,6 +292,12 @@ architecture-beta
 
 `ArchitectureLabel` の全範囲と引用符の綴りを保ちますが、
 引用符つきの平易なラベルは引用符なしで印字します（[引用符](#quotes)を参照）。
+固定した mermaid.js は、引用符なしのラベル内の `[`（`[a[b]`）を拒否するため、
+`['a[b']` と `["a[b"]` の引用符は残します。
+
+[fixture: architecture/quotes/labels-that-need-quotes] [corpus fixture:
+architecture/lex-title-single-quoted-brackets]
+
 引用符の前に余白があるラベル（`[ "x" ]`）は、
 木では引用符を含む引用符なしラベルですが、
 mermaid.js は余白を除いて引用符を外し `x` と読むので、
@@ -384,6 +400,12 @@ mermaid.js はラベルを、1 つの空白で区切った語ごとに描くの�
 [fixture: quotes/labels-with-runs-without-quotes]
 [fixture: quotes/labels-with-tab-words-kept]
 [fixture: quotes/labels-with-quotes-beside-tab-words-kept]
+
+閉じたディレクティブを含むサービスのラベルは、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
+
+[fixture: quotes/service-label-with-a-closed-directive]
 
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/architecture/quotes/labels-without-quotes-input.mmd)):
@@ -2817,6 +2839,31 @@ Db で LF 後の字下げが取り除かれるためです。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えず、固定した版の Db も、数える版の図も、
+テキストの行末の空白とタブがなくても変わりません。
+そのため規則 1 の形は空白とタブのない形で、
+リリース済みの版はその空白とタブを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+リリース済みの版は、その空白とタブを、
+他の規則と出会う場所でも書かれたまま残します。
+その場所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 説明ブロックの本文の行とコメント行の段は、規則 1 が与えます。
@@ -2829,13 +2876,6 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 リリース済みの版は、空行の連なりと、
 ブロックの頭と終わりの空行を書かれたまま残し、
 これはその行が与える形ではありません。
-各行の行末の空白と最後の行は、どの規則も与えません。
-それらの図種も同じに印字しますが、どれでもこれらの形は、
-決まっていない形の一覧（D38 と D39）の問いです。
-そのため、その印字は決まった形ではなく、決まるまでリリース済みの形を残します。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 独立する閉じは文の位置に揃え、最初の閉じ波括弧が値を終える規則も保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -2851,6 +2891,14 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: architecture/description-blocks/directive-line-between-keyword-and-brace]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: architecture no-break-space-at-line-ends]
+[test: accessibility blocks: architecture whitespace-before-line-separators-kept]
 
 [fixture: architecture/description-blocks/block-empty-fixed]
 
@@ -2933,6 +2981,10 @@ C" ["D
 ### Comments
 
 通常の独立コメントは本文の1段、見出し前は第1列に揃えます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のコメント行は、そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。

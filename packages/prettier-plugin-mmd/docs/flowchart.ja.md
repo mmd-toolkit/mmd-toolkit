@@ -1300,9 +1300,15 @@ mermaid.js が `class A, B c` のような空白のある形を拒否するか�
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
 
-subgraph の `end` の後の U+2028 と U+2029 は mermaid.js にとって空白なので、
-行末の空白と一緒に落とします。
+subgraph の `end` の後の U+2028 と U+2029 は mermaid.js にとって空白です。
+行末のそれらに、どの規則も形を与えません。
+Prettier は、それらを JavaScript では改行として読み、
+YAML と Markdown では残します。
+リリース済みの版は、行末の空白と一緒に落とします。
 `end`、U+2028、改行は `end` と印字します。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [test: U+2028 after the `end` of a subgraph]
 [test: U+2029 and whitespace around it after the `end` of a subgraph]
@@ -2103,6 +2109,9 @@ Mermaidはコロンの次行の通常の文字を値と読むので、語と同�
 [fixture: accessibility-lines/next-line-values]
 
 文中の実コメントやディレクティブがあれば短い形につなぎません。
+対象にする版はどれも、
+`accTitle: %% actual comment` の後に `Comment-separated title` とノード `A`
+を別々の行に置いた形を拒否するからです。
 従来の[複数行の文](#複数行の文)の配置を保ち、
 コメントやディレクティブを含む継続行はキーワードより1段深く置きます。
 コメントやディレクティブの文字と、著者が文を区切った改行を保ちます。
@@ -2282,6 +2291,51 @@ flowchart LR
     Title after directive
   A[Continuation]
 ```
+
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+flowchart と swimlane 図では、規則 1 は行末にあたる所に空白を与えませんが、
+数えるどの版も、
+flowchart と swimlane 図の行末に空白やタブのあるテキストの説明を、
+ない説明とは違うものとして描くので、それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: accessibility-lines/block-trailing-whitespace]
+[fixture: accessibility-lines/block-trailing-tab]
+[fixture: accessibility-lines/block-trailing-before-comment-line]
+[fixture: accessibility-lines/block-trailing-before-directive-line]
+[fixture: accessibility-lines/block-trailing-before-closed-directive]
+[fixture: accessibility-lines/block-trailing-semicolon]
+[fixture: accessibility-lines/block-trailing-text-on-brace-line]
+[fixture: accessibility-lines/swimlane-block-trailing-whitespace]
+[fixture: accessibility-lines/swimlane-block-trailing-tab]
+[fixture: accessibility-lines/swimlane-block-trailing-before-comment-line]
+[fixture: accessibility-lines/swimlane-block-trailing-before-directive-line]
+[fixture: accessibility-lines/swimlane-block-trailing-before-closed-directive]
+[fixture: accessibility-lines/swimlane-block-trailing-semicolon]
+[fixture: accessibility-lines/swimlane-block-trailing-text-on-brace-line]
+[test: accessibility blocks: flowchart no-break-space-at-line-ends]
+[test: accessibility blocks: flowchart whitespace-before-line-separators-kept]
+[test: accessibility blocks: swimlane no-break-space-at-line-ends]
+[test: accessibility blocks: swimlane whitespace-before-line-separators-kept]
 
 ### 複数行の文
 
@@ -3214,6 +3268,10 @@ flowchart LR
 ブロックの中の単独のコメント行は、ブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
 ヘッダーの前でも同じで、行の先頭に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 
 [fixture: comments/only-comment-in-subgraph] [fixture: comments/after-end]
 [fixture: comments/tab-indented-and-consecutive]
@@ -4074,6 +4132,15 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 そのため、`"end"`、`"x end"`、`"click"`、`"end-x"`、`"x _self"`、`"direction"`、
 先頭か末尾に `-` があるか、2 つ続く名前（`"-a"`、`"a-"`、`"a--b"`）、
 `.` や ASCII 以外の文字を含む名前と、markdown 文字列は書かれたままにします。
+
+flowchart の名前 `"-a"` と `"direction"`、
+swimlane 図の名前 `"-S"` と `"direction"` は、
+[規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を残します。
+
+[fixture: quotes/subgraph-names-that-need-quotes]
+[fixture: quotes/swimlane-name-starting-with-dash]
+[fixture: quotes/swimlane-name-direction]
+
 `direction` で終わる名前（`"xdirection"`、`"my xdirection"`）は、
 後に何が続いても引用符を残します。
 字句解析器は、`direction`、空白（改行も含みます）、`TB`、`BT`、`RL`、`LR`、

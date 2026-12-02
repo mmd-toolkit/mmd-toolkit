@@ -575,7 +575,8 @@ U+2028 or U+2029 stays where it is.
 state]
 
 This holds for the `""` that mermaid.js does not read; the quotes of a floating
-note (`note "..." as ...`) are kept as written.
+note (`note "..." as ...`) are kept as written because the pinned mermaid.js
+rejects `note x as N`, the unquoted form of `note "x" as N`.
 
 [fixture: whitespace-between-tokens/floating-note-quotes-kept]
 
@@ -1562,6 +1563,14 @@ stateDiagram-v2
   }
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/comment-before-the-header-at-the-first-column] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
@@ -1605,6 +1614,13 @@ stateDiagram-v2
   }
   Foo %%{init: {}}%%--> B
 ```
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### Colors
 
@@ -1815,6 +1831,35 @@ stateDiagram-v2
   note "line one
   line two" as N
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: multi-line-values/block-trailing-whitespace] [fixture:
+multi-line-values/block-trailing-tab] [fixture:
+multi-line-values/block-trailing-before-comment-line] [fixture:
+multi-line-values/block-trailing-before-directive-line] [fixture:
+multi-line-values/block-trailing-before-closed-directive] [fixture:
+multi-line-values/block-trailing-semicolon] [fixture:
+multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
+blocks: state no-break-space-at-line-ends] [test: accessibility blocks: state
+whitespace-before-line-separators-kept]
 
 ### Semicolons at the end of a style statement
 

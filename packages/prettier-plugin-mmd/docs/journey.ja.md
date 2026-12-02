@@ -849,6 +849,11 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照してください。
 物理行を結ぶコメント領域は、元の配置を保ちます。
+そのような領域では、対象にする版はどれも、`accDescr`、U+2028、`%% c`、改行、
+`{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 `;` があるだけでは、複数行に書かれた文をつなぐ妨げにはなりません。
 journey では文の区切りに `;` を使えず、
 そのような文の最初の行にはキーワードしかないので、行をつないでも、
@@ -856,6 +861,7 @@ journey では文の区切りに `;` を使えず、
 
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/accessibility-trivia-continuations]
+[test: journey keeps a comment region before a description opener]
 
 title と section では、値の空白が Db の一部なので、
 複数行の注釈類を含む配置を元のまま保ちます。
@@ -958,6 +964,41 @@ journey
   }
 ```
 
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: journey no-break-space-at-line-ends]
+[test: accessibility blocks: journey whitespace-before-line-separators-kept]
+
 ### トークンの間の空白
 
 上の規則が当てはまらない所では、文のトークンの間の空白の連続は空白 1 つにし、
@@ -1020,6 +1061,10 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/levels-around-sections]
 
 ヘッダーより前のコメント行は 1 桁目に置き、テキストの末尾のコメント行は、
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 改行を足して自分の行に残します。
 Prettier は、テキストの末尾に改行 1 つを置きます。
 最後のコメントの後に改行 1 つを置く形も、

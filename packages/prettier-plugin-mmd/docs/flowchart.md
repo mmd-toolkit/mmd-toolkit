@@ -1258,9 +1258,12 @@ after it into the style (`classDef a, b fill:red` gives `a` the style
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
 
-U+2028 and U+2029 after the `end` of a subgraph are whitespace to mermaid.js,
-and are dropped with the whitespace at the end of the line: `end`, U+2028, and a
-line break is printed as `end`.
+U+2028 and U+2029 after the `end` of a subgraph are whitespace to mermaid.js. No
+rule gives them a form at the end of a line: Prettier reads them as a line break
+in JavaScript and keeps them in YAML and Markdown. The released version drops
+them with the whitespace at the end of the line: `end`, U+2028, and a line break
+is printed as `end` (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: U+2028 after the `end` of a subgraph] [test: U+2029 and whitespace around
 it after the `end` of a subgraph]
@@ -2037,7 +2040,9 @@ value read from the next line.
 
 [fixture: accessibility-lines/next-line-values]
 
-A real comment or directive prevents compact joining. Keep the previous
+A real comment or directive prevents compact joining: every version that counts
+rejects `accTitle: %% actual comment` followed by `Comment-separated title` and
+the node `A` on separate lines. Keep the previous
 [Multi-line statements](#multi-line-statements) layout: continuation lines,
 including comment and directive lines, stand one level deeper than the keyword;
 the comment/directive text and the authored statement breaks remain. Other rules
@@ -2209,6 +2214,45 @@ flowchart LR
     Title after directive
   A[Continuation]
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text of a
+flowchart and of a swimlane diagram differently from one without them, so they
+stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: accessibility-lines/block-trailing-whitespace] [fixture:
+accessibility-lines/block-trailing-tab] [fixture:
+accessibility-lines/block-trailing-before-comment-line] [fixture:
+accessibility-lines/block-trailing-before-directive-line] [fixture:
+accessibility-lines/block-trailing-before-closed-directive] [fixture:
+accessibility-lines/block-trailing-semicolon] [fixture:
+accessibility-lines/block-trailing-text-on-brace-line] [fixture:
+accessibility-lines/swimlane-block-trailing-whitespace] [fixture:
+accessibility-lines/swimlane-block-trailing-tab] [fixture:
+accessibility-lines/swimlane-block-trailing-before-comment-line] [fixture:
+accessibility-lines/swimlane-block-trailing-before-directive-line] [fixture:
+accessibility-lines/swimlane-block-trailing-before-closed-directive] [fixture:
+accessibility-lines/swimlane-block-trailing-semicolon] [fixture:
+accessibility-lines/swimlane-block-trailing-text-on-brace-line] [test:
+accessibility blocks: flowchart no-break-space-at-line-ends] [test:
+accessibility blocks: flowchart whitespace-before-line-separators-kept] [test:
+accessibility blocks: swimlane no-break-space-at-line-ends] [test: accessibility
+blocks: swimlane whitespace-before-line-separators-kept]
 
 ### Multi-line statements
 
@@ -3084,7 +3128,10 @@ before the header too, where it starts the line. A comment belongs to no
 statement and takes the level of its neighbours.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block.
+Prettier prints the lines inside a block. The first column reads better than the
+written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/only-comment-in-subgraph] [fixture: comments/after-end]
 [fixture: comments/tab-indented-and-consecutive] [fixture:
@@ -3903,15 +3950,24 @@ by the part before the first `-`, since a `-` ends a keyword (`end-x` is `end`
 and `-x`). So `"end"`, `"x end"`, `"click"`, `"end-x"`, `"x _self"`,
 `"direction"`, a name with a `-` at its start or its end or two together
 (`"-a"`, `"a-"`, `"a--b"`), a name with a `.` or a letter outside ASCII, and a
-markdown string stay as written. A name that ends with `direction`, such as
-`"xdirection"` or `"my xdirection"`, stays in quotes whatever follows it: the
-lexer reads `direction`, white space (a line break too), and `TB`, `BT`, `RL`,
-`LR`, or `TD` as one line, which `subgraph xdirection` and a next line
-`TB --> C` would form. A word of that list that is only a part of a longer word,
-or stands after a `-`, a `_`, or a digit, does not keep a name in quotes: the
-versions of mermaid.js that count draw `x-end`, `x_end`, `x1click`, and `x_self`
-the same with and without quotes, so `subgraph "x_self"` is printed
-`subgraph x_self` (see
+markdown string stay as written.
+
+The names `"-a"` and `"direction"` in a flowchart, and `"-S"` and `"direction"`
+in a swimlane diagram, keep their quotes by the correction of
+[rule 3](./printed-form.md#3-a-spelling).
+
+[fixture: quotes/subgraph-names-that-need-quotes] [fixture:
+quotes/swimlane-name-starting-with-dash] [fixture:
+quotes/swimlane-name-direction]
+
+A name that ends with `direction`, such as `"xdirection"` or `"my xdirection"`,
+stays in quotes whatever follows it: the lexer reads `direction`, white space (a
+line break too), and `TB`, `BT`, `RL`, `LR`, or `TD` as one line, which
+`subgraph xdirection` and a next line `TB --> C` would form. A word of that list
+that is only a part of a longer word, or stands after a `-`, a `_`, or a digit,
+does not keep a name in quotes: the versions of mermaid.js that count draw
+`x-end`, `x_end`, `x1click`, and `x_self` the same with and without quotes, so
+`subgraph "x_self"` is printed `subgraph x_self` (see
 [Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
 A name that a word touches on its line (`subgraph "S"accDescr {}`) and a name
 that a comment follows (`subgraph "C" %% note`) keep their quotes, since a text

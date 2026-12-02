@@ -1300,7 +1300,10 @@ Its columns stay written except for the block-body margin adjustment in
 holds them as a part of the value. Boundaries needed for metadata or a required
 `title` take precedence. Slash comments are not moved before the header, where
 detection would reject them. A comment line before the header stands at column
-one.
+one. The first column reads better than the written indentation, for the reasons
+that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: eventmodeling/comments/comment-text-as-written] [test: an em space
 before a `//` comment after a statement of an eventmodeling diagram] [test: a

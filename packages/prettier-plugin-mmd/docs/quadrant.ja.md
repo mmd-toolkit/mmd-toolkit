@@ -225,8 +225,13 @@ quadrantChart
 
 ヘッダー `quadrantChart` は書かれたままに印字します。
 mermaid.js はこの大文字小文字だけを検出するので、印字側が選ぶものはありません。
-前後の空白は落とし、
-同じ行の後ろの文は自分の行に移します（[1 行 1 文](#1-行-1-文)を参照）。
+前後の空白は落とし、同じ行の後ろの文は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+自分の行に移します。
+[ER 図](./er.ja.md#1-行に-1-文)と
+[Gantt チャート](./gantt.ja.md#1-行に-1-文)も、
+ヘッダーと同じ行の文を自分の行に移します。
+[1 行 1 文](#1-行-1-文)を参照してください。
 Prettier は、行末の空白とタブを落とします。
 ヘッダー行の末尾からも空白とタブを落とす形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -236,6 +241,8 @@ Prettier は、行末の空白とタブを落とします。
 [fixture: header/comment-glued-to-the-header]
 [fixture: header/directive-after-the-header]
 [fixture: header/directive-glued-to-the-header]
+[fixture: header/unclosed-directive-kept]
+[fixture: statements-one-per-line/header-then-axis]
 
 入力
 ([header/comment-after-the-header-input.mmd](../tests/fixtures/quadrant/header/comment-after-the-header-input.mmd)):
@@ -449,10 +456,14 @@ mermaid.js は、点の中の改行を空白として読みます。
 複数行に書かれた点は、改行が字句解析器にとって空白である所で 1 行に印字します。
 コメント行か指令を含む点は、その改行を保ち、
 続きの列をそろえます（[複数行の文](#複数行の文)を参照）。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+[sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
 
 [fixture: points/line-breaks-joined]
 [fixture: points/line-break-with-a-comment-line-kept]
 [fixture: points/line-break-with-a-directive-kept]
+[fixture: points/comment-and-empty-line-kept]
 [fixture: multi-line-statements/point-over-lines-joined]
 [fixture: multi-line-statements/name-then-colon-on-the-next-line-joined]
 
@@ -629,7 +640,16 @@ mermaid.js の文書の例のとおりに、引用符なしで印字します。
 
 [fixture: quotes/texts-before-a-semicolon]
 
-それ以外の文字列と markdown 文字列は、書かれたまま印字します。
+閉じたディレクティブを含む点のテキストは、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
+
+[fixture: quotes/point-with-a-closed-directive]
+
+それ以外の文字列と markdown 文字列は、書かれたまま印字しますが、
+[規則 3](./printed-form.ja.md#3-綴り)が引用符なしで与える markdown 文字列と、
+引用符なしのテキストが持てない文字を持たない文字列は、
+リリース済みの版が引用符なしでは印字しません。
 引用符とテキストを残し、中の空白とタブの連なりは空白 1 つにして印字します。
 mermaid.js は `"L"` と `L`、`"a b"` と `a b` を同じテキストとして読みますが、
 文字列は引用符なしのテキストが持てないものを持てます。
@@ -1016,6 +1036,41 @@ quadrantChart
   }
 ```
 
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: quadrant no-break-space-at-line-ends]
+[test: accessibility blocks: quadrant whitespace-before-line-separators-kept]
+
 ### キーワードの大文字小文字
 
 キーワード `title`、`x-axis`、`y-axis`、`quadrant-1` から `quadrant-4` は、
@@ -1067,6 +1122,10 @@ quadrantChart
 Prettier がブロックの中の行をそう印字するためです。
 最後の文の後のコメント行は、その後ろに残ります。
 ヘッダーより前のコメント行は 1 列目に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 title、アクセシビリティのテキスト、説明ブロック、文字列の中の `%%` は、
 その文字です。
 点の角括弧の中の `%%` は、入力を拒否させます。

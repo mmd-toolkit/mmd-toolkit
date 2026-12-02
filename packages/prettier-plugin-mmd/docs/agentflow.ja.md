@@ -885,7 +885,9 @@ Markdown ラベルは矢印の間には印字できず、
 分割した文字の外側と閉じパイプの後を空白1つにします。
 分割形式があるのは通常辺と失敗辺だけです。
 文字列とmarkdownの種類、後続の裸の文字、分割ラベル内のセミコロン、
-パーセント文字と改行を保ちます。
+パーセント文字と改行を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が `A -- "first"second --> B` に与える
+`A -- firstsecond --> B` は、リリース済みの版が印字しません。
 別の文字列や参照辺の分割形式を補いません。
 mermaid.js は、分割ラベル内のセミコロンと改行を、
 閉じ矢印までラベルの文字として読みます。
@@ -1240,6 +1242,10 @@ agentflow-beta TB
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく、
 意味を足さない通常の区切りと最上位の空文を取り除きます。
 本文の空文は所属に影響するので独立した行に保ちます。
+`;` で区切られた文を、本文に残す空文も含めて別の行にするのは、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と
+[swimlane](./flowchart.ja.md#1-行に-1-文) の図も、各文を自分の行に置きます。
 flowとglobalの両方で、入れ子のendの後の空文も保ちます。
 globalの所属を平坦化しません。
 行の保持と、空のstyleに続く空の説明ブロックの同じ行の保持が優先します。
@@ -1361,7 +1367,13 @@ agentflow-beta TB
 最後の `end` だけがそうなります。
 `end` の間か後ろにある U+2028 と U+2029 は、空白です。
 Agentflow の `end` は、スペースとタブだけを取り、改行は取りません。
-残す行でも、ほかの行と同じように落とします。
+それらに、どの規則も形を与えません。
+Prettier は、それらを JavaScript では改行として読み、
+YAML と Markdown では残します。
+リリース済みの版は、残す行でも、ほかの行と同じように落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [fixture: semicolons/nested-closings-after-kept-line]
 [fixture: semicolons/nested-closings-style-space-after-kept-line]
@@ -1522,6 +1534,14 @@ agentflow-beta TB
   B
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/comments-align] [fixture: directives/directives-align]
+
 ### Directives
 
 除去で区切りが生まれないため、内容、順序、後続行の桁位置を保ちます。
@@ -1537,6 +1557,12 @@ Prettier がブロックの中の行をそう印字するためです。
 見出しの区切りの後のディレクティブは、後続文との接触の有無を保ち、
 本文へ移します。
 行の保持ですでに保つ行は分けません。
+
+後続の文を自分の行に移すのは、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と
+[swimlane](./flowchart.ja.md#1-行に-1-文) の図も、
+ヘッダーの区切り `;` の後の文を自分の行に置きます。
 
 [fixture: directives/header-directive-before-body]
 [fixture: directives/header-directive-touching-body]
@@ -1564,6 +1590,14 @@ EOFまで未閉鎖の末尾と、ディレクティブを止めるセミコロ�
 agentflow-beta TB
   %%{init: {}}%%A
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: directives/directives-align]
 
 ### Default size branches
 
@@ -1652,8 +1686,11 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 無視される `;` が別の `;` と隣り合い、行を書かれたまま残す場合も同じです。
 `accDescr {style:#x} direction LR;;` は、`flow` の中でも、先頭の桁に残します。
 字下げすると、mermaid.js が空の説明を読むからです。
-`;` がない場合や 1 つだけの場合は、これまでどおり、
-説明と方向を別の行に移します。
+`;` がない場合や 1 つだけの場合は、説明と方向を別の行に移します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従う形です。
+[flowchart](./flowchart.ja.md#1-行に-1-文)、[state](./state.ja.md#1-行に-1-文)、
+[ER](./er.ja.md#1-行に-1-文) の図も、
+閉じた説明ブロックの後の文を自分の行に置きます。
 
 [fixture: direction/verbatim-direction-description]
 [fixture: direction/verbatim-direction-description-in-flow]
@@ -1943,6 +1980,41 @@ agentflow-beta TB
     Title after directive
   A["Continuation"]
 ```
+
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: accessibility/block-trailing-whitespace]
+[fixture: accessibility/block-trailing-tab]
+[fixture: accessibility/block-trailing-before-comment-line]
+[fixture: accessibility/block-trailing-before-directive-line]
+[fixture: accessibility/block-trailing-before-closed-directive]
+[fixture: accessibility/block-trailing-semicolon]
+[fixture: accessibility/block-trailing-text-on-brace-line]
+[test: accessibility blocks: agentflow no-break-space-at-line-ends]
+[test: accessibility blocks: agentflow whitespace-before-line-separators-kept]
 
 ### Multiline statements and values
 
