@@ -323,9 +323,8 @@ so `style:#a;b[x]`, the line without that `;`, has the id `style:#ab`.
 node-text/ignored-semicolon-before-shape-kept-at-end-of-text]
 
 Elsewhere the `;` is left out with the whitespace around it: `style:#a ;[x]` is
-printed `style:#a[x]`, the same node. No rule gives this form, and it is a
-question of the list of undecided forms (D17), so the `;` is left out with the
-whitespace around it (see
+printed `style:#a[x]`, the same node. No rule gives this form. The `;` is left
+out with the whitespace around it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: node-text/ignored-semicolon-before-shape-dropped] [fixture:
@@ -407,7 +406,7 @@ A shape may stand alone, without a node text.
 The text of a shape is printed without the spaces and tabs at its ends: `a[ x ]`
 is printed `a[x]`. mermaid.js keeps them in the Db and draws the same node. A
 string is a string only right after the opener, so `a[ "x" ]` has the text `"x"`
-with its quotes, and `a["x"]` and `a[x]` have the same text, so a string whose
+with its quotes, and `a["x"]` and `a[x]` have the same text, and a string whose
 text is plain is printed without its quotes (see [Quotes](#quotes)); the padding
 of a text that would start with a quote once it is gone stays. A markdown
 string, a string that is not plain, and a text over lines stay as written, and a
@@ -490,8 +489,7 @@ quotes/dash-closer-after-a-directive-kept] [fixture:
 quotes/dash-opener-string-unquoted]
 
 The text of a node keeps its quotes where it holds a closed directive, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
-released version does not print.
+[rule 3](./printed-form.md#3-a-spelling) gives it without them.
 
 [fixture: directives/inside-a-text]
 

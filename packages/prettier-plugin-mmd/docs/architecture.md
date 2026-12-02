@@ -21,8 +21,8 @@ segments take precedence, though
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this gap the form printed by [sequence](./sequence.md#statements-one-per-line)
 and [ER](./er.md#statements-one-per-line) diagrams, placing the first statement
-of `architecture-beta%%{}%% group a` and its hidden prefix below the header; the
-released version does not print that form; never invent a glued keyword.
+of `architecture-beta%%{}%% group a` and its hidden prefix below the header;
+never invent a glued keyword.
 
 [fixture: architecture/hidden-boundaries/header-and-statement]
 
@@ -143,8 +143,7 @@ printed `a(x)`). A quoted text icon is an independent value, so print
 keep their contact, although
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
 each side of a directive between the keyword and ID, as for a comment between
-two things (`service %%{wrap}%% a`), and the released version does not print
-that form.
+two things (`service %%{wrap}%% a`).
 
 [fixture: architecture/global-directives/global-both-separated]
 
@@ -388,8 +387,7 @@ quotes/labels-with-tab-words-kept] [fixture:
 quotes/labels-with-quotes-beside-tab-words-kept]
 
 A service label that holds a closed directive keeps its quotes, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
-released version does not print.
+[rule 3](./printed-form.md#3-a-spelling) gives it without them.
 
 [fixture: quotes/service-label-with-a-closed-directive]
 
@@ -570,8 +568,8 @@ one space on each side (the row of rule 1 for another mark between two things:
 printed `A <--> B` and `A --- B`). Keep both actual marker characters, including
 `>--<`; their presence flags do not specify their glyphs. The Db of the pinned
 version gives `>--<` and `<-->` the same flags, and the versions that were run
-read and draw both alike, so no reason keeps the reversed glyph, and its row is
-in the list (D02). No-marker lines use the same spaces.
+read and draw both alike, so no reason keeps the reversed glyph. No-marker lines
+use the same spaces.
 
 [fixture: architecture/arrow-lines/arrow-both-markers]
 
@@ -3851,7 +3849,7 @@ deeper, as the comment does. Where the `{` follows the directive on its line,
 the line stays as written. Rule 2 gives no one form for the separator: the
 formatter, run on `accDescr`, a U+2028, and a comment, prints them as written in
 sequence, gantt, and journey, and prints a line break in radar, as it does in
-architecture, so a line break is printed (see
+architecture; a line break is printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 The line that holds the `{` after a comment or a directive stands at the level
@@ -3859,8 +3857,8 @@ of its statement. Of the 23 other diagram types that accept the form, c4, class,
 er, flowchart, gantt, journey, quadrant, requirement, sequence, state, timeline,
 and xychart print it one level deeper, with the comment line, and cynefin,
 gitgraph, info, ishikawa, packet, pie, radar, railroad, treemap, treeview, and
-wardley print it at the level of the statement. Rule 2 gives no one form for it,
-so the line that holds the `{` stands at the level of its statement.
+wardley print it at the level of the statement. Rule 2 gives no one form for it;
+the line that holds the `{` stands at the level of its statement.
 
 [fixture: architecture/description-blocks/opener-trivia] [test:
 architecture/description-blocks/keyword-u2028-before-directive-touching-comment]
@@ -3905,9 +3903,8 @@ the interior of a block that holds a directive:
 [flowchart](./flowchart.md#multi-line-values),
 [xychart](./xychart.md#empty-description-blocks), and
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
-breaks, but their documents give that form no reason, and it is a question of
-the list of undecided forms (D34), so their printing is no decided form, and the
-contents and line breaks are kept as written (see
+breaks, but their documents give that form no reason. The contents and line
+breaks are kept as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Ordinary description body and standalone comment lines align one level inside
 the statement, since the Db removes indentation after LF. Keep line breaks and
@@ -3917,9 +3914,9 @@ end of a line the form none, and neither the Db of the pinned version nor the
 figure of a version that counts changes without the spaces and tabs at the end
 of a line of text (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the released version keeps
-them as written, which rule 1 does not give. The released version keeps them as
-written also in the places where they meet another rule, which
+so the form of rule 1 is the one without them. The formatter keeps them as
+written, which rule 1 does not give. The formatter keeps them as written also in
+the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
@@ -3927,8 +3924,8 @@ the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of a line of text,
 such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
+JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
+and drops it at the end of the last line of text (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The whitespace at the end of the last line of text is dropped where the closer
 stands on a line of its own, and is printed as one space where the closer
@@ -3938,15 +3935,15 @@ block and stand one level inside the statement. Rule 1 keeps the line breaks
 between the lines of text, since mermaid.js keeps them in the value and joining
 two lines changes the description, and the row Blank lines of rule 1 gives the
 empty lines among them: a run of them becomes one, and none stands at the start
-or the end of the block. The released version keeps a run of empty lines and the
-empty lines at the start and the end of the block as written, which that row
-does not give. Directives and shared removed comment regions keep their complete
-source. A separate closer aligns with the statement; the first closing brace
-still ends the value. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the closer that level, as Prettier prints the closing line at the level of
-the line that opens a block: the line that holds the `{` is the statement's line
-or, where a comment or a directive stands before the `{`, a later line at the
-level of the statement.
+or the end of the block. The formatter keeps a run of empty lines and the empty
+lines at the start and the end of the block as written, which that row does not
+give. Directives and shared removed comment regions keep their complete source.
+A separate closer aligns with the statement; the first closing brace still ends
+the value. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+closer that level, as Prettier prints the closing line at the level of the line
+that opens a block: the line that holds the `{` is the statement's line or,
+where a comment or a directive stands before the `{`, a later line at the level
+of the statement.
 
 [fixture: architecture/description-blocks/blank-line-run-kept] [fixture:
 architecture/description-blocks/brace-on-a-later-line]

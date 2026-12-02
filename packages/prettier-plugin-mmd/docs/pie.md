@@ -477,20 +477,20 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of a line of text,
 such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
+JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
+and drops it at the end of the last line of text (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
 the line breaks between the lines of text, since mermaid.js keeps them in the
 value and joining two lines changes the description, and the row Blank lines of
 rule 1 gives the empty lines among them: a run of them becomes one, and none
-stands at the start or the end of the block. The released version keeps a run of
-empty lines and the empty lines at the start and the end of the block as
-written, which that row does not give. A line of whitespace only becomes an
-empty line. The whitespace at the end of the last line of text is dropped where
-the closer stands on a line of its own, and is printed as one space where the
-closer follows it on that line. A separate `}` aligns with its statement.
+stands at the start or the end of the block. The formatter keeps a run of empty
+lines and the empty lines at the start and the end of the block as written,
+which that row does not give. A line of whitespace only becomes an empty line.
+The whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
+follows it on that line. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,

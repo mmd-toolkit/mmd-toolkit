@@ -401,10 +401,10 @@ mermaid.js reads `card8(-x)` as it reads `card8(-"x")`. A label with a `:` and a
 [rule 3](./printed-form.md#3-a-spelling): without them, `A[aStyle:#x;yb]` looks
 like a card that holds a style. A markdown string stays as written, though
 [rule 3](./printed-form.md#3-a-spelling) gives its text without the quotes of
-the markdown string, which the released version does not print. Directives
-between the string and the dash change nothing, since mermaid.js removes them
-before it reads the text: `card7("x"%%{init: {}}%%-)` keeps its quotes, and
-`card9(-%%{init: {}}%%"y z")` loses them.
+the markdown string. Directives between the string and the dash change nothing,
+since mermaid.js removes them before it reads the text:
+`card7("x"%%{init: {}}%%-)` keeps its quotes, and `card9(-%%{init: {}}%%"y z")`
+loses them.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:
@@ -413,8 +413,7 @@ quotes/dash-opener-string-unquoted] [fixture:
 line-rule-and-kept-lines/lex-label-style-rule-upper]
 
 A card label that holds a closed directive keeps its quotes, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
-released version does not print.
+[rule 3](./printed-form.md#3-a-spelling) gives it without them.
 
 [fixture: quotes/card-label-with-a-closed-directive]
 
@@ -1247,17 +1246,17 @@ node (see [Indentation](#indentation)). Unlike a
 [mindmap](./mindmap.md#line-separators), which writes a line break there, the
 printer keeps the separator, because it is one character of the indentation of
 the next node and keeping it rebuilds no comment region. Writing a line break
-and one more space would give the same Db, so
+and one more space would give the same Db. The separator is kept, though
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this gap the line break and counted indentation printed by a
-[mindmap](./mindmap.md#line-separators); the released version does not print
-that form. The same holds on a line that holds a `;`: the node after the
-separator is a line of its own, so `S[x]%% c;`, U+2028, and ` T` print the
-comment, the separator, and `T` as an item, and the `;` in the comment does not
-join `T` to the line. A comment line (`%% c\u2029   A`) is removed with the text
-up to the line feed, so `A` there is part of the comment; the printer aligns the
-comment line and keeps its text. A separator after a class text and before the
-line feed ends the class outside its value and is dropped (`:::c\u2028`).
+[mindmap](./mindmap.md#line-separators). The same holds on a line that holds a
+`;`: the node after the separator is a line of its own, so `S[x]%% c;`, U+2028,
+and ` T` print the comment, the separator, and `T` as an item, and the `;` in
+the comment does not join `T` to the line. A comment line (`%% c\u2029   A`) is
+removed with the text up to the line feed, so `A` there is part of the comment;
+the printer aligns the comment line and keeps its text. A separator after a
+class text and before the line feed ends the class outside its value and is
+dropped (`:::c\u2028`).
 
 [test: kanban: comment-ls-split-count] [test: kanban:
 div-between-real-comments-ls-node] [test: kanban:

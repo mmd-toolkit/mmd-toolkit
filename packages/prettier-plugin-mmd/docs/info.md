@@ -238,9 +238,9 @@ end of a line the form none, and neither the Db of the pinned version nor the
 figure of a version that counts changes without the spaces and tabs at the end
 of a line of text (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the released version keeps
-them as written, which rule 1 does not give. The released version keeps them as
-written also in the places where they meet another rule, which
+so the form of rule 1 is the one without them, and the formatter keeps them as
+written, which rule 1 does not give. The formatter keeps them as written also in
+the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
@@ -248,19 +248,19 @@ the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of a line of text,
 such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
+JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
+and drops it at the end of the last line of text (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Rule 1 keeps the line breaks between the lines of text, as it keeps each line
 inside a block on a line of its own, and the row Blank lines of rule 1 gives the
 empty lines among them: a run of them becomes one, and none stands at the start
-or the end of the block. The released version keeps a run of empty lines and the
-empty lines at the start and the end of the block as written, which that row
-does not give. The whitespace at the end of the last line of text is dropped
-where the closer stands on a line of its own, and is printed as one space where
-the closer follows it on that line. Directives and shared removed comment
-regions keep their complete source. Quotes and backslashes do not protect the
-first closing brace.
+or the end of the block. The formatter keeps a run of empty lines and the empty
+lines at the start and the end of the block as written, which that row does not
+give. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Directives and shared removed comment regions keep
+their complete source. Quotes and backslashes do not protect the first closing
+brace.
 
 [fixture: info/description-blocks/blank-lines-at-the-ends-kept] [fixture:
 info/blank-lines/blank-values-kept] [fixture:
@@ -758,15 +758,14 @@ Keep the complete prefix whenever textBeforeHeader holds a hidden form,
 including leading LF, comment columns, passed bare-line trivia, second-scan
 forms and real/hidden order: every version that counts that accepts the written
 text rejects removing the leading LF from a hidden YAML block whose body is
-`x: [`, but for a prefix containing only a directive,
+`x: [`, but a prefix containing only a directive is also kept complete, though
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), Blank lines, gives
-no blank line at the start of the text, which the released version does not
-print. Real frontmatter supplies YAML properties to mermaid.js and a following
-hidden YAML block does not, so the blocks keep their order. If the hidden block
-contains configuration, swapping the blocks would enable previously ignored
-settings. Passed percent-brace/unclosed lines remain shared Comments without
-duplicate printing. A prefix containing only ordinary passed comments uses the
-shared root path.
+no blank line at the start of the text. Real frontmatter supplies YAML
+properties to mermaid.js and a following hidden YAML block does not, so the
+blocks keep their order. If the hidden block contains configuration, swapping
+the blocks would enable previously ignored settings. Passed
+percent-brace/unclosed lines remain shared Comments without duplicate printing.
+A prefix containing only ordinary passed comments uses the shared root path.
 
 [fixture: info/retained-prefix/prefix-leading-lf-kept]
 

@@ -6,8 +6,8 @@ How prettier-plugin-mmd formats a quadrant chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. A quadrant chart is a header followed
 by statements. Unlike in an XY chart, the whitespace between the words of a text
-without quotes is in the Db, and the figure is the same without a run of it, so
-a run is printed as one space (see
+without quotes is in the Db, and the figure is the same without a run of it; a
+run is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and the rules choose the form of what lies around the texts: the indentation,
 the keywords, the arrow, the brackets, and the commas.
@@ -512,9 +512,9 @@ styles/style-text-as-written]
 
 `classDef` is followed by one space, the name of the class, one space, and the
 styles, which are laid out as those of a point. The grammar counts one
-whitespace character after the keyword and one after the name, so one space is
+whitespace character after the keyword and one after the name, and one space is
 the only form; the whitespace after the name belongs to the first style in the
-tree, and the Db drops it, so more than one space becomes one.
+tree, and the Db drops it; more than one space becomes one.
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs] [fixture:
@@ -616,8 +616,7 @@ is printed `quadrant-1 A`.
 [fixture: quotes/texts-before-a-semicolon]
 
 The text of a point keeps its quotes where it holds a closed directive, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
-released version does not print.
+[rule 3](./printed-form.md#3-a-spelling) gives it without them.
 
 [fixture: quotes/point-with-a-closed-directive]
 
@@ -625,10 +624,10 @@ Any other string and a markdown string are printed as written: their quotes and
 their text, with a run of spaces and tabs inside them printed as one space,
 though [rule 3](./printed-form.md#3-a-spelling) gives a markdown string, and a
 string that holds no character that a text without quotes cannot hold, without
-quotes, which the released version does not print. mermaid.js reads `"L"` and
-`L`, and `"a b"` and `a b`, as the same text, but a string can hold what a text
-without quotes cannot (`"a: b"` has a colon, which a text without quotes is
-rejected for), so the quotes of such a text stay, and a quote is never added.
+quotes. mermaid.js reads `"L"` and `L`, and `"a b"` and `a b`, as the same text,
+but a string can hold what a text without quotes cannot (`"a: b"` has a colon,
+which a text without quotes is rejected for), so the quotes of such a text stay,
+and a quote is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/plain-texts-without-quotes] [fixture:
@@ -1008,8 +1007,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of the last line of
 text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
+line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, the figure differs as it does for spaces and
 tabs, so it stays as written.

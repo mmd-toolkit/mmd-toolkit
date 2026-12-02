@@ -1345,8 +1345,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of the last line of
 text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
+line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, the figure differs as it does for spaces and
 tabs, so it stays as written.

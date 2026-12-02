@@ -233,10 +233,10 @@ Prettier がブロックの中の行を印字する形です。
 
 子孫は独立して木の深さを使い、
 見出しとディレクティブの組として保つ根はその接続を保ちますが、
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの隙間に与える、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)はこの隙間に、
 [flowchart](./flowchart.ja.md#1-行に-1-文) や [ER 図](./er.ja.md#1-行に-1-文)
 の見出し行の文と同じく `ishikawa %%{init: {}}%%R` のディレクティブと根を見出しの
-1 段下の独立した行に置く形は、リリース済みの版が印字しません。
+1 段下の独立した行に置く形を与えます。
 根のない本文のコメントとディレクティブも、同じ本文の深さを使います。
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
@@ -450,10 +450,10 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 [fixture: ishikawa/standalone-directives/header-touching-prefix-spaced-directive]
 
 根に接するディレクティブは、書かれた見出しと根の組全体を保ちますが、
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの隙間に与える、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)はこの隙間に、
 [flowchart](./flowchart.ja.md#1-行に-1-文) や [ER 図](./er.ja.md#1-行に-1-文)
 の見出し行の文と同じく `ishikawa %%{init: {}}%%R` のディレクティブと根を見出しの
-1 段下の独立した行に置く形は、リリース済みの版が印字しません。
+1 段下の独立した行に置く形を与えます。
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 [fixture: ishikawa/standalone-directives/header-directive-touching-root]

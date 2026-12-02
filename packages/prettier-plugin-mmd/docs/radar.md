@@ -46,16 +46,15 @@ prints it without the directive, and the directive stands after the space of
 that rule. The kind of the colon after a header is not plain from the steps of
 rule 1 (see [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)):
 it gives the header word no value, and in the printed form no text of its line
-follows it. So no kind is assumed for it, no rule gives the whitespace before
-it, and nothing is printed between the header word, a directive and the colon
+follows it. So no kind is assumed for it, and no rule gives the whitespace
+before it. Nothing is printed between the header word, a directive and the colon
 (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Two directives in one gap touch each other in a flowchart, and the gap keeps
 whether it holds whitespace at the end of a line (`A %%{x}%% %%{y}%%` stays as
-written), but in it these are a question of the list of undecided forms (D50),
-so no rule gives the contact of two directives, and two directives touch each
-other before a colon, and with no colon keep whether whitespace separates them,
-a run becoming one space (see
+written). No rule gives the contact of two directives, and two directives touch
+each other before a colon, and with no colon keep whether whitespace separates
+them, a run becoming one space (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The colon stays before an unclosed directive too: `radar-beta:%%{x y`, a line
 break, and `axis North` stay as written, since mermaid.js takes the directive
@@ -335,9 +334,7 @@ Prettier prints a comment line at the level of the lines around it. No rule
 gives the line breaks that hold a directive, or the other authored entry
 newlines of a commented list, which stay as written:
 [xychart](./xychart.md#multi-line-statements) keeps the line breaks that hold a
-comment or a directive, but in it this is a question of the list of undecided
-forms (D45), so its printing is no decided form, and the line breaks are kept as
-written (see
+comment or a directive. The line breaks are kept as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Hidden boundaries, value lines and protected semicolon segments remain written,
 including their continuation columns. No continuation indentation is added
@@ -669,8 +666,8 @@ before a comment that stands after something on its line, as Prettier prints
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items say what the released version prints for the gaps and the characters
-that the rules do not decide, and a form that the other diagram types print
+other items say what the formatter prints for the gaps and the characters that
+the rules do not decide, and a form that the other diagram types print
 differently is printed as those items state (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
@@ -2406,8 +2403,8 @@ before a comment that stands after something on its line, as Prettier prints
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items say what the released version prints for the gaps and the characters
-that the rules do not decide, and a form that the other diagram types print
+other items say what the formatter prints for the gaps and the characters that
+the rules do not decide, and a form that the other diagram types print
 differently is printed as those items state (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
@@ -3501,10 +3498,10 @@ surrounding space. Rule 1 gives it: Prettier prints braces that hold nothing
 without whitespace inside (`x = { }` is printed `x = {};`, in the table of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where the interior
 holds a directive and whitespace, as in `accDescr {%%{init: {}}%% }`, the
-released version prints whitespace inside the braces. Plain opener whitespace
-joins; real trivia keeps its break. Rule 1 gives the joining: a line break
-between a keyword and the `{` that opens a block becomes one space, as Prettier
-prints `class A`, a line break, and `{}` as `class A {}`. A block on one line is
+formatter prints whitespace inside the braces. Plain opener whitespace joins;
+real trivia keeps its break. Rule 1 gives the joining: a line break between a
+keyword and the `{` that opens a block becomes one space, as Prettier prints
+`class A`, a line break, and `{}` as `class A {}`. A block on one line is
 printed in the form with the colon: the formatter, run on a flowchart, prints
 `accDescr`, an empty line, and `{ Words }` as `accDescr: Words`, which
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)
@@ -3518,9 +3515,8 @@ gives the interior of a block that holds a directive:
 [flowchart](./flowchart.md#multi-line-values),
 [xychart](./xychart.md#empty-description-blocks), and
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
-breaks, but their documents give that form no reason, and it is a question of
-the list of undecided forms (D34), so their printing is no decided form, and the
-block's contents and line breaks are kept as written (see
+breaks, but their documents give that form no reason. The block's contents and
+line breaks are kept as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Ordinary description body and standalone comment lines align one level inside
 the statement: the Db removes indentation after LF, so
@@ -3532,9 +3528,9 @@ Rule 1 gives the end of a line the form none, and neither the Db of the pinned
 version nor the figure of a version that counts changes without the spaces and
 tabs at the end of a line of text (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the released version keeps
-them as written, which rule 1 does not give. The released version keeps them as
-written also in the places where they meet another rule, which
+so the form of rule 1 is the one without them. The formatter keeps them as
+written, which rule 1 does not give. The formatter keeps them as written also in
+the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
@@ -3542,18 +3538,18 @@ the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of a line of text,
 such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
+JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
+and drops it at the end of the last line of text (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
 them in the value and joining two lines changes the description, and the row
 Blank lines of rule 1 gives the empty lines among them: a run of them becomes
-one, and none stands at the start or the end of the block. The released version
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written, which that row does not give. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. Align a
-separate opener or closer with the statement.
+one, and none stands at the start or the end of the block. The formatter keeps a
+run of empty lines and the empty lines at the start and the end of the block as
+written, which that row does not give. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. Align a separate
+opener or closer with the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -4076,8 +4072,7 @@ trimming handles value edges. Keep comment tails, physical value continuations,
 directive/hidden interiors, protected segments and retained prefixes. Hidden
 closer padding remains before another statement, where it can decide acceptance.
 At the end of the text the versions that were run accept the text with and
-without it and draw them alike, so there it stays as written without a reason,
-and its row stays in the list (D39).
+without it and draw them alike. There it stays as written without a reason.
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 

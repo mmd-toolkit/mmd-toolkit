@@ -229,9 +229,8 @@ group stays attached, though
 this gap the form of a header-line statement in a
 [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line), putting the directive and root of
-`ishikawa %%{init: {}}%%R` on their own depth-one line below the header; the
-released version does not print that form. Comments and directives in a rootless
-body use the same body level.
+`ishikawa %%{init: {}}%%R` on their own depth-one line below the header.
+Comments and directives in a rootless body use the same body level.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 
@@ -449,8 +448,7 @@ A directive touching root text retains the whole written header group, though
 this gap the form of a header-line statement in a
 [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line), putting the directive and root of
-`ishikawa %%{init: {}}%%R` on their own depth-one line below the header; the
-released version does not print that form.
+`ishikawa %%{init: {}}%%R` on their own depth-one line below the header.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root] [fixture:
 ishikawa/standalone-directives/header-directive-touching-root] [fixture:

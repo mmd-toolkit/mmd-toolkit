@@ -192,8 +192,8 @@ mermaid.js の文書もそう書いているためです（`a b c`、`a["A label
 
 [fixture: rows/documentation-row-with-widths] [fixture: rows/space-in-a-row]
 
-そのため、1 行にあるノードの文（幅、形、辺も含む）と `space` の連なりは、
-その行に残し、文の間は空白 1 つにします。
+1 行にあるノードの文（幅、形、辺も含む）と `space` の連なりは、その行に残し、
+文の間は空白 1 つにします。
 連なりの中の 2 つの文の間の改行は、書かれた場所に残し、空行は 1 つにします。
 それ以外の文は自分の行に置きます。
 `columns` の文、composite の見出し、`end`、`classDef`、`class`、`style`、
@@ -400,7 +400,7 @@ block-beta
 
 `columns` の後には、その数か `auto` を、空白 1 つで続けます。
 間に書かれた空白（タブ、改行）はどれも同じです。
-mermaid.js はそこのどの空白も同じに読むので、形は 1 行になります。
+mermaid.js はそこのどの空白も同じに読み、形は 1 行になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードとその後ろのものの間に空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
@@ -502,7 +502,7 @@ mermaid.js は向きの後の空白と、
 `( up)` の向きは ` up`）、そこの空白は Db に入ります。
 `,` がないことも Db に入ります（`(rightdown)` の向きは `right` と `down`
 です）。
-`,` の後の空白はどの向きにも入らないので、空白 1 つにします。
+`,` の後の空白はどの向きにも入らず、空白 1 つにします。
 `(right,down)` と `(right, down)` は `(right, down)` になります。
 規則 1 も、コンマの後ろに空白 1 つを与えます。
 詳しくは [記号の横の空白](./printed-form.ja.md#1-記号の横の空白)
@@ -529,7 +529,7 @@ mermaid.js は向きの後の空白と、
 最初の方向の前、`,` の前、`)` の前では、コメント行とディレクティブの行は、
 第 1 列か字下げされた、書かれた位置のままで、次の行も字下げしません。
 そこの空白は Db にあるからです（上を参照）。
-`,` の後では、そこの空白はどの方向にも入らないので、
+`,` の後では、そこの空白はどの方向にも入らず、
 コメント行やディレクティブの行と次の行を 1 段深く置きます。
 方向の行にあるディレクティブは、`(` の後、`,` の前、`)` の前では、
 そこの空白が Db にあるので、接しているか離れているかを書かれたまま残します。
@@ -756,8 +756,7 @@ block-beta
 
 `classDef`、`style`、`class` の後には、空白 1 つ、クラスの名前か id、
 空白 1 つを置きます。
-キーワードの後と最初のスタイルの前の空白は Db に入らないので、
-空白 1 つにします。
+キーワードの後と最初のスタイルの前の空白は Db に入らず、空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードとその後ろのものの間と、続く値の間に空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字し、
@@ -932,7 +931,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [test: a no-break space between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [test: U+2003 between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 
-`class` 文のクラス名は語として読むので、
+`class` 文のクラス名は語として読み、
 中の空白とタブの連なりは空白 1 つにして印字します。
 `class A c   d` は `class A c d` と印字します。
 この節の初めに書いたとおり、Db は変わりますが、
@@ -1138,7 +1137,6 @@ block-arrow の方向は、`,` の後の空白を除いて原文のままです�
 複合ブロックの中に `%%` と `c` の 2 つのノードが加わるからです。
 改行に置き換えると、同じ図を描きます。
 どの規則も、この U+2028 の印字の形を決めません。
-そのため、
 書かれたまま残します（詳しくは
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照）。

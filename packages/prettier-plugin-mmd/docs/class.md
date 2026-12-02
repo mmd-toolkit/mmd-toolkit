@@ -566,8 +566,8 @@ A style that starts with the `:` is printed as any other: one space after the
 U+2028 and U+2029 after the `}` that closes a class body or a namespace are
 whitespace to mermaid.js. No rule gives them a form at the end of a line:
 Prettier reads them as a line break in JavaScript and keeps them in YAML and
-Markdown. The released version drops them with the whitespace at the end of the
-line (see
+Markdown. The formatter drops them with the whitespace at the end of the line
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: U+2029 after the `}` of a class body] [test: U+2028 after the `}` of a
@@ -1387,8 +1387,7 @@ the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
 `class Alpha {` and `Word %% c` on the next lines, while a name inside the body
 keeps its backquotes on a line with a comment, although
 [rule 3](./printed-form.md#3-a-spelling) gives a name on a line that holds a
-comment or a directive without backquotes, which the released version does not
-print.
+comment or a directive without backquotes.
 
 [fixture: quotes/name-before-a-body-with-a-comment-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-as-written]
@@ -1595,8 +1594,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of the last line of
 text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
+line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, the figure differs as it does for spaces and
 tabs, so it stays as written.

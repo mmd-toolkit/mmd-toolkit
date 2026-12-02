@@ -1683,8 +1683,8 @@ characters as escapes too (see
   dropped. A block header other than a box, `loop x`, U+2028, and ` ;` for one,
   is trimmed by mermaid.js. No rule gives the character a form at the end of a
   line: Prettier reads it as a line break in JavaScript and keeps it in YAML and
-  Markdown. The released version drops it with the whitespace at the end of its
-  text (see
+  Markdown. The formatter drops it with the whitespace at the end of its text
+  (see
   [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [test: U+2028 at the end of the text of a box] [test: whitespace around U+2028
@@ -1769,7 +1769,7 @@ characters as escapes too (see
   a word argument, as in `%%{wrap foo`, the character is whitespace to the
   directive, as a space and a line break are, and the next line goes on the line
   of the directive; there, rule 1 drops the character at the end of a line, and
-  the released version keeps it as written, which rule 1 does not give (see
+  the formatter keeps it as written, which rule 1 does not give (see
   [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
   This holds in every diagram type.
 
@@ -1794,8 +1794,8 @@ characters as escapes too (see
 
 - After the `end` of a block, which is not kept: mermaid.js reads the character
   there as whitespace. No rule gives it a form: Prettier reads it as a line
-  break in JavaScript and keeps it in YAML and Markdown. The released version
-  drops it: `end`, U+2028, and a line break is printed as `end` (see
+  break in JavaScript and keeps it in YAML and Markdown. The formatter drops it:
+  `end`, U+2028, and a line break is printed as `end` (see
   [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [test: U+2028 after the `end` of a block of a sequence diagram] [test: U+2029
@@ -1807,9 +1807,9 @@ characters as escapes too (see
   printed as `accDescr: style: x` and `end #;` on lines of their own, with the
   character dropped. mermaid.js reads the character there as whitespace. No rule
   gives it a form: Prettier reads it as a line break in JavaScript and keeps it
-  in YAML and Markdown. The released version drops it, as it does in the item
-  After the `end` of a block and before an `end` that has no comment or a `%%`
-  comment (see
+  in YAML and Markdown. The formatter drops it, as it does in the item After the
+  `end` of a block and before an `end` that has no comment or a `%%` comment
+  (see
   [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [test: U+2029 between an accDescr block and an end whose comment ends in `#;`,
@@ -1872,8 +1872,7 @@ rule ignores in, is printed as written: a `;` after a directive that is not
 closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
 (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), although
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and what it takes (`participant B`), and the released version
-does not print that spacing inside the protected line.
+between a keyword and what it takes (`participant B`).
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-06349fee] [corpus
 fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
@@ -2281,8 +2280,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of the last line of
 text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
+line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, the figure differs as it does for spaces and
 tabs, so it stays as written.
@@ -2314,8 +2313,7 @@ because changing it would change the diagram or the input would be rejected:
   are rejected when split; see
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
   although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-  space between a keyword and what it takes (`participant B`), and the released
-  version does not print that spacing inside the protected line;
+  space between a keyword and what it takes (`participant B`);
 
   [fixture: statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 

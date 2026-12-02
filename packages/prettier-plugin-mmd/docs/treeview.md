@@ -2471,13 +2471,13 @@ compaction, retain the `;` and use the empty block layout.
 description-blocks/block-ignored-semicolon-interior]
 
 For blocks that keep their braces, put one space between `accDescr` and `{`,
-even when originally touching, to distinguish the keyword from its body; for
-`accDescr%%{init: {}}%%{│}`, however, [rule 3](./printed-form.md#3-a-spelling)
-gives `accDescr%%{init: {}}%%: │`, since it takes the spelling used at least
-twice as often as any other in the documentation of the pinned mermaid.js (three
-colon descriptions and no equivalent one-line blocks), and the released version
-does not print that form. Prettier puts one space before the brace that opens a
-block, so plain whitespace between `accDescr` and `{` becomes one space under
+even when originally touching, to distinguish the keyword from its body.
+`accDescr%%{init: {}}%%{│}` stays as written, though
+[rule 3](./printed-form.md#3-a-spelling) gives `accDescr%%{init: {}}%%: │`,
+since it takes the spelling used at least twice as often as any other in the
+documentation of the pinned mermaid.js (three colon descriptions and no
+equivalent one-line blocks). Prettier puts one space before the brace that opens
+a block, so plain whitespace between `accDescr` and `{` becomes one space under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join plain opener
 whitespace, align ordinary body lines one step inside the statement, and
 preserve trivia contents.
@@ -2651,9 +2651,9 @@ Rule 1 gives the end of a line the form none, and neither the Db of the pinned
 version nor the figure of a version that counts changes without the spaces and
 tabs at the end of a line of text (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the released version keeps
-them as written, which rule 1 does not give. The released version keeps them as
-written also in the places where they meet another rule, which
+so the form of rule 1 is the one without them, and the formatter keeps them as
+written, which rule 1 does not give. The formatter keeps them as written also in
+the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
@@ -2661,8 +2661,8 @@ the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of a line of text,
 such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
+JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
+and drops it at the end of the last line of text (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: description-blocks/block-trailing-whitespace] [fixture:

@@ -1219,8 +1219,8 @@ Db が 2 行目以降の余白を持つので、
 Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じく、
 2 行目以降を書かれたまま残します。
 2 行目以降の揃え方は、規則 1 が与える形ではありません。
-2 行目以降がどの形になるかは、決まっていない形の一覧（D35）の問いで、
-対象になる段落の 2 行目以降は、`note` の行より 1 段深く置きます（詳しくは、
+対象になる段落の 2 行目以降は `note` の行より 1 段深く置き、
+それ以外の 2 行目以降は書かれた余白を保ちます（詳しくは、
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照）。
 mermaid.js が余白を切る 1 行目は、規則 1 のブロックの中の行で、
@@ -1962,7 +1962,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 どの規則も形を与えません。
 Prettier は、それを JavaScript では行末から取り除き、
 YAML と Markdown では残します。
-リリース済みの版はそれを落とします。
+整形器はそれを落とします。
 詳しくは
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照してください。
@@ -2148,7 +2148,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [test: accessibility revisions: state next-line-direction-crlf]
 [test: accessibility revisions: state next-line-direction-nbsp]
 
-そのため、`classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
+`classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
 [flowchart](./flowchart.ja.md#トークンの間の空白) と
 [treemap](./treemap.ja.md#style-gaps) の図と同じ空白 1 つを
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えるので、
@@ -2432,10 +2432,9 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
 - U+2028 か U+2029 を含む行。
 
-- セミコロン行かコメントで結合される領域の保護対象の文ですが、
-  [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-  遷移の矢印を 2 つのものの間の記号として両側に空白 1 つを与え、
-  リリース版は保護された遷移の中ではその空白を印字しません。
+- セミコロン行かコメントで結合される領域の保護対象の文。
+  ただし、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+  遷移の矢印を 2 つのものの間の記号として両側に空白 1 つを与えます。
 
   [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 

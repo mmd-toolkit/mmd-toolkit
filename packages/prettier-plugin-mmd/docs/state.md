@@ -1139,10 +1139,9 @@ the Db of the written note, but it draws the same figure. Since the Db keeps the
 margins of the later lines,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps those lines as
 written, as Prettier keeps the text inside a template literal of JavaScript, and
-the alignment of a later line is not the form that rule 1 gives. Which form the
-later lines get is a question of the list of undecided forms (D35), and the
-later lines of an eligible paragraph stand one level deeper than the line of
-`note` (see
+the alignment of a later line is not the form that rule 1 gives; the later lines
+of an eligible paragraph stand one level deeper than the line of `note`, and the
+other later lines keep their margins as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The first line, whose margin mermaid.js trims, is a line inside a block of rule
 1, one level deeper than the line of `note`. Both texts of each fixture of this
@@ -1847,8 +1846,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of the last line of
 text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
+line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, the figure differs as it does for spaces and
 tabs, so it stays as written.
@@ -2024,10 +2023,9 @@ the configured line ending and continuation indentation.
 [test: accessibility revisions: state next-line-direction-crlf] [test:
 accessibility revisions: state next-line-direction-nbsp]
 
-So `classDef c` followed by a line `fill:red` is printed as
-`classDef c fill: red`, since
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-the same one-space gap before the first style as in
+`classDef c` followed by a line `fill:red` is printed as `classDef c fill: red`,
+since [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives the same one-space gap before the first style as in
 [flowchart](./flowchart.md#whitespace-between-tokens) and
 [treemap](./treemap.md#style-gaps) diagrams; a line `B --> C` after `classDef a`
 is a style of `a`, not a transition, and the printed text shows it.
@@ -2299,9 +2297,7 @@ diagram or the input would be rejected:
 
 - a statement protected by a semicolon line or a joining comment region,
   although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-  space on each side of a transition arrow, as another mark between two things,
-  and the released version does not print that spacing inside a protected
-  transition;
+  space on each side of a transition arrow, as another mark between two things;
 
   [fixture:
   statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]

@@ -624,16 +624,14 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 `set "B"%%{init: {}}%%` は `set B%%{init: {}}%%` と印字し、
 `set "B" %% c` は引用符を保ちます。
 `;` のある行など、プリンターが書かれたまま印字する行の名前とラベルも同じですが、
-[規則 3](./printed-form.ja.md#3-綴り)がその名前に与える引用符なしの形は、
-リリース済みの版が印字しません。
+[規則 3](./printed-form.ja.md#3-綴り)はその名前に引用符なしの形を与えます。
 
 [fixture: quotes/explicit-text-as-written]
 [fixture: quotes/names-before-a-comment-as-written]
 [fixture: quotes/texts-on-a-kept-line-as-written]
 
 閉じたディレクティブを含む集合の名前は、引用符を保ちますが、
-[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
-リリース済みの版が印字しません。
+[規則 3](./printed-form.ja.md#3-綴り)は引用符なしの形を与えます。
 
 [fixture: directives/directive-in-value]
 

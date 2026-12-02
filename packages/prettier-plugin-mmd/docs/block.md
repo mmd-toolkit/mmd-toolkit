@@ -181,7 +181,7 @@ nodes and `space` blocks on one line stays on that line (see
 
 [fixture: rows/documentation-row-with-widths] [fixture: rows/space-in-a-row]
 
-So a run of node statements, with their widths, shapes, and links, and `space`
+A run of node statements, with their widths, shapes, and links, and `space`
 statements on a line stays on that line, with one space between two statements,
 and the line break between two of them in the source stays where it is; empty
 lines become one. Every other statement stands on a line of its own: a `columns`
@@ -467,7 +467,7 @@ written: mermaid.js keeps the whitespace after a direction and before the first
 one (`(right down)` has the direction `right ` and `( up)` has ` up`), so
 whitespace there is in the Db, and so is the lack of a `,` (`(rightdown)` has
 the directions `right` and `down`). The whitespace after a `,` is in no
-direction, so one space stands there: `(right,down)` and `(right, down)` are
+direction; one space stands there: `(right,down)` and `(right, down)` are
 printed `(right, down)`, as rule 1 gives after a comma (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 Between a `:` and a `#` of a line that the line rule may read, the gap keeps
@@ -705,7 +705,7 @@ block-beta
 
 `classDef`, `style`, and `class` are followed by one space, the name of the
 class or the id, and one space; the whitespace after the keyword and before the
-first style is not in the Db, so it becomes one space, as
+first style is not in the Db; it becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and what it takes (Prettier prints `return  x` as `return x;`)
 and between values that follow one another (Prettier prints CSS
@@ -1075,8 +1075,8 @@ a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-an
 Joining comment regions retain their original layout. Every version that counts
 draws another figure when the U+2028 between `block: G` and `%% c` is an ASCII
 space (`%%` and `c` become two extra nodes in the composite), and the same
-figure when it is a line break. No rule gives the printed form of that U+2028,
-so it is kept as written (see
+figure when it is a line break. No rule gives the printed form of that U+2028.
+It is kept as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: block: ls-comment-after-composite-head-name]

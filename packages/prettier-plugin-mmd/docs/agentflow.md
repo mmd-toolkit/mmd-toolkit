@@ -705,7 +705,7 @@ before the colon (`classDef c stroke   : red` and `classDef d stroke   : blue`),
 their colons stand in one column with one space already, so the longer run adds
 width and aligns nothing. No rule gives the form of lines of different widths
 before the colon whose longer runs put the colons in one column
-(`classDef c stroke   : red` and `classDef dd stroke  : blue`), so one space is
+(`classDef c stroke   : red` and `classDef dd stroke  : blue`). One space is
 printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
@@ -886,11 +886,10 @@ one post-pipe gap. Only sequence/failure support split labels. Keep
 string/markdown kind, bare continuation, and split semicolons, percent text and
 line breaks; do not invent another string or split reference form, though
 [rule 3](./printed-form.md#3-a-spelling) gives `A -- firstsecond --> B` for
-`A -- "first"second --> B`, which the released version does not print. A
-semicolon or line break inside split-label text is part of the label value that
-mermaid.js reads before the closing arrow. Removing a semicolon or replacing a
-line break with a space changes the edge text in the Db, so both stay as
-written.
+`A -- "first"second --> B`. A semicolon or line break inside split-label text is
+part of the label value that mermaid.js reads before the closing arrow. Removing
+a semicolon or replacing a line break with a space changes the edge text in the
+Db, so both stay as written.
 
 [corpus fixture: agentflow/lex-split-edge-semicolon-newline]
 
@@ -985,8 +984,8 @@ Where only the closing bracket follows the line break of the comment, the label
 ends before the comment (the text of `A[x  %% c`, a line break, and `]` is `x`
 in the Db, and it is also with another whitespace character of the specification
 in place of the spaces, a no-break space, U+3000, U+2003, U+2028, and U+2029
-among them), so a run of whitespace before the comment, of one kind of character
-or of several, is printed as one space.
+among them); a run of whitespace before the comment, of one kind of character or
+of several, is printed as one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. A comment that touches stays touching. A bare
@@ -1336,7 +1335,7 @@ statement goes to a line of its own where nothing follows it: in
 U+2029 between or after the `end` are whitespace, as Agentflow's `end` takes
 only spaces and tabs and no line feed. No rule gives them a form: Prettier reads
 them as a line break in JavaScript and keeps them in YAML and Markdown. The
-released version drops them on a kept line as on any line (see
+formatter drops them on a kept line as on any line (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: semicolons/nested-closings-after-kept-line] [fixture:
@@ -1822,18 +1821,17 @@ lines of whitespace only, and the directive lines at the start and the end of
 the block are no part of the node:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the first line
 and those directive lines one level deeper than the line that opens the block
-and leaves out those empty lines, and the released version keeps them as
-written, which rule 1 does not give. A directive that is not closed is read and
-printed as in [Multi-line values](./flowchart.md#multi-line-values) of
-flowchart: what follows it goes on its line and stays as written, the line of
-the directive is printed as any other directive line of the block, and the
-released version keeps that line where it is written in a flow, which rule 1
-does not give. In a global body, the text of such a block decides the members of
-a later flow (a text `X` leaves the node `X` out of a later flow that holds it),
-but none of its whitespace does, so rule 1 puts all its lines one level deeper
-than the line that opens the block and gives its empty lines the row Blank
-lines, and the released version keeps its columns and its empty lines as
-written, which rule 1 does not give.
+and leaves out those empty lines, and the formatter keeps them as written, which
+rule 1 does not give. A directive that is not closed is read and printed as in
+[Multi-line values](./flowchart.md#multi-line-values) of flowchart: what follows
+it goes on its line and stays as written, the line of the directive is printed
+as any other directive line of the block, and the formatter keeps that line
+where it is written in a flow, which rule 1 does not give. In a global body, the
+text of such a block decides the members of a later flow (a text `X` leaves the
+node `X` out of a later flow that holds it), but none of its whitespace does, so
+rule 1 puts all its lines one level deeper than the line that opens the block
+and gives its empty lines the row Blank lines, and the formatter keeps its
+columns and its empty lines as written, which rule 1 does not give.
 
 [fixture: accessibility/global-description-membership-kept] [fixture:
 accessibility/flow-description-directive-lines-at-the-ends-kept] [fixture:
@@ -1941,8 +1939,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of the last line of
 text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
+line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, the figure differs as it does for spaces and
 tabs, so it stays as written.
@@ -1968,8 +1966,7 @@ accessibility/empty-block-lines]
 A statement written over several lines keeps its line breaks, although for
 `A-->` followed by a line `B`,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Another mark between
-two things: one space on each side) gives `A --> B` on one line, which the
-released version does not print. Reuse
+two things: one space on each side) gives `A --> B` on one line. Reuse
 [Multi-line values](./flowchart.md#multi-line-values): later value columns are
 characters except for the description-body indentation described in
 [Accessibility](#accessibility). Indent ordinary continuation tokens one
@@ -2498,8 +2495,7 @@ columns are characters of its string value, so they stay as written. A line
 break in a gap, or between the blank parentheses of `f(` and `)`, keeps the
 statement as written; for `click A` followed by a line `cb`,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Values that follow
-one another: one space between) gives `click A cb` on one line, which the
-released version does not print.
+one another: one space between) gives `click A cb` on one line.
 
 [fixture: click-statements/string-over-lines-keyword-gap] [fixture:
 click-statements/callback-parentheses-over-lines] [fixture:

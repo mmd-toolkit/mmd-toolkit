@@ -876,7 +876,7 @@ A comment line (`%%` at the start of a line) and a directive line (`%%{ … }%%`
 on a line of its own) before the header stand at the first column, whatever
 their written indentation, in every diagram type. No rule gives this form:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the start of a
-line a form only for the lines inside a block. So the form is the one that reads
+line a form only for the lines inside a block. The form is the one that reads
 better, and the first column reads better than the written indentation. The line
 begins at the left edge, as the header that follows it does, so it does not read
 as indented under nothing. Whitespace before the first line of a file means
@@ -977,9 +977,9 @@ where a form is kept for one of them.
 | [Wardley](./wardley.md#accessibility)                    | no                                                | none                                          | as written; rule 1 gives none             | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
 
 In the diagram types of the table where neither the Db nor the figure of a
-version that counts holds the whitespace, the released version keeps the
-whitespace as written also in the places below, where it meets another rule. The
-table gives each place, what is written there, and what the rules give.
+version that counts holds the whitespace, the formatter keeps the whitespace as
+written also in the places below, where it meets another rule. The table gives
+each place, what is written there, and what the rules give.
 
 | Place                                                             | Written                                                     | What the rules give                                                                                                         |
 | ----------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -2283,9 +2283,9 @@ written, and the check of the formatter does not restore the runs of such a
 text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
 with one space before each, but no kind of exception covers the change of the Db
 that it makes, so the runs are kept as written. The runs of an `accTitle:` line
-stay in the released output too. A U+3000 before the comment stays as written in
-the last column in both lines, since the Db of 12.3.0 has it in the value, and
-the accessible text differs with one space in every one of these types but a
+stay as written too. A U+3000 before the comment stays as written in the last
+column in both lines, since the Db of 12.3.0 has it in the value, and the
+accessible text differs with one space in every one of these types but a
 timeline, which draws neither line (a C4 diagram draws the title that
 `accTitle:` sets, and it differs too). In a quadrant chart, mermaid.js reads
 `%%` and what follows as part of an `accTitle:` or `accDescr:` value. A U+3000
@@ -5091,9 +5091,9 @@ says that the diagram
 and RFC 4180 (section 2, item 4) counts the spaces beside a comma as part of the
 field. A comma between such fields is not a mark beside which Prettier prints a
 space, since Prettier formats no language with rows of this kind, and no other
-diagram type has one, so the form that was published decides. A space would also
-be possible only in some rows: `a, "b c", 1` is rejected by the 14 versions that
-have sankey, since mermaid.js rejects a space before a quote.
+diagram type has one. A space would also be possible only in some rows:
+`a, "b c", 1` is rejected by the 14 versions that have sankey, since mermaid.js
+rejects a space before a quote.
 
 [fixture: sankey/commas/spaces-around-commas-dropped] [fixture:
 sankey/commas/quoted-fields-touch-commas]
@@ -5732,13 +5732,13 @@ things: `x = { a:/* c */ 1 }` is printed `x = { a: /* c */ 1 };`. Between the
 keyword and the colon it has one space before it and none after it, since the
 colon of a key takes none before it: `x = { a/* c */: 1 }` is printed
 `x = { a /* c */: 1 };`. The other 23 diagram types print that form touching the
-keyword, `accDescr%%{init: {}}%%: c`, where rule 1 gives it one space before the
-directive; the released version prints the touching form, which rule 1 does not
-give. The same text with the other whitespace, `accDescr: %%{init: {}}%%a` and
-`accDescr: a%%{init: {}}%%` in a pie chart, and `accDescr%%{init: {}}%%: c` in a
-flowchart, an agentflow, and a swimlane diagram, is accepted and drawn the same,
-with the same description, by every version that counts for each of them, so no
-version asks for the whitespace of the other form.
+keyword, `accDescr%%{init: {}}%%: c`, though rule 1 gives it one space before
+the directive. The same text with the other whitespace,
+`accDescr: %%{init: {}}%%a` and `accDescr: a%%{init: {}}%%` in a pie chart, and
+`accDescr%%{init: {}}%%: c` in a flowchart, an agentflow, and a swimlane
+diagram, is accepted and drawn the same, with the same description, by every
+version that counts for each of them, so no version asks for the whitespace of
+the other form.
 
 [fixture: class/multi-line-values/block-text-on-one-line-padded] [fixture:
 class/multi-line-values/block-with-directive-before-the-text] [fixture:
@@ -5818,10 +5818,9 @@ something on its line (Prettier prints `x = 1;   // c` as `x = 1; // c`):
 The same text with the comment touching the text is accepted and drawn the same,
 with the same description, by every version that counts for these diagram types
 and reads it, so no version asks for the space. A treemap and a treeView diagram
-print the comment touching the text, `accDescr: a%% c`, where the same text
-written with the colon, `accDescr: a %% c`, keeps its space: rule 1 gives the
-space, and the released version prints the touching form, which rule 1 does not
-give. A statement that follows the block on its line goes to a line of its own,
+print the comment touching the text, `accDescr: a%% c`, though rule 1 gives the
+space. The same text written with the colon, `accDescr: a %% c`, keeps its
+space. A statement that follows the block on its line goes to a line of its own,
 as any statement does, where the line does not keep its statements together:
 `accDescr { %%{init: {}}%% a } A` is `accDescr: %%{init: {}}%%a` and `A`, on two
 lines. The line that counts is the one that the block ends on: a block that
@@ -6572,7 +6571,7 @@ or are read as a closer, has no padding or line break, does not start with a `-`
 `-)`), and does not stand next to a dash of the dash form (`(-"x"-)`, whose
 closer `-)` follows only a string). A markdown string stays, though
 [rule 3](./printed-form.md#3-a-spelling) gives its text without the quotes of
-the markdown string, which the released version does not print.
+the markdown string.
 
 [fixture: architecture/quotes/labels-without-quotes] [fixture:
 architecture/quotes/labels-that-need-quotes] [fixture:
@@ -7584,9 +7583,9 @@ argument is free text that takes the `}` and the text after it up to the next
 U+2028 or U+2029, or else the rest of the text, and the block is not closed:
 flowchart, swimlane, agentflow, sequence, state, and xychart read it as a block
 with an empty description, treeView reads `accDescr {` as the name of a node,
-and the other diagram types reject it. The released version keeps every line of
-the block after the opening line as written where the `}` goes on the line of
-the directive. Where the directive takes the `}`, it prints the line of the
+and the other diagram types reject it. The formatter keeps every line of the
+block after the opening line as written where the `}` goes on the line of the
+directive. Where the directive takes the `}`, it prints the line of the
 directive at the level of the statement, and agentflow keeps the block as
 written. Rule 1 gives neither.
 
@@ -7618,8 +7617,8 @@ the directive, as a space and a line break are, and the next line goes on the
 line of the directive either way: `A->>B: x %%{wrap foo`, U+2028, a line break,
 and `B->>A: y` of a sequence diagram read as they do without the U+2028.
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops it, as it drops
-any whitespace at the end of a line. The released version keeps it as written,
-which rule 1 does not give.
+any whitespace at the end of a line. The formatter keeps it as written, which
+rule 1 does not give.
 
 [test: U+2028 after a directive that is not closed] [test: U+2029 after a
 directive that is not closed] [test: U+2028 after a directive that is not
@@ -9795,11 +9794,11 @@ documents of the diagram types say what is theirs:
   does the end of the text. What the next line is depends on the diagram type.
   Where a statement may go on after a line break, the next line is the rest of
   it, and it is printed as written too, for example the rest of an edge in a
-  flowchart, the block of a requirement, and the orientation in an xychart; for
-  a flowchart edge whose later lines are `-->`, an empty line, and `B`, however,
+  flowchart, the block of a requirement, and the orientation in an xychart. A
+  flowchart edge whose later lines are `-->`, an empty line, and `B` keeps those
+  lines as written, though
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-  each side of the arrow and joins those lines as `--> B`, which the released
-  version does not print.
+  each side of the arrow and joins those lines as `--> B`.
 
   [test: a directive line after a comment line after U+2028, and the rest of an
   edge on the next line, in a flowchart] [test: an empty line after a comment

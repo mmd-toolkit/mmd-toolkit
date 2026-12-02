@@ -312,7 +312,7 @@ xychart horizontal
 A text without quotes (a title, the title of an axis or of a plot, a category)
 is made of units: a run of letters, a run of digits, or one of `-`, `_`, `.`,
 `+`, `=`, `*`, `&`, and `#`. The whitespace between units is not in the Db
-(`title Two   words` and `title Two words` have the title `Twowords`), so a run
+(`title Two   words` and `title Two words` have the title `Twowords`), and a run
 of whitespace becomes one space. Units that touch keep touching, because whether
 they touch is in the reading: a keyword is a keyword only where no character of
 a word follows it, so `x-axis Title1 --> 5` has the title `Title` and the range,
@@ -805,8 +805,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of the last line of
 text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
+line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, the figure differs as it does for spaces and
 tabs, so it stays as written.

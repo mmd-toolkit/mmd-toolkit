@@ -680,13 +680,12 @@ nothing of it, so rule 1 puts its lines as lines inside a block, one level
 deeper than the line that opens the block, as
 [pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
 [cynefin](./cynefin.md#description-blocks) put the lines of a description block.
-The released version aligns the body of a `data` block that a frame reads, a
-change of the Db of the kind that the exception below defines, and keeps the
-body of a note or of a `data` block that no frame reads as written where the
-rules below keep a body; neither is the form that rule 1 gives. Which form such
-a body gets is not decided where the aligned form, or the form that keeps the
-nesting of the lines and moves them together, may read better than the written
-one: that question is on the list of undecided forms (D35), and the body is
+The formatter aligns the body of a `data` block that a frame reads, a change of
+the Db of the kind that the exception below defines, and keeps the body of a
+note or of a `data` block that no frame reads as written where the rules below
+keep a body; neither is the form that rule 1 gives. Which form such a body gets
+is not decided where the aligned form, or the form that keeps the nesting of the
+lines and moves them together, may read better than the written one; the body is
 aligned or kept as written as described above (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Use `2 * tabWidth` spaces when an ordinary header continuation remains, putting
@@ -988,9 +987,9 @@ written.
 
 The run stays as written in an `accTitle:`, with a `%%`, a `//`, or a `/* */`
 after it: collapsing it changes the Db and the text that mermaid.js draws in
-every version that counts. The released version keeps `title T  %% c`,
-`title T  // c`, `title T  /* c */`, `accDescr: T  %% c`, `accDescr: T  // c`,
-and `accDescr: T  /* c */` as written.
+every version that counts. The formatter keeps `title T  %% c`, `title T  // c`,
+`title T  /* c */`, `accDescr: T  %% c`, `accDescr: T  // c`, and
+`accDescr: T  /* c */` as written.
 
 [fixture: eventmodeling/title/header-line-title-run-before-percent-comment-kept]
 [fixture:
@@ -1078,13 +1077,12 @@ the Db of the pinned version has another accDescr for
 versions that were run draw both alike, so that padding stays as a part of the
 value. The padding between the header and an `accTitle` is no part of the Db
 (the setter strips leading whitespace) and the versions that were run draw both
-forms alike, so it stays without a reason, and its row is in the list (D18). The
-padding after the colon and at the end of an `accTitle` or `accDescr` line is
-part of the value too: the versions that were run draw other accessibility text,
-in the `<title>` or the `<desc>` of the SVG, with and without it, so it stays.
-For the `accTitle` line with a space and a tab before `:`, that gap stays, since
-every version of mermaid.js that counts draws different accessibility text when
-the gap is removed (see
+forms alike. It stays without a reason. The padding after the colon and at the
+end of an `accTitle` or `accDescr` line is part of the value too: the versions
+that were run draw other accessibility text, in the `<title>` or the `<desc>` of
+the SVG, with and without it, so it stays. For the `accTitle` line with a space
+and a tab before `:`, that gap stays, since every version of mermaid.js that
+counts draws different accessibility text when the gap is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An empty payload is still a nonempty terminal; the colon form is not converted
 into a description block. LS/PS inside line values remain content.
@@ -1280,8 +1278,7 @@ as line terminators, not as whitespace, so rule 1 gives no form for them, and
 the printers above print them otherwise: before U+2028 or U+2029, sequence,
 journey, and timeline keep the line as written where a statement follows the
 comment and put the comment on a line of its own where the text ends. So no rule
-gives the form of U+2028 and U+2029 before a comment, and one space is printed
-(see
+gives the form of U+2028 and U+2029 before a comment. One space is printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 When units split into separate lines, attach intervening inline comments to the
 following unit, in the same direction as directives. Keep marks, contents,

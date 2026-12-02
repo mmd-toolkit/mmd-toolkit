@@ -1069,11 +1069,12 @@ up no column. Where successive lines have the same width before the colon
 in one column with one space already, so the longer run adds width and aligns
 nothing. No rule gives the form of lines of different widths before the colon
 whose longer runs put the colons in one column (`linkStyle 0 fill    : red` and
-`linkStyle 1,2 fill  : blue`), so one space is printed (see
+`linkStyle 1,2 fill  : blue`) (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-A version that counts makes the style of the label of a link from the styles of
-the link and puts `color:` in the place of the first `fill:` in them, or, in a
-swimlane diagram, in the first style only, and `fill :` is no `fill:` (see
+One space is printed. A version that counts makes the style of the label of a
+link from the styles of the link and puts `color:` in the place of the first
+`fill:` in them, or, in a swimlane diagram, in the first style only, and
+`fill :` is no `fill:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
@@ -1273,9 +1274,9 @@ after it into the style (`classDef a, b fill:red` gives `a` the style
 
 U+2028 and U+2029 after the `end` of a subgraph are whitespace to mermaid.js. No
 rule gives them a form at the end of a line: Prettier reads them as a line break
-in JavaScript and keeps them in YAML and Markdown. The released version drops
-them with the whitespace at the end of the line: `end`, U+2028, and a line break
-is printed as `end` (see
+in JavaScript and keeps them in YAML and Markdown. The formatter drops them with
+the whitespace at the end of the line: `end`, U+2028, and a line break is
+printed as `end` (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: U+2028 after the `end` of a subgraph] [test: U+2029 and whitespace around
@@ -1493,8 +1494,8 @@ the id of the edge and not a mark between two things
 form either: [agentflow](./agentflow.md#arrows) and
 [usecase](./usecase.md#relationship-labels-and-ids) print an edge id as this
 page does, and no other diagram type has one. Rule 3 gives no form either, since
-it decides spellings and not whitespace, so no rule gives this form, and an edge
-id touches its `@` and the arrow (see
+it decides spellings and not whitespace, so no rule gives this form. An edge id
+touches its `@` and the arrow (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds] [fixture:
@@ -1716,9 +1717,9 @@ comment line, a directive, or a U+2028 or U+2029 on that line between the quote
 and the bracket stays, and a bracket after a line break stands as a continuation
 line, although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 (Parentheses and square brackets: none inside) gives `A[x]` for the ordinary
-line break before `]`, and the released version does not print that form. A
-U+2028 or U+2029 at the start of a continuation line is read as its indentation,
-so it is replaced by the indentation that the printer gives the line.
+line break before `]`. A U+2028 or U+2029 at the start of a continuation line is
+read as its indentation, so it is replaced by the indentation that the printer
+gives the line.
 
 [fixture: label-inner-whitespace/string-closing-break-and-directive-kept] [test:
 U+2028 between the closing quote and the bracket of a flowchart label] [test:
@@ -2245,8 +2246,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of the last line of
 text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
+line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, the figure differs as it does for spaces and
 tabs, so it stays as written.
@@ -2277,12 +2278,12 @@ accessibility colon lines and closed empty description blocks without trivia,
 which join under [Accessibility lines](#accessibility-lines); for `A -->`,
 `B -->`, and `C` on successive lines, however,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side of a mark between two things and joins them as `A --> B --> C`, which
-the released version does not print. Each later line of other statements stands
-one level deeper than the first. A line break between tokens needs no whitespace
-at the end of the line, which the printer never writes; a sequence diagram, a
-class diagram, and a state diagram join such lines instead, because there a line
-break counts only after whitespace.
+each side of a mark between two things and joins them as `A --> B --> C`. Each
+later line of other statements stands one level deeper than the first. A line
+break between tokens needs no whitespace at the end of the line, which the
+printer never writes; a sequence diagram, a class diagram, and a state diagram
+join such lines instead, because there a line break counts only after
+whitespace.
 
 [fixture: multi-line-statements/continuation-in-subgraph] [fixture:
 multi-line-statements/label-over-lines] [fixture:
@@ -2318,14 +2319,14 @@ breaks and the indentation of its lines, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the lines of
 the arguments and the line of the `)` as written, as Prettier keeps the text
 inside a template literal of JavaScript. mermaid.js removes a comment line among
-them with its indentation, so such a line is a line inside a block of rule 1,
-one level deeper than the line of the statement: in `click A call f(a`, a line
-break, `%% c`, a line break, and `) "t"`, the comment line stands one level
-deeper than the line of `click`, and `) "t"` stays where it was written. The
-released version keeps a comment line as written, which that rule does not give.
-The other gaps of such a statement follow the ordinary rules:
-`click   A "/u" "x` and `y"` on the next line is printed `click A "/u" "x` and
-`y"`, as the statement on one line would be.
+them with its indentation. The formatter keeps a comment line as written,
+although rule 1 treats it as a line inside a block, one level deeper than the
+line of the statement: in `click A call f(a`, a line break, `%% c`, a line
+break, and `) "t"`, rule 1 puts the comment line one level deeper than the line
+of `click`, and `) "t"` stays where it was written. The other gaps of such a
+statement follow the ordinary rules: `click   A "/u" "x` and `y"` on the next
+line is printed `click A "/u" "x` and `y"`, as the statement on one line would
+be.
 
 [fixture: multi-line-statements/click-string-over-lines-collapsed] [fixture:
 multi-line-statements/click-callback-args-over-lines-collapsed] [fixture:
@@ -2990,11 +2991,11 @@ indentation of a directive line among them, which stays in the node when
 mermaid.js removes the directive: the node holds them. The indentation of the
 first line of text and the empty lines, the lines of whitespace only, and the
 directive lines at the start and the end of such a block are no part of the
-node, which mermaid.js reads without the whitespace at its ends:
+node, which mermaid.js reads without the whitespace at its ends. The formatter
+keeps them as written, although
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the first line
 and those directive lines one level deeper than the line that opens the block,
-as lines inside a block, and leaves out those empty lines, and the released
-version keeps them as written, which rule 1 does not give. A directive that is
+as lines inside a block, and leaves out those empty lines. A directive that is
 not closed and whose argument starts with a word character, also on the next
 line, takes the whitespace after that word, line breaks included (the
 specification's
@@ -3007,11 +3008,11 @@ which the directive takes as whitespace, or else to the end of the text (see
 a line `%%{x`, a line `b`, and a line `}`, the name of the directive is `x`, its
 argument is `b`, and the `}` goes on the line of the directive with the
 indentation before it. The line of the directive itself is printed as any other
-directive line of the block, as above. The released version keeps that line
-where it is written inside a subgraph, also at the start or the end of the
-block. Where the closer goes on the line of the directive, it also keeps every
-line of the block after the opening line as written, at the top level and inside
-a subgraph. Rule 1 gives neither.
+directive line of the block, as above. The formatter keeps that line where it is
+written inside a subgraph, also at the start or the end of the block. Where the
+closer goes on the line of the directive, it also keeps every line of the block
+after the opening line as written, at the top level and inside a subgraph. Rule
+1 gives neither.
 
 [fixture: multi-line-values/accdescr-block-subgraph-raw-membership-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
@@ -3039,9 +3040,9 @@ multi-line-values/accdescr-block-closing-brace-aligned]
 
 Comment contents inside such a block are kept, with their columns following the
 same top-level or subgraph rule. Inside a subgraph, mermaid.js removes a comment
-line with its indentation, so the node does not hold it: rule 1 puts the comment
-line one level deeper than the line that opens the block, and the released
-version keeps its column, which rule 1 does not give.
+line with its indentation, so the node does not hold it. The formatter keeps its
+column, although rule 1 puts the comment line one level deeper than the line
+that opens the block.
 
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-kept]
 
@@ -3634,7 +3635,7 @@ the whitespace before the line break is dropped, as at the end of any line, and
 the bracket after it stands as a continuation line, although
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Parentheses and
 square brackets: none inside) gives `subgraph S[T]` for the ordinary line break
-before `]`, and the released version does not print that form.
+before `]`.
 
 [fixture: subgraph-header/title-padding-beside-line-break]
 

@@ -59,8 +59,7 @@ statements after the header one level deeper, as Prettier prints the lines
 inside a block. Protected segments align their first line with the body; their
 interiors and later lines keep written columns, although
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side of a relationship arrow, as another mark between two things, and the
-released version does not print that spacing inside a protected segment.
+each side of a relationship arrow, as another mark between two things.
 
 [fixture: wardley/semicolons/style-label]
 
@@ -412,7 +411,7 @@ gap before a `(` that follows a `]`, which holds a strategy or `(inertia)` in
 parentheses, has none: the documents of the other printers name no such gap, no
 printed fixture of another diagram type holds a `] (`, and the one space that
 [ER](./er.md#attribute-spacing) prints between the keys of an attribute and its
-comment stands before a quoted string, not before a `(`. So one space is printed
+comment stands before a quoted string, not before a `(`. One space is printed
 for the gap before a `(` that follows a `]` (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Keep bare inertia and (inertia) distinct, along with build, buy, outsource and
@@ -843,8 +842,8 @@ before a comment that stands after something on its line, as Prettier prints
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items say what the released version prints for the gaps and the characters
-that the rules do not decide, and a form that the other diagram types print
+other items say what the formatter prints for the gaps and the characters that
+the rules do not decide, and a form that the other diagram types print
 differently is printed as those items state (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
@@ -2651,8 +2650,8 @@ before a comment that stands after something on its line, as Prettier prints
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items say what the released version prints for the gaps and the characters
-that the rules do not decide, and a form that the other diagram types print
+other items say what the formatter prints for the gaps and the characters that
+the rules do not decide, and a form that the other diagram types print
 differently is printed as those items state (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
@@ -3760,9 +3759,9 @@ whitespace only becomes an empty line. Rule 1 gives the end of a line the form
 none, and neither the Db of the pinned version nor the figure of a version that
 counts changes without the spaces and tabs at the end of a line of text (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the released version keeps
-them as written, which rule 1 does not give. The released version keeps them as
-written also in the places where they meet another rule, which
+so the form of rule 1 is the one without them. The formatter keeps them as
+written, which rule 1 does not give. The formatter keeps them as written also in
+the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
@@ -3770,17 +3769,17 @@ the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of a line of text,
 such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
+JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
+and drops it at the end of the last line of text (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
 them in the value and joining two lines changes the description, and the row
 Blank lines of rule 1 gives the empty lines among them: a run of them becomes
-one, and none stands at the start or the end of the block. The released version
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written, which that row does not give. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. Directives and
+one, and none stands at the start or the end of the block. The formatter keeps a
+run of empty lines and the empty lines at the start and the end of the block as
+written, which that row does not give. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. Directives and
 shared removed comment regions keep their complete source, including in a block
 that contains only a directive, and trivia keeps its shared continuation layout.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
@@ -3795,9 +3794,8 @@ statement. No rule gives the interior of a block that holds a directive:
 [flowchart](./flowchart.md#multi-line-values),
 [xychart](./xychart.md#empty-description-blocks), and
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
-breaks, but their documents give that form no reason, and it is a question of
-the list of undecided forms (D34), so their printing is no decided form, and the
-contents and line breaks are kept as written (see
+breaks, but their documents give that form no reason. The contents and line
+breaks are kept as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: wardley/accessibility/blank-lines-at-the-ends-kept] [fixture:

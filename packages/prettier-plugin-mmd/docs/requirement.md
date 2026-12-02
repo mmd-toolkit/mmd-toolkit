@@ -1280,8 +1280,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. No rule gives the other whitespace at the end of the last line of
 text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
+line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
+(see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, the figure differs as it does for spaces and
 tabs, so it stays as written. The whitespace at the end of the last line of text
@@ -1522,7 +1522,7 @@ Comments and directives keep line breaks without freezing structural columns:
 continuations and intervening trivia stand one level deeper. This applies to
 block headers, fields, relationships and other statements. The line that holds
 the name and the `{` of a block stands at the level of its statement. No rule of
-[How the printed form is decided](./printed-form.md) gives these levels, so
+[How the printed form is decided](./printed-form.md) gives these levels;
 continuations and intervening trivia stand one level deeper, and the line that
 holds the name and the `{` of a block stands at the level of its statement (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
@@ -1882,9 +1882,8 @@ text.
 [fixture: directives/inside-values-kept]
 
 A `text` value that holds a closed directive keeps its quotes, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
-released version does not print; so does an `id`, a name, a `type`, or a
-`docRef` value that holds one.
+[rule 3](./printed-form.md#3-a-spelling) gives it without them. An `id`, a name,
+a `type`, or a `docRef` value that holds one also keeps its quotes.
 
 [fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
 [fixture: directives/name-in-quotes-kept] [fixture:
@@ -2065,10 +2064,10 @@ The YAML is kept as written when Prettier cannot read it.
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-A comment line between the frontmatter and the header is kept, although
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose row The end of
-a line gives no whitespace there, gives a comment line without trailing spaces,
-which the released version does not print.
+A comment line between the frontmatter and the header is kept as written,
+although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose row
+The end of a line gives no whitespace there, gives a comment line without
+trailing spaces.
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 
@@ -2107,7 +2106,7 @@ requirementDiagram
 U+2028 and U+2029 are whitespace between the units of a requirement diagram and
 characters of a name, a value, and a string. Between statements they are printed
 as a line break, putting the statements on lines of their own; no rule gives
-this form, so a line break is printed between statements (see
+this form, and a line break is printed between statements (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 and [Statements one per line](#statements-one-per-line)). A gap inside a
 statement that holds one is printed as written, and so is a text: a name, a
