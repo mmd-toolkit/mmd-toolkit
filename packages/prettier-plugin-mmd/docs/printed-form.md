@@ -132,16 +132,6 @@ and the `}` of a description block, its text lines and the comment and directive
 lines among them, are such a text and no lines inside a block of this row: the
 row gives the closing `}` of such a block and no line between.
 
-A statement over several lines is no block, but a comment line between its parts
-is printed in the same way. Prettier keeps the comment line between the parts
-and prints it, and the part after it, one level deeper than the line that starts
-the statement: `const a =`, `// c`, and `1;` are printed with `// c` and `1;`
-one level in, `throw (`, `// c`, `x`, and `);` with `// c` and `x` one level in
-and `);` at the level of `throw`, and `a:`, `# c`, and `b` of YAML with `# c`
-and `b` one level in. JavaScript, TypeScript, and YAML print it the same. This
-is the depth that a diagram type gives to a comment line, and to the part after
-it, between the parts of a statement.
-
 The statements of an eventmodeling diagram stand at column one, and not one
 level deeper than its header. Every version of mermaid.js that counts rejects
 the `}` that closes a `data` or a `note` block indented, so that `}` stands at

@@ -5223,12 +5223,12 @@ an agentflow, and a swimlane diagram, and of a directive after the text is that
 of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which reads a
 directive as a block comment. After the text it stands one space after it, as
 Prettier prints a comment after something on its line: `x = { a: 1/* c */ }` is
-printed `x = { a: 1 /* c */ }`. Between the colon and the text of the second
+printed `x = { a: 1 /* c */ };`. Between the colon and the text of the second
 group it has one space on each side, as Prettier prints a comment between two
-things: `x = { a:/* c */ 1 }` is printed `x = { a: /* c */ 1 }`. Between the
+things: `x = { a:/* c */ 1 }` is printed `x = { a: /* c */ 1 };`. Between the
 keyword and the colon it has one space before it and none after it, since the
 colon of a key takes none before it: `x = { a/* c */: 1 }` is printed
-`x = { a /* c */: 1 }`. The same text with the other whitespace,
+`x = { a /* c */: 1 };`. The same text with the other whitespace,
 `accDescr: %%{init: {}}%%a` and `accDescr: a%%{init: {}}%%` in a pie chart, and
 `accDescr%%{init: {}}%%: c` in a flowchart, an agentflow, and a swimlane
 diagram, is accepted and drawn the same, with the same description, by every
@@ -6566,10 +6566,7 @@ keeps the line break after it, because it runs to the end of its line: the part
 after it, joined onto its line, is read as the comment's text. In a block
 diagram `classDef %% c c fill:red`, and in a quadrant chart `A: %% c [0.3,0.6]`,
 are rejected, and in a C4 diagram `accTitle: %% c Text` has the title
-`%% c Text`. The comment line stays between the two parts that it separates, and
-it and the part after it stand one level inside the statement, where
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives them that
-level, as Prettier prints a comment line between the parts of a statement.
+`%% c Text`. The comment line stays between the two parts that it separates.
 Moving the comment before or after the statement draws the same in a block
 diagram, a quadrant chart, and a C4 diagram, in every version that counts, so
 the Db and the figure do not force the place. Other rules keep the layout as
@@ -9471,12 +9468,11 @@ and brace-joining rules still apply.
 c4/boundary-bodies/empty-beforebody-comment-columns]
 
 Colon accessibility forms keep trivia line breaks while ordinary exterior tokens
-and standalone trivia use continuation indentation, for the reasons given under
-[Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives).
-Own-line directives in description blocks align with the body, keeping directive
-contents and contact unchanged. Native `title` and `accDescription` value
-prefixes, direction-text lines, semicolon protections and joining comment
-regions retain their separate preservation rules.
+and standalone trivia use continuation indentation. Own-line directives in
+description blocks align with the body, keeping directive contents and contact
+unchanged. Native `title` and `accDescription` value prefixes, direction-text
+lines, semicolon protections and joining comment regions retain their separate
+preservation rules.
 
 [fixture: c4/accessibility-lines/colon-trivia-continuations] [fixture:
 c4/description-blocks/block-directive-lines] [fixture:

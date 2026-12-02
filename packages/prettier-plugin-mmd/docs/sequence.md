@@ -928,7 +928,7 @@ and drawn the same by every version that counts, and it is not printed. The
 arrow cannot have the space before it, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
 two things a space on each side, as Prettier prints `x = 1+ 2` and `x = 1 +2` as
-`x = 1 + 2`, and none on one side only. So where mermaid.js rejects the space
+`x = 1 + 2;`, and none on one side only. So where mermaid.js rejects the space
 before the arrow, none is printed after it either, as the colon of the width of
 a block has no space before it where mermaid.js rejects the space after it (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
