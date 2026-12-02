@@ -127,11 +127,9 @@ same members.
 
 An empty body, with nothing but whitespace between its braces, is printed as
 `{ }` on the line of the class, however it is written: `{}`, `{   }`, and braces
-on two lines all declare the class without members. Rule 1 would print `{}`, as
-Prettier prints `x = { }` as `x = {}`
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), but some of the
-versions of mermaid.js that count reject `class A {}`, and every one of them
-accepts `class A { }`, so the printed form is `{ }` (see
+on two lines all declare the class without members. Some of the versions of
+mermaid.js that count reject `class A {}`, and every one of them accepts
+`class A { }`, so the printed form is `{ }` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: member-bodies/empty-unified] [fixture:
@@ -1059,11 +1057,10 @@ or of the member lines in a body, and its text is kept as written. The
 whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-comment line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block.
+comment in these places as written, as Prettier prints `//    spaced   text` as
+written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone comment line inside a block one level deeper than the line that opens
+it, as Prettier prints the lines inside a block.
 
 [fixture: comments/kept] [fixture: comments/before-header] [fixture:
 comments/in-namespace] [fixture: comments/last-in-body] [fixture:
@@ -1385,9 +1382,7 @@ a U+2028 or U+2029, which the printer puts on a line of its own
 comment on the next line), and so does the text of a body after its `{`, which
 the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
 `class Alpha {` and `Word %% c` on the next lines, while a name inside the body
-keeps its backquotes on a line with a comment, although
-[rule 3](./printed-form.md#3-a-spelling) gives a name on a line that holds a
-comment or a directive without backquotes.
+keeps its backquotes on a line with a comment.
 
 [fixture: quotes/name-before-a-body-with-a-comment-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-as-written]
@@ -1582,9 +1577,9 @@ classDiagram
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a

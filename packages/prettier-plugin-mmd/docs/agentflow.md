@@ -888,12 +888,10 @@ arrows.
 Pipes touch the arrow and their label; split text has one exterior space. Print
 one post-pipe gap. Only sequence/failure support split labels. Keep
 string/markdown kind, bare continuation, and split semicolons, percent text and
-line breaks; do not invent another string or split reference form, though
-[rule 3](./printed-form.md#3-a-spelling) gives `A -- firstsecond --> B` for
-`A -- "first"second --> B`. A semicolon or line break inside split-label text is
-part of the label value that mermaid.js reads before the closing arrow. Removing
-a semicolon or replacing a line break with a space changes the edge text in the
-Db, so both stay as written.
+line breaks; do not invent another string or split reference form. A semicolon
+or line break inside split-label text is part of the label value that mermaid.js
+reads before the closing arrow. Removing a semicolon or replacing a line break
+with a space changes the edge text in the Db, so both stay as written.
 
 [corpus fixture: agentflow/lex-split-edge-semicolon-newline]
 
@@ -1823,22 +1821,16 @@ its ends, as a node of the flow, with the columns of its later lines, so the
 indentation of the later lines, and a run of empty lines, a line of whitespace
 only, and a directive line between two lines of text, stay as written there,
 since the node holds them; a line that starts with `%%` there is a line of text
-of the node. The indentation of the first line of text and the empty lines, the
-lines of whitespace only, and the directive lines at the start and the end of
-the block are no part of the node:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the first line
-and those directive lines one level deeper than the line that opens the block
-and leaves out those empty lines, and the formatter keeps them as written, which
-rule 1 does not give. A directive that is not closed is read and printed as in
-[Multi-line values](./flowchart.md#multi-line-values) of flowchart: what follows
-it goes on its line and stays as written, the line of the directive is printed
-as any other directive line of the block, and the formatter keeps that line
-where it is written in a flow, which rule 1 does not give. In a global body, the
+of the node. The formatter keeps the indentation of the first line of text and
+the empty lines, the lines of whitespace only, and the directive lines at the
+start and the end of the block as written. A directive that is not closed is
+read and printed as in [Multi-line values](./flowchart.md#multi-line-values) of
+flowchart: what follows it goes on its line and stays as written, the line of
+the directive is printed as any other directive line of the block, and the
+formatter keeps that line where it is written in a flow. In a global body, the
 text of such a block decides the members of a later flow (a text `X` leaves the
-node `X` out of a later flow that holds it), but none of its whitespace does, so
-rule 1 puts all its lines one level deeper than the line that opens the block
-and gives its empty lines the row Blank lines, and the formatter keeps its
-columns and its empty lines as written, which rule 1 does not give.
+node `X` out of a later flow that holds it). The formatter keeps its columns and
+its empty lines as written.
 
 [fixture: accessibility/global-description-membership-kept] [fixture:
 accessibility/flow-description-directive-lines-at-the-ends-kept] [fixture:
@@ -1934,9 +1926,9 @@ agentflow-beta TB
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1970,10 +1962,7 @@ trivia instead follow [Accessibility](#accessibility), joining their lines.
 [fixture: accessibility/next-line-values] [fixture:
 accessibility/empty-block-lines]
 
-A statement written over several lines keeps its line breaks, although for
-`A-->` followed by a line `B`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Another mark between
-two things: one space on each side) gives `A --> B` on one line. Reuse
+A statement written over several lines keeps its line breaks. Reuse
 [Multi-line values](./flowchart.md#multi-line-values): later value columns are
 characters except for the description-body indentation described in
 [Accessibility](#accessibility). Indent ordinary continuation tokens one
@@ -2500,9 +2489,7 @@ between a keyword and what it takes, as Prettier prints `return  x;` as
 also where a quoted tooltip spans lines. The tooltip's line breaks and later
 columns are characters of its string value, so they stay as written. A line
 break in a gap, or between the blank parentheses of `f(` and `)`, keeps the
-statement as written; for `click A` followed by a line `cb`,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Values that follow
-one another: one space between) gives `click A cb` on one line.
+statement as written.
 
 [fixture: click-statements/string-over-lines-keyword-gap] [fixture:
 click-statements/callback-parentheses-over-lines] [fixture:

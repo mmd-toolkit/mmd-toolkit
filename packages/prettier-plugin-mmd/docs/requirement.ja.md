@@ -1286,9 +1286,8 @@ mermaid.js は説明から行送り後の字下げを除きます。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
-規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
-行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
-それらは書かれたまま残ります。
+数えるどの版も、行末に空白やタブのあるテキストの説明を、
+ない説明とは違うものとして描くので、それらは書かれたまま残ります。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
@@ -1908,8 +1907,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
 [fixture: directives/inside-values-kept]
 
-閉じたディレクティブを含む `text` の値は、引用符を保ちますが、
-[規則 3](./printed-form.ja.md#3-綴り)は引用符なしの形を与えます。
+閉じたディレクティブを含む `text` の値は、引用符を保ちます。
 `id`、名前、`type`、`docRef` の値も、閉じたディレクティブを含めば同じです。
 
 [fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
@@ -2097,9 +2095,7 @@ Prettier が YAML を読めないときは、書かれたまま残します。
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-フロントマターとヘッダーの間のコメント行は書かれたまま残しますが、
-[規則 1](./printed-form.ja.md#1-記号の横の空白) の「行末」の行は、
-そこに空白を置かず、コメント行の末尾の空白を除く形を与えます。
+フロントマターとヘッダーの間のコメント行は書かれたまま残します。
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 

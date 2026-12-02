@@ -1135,13 +1135,9 @@ notes/html-first-line-tabs] [fixture: notes/html-first-line-zero-width]
 [fixture: notes/first-tab-markup-margin]
 
 Mermaid keeps the margins in the Db, so the Db of the printed note differs from
-the Db of the written note, but it draws the same figure. Since the Db keeps the
-margins of the later lines,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps those lines as
-written, as Prettier keeps the text inside a template literal of JavaScript, and
-the alignment of a later line is not the form that rule 1 gives; the later lines
-of an eligible paragraph stand one level deeper than the line of `note`, and the
-other later lines keep their margins as written (see
+the Db of the written note, but it draws the same figure. The later lines of an
+eligible paragraph stand one level deeper than the line of `note`, and the other
+later lines keep their margins as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The first line, whose margin mermaid.js trims, is a line inside a block of rule
 1, one level deeper than the line of `note`. Both texts of each fixture of this
@@ -1208,9 +1204,7 @@ paragraph alignment.
 
 Notes containing comments, directives, semicolons or protected joining regions
 keep their complete bodies as written. This includes semicolon-terminated
-entities. The first line of such a body then keeps its written margin, which
-rule 1 does not give unless that margin is one level deeper than the line of
-`note` (above).
+entities. The first line of such a body keeps its margin as written.
 
 [fixture: comments/text-in-note-lines-kept] [fixture:
 notes/over-lines-directive-on-header-line] [corpus fixture:
@@ -1834,9 +1828,9 @@ stateDiagram-v2
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -2295,9 +2289,7 @@ diagram or the input would be rejected:
 
 - a line that holds U+2028 or U+2029;
 
-- a statement protected by a semicolon line or a joining comment region,
-  although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-  space on each side of a transition arrow, as another mark between two things;
+- a statement protected by a semicolon line or a joining comment region;
 
   [fixture:
   statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]

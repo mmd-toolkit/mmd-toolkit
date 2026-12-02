@@ -300,10 +300,8 @@ a comment can change which fragment is swallowed. A required one-character name
 that a comment already swallows is rejected, and no space is added to rescue it.
 Comment contents, including trailing spaces and U+2028/U+2029 through LF or EOF,
 stay whole; percent pairs inside values remain value text. The whitespace at the
-end of the line of a comment, which stays too, is not the form of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
-out, as Prettier does at the end of every line. Protected gaps retain comment
-and mode boundaries.
+end of the line of a comment stays too. Protected gaps retain comment and mode
+boundaries.
 
 [test: a venn set with two spaces before a comment and an empty line after the
 comment] [fixture: venn/comments/bare-percent-tail] [fixture:
@@ -580,15 +578,13 @@ come after the name (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `set "B"%%{init: {}}%%` is printed `set B%%{init: {}}%%`, and `set "B" %% c`
 keeps its quotes. So does a name and a label on a line that the printer writes
-as it is, such as one with a `;`, though
-[rule 3](./printed-form.md#3-a-spelling) gives the name without quotes there.
+as it is, such as one with a `;`.
 
 [fixture: quotes/explicit-text-as-written] [fixture:
 quotes/names-before-a-comment-as-written] [fixture:
 quotes/texts-on-a-kept-line-as-written]
 
-The name of a set keeps its quotes where it holds a closed directive, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them.
+The name of a set keeps its quotes where it holds a closed directive.
 
 [fixture: directives/directive-in-value]
 
@@ -728,14 +724,14 @@ in CSS as `margin: 1px 2px;`. A comment line inside the parentheses
 value is read, so its characters, a `)` among them, are no part of the value and
 stay as written. The whitespace at the start of the text of a comment and the
 runs of whitespace inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written. Space inside an rgb/rgba token is
-different: changing a component gap changes the Db, and so does quoting a joined
-bare value; a quoted value is printed without quotes as [Quotes](#quotes) says,
-and whole rgb/rgba tokens, key case, repetitions and separate statements stay as
-written. A kept prefix overrides punctuation spacing so colon-to-hash gaps
-cannot change semicolon selection.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the whitespace
+at the start of the text of a comment and the runs of whitespace inside it as
+written, as Prettier prints `//    spaced   text` as written. Space inside an
+rgb/rgba token is different: changing a component gap changes the Db, and so
+does quoting a joined bare value; a quoted value is printed without quotes as
+[Quotes](#quotes) says, and whole rgb/rgba tokens, key case, repetitions and
+separate statements stay as written. A kept prefix overrides punctuation spacing
+so colon-to-hash gaps cannot change semicolon selection.
 
 [corpus fixture: venn/div-c4-bare-style-value] [corpus fixture:
 venn/db-style-case-and-order] [corpus fixture:

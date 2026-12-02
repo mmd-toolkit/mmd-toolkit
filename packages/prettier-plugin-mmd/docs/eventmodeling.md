@@ -669,24 +669,17 @@ tf 01 evt Alpha { 	 x  }
 
 For ordinary data and note blocks written as `{` immediately followed by LF and
 closed by LF followed by `}`, align every nonblank body line to `tabWidth` ASCII
-spaces (U+0020) where the conditions below permit it.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these lines by
-whether mermaid.js holds their indentation in the Db. The body of a `data` block
+spaces (U+0020) where the conditions below permit it. The body of a `data` block
 that a frame reads is the value that the Db holds for the frame, with the
-indentation of each line, so rule 1 keeps it as written, as Prettier keeps the
-text inside a template literal of JavaScript. The body of a note, and of a
-`data` block that no frame reads, is in no field of the Db, and mermaid.js draws
-nothing of it, so rule 1 puts its lines as lines inside a block, one level
-deeper than the line that opens the block, as
-[pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
-[cynefin](./cynefin.md#description-blocks) put the lines of a description block.
-The formatter aligns the body of a `data` block that a frame reads, a change of
-the Db of the kind that the exception below defines, and keeps the body of a
-note or of a `data` block that no frame reads as written where the rules below
-keep a body; neither is the form that rule 1 gives. Which form such a body gets
-is not decided where the aligned form, or the form that keeps the nesting of the
-lines and moves them together, may read better than the written one; the body is
-aligned or kept as written as described above (see
+indentation of each line. The body of a note, and of a `data` block that no
+frame reads, is in no field of the Db, and mermaid.js draws nothing of it. The
+formatter aligns the body of a `data` block that a frame reads, a change of the
+Db of the kind that the exception below defines, and keeps the body of a note or
+of a `data` block that no frame reads as written where the rules below keep a
+body. Which form such a body gets is not decided where the aligned form, or the
+form that keeps the nesting of the lines and moves them together, may read
+better than the written one; the body is aligned or kept as written as described
+above (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Use `2 * tabWidth` spaces when an ordinary header continuation remains, putting
 the body one further step inside its opening line, as
@@ -697,18 +690,13 @@ inside an inline directive, does not add this step: the step stands for a
 continuation line that the printer indents, a joined LF leaves none, and the
 lines of a directive stay as written. Native hidden header forms retain their
 boundary columns and use the ordinary one-step body rule. Use spaces even with
-`useTabs`, which rule 1 does not give either: it keeps the written margins of a
-body that a frame reads, and indents the lines of the other bodies with a tab
-for each level. At `tabWidth: 0`, keep the body as written, since the margin
-there is none, and removing the margin of a later line draws a different diagram
-(see
+`useTabs`. At `tabWidth: 0`, keep the body as written, since the margin there is
+none, and removing the margin of a later line draws a different diagram (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
 a later line at column one against two spaces in). That is the form of rule 1
-for a body that a frame reads; for the other bodies, rule 1 puts the lines at
-the level of the line that opens the block, since a level has no width there. A
-body of one line, and a body none of whose later lines has a margin, is kept as
-written, the form of rule 1 for a body that a frame reads and not for the other
-bodies (above). This does not parse the body into data fields or format it as
+for a body that a frame reads. A body of one line, and a body none of whose
+later lines has a margin, is kept as written, the form of rule 1 for a body that
+a frame reads. This does not parse the body into data fields or format it as
 JSON or code; authored indentation differences are not preserved.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
@@ -770,14 +758,10 @@ the margin exception below alone changes. The closing brace stays at column one.
 `eventmodeling tf 01 evt Alpha [[D]] data D {`, `x` and `}` stay, since every
 version of mermaid.js that counts rejects `}` indented by two spaces (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts the
-statements after the header one level deeper than the header and a closing line
-at the level of the line that opens its block, as Prettier prints the lines
-inside a block, would indent the `}` by two spaces. Preserve apparent
-statements, text containing braces and an adjacent closing-looking line when the
-block's body-present rule reads through it to a later closer, since in a `data`
-block that a frame reads they are characters of the value that the Db holds for
-the frame.
+Preserve apparent statements, text containing braces and an adjacent
+closing-looking line when the block's body-present rule reads through it to a
+later closer, since in a `data` block that a frame reads they are characters of
+the value that the Db holds for the frame.
 
 [fixture: eventmodeling/data-blocks/body-whitespace-kept] [fixture:
 eventmodeling/data-blocks/block-closer-indent-unsafe]
@@ -1285,14 +1269,12 @@ following unit, in the same direction as directives. Keep marks, contents,
 trailing padding and block-comment continuation columns. The whitespace at the
 start of the text of a comment and the runs of whitespace inside it stay as
 written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
-text of a comment as written but for the whitespace at the end of its line, as
+whitespace at the start and the runs of whitespace inside it as written, as
 Prettier prints `//    spaced   text` as written. The whitespace at the end of
-the line of a comment, which stays too, is not the form of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
-out, as Prettier does at the end of every line. Native `//` and `%%` run through
-LS/PS to physical LF. A `%%` comment line inside a data block, a note, an
-`accDescr` block, a slash block comment or a hidden form is part of that text.
-Its columns stay written except for the block-body margin adjustment in
+the line of a comment stays as written. Native `//` and `%%` run through LS/PS
+to physical LF. A `%%` comment line inside a data block, a note, an `accDescr`
+block, a slash block comment or a hidden form is part of that text. Its columns
+stay written except for the block-body margin adjustment in
 [Data blocks](#data-blocks), since in a `data` block that a frame reads the Db
 holds them as a part of the value. Boundaries needed for metadata or a required
 `title` take precedence. Slash comments are not moved before the header, where
@@ -1586,13 +1568,11 @@ one space, and the rest of the segment follows the ordinary rules of this
 diagram. Text that no part of the layout holds stays as written. A statement
 over several lines whose lines, joined with one space or with nothing, could
 change which `;` the line rule ignores keeps the text of each segment, up to its
-last kept `;`, as written, since the form that rule 2 gives, one line (see
-[Declarations and notes](#declarations-and-notes)), would change what the line
-rule ignores; any other statement over several lines is formatted like one on a
-single line. A `;` that the line rule ignores is removed by mermaid.js, so the
-tokens on both sides of it are one token where they touch: the gap after it
-keeps whether it holds whitespace, and `/*style:#x*/;title` stays as it is,
-since `/*style:#x*/ title` is rejected.
+last kept `;`, as written; any other statement over several lines is formatted
+like one on a single line. A `;` that the line rule ignores is removed by
+mermaid.js, so the tokens on both sides of it are one token where they touch:
+the gap after it keeps whether it holds whitespace, and `/*style:#x*/;title`
+stays as it is, since `/*style:#x*/ title` is rejected.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/ignored-semicolon-touches-next-atom] [fixture:

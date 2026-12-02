@@ -554,10 +554,9 @@ one level inside it: the Db removes indentation after LF.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. Rule 1 gives the
-end of a line the form none, but a version that counts draws a description with
-the spaces or tabs at the end of a line of text differently from one without
-them, so they stay as written (see
+the last one; a line of whitespace only becomes an empty line. A version that
+counts draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -573,16 +572,14 @@ JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
 and drops it at the end of the last line of text (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
-them in the value and joining two lines changes the description, and the row
-Blank lines of rule 1 gives the empty lines among them: a run of them becomes
-one, and none stands at the start or the end of the block. The formatter keeps a
-run of empty lines and the empty lines at the start and the end of the block as
-written, which that row does not give. The whitespace at the end of the last
-line of text is dropped where the closer stands on a line of its own, and is
-printed as one space where the closer follows it on that line. Directives and
-shared removed comment regions keep their complete source. Whitespace-only
-interiors print `{}` because there is no text for interior whitespace to
-surround; tabs, line breaks and Unicode whitespace follow the same rule.
+them in the value and joining two lines changes the description. The formatter
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written. The whitespace at the end of the last line of text is dropped
+where the closer stands on a line of its own, and is printed as one space where
+the closer follows it on that line. Directives and shared removed comment
+regions keep their complete source. Whitespace-only interiors print `{}` because
+there is no text for interior whitespace to surround; tabs, line breaks and
+Unicode whitespace follow the same rule.
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
@@ -721,15 +718,12 @@ before a comment that stands after something on its line, as Prettier prints
 The whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written. The whitespace at the end of the line
-of a comment, which stays too, is not the form of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
-out, as Prettier does at the end of every line. Native comments keep LS/PS as
-content; strings/blocks own percent text while line values stop before it.
-Common removed regions retain complete source spans. Retained prefixes override
-ordinary alignment. The first column reads better than the written indentation,
-for the reasons that
+comment in these places as written, as Prettier prints `//    spaced   text` as
+written. The whitespace at the end of the line of a comment stays as written.
+Native comments keep LS/PS as content; strings/blocks own percent text while
+line values stop before it. Common removed regions retain complete source spans.
+Retained prefixes override ordinary alignment. The first column reads better
+than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

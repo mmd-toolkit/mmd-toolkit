@@ -62,8 +62,7 @@ treeView-beta
 
 ### Modes
 
-Keep the original indentation or box-drawing mode. For box-drawing input this
-form corrects the form of [rule 3](./printed-form.md#3-a-spelling): the box
+Keep the original indentation or box-drawing mode. For box-drawing input the box
 characters show on each line whether a sibling follows, the node is the last
 child, or the siblings of an upper level go on, which indentation shows only in
 the columns of the lines below. Of the 13 tree diagrams in the documentation of
@@ -1817,9 +1816,8 @@ A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Quoting a padded bare directory can change its
-name and file/directory type. A name in quotes keeps its quotes, though the
-examples write 58 names without quotes and 8 in quotes: some versions that count
-read a name in quotes only (see
+name and file/directory type. A name in quotes keeps its quotes, since some
+versions that count read a name in quotes only (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: treeview/db-empty-names] [corpus fixture:
@@ -2472,15 +2470,11 @@ description-blocks/block-ignored-semicolon-interior]
 
 For blocks that keep their braces, put one space between `accDescr` and `{`,
 even when originally touching, to distinguish the keyword from its body.
-`accDescr%%{init: {}}%%{│}` stays as written, though
-[rule 3](./printed-form.md#3-a-spelling) gives `accDescr%%{init: {}}%%: │`,
-since it takes the spelling used at least twice as often as any other in the
-documentation of the pinned mermaid.js (three colon descriptions and no
-equivalent one-line blocks). Prettier puts one space before the brace that opens
-a block, so plain whitespace between `accDescr` and `{` becomes one space under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join plain opener
-whitespace, align ordinary body lines one step inside the statement, and
-preserve trivia contents.
+`accDescr%%{init: {}}%%{│}` stays as written. Prettier puts one space before the
+brace that opens a block, so plain whitespace between `accDescr` and `{` becomes
+one space under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join
+plain opener whitespace, align ordinary body lines one step inside the
+statement, and preserve trivia contents.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A separate `}` aligns
@@ -2647,13 +2641,9 @@ treeview/annotation-lines/box-redraw-sole-common-mode-selector-preserved]
 [fixture: treeview/decorations/opener-owner]
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, and neither the Db of the pinned
-version nor the figure of a version that counts changes without the spaces and
-tabs at the end of a line of text (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the formatter keeps them as
-written, which rule 1 does not give. The formatter keeps them as written also in
-the places where they meet another rule, which
+The formatter keeps the spaces and tabs at the end of a line of text as written.
+The formatter keeps them as written also in the places where they meet another
+rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of

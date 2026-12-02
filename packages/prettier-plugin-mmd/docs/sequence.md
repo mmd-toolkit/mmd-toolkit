@@ -1774,8 +1774,7 @@ characters as escapes too (see
   a space or a line break, the free text would reach the rest of the text. After
   a word argument, as in `%%{wrap foo`, the character is whitespace to the
   directive, as a space and a line break are, and the next line goes on the line
-  of the directive; there, rule 1 drops the character at the end of a line, and
-  the formatter keeps it as written, which rule 1 does not give (see
+  of the directive; the formatter keeps the character as written (see
   [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
   This holds in every diagram type.
 
@@ -1876,9 +1875,7 @@ characters as escapes too (see
 A line that dropping a `;` would change the end of, or the `;` that the line
 rule ignores in, is printed as written: a `;` after a directive that is not
 closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), although
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and what it takes (`participant B`).
+(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-06349fee] [corpus
 fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
@@ -2276,9 +2273,9 @@ sequenceDiagram
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -2319,9 +2316,7 @@ because changing it would change the diagram or the input would be rejected:
 - a statement protected by a semicolon line or a joining comment region
   (statements that a `;` joins on the line of a participant with a data block
   are rejected when split; see
-  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-  although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-  space between a keyword and what it takes (`participant B`);
+  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 
   [fixture: statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 

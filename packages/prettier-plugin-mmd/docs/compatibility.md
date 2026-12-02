@@ -2202,21 +2202,15 @@ directive after something on its line is a block comment, Prettier prints
 are the same (a radar chart has the title `T` for both). The other types read
 the `%%` after the text as part of the title, so the spaces before the
 directives and the comment are spaces of the text, and the Db of 12.3.0 holds
-them: the written title has `T`, six spaces, and `%% c`, and the form with one
-space before each has `T`, three spaces, and `%% c`. The section
+them: the written title has `T`, six spaces, and `%% c`. The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
 written, and the check of the formatter does not restore the runs of such a
-text. Every version that counts draws the two forms the same (a quadrant chart,
-a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram,
-and a C4 diagram: the image is the same and the SVG differs only in the run).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form with
-one space before each, but no kind of exception covers the change of the Db that
-it makes, so the runs of spaces before the directives and the comment are kept
-as written. After the text, a comment and then a directive (`T %% c %%{x}%%`),
-and a no-break space between a directive and a comment (`T %%{x}%%\u00a0%% c`),
-stay as written in every type, and so does a comment that touches the text
-(`T%% c`).
+text. No kind of exception covers changing those runs in the Db, so the runs of
+spaces before the directives and the comment are kept as written. After the
+text, a comment and then a directive (`T %% c %%{x}%%`), and a no-break space
+between a directive and a comment (`T %%{x}%%\u00a0%% c`), stay as written in
+every type, and so does a comment that touches the text (`T%% c`).
 
 [test: a whitespace character that is no space or tab before the directive of a
 title of a directive and a comment only, in each group] [test: the Db of a radar
@@ -2239,21 +2233,18 @@ A comment at the end of a title with whitespace after it (`T  %%{x}%%  %% c  `)
 is printed `T %%{x}%% %% c  ` by the Langium types, `T  %%{x}%%  %% c` by a
 quadrant chart, a Gantt chart, a user journey, a timeline, and a sequence
 diagram, and as written by a Venn diagram and a C4 diagram (the second row of
-the first table). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has
-no whitespace at the end of a line, so the whitespace after the comment goes in
-every type. The quadrant chart, the Gantt chart, the user journey, the timeline,
-and the sequence diagram leave it out, which the exception for the spaces and
-tabs at the end of a title covers (a Venn diagram and a C4 diagram have the same
-Db without it), and the Langium types, a Venn diagram, and a C4 diagram keep it,
-which rule 1 does not give. The runs before the directive and before the comment
-stay in the types that read the comment as text of the title (a quadrant chart,
-a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram,
-and a C4 diagram). The Db of 12.3.0 holds them, and every version that counts
-draws the form with one space before each the same.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form, but,
-as above, no kind of exception covers the change of the Db that it makes, so the
-runs before the directive and before the comment are kept as written. The
-Langium types print one space before each, as rule 1 gives it.
+the first table). The quadrant chart, the Gantt chart, the user journey, the
+timeline, and the sequence diagram leave it out.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
+the end of a line, and the exception for the spaces and tabs at the end of a
+title covers the change. The Langium types, a Venn diagram, and a C4 diagram
+keep it as written. The runs before the directive and before the comment stay in
+the types that read the comment as text of the title (a quadrant chart, a Gantt
+chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4
+diagram). The Db of 12.3.0 holds them. As above, no kind of exception covers
+changing those runs in the Db, so the runs before the directive and before the
+comment are kept as written. The Langium types print one space before each, as
+rule 1 gives it.
 
 A U+2028 or U+2029 at the end of a title with no directive, with the spaces
 before it, is left out by the Langium types and a quadrant chart and stays in
@@ -2277,51 +2268,48 @@ radar chart). A U+3000 before a comment (`T\u3000%% c`) is printed as one space
 by the Langium types but a pie chart and a gitGraph, though no rule gives that
 one space, the Db and the drawing being the same. The last column leaves
 `T  %%{x}%%  %%{y}%%  %% c` as written in both lines. The Db of 12.3.0 holds the
-spaces before the `%%` in the value (`T`, six spaces, and `%% c`), and every
-version that counts draws the two forms the same (a timeline draws neither
-line). The section
+spaces before the `%%` in the value (`T`, six spaces, and `%% c`). The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
 written, and the check of the formatter does not restore the runs of such a
-text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
-with one space before each, but no kind of exception covers the change of the Db
-that it makes, so the runs are kept as written. The runs of an `accTitle:` line
-stay as written too. A U+3000 before the comment stays as written in the last
-column in both lines, since the Db of 12.3.0 has it in the value, and the
-accessible text differs with one space in every one of these types but a
-timeline, which draws neither line (a C4 diagram draws the title that
-`accTitle:` sets, and it differs too). In a quadrant chart, mermaid.js reads
-`%%` and what follows as part of an `accTitle:` or `accDescr:` value. A U+3000
-before `%%` in either value, and a tab there in `accTitle:`, therefore stay as
-written: replacing them with an ASCII space changes the Db beyond the permitted
-whitespace exceptions. The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `,
-`T\u2028%%{x}%%`, `T\u2028`, `T  \u2028`, `T\u2029`, and `T\u2028  ` of that
-table are for a line that a statement follows directly or after which the text
-ends, as the same rows of the first table are. A line of directives only is not
-in the table: the Langium types print it as written, mermaid.js rejects it in a
-Gantt chart, a user journey, and a timeline, and in a quadrant chart, a sequence
-diagram, and a C4 diagram the next line is its value. In a C4 diagram, the Db of
-12.3.0 has an empty `accTitle` for an `accTitle:` line of directives only and
-the next line as the title of the diagram (`accTitle:` sets the title of a C4
-diagram), and the next line as the `accDescr` for an `accDescr:` line; the
-formatter prints the next line as written, one level deeper. A line of a
-directive and a comment with no text is in the last rows of the table: the types
-of the last column print `%%{x}%%%% c`, and the Langium types keep the line as
-written, the written and the printed forms being drawn the same in every version
-that counts. In a quadrant chart, a Gantt chart, a user journey, a timeline, a
-sequence diagram, and a C4 diagram, the Db of 12.3.0 and the drawing are the
-same with and without a no-break space, U+3000, U+2003, U+2028, or U+2029 at the
-start or at the end of the value of these lines, once the directives are
-removed, whereas the same characters at the ends of the `title` of a Gantt
-chart, a user journey, a timeline, a sequence diagram, and a C4 diagram change
-the Db and the drawing (a form feed does not, as above), so the last column
-leaves them out at the end where the title of the same type keeps them. At the
-start, a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence
-diagram, and a C4 diagram leave out every such character but a U+2028 and a
-U+2029, which stay (`\u2028T` and `\u2029T` in the table). The `accTitle:` line
-of a pie chart and of a gitGraph stays as written in the rows with a comment
-that stands after the text or after a directive, after two directives, or after
-a tab (`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
+text. No kind of exception covers changing those runs in the Db, so the runs are
+kept as written. The runs of an `accTitle:` line stay as written too. A U+3000
+before the comment stays as written in the last column in both lines, since the
+Db of 12.3.0 has it in the value, and the accessible text differs with one space
+in every one of these types but a timeline, which draws neither line (a C4
+diagram draws the title that `accTitle:` sets, and it differs too). In a
+quadrant chart, mermaid.js reads `%%` and what follows as part of an `accTitle:`
+or `accDescr:` value. A U+3000 before `%%` in either value, and a tab there in
+`accTitle:`, therefore stay as written: replacing them with an ASCII space
+changes the Db beyond the permitted whitespace exceptions. The seven rows
+`T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`,
+`T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line that a
+statement follows directly or after which the text ends, as the same rows of the
+first table are. A line of directives only is not in the table: the Langium
+types print it as written, mermaid.js rejects it in a Gantt chart, a user
+journey, and a timeline, and in a quadrant chart, a sequence diagram, and a C4
+diagram the next line is its value. In a C4 diagram, the Db of 12.3.0 has an
+empty `accTitle` for an `accTitle:` line of directives only and the next line as
+the title of the diagram (`accTitle:` sets the title of a C4 diagram), and the
+next line as the `accDescr` for an `accDescr:` line; the formatter prints the
+next line as written, one level deeper. A line of a directive and a comment with
+no text is in the last rows of the table: the types of the last column print
+`%%{x}%%%% c`, and the Langium types keep the line as written, the written and
+the printed forms being drawn the same in every version that counts. In a
+quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram,
+and a C4 diagram, the Db of 12.3.0 and the drawing are the same with and without
+a no-break space, U+3000, U+2003, U+2028, or U+2029 at the start or at the end
+of the value of these lines, once the directives are removed, whereas the same
+characters at the ends of the `title` of a Gantt chart, a user journey, a
+timeline, a sequence diagram, and a C4 diagram change the Db and the drawing (a
+form feed does not, as above), so the last column leaves them out at the end
+where the title of the same type keeps them. At the start, a quadrant chart, a
+Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram
+leave out every such character but a U+2028 and a U+2029, which stay (`\u2028T`
+and `\u2029T` in the table). The `accTitle:` line of a pie chart and of a
+gitGraph stays as written in the rows with a comment that stands after the text
+or after a directive, after two directives, or after a tab
+(`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
 no-break space, `%%{x}%%%% c`, `T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab,
 U+3000, U+2003, a vertical tab, a form feed, or U+FEFF, `%% c`), since 10.9.8
 reads the `%%` and what follows as part of the title and draws other text for
@@ -5735,13 +5723,7 @@ things: `x = { a:/* c */ 1 }` is printed `x = { a: /* c */ 1 };`. Between the
 keyword and the colon it has one space before it and none after it, since the
 colon of a key takes none before it: `x = { a/* c */: 1 }` is printed
 `x = { a /* c */: 1 };`. The other 23 diagram types print that form touching the
-keyword, `accDescr%%{init: {}}%%: c`, though rule 1 gives it one space before
-the directive. The same text with the other whitespace,
-`accDescr: %%{init: {}}%%a` and `accDescr: a%%{init: {}}%%` in a pie chart, and
-`accDescr%%{init: {}}%%: c` in a flowchart, an agentflow, and a swimlane
-diagram, is accepted and drawn the same, with the same description, by every
-version that counts for each of them, so no version asks for the whitespace of
-the other form.
+keyword, `accDescr%%{init: {}}%%: c`.
 
 [fixture: class/multi-line-values/block-text-on-one-line-padded] [fixture:
 class/multi-line-values/block-with-directive-before-the-text] [fixture:
@@ -5817,27 +5799,24 @@ Wardley diagram it stands one space after the text where the source has spaces
 or tabs between the `}` and the `%%`, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment after
 something on its line (Prettier prints `x = 1;   // c` as `x = 1; // c`):
-`accDescr {a} %% c` and `accDescr {a}   %% c` are printed `accDescr: a %% c`.
-The same text with the comment touching the text is accepted and drawn the same,
-with the same description, by every version that counts for these diagram types
-and reads it, so no version asks for the space. A treemap and a treeView diagram
-print the comment touching the text, `accDescr: a%% c`, though rule 1 gives the
-space. The same text written with the colon, `accDescr: a %% c`, keeps its
-space. A statement that follows the block on its line goes to a line of its own,
-as any statement does, where the line does not keep its statements together:
-`accDescr { %%{init: {}}%% a } A` is `accDescr: %%{init: {}}%%a` and `A`, on two
-lines. The line that counts is the one that the block ends on: a block that
-starts on a line that keeps its statements together and ends on one that does
-not is printed in the form with the colon too, with the statement after its `}`
-on a line of its own, so that `A["x;y"] accDescr {`, `d`, and `} Z` are
-`A["x;y"] accDescr: d` and `Z` at once, and not the block the first time and the
-form with the colon the second. Where the line that the block ends on keeps its
-statements together, as in `} B["x;y"]`, the block stays, because every version
-that counts reads the flowchart line `accDescr: d B["x;y"]` as the description
-`d B["x;y"]` with no vertex `B`, where the block has description `d` and vertex
-`B`. A block on a line that keeps its statements together is printed in the form
-with the colon where it is the last statement of the line and only whitespace,
-comments, and directives follow it: `A --> B; accDescr {a;b}` is
+`accDescr {a} %% c` and `accDescr {a}   %% c` are printed `accDescr: a %% c`. A
+treemap and a treeView diagram print the comment touching the text,
+`accDescr: a%% c`. The same text written with the colon, `accDescr: a %% c`,
+keeps its space. A statement that follows the block on its line goes to a line
+of its own, as any statement does, where the line does not keep its statements
+together: `accDescr { %%{init: {}}%% a } A` is `accDescr: %%{init: {}}%%a` and
+`A`, on two lines. The line that counts is the one that the block ends on: a
+block that starts on a line that keeps its statements together and ends on one
+that does not is printed in the form with the colon too, with the statement
+after its `}` on a line of its own, so that `A["x;y"] accDescr {`, `d`, and
+`} Z` are `A["x;y"] accDescr: d` and `Z` at once, and not the block the first
+time and the form with the colon the second. Where the line that the block ends
+on keeps its statements together, as in `} B["x;y"]`, the block stays, because
+every version that counts reads the flowchart line `accDescr: d B["x;y"]` as the
+description `d B["x;y"]` with no vertex `B`, where the block has description `d`
+and vertex `B`. A block on a line that keeps its statements together is printed
+in the form with the colon where it is the last statement of the line and only
+whitespace, comments, and directives follow it: `A --> B; accDescr {a;b}` is
 `A --> B; accDescr: a;b`, and in a C4 diagram a block after an empty block,
 `accDescr {}accDescr {D}`, is `accDescr {}accDescr: D`. A `;` that stays on the
 line after the block, with a comment or a directive after it, is none of these:
@@ -6572,9 +6551,7 @@ where it holds none of `)`, `]`, `(`, and `}`, which end a text without quotes
 or are read as a closer, has no padding or line break, does not start with a `-`
 (`(` and a `-` make the opener `(-`, and a `-` before a `)` makes the closer
 `-)`), and does not stand next to a dash of the dash form (`(-"x"-)`, whose
-closer `-)` follows only a string). A markdown string stays, though
-[rule 3](./printed-form.md#3-a-spelling) gives its text without the quotes of
-the markdown string.
+closer `-)` follows only a string). A markdown string is printed as written.
 
 [fixture: architecture/quotes/labels-without-quotes] [fixture:
 architecture/quotes/labels-that-need-quotes] [fixture:
@@ -7573,24 +7550,19 @@ ends after the word, and the lines after it are formatted.
 [fixture: flowchart/directives/unclosed-free-text-takes-the-rest] [fixture:
 flowchart/directives/unclosed-word-argument-stops-after-word]
 
-In a description block `accDescr { ... }` of any diagram type, the line of such
-a directive is a line inside the block, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one level deeper
-than the line that opens the block, except where the node of a subgraph holds
-its indentation (see
-[Accessibility statements](./er.md#accessibility-statements) of ER), and what
-goes on its line stays as written. With a line `a`, a line `%%{x`, a line `b`,
-and a line `}`, the argument is `b`, and the `}` goes on the line of the
-directive. With a line `%%{x` and then a line `}`, the `}` is no word, so the
-argument is free text that takes the `}` and the text after it up to the next
-U+2028 or U+2029, or else the rest of the text, and the block is not closed:
-flowchart, swimlane, agentflow, sequence, state, and xychart read it as a block
-with an empty description, treeView reads `accDescr {` as the name of a node,
-and the other diagram types reject it. The formatter keeps every line of the
-block after the opening line as written where the `}` goes on the line of the
-directive. Where the directive takes the `}`, it prints the line of the
+In a description block `accDescr { ... }` of any diagram type, what goes on the
+line of such a directive stays as written. With a line `a`, a line `%%{x`, a
+line `b`, and a line `}`, the argument is `b`, and the `}` goes on the line of
+the directive. With a line `%%{x` and then a line `}`, the `}` is no word, so
+the argument is free text that takes the `}` and the text after it up to the
+next U+2028 or U+2029, or else the rest of the text, and the block is not
+closed: flowchart, swimlane, agentflow, sequence, state, and xychart read it as
+a block with an empty description, treeView reads `accDescr {` as the name of a
+node, and the other diagram types reject it. The formatter keeps every line of
+the block after the opening line as written where the `}` goes on the line of
+the directive. Where the directive takes the `}`, it prints the line of the
 directive at the level of the statement, and agentflow keeps the block as
-written. Rule 1 gives neither.
+written.
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
@@ -7615,13 +7587,8 @@ in place of the U+2028, only `A`.
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-After a word argument, such a character at the end of a line is whitespace to
-the directive, as a space and a line break are, and the next line goes on the
-line of the directive either way: `A->>B: x %%{wrap foo`, U+2028, a line break,
-and `B->>A: y` of a sequence diagram read as they do without the U+2028.
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops it, as it drops
-any whitespace at the end of a line. The formatter keeps it as written, which
-rule 1 does not give.
+After a word argument, a U+2028 or U+2029 at the end of a line is printed as
+written.
 
 [test: U+2028 after a directive that is not closed] [test: U+2029 after a
 directive that is not closed] [test: U+2028 after a directive that is not
@@ -9799,9 +9766,7 @@ documents of the diagram types say what is theirs:
   it, and it is printed as written too, for example the rest of an edge in a
   flowchart, the block of a requirement, and the orientation in an xychart. A
   flowchart edge whose later lines are `-->`, an empty line, and `B` keeps those
-  lines as written, though
-  [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-  each side of the arrow and joins those lines as `--> B`.
+  lines as written.
 
   [test: a directive line after a comment line after U+2028, and the rest of an
   edge on the next line, in a flowchart] [test: an empty line after a comment

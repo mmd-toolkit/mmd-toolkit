@@ -422,10 +422,7 @@ sankey/header-directive-after-space-on-header-line]
 [fixture: header/directive-glued-to-the-header]
 
 A comment line or a directive line before the header, and comment lines after
-it, stay where they are, although
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose row The end of
-a line gives no whitespace there, gives a preheader comment line without
-trailing spaces. For a directive before the header,
+it, stay where they are. For a directive before the header,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no blank line
 at the start of the text, as in [Blank lines](#blank-lines). For a comment line
 after the header, its row Lines inside a block puts a comment line at the level
@@ -477,9 +474,9 @@ reads the text. Its text and mark are kept as written, and it stands at the
 first column, like every other line (see [Indentation](#indentation)). The
 whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the whitespace
+at the start of the text of a comment and the runs of whitespace inside it as
+written, as Prettier prints `//    spaced   text` as written.
 
 [fixture: comments/lines-at-the-first-column] [fixture: comments/text-kept]
 [fixture: comments/comment-line-only-in-the-body]

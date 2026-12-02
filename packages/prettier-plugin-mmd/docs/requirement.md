@@ -1267,10 +1267,9 @@ a block, one level deeper than the line that opens it. mermaid.js discards the
 indentation after a line feed from the description. Line breaks and directive
 interiors stay written. Keep line breaks and interior blank lines, and the
 whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. Rule 1 gives the end of a line the form
-none, but every version that counts draws a description with the spaces or tabs
-at the end of a line of text differently from one without them, so they stay as
-written (see
+whitespace only becomes an empty line. Every version that counts draws a
+description with the spaces or tabs at the end of a line of text differently
+from one without them, so they stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1881,8 +1880,7 @@ text.
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
 [fixture: directives/inside-values-kept]
 
-A `text` value that holds a closed directive keeps its quotes, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them. An `id`, a name,
+A `text` value that holds a closed directive keeps its quotes. An `id`, a name,
 a `type`, or a `docRef` value that holds one also keeps its quotes.
 
 [fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
@@ -2064,10 +2062,7 @@ The YAML is kept as written when Prettier cannot read it.
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-A comment line between the frontmatter and the header is kept as written,
-although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose row
-The end of a line gives no whitespace there, gives a comment line without
-trailing spaces.
+A comment line between the frontmatter and the header is kept as written.
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 

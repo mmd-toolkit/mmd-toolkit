@@ -189,11 +189,8 @@ whitespace would consume that row as style. A completed class definition has no
 such contact requirement; semicolon protection still takes precedence, since
 changing only the first leaf's colon to `"style:#red;": 2` in a body that it
 keeps would give the same kind of separator two forms beside `"Following":3` and
-`"Child":4`. Keeping its colon spacing consistent with those leaves corrects the
-form of [rule 1](./printed-form.md#which-kind-a-colon-is), which puts one space
-after a leaf colon, as AGENTS.md (item 4) says of a rule whose form reads worse
-than another form that draws the same. Text already owned by a title or class
-style is one value, not a new statement.
+`"Child":4`. Its colon spacing stays consistent with those leaves. Text already
+owned by a title or class style is one value, not a new statement.
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -1214,13 +1211,11 @@ indentation after LF from the description.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Rule 1 keeps the line
 breaks between the lines of text, since mermaid.js keeps them in the value and
-joining two lines changes the description, and the row Blank lines of rule 1
-gives the empty lines among them: a run of them becomes one, and none stands at
-the start or the end of the block. The formatter keeps a run of empty lines and
-the empty lines at the start and the end of the block as written, which that row
-does not give. The body uses the configured indentation, including tabs and the
-positive minimum step at width zero. Align a separate opener with its statement.
-A separate `}` aligns with its statement.
+joining two lines changes the description. The formatter keeps a run of empty
+lines and the empty lines at the start and the end of the block as written. The
+body uses the configured indentation, including tabs and the positive minimum
+step at width zero. Align a separate opener with its statement. A separate `}`
+aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -1287,13 +1282,9 @@ accDescr {
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, and neither the Db of the pinned
-version nor the figure of a version that counts changes without the spaces and
-tabs at the end of a line of text (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the formatter keeps them as
-written, which rule 1 does not give. The formatter keeps them as written also in
-the places where they meet another rule, which
+The formatter keeps the spaces and tabs at the end of a line of text as written.
+The formatter keeps them as written also in the places where they meet another
+rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of

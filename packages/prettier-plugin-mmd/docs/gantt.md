@@ -541,17 +541,16 @@ What follows the colon stands after one space, and a `,` touches the item before
 it and is followed by one space where an item follows: whitespace around the
 colon and the commas is not in the Db, and is not kept. The colon follows the
 name of the task, so it takes the space that Prettier prints after a colon that
-follows a name or a key, though most task lines in the documentation of
-mermaid.js write the first item against the colon. The whitespace after the
-colon stays as written within the stretch that the line rule of mermaid.js
-reads, from the first `:` after `style` or `classDef` to the last `#` before the
-last `;` of the line, since a space after such a colon makes the rule ignore
-another `;`: `classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks
-`classDef it` and `#y`, and with a space after the first colon it is three
-tasks. mermaid.js takes the directives out before it applies the rule, so a
-`style` that a directive splits (`sty%%{init: {}}%%le a:x#y;b:1d`) is `style`
-too. A directive between the colon and the first item stands after the space and
-touches the item: `a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
+follows a name or a key. The whitespace after the colon stays as written within
+the stretch that the line rule of mermaid.js reads, from the first `:` after
+`style` or `classDef` to the last `#` before the last `;` of the line, since a
+space after such a colon makes the rule ignore another `;`:
+`classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks `classDef it` and `#y`,
+and with a space after the first colon it is three tasks. mermaid.js takes the
+directives out before it applies the rule, so a `style` that a directive splits
+(`sty%%{init: {}}%%le a:x#y;b:1d`) is `style` too. A directive between the colon
+and the first item stands after the space and touches the item:
+`a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
 
 [fixture: task-data/colon-space-line-rule-kept] [fixture:
 task-data/colon-line-rule-keyword-split-by-directive] [fixture:
@@ -1633,9 +1632,9 @@ gantt
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1724,12 +1723,9 @@ A comment starts with `%%` or `%`, where a unit starts, and runs to the end of
 the line. A comment on a line of its own stands at the level of the statement
 after it, and its text and its mark are kept as written. The whitespace at the
 start of the text of a comment and the runs of whitespace inside it stay as
-written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
-text of a comment as written but for the whitespace at the end of its line, as
-Prettier prints `//    spaced   text` as written. The mark `%` of a comment is
-printed as written, though [rule 3](./printed-form.md#3-a-spelling) gives `%%`,
-which the examples in the documentation of mermaid.js use three times and `%`
-never, and every version that counts draws the same.
+written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps these
+parts of the comment as written, as Prettier prints `//    spaced   text` as
+written. The mark `%` of a comment is printed as written.
 
 [fixture: comments/lines-at-statement-level] [fixture:
 comments/directive-before-comment-line] [fixture: comments/text-kept] [fixture:

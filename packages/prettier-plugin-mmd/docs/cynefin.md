@@ -624,14 +624,9 @@ lines align one level inside it.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. Rule 1 gives the
-end of a line the form none, and neither the Db of the pinned version nor the
-figure of a version that counts changes without the spaces and tabs at the end
-of a line of text (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the formatter keeps them as
-written, which rule 1 does not give. The formatter keeps them as written also in
-the places where they meet another rule, which
+the last one; a line of whitespace only becomes an empty line. The formatter
+keeps the spaces and tabs as written. The formatter keeps them as written also
+in the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of

@@ -224,13 +224,8 @@ ishikawa/root-indentation/root-column-one] [fixture:
 ishikawa/root-indentation/root-zero-alternative]
 
 Descendants use their AST depth independently, and a retained header/directive
-group stays attached, though
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this gap the form of a header-line statement in a
-[flowchart](./flowchart.md#statements-one-per-line) and an
-[ER diagram](./er.md#statements-one-per-line), putting the directive and root of
-`ishikawa %%{init: {}}%%R` on their own depth-one line below the header.
-Comments and directives in a rootless body use the same body level.
+group stays attached. Comments and directives in a rootless body use the same
+body level.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 
@@ -443,12 +438,7 @@ does in flowchart and ER diagrams (see
 [fixture:
 ishikawa/standalone-directives/header-touching-prefix-spaced-directive]
 
-A directive touching root text retains the whole written header group, though
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this gap the form of a header-line statement in a
-[flowchart](./flowchart.md#statements-one-per-line) and an
-[ER diagram](./er.md#statements-one-per-line), putting the directive and root of
-`ishikawa %%{init: {}}%%R` on their own depth-one line below the header.
+A directive touching root text retains the whole written header group.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root] [fixture:
 ishikawa/standalone-directives/header-directive-touching-root] [fixture:

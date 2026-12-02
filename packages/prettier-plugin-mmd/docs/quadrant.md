@@ -615,19 +615,15 @@ is printed `quadrant-1 A`.
 
 [fixture: quotes/texts-before-a-semicolon]
 
-The text of a point keeps its quotes where it holds a closed directive, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them.
+The text of a point keeps its quotes where it holds a closed directive.
 
 [fixture: quotes/point-with-a-closed-directive]
 
 Any other string and a markdown string are printed as written: their quotes and
-their text, with a run of spaces and tabs inside them printed as one space,
-though [rule 3](./printed-form.md#3-a-spelling) gives a markdown string, and a
-string that holds no character that a text without quotes cannot hold, without
-quotes. mermaid.js reads `"L"` and `L`, and `"a b"` and `a b`, as the same text,
-but a string can hold what a text without quotes cannot (`"a: b"` has a colon,
-which a text without quotes is rejected for), so the quotes of such a text stay,
-and a quote is never added.
+their text, with a run of spaces and tabs inside them printed as one space. A
+string can hold what a text without quotes cannot (`"a: b"` has a colon, which a
+text without quotes is rejected for), so the quotes of such a text stay, and a
+quote is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/plain-texts-without-quotes] [fixture:
@@ -995,9 +991,9 @@ quadrantChart
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a

@@ -497,8 +497,7 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [fixture: quotes/dash-closer-after-a-directive-kept]
 [fixture: quotes/dash-opener-string-unquoted]
 
-閉じたディレクティブを含むノードのテキストは、引用符を保ちますが、
-[規則 3](./printed-form.ja.md#3-綴り)は引用符なしの形を与えます。
+閉じたディレクティブを含むノードのテキストは、引用符を保ちます。
 
 [fixture: directives/inside-a-text]
 

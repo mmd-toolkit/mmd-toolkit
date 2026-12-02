@@ -876,9 +876,8 @@ and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count))
 read no direction: they read the words after `timeline` as the text of a period,
 and the others read the direction. So `timeline td` and `timeline TD` are
-periods that differ by their case there, and `td` is not printed `TD`, though
-the examples in the documentation of mermaid.js write `TD`. The text that
-follows a direction stays on the line of the header, after its gap:
+periods that differ by their case there, and `td` is not printed `TD`. The text
+that follows a direction stays on the line of the header, after its gap:
 `timeline TD title T` is one period in those versions, and `timeline TD`
 followed by a line `title T` is a period and a title, and likewise
 `timeline TD LR` (a direction and the period `LR`) and `timeline LR 2004 : a`. A
@@ -930,8 +929,8 @@ and the statements after it on the line, is printed in the form above:
 and where the source has no whitespace none is printed (`accDescr{ alpha}`): the
 older versions that count draw `timeline TD accDescr{x}` and
 `timeline TD accDescr {x}` as different figures, since the space becomes a part
-of the text that they draw, so the space that rule 1 gives before the `{` of a
-block is not added here (see
+of the text that they draw, so no space is added before the `{` of a block here
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A whitespace character that is no space or tab (a U+00A0, a U+2003, and so on)
 after the `}` of a block stays where it is, as it does in every other place of
@@ -1377,12 +1376,9 @@ multi-line-values/description-zero-width]
 
 Keep line breaks and interior blank lines, and the whitespace at the end of each
 line of text except the last one; a line of whitespace only becomes an empty
-line. The figure of a timeline diagram does not show the description, so no
-version that counts draws the spaces or tabs at the end of a line of text
-differently. They stay as written all the same, as they do in the other diagram
-types, where mermaid.js draws them, and no kind of exception is made for a
-diagram type whose figure shows no description: this form corrects the form of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (see
+line. They stay as written, as they do in the other diagram types, where
+mermaid.js draws them, and no kind of exception is made for a diagram type whose
+figure shows no description (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1397,14 +1393,12 @@ line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
 at the end of another line of text, it stays as written, as the spaces and tabs
 do. Rule 1 keeps the line breaks between the lines of text, since mermaid.js
-keeps them in the value and joining two lines changes the description, and the
-row Blank lines of rule 1 gives the empty lines among them: a run of them
-becomes one, and none stands at the start or the end of the block. The formatter
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written, which that row does not give. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. Text on the
-opening line stays there, and empty lines inside the text stay empty.
+keeps them in the value and joining two lines changes the description. The
+formatter keeps a run of empty lines and the empty lines at the start and the
+end of the block as written. The whitespace at the end of the last line of text
+is dropped where the closer stands on a line of its own, and is printed as one
+space where the closer follows it on that line. Text on the opening line stays
+there, and empty lines inside the text stay empty.
 
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-kept] [fixture:
 timeline/multi-line-values/blank-line-run-kept] [fixture:
@@ -1516,9 +1510,9 @@ before a `section` stands at its level, and one before a period at the level of
 the period; at the end of the text it stands at the level of the last statement.
 The whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the whitespace
+at the start of the text of a comment and the runs of whitespace inside it as
+written, as Prettier prints `//    spaced   text` as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.

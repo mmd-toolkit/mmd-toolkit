@@ -17,12 +17,7 @@ line of their header;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the first statement its line. A header at column one is easier to find than an
 indented one. Keep empty bodies. Hidden boundaries and protected header/body
-segments take precedence, though
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this gap the form printed by [sequence](./sequence.md#statements-one-per-line)
-and [ER](./er.md#statements-one-per-line) diagrams, placing the first statement
-of `architecture-beta%%{}%% group a` and its hidden prefix below the header;
-never invent a glued keyword.
+segments take precedence; never invent a glued keyword.
 
 [fixture: architecture/hidden-boundaries/header-and-statement]
 
@@ -140,10 +135,7 @@ before the `[` of an index (`f (a) [0]` is printed `f(a)[0];`).
 of a node touching its id too (`A ("x")` is printed `A("x")`, and `a (x)` is
 printed `a(x)`). A quoted text icon is an independent value, so print
 `service a "I" [A]`. Missing optional parts stay absent. Trivia-bearing gaps
-keep their contact, although
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side of a directive between the keyword and ID, as for a comment between
-two things (`service %%{wrap}%% a`).
+keep their contact.
 
 [fixture: architecture/global-directives/global-both-separated]
 
@@ -386,8 +378,7 @@ quotes/labels-with-runs-without-quotes] [fixture:
 quotes/labels-with-tab-words-kept] [fixture:
 quotes/labels-with-quotes-beside-tab-words-kept]
 
-A service label that holds a closed directive keeps its quotes, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them.
+A service label that holds a closed directive keeps its quotes.
 
 [fixture: quotes/service-label-with-a-closed-directive]
 
@@ -3909,14 +3900,9 @@ breaks are kept as written (see
 Ordinary description body and standalone comment lines align one level inside
 the statement, since the Db removes indentation after LF. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. Rule 1 gives the
-end of a line the form none, and neither the Db of the pinned version nor the
-figure of a version that counts changes without the spaces and tabs at the end
-of a line of text (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them. The formatter keeps them as
-written, which rule 1 does not give. The formatter keeps them as written also in
-the places where they meet another rule, which
+the last one; a line of whitespace only becomes an empty line. The formatter
+keeps the spaces and tabs at the end of a line of text as written. The formatter
+keeps them as written also in the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
@@ -3933,17 +3919,15 @@ follows it on that line. Rule 1 gives the level of the description text and
 comment lines: the Db holds no indentation of them, so they are lines inside a
 block and stand one level inside the statement. Rule 1 keeps the line breaks
 between the lines of text, since mermaid.js keeps them in the value and joining
-two lines changes the description, and the row Blank lines of rule 1 gives the
-empty lines among them: a run of them becomes one, and none stands at the start
-or the end of the block. The formatter keeps a run of empty lines and the empty
-lines at the start and the end of the block as written, which that row does not
-give. Directives and shared removed comment regions keep their complete source.
-A separate closer aligns with the statement; the first closing brace still ends
-the value. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-closer that level, as Prettier prints the closing line at the level of the line
-that opens a block: the line that holds the `{` is the statement's line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+two lines changes the description. The formatter keeps a run of empty lines and
+the empty lines at the start and the end of the block as written. Directives and
+shared removed comment regions keep their complete source. A separate closer
+aligns with the statement; the first closing brace still ends the value.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
+level, as Prettier prints the closing line at the level of the line that opens a
+block: the line that holds the `{` is the statement's line or, where a comment
+or a directive stands before the `{`, a later line at the level of the
+statement.
 
 [fixture: architecture/description-blocks/blank-line-run-kept] [fixture:
 architecture/description-blocks/brace-on-a-later-line]

@@ -97,10 +97,8 @@ space after it, and no width alignment. The colon of a section is the colon of a
 key: what follows it is the one value of the label before it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the whitespace
 that Prettier prints beside the colon of a key, none before it and one space
-after it, though the
-[Mermaid pie examples](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/pie.md#L68-L73)
-write a space before it. Both quoted label forms and empty labels follow this
-rule. A gap containing a directive is placed as under
+after it. Both quoted label forms and empty labels follow this rule. A gap
+containing a directive is placed as under
 [Directives](./flowchart.md#directives); a hidden form keeps its physical
 boundary, since these items supply no separator.
 
@@ -462,10 +460,9 @@ description empty or just `D`, respectively (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
 statement. Keep line breaks and interior blank lines, and the whitespace at the
-end of each line of text except the last one. Rule 1 gives the end of a line the
-form none, but a version that counts draws a description with the spaces or tabs
-at the end of a line of text differently from one without them, so they stay as
-written (see
+end of each line of text except the last one. A version that counts draws a
+description with the spaces or tabs at the end of a line of text differently
+from one without them, so they stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -483,14 +480,12 @@ and drops it at the end of the last line of text (see
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
 the line breaks between the lines of text, since mermaid.js keeps them in the
-value and joining two lines changes the description, and the row Blank lines of
-rule 1 gives the empty lines among them: a run of them becomes one, and none
-stands at the start or the end of the block. The formatter keeps a run of empty
-lines and the empty lines at the start and the end of the block as written,
-which that row does not give. A line of whitespace only becomes an empty line.
-The whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. A separate `}` aligns with its statement.
+value and joining two lines changes the description. The formatter keeps a run
+of empty lines and the empty lines at the start and the end of the block as
+written. A line of whitespace only becomes an empty line. The whitespace at the
+end of the last line of text is dropped where the closer stands on a line of its
+own, and is printed as one space where the closer follows it on that line. A
+separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -711,22 +706,20 @@ before a comment that stands after something on its line, as Prettier prints
 that follows an `accTitle` value is the exception: the oldest version that
 counts reads it as part of the title (see
 [Accessibility lines](#accessibility-lines)). Keep bare/triple-percent marks and
-trailing comment spaces. The whitespace at the end of the line of a comment,
-which stays too, is not the form of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
-out, as Prettier does at the end of every line. Pie native comments end at LF,
-retaining LS/PS inside them, because pie does not treat them as separators:
-ending a comment at one would expose the rest of the line as a statement and
-change the Db; strings and block interiors keep percent content, while line
-common values stop at it. Common removed regions keep their complete swallowed
-source and joined continuation columns, because re-indenting a continuation adds
-spaces to the joined label. The whitespace at the start of the text of a comment
-and the runs of whitespace inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written. A protected preheader prefix overrides
-ordinary alignment. The first column reads better than the written indentation,
-for the reasons that
+trailing comment spaces. The whitespace at the end of the line of a comment
+stays too. Pie native comments end at LF, retaining LS/PS inside them, because
+pie does not treat them as separators: ending a comment at one would expose the
+rest of the line as a statement and change the Db; strings and block interiors
+keep percent content, while line common values stop at it. Common removed
+regions keep their complete swallowed source and joined continuation columns,
+because re-indenting a continuation adds spaces to the joined label. The
+whitespace at the start of the text of a comment and the runs of whitespace
+inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the whitespace
+at the start of the text of a comment and the runs of whitespace inside it as
+written, as Prettier prints `//    spaced   text` as written. A protected
+preheader prefix overrides ordinary alignment. The first column reads better
+than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

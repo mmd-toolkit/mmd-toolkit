@@ -793,9 +793,9 @@ xychart
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that finishes
-reading the block draws a description with the spaces or tabs at the end of a
-line of text differently from one without them, so they stay as written (see
+Every version that finishes reading the block draws a description with the
+spaces or tabs at the end of a line of text differently from one without them,
+so they stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
