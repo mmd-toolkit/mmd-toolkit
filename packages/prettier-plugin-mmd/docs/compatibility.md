@@ -240,7 +240,7 @@ The table also names the pinned version where it needs the kept form.
 | [flowchart](./flowchart.md#accessibility-lines)                                                                                                 | `accTitle:direction`, a comment line, and `TB` on three lines                                                                                                                | `accTitle: direction TB` and the comment line after it                           | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw another figure; 12.3.0 changes the Db `accTitle` and `vertices`                            | [fixture: flowchart/accessibility-lines/direction-text-after-comment-kept]                                                                                                            |
 | [flowchart](./flowchart.md#style-trailing-whitespace)                                                                                           | `linkStyle default stroke-width:4px\ `, then `linkStyle 0 stroke:#0f0`                                                                                                       | the same without the space                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0 draws a different style                                                                                                             | [fixture: flowchart/style-trailing-whitespace/link-style-backslash-at-end-kept]                                                                                                       |
 | [flowchart](./flowchart.md#whitespace-between-tokens)                                                                                           | a U+2028 or U+2029 between the value of a `style` and the `,` after it                                                                                                       | no whitespace before the comma                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 draws the form without the U+2028 or the U+2029 differently                                                                         | [test: U+2028 between the value of a flowchart style and its comma] [test: U+2029 between the value of a flowchart style and its comma]                                               |
-| [flowchart](./flowchart.md#multi-line-statements)                                                                                               | `click C "x`, a line break, and `y"`, a line break in a string or in the arguments of a call                                                                                 | the same with `y"` indented                                                      | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) | 12.0.0 and 12.3.0 open another link and call the function with other arguments                                                             | [fixture: flowchart/multi-line-statements/click-string-over-lines-collapsed]                                                                                                          |
+| [flowchart](./flowchart.md#multi-line-statements)                                                                                               | `click C "x`, a line break, and `y"`, a line break in a string or inside the quotes of an argument of a call                                                                 | the same with `y"` indented                                                      | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 open another link and call the function with other arguments                                   | [fixture: flowchart/multi-line-statements/click-string-over-lines-collapsed]                                                                                                          |
 | [flowchart](./flowchart.md#multi-line-statements)                                                                                               | `flowchart`, U+2028, `%% c`, and ` TD`                                                                                                                                       | a line break in place of the U+2028                                              | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 read `TD` as a vertex in the other form                                                         | [test: a comment line after U+2028 in a flowchart header]                                                                                                                             |
 | [flowchart](./flowchart.md#label-inner-whitespace)                                                                                              | a run of spaces in a long node label                                                                                                                                         | the label with one space                                                         | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the form with one space differently                                                                | [fixture: flowchart/label-inner-whitespace/long-label-run-kept]                                                                                                                       |
 | [flowchart](./flowchart.md#subgraph-header)                                                                                                     | a run of spaces in a long markdown title of a subgraph, as its name or in brackets                                                                                           | the title with one space                                                         | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the form with one space differently                                                        | [fixture: flowchart/subgraph-header/long-markdown-title-runs-kept]                                                                                                                    |
@@ -2159,15 +2159,17 @@ a title with a U+2028 and a comment region are indented]
 With spaces between the directive and the comment, a Gantt chart, a user
 journey, a timeline, a sequence diagram, and a Venn diagram print one space
 between them where nothing, an empty line, or a comment line follows the title
-and the text ends (the first, the third, and the eleventh row), and a C4 diagram
-keeps the spaces; everything else is as in the table. A whitespace character
-that is no space or tab and no U+2028 or U+2029 before the directive of such a
-title is left out by the Langium types and a quadrant chart and stays in the
-other types (`\u00a0%%{x}%%%% c`). The Langium types and a quadrant chart leave
-the form feed out. The Db of 12.3.0 and the drawing of every version that counts
-are the same without the character in a radar chart and in a quadrant chart. The
-Db and the drawing are the same without a no-break space in a radar chart and in
-a quadrant chart. In a Gantt chart, a user journey, a timeline, a sequence
+and the text ends (the first, the third, and the eleventh row), as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before a comment after something on its line, and a C4 diagram keeps the spaces;
+everything else is as in the table. A whitespace character that is no space or
+tab and no U+2028 or U+2029 before the directive of such a title is left out by
+the Langium types and a quadrant chart and stays in the other types
+(`\u00a0%%{x}%%%% c`). The Langium types and a quadrant chart leave the form
+feed out. The Db of 12.3.0 and the drawing of every version that counts are the
+same without the character in a radar chart and in a quadrant chart. The Db and
+the drawing are the same without a no-break space in a radar chart and in a
+quadrant chart. In a Gantt chart, a user journey, a timeline, a sequence
 diagram, a Venn diagram, and a C4 diagram the character starts the text of the
 title (the title of the Db is the character and `%% c`), which the exception for
 the spaces and tabs at the start of a title does not cover, and each of them
@@ -2245,7 +2247,9 @@ diagrams, changes the drawing, so the separator stays.
 An `accTitle:` or `accDescr:` line that holds text is printed as the next table
 gives: the Langium types as in the first table, except that a directive that
 starts the value stays with what follows it, and the other types as its last
-column (a Venn diagram has no such line).
+column (a Venn diagram has no such line). Where the table prints `T %% c` for
+`T\t%% c`, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
+one space before a comment after something on its line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of the
 Langium types for two directives and a comment after the text
 (`T  %%{x}%%  %%{y}%%  %% c`), as it gives it for a title: the value is `T` in
@@ -2287,19 +2291,19 @@ U+2029 at the start or at the end of the value of these lines, once the
 directives are removed, whereas the same characters at the ends of the `title`
 of a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4
 diagram change the Db and the drawing (a form feed at the end of the `title` of
-a user journey, a timeline, a sequence diagram, or a C4 diagram does not, as
-above), so the last column leaves them out at the end where the title of the
-same type keeps them. At the start, a quadrant chart, a Gantt chart, a user
-journey, a timeline, a sequence diagram, and a C4 diagram leave out every such
-character but a U+2028 and a U+2029, which stay (`\u2028T` and `\u2029T` in the
-table). The `accTitle:` line of a pie chart and of a gitGraph stays as written
-in the rows with a comment that stands after the text or after a directive,
-after two directives, or after a tab (`T  %%{x}%%  %% c  `, `T`, a no-break
-space, `%% c`, `T  %% c  `, `T`, a no-break space, `%%{x}%%%% c`,
-`T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab, U+3000, U+2003, a vertical tab, a
-form feed, or U+FEFF, `%% c`), since 10.9.8 reads the `%%` and what follows as
-part of the title and draws other text for the form of the column (see the pie
-and gitGraph row of
+a user journey, a timeline, a sequence diagram, or a C4 diagram changes the Db
+and not the drawing, as above), so the last column leaves them out at the end
+where the title of the same type keeps them. At the start, a quadrant chart, a
+Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram
+leave out every such character but a U+2028 and a U+2029, which stay (`\u2028T`
+and `\u2029T` in the table). The `accTitle:` line of a pie chart and of a
+gitGraph stays as written in the rows with a comment that stands after the text
+or after a directive, after two directives, or after a tab
+(`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
+no-break space, `%%{x}%%%% c`, `T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab,
+U+3000, U+2003, a vertical tab, a form feed, or U+FEFF, `%% c`), since 10.9.8
+reads the `%%` and what follows as part of the title and draws other text for
+the form of the column (see the pie and gitGraph row of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and [Accessibility lines](./pie.md#accessibility-lines)).
 
@@ -7060,11 +7064,13 @@ are rejected, and in a C4 diagram `accTitle: %% c Text` has the title
 `%% c Text`. The comment line stays between the two parts that it separates. In
 every diagram type that refers to this section, the comment stays between the
 two parts, and the comment line and the part after it stand one level deeper
-than the statement. Other rules keep the layout as written where the Db holds
-the text with its whitespace, where moving a line makes mermaid.js reject the
-text, and the like. Keep each first gap-line tail, including whitespace needed
-before LF, and keep value and directive interiors whole. Joining comment
-regions, semicolon protections and diagram-specific value boundaries still take
+than the statement. Other rules keep the layout as written where moving a line
+changes what mermaid.js draws, where it makes mermaid.js reject the text, and
+the like. Where mermaid.js draws the same and only the Db holds the text with
+its whitespace, the layout is kept as written unless a kind of exception covers
+the change. Keep each first gap-line tail, including whitespace needed before
+LF, and keep value and directive interiors whole. Joining comment regions,
+semicolon protections and diagram-specific value boundaries still take
 precedence.
 
 [fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]

@@ -337,19 +337,19 @@ tf 01 evt Alpha [[D]]
 Keep type-tag inner gaps tight, as in `` `json` ``, and use one ordinary space
 before its body. Retain the presence or absence of a tag and all eight authored
 type words. A tag does not ask the formatter to parse its payload as JSON or
-another language; hidden forms and global trivia retain their boundaries. A
-comment inside a tag or right after it stays touching where it touches, and a
-run of spaces and tabs before it becomes one space, also right after the opening
-backtick. A run of spaces and tabs after a comment inside the tag becomes one
-space too, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives before the next type word as one side of a comment between two things,
-while the gaps between the parts of the tag itself stay tight, whichever
-whitespace they hold (spaces, tabs, a no-break space, U+3000, U+2028, or
-U+2029). A wide space, a U+2028, or a U+2029 (see [Comments](#comments)) before
-a comment inside the tag, right after the opening backtick, after a comment
-inside the tag, and before and after a comment that follows the tag also becomes
-one space; each of these places has a row for a no-break space, U+3000, U+2028,
-and U+2029. Before a comment,
+another language; hidden forms and global trivia retain their boundaries.
+`` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment inside a tag or
+right after it stays touching where it touches, and a run of spaces and tabs
+before it becomes one space, also right after the opening backtick. A run of
+spaces and tabs after a comment inside the tag becomes one space too, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before the next
+type word as one side of a comment between two things, while the gaps between
+the parts of the tag itself stay tight, whichever whitespace they hold (spaces,
+tabs, a no-break space, U+3000, U+2028, or U+2029). A wide space, a U+2028, or a
+U+2029 (see [Comments](#comments)) before a comment inside the tag, right after
+the opening backtick, after a comment inside the tag, and before and after a
+comment that follows the tag also becomes one space; each of these places has a
+row for a no-break space, U+3000, U+2028, and U+2029. Before a comment,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for a wide space, as under [Comments](#comments). For a wide space after a
 comment, and for U+2028 and U+2029, one space is printed.
@@ -670,22 +670,24 @@ For ordinary data and note blocks written as `{` immediately followed by LF and
 closed by LF followed by `}`, align every nonblank body line to `tabWidth` ASCII
 spaces (U+0020) where the conditions below permit it. The body of a `data` block
 that a frame reads is the value that the Db holds for the frame, with the
-indentation of each line. The body of a note, and of a `data` block that no
-frame reads, is in no field of the Db, and mermaid.js draws nothing of it. The
-formatter aligns the body of a `data` block that a frame reads, a change of the
-Db of the kind that the exception below defines, and keeps the body of a note or
-of a `data` block that no frame reads as written where the rules below keep a
-body. Use `2 * tabWidth` spaces when an ordinary header continuation remains,
-putting the body one further step inside its opening line, as
-[sequence](./sequence.md#indentation) and [state](./state.md#indentation) stand
-the body of a block one level deeper than the line that opens it, and the
-continued line is that line. An authored LF that joins into the header, or an LF
-inside an inline directive, does not add this step: the step stands for a
-continuation line that the printer indents, a joined LF leaves none, and the
-lines of a directive stay as written. Native hidden header forms retain their
-boundary columns and use the ordinary one-step body rule. Use spaces even with
-`useTabs`. At `tabWidth: 0`, keep the body as written, since the margin there is
-none, and removing the margin of a later line draws a different diagram (see
+indentation of each line, but where the conditions below permit it, mermaid.js
+draws the same whatever the indentation in every version that counts. The body
+of a note, and of a `data` block that no frame reads, is in no field of the Db,
+and mermaid.js draws nothing of it. The formatter aligns the body of a `data`
+block that a frame reads, a change of the Db of the kind that the exception
+below defines, and keeps the body of a note or of a `data` block that no frame
+reads as written where the rules below keep a body. Use `2 * tabWidth` spaces
+when an ordinary header continuation remains, putting the body one further step
+inside its opening line, as [sequence](./sequence.md#indentation) and
+[state](./state.md#indentation) stand the body of a block one level deeper than
+the line that opens it, and the continued line is that line. An authored LF that
+joins into the header, or an LF inside an inline directive, does not add this
+step: the step stands for a continuation line that the printer indents, a joined
+LF leaves none, and the lines of a directive stay as written. Native hidden
+header forms retain their boundary columns and use the ordinary one-step body
+rule. Use spaces even with `useTabs`. At `tabWidth: 0`, keep the body as
+written, since the margin there is none, and removing the margin of a later line
+draws a different diagram (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
 a later line at column one against two spaces in). A body of one line, and a
 body none of whose later lines has a margin, is kept as written. This does not
@@ -1246,14 +1248,20 @@ header, a GWT item, a clause keyword, a data declaration, a note declaration, an
 entity declaration, a data reference, an inline body, a source reference, and
 the closing brace of a block. mermaid.js rejects U+0085, U+180E, and U+200B
 before a comment after a frame statement at the end of the text with a lexer
-error, so the parser rejects them there too. When units split into separate
-lines, attach intervening inline comments to the following unit, in the same
-direction as directives. Keep marks, contents, trailing padding and
-block-comment continuation columns. The whitespace at the start of the text of a
-comment and the runs of whitespace inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written. The whitespace at
-the end of the line of a comment stays as written. Native `//` and `%%` run
+error, so the parser rejects them there too. Outside these values, after a frame
+statement, one space before `%%` shows an ordinary gap in the text instead of an
+invisible U+2028 or U+2029, whether another statement follows or the text ends.
+
+[test: U+2028 before a `%%` comment after a statement of an eventmodeling
+diagram]
+
+When units split into separate lines, attach intervening inline comments to the
+following unit, in the same direction as directives. Keep marks, contents,
+trailing padding and block-comment continuation columns. The whitespace at the
+start of the text of a comment and the runs of whitespace inside it stay as
+written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them
+as written, as Prettier prints `//    spaced   text` as written. The whitespace
+at the end of the line of a comment stays as written. Native `//` and `%%` run
 through LS/PS to physical LF. A `%%` comment line inside a data block, a note,
 an `accDescr` block, a slash block comment or a hidden form is part of that
 text. Its columns in a `data` block stay written except for the block-body

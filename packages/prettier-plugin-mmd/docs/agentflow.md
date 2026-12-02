@@ -1731,8 +1731,10 @@ previous multiline statement layout: continuation and directive lines stand one
 level deeper than the keyword, with their text and authored line breaks
 retained. A line break next to a comment or a directive and the whitespace
 before it stay; in some places another rule also keeps the layout as written
-(where the Db holds the text with its whitespace, where moving a line makes
-mermaid.js reject the text, and the like).
+(where moving a line changes what mermaid.js draws, where it makes mermaid.js
+reject the text, and the like). Where mermaid.js draws the same and only the Db
+holds the text with its whitespace, the layout is kept as written unless a kind
+of exception covers the change.
 
 [fixture: accessibility/inline-directive-kept] [fixture:
 accessibility/next-line-directive-kept] [fixture:
@@ -1824,17 +1826,16 @@ level inside its top-level statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Inside a flow or global
-body, keep their columns, because the raw text also participates in membership.
-In a flow, mermaid.js reads the text of such a block, without the whitespace at
-its ends, as a node of the flow, with the columns of its later lines, so the
-indentation of the later lines, and a run of empty lines, a line of whitespace
-only, and a directive line between two lines of text, stay as written there,
-since the node holds them; a line that starts with `%%` there is a line of text
-of the node. The formatter keeps the indentation of the first line of text and
-the empty lines, the lines of whitespace only, and the directive lines at the
-start and the end of the block as written. A directive that is not closed is
-read and printed as in [Multi-line values](./flowchart.md#multi-line-values) of
-flowchart: what follows it goes on its line and stays as written, the line of
+body, their columns are kept as written. In a flow, mermaid.js reads the text of
+such a block, without the whitespace at its ends, as a node of the flow, with
+the columns of its later lines. The indentation of the later lines, a run of
+empty lines, a line of whitespace only, and a directive line between two lines
+of text are kept as written there; a line that starts with `%%` there is a line
+of text of the node. The formatter keeps the indentation of the first line of
+text and the empty lines, the lines of whitespace only, and the directive lines
+at the start and the end of the block as written. A directive that is not closed
+is read and printed as in [Multi-line values](./flowchart.md#multi-line-values)
+of flowchart: what follows it goes on its line and stays as written, the line of
 the directive is printed as any other directive line of the block, and the
 formatter keeps that line where it is written in a flow. In a global body, the
 text of such a block decides the members of a later flow (a text `X` leaves the

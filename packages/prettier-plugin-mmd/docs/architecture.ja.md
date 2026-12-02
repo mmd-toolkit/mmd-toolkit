@@ -1910,6 +1910,13 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a directive that starts the text, two spaces and a text after it, spaces at the end, a statement follows, in a title of an architecture diagram]
 [test: a directive that starts the text, two spaces and a text after it, a statement whose label holds a `;` follows, in a title of an architecture diagram]
 
+`title %%{x}%%  T  %% c` のコメントの前の隙間は空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+同じ行の何かの後ろにあるコメントの前に、空白 1 つを与えるためです。
+Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+
+[fixture: title/leading-directive-comment-gap]
+
 [fixture: architecture/title/empty-next-statement]
 
 [fixture: architecture/title/title-edge-trim]
@@ -3389,6 +3396,13 @@ architecture-beta
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of an architecture diagram]
 [test: a tab after the `;` that the line rule ignores in a title, runs before it, of an architecture diagram]
 [test: a classDef trigger with nothing after the `;` in a title, runs before it, of an architecture diagram]
+
+`title a   b   style:#x;  %% c` のコメントの前の隙間は空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+同じ行の何かの後ろにあるコメントの前に、空白 1 つを与えるためです。
+Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
+
+[test: released output that the document does not state: a comment after the `;` that the line rule ignores in a title, of an architecture diagram]
 
 保護された見出し・最初の文は一緒に保ちます。
 選択されたセミコロン、2 回の走査、style・classDef の条件を満たす語、

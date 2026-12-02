@@ -2555,6 +2555,13 @@ end, a statement follows, in a title of an architecture diagram] [test: a
 directive that starts the text, two spaces and a text after it, a statement
 whose label holds a `;` follows, in a title of an architecture diagram]
 
+In `title %%{x}%%  T  %% c`, the gap before the comment is printed as one space,
+since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before a comment after something on its line, as Prettier prints `x = 1;   // c`
+as `x = 1; // c`.
+
+[fixture: title/leading-directive-comment-gap]
+
 [fixture: architecture/title/empty-next-statement]
 
 [fixture: architecture/title/title-edge-trim]
@@ -4459,6 +4466,14 @@ of an architecture diagram] [test: a tab after the `;` that the line rule
 ignores in a title, runs before it, of an architecture diagram] [test: a
 classDef trigger with nothing after the `;` in a title, runs before it, of an
 architecture diagram]
+
+In `title a   b   style:#x;  %% c`, the gap before the comment is printed as one
+space, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space before a comment after something on its line, as Prettier prints
+`x = 1;   // c` as `x = 1; // c`.
+
+[test: released output that the document does not state: a comment after the `;`
+that the line rule ignores in a title, of an architecture diagram]
 
 Protected header/first-statement groups stay together. Keep selected semicolons,
 both passes, style/classDef triggers, nontriggers and entities: deleting a

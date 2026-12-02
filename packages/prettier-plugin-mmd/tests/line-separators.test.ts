@@ -10026,6 +10026,11 @@ const eventmodelingCommentGapExamples: readonly (readonly [
     "eventmodeling\ntf 01 evt Alpha /*c*/\n",
   ],
   [
+    "U+2028 before a `%%` comment after a statement of an eventmodeling diagram",
+    "eventmodeling\ntf 01 evt Alpha\u2028%% c\n",
+    "eventmodeling\ntf 01 evt Alpha %% c\n",
+  ],
+  [
     "U+2029 before a `%%` comment after a statement of an eventmodeling diagram",
     "eventmodeling\ntf 01 evt Alpha\u2029%% c\n",
     "eventmodeling\ntf 01 evt Alpha %% c\n",
@@ -40514,6 +40519,16 @@ const valueBeforeCommentExamples: readonly (readonly [
     "spaces and a no-break space before a comment after the title of a pie chart",
     'pie\ntitle T  \u00a0%% c\n"a": 1\n',
     'pie\n  title T \u00a0%% c\n  "a": 1\n',
+  ],
+  [
+    "spaces on both sides of a no-break space before a comment after the title of a pie chart",
+    'pie\ntitle T  \u00a0  %% c\n"A":1',
+    'pie\n  title T \u00a0 %% c\n  "A": 1\n',
+  ],
+  [
+    "tabs on both sides of a no-break space before a comment after the title of a pie chart",
+    'pie\ntitle T\t\u00a0\t%% c\n"A":1',
+    'pie\n  title T \u00a0 %% c\n  "A": 1\n',
   ],
   [
     "a no-break space before a directive and a comment after the title of a pie chart",
