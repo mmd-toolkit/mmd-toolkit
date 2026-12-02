@@ -1210,6 +1210,14 @@ mermaid.js は、文の後のコメントの後の改行をコメントの一部
 [fixture: comments/whitespace-line-at-end-of-text-dropped]
 [fixture: comments/empty-line-after-comment-kept]
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/before-header] [fixture: directives/before-header]
+
 ### ディレクティブ
 
 行に単独のディレクティブは周りの文と同じ段に置きます。
@@ -1348,6 +1356,14 @@ U+2028 か U+2029 で先に止まらない限り、テキストの終わりま�
 [fixture: directives/semicolon-on-next-line-after-unclosed-directive-kept]
 [fixture: directives/unclosed-free-text-takes-the-rest]
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: directives/before-header]
 
 ### 色
 

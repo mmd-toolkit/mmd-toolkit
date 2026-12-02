@@ -1388,6 +1388,9 @@ positive minimum step at tabWidth zero.
 treemap/comments/aligned-zero]
 
 Comments before the header or in a body without statements stand at column one.
+The first column reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: treemap/prefix/comment] [fixture: treemap/comments/only-comments]
 

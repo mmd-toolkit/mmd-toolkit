@@ -1534,6 +1534,14 @@ agentflow-beta TB
   B
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/comments-align] [fixture: directives/directives-align]
+
 ### Directives
 
 除去で区切りが生まれないため、内容、順序、後続行の桁位置を保ちます。
@@ -1582,6 +1590,14 @@ EOFまで未閉鎖の末尾と、ディレクティブを止めるセミコロ�
 agentflow-beta TB
   %%{init: {}}%%A
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: directives/directives-align]
 
 ### Default size branches
 

@@ -1659,6 +1659,15 @@ sequenceDiagram
   end
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/comment-before-the-header-at-the-first-column]
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### 行区切り
 
 U+2028 と U+2029 は空白ですが、
@@ -1953,6 +1962,14 @@ sequenceDiagram
     A ->> B: y %%{init: {}}%%
   end
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### Quotes
 

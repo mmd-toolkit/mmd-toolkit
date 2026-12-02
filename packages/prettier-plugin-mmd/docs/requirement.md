@@ -1734,7 +1734,10 @@ Prettier prints the lines inside a block.
 comments/single-mark-lines-kept]
 
 A comment line before the header stands at the first column, and one at the end
-of a body or of the text stays on a line of its own.
+of a body or of the text stays on a line of its own. The first column reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 

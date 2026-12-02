@@ -868,7 +868,10 @@ Prettier prints the lines inside a block. In `kanban`, `%% c1`, ` S`,
 `       %% c2`, `   A`, `%% c3`, the comments stand with 2, 4, and 4 characters
 of indentation, those of `S` and `A`. A comment line inside a multi-line label
 or data block is removed by mermaid.js and stays on its authored line, with
-eligible data-block margins following [Data blocks](#data-blocks).
+eligible data-block margins following [Data blocks](#data-blocks). The first
+column reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: data-blocks/indented-comment-line]
 
@@ -1000,7 +1003,10 @@ column of the statement after it. On the header line, the node moves to a line
 of its own with everything after `kanban`, the directive included, and the line
 is printed as written from the first directive or node
 (`kanban %%{init: {}}%%  S[x]` prints `kanban` and `%%{init: {}}%%  S[x]`). A
-directive before the header stands at the first column.
+directive before the header stands at the first column. The first column reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: directives/standalone] [fixture:
 directives/standalone-directive-align] [fixture:

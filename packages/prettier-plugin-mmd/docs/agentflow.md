@@ -1491,6 +1491,13 @@ agentflow-beta TB
   B
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: comments/comments-align] [fixture: directives/directives-align]
+
 ### Directives
 
 Removal supplies no separator. Keep contents, order and continuation columns,
@@ -1536,6 +1543,13 @@ Output
 agentflow-beta TB
   %%{init: {}}%%A
 ```
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: directives/directives-align]
 
 ### Default size branches
 

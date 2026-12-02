@@ -1648,6 +1648,14 @@ sequenceDiagram
   end
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/comment-before-the-header-at-the-first-column] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Line separators
 
 U+2028 and U+2029 are whitespace, but some readings of mermaid.js depend on
@@ -1902,6 +1910,13 @@ sequenceDiagram
     A ->> B: y %%{init: {}}%%
   end
 ```
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### Quotes
 

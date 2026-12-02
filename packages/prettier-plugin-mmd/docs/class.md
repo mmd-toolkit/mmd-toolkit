@@ -1123,6 +1123,13 @@ comments/whitespace-lines-run-kept-as-one] [fixture:
 comments/whitespace-line-at-end-of-text-dropped] [fixture:
 comments/empty-line-after-comment-kept]
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: comments/before-header] [fixture: directives/before-header]
+
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
@@ -1254,6 +1261,13 @@ and the `;` after it is part of it: the lines it joins are printed as written.
 directives/semicolon-on-next-line-after-unclosed-directive-kept] [fixture:
 directives/unclosed-free-text-takes-the-rest] [corpus fixture:
 class/unclosed-directive-separator-whitespace-5cfdfca6]
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: directives/before-header]
 
 ### Colors
 

@@ -183,6 +183,15 @@ venn-beta
     text two
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/comments-align]
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### Statements one per line
 
 通常の完結した文は 1 行ずつにします。

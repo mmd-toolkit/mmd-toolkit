@@ -1052,7 +1052,10 @@ statement stays after it, and one before the header stands at the first column.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. A `%%` inside a string, an accessibility text, or a description
-block is a character of it.
+block is a character of it. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-line-at-the-end] [fixture:

@@ -1661,6 +1661,15 @@ stateDiagram-v2
   }
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/comment-before-the-header-at-the-first-column]
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### ディレクティブ
 
 行に単独のディレクティブは周りの文と同じ段に置きます。
@@ -1707,6 +1716,14 @@ stateDiagram-v2
   }
   Foo %%{init: {}}%%--> B
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### 色
 

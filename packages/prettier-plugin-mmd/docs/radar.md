@@ -3683,7 +3683,10 @@ before a comment that stands after something on its line, as Prettier prints
 Native comments end at physical EOL and keep LS/PS as content. Earlier
 strings/descriptions own enclosed percent text; removed common regions keep
 their complete source and continuation columns. These shared attachment rules
-prevent text from changing owner.
+prevent text from changing owner. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: radar/comments/standalone-comments]
 

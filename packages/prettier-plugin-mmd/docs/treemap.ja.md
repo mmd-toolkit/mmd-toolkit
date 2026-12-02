@@ -1421,6 +1421,10 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 [fixture: treemap/comments/aligned-zero]
 
 見出しの前のコメントと、文のない本文のコメントは第 1 列に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 
 [fixture: treemap/prefix/comment] [fixture: treemap/comments/only-comments]
 

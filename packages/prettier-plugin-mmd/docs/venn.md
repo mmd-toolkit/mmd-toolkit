@@ -169,6 +169,14 @@ venn-beta
     text two
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: comments/comments-align] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Statements one per line
 
 Ordinary complete statements split into separate lines, as

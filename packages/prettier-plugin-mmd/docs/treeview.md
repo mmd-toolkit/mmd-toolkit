@@ -2691,6 +2691,9 @@ minimum step at tabWidth zero.
 treeview/comments/aligned-zero]
 
 Comments before the header or in a body without statements stand at column one.
+The first column reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: treeview/comments/before-header] [fixture:
 treeview/comments/only-comments]
