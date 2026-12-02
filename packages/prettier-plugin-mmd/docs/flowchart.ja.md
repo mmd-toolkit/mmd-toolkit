@@ -3691,9 +3691,11 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-tb-with-direction-statement]
 [fixture: direction/header-td-kept]
 [fixture: direction/header-tb-unlinked-subgraph-kept]
+[fixture: direction/header-graph-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-linked-out]
 [fixture: direction/header-tb-link-to-subgraph-id-kept]
 [fixture: direction/header-tb-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-graph-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-tb-nested-inner-unlinked-kept]
 [fixture: direction/header-tb-nested-inner-linked]
 [fixture: direction/header-tb-subgraph-own-direction]
@@ -3712,6 +3714,25 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-keyword-kept]
 [fixture: direction/statement-td-kept-with-other-header]
 [fixture: direction/statement-values-kept]
+
+方向のない見出し（`flowchart`、`graph`、
+`flowchart-elk` だけ）は書かれたまま印字しますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与えるのは `TD` です。
+mermaid.js の文書の例に、方向のない見出しはありません。
+数える版は、`TD` があってもなくても同じ図を描きます。
+ただし、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+の表が挙げる場合は、版によって違う図を描くので、
+その見出しは書かれたまま残します。
+
+[fixture: direction/header-no-direction-kept]
+[fixture: direction/header-graph-no-direction-kept]
+[fixture: direction/header-elk-no-direction-kept]
+[fixture: direction/header-no-direction-unlinked-subgraph-kept]
+[fixture: direction/header-graph-no-direction-unlinked-subgraph-kept]
+[fixture: direction/header-no-direction-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 `direction` の文は書かれたまま残します。
 mermaid.js は subgraph の中の `direction` の文の `TD` を、
