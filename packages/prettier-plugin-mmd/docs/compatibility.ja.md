@@ -244,6 +244,7 @@ ELK の配置のパッケージのどのリリースも、
 | [state](./state.ja.md#ノート)                                                                                                         | `note left of%%x A`                                                                                                                      | `note left of %%x A`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                             | [fixture: state/notes/kept]                                                                                                                                           |
 | [flowchart、swimlane](./flowchart.ja.md#ラベルの内側の空白)                                                                           | `A[ user@example.com ]`                                                                                                                  | `A[user@example.com]`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | flowchart: 11.7.0、11.17.2、12.0.0; swimlane: 11.16.1、11.17.2、12.0.0 が、空白のない形を拒否する                        | [fixture: flowchart/label-inner-whitespace/leading-whitespace-at-sign-kept]                                                                                           |
 | [flowchart、swimlane](./flowchart.ja.md#矢印の前後の空白)                                                                             | `A@{ shape: circle }e1@--> B`                                                                                                            | `A@{ shape: circle } e1@--> B`                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | flowchart: 11.7.0、11.17.2、12.0.0; swimlane: 11.16.1、11.17.2、12.0.0 が、空白のある形を拒否する                        | [fixture: flowchart/arrow-spacing/edge-id-after-data-block-touches]                                                                                                   |
+| [flowchart](./flowchart.ja.md#矢印の前後の空白)                                                                                       | `A[x] e1@--> B`                                                                                                                          | `A[x]e1@--> B`                                                            | なし                                                  | 11.7.0、11.17.2、12.0.0 が接する形を拒否する                                                                             | [fixture: flowchart/arrow-spacing/edge-id-not-arrow-like-gets-one-space]                                                                                              |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | `style A fill:#f00,color:white` を `style A fill: #f00,color: white` と印字                                                              | `style A fill: #f00, color: white`                                        | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、`color:` か `text-align:` で始まるスタイルからラベルの色を取る                                                | [fixture: flowchart/whitespace-between-tokens/style-color-touching-kept]                                                                                              |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | `linkStyle 0 stroke:#f00,color:red` を `linkStyle 0 stroke: #f00,color: red` と印字                                                      | `linkStyle 0 stroke: #f00, color: red`                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、辺のラベルでも同じことをする                                                                                  | [fixture: flowchart/whitespace-between-tokens/link-style-label-names-kept]                                                                                            |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | `linkStyle 0 fill :#f00` を `linkStyle 0 fill : #f00` と印字                                                                             | `linkStyle 0 fill: #f00`                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0 が、辺のラベルのスタイルで最初の `fill:` を `color:` に置き換える                                                 | [fixture: flowchart/whitespace-between-tokens/link-style-fill-colon-gap-kept]                                                                                         |
@@ -305,6 +306,7 @@ ELK の配置のパッケージのどのリリースも、
 | [sequence](./sequence.ja.md#コロン)                                                                                                   | `A->>B:%%{init: {}}%%` の後に空白 2 つ、または `:` の後にノーブレークスペース                                                            | 空白を落とした行                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、空白を落とした行を拒否する                                                                                    | [fixture: sequence/colons/directive-then-whitespace-kept]                                                                                                             |
 | [sequence](./sequence.ja.md#矢印の前後の空白)                                                                                         | `A () ->> () B`                                                                                                                          | `A() ->> ()B`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が `()` を名前の一部として読む                                                                          | [fixture: sequence/arrow-spacing/parentheses-touching]                                                                                                                |
 | [sequence](./sequence.ja.md#矢印の前後の空白)                                                                                         | `A<<->>B` を `A<<->> B` と印字                                                                                                           | `A <<->> B`                                                               | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、前の `<<` を名前の一部として読む                                                                              | [fixture: sequence/arrow-spacing/bidirectional-arrow-gap-before-kept]                                                                                                 |
+| [sequence](./sequence.ja.md#トークンの間の空白)                                                                                       | `participant A@{ "type": "queue" }`                                                                                                      | `participant A`、NBSP、`@{ "type": "queue" }`                             | なし                                                  | 11.17.2 と 12.0.0 が NBSP のある形を拒否する                                                                             | [test: no-break space between the id of a participant and its data block]                                                                                             |
 | [sequence](./sequence.ja.md#トークンの間の空白)                                                                                       | `:`、`,`、`;`、`>` を含まないデータブロックを持つ `participant A @{ x }`                                                                 | `participant A@{ x }`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、ブロックを参加者の名前の一部として、空白ごと読む                                                    | [fixture: sequence/whitespace-between-tokens/data-block-name-gap-before-kept]                                                                                         |
 | [sequence](./sequence.ja.md#トークンの間の空白)                                                                                       | `:`、`,`、`;`、`>` を含まないデータブロックを持ち、別名のない `participant A@{ x } %% c`、`%%` の前に空白 3 つ                           | `participant A@{ x } %% c`、`%%` の前に空白 1 つ                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、ブロックと空白を名前の一部として読む                                                                | [fixture: sequence/whitespace-between-tokens/data-block-name-comment-gap-kept]                                                                                        |
 | [sequence](./sequence.ja.md#トークンの間の空白)                                                                                       | `:`、`,`、`;`、`>` を含まないデータブロックを持つ `actor B@{ y }`、タブ、`%% d`                                                          | `actor B@{ y } %% d`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、ブロックと空白を名前の一部として読む                                                                | [fixture: sequence/whitespace-between-tokens/data-block-name-comment-gap-kept]                                                                                        |
@@ -356,6 +358,7 @@ ELK の配置のパッケージのどのリリースも、
 | [pie](./pie.ja.md#directives-and-semicolons)                                                                                          | `accDescr {style:#x;y}`                                                                                                                  | `accDescr {style: #x;y}`                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]                                                                                                   |
 | [pie](./compatibility.ja.md#1-行の説明ブロック)                                                                                       | `accDescr {a%%{init: {}}%%b}` を `accDescr: a%%{init: {}}%%b` と印字する                                                                 | `accDescr: a %%{init: {}}%% b`                                            | なし                                                  | 10.9.8 から 12.3.0 が、ほかの形にアクセシブルな説明 `a b` を与える                                                       | [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]                                                                                               |
 | [pie](./pie.ja.md#hidden-yaml)                                                                                                        | 行で文の後にある隠れた YAML ブロック、閉じの `---` の後の空白、次の行の文                                                                | 空白を除いた形                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。10.9.8 は両方を拒否する                                        | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                  |
+| [pie](./pie.ja.md#hidden-directives)                                                                                                  | `title T%%{}%%`                                                                                                                          | `title T`                                                                 | なし                                                  | 10.9.8 は後置部分をタイトルの文字として読み、描く                                                                        | [fixture: pie/hidden-directives/empty-title-suffix-kept]                                                                                                              |
 | [pie](./pie.ja.md#hidden-directives)                                                                                                  | 行で文の後にある隠れたディレクティブ、その `}%%` の後の空白、次の行の文                                                                  | 空白を除いた形                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。10.9.8 は両方を同じに描く                                      | [fixture: pie/hidden-directives/hidden-after-space]                                                                                                                   |
 | [quadrant](./quadrant.ja.md#複数行の文)                                                                                               | `style \n: [0.2, 0.7]; title x:#y;`                                                                                                      | ` style: [0.2, 0.7]; title x:#y;`                                         | [1, 2](./printed-form.ja.md#形を決めるもの)           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が異なる title のテキストを描く                                                  | [fixture: quadrant/multi-line-statements/semicolon-joining-changes-kept]                                                                                              |
 | [quadrant](./quadrant.ja.md#複数行の文)                                                                                               | `classDef A\u2028%% c\nBar color: #ff0000`                                                                                               | ` classDef A\u2028%% c\n Bar color: #ff0000`                              | なし                                                  | 11.17.2、12.0.0、12.3.0 が規則の形を拒否する                                                                             | [test: a comment line after U+2028 inside the name of a class]                                                                                                        |
@@ -906,6 +909,62 @@ mermaid.js は、`accTitle`、`accDescr`、`direction`、`click`、`call`、
 [fixture: block/multi-line-statements/line-rule-semicolon-after-touching-arrow-kept]
 [fixture: block/multi-line-statements/line-rule-semicolon-after-an-id-kept]
 [fixture: block/multi-line-statements/semicolon-after-spaced-arrow-is-an-id]
+
+## ヘッダーより前のコメント行と指令の行
+
+ヘッダーより前のコメント行（行頭の `%%`）と指令の行（行に単独で置いた
+`%%{ … }%%`）は、書かれた字下げによらず、どの図種でも 1 列目に置きます。
+どの規則もこの形を与えません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行頭に形を与えるのは、
+ブロックの中の行だけです。
+そのため形は、読みやすいほうに決め、
+書かれた字下げより 1 列目のほうが読みやすい形です。
+行が、続くヘッダーと同じ左端から始まるので、
+何の下にもない字下げの行には読めません。
+ファイルの最初の行の前の空白には意味がなく、タブや空白の連なりは、
+道具によって別の幅で見えます。
+次の図種ごとのテキストで、ヘッダーより前に、
+コメント行を置いた形と指令の行を置いた形を、それぞれ空白 1 つ、空白 2 つ、
+空白 8 つ、タブで字下げして整形したところ、どの出力でも、
+その行は 1 列目にありました。
+字下げしたコメント行と指令の行が、フロントマターの後に、
+間に空行を挟んで続くテキストも同じで、空行は残りました。
+
+| 図種                                            | fixture                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [agentflow](./agentflow.ja.md#comments)         | [fixture: agentflow/comments/comments-align] [fixture: agentflow/directives/directives-align] [fixture: agentflow/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                              |
+| [architecture](./architecture.ja.md#comments)   | [fixture: architecture/indentation/comment-before-the-header-at-the-first-column] [fixture: architecture/indentation/directive-before-the-header-at-the-first-column] [fixture: architecture/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                   |
+| [block](./block.ja.md#コメント)                 | [fixture: block/indentation/comment-before-the-header-at-the-first-column] [fixture: block/indentation/directive-before-the-header-at-the-first-column] [fixture: block/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [C4](./c4.ja.md#コメント)                       | [fixture: c4/indentation/comment-before-the-header-at-the-first-column] [fixture: c4/indentation/directive-before-the-header-at-the-first-column] [fixture: c4/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                 |
+| [class](./class.ja.md#コメント)                 | [fixture: class/comments/before-header] [fixture: class/directives/before-header] [fixture: class/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                              |
+| [Cynefin](./cynefin.ja.md#comments)             | [fixture: cynefin/indentation/comment-before-the-header-at-the-first-column] [fixture: cynefin/indentation/directive-before-the-header-at-the-first-column] [fixture: cynefin/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [ER](./er.ja.md#コメント)                       | [fixture: er/indentation/comment-before-the-header-at-the-first-column] [fixture: er/directives/before-header] [fixture: er/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                    |
+| [eventmodeling](./eventmodeling.ja.md#comments) | [fixture: eventmodeling/comments/comment-line-before-header-indented] [fixture: eventmodeling/indentation/directive-before-the-header-at-the-first-column] [fixture: eventmodeling/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                             |
+| [flowchart](./flowchart.ja.md#コメント)         | [fixture: flowchart/indentation/comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                            |
+| [Gantt](./gantt.ja.md#コメント)                 | [fixture: gantt/indentation/comment-before-the-header-at-the-first-column] [fixture: gantt/indentation/directive-before-the-header-at-the-first-column] [fixture: gantt/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [gitGraph](./gitgraph.ja.md#comments)           | [fixture: gitgraph/comments/comment-placement] [fixture: gitgraph/indentation/directive-before-the-header-at-the-first-column] [fixture: gitgraph/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                              |
+| [info](./info.ja.md#comments)                   | [fixture: info/comments/comments-align] [fixture: info/indentation/directive-before-the-header-at-the-first-column] [fixture: info/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
+| [ishikawa](./ishikawa.ja.md#comments)           | [fixture: ishikawa/comments/comments-align] [fixture: ishikawa/standalone-directives/directives-align] [fixture: ishikawa/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                      |
+| [journey](./journey.ja.md#コメント)             | [fixture: journey/indentation/comment-before-the-header-at-the-first-column] [fixture: journey/indentation/directive-before-the-header-at-the-first-column] [fixture: journey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [kanban](./kanban.ja.md#コメント)               | [fixture: kanban/comments/header-leading-comment] [fixture: kanban/directives/directive-before-header] [fixture: kanban/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                        |
+| [mindmap](./mindmap.ja.md#コメント)             | [fixture: mindmap/indentation/comment-before-the-header-at-the-first-column] [fixture: mindmap/indentation/directive-before-the-header-at-the-first-column] [fixture: mindmap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [packet](./packet.ja.md#comments)               | [fixture: packet/comments/comments-placement] [fixture: packet/indentation/directive-before-the-header-at-the-first-column] [fixture: packet/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                   |
+| [pie](./pie.ja.md#comments)                     | [fixture: pie/comments/comments-align] [fixture: pie/directives-and-semicolons/global-align] [fixture: pie/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                     |
+| [quadrant](./quadrant.ja.md#コメント)           | [fixture: quadrant/indentation/comment-before-the-header-at-the-first-column] [fixture: quadrant/indentation/directive-before-the-header-at-the-first-column] [fixture: quadrant/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [radar](./radar.ja.md#comments)                 | [fixture: radar/comments/standalone-comments] [fixture: radar/indentation/directive-before-the-header-at-the-first-column] [fixture: radar/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                     |
+| [railroad](./railroad.ja.md#コメント)           | [fixture: railroad/comments/ir-indented-comments] [fixture: railroad/indentation/directive-before-the-header-at-the-first-column] [fixture: railroad/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                           |
+| [requirement](./requirement.ja.md#コメント)     | [fixture: requirement/indentation/comment-before-the-header-at-the-first-column] [fixture: requirement/indentation/directive-before-the-header-at-the-first-column] [fixture: requirement/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                      |
+| [sankey](./sankey.ja.md#コメント)               | [fixture: sankey/indentation/comment-before-the-header-at-the-first-column] [fixture: sankey/indentation/directive-before-the-header-at-the-first-column] [fixture: sankey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                     |
+| [sequence](./sequence.ja.md#コメント)           | [fixture: sequence/indentation/comment-before-the-header-at-the-first-column] [fixture: sequence/indentation/directive-before-the-header-at-the-first-column] [fixture: sequence/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [state](./state.ja.md#コメント)                 | [fixture: state/indentation/comment-before-the-header-at-the-first-column] [fixture: state/indentation/directive-before-the-header-at-the-first-column] [fixture: state/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [swimlane](./flowchart.ja.md#コメント)          | [fixture: flowchart/indentation/swimlane-comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-comment-and-directive-lines-after-frontmatter-at-the-first-column] |
+| [timeline](./timeline.ja.md#コメント)           | [fixture: timeline/indentation/comment-before-the-header-at-the-first-column] [fixture: timeline/indentation/directive-before-the-header-at-the-first-column] [fixture: timeline/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [treemap](./treemap.ja.md#comments)             | [fixture: treemap/indentation/comment-before-the-header-at-the-first-column] [fixture: treemap/indentation/directive-before-the-header-at-the-first-column] [fixture: treemap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [treeView](./treeview.ja.md#comments)           | [fixture: treeview/comments/before-header] [fixture: treeview/indentation/directive-before-the-header-at-the-first-column] [fixture: treeview/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                  |
+| [usecase](./usecase.ja.md#comments)             | [fixture: usecase/comments/comments-align] [fixture: usecase/directives/directives-align] [fixture: usecase/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                    |
+| [venn](./venn.ja.md#comments)                   | [fixture: venn/comments/comments-align] [fixture: venn/indentation/directive-before-the-header-at-the-first-column] [fixture: venn/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
+| [Wardley](./wardley.ja.md#コメント)             | [fixture: wardley/comments/comment-standalone] [fixture: wardley/indentation/directive-before-the-header-at-the-first-column] [fixture: wardley/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                |
+| [xychart](./xychart.ja.md#コメント)             | [fixture: xychart/indentation/comment-before-the-header-at-the-first-column] [fixture: xychart/indentation/directive-before-the-header-at-the-first-column] [fixture: xychart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
 
 ## 説明ブロックの行末の空白
 
@@ -9866,8 +9925,13 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
   空行、空白だけの行、単独の行にあるディレクティブ（その行の終わりで）、
   そしてテキストの終わりです。
   次の行が何になるかは、図種によります。
-  改行の後も文が続く図種では、次の行は文の残りで、それも書かれたまま印字します。
-  たとえば、flowchart の辺の残り、requirement のブロック、xychart の向きです。
+  改行の後も文が続く図種では、次の行は文の残りで、
+  それも書かれたまま印字しますが、flowchart の辺の後続行が `-->`、空行、
+  `B` である場合、
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)は矢印の両側を空白 1 つとし、
+  その行を `--> B` につなぐ形を与えるものの、リリース版はその形を印字しません。
+  文の残りには、flowchart の辺の残り、requirement のブロック、
+  xychart の向きがあります。
 
   [test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
   [test: an empty line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
@@ -10379,10 +10443,14 @@ CR/LFとMarkdownも共通のホスト処理に従います。
 usecase は書かれた AST に従います。
 境界の所属、端点の出現、矢印と id の境界、宣言と更新の役割、
 原文の順序を解決後の Db から作り直しません。
+同じ `A --> B` 文が 2 つある場合、この図種で対象にするすべての版は、
+2 本の関連を描き、片方を削除すると 1 本になるためです。
 本文の字下げは構造の表示なので `tabWidth: 0` は 0 のままです。
 保護条件付きの YAML は共有の最小幅 1 を保ちます。
 `A --order` は `A --o rder`、`A -- order` は端点全体を保ちます。
 [usecase の規則](./usecase.ja.md)を参照してください。
+
+[fixture: usecase/multiline-values-and-order/repeated-order]
 
 [fixture: usecase/arrow-id-boundaries/circle-prefix-suffixes]
 [fixture: usecase/indentation/indent-zero]
@@ -10769,8 +10837,10 @@ C4 の検出、
 [packet の規則](./packet.ja.md)は、
 見出しの名前を書かれたまま保ち（[見出しの名前](#ヘッダーの名前)を参照）、
 範囲指定・単一位置指定・相対指定の 3 形式を保ちます。
-公開行から block を再構成せず、公開上限後の出現も除きません。
-同じ label は別々に残し、空の共通代入も残します。
+公開行から block を再構成せず、公開上限後の出現も除かず、同じ label は、
+この図種で対象にするすべての版が各位置に別々の block を描き、
+出現を 1 つ削除すると描かれる block が 1 つ減るため、別々に残します。
+空の共通代入も残します。
 空 title の削除は、それ以前の title を復活させ得るためです。
 label の余白、エスケープ、HTML、実体参照と物理的な継続列は、
 書き換えが Db を変え得るため保ちます。
@@ -10778,6 +10848,8 @@ label の余白、エスケープ、HTML、実体参照と物理的な継続列�
 [同じに描かれる綴り](#同じに描かれる綴り)に従って `"` で囲んで印字します。
 数値は倍精度浮動小数点数で丸め・桁あふれしても原綴です。
 指数・Infinity は packet の構文ではありません。
+
+[corpus fixture: packet/db-same-label]
 
 [fixture: packet/block-forms-and-order/block-three-forms]
 [fixture: packet/block-forms-and-order/keep-interleaving]
@@ -11726,6 +11798,10 @@ flow の内部は空ラベル、バックスラッシュ、継続行の列を含
 空白とタブの連なりを空白 1 つで印字します。
 詳しくは [セミコロンのラベル](./wardley.ja.md#セミコロンのラベル)
 を参照してください。
+名前、port、矢印の間の外側の空白は、`Source` と `Target` を記号から分けます。
+そのため、`Source+<+' keep flow '<>Target+>` のような連なりを分解せずに、
+名前を見つけられます。
+詳しくは [link](./wardley.ja.md#link) を参照してください。
 裸の `;` は拒否されます。
 共有のテキストの前置部分保護はその開始印を除外します。
 後続のセミコロンは区間と交差する値と注釈類全体を保護します。

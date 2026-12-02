@@ -1712,6 +1712,9 @@ treeView-beta
 なくても、空白 1 つを置きます。
 mermaid.js が description からそれらを取り除いて同じ図を描くので、
 `##   text` と `##text` は `## text` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+2 つのものの間の記号の前後に空白 1 つを与え、
+ここでは `##` がノードと description の間の記号です。
 description の末尾の空白とタブも同じ理由で除きます。
 （[行末の空白](#trailing-whitespace)を参照）。
 description の残りの原文は、空白だけの値、LS・PS、
@@ -2702,6 +2705,10 @@ YAML と Markdown では残します。
 [fixture: treeview/comments/aligned-zero]
 
 見出しの前のコメントと、文のない本文のコメントは第 1 列に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 
 [fixture: treeview/comments/before-header]
 [fixture: treeview/comments/only-comments]

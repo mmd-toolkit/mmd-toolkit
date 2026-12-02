@@ -191,7 +191,15 @@ treemap
 ER 図では属性ブロックの `}` の後の文も次の行に置きます。
 終端のない空のクラス名と次の引用行の接触は、間のディレクティブも含めて保ちます。
 空白を足すと行がスタイルに取り込まれるためです。
-完了したクラス定義にこの接触の制約はありませんが、セミコロンの保護が優先します。
+完了したクラス定義にこの接触の制約はありませんが、
+セミコロンの保護が優先するのは、
+保護で残す本体の最初の leaf のコロンだけを `"style:#red;": 2` に変えると、
+`"Following":3` や `"Child":4` と並ぶ同じ種類の区切りが 2 つの形になるためです。
+これらの leaf とコロンの空白をそろえる形は、
+leaf のコロンの後ろに空白 1 つを置く
+[規則 1](./printed-form.ja.md#コロンがどの種類かの決め方)の形を修正します。
+同じ図になる別の形より読みにくい形を与える規則について、
+AGENTS.md の項目 4 が定める修正です。
 タイトルやクラスのスタイルが既に所有する文字は、1 つの値であり、
 別文にはしません。
 
@@ -208,6 +216,8 @@ ER 図では属性ブロックの `}` の後の文も次の行に置きます。
 [fixture: treemap/statements-one-per-line/block-adjacent]
 
 [fixture: treemap/statements-one-per-line/title-owns-row]
+
+[fixture: semicolons/body-kept]
 
 入力（エスケープ表記）: `"treemap\"Top\"  \"Left\":1   \"Right\",2\"Last\""`
 
@@ -260,6 +270,8 @@ treemap
 ### Selectors
 
 `"section":::class` と `"leaf": value:::class` にします。
+印と class 名を第 1 桁の別々の行に置くと、selector が、
+修飾先である字下げされた節や葉から離れるためです。
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
 そこでは字下げが許されないためです。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
@@ -444,6 +456,10 @@ treemap
 `null` でない style の前にも同じ隙間を与えます。
 最大区切り空白は空行を越えることもあります。
 次の行や classDef に見える原文でも、その空白を詰めます。
+これは、[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+[flowchart](./flowchart.ja.md#トークンの間の空白) と
+[ER](./er.ja.md#スタイルとクラス) の図と同じく、
+style の前に空白 1 つの隙間を与えるためです。
 AST が既に style として所有しているためです。
 コメントやディレクティブを含む区切りは改行を保ち、
 独立した注釈と style の継続行を `classDef` より 1 段深くそろえます。
@@ -845,11 +861,16 @@ style のない `classDef` でも同じです。
 複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
 書かれたまま残します。
-それ以外の複数行の文は、1 行の文と同じように整形します。
+それ以外の複数行の文は、1 行の文と同じように整形し、
+`null` でない style の前には、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が
+[flowchart](./flowchart.ja.md#トークンの間の空白) と
+[ER](./er.ja.md#スタイルとクラス) の図から取る、空白 1 つの隙間を置きます。
 
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 [fixture: semicolons/protected-class-column]
+[fixture: semicolons/style-gap-joined]
 
 複数行にわたる文の保護区間は元の列を保ち、内部の行に字下げを足しません。
 保持する行が行の境界を拘束する場合は、本文を原文保持します。
@@ -1437,6 +1458,10 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 [fixture: treemap/comments/aligned-zero]
 
 見出しの前のコメントと、文のない本文のコメントは第 1 列に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 
 [fixture: treemap/prefix/comment] [fixture: treemap/comments/only-comments]
 

@@ -1474,7 +1474,10 @@ preserve ownership and prevent a line comment from taking code.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. The text of a comment is kept as written, with
-the whitespace at its end: mermaid.js does not read it.
+the whitespace at its end: mermaid.js does not read it. The first column reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 Inside an ordinary IR call, a block comment before an argument moves with that
 argument onto its line. Comments before a comma or the closing parenthesis

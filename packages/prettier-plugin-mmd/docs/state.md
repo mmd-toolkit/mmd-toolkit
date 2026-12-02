@@ -1563,6 +1563,14 @@ stateDiagram-v2
   }
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/comment-before-the-header-at-the-first-column] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
@@ -1606,6 +1614,13 @@ stateDiagram-v2
   }
   Foo %%{init: {}}%%--> B
 ```
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### Colors
 
@@ -1994,7 +2009,9 @@ continuation indentation when joining would make a direction statement:
 case-insensitively, even after other value text. This preserves the title or
 description instead of changing the diagram's direction. Thus
 `"accTitle:\n direction LR"` prints `"  accTitle:\n    direction LR"`;
-`direction TD` still joins because `TD` is not a state direction.
+`direction TD` still joins because `TD` is not a state direction, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+before a key colon and one space after it, on the line of the key.
 
 [fixture: multi-line-statements/next-line-direction-title] [fixture:
 multi-line-statements/next-line-direction-description] [fixture:
@@ -2014,8 +2031,12 @@ the configured line ending and continuation indentation.
 accessibility revisions: state next-line-direction-nbsp]
 
 So `classDef c` followed by a line `fill:red` is printed as
-`classDef c fill: red`; a line `B --> C` after `classDef a` is a style of `a`,
-not a transition, and the printed text shows it.
+`classDef c fill: red`, since
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the same one-space gap before the first style as in
+[flowchart](./flowchart.md#whitespace-between-tokens) and
+[treemap](./treemap.md#style-gaps) diagrams; a line `B --> C` after `classDef a`
+is a style of `a`, not a transition, and the printed text shows it.
 
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/classdef-takes-next-line]
@@ -2282,7 +2303,14 @@ diagram or the input would be rejected:
 
 - a line that holds U+2028 or U+2029;
 
-- a statement protected by a semicolon line or a joining comment region;
+- a statement protected by a semicolon line or a joining comment region,
+  although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+  space on each side of a transition arrow, as another mark between two things,
+  and the released version does not print that spacing inside a protected
+  transition;
+
+  [fixture:
+  statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - the whitespace before the first line break of a gap containing trivia;
 

@@ -158,9 +158,11 @@ mermaid.js の行の規則は、`style`、その後の `:`、
 `A;B: 5` だけの行は拒否されます。
 `;` がタスクのテキストを終わらせ、どの規則にも取られないからです。
 そのため、そのような行の文はその行に残し、文の間の空白はほかと同じに整形し、
-`;` は書かれたまま残します。
+`;` は書かれたまま残し、説明ブロックと後続のタスクの間は空白 1 つにします。
+閉じる `}` がすでにタスクの始まりを示すので、隙間を広げても境界は増えません。
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/protected-description-task-gap]
 
 入力
 ([statements-one-per-line/description-block-then-task-input.mmd](../tests/fixtures/journey/statements-one-per-line/description-block-then-task-input.mmd)):
@@ -1056,6 +1058,10 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/levels-around-sections]
 
 ヘッダーより前のコメント行は 1 桁目に置き、テキストの末尾のコメント行は、
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 改行を足して自分の行に残します。
 Prettier は、テキストの末尾に改行 1 つを置きます。
 最後のコメントの後に改行 1 つを置く形も、

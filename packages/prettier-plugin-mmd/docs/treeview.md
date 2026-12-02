@@ -1752,8 +1752,10 @@ treeView-beta
 One space stands between `##` and the text of a description, whether the spaces
 and tabs there were many, or none: `##   text` and `##text` are printed
 `## text`, since mermaid.js trims them from the description and draws the same
-figure. The spaces and tabs at the end of the description go for the same reason
-(see [Trailing whitespace](#trailing-whitespace)). Keep the rest of the
+figure, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space on each side of another mark between two things, here the node and its
+description. The spaces and tabs at the end of the description go for the same
+reason (see [Trailing whitespace](#trailing-whitespace)). Keep the rest of the
 description literal, including whitespace-only text, LS/PS, percent text and
 apparent annotation syntax. The spaces and tabs at the end of a description are
 trimmed by mermaid.js without changing the figure, so
@@ -2691,6 +2693,9 @@ minimum step at tabWidth zero.
 treeview/comments/aligned-zero]
 
 Comments before the header or in a body without statements stand at column one.
+The first column reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: treeview/comments/before-header] [fixture:
 treeview/comments/only-comments]

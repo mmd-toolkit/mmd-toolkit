@@ -686,10 +686,13 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 引用符のない名前は空白やほかの文字を含められます。
 最初の改行の後の名前がすべて、
 文字列か `style-word` として読める引用符のない名前のときは、文を 1 行にします。
-そのような名前は、1 行にしても字句解析器が同じに読みます。
+そのような名前は、1 行にしても字句解析器が同じに読み、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+続けて並ぶ値である 2 つのリストの間に空白 1 つを与えます。
 
 [fixture: styles-and-classes/class-over-lines-joined]
 [fixture: styles-and-classes/class-uppercase-digit-next-line]
+[fixture: styles-and-classes/class-over-lines-quoted-joined]
 
 それ以外のときは改行を残し、続きの行は 1 段深く置きます。
 
@@ -818,7 +821,11 @@ requirementDiagram
 詳しくは [木が丸ごと持つテキスト](./printed-form.ja.md#木が丸ごと持つテキスト)
 を参照してください。
 テキストと `direction` の間は、離れて書かれていれば空白 1 つ、
-`direction` と値の間も空白 1 つにし、値の `lr` は `LR` と印字します。
+`direction` と値の間も空白 1 つにしますが、
+これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+2 つのものの間のキーワードの両側と、
+キーワードとそれが取るものの間に空白 1 つを与えるためです。
+値の `lr` は `LR` と印字します。
 例が `LR` だけを使うので、ほかの値は書かれた大文字小文字のまま残します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 
@@ -1759,7 +1766,11 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/lines-at-statement-level]
 [fixture: comments/single-mark-lines-kept]
 
-ヘッダーの前のコメント行は 1 桁目に置き、
+ヘッダーの前のコメント行は 1 桁目に置き、[ヘッダーより前の行は、
+書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 本体の末尾とテキストの末尾のコメント行は、単独の行に残します。
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]

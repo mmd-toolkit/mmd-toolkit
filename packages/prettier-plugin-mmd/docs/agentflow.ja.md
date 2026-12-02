@@ -696,6 +696,23 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
+`:` の前の空白 1 つは後ろの空白 1 つとそろい、
+`stroke   : red` の長い空白の連続はどの列もそろえません。
+`:` の前の幅が同じ連続する行（`classDef c stroke   : red` と
+`classDef d stroke   : blue`）では、
+空白 1 つでも `:` は 1 つの列にそろっているので、
+長い空白の連続は幅を足すだけで、何もそろえません。
+`:` の前の幅が違う行で、
+長い空白の連続が `:` を 1 つの列にそろえる形（`classDef c stroke   : red` と
+`classDef dd stroke  : blue`）は、どの規則も形を決めないので、
+リリース済みの版が印字する空白 1 つの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+
+[fixture: single-space-gaps/stroke-colon-gap-run]
+[fixture: single-space-gaps/stroke-colon-gap-run-same-width]
+[fixture: single-space-gaps/stroke-colon-gap-run-aligned]
 [fixture: single-space-gaps/link-style-stroke-before-colon-kept]
 [fixture: single-space-gaps/class-def-stroke-before-colon-kept]
 
@@ -1542,6 +1559,14 @@ agentflow-beta TB
   B
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/comments-align] [fixture: directives/directives-align]
+
 ### Directives
 
 除去で区切りが生まれないため、内容、順序、後続行の桁位置を保ちます。
@@ -1590,6 +1615,14 @@ EOFまで未閉鎖の末尾と、ディレクティブを止めるセミコロ�
 agentflow-beta TB
   %%{init: {}}%%A
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: directives/directives-align]
 
 ### Default size branches
 
@@ -2008,7 +2041,10 @@ YAML と Markdown では残します。
 [fixture: accessibility/next-line-values]
 [fixture: accessibility/empty-block-lines]
 
-複数行に書かれた文は改行を保ちます。
+複数行に書かれた文は改行を保ちますが、`A-->` の次の行に `B` がある場合は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「2 つのものの間に置く、
+ほかの記号」が矢印の両側に空白 1 つずつを与え、1 行の `A --> B` になるものの、
+公開版はこの形を印字しません。
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
 [アクセシビリティ](#accessibility) の説明本文の字下げを除き、
 値の後続行の桁位置は文字だからです。
@@ -2056,16 +2092,23 @@ cb
 [連鎖](./flowchart.ja.md#連鎖)と
 [折り返し](./flowchart.ja.md#折り返し)と同じく、著者が選ぶ文の境界を保ち、
 `printWidth`で辺を再配置しません。
-長い行を保ちますが、1行に書いたデータブロックは、その行が`printWidth`より広く、
+長い行は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従って保ちます。
+Prettier にない種類の隙間には、
+[フローチャートが印字する形](./flowchart.ja.md#折り返し)を使うためです。
+ただし、1行に書いたデータブロックは、その行が`printWidth`より広く、
 [データブロック](#metadata-blocks)の条件を満たすときに、複数行で印字します。
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-明示的に分けた文、反復と原文の順序を保ちます。
+明示的に分けた文、反復と原文の順序を保ち、繰り返す辺は、
+この図種で対象にするすべての版が 2 つの `A --> B` 文を 2 本の辺として描き、
+片方を削ると 1 本になるので残します。
 agentflowの振り分け、生成ID、完了順のコンテナーでは順序が観測できます。
 Dbの正規化で等しくても、ドメインの形、数値やプロトタイプ名のオペランド、
 実体参照、HTML、診断に関わる綴りを保ちます。
 
 [fixture: chains-and-line-wrapping/long-chain]
 [fixture: chains-and-line-wrapping/order-repeated]
+[fixture: chains-and-line-wrapping/repeated-edges]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA[first]\nA[second]"`。
 
@@ -2559,10 +2602,14 @@ Prettier が `return  x;` を `return x;` と印字する形です。
 引用符付きの tooltip が複数行にまたがる場合も同じです。
 tooltip の改行と後続行の桁位置は文字列の値なので、書かれたままにします。
 隙間に改行があるとき、または空の `f(` と `)` の間に改行があるときは、
-文を書かれたまま残します。
+文を書かれたまま残しますが、`click A` の次の行に `cb` がある場合は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「並んで続く値」が、
+対象とコールバック名の間に空白 1 つを与え、1 行の `click A cb` になるものの、
+公開版はこの形を印字しません。
 
 [fixture: click-statements/string-over-lines-keyword-gap]
 [fixture: click-statements/callback-parentheses-over-lines]
+[fixture: multiline-statements-and-values/multiline-click]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA\nclick   A cb\n"`。
 

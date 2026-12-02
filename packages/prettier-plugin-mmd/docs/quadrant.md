@@ -115,10 +115,12 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-When such a line is the line of the header, the statements stay on the header's
-line. A `;` that the rule ignores at the end of the line is dropped.
-[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
-diagrams drop this final ignored `;` too;
+The gap between `x-axis` and its value is that of a keyword before what it
+takes, for which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space. When such a line is the line of the header, the statements stay
+on the header's line. A `;` that the rule ignores at the end of the line is
+dropped. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form. The line that is printed has no `;` for the rule to read, so its
 whitespace is formatted as anywhere else. After the ignored final `;` is
@@ -131,6 +133,7 @@ statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
 statements-one-per-line/line-rule-line-after-the-header-kept-together] [fixture:
 statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
+[fixture: statements-one-per-line/protected-keyword-gap]
 
 Input
 ([statements-one-per-line/header-then-axis-input.mmd](../tests/fixtures/quadrant/statements-one-per-line/header-then-axis-input.mmd)):
@@ -1078,7 +1081,10 @@ statement stays after it, and one before the header stands at the first column.
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. A `%%` inside a title, an accessibility text, a description
 block, or a string is a character of it, and inside the brackets of a point it
-makes the input rejected.
+makes the input rejected. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-line-at-the-end] [fixture:

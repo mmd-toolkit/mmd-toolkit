@@ -681,7 +681,16 @@ ignored
 共有する範囲・境界の理由を適用します。
 `Root` のディレクティブとは別です。
 空・句読点だけ・複数行の形、コロン・数値・指定前の隙間、内部の大域的な注釈類、
-5種類の文の `textAfter` を保持します。
+5種類の文の `textAfter` を保持し、`title T%%{}%%` の空で閉じた後置部分は、
+対象にする版の mermaid.js のどれかがタイトルの文字として読み、
+`T%%{}%%` と描くため残します。
+取り除くとタイトルが `T` に変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: pie/hidden-directives/empty-title-suffix-kept]
+
 数字に接する不適格な閉じは実際のコメントとなるか、
 後の閉じまで続く場合があります。
 境界を加えず、この分類を保持します。
@@ -752,6 +761,10 @@ pie
 行内コメントは同じ行に残します。
 接する行内コメントは接したまま残します。
 独立したコメントは本文の文に揃え、見出し前は先頭列に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -817,7 +830,8 @@ pie
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
 `style` か `classDef` の後の最初の `:` から、
 最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
-その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
+その範囲の隙間と余白は空白の有無を保ち、空白の連続は通常の空白 1 つにします。
+タブで隙間の幅がエディターのタブ設定に左右されるのを避けるためです。
 範囲の外は、この図種の通常の規則に従います。
 どの部分の配置も持たないテキストは、書かれたまま残します。
 たとえば `accDescr {style:#x;y}` を `accDescr {style: #x;y}` にすると、
@@ -832,6 +846,7 @@ mermaid.js が描く説明のテキストが変わります（詳しくは
 [fixture: directives-and-semicolons/stretch-kept-rest-formatted]
 [fixture: directives-and-semicolons/no-stretch-formatted]
 [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]
+[fixture: directives-and-semicolons/protected-description-tab]
 
 保護したヘッダーと本文を分割しません。
 全セミコロン、style/classDef の両段階、

@@ -669,10 +669,13 @@ read in the style context, where an unquoted name is a `style-word`
 the statement context, where an unquoted name may hold whitespace and other
 characters. The statement is printed on one line when every name after the first
 line break is a string or an unquoted name that is a `style-word`: the lexer
-reads such a name the same way on one line.
+reads such a name the same way on one line, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between the two lists, which are values that follow one another.
 
 [fixture: styles-and-classes/class-over-lines-joined] [fixture:
-styles-and-classes/class-uppercase-digit-next-line]
+styles-and-classes/class-uppercase-digit-next-line] [fixture:
+styles-and-classes/class-over-lines-quoted-joined]
 
 Otherwise the line break stays, and the later lines stand one level deeper.
 
@@ -800,9 +803,11 @@ A direction line is `direction` and its value, with the text that mermaid.js
 does not read before and after them. The text is kept as written (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 One space stands between it and `direction`, where they were written apart, and
-between `direction` and the value; the value `lr` is printed `LR`; the other
-values keep the case in which they are written, since the examples use only `LR`
-(see
+between `direction` and the value, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+each side of a keyword between two things and between a keyword and what it
+takes; the value `lr` is printed `LR`; the other values keep the case in which
+they are written, since the examples use only `LR` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
@@ -1738,7 +1743,10 @@ Prettier prints the lines inside a block.
 comments/single-mark-lines-kept]
 
 A comment line before the header stands at the first column, and one at the end
-of a body or of the text stays on a line of its own.
+of a body or of the text stays on a line of its own. The first column reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 

@@ -1009,7 +1009,10 @@ Prettier prints the lines inside a block. Inline comments keep their line, and a
 run of spaces and tabs before one becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+`x = 1;   // c` as `x = 1; // c`. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 A comment that touches what precedes it stays touching. Keep marks, contents and
 trailing padding. Native comments end at CR/LF, with LS/PS as content. Shared
@@ -1126,14 +1129,22 @@ to the last `#` before its last kept `;`, with no whitespace between the `:` and
 the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps and the
 padding inside that stretch keep whether they hold whitespace, a run becoming
 one space, and the rest of the segment follows the ordinary rules of this
-diagram. Text that no part of the layout holds stays as written. A statement
-over several lines whose lines, joined with one space or with nothing, could
-change which `;` the line rule ignores keeps the text of each segment, up to its
-last kept `;`, as written; any other statement over several lines is formatted
-like one on a single line.
+diagram; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space between the domain keyword and its items and between successive items, as
+a keyword before what it takes and values that follow one another. Text that no
+part of the layout holds stays as written. A statement over several lines whose
+lines, joined with one space or with nothing, could change which `;` the line
+rule ignores keeps the text of each segment, up to its last kept `;`, as
+written; the domain-to-item gap outside that text follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose lines inside a
+block stand one level deeper than its opening line, so the domain stands on its
+own line and the item one level deeper; any other statement over several lines
+is formatted like one on a single line.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture: semicolons/semi-line-other-value]
+[fixture: semicolons/protected-domain-and-item-gaps] [fixture:
+semicolons/protected-multiline-domain-item-gap]
 
 The first protected line uses its body depth, including item depth; content and
 later columns remain written. Count segments as Mermaid reads them, including

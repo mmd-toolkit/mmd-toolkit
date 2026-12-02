@@ -157,9 +157,12 @@ stop ignoring a `;`, or ignore another. After `accDescr { style:#x }`, `A;B: 5`
 is the task `AB`, while `A;B: 5` on a line of its own is rejected, since the `;`
 ends the task text and is taken by no rule. So the statements of such a line
 stay on it, with the whitespace between them formatted as anywhere else, and the
-`;` stays as written.
+`;` stays as written; one space separates a description block from the following
+task because the closing `}` already shows where the task starts, and a wider
+gap adds no boundary.
 
-[fixture: statements-one-per-line/ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/ignored-semicolon-line-kept] [fixture:
+statements-one-per-line/protected-description-task-gap]
 
 Input
 ([statements-one-per-line/description-block-then-task-input.mmd](../tests/fixtures/journey/statements-one-per-line/description-block-then-task-input.mmd)):
@@ -1031,7 +1034,10 @@ A comment line before the header stands at the first column, and one at the end
 of the text stays on a line of its own, with the line break added. Prettier ends
 the text with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the single line
-break after the final comment.
+break after the final comment. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 

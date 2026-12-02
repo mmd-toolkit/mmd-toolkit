@@ -1025,8 +1025,11 @@ A `style` keeps whether whitespace stands before a style that starts with
 `color:` or `text-align:`, and, for the first style of the statement, between
 such a name and the `:`, a run of whitespace becoming one space, since a version
 that counts puts a style that starts so in the style of the label of the node:
-`style A color   :red,fill:#f00` is printed `style A color : red, fill: #f00`. A
-style with whitespace before it does not start so, with the gap or without it:
+`style A color   :red,fill:#f00` is printed `style A color : red, fill: #f00`.
+The one-space width after a comma follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts no
+whitespace before a comma and one space after it. A style with whitespace before
+it does not start so, with the gap or without it:
 `style A fill:#f00, color :red` is printed `style A fill: #f00, color: red`. A
 style that follows a `,` directly and has a gap before its `:` is printed so
 too, with whitespace before it: `style A fill:#f00,color   :red` is printed
@@ -1053,21 +1056,34 @@ whitespace-between-tokens/style-label-name-colon-gap-after-space-spaced]
 
 A `linkStyle` keeps the same whitespace for a style that starts with `color:` or
 `text-align:`, which a version that counts puts in the style of the label of a
-link.
+link. The one-space width after a comma follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts no
+whitespace before a comma and one space after it.
 
 [fixture: whitespace-between-tokens/link-style-label-names-kept]
 
 A `linkStyle` keeps whether whitespace stands between a name that ends with
 `fill` and the `:`, a run of whitespace becoming one space:
-`linkStyle 0 fill  :#f00` is printed `linkStyle 0 fill : #f00`. A version that
-counts makes the style of the label of a link from the styles of the link and
-puts `color:` in the place of the first `fill:` in them, or, in a swimlane
-diagram, in the first style only, and `fill :` is no `fill:` (see
+`linkStyle 0 fill  :#f00` is printed `linkStyle 0 fill : #f00`. The single space
+before the colon matches the one after it; the longer run in `fill   :red` lines
+up no column. Where successive lines have the same width before the colon
+(`linkStyle 0 fill   : red` and `linkStyle 1 fill   : blue`), their colons stand
+in one column with one space already, so the longer run adds width and aligns
+nothing. No rule gives the form of lines of different widths before the colon
+whose longer runs put the colons in one column (`linkStyle 0 fill    : red` and
+`linkStyle 1,2 fill  : blue`), so the form that the released version prints, one
+space, stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+A version that counts makes the style of the label of a link from the styles of
+the link and puts `color:` in the place of the first `fill:` in them, or, in a
+swimlane diagram, in the first style only, and `fill :` is no `fill:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/link-style-fill-colon-gap-kept] [fixture:
+whitespace-between-tokens/link-style-fill-colon-gap-run-same-width] [fixture:
+whitespace-between-tokens/link-style-fill-colon-gap-run-aligned] [fixture:
 whitespace-between-tokens/link-style-fill-colon-gap-swimlane-kept]
 
 A style that the label does not read is printed in the one form: a style after a
@@ -1510,7 +1526,9 @@ arrow-spacing/edge-id-arrow-like-chain] [fixture:
 arrow-spacing/edge-id-arrow-like-after-whitespace-is-link-text]
 
 Any other edge id has one space before it, such as `=a`, `~~a`, `.a`, `x-a`, and
-`x~~~a`.
+`x~~~a`; after the closing bracket of a shape, some of the versions that count
+reject the touching form `A[x]e1@--> B` and accept `A[x] e1@--> B` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
 
@@ -2068,7 +2086,10 @@ statement over several lines is joined as usual, also when it holds a `;`.
 [fixture: accessibility-lines/semicolon-value-kept] [fixture:
 accessibility-lines/neighbour-semicolon-kept]
 
-A `;` alone does not prevent joining.
+A `;` alone does not prevent joining, because
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a key colon no
+whitespace before it and one space after it, including before a value read from
+the next line.
 
 [fixture: accessibility-lines/next-line-semicolon-joined]
 
@@ -2254,11 +2275,15 @@ blocks: swimlane whitespace-before-line-separators-kept]
 
 A statement written over several lines keeps its line breaks, except ordinary
 accessibility colon lines and closed empty description blocks without trivia,
-which join under [Accessibility lines](#accessibility-lines). Each later line of
-other statements stands one level deeper than the first. A line break between
-tokens needs no whitespace at the end of the line, which the printer never
-writes; a sequence diagram, a class diagram, and a state diagram join such lines
-instead, because there a line break counts only after whitespace.
+which join under [Accessibility lines](#accessibility-lines); for `A -->`,
+`B -->`, and `C` on successive lines, however,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+each side of a mark between two things and joins them as `A --> B --> C`, which
+the released version does not print. Each later line of other statements stands
+one level deeper than the first. A line break between tokens needs no whitespace
+at the end of the line, which the printer never writes; a sequence diagram, a
+class diagram, and a state diagram join such lines instead, because there a line
+break counts only after whitespace.
 
 [fixture: multi-line-statements/continuation-in-subgraph] [fixture:
 multi-line-statements/label-over-lines] [fixture:
@@ -2505,14 +2530,21 @@ statement's line, as Prettier prints the closing line of a block. Prettier
 chooses between the two forms: the block stays on its line where the line fits,
 and where the line would still be too long up to the `{` (a long text of the
 node stands before it), the lines would not shorten what is too long, so the
-block stays.
+block stays, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+which splits a block only where the lines read better than the one line.
 
 [fixture: data-blocks/long-split] [fixture:
-data-blocks/long-prefix-too-long-kept]
+data-blocks/long-prefix-too-long-kept] [fixture: data-blocks/one-line-padded]
+[fixture: data-blocks/long-surrounding-trivia]
 
 The width of the line is the width that Prettier measures, in which a tab counts
 for nothing, so a line with tabs can be wider on the screen than it measures and
-stay on its line.
+stay on its line, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+which splits a block only where the lines read better than the one line.
 
 [fixture: data-blocks/long-tabs-not-counted]
 
@@ -2533,7 +2565,11 @@ the spaces and tabs at their ends: only the whitespace, the line breaks and the
   [fixture: sequence/whitespace-between-tokens/data-block-long-kept] [fixture:
   usecase/native-metadata/long-block-kept]
 
-- `tabWidth` is not zero, as for a block of several lines;
+- `tabWidth` is not zero, as for a block of several lines: at zero the block
+  stays on one line, a form decided under
+  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+  which splits a block only where the lines read better than the one line;
 
   [fixture: data-blocks/long-zero-width-kept]
 
@@ -2549,13 +2585,20 @@ the spaces and tabs at their ends: only the whitespace, the line breaks and the
 - it is the only block of its statement and the last thing in it, on the first
   line of the statement: text after its `}` would stand after the `}` on a line
   of its own, which changes the form of the block, and the first line supplies
-  the level of the statement;
+  the level of the statement; these limits are part of a form decided under
+  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+  which splits a block only where the lines read better than the one line;
 
   [fixture: data-blocks/long-text-after-kept] [fixture:
-  data-blocks/long-two-blocks-kept]
+  data-blocks/long-two-blocks-kept] [fixture:
+  data-blocks/long-continuation-kept]
 
 - it has at least two entries: the lines of a single entry would not shorten the
-  line, and only add lines;
+  line, and only add lines, so the block stays on one line, a form decided under
+  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+  which splits a block only where the lines read better than the one line;
 
   [fixture: data-blocks/long-one-entry-kept]
 
@@ -3109,7 +3152,10 @@ before the header too, where it starts the line. A comment belongs to no
 statement and takes the level of its neighbours.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block.
+Prettier prints the lines inside a block. The first column reads better than the
+written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/only-comment-in-subgraph] [fixture: comments/after-end]
 [fixture: comments/tab-indented-and-consecutive] [fixture:
@@ -3201,17 +3247,16 @@ line feed, and `;` are printed as they are. Where only `;`, whitespace, and
 comment lines follow, and no `;` stands on the line right after the comment
 line, the `;` and the comment lines after it are no text: what stands before the
 comment line is printed as it is without them, and a second formatting finds the
-same. Dropping the top-level `;` here is a form decided under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) for a
-flowchart and a swimlane diagram (see
-[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)); in
-an agentflow diagram, a sequence diagram, a quadrant chart, and an XY chart,
+same; omitting those standalone top-level `;` is, in a flowchart and a swimlane
+diagram, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this form with the flowchart and the swimlane diagram as its precedent. In every
-other diagram type a `;` is text or a statement of its own, and it counts as
-text after the comment line wherever it stands: a statement, U+2028, `%% c`, an
-empty line, and a line of `;` are printed as they are in a state diagram, a
-block diagram, and a treeView.
+the same form to agentflow, sequence, quadrant, and XY diagrams from that
+flowchart and swimlane precedent. In every other diagram type a `;` is text or a
+statement of its own, and it counts as text after the comment line wherever it
+stands: a statement, U+2028, `%% c`, an empty line, and a line of `;` are
+printed as they are in a state diagram, a block diagram, and a treeView.
 
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a
 comment, an empty line, and a line of a semicolon] [test: flowchart: a statement

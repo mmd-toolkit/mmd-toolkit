@@ -928,6 +928,8 @@ timeline について対象にする版は、どちらの形も同じに描き�
 書かれた場所に残します。
 `timeline TD    title T` は `timeline TD title T` と印字します。
 `timeline TD`、U+00A0、`title T` の形は、そのまま残ります。
+`TD` と `title` の間を広げても、
+行のほかの語を区切る空白 1 つ以上の境界は示しません。
 行末のコメントの前の隙間と、行の中の指令のまわりの隙間も、同じように印字します。
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
@@ -1004,9 +1006,12 @@ timeline について対象にする版は、どちらの形も同じに描き�
 印字した `{}` では、行がつながるからです。
 中の空行は、空行のまま残ります。
 `}` の後ろの文は、その行に 1 つずつ残り、その間の隙間も同じ形で印字します。
+閉じ波括弧がブロックの終わりを既に示すので、
+後ろの period までの隙間を広げても新しい境界は示しません。
 
 [fixture: header-and-direction/description-block-over-lines-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-then-period-on-the-header-line-formatted]
+[fixture: header-and-direction/description-block-over-lines-wide-gap-before-period]
 [fixture: header-and-direction/description-block-over-lines-then-block-over-lines-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-blank-line-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-over-lines-directive-before-the-text-on-the-header-line-formatted]
@@ -1546,7 +1551,11 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/single-percent-kept] [fixture: comments/bare-percent-lines]
 [fixture: comments/levels-around-sections]
 
-ヘッダーの前のコメント行は 1 列目に置き、
+ヘッダーの前のコメント行は 1 列目に置き、[ヘッダーより前の行は、
+書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 テキストの末尾にあるものは自分の行に残して、改行を足します。
 改行は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier はテキストを改行 1 つで終えます。

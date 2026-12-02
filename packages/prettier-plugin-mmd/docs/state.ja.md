@@ -1661,6 +1661,15 @@ stateDiagram-v2
   }
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/comment-before-the-header-at-the-first-column]
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### ディレクティブ
 
 行に単独のディレクティブは周りの文と同じ段に置きます。
@@ -1707,6 +1716,14 @@ stateDiagram-v2
   }
   Foo %%{init: {}}%%--> B
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### 色
 
@@ -2117,7 +2134,9 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 図の方向に変えず、タイトルや説明を保つためです。
 そのため `"accTitle:\n direction LR"` は `"  accTitle:\n    direction LR"`
 と印字します。
-`TD` は state の方向ではないので、`direction TD` は結合します。
+`TD` は state の方向ではなく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンの前を詰め、
+その後にキーと同じ行で空白を 1 つ置くので、`direction TD` は結合します。
 
 [fixture: multi-line-statements/next-line-direction-title]
 [fixture: multi-line-statements/next-line-direction-description]
@@ -2136,7 +2155,10 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [test: accessibility revisions: state next-line-direction-crlf]
 [test: accessibility revisions: state next-line-direction-nbsp]
 
-そのため、`classDef c` の次の行の `fill:red` は、
+そのため、`classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
+[flowchart](./flowchart.ja.md#トークンの間の空白) と
+[treemap](./treemap.ja.md#style-gaps) の図と同じ空白 1 つを
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えるので、
 `classDef c fill: red` と印字します。
 `classDef a` の後の行の `B --> C` は、遷移ではなく `a` のスタイルで、
 印字した結果からそれが分かります。
@@ -2417,7 +2439,12 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
 - U+2028 か U+2029 を含む行。
 
-- セミコロン行かコメントで結合される領域の保護対象の文。
+- セミコロン行かコメントで結合される領域の保護対象の文ですが、
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+  遷移の矢印を 2 つのものの間の記号として両側に空白 1 つを与え、
+  リリース版は保護された遷移の中ではその空白を印字しません。
+
+  [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - 注釈を含む隙間の最初の改行の前の空白。
 

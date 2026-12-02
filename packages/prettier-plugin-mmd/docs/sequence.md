@@ -455,9 +455,12 @@ mermaid.js takes the whole text as the name of the box.
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/box-text-runs-collapsed]
 
-The data block of a participant, `@{ ... }`, touches its id: mermaid.js reads
-the same diagram with whitespace between them as without, so the whitespace is
-dropped, also a no-break space, an ideographic space or a byte order mark.
+The data block of a participant, `@{ ... }`, touches its id, also where a
+no-break space, an ideographic space or a byte order mark stood between them:
+some of the versions that count reject `participant A` followed by a no-break
+space and `@{ "type": "queue" }`, but accept `participant A@{ "type": "queue" }`
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: no-break space between the id of a participant and its data block] [test:
 byte order mark between the id of a participant and its data block] [test:
@@ -1651,6 +1654,14 @@ sequenceDiagram
   end
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/comment-before-the-header-at-the-first-column] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Line separators
 
 U+2028 and U+2029 are whitespace, but some readings of mermaid.js depend on
@@ -1793,6 +1804,37 @@ characters as escapes too (see
   [test: U+2028 after the `end` of a block of a sequence diagram] [test: U+2029
   and whitespace around it after the last `end` of a sequence diagram]
 
+- Between a statement and the `end` of its block or a divider (`else`, `and`,
+  `option`), where the `end` or the divider goes to a line of its own, also
+  where its comment ends in `#;`: `accDescr {style: x}`, U+2029, and `end #;` is
+  printed as `accDescr: style: x` and `end #;` on lines of their own, with the
+  character dropped. mermaid.js reads the character there as whitespace. No rule
+  gives it a form: Prettier reads it as a line break in JavaScript and keeps it
+  in YAML and Markdown. The released version drops it, as it does in the item
+  After the `end` of a block and before an `end` that has no comment or a `%%`
+  comment (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+  [test: U+2029 between an accDescr block and an end whose comment ends in `#;`,
+  which goes to a line of its own] [test: U+2028 between an accDescr block and
+  an end whose comment ends in `#;`, which goes to a line of its own] [test: a
+  space and U+2029 between an accDescr block and an end whose comment ends in
+  `#;`] [test: U+2029 between an accDescr block over lines and an end whose
+  comment ends in `#;`] [test: U+2028 between an accDescr block over lines and
+  an end whose comment ends in `#;`] [test: U+2029 between an accDescr block and
+  an end whose comment ends in `#;`, in a block in a block] [test: U+2029
+  between an accDescr block and an end without a comment] [test: U+2029 between
+  an accDescr block and an end with a `%%` comment] [test: U+2029 between an
+  accDescr block and an else whose comment ends in `#;`, which goes to a line of
+  its own] [test: U+2029 between an accDescr block and an and whose comment ends
+  in `#;`, which goes to a line of its own] [test: U+2029 between an accDescr
+  block and an option whose comment ends in `#;`, which goes to a line of its
+  own] [test: U+2028 between an accDescr block and an else whose comment ends in
+  `#;`, which goes to a line of its own] [test: U+2028 between an accDescr block
+  and an and whose comment ends in `#;`, which goes to a line of its own] [test:
+  U+2028 between an accDescr block and an option whose comment ends in `#;`,
+  which goes to a line of its own]
+
 - Between two parts of a statement, in every diagram type: the whitespace
   between them stays as written when it holds a U+2028 or U+2029, since the
   character is not whitespace to every rule of mermaid.js (`class A`, U+2028,
@@ -1831,7 +1873,10 @@ characters as escapes too (see
 A line that dropping a `;` would change the end of, or the `;` that the line
 rule ignores in, is printed as written: a `;` after a directive that is not
 closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between a keyword and what it takes (`participant B`), and the released version
+does not print that spacing inside the protected line.
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-06349fee] [corpus
 fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
@@ -1905,6 +1950,13 @@ sequenceDiagram
     A ->> B: y %%{init: {}}%%
   end
 ```
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### Quotes
 
@@ -2263,7 +2315,13 @@ because changing it would change the diagram or the input would be rejected:
 - a statement protected by a semicolon line or a joining comment region
   (statements that a `;` joins on the line of a participant with a data block
   are rejected when split; see
-  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+  although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+  space between a keyword and what it takes (`participant B`), and the released
+  version does not print that spacing inside the protected line;
+
+  [fixture: statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
+
 - the whitespace before the first line break of a gap containing trivia;
 - whether whitespace is written before a `%%` comment after `autonumber 5`, and
   a U+2028 or U+2029 between a comment and a comment line after it;

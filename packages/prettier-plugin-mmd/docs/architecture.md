@@ -4050,7 +4050,10 @@ before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding
 for attachment. Native comments end at LF/CR and keep LS/PS as content. Earlier
 values own enclosed percent text; common lines stop at it. Removed common
-regions keep complete source and continuation columns.
+regions keep complete source and continuation columns. The first column reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: architecture/comments/comment-attachments] [fixture:
 architecture/comments/inline-gap-run-before-comment]

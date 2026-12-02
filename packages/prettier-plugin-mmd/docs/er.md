@@ -266,18 +266,22 @@ attribute block that stays over several lines with U+2028 after its opening
 brace, after a tilde in an attribute block, in a subgraph]
 
 A block whose `}` stands on a line that stays as written, as in `A {`, a line
-break, and `}1b`, stays as written with that line when it holds attributes; an
-empty block is printed as above.
+break, and `}1b`, stays as written with that line when it holds attributes,
+although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space between the parts of an attribute as values that follow one another, which
+the released version does not print in such a block; an empty block is printed
+as above.
 
-[fixture:
+[fixture: attribute-blocks/written-line-closing-brace] [fixture:
 attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
 [fixture:
 attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
 
-No rule of [How the printed form is decided](./printed-form.md) gives the form
-of what stays as written on such a line: the attributes of a block whose `}` it
-holds, and a subgraph whose `end` it holds. The released forms stay until they
-are decided (see
+Apart from the spacing between the parts of an attribute, no rule of
+[How the printed form is decided](./printed-form.md) gives the form of what
+stays as written on such a line: the attributes of a block whose `}` it holds,
+and a subgraph whose `end` it holds. The released forms stay until they are
+decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 A line that holds a `;` and stays as written for no other reason is formatted,
@@ -2472,7 +2476,10 @@ Prettier prints the lines inside a block.
 [fixture: comments/kept] [fixture: comments/in-blocks] [fixture:
 comments/last-in-body] [fixture: comments/text-kept]
 
-A comment line before the header stands at the first column.
+A comment line before the header stands at the first column. The first column
+reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header]
 
@@ -3770,7 +3777,10 @@ An entity that stands after another statement on that line, or after a name that
 the line goes on with, is printed so too: the line up to its `{` is printed as
 written, with the gap before it, and its attributes and its `}` stand as those
 of any entity, unless its `}` stands on a line that stays as written, which
-stays with the block, as it does for an entity that starts the line.
+stays with the block, as it does for an entity that starts the line;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before the `{` that opens the block, which the released version does not print
+on such a line.
 
 [test: an attribute block of an entity that follows another entity on the line,
 after a comment line after U+2028] [test: an attribute block of an entity after

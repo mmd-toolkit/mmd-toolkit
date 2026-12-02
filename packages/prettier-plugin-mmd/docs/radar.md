@@ -3640,11 +3640,14 @@ last"]
 
 ### Source order
 
-Keep body, axis/curve/option groups and entry order with every occurrence.
-Preserve forward references, duplicate axes/curves/entries, extra named entries,
-zero-first matches, prototype-shaped names and empty common assignments.
-Different curves may use different entry forms; never convert positional and
-named lists. Sorting or deleting these occurrences can change the Db's reading.
+Keep body, axis/curve/option groups and entry order with every occurrence: for
+the named entries `North: 4` and `North: 6`, every version that counts of this
+diagram type draws the value `4` on each `North` axis, and deleting the earlier
+entry changes the drawn value to `6`. Preserve forward references, duplicate
+axes/curves/entries, extra named entries, zero-first matches, prototype-shaped
+names and empty common assignments. Different curves may use different entry
+forms; never convert positional and named lists. Sorting or deleting these
+occurrences can change the Db's reading.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -3683,7 +3686,10 @@ before a comment that stands after something on its line, as Prettier prints
 Native comments end at physical EOL and keep LS/PS as content. Earlier
 strings/descriptions own enclosed percent text; removed common regions keep
 their complete source and continuation columns. These shared attachment rules
-prevent text from changing owner.
+prevent text from changing owner. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: radar/comments/standalone-comments]
 
