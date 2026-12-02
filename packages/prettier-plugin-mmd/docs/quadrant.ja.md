@@ -913,11 +913,7 @@ mermaid.js が複数行にわたって読む文は、
 ほかの規則も、行を動かすと mermaid.js が描くものが変わる所や、
 動かすと mermaid.js がテキストを拒否する所などで、配置を書かれたまま残します。
 mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所では、
-例外の種類が変化を許すのでなければ、どの規則も配置を与えず、
-リリース済みの版は書かれたまま残します。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
+例外の種類が変化を許すのでなければ、配置を書かれたまま残します。
 
 [fixture: multi-line-statements/point-trivia-with-multiline-label]
 [fixture: multi-line-statements/accessibility-trivia-continuations]

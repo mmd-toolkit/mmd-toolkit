@@ -1205,13 +1205,11 @@ follows them, or else the next character. A run inside a comment that is not
 closed stays as written: `fill:red/* a   b` and `fill:red/* a b` differ in the
 Db and are drawn the same in every version that counts, and
 [the exception for styles](./compatibility.md#styles-that-are-drawn-the-same)
-names only the runs between the words of a style, so no rule gives the form and
-the released version keeps it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-The run after the escape is a run like any other: `font-family:a\   b` is
-printed `font-family: a\  b`, `font-family:Arial\20   Black` is printed
-`font-family: Arial\20  Black`, and `font-family:Arial\0000201   Black`, where
-the escape ends after six digits, is printed `font-family: Arial\0000201 Black`.
+names only the runs between the words of a style. The run after the escape is a
+run like any other: `font-family:a\   b` is printed `font-family: a\  b`,
+`font-family:Arial\20   Black` is printed `font-family: Arial\20  Black`, and
+`font-family:Arial\0000201   Black`, where the escape ends after six digits, is
+printed `font-family: Arial\0000201 Black`.
 
 [fixture: whitespace-between-tokens/style-inner-whitespace-collapsed] [fixture:
 whitespace-between-tokens/style-words-run-spaced] [fixture:
@@ -2048,12 +2046,10 @@ including comment and directive lines, stand one level deeper than the keyword;
 the comment/directive text and the authored statement breaks remain. Other rules
 keep the layout as written where moving a line changes what mermaid.js draws,
 where it makes mermaid.js reject the text, and the like. Where mermaid.js draws
-the same and only the Db holds the text with its whitespace, no rule gives the
-layout unless a kind of exception covers the change, and the released version
-keeps it as written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Flowchart skips a comment after the colon to read the later value. This
-preserves the existing continuation rule when ordinary joining does not apply.
+the same and only the Db holds the text with its whitespace, the layout is kept
+as written unless a kind of exception covers the change. Flowchart skips a
+comment after the colon to read the later value. This preserves the existing
+continuation rule when ordinary joining does not apply.
 
 [fixture: accessibility-lines/next-line-comment-kept] [fixture:
 accessibility-lines/description-comment-continuation] [fixture:
@@ -2271,10 +2267,8 @@ multi-line-statements/directive-inside]
 Comment lines inside it stay inside it, at the level of its later lines. Other
 rules keep the layout as written where moving a line changes what mermaid.js
 draws, where it makes mermaid.js reject the text, and the like. Where mermaid.js
-draws the same and only the Db holds the text with its whitespace, no rule gives
-the layout unless a kind of exception covers the change, and the released
-version keeps it as written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+draws the same and only the Db holds the text with its whitespace, the layout is
+kept as written unless a kind of exception covers the change.
 
 [fixture: multi-line-statements/several-comments-inside]
 
@@ -2302,11 +2296,8 @@ comment line or a `)` alone on a later line changes no argument (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)),
 and neither does the indentation of a line of the arguments outside the quotes:
 the function gets the same arguments, and no kind of exception covers a change
-of such a line, since that kind holds the arguments of a call on one line. So no
-rule gives the form of those lines, the line of the `)` among them, and the
-released version keeps them as written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-That question is on the list of undecided forms (D35). mermaid.js removes a
+of such a line, since that kind holds the arguments of a call on one line. Those
+lines, the line of the `)` among them, stay as written. mermaid.js removes a
 comment line among the arguments with its indentation, so such a line is a line
 inside a block of rule 1, one level deeper than the line of the statement: in
 `click A call f(a`, a line break, `%% c`, a line break, and `) "t"`, the comment
@@ -2960,12 +2951,10 @@ lines, or the indentation of a directive line among the lines of text is, in
 every version that counts and accepts the block, and no kind of exception covers
 a change of them (see
 [The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-So no rule gives their form: the columns of the later lines, a line of
-whitespace only and a run of empty lines among them, and the indentation of a
-directive line among them, which stays in the node when mermaid.js removes the
-directive, stay as written in the released version (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-The indentation of the first line of text and the empty lines, the lines of
+The columns of the later lines, a line of whitespace only and a run of empty
+lines among them, and the indentation of a directive line among them, which
+stays in the node when mermaid.js removes the directive, stay as written. The
+indentation of the first line of text and the empty lines, the lines of
 whitespace only, and the directive lines at the start and the end of such a
 block are no part of the node, which mermaid.js reads without the whitespace at
 its ends: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the

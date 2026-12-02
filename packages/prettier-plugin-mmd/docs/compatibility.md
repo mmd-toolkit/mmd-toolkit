@@ -1701,15 +1701,12 @@ C4 diagram, which are drawn the same with and without it, with the same pixels,
 in every version that counts. With one at the end of the date format of a Gantt
 chart or of the last event of a line of a timeline, the drawing is the same in
 every version that counts too. In these places only the Db of 12.3.0 differs,
-and the form feed stays as written. No kind of exception covers a change of
-these places, so no rule gives their form, and the released version keeps them
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-A form feed at the start of a title, and at the end of the title and of the axis
-format of a Gantt chart, draws another text in every version that counts, and
-stays as written for that reason. The title of a pie chart, a radar chart, a
-packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a
-treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, and a
+and no kind of exception covers a change of these places, so the form feed stays
+as written. A form feed at the start of a title, and at the end of the title and
+of the axis format of a Gantt chart, draws another text in every version that
+counts, and stays as written for that reason. The title of a pie chart, a radar
+chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram,
+a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, and a
 quadrant chart loses the whitespace of the specification at its end, and at its
 start in every one of them but a quadrant chart, which keeps a U+2028 or a
 U+2029 at its start where text follows it, and drops any other whitespace
@@ -7110,13 +7107,11 @@ form stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Other rules keep the layout as written where moving a line changes what
 mermaid.js draws, where it makes mermaid.js reject the text, and the like. Where
-mermaid.js draws the same and only the Db holds the text with its whitespace, no
-rule gives the layout unless a kind of exception covers the change, and the
-released version keeps it as written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Keep each first gap-line tail, including whitespace needed before LF, and keep
-value and directive interiors whole. Joining comment regions, semicolon
-protections and diagram-specific value boundaries still take precedence.
+mermaid.js draws the same and only the Db holds the text with its whitespace,
+the layout is kept as written unless a kind of exception covers the change. Keep
+each first gap-line tail, including whitespace needed before LF, and keep value
+and directive interiors whole. Joining comment regions, semicolon protections
+and diagram-specific value boundaries still take precedence.
 
 [fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
 [fixture:
