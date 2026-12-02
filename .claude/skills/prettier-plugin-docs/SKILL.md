@@ -87,20 +87,18 @@ The wrong forms of this section are listed in
   Wrong: a C4 `$key = "value"` changed to `$key="value"` because the examples
   write it tight.
 - Where no rule gives a form, a reason that the printed form reads better stands
-  only where every disinterested reader, set the two forms side by side, picks
-  it on the point that the reason names. Such a reason is written in the rules
-  document: it depends on no one's judgment, which is what item 4 of AGENTS.md
-  orders the rules for, and it changes no output. Check it with two or three
-  readers on different models who are not told which form is printed, and have
-  the reasons of a reader who picks the other form assessed before calling the
-  question one where readers differ. Where readers differ, or pick the other
-  form, no reason is written, and a form that seems to read better is proposed
-  to the user as item 4 says. The point agrees with how mermaid.js reads the
-  text: a point that the other form looks like something that mermaid.js does
-  not read it as can stand, and a point that states a reading that mermaid.js
-  does not have fails. Wrong: "`class A, c` is read as a list of two nodes and
-  no class", given as what mermaid.js reads (it gives `A` the class `c` in both
-  forms).
+  where
+  [section 4 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#4-where-none-of-these-rules-gives-a-form)
+  says, and only there. Check it with two or three readers on different models
+  who are not told which form is printed, and have the reasons of a reader who
+  picks the other form assessed before calling the question one where readers
+  differ. Where readers differ, or pick the other form, no reason is written,
+  and a form that seems to read better is proposed to the user as item 4 of
+  AGENTS.md says. The point agrees with how mermaid.js reads the text: a point
+  that the other form looks like something that mermaid.js does not read it as
+  can stand, and a point that states a reading that mermaid.js does not have
+  fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
+  given as what mermaid.js reads (it gives `A` the class `c` in both forms).
 - The Db is the check, not a reason. A form is kept as written because of what
   mermaid.js draws (the SVG, link targets, the functions a click calls and their
   arguments, tooltips, accessibility texts) or because a version that counts
@@ -155,7 +153,8 @@ The wrong forms of this section are listed in
   is read (the section [Documents](../conventions/SKILL.md#documents) of the
   skill `conventions`). What prints is the formatter, not a released version of
   it: a sentence about a release is false once the next one prints otherwise. A
-  form that no rule of the printed-form document gives is written as the form
+  form that no rule of the printed-form document gives, and that no reason of
+  readability backs as section 4 of that document says, is written as the form
   that is printed: no reason, no sentence that no rule gives it, and no word of
   how long it is printed so. How such a form is decided is said once, in section
   4 of the printed-form document. Wrong: "no rule gives the form, so the form

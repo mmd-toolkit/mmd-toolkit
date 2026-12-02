@@ -558,10 +558,15 @@ diagrams).
 
 ## 4. Where none of these rules gives a form
 
-Where none of these rules gives a form, it is not decided yet which form reads
-best. The output of the released version is then not changed on the judgment of
-whoever is working on it: the form is decided as AGENTS.md (item 4) says, added
-to these rules, and printed after that.
+Where none of these rules gives a form, a reason that the printed form reads
+better stands only where every disinterested reader, set the two forms side by
+side, picks it on the point that the reason names, and that point agrees with
+how mermaid.js reads the text. Such a reason is written in the document of the
+diagram type: it does not depend on who judges, which is why these rules are
+written down, and it changes no output. Where readers differ, or pick the other
+form, the output is not changed on the judgment of whoever is working on the
+formatter: the form is decided as AGENTS.md (item 4) says, added to these rules,
+and printed after that.
 
 ### Forms decided under rule 4
 
