@@ -1264,10 +1264,23 @@ interiors stay written. Keep line breaks and interior blank lines, and the
 whitespace at the end of each line of text except the last one; a line of
 whitespace only becomes an empty line. The Db holds the whitespace at the end of
 a line of text, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-keeps it as written, as Prettier keeps the text inside a template literal of
-JavaScript (see
+keeps it as written, as Prettier keeps the whitespace at the end of the lines
+inside a template literal of JavaScript (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-The whitespace at the end of the last line of text is dropped where the closer
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the Db holds it, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it. The
+whitespace at the end of the last line of text is dropped where the closer
 stands on a line of its own, and is printed as one space where the closer
 follows it on that line. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
@@ -1280,8 +1293,12 @@ accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-tab] [fixture:
 accessibility-statements/block-trailing-before-comment-line] [fixture:
-accessibility-statements/block-trailing-before-directive-line] [test:
-accessibility blocks: requirement line-end-no-break-space-kept]
+accessibility-statements/block-trailing-before-directive-line] [fixture:
+accessibility-statements/block-trailing-before-closed-directive] [fixture:
+accessibility-statements/block-trailing-semicolon] [fixture:
+accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
+blocks: requirement no-break-space-at-line-ends] [test: accessibility blocks:
+requirement whitespace-before-line-separators-kept]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).

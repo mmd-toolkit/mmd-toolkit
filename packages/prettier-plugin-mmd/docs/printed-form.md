@@ -136,8 +136,12 @@ lines, the line of its `)` among them, and the later lines of a description
 block inside a `subgraph` of a flowchart, a swimlane diagram, or an ER diagram,
 or inside a `flow` of an agentflow diagram, whose text mermaid.js also reads,
 without the whitespace at its ends, as a node of the subgraph or the flow, with
-the columns of its later lines. Where the formatter aligns such lines, as the
-rules of [Notes](./state.md#notes) align the later lines of a note and those of
+the columns of its later lines. So does the whitespace at the end of a line of
+such a value where the Db holds it, as Prettier keeps the whitespace at the end
+of the lines inside a template literal: the description of a requirement diagram
+with `x` and two spaces before a line break is another description than the one
+without them. Where the formatter aligns such lines, as the rules of
+[Notes](./state.md#notes) align the later lines of a note and those of
 [Data blocks](./eventmodeling.md#data-blocks) the body of a `data` block, the Db
 changes in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)

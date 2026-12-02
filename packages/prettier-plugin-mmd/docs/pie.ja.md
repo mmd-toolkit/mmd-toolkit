@@ -505,12 +505,28 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 これはその行が与える形ではありません。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
-数える版のうちの 1 つは、行末の空白のある説明と、
-ない説明を違うものとして描くので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白) は、それを書かれたまま残します。
+規則 1 は行末にあたる所に空白を与えませんが、数える版のうちの 1 つは、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白) と、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照してください。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
@@ -552,7 +568,11 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: description-blocks/block-trailing-tab]
 [fixture: description-blocks/block-trailing-before-comment-line]
 [fixture: description-blocks/block-trailing-before-directive-line]
-[test: accessibility blocks: pie line-end-no-break-space-kept]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: pie no-break-space-at-line-ends]
+[test: accessibility blocks: pie whitespace-before-line-separators-kept]
 
 入力（エスケープ表記）:
 `"pie\naccDescr {\n  first\n    second\n        }\n\"Data\":2"`

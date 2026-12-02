@@ -1262,6 +1262,35 @@ accDescr {
   "AfterDescription": 3
 ```
 
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, and neither the Db of the pinned
+version nor the figure of a version that counts changes without the spaces and
+tabs at the end of a line of text (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+[fixture: description-blocks/block-trailing-whitespace] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: treemap no-break-space-at-line-ends] [test: accessibility blocks:
+treemap whitespace-before-line-separators-kept]
+
 ### Long lines
 
 Do not wrap names, numbers, styles or common values at printWidth. New value

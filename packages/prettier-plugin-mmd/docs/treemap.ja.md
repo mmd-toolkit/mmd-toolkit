@@ -1282,6 +1282,42 @@ accDescr {
   "AfterDescription": 3
 ```
 
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えず、固定した版の Db も、数える版の図も、
+テキストの行末の空白とタブがなくても変わりません。
+そのため規則 1 の形は空白とタブのない形で、
+リリース済みの版はその空白とタブを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+リリース済みの版は、行の規則が無視する `;` のそばや、
+その行で閉じる指令のそばや、`{` と同じ行のテキストの終わりでも、
+U+2028 や U+2029 の前でも、その空白とタブを書かれたまま残します。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+
+[fixture: description-blocks/block-trailing-whitespace]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: treemap no-break-space-at-line-ends]
+[test: accessibility blocks: treemap whitespace-before-line-separators-kept]
+
 ### Long lines
 
 `printWidth` によって名前、数、style、共通値を折り返しません。

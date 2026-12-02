@@ -3753,22 +3753,32 @@ as [quadrant](./quadrant.md#titles-and-accessibility-statements) indents the
 body of such a block. Keep line breaks and interior blank lines, and the
 whitespace at the end of each line of text except the last one; a line of
 whitespace only becomes an empty line. Rule 1 gives the end of a line the form
-none, and no version that counts draws the description differently with the
-whitespace at the end of a line of text, and the Db of the pinned version is the
-same (see
+none, and neither the Db of the pinned version nor the figure of a version that
+counts changes without the spaces and tabs at the end of a line of text (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without it, and the released version keeps it
-as written, which rule 1 does not give. Rule 1 keeps the line breaks between the
-lines of text, since mermaid.js keeps them in the value and joining two lines
-changes the description, and the row Blank lines of rule 1 gives the empty lines
-among them: a run of them becomes one, and none stands at the start or the end
-of the block. The released version keeps a run of empty lines and the empty
-lines at the start and the end of the block as written, which that row does not
-give. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source, including in a block that contains only a directive, and
-trivia keeps its shared continuation layout.
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
+them in the value and joining two lines changes the description, and the row
+Blank lines of rule 1 gives the empty lines among them: a run of them becomes
+one, and none stands at the start or the end of the block. The released version
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written, which that row does not give. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. Directives and
+shared removed comment regions keep their complete source, including in a block
+that contains only a directive, and trivia keeps its shared continuation layout.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
 lines of a description block one level inside the block, also in a block that
 holds only comment lines, as lines inside a block whose indentation the Db does
@@ -3797,8 +3807,12 @@ wardley/accessibility/block-trailing-whitespace] [fixture:
 wardley/accessibility/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility/block-trailing-tab] [fixture:
 accessibility/block-trailing-before-comment-line] [fixture:
-accessibility/block-trailing-before-directive-line] [test: accessibility blocks:
-wardley line-end-no-break-space-kept] [fixture:
+accessibility/block-trailing-before-directive-line] [fixture:
+accessibility/block-trailing-before-closed-directive] [fixture:
+accessibility/block-trailing-semicolon] [fixture:
+accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
+wardley no-break-space-at-line-ends] [test: accessibility blocks: wardley
+whitespace-before-line-separators-kept] [fixture:
 wardley/accessibility/description-directive-line]
 
 Input (escaped): `"wardley-beta\naccTitle \t:  A  B \t\naccDescr\t:  C  D \t"`.

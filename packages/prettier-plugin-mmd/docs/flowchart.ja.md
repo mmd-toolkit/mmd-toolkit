@@ -2266,6 +2266,52 @@ flowchart LR
   A[Continuation]
 ```
 
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+flowchart と swimlane 図では、Db は行末の空白を持つので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+Prettier が JavaScript のテンプレートリテラルの中の行末の空白を残すのと同じく、
+それを書かれたまま残します。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では Db がそれを持つので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が書かれたまま残します。
+
+[fixture: accessibility-lines/block-trailing-whitespace]
+[fixture: accessibility-lines/block-trailing-tab]
+[fixture: accessibility-lines/block-trailing-before-comment-line]
+[fixture: accessibility-lines/block-trailing-before-directive-line]
+[fixture: accessibility-lines/block-trailing-before-closed-directive]
+[fixture: accessibility-lines/block-trailing-semicolon]
+[fixture: accessibility-lines/block-trailing-text-on-brace-line]
+[fixture: accessibility-lines/swimlane-block-trailing-whitespace]
+[fixture: accessibility-lines/swimlane-block-trailing-tab]
+[fixture: accessibility-lines/swimlane-block-trailing-before-comment-line]
+[fixture: accessibility-lines/swimlane-block-trailing-before-directive-line]
+[fixture: accessibility-lines/swimlane-block-trailing-before-closed-directive]
+[fixture: accessibility-lines/swimlane-block-trailing-semicolon]
+[fixture: accessibility-lines/swimlane-block-trailing-text-on-brace-line]
+[test: accessibility blocks: flowchart no-break-space-at-line-ends]
+[test: accessibility blocks: flowchart whitespace-before-line-separators-kept]
+[test: accessibility blocks: swimlane no-break-space-at-line-ends]
+[test: accessibility blocks: swimlane whitespace-before-line-separators-kept]
+
 ### 複数行の文
 
 通常のアクセシビリティのコロン行と、注釈類のない閉じた空の説明ブロックは、

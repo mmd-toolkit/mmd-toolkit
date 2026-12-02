@@ -868,36 +868,60 @@ block/multi-line-statements/line-rule-semicolon-after-touching-arrow-kept]
 
 ## Whitespace at the end of a line of a description block
 
-The formatter keeps the whitespace at the end of each line of text of a
+The formatter keeps the spaces and tabs at the end of each line of text of a
 description block (`accDescr { … }`) as written, except the last line of text,
-which the document of each diagram type treats on its own.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
-line the form none, and keeps the whitespace that the Db holds as written. So
-the form depends on what mermaid.js does with that whitespace. A text of each
-diagram type below, `accDescr {`, a line break, `x` and two spaces, a line
-break, a line of two spaces, a line break, `y` and two spaces, a line break, and
-`}`, was drawn in Chromium by each version that counts for the diagram type,
-with that whitespace and without it, and the Db of the pinned version of the
-text was compared with the Db of the text without it. The versions are named in
+in the diagram types of the table below; the document of each diagram type
+treats the last line of text on its own.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the spaces and
+tabs at the end of a line the form none, and keeps the whitespace that the Db
+holds as written. So the form depends on what mermaid.js does with that
+whitespace.
+
+A text of each diagram type below, `accDescr {`, a line break, `x` and two
+spaces, a line break, a line of two spaces, a line break, `y` and two spaces, a
+line break, and `}`, was drawn in Chromium by each version that counts for the
+diagram type, with that whitespace and without it, and the Db of the pinned
+version of the text was compared with the Db of the text without it. The same
+was done with a tab, a no-break space, and a U+3000 in the place of the two
+spaces after `x`, with the same results, and with a space and a no-break space
+at the end of the last line of text, where the figure and the Db are the same in
+every diagram type. The versions are named in
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 where a form is kept for one of them.
 
-| Diagram                                                  | The Db of the pinned version holds the whitespace | Versions that draw the figure differently | Printed                       | Fixtures                                                                  |
-| -------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
-| [gitGraph](./gitgraph.md#title-and-common-values)        | no                                                | one version                               | as written, for that version  | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]     |
-| [pie](./pie.md#description-blocks)                       | no                                                | one version                               | as written, for that version  | [fixture: pie/description-blocks/block-trailing-whitespace]               |
-| [requirement](./requirement.md#accessibility-statements) | yes                                               | every version that accepts the block      | as written                    | [fixture: requirement/accessibility-statements/block-trailing-whitespace] |
-| [timeline](./timeline.md#multi-line-values)              | yes                                               | none: the figure is the same              | as written                    | [fixture: timeline/multi-line-values/block-trailing-whitespace]           |
-| [architecture](./architecture.md#description-blocks)     | no                                                | none                                      | as written; rule 1 gives none | [fixture: architecture/description-blocks/block-trailing-whitespace]      |
-| [Cynefin](./cynefin.md#description-blocks)               | no                                                | none                                      | as written; rule 1 gives none | [fixture: cynefin/description-blocks/block-trailing-whitespace]           |
-| [info](./info.md#description-blocks)                     | no                                                | none                                      | as written; rule 1 gives none | [fixture: info/description-blocks/block-trailing-whitespace]              |
-| [packet](./packet.md#description-blocks)                 | no                                                | none                                      | as written; rule 1 gives none | [fixture: packet/description-blocks/block-trailing-whitespace]            |
-| [radar](./radar.md#description-blocks)                   | no                                                | none                                      | as written; rule 1 gives none | [fixture: radar/description-blocks/block-trailing-whitespace]             |
-| [railroad](./railroad.md#description-blocks)             | no                                                | none                                      | as written; rule 1 gives none | [fixture: railroad/description-blocks/block-trailing-whitespace]          |
-| [Wardley](./wardley.md#accessibility)                    | no                                                | none                                      | as written; rule 1 gives none | [fixture: wardley/accessibility/block-trailing-whitespace]                |
+| Diagram                                                  | The Db of the pinned version holds the whitespace | Versions that draw the figure differently | Printed                       | Fixtures                                                                                |
+| -------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
+| [gitGraph](./gitgraph.md#title-and-common-values)        | no                                                | one version                               | as written, for that version  | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                   |
+| [pie](./pie.md#description-blocks)                       | no                                                | one version                               | as written, for that version  | [fixture: pie/description-blocks/block-trailing-whitespace]                             |
+| [agentflow](./agentflow.md#accessibility)                | yes                                               | every version that counts                 | as written                    | [fixture: agentflow/accessibility/block-trailing-whitespace]                            |
+| [C4](./c4.md#description-blocks)                         | yes                                               | every version that counts                 | as written                    | [fixture: c4/description-blocks/block-trailing-whitespace]                              |
+| [class](./class.md#multi-line-values)                    | yes                                               | every version that counts                 | as written                    | [fixture: class/multi-line-values/block-trailing-whitespace]                            |
+| [ER](./er.md#accessibility-statements)                   | yes                                               | every version that counts                 | as written                    | [fixture: er/accessibility-statements/block-trailing-whitespace]                        |
+| [flowchart](./flowchart.md#accessibility-lines)          | yes                                               | every version that counts                 | as written                    | [fixture: flowchart/accessibility-lines/block-trailing-whitespace]                      |
+| [Gantt](./gantt.md#multi-line-values)                    | yes                                               | every version that counts                 | as written                    | [fixture: gantt/multi-line-values/description-line-trailing-spaces-kept]                |
+| [journey](./journey.md#multi-line-values)                | yes                                               | every version that counts                 | as written                    | [fixture: journey/multi-line-values/description-block-inner-line-trailing-spaces-kept]  |
+| [quadrant](./quadrant.md#multi-line-values)              | yes                                               | every version that counts                 | as written                    | [fixture: quadrant/multi-line-values/description-block-inner-line-trailing-spaces-kept] |
+| [requirement](./requirement.md#accessibility-statements) | yes                                               | every version that counts                 | as written                    | [fixture: requirement/accessibility-statements/block-trailing-whitespace]               |
+| [sequence](./sequence.md#multi-line-values)              | yes                                               | every version that counts                 | as written                    | [fixture: sequence/multi-line-values/block-trailing-whitespace]                         |
+| [state](./state.md#multi-line-values)                    | yes                                               | every version that counts                 | as written                    | [fixture: state/multi-line-values/block-trailing-whitespace]                            |
+| [swimlane](./flowchart.md#accessibility-lines)           | yes                                               | every version that counts                 | as written                    | [fixture: flowchart/accessibility-lines/swimlane-block-trailing-whitespace]             |
+| [timeline](./timeline.md#multi-line-values)              | yes                                               | none: the figure is the same              | as written                    | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
+| [usecase](./usecase.md#direction-and-accessibility)      | yes                                               | every version that counts                 | as written                    | [fixture: usecase/direction-and-accessibility/acc-descr-line-trailing-spaces-kept]      |
+| [xychart](./xychart.md#accessibility-statements)         | yes                                               | every version that reads the block        | as written                    | [fixture: xychart/accessibility-statements/block-trailing-whitespace]                   |
+| [architecture](./architecture.md#description-blocks)     | no                                                | none                                      | as written; rule 1 gives none | [fixture: architecture/description-blocks/block-trailing-whitespace]                    |
+| [Cynefin](./cynefin.md#description-blocks)               | no                                                | none                                      | as written; rule 1 gives none | [fixture: cynefin/description-blocks/block-trailing-whitespace]                         |
+| [info](./info.md#description-blocks)                     | no                                                | none                                      | as written; rule 1 gives none | [fixture: info/description-blocks/block-trailing-whitespace]                            |
+| [packet](./packet.md#description-blocks)                 | no                                                | none                                      | as written; rule 1 gives none | [fixture: packet/description-blocks/block-trailing-whitespace]                          |
+| [radar](./radar.md#description-blocks)                   | no                                                | none                                      | as written; rule 1 gives none | [fixture: radar/description-blocks/block-trailing-whitespace]                           |
+| [railroad](./railroad.md#description-blocks)             | no                                                | none                                      | as written; rule 1 gives none | [fixture: railroad/description-blocks/block-trailing-whitespace]                        |
+| [treemap](./treemap.md#description-blocks)               | no                                                | none                                      | as written; rule 1 gives none | [fixture: treemap/description-blocks/block-trailing-whitespace]                         |
+| [treeView](./treeview.md#description-blocks)             | no                                                | none                                      | as written; rule 1 gives none | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
+| [Wardley](./wardley.md#accessibility)                    | no                                                | none                                      | as written; rule 1 gives none | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
 
 A diagram type that has no such block, or whose block mermaid.js rejects in
-every version that counts, is not in the table.
+every version that counts, is not in the table. The block of an eventmodeling
+diagram stands on the header line, and the formatter keeps it whole (see
+[Description blocks](./eventmodeling.md#description-blocks)).
 
 ## Whitespace at the end of a style
 

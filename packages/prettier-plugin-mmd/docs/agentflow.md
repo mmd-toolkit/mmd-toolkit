@@ -1881,6 +1881,36 @@ agentflow-beta TB
   A["Continuation"]
 ```
 
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+The Db holds the whitespace at the end of a line of text, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it as written,
+as Prettier keeps the whitespace at the end of the lines inside a template
+literal of JavaScript (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the Db holds it, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it.
+
+[fixture: accessibility/block-trailing-whitespace] [fixture:
+accessibility/block-trailing-tab] [fixture:
+accessibility/block-trailing-before-comment-line] [fixture:
+accessibility/block-trailing-before-directive-line] [fixture:
+accessibility/block-trailing-before-closed-directive] [fixture:
+accessibility/block-trailing-semicolon] [fixture:
+accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
+agentflow no-break-space-at-line-ends] [test: accessibility blocks: agentflow
+whitespace-before-line-separators-kept]
+
 ### Multiline statements and values
 
 Ordinary accessibility colon lines and closed empty description blocks without

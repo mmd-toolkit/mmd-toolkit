@@ -908,37 +908,61 @@ mermaid.js は、`accTitle`、`accDescr`、`direction`、`click`、`call`、
 
 ## 説明ブロックの行末の空白
 
-整形器は、説明ブロック（`accDescr { … }`）のテキストの各行の行末の空白を、
+整形器は、次の表の図種で、
+説明ブロック（`accDescr { … }`）のテキストの各行の行末の空白とタブを、
 最後のテキストの行を除いて、書かれたまま残します。
 最後のテキストの行は、図種ごとの文書が別に扱います。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は行末に空白を与えず、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は行末の空白とタブを与えず、
 Db が持つ空白は書かれたまま残します。
 そのため形は、mermaid.js がその空白をどう扱うかで決まります。
+
 次の図種ごとのテキスト（`accDescr {`、改行、`x` と空白 2 つ、改行、
 空白 2 つだけの行、改行、`y` と空白 2 つ、改行、`}`）を、
 その図種で数える版のそれぞれで Chromium に描き、
 その空白がある形とない形を比べました。
 また、固定した版の Db を、空白のない形の Db と比べました。
+`x` の後の空白 2 つをタブ、no-break space、U+3000 に替えても結果は同じで、
+最後のテキストの行の行末に空白や no-break space があるときは、
+どの図種でも図と Db が同じでした。
 版の名前は、版のために残す形があるとき、
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 に書きます。
 
-| 図種                                                    | 固定した版の Db が空白を持つ | 図を違って描く版               | 印字                                    | fixture                                                                   |
-| ------------------------------------------------------- | ---------------------------- | ------------------------------ | --------------------------------------- | ------------------------------------------------------------------------- |
-| [gitGraph](./gitgraph.ja.md#title-and-common-values)    | 持たない                     | 1 つの版                       | その版のために書かれたまま              | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]     |
-| [pie](./pie.ja.md#description-blocks)                   | 持たない                     | 1 つの版                       | その版のために書かれたまま              | [fixture: pie/description-blocks/block-trailing-whitespace]               |
-| [requirement](./requirement.ja.md#アクセシビリティの文) | 持つ                         | ブロックを受け入れるすべての版 | 書かれたまま                            | [fixture: requirement/accessibility-statements/block-trailing-whitespace] |
-| [timeline](./timeline.ja.md#複数行の値)                 | 持つ                         | なし：図は同じ                 | 書かれたまま                            | [fixture: timeline/multi-line-values/block-trailing-whitespace]           |
-| [architecture](./architecture.ja.md#description-blocks) | 持たない                     | なし                           | 書かれたまま。規則 1 が与える形は、なし | [fixture: architecture/description-blocks/block-trailing-whitespace]      |
-| [Cynefin](./cynefin.ja.md#description-blocks)           | 持たない                     | なし                           | 書かれたまま。規則 1 が与える形は、なし | [fixture: cynefin/description-blocks/block-trailing-whitespace]           |
-| [info](./info.ja.md#description-blocks)                 | 持たない                     | なし                           | 書かれたまま。規則 1 が与える形は、なし | [fixture: info/description-blocks/block-trailing-whitespace]              |
-| [packet](./packet.ja.md#description-blocks)             | 持たない                     | なし                           | 書かれたまま。規則 1 が与える形は、なし | [fixture: packet/description-blocks/block-trailing-whitespace]            |
-| [radar](./radar.ja.md#description-blocks)               | 持たない                     | なし                           | 書かれたまま。規則 1 が与える形は、なし | [fixture: radar/description-blocks/block-trailing-whitespace]             |
-| [railroad](./railroad.ja.md#説明ブロック)               | 持たない                     | なし                           | 書かれたまま。規則 1 が与える形は、なし | [fixture: railroad/description-blocks/block-trailing-whitespace]          |
-| [Wardley](./wardley.ja.md#アクセシビリティ)             | 持たない                     | なし                           | 書かれたまま。規則 1 が与える形は、なし | [fixture: wardley/accessibility/block-trailing-whitespace]                |
+| 図種                                                    | 固定した版の Db が空白を持つ | 図を違って描く版         | 印字                                    | fixture                                                                                 |
+| ------------------------------------------------------- | ---------------------------- | ------------------------ | --------------------------------------- | --------------------------------------------------------------------------------------- |
+| [gitGraph](./gitgraph.ja.md#title-and-common-values)    | 持たない                     | 1 つの版                 | その版のために書かれたまま              | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                   |
+| [pie](./pie.ja.md#description-blocks)                   | 持たない                     | 1 つの版                 | その版のために書かれたまま              | [fixture: pie/description-blocks/block-trailing-whitespace]                             |
+| [agentflow](./agentflow.ja.md#accessibility)            | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: agentflow/accessibility/block-trailing-whitespace]                            |
+| [C4](./c4.ja.md#説明ブロック)                           | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: c4/description-blocks/block-trailing-whitespace]                              |
+| [class](./class.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: class/multi-line-values/block-trailing-whitespace]                            |
+| [ER](./er.ja.md#アクセシビリティの文)                   | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: er/accessibility-statements/block-trailing-whitespace]                        |
+| [flowchart](./flowchart.ja.md#アクセシビリティの行)     | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: flowchart/accessibility-lines/block-trailing-whitespace]                      |
+| [Gantt](./gantt.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: gantt/multi-line-values/description-line-trailing-spaces-kept]                |
+| [journey](./journey.ja.md#複数行の値)                   | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: journey/multi-line-values/description-block-inner-line-trailing-spaces-kept]  |
+| [quadrant](./quadrant.ja.md#複数行の値)                 | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: quadrant/multi-line-values/description-block-inner-line-trailing-spaces-kept] |
+| [requirement](./requirement.ja.md#アクセシビリティの文) | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: requirement/accessibility-statements/block-trailing-whitespace]               |
+| [sequence](./sequence.ja.md#複数行の値)                 | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: sequence/multi-line-values/block-trailing-whitespace]                         |
+| [state](./state.ja.md#複数行の値)                       | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: state/multi-line-values/block-trailing-whitespace]                            |
+| [swimlane](./flowchart.ja.md#アクセシビリティの行)      | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: flowchart/accessibility-lines/swimlane-block-trailing-whitespace]             |
+| [timeline](./timeline.ja.md#複数行の値)                 | 持つ                         | なし：図は同じ           | 書かれたまま                            | [fixture: timeline/multi-line-values/block-trailing-whitespace]                         |
+| [usecase](./usecase.ja.md#direction-and-accessibility)  | 持つ                         | 数えるすべての版         | 書かれたまま                            | [fixture: usecase/direction-and-accessibility/acc-descr-line-trailing-spaces-kept]      |
+| [xychart](./xychart.ja.md#アクセシビリティの文)         | 持つ                         | ブロックを読むすべての版 | 書かれたまま                            | [fixture: xychart/accessibility-statements/block-trailing-whitespace]                   |
+| [architecture](./architecture.ja.md#description-blocks) | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: architecture/description-blocks/block-trailing-whitespace]                    |
+| [Cynefin](./cynefin.ja.md#description-blocks)           | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: cynefin/description-blocks/block-trailing-whitespace]                         |
+| [info](./info.ja.md#description-blocks)                 | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: info/description-blocks/block-trailing-whitespace]                            |
+| [packet](./packet.ja.md#description-blocks)             | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: packet/description-blocks/block-trailing-whitespace]                          |
+| [radar](./radar.ja.md#description-blocks)               | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: radar/description-blocks/block-trailing-whitespace]                           |
+| [railroad](./railroad.ja.md#説明ブロック)               | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: railroad/description-blocks/block-trailing-whitespace]                        |
+| [treemap](./treemap.ja.md#description-blocks)           | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: treemap/description-blocks/block-trailing-whitespace]                         |
+| [treeView](./treeview.ja.md#description-blocks)         | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
+| [Wardley](./wardley.ja.md#アクセシビリティ)             | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
 
 そのようなブロックのない図種や、
 数えるどの版でも mermaid.js がブロックを拒否する図種は、表にありません。
+eventmodeling のブロックはヘッダーの行にあり、
+整形器は全体を書かれたまま残します。
+詳しくは [Description blocks](./eventmodeling.ja.md#description-blocks)
+を参照してください。
 
 ## スタイルの末尾の空白
 

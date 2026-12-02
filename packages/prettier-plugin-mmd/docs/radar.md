@@ -3524,20 +3524,32 @@ the statement: the Db removes indentation after LF, so
 it gives the lines inside a block whose indentation the Db does not hold. Keep
 line breaks and interior blank lines, and the whitespace at the end of each line
 of text except the last one; a line of whitespace only becomes an empty line.
-Rule 1 gives the end of a line the form none, and no version that counts draws
-the description differently with the whitespace at the end of a line of text,
-and the Db of the pinned version is the same (see
+Rule 1 gives the end of a line the form none, and neither the Db of the pinned
+version nor the figure of a version that counts changes without the spaces and
+tabs at the end of a line of text (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without it, and the released version keeps it
-as written, which rule 1 does not give. Rule 1 keeps the line breaks between the
-lines of text, since mermaid.js keeps them in the value and joining two lines
-changes the description, and the row Blank lines of rule 1 gives the empty lines
-among them: a run of them becomes one, and none stands at the start or the end
-of the block. The released version keeps a run of empty lines and the empty
-lines at the start and the end of the block as written, which that row does not
-give. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Align a separate opener or closer with the statement.
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
+them in the value and joining two lines changes the description, and the row
+Blank lines of rule 1 gives the empty lines among them: a run of them becomes
+one, and none stands at the start or the end of the block. The released version
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written, which that row does not give. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. Align a
+separate opener or closer with the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -3555,8 +3567,12 @@ description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
 description-blocks/block-trailing-tab] [fixture:
 description-blocks/block-trailing-before-comment-line] [fixture:
-description-blocks/block-trailing-before-directive-line] [test: accessibility
-blocks: radar line-end-no-break-space-kept]
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: radar no-break-space-at-line-ends] [test: accessibility blocks: radar
+whitespace-before-line-separators-kept]
 
 [fixture: radar/description-blocks/block-touching-fixed]
 

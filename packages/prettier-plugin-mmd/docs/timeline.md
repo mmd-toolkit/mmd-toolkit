@@ -1362,16 +1362,30 @@ Keep line breaks and interior blank lines, and the whitespace at the end of each
 line of text except the last one; a line of whitespace only becomes an empty
 line. The Db holds the whitespace at the end of a line of text, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it as written,
-as Prettier keeps the text inside a template literal of JavaScript (see
+as Prettier keeps the whitespace at the end of the lines inside a template
+literal of JavaScript (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
-them in the value and joining two lines changes the description, and the row
-Blank lines of rule 1 gives the empty lines among them: a run of them becomes
-one, and none stands at the start or the end of the block. The released version
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written, which that row does not give. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. Text on the
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the Db holds it, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it. Rule 1
+keeps the line breaks between the lines of text, since mermaid.js keeps them in
+the value and joining two lines changes the description, and the row Blank lines
+of rule 1 gives the empty lines among them: a run of them becomes one, and none
+stands at the start or the end of the block. The released version keeps a run of
+empty lines and the empty lines at the start and the end of the block as
+written, which that row does not give. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. Text on the
 opening line stays there, and empty lines inside the text stay empty.
 
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-kept] [fixture:
@@ -1381,8 +1395,12 @@ multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-whitespace-closer-on-the-text-line] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
 multi-line-values/block-trailing-before-comment-line] [fixture:
-multi-line-values/block-trailing-before-directive-line] [test: accessibility
-blocks: timeline line-end-no-break-space-kept]
+multi-line-values/block-trailing-before-directive-line] [fixture:
+multi-line-values/block-trailing-before-closed-directive] [fixture:
+multi-line-values/block-trailing-semicolon] [fixture:
+multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
+blocks: timeline no-break-space-at-line-ends] [test: accessibility blocks:
+timeline whitespace-before-line-separators-kept]
 
 A hash comment inside the block is text and receives the same indentation; a
 `%%` comment line also aligns with the text.

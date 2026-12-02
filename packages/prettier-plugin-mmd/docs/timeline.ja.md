@@ -1380,11 +1380,29 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
 Db は行末の空白を持つので、[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
-Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じく、
+Prettier が JavaScript のテンプレートリテラルの中の行末の空白を残すのと同じく、
 それを書かれたまま残します。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では Db がそれを持つので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が書かれたまま残します。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -1404,7 +1422,11 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 [fixture: multi-line-values/block-trailing-tab]
 [fixture: multi-line-values/block-trailing-before-comment-line]
 [fixture: multi-line-values/block-trailing-before-directive-line]
-[test: accessibility blocks: timeline line-end-no-break-space-kept]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: timeline no-break-space-at-line-ends]
+[test: accessibility blocks: timeline whitespace-before-line-separators-kept]
 
 ブロック内の `#` コメントはテキストなので、同じ字下げを使います。
 `%%` のコメント行もテキストにそろえます。
