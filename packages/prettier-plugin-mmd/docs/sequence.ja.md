@@ -1654,9 +1654,15 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   の末尾で、U+2028 と U+2029 をテキストの文字として残し、
   その後の空白は除きます。
   最後の文字より後の空白は落とします。
-  `box` 以外のブロックの見出しは、mermaid.js がテキストの両端を取り除くので、
-  文字は、テキストの末尾の空白と一緒に落とします（`loop x`、U+2028、
+  `box` 以外のブロックの見出しは、mermaid.js がテキストの両端を取り除きます。
+  行末のその文字に、どの規則も形を与えません。
+  Prettier は、それを JavaScript では改行として読み、
+  YAML と Markdown では残します。
+  リリース済みの版は、テキストの末尾の空白と一緒に落とします（`loop x`、U+2028、
   ` ;` など）。
+  詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照してください。
 
   [test: U+2028 at the end of the text of a box]
   [test: whitespace around U+2028 at the end of the text of a box]
@@ -1786,8 +1792,14 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 and spaces at the end of a title]
 
 - ブロックの `end` の後（残しません）。
-  `end`、U+2028、改行は `end` と印字します。
-  mermaid.js はそこでこの文字を空白として読むからです。
+  mermaid.js は、そこでこの文字を空白として読みます。
+  どの規則も、それに形を与えません。
+  Prettier は、それを JavaScript では改行として読み、
+  YAML と Markdown では残します。
+  リリース済みの版は、それを落とし、`end`、U+2028、改行は `end` と印字します。
+  詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照してください。
 
   [test: U+2028 after the `end` of a block of a sequence diagram]
   [test: U+2029 and whitespace around it after the last `end` of a sequence diagram]

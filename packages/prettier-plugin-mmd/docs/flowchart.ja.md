@@ -1295,9 +1295,15 @@ mermaid.js が `class A, B c` のような空白のある形を拒否するか�
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
 
-subgraph の `end` の後の U+2028 と U+2029 は mermaid.js にとって空白なので、
-行末の空白と一緒に落とします。
+subgraph の `end` の後の U+2028 と U+2029 は mermaid.js にとって空白です。
+行末のそれらに、どの規則も形を与えません。
+Prettier は、それらを JavaScript では改行として読み、
+YAML と Markdown では残します。
+リリース済みの版は、行末の空白と一緒に落とします。
 `end`、U+2028、改行は `end` と印字します。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [test: U+2028 after the `end` of a subgraph]
 [test: U+2029 and whitespace around it after the `end` of a subgraph]
