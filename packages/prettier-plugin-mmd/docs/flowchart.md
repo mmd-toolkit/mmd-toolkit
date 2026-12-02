@@ -2038,7 +2038,9 @@ value read from the next line.
 
 [fixture: accessibility-lines/next-line-values]
 
-A real comment or directive prevents compact joining. Keep the previous
+A real comment or directive prevents compact joining: every version that counts
+rejects `accTitle: %% actual comment` followed by `Comment-separated title` and
+the node `A` on separate lines. Keep the previous
 [Multi-line statements](#multi-line-statements) layout: continuation lines,
 including comment and directive lines, stand one level deeper than the keyword;
 the comment/directive text and the authored statement breaks remain. Other rules

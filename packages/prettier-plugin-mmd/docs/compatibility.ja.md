@@ -340,6 +340,7 @@ ELK の配置のパッケージのどのリリースも、
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | 値のない `accTitle:` または `accDescr:` と、後ろの行の文（`"A":1`）                                                                      | 規則で印字される文（`"A": 1`）                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、空行・コメント・ディレクティブの後の文を値として読む                                                          | [fixture: pie/accessibility-lines/a11y-next-join-kept]                                                                                                                |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accTitle: Value %% note`。値の後の `%%` の前に空白 3 つ                                                                                 | `accTitle: Value %% note`、`%%` の前に空白 1 つ                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、`%%` とその後ろを title の一部として読む                                                                      | [fixture: pie/accessibility-lines/acc-title-percent-gap-kept]                                                                                                         |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accTitle: Value %%{}%%`。値の後の、空白を除いて語の文字が続かない `%%{` の前に空白 3 つ                                                 | `accTitle: Value %%{}%%`、`%%{` の前に空白 1 つ                           | なし                                                  | 10.9.8 は、`%%{}%%` を title の一部として読む                                                                            | [fixture: pie/accessibility-lines/acc-title-empty-directive-gap-kept]                                                                                                 |
+| [pie](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)                                                                   | 下記の pie のケースのディレクティブとコメントの前の U+2028、またはその代わりに印字した LF                                                | ASCII の空白 1 つで、ディレクティブとコメントを `title` の行に載せる形    | なし                                                  | 10.9.8 は別の図を描く                                                                                                    | [test: pie title: a directive before a U+2028 and a directive with a touching comment]                                                                                |
 | [pie](./pie.ja.md#title)                                                                                                              | `title T`、改行しない空白、`%% c`（改行しない空白の代わりに、空白でもタブでもない別の空白文字でも同じ）                                  | `title T %% c`                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、異なるテキストを描く                                                                                          | [test: a no-break space before a comment after the title of a pie chart]                                                                                              |
 | [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accDescr: Value`、改行しない空白、`%% note`（空白でもタブでもない別の空白文字でも同じ）                                                 | `accDescr: Value %% note`                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 は、異なるテキストを描く                                                                                          | [test: a no-break space before a comment after the accDescr line of a pie chart]                                                                                      |
 | [pie](./pie.ja.md#title)                                                                                                              | `title T`、改行しない空白、`%%{}%%`（改行しない空白の代わりに、空白でもタブでもない別の空白文字でも同じ）                                | `title T %%{}%%`                                                          | なし                                                  | 10.9.8 は、異なるテキストを描く                                                                                          | [test: a whitespace character that is no space or tab before an empty directive after the title of a pie chart]                                                       |
@@ -2062,6 +2063,20 @@ U+2028 か U+2029 の前にディレクティブやテキストがある行、�
 上の最初の表は、その行 `\u2028%%{x}%%` と `\u2029%%{x}%%` だけを、
 文がすぐ後に続くか、そこでテキストが終わるときに示します。
 U+2028 か U+2029 を含むほかの形は示しません。
+その 2 行の Langium と quadrant の列では、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の、
+行の最後の単位の後のディレクティブについての段落により、
+最後のディレクティブの前に空白 1 つを置き、行末のその後には何も置きません。
+
+[test: pie title with U+2028 before its only directive and a statement after it]
+[test: pie title with U+2029 before its only directive and a statement after it]
+[test: pie title with U+2028 before its only directive at the end of the text]
+[test: pie title with U+2029 before its only directive at the end of the text]
+[test: quadrant title with U+2028 before its only directive at the end of the text]
+[test: quadrant title with U+2029 before its only directive at the end of the text]
+[test: U+2028 before the directive of a title of directives only]
+[test: U+2029 before the directive of a title of directives only]
+
 ほかの形について、リリース済みの版が印字する形は、決めるまで変えません。
 （[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)）。
 info は、空行、空白だけの行、
@@ -2072,6 +2087,69 @@ treemap は、ディレクティブとコメントの間に空白があるとき
 
 [corpus fixture: gantt/lex-title-line-separator-comment-line-end-of-text]
 [corpus fixture: gantt/lex-title-at-end]
+
+pie 図では、この表の次のケースで、
+ディレクティブとコメントの前に印字する境界を残します。
+タイトルの後に何もない場合、空白 3 つの行だけかその後に文がある場合、
+先頭の空白の有無を問わずディレクティブの行だけかその後に文がある場合、
+ディレクティブとコメントの行がある場合、空行と文がある場合、
+コメント行だけかその後に空行と文がある場合です。
+U+2028、またはその代わりに印字した LF を ASCII の空白 1 つに変えると、
+ディレクティブとコメントが `title` の行に載ります。
+対象にする版の mermaid.js に、空白 1 つの形を別の図として描く版があるため、
+この境界を残します（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of spaces, then a statement]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive after a space, alone or then a statement]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of spaces]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: nothing, or an empty line]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a comment line]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive and a comment, with or without a space before it]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: an empty line, then a statement]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a comment line, an empty line, then a statement]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive, then a statement]
+
+表の外の次の pie 図のケースも、描画が異なる同じ理由で境界を残します。
+ディレクティブが LF を含む場合、U+2028 の前にディレクティブがある場合、
+その後にディレクティブ 2 つが接する場合、U+2028 の両側に空白 2 つがあり、
+ディレクティブの後のコメントの前に空白 3 つがある場合、
+`%%` だけの行と文が続く場合、コメント行 2 つの後でテキストが終わる場合です。
+どれも、`title` の行の空白 1 つの形にせず、U+2028、
+またはその代わりに印字した LF を残します（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[test: pie title: a U+2028 before a directive containing LF and a touching comment]
+[test: pie title: a directive before a U+2028 and a directive with a touching comment]
+[test: pie title: two spaces around a U+2028 and three before a comment after a directive]
+[test: pie title: a U+2028 before two touching directives and a touching comment]
+[test: pie title: a U+2028 before a directive and a touching comment, then a bare percent line and a statement]
+[test: pie title: a U+2028 before a directive and a touching comment, then two comment lines at the end]
+
+quadrant 図の末尾の行が `title`、空白、U+2028、空白、
+`%%{init: {a;b}}%%%% c` のとき、U+2028 を ASCII の空白に変えると、
+対象にするどの版も別のタイトルを描きます。
+Db のタイトルも空文字列から `%% c` に変わります。
+`%%{x}%%%% c` の後に空白 3 つの行が続く場合も、同じ変化になります。
+コメントを描画のタイトルにしないため、前者は U+2028 を保ち、
+後者はその代わりに改行を印字します。
+
+[test: quadrant title: a U+2028 before a directive containing a semicolon and a touching comment]
+[test: U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of spaces]
+
+C4 と Gantt の入力の末尾の行が `title`、空白、U+2028 が 2 つ、空白、
+`%%{x}%%%% c` のとき、印字した形は最初の U+2028 を保ち、
+2 つ目の代わりに改行を印字します。
+ディレクティブとコメントを ASCII の空白 1 つの後で `title` の行に載せると、
+対象にするどの版も別のタイトルを描きます。
+Db のタイトルも U+2028 から `%% c` に変わります。
+描画のタイトルを保つために、境界を残します。
+
+[test: C4 title: two U+2028 before a directive and a touching comment at the end]
+[test: Gantt title: two U+2028 before a directive and a touching comment at the end]
 
 | タイトルの後                                                                   | Langium の型（treeView を除く） | treeView     | quadrant     | そのほかの型 |
 | ------------------------------------------------------------------------------ | ------------------------------- | ------------ | ------------ | ------------ |
@@ -9660,6 +9738,14 @@ composite ブロックの開始行は、コロンの行に名前があるとき�
 コロンの後の隙間を普通の開始行と同じに印字し、
 コメント領域がコロンにすぐ続くときは、書かれたまま残します。
 [複数行の文](./block.ja.md#複数行の文)を参照してください。
+`block:`、空白 3 つ、U+2028、`%% keep`、次の行の `G:2` では、その隙間を除くと、
+対象にするどの版も別の図を描きます。
+composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
+`A` の前に `keep` と `G` を子として読みます。
+この隙間は、描かれる図を保つために残します。
+
+[test: block: composite colon followed by a U+2028 comment region and a name at column one]
+
 どの文でも、文が続かず、空白でない最後の行がコメントを含むとき、
 コメント行の前の U+2028 や U+2029 は落とし（前の行に `;` があるときと、`style`、
 `classDef`、`class` ではない文の後に空白を挟んでコメントが続くときは別です。

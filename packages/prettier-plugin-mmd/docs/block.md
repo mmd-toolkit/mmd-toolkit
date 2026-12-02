@@ -484,8 +484,10 @@ printed with the space.
 A comment line or a directive there keeps its line, and a U+2028 or U+2029 stays
 where it is, as it does in a gap inside a statement (see
 [Line separators](#line-separators)). A line break next to a comment or a
-directive stays. Before the first direction, before a `,`, and before the `)`, a
-comment line or a directive line stays where it is written, at column one or
+directive stays: every version that counts rejects `c<["c"]>(right, %% c`
+followed by `down)` on the next line, where the comment has moved onto the
+direction's line. Before the first direction, before a `,`, and before the `)`,
+a comment line or a directive line stays where it is written, at column one or
 indented, and the next line is not indented, since the whitespace there is in
 the Db (see above); after a `,`, where the whitespace is in no direction, the
 comment line or the directive line and the next line stand one level deeper. A

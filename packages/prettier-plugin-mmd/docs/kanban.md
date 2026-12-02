@@ -1241,15 +1241,17 @@ node (see [Indentation](#indentation)). Unlike a
 [mindmap](./mindmap.md#line-separators), which writes a line break there, the
 printer keeps the separator, because it is one character of the indentation of
 the next node and keeping it rebuilds no comment region. Writing a line break
-and one more space would give the same Db, so keeping the boundary is a
-conservative choice, not a forced one. The same holds on a line that holds a
-`;`: the node after the separator is a line of its own, so `S[x]%% c;`, U+2028,
-and ` T` print the comment, the separator, and `T` as an item, and the `;` in
-the comment does not join `T` to the line. A comment line (`%% c\u2029   A`) is
-removed with the text up to the line feed, so `A` there is part of the comment;
-the printer aligns the comment line and keeps its text. A separator after a
-class text and before the line feed ends the class outside its value and is
-dropped (`:::c\u2028`).
+and one more space would give the same Db, so
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this gap the line break and counted indentation printed by a
+[mindmap](./mindmap.md#line-separators); the released version does not print
+that form. The same holds on a line that holds a `;`: the node after the
+separator is a line of its own, so `S[x]%% c;`, U+2028, and ` T` print the
+comment, the separator, and `T` as an item, and the `;` in the comment does not
+join `T` to the line. A comment line (`%% c\u2029   A`) is removed with the text
+up to the line feed, so `A` there is part of the comment; the printer aligns the
+comment line and keeps its text. A separator after a class text and before the
+line feed ends the class outside its value and is dropped (`:::c\u2028`).
 
 [test: kanban: comment-ls-split-count] [test: kanban:
 div-between-real-comments-ls-node] [test: kanban:
