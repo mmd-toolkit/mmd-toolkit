@@ -804,7 +804,10 @@ spacing.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
-Blank lines and comment lines keep their usual layout around the statement.
+Blank lines and comment lines keep their usual layout around the statement under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): at most one blank
+line between two things, with a comment line at the level of the lines around
+it.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 

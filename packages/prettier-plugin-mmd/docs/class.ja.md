@@ -354,6 +354,7 @@ U+2028 と U+2029 は、そのまま残します。
 `class S<<i>>` と `class S <<  i  >>` は `class S <<i>>` に、
 `<<interface>>Class01` と `<< interface>>Class01` は `<<interface>> Class01`
 になります。
+注釈は、区切りの外に空白 1 つを置き、内側には何も置かずに印字します。
 本体の外の注釈は mermaid.js が文字を trim するので、
 どの書き方も同じ Db になります。
 mermaid.js の文書は、両方の置き場所をこの空白で書いています。

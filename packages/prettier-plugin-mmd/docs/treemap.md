@@ -602,7 +602,10 @@ treemap
 
 ### Colors
 
-A color in the style of a `classDef` is printed in lower case (see
+A color in the style of a `classDef` is printed in lower case under
+[rule 3](./printed-form.md#3-a-spelling), which chooses the spelling that the
+documentation examples use at least twice as often as any other: the examples
+write 64 hexadecimal colors with letters in lower case and none otherwise (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
 `classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. The versions
 that count draw `#ABCDEF` and `#abcdef` the same. A `#` that is no color, such

@@ -857,7 +857,9 @@ Prettier は行末の外側の空白とタブを除き、
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
-文の前後の空行とコメント行は、通常の配置に従います。
+文の前後の空行とコメント行は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)による通常の配置に従い、
+2 つのものの間の空行は最大 1 つにし、コメント行は周囲の行と同じ深さに置きます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
