@@ -629,6 +629,11 @@ mermaid.js の文書の例のとおりに、引用符なしで印字します。
 
 [fixture: quotes/texts-before-a-semicolon]
 
+閉じたディレクティブを含む点のテキストは、
+[規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を保ちます。
+
+[fixture: quotes/point-with-a-closed-directive]
+
 それ以外の文字列と markdown 文字列は、書かれたまま印字しますが、
 [規則 3](./printed-form.ja.md#3-綴り)が引用符なしで与える markdown 文字列と、
 引用符なしのテキストが持てない文字を持たない文字列は、

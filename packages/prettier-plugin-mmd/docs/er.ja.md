@@ -1574,8 +1574,6 @@ ASCII 以外の文字を含む名前（`"Zoë"`）は、
 引用符を外した名前は、前の行か後の行と結ばれるためです。
 `-` で始まる名前と数の引用符には理由があります。
 対象にする版のいくつかが、引用符を外した形を拒否するためです。
-走らせた版は `"a-"` と `a-`、`"a--b"` と `a--b` を同じに読むので、
-それらの名前の引用符は理由なしに残し、その行は一覧（D04）にあります。
 
 [fixture: entities/plain-names-without-quotes]
 [fixture: entities/hyphenated-names-without-quotes]
@@ -1583,6 +1581,21 @@ ASCII 以外の文字を含む名前（`"Zoë"`）は、
 [fixture: entities/name-with-dot-kept]
 [fixture: entities/names-next-to-a-direction-line]
 [fixture: entities/names-kept]
+
+先頭か末尾に `-` がある名前と、`-` が 2 つ続く名前は、
+関係の左右どちらの端でも実体ブロックでも、
+[規則 3](./printed-form.ja.md#3-綴り)の直しにより引用符を保ちます。
+引用符がないと、名前が関係の線に連なって見えるためです。
+
+[fixture: entities/name-dash-start-in-quotes-kept]
+[fixture: entities/left-name-with-a-trailing-dash]
+[fixture: entities/left-name-with-two-dashes]
+[fixture: entities/right-name-with-a-leading-dash]
+[fixture: entities/right-name-with-a-trailing-dash]
+[fixture: entities/right-name-with-two-dashes]
+[fixture: entities/block-name-with-a-leading-dash]
+[fixture: entities/block-name-with-a-trailing-dash]
+[fixture: entities/block-name-with-two-dashes]
 
 実体の部分の間にあるディレクティブは、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。

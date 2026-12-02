@@ -499,6 +499,11 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [fixture: quotes/dash-closer-after-a-directive-kept]
 [fixture: quotes/dash-opener-string-unquoted]
 
+閉じたディレクティブを含むノードのテキストは、
+[規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を保ちます。
+
+[fixture: directives/inside-a-text]
+
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/mindmap/quotes/labels-without-quotes-input.mmd)):
 

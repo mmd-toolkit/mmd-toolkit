@@ -440,6 +440,11 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [fixture: quotes/dash-opener-string-unquoted]
 [fixture: line-rule-and-kept-lines/lex-label-style-rule-upper]
 
+閉じたディレクティブを含むカードのラベルは、
+[規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を保ちます。
+
+[fixture: quotes/card-label-with-a-closed-directive]
+
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/kanban/quotes/labels-without-quotes-input.mmd)):
 

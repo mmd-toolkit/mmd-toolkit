@@ -603,6 +603,11 @@ is printed `quadrant-1 A`.
 
 [fixture: quotes/texts-before-a-semicolon]
 
+The text of a point keeps its quotes where it holds a closed directive, by the
+correction of [rule 3](./printed-form.md#3-a-spelling).
+
+[fixture: quotes/point-with-a-closed-directive]
+
 Any other string and a markdown string are printed as written: their quotes and
 their text, with a run of spaces and tabs inside them printed as one space,
 though [rule 3](./printed-form.md#3-a-spelling) gives a markdown string, and a

@@ -3760,15 +3760,24 @@ by the part before the first `-`, since a `-` ends a keyword (`end-x` is `end`
 and `-x`). So `"end"`, `"x end"`, `"click"`, `"end-x"`, `"x _self"`,
 `"direction"`, a name with a `-` at its start or its end or two together
 (`"-a"`, `"a-"`, `"a--b"`), a name with a `.` or a letter outside ASCII, and a
-markdown string stay as written. A name that ends with `direction`, such as
-`"xdirection"` or `"my xdirection"`, stays in quotes whatever follows it: the
-lexer reads `direction`, white space (a line break too), and `TB`, `BT`, `RL`,
-`LR`, or `TD` as one line, which `subgraph xdirection` and a next line
-`TB --> C` would form. A word of that list that is only a part of a longer word,
-or stands after a `-`, a `_`, or a digit, does not keep a name in quotes: the
-versions of mermaid.js that count draw `x-end`, `x_end`, `x1click`, and `x_self`
-the same with and without quotes, so `subgraph "x_self"` is printed
-`subgraph x_self` (see
+markdown string stay as written.
+
+The names `"-a"` and `"direction"` in a flowchart, and `"-S"` and `"direction"`
+in a swimlane diagram, keep their quotes by the correction of
+[rule 3](./printed-form.md#3-a-spelling).
+
+[fixture: quotes/subgraph-names-that-need-quotes] [fixture:
+quotes/swimlane-name-starting-with-dash] [fixture:
+quotes/swimlane-name-direction]
+
+A name that ends with `direction`, such as `"xdirection"` or `"my xdirection"`,
+stays in quotes whatever follows it: the lexer reads `direction`, white space (a
+line break too), and `TB`, `BT`, `RL`, `LR`, or `TD` as one line, which
+`subgraph xdirection` and a next line `TB --> C` would form. A word of that list
+that is only a part of a longer word, or stands after a `-`, a `_`, or a digit,
+does not keep a name in quotes: the versions of mermaid.js that count draw
+`x-end`, `x_end`, `x1click`, and `x_self` the same with and without quotes, so
+`subgraph "x_self"` is printed `subgraph x_self` (see
 [Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
 A name that a word touches on its line (`subgraph "S"accDescr {}`) and a name
 that a comment follows (`subgraph "C" %% note`) keep their quotes, since a text

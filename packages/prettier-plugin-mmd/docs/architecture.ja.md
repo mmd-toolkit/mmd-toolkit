@@ -394,6 +394,11 @@ mermaid.js はラベルを、1 つの空白で区切った語ごとに描くの�
 [fixture: quotes/labels-with-tab-words-kept]
 [fixture: quotes/labels-with-quotes-beside-tab-words-kept]
 
+閉じたディレクティブを含むサービスのラベルは例外で、
+[規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を保ちます。
+
+[fixture: quotes/service-label-with-a-closed-directive]
+
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/architecture/quotes/labels-without-quotes-input.mmd)):
 

@@ -428,15 +428,43 @@ such tree has a box form, since mermaid.js rejects, in a box diagram, an
 indented line that goes on without a branch prefix, such as the second line of a
 name in quotes or an annotation on a line of its own.
 
-A string keeps its quotes where its text holds the mark that closes the call it
-stands in, or the marks of a style, also where mermaid.js reads the text the
-same without them: an alias with a `)` in a C4 diagram (`Person("a)", "A")`),
-and the label of a kanban card with a `:` and a `;` (`A["aStyle:#x;yb"]`).
-Without the quotes, `Person(a), "A")` looks like a call that ends after `a`, and
-`A[aStyle:#x;yb]` looks like a card that holds a style. This form corrects the
-form of rule 3, as AGENTS.md (item 4) says of a rule whose form reads worse than
-another form that draws the same (see [Quotes](./c4.md#quotes) and
-[Quotes](./kanban.md#quotes)).
+A string keeps its quotes where, without them, its text would look like another
+construct or would hide what the quotes show, also where mermaid.js reads the
+text the same without them:
+
+- its text holds the mark that closes the call it stands in, or the marks of a
+  style: an alias with a `)` in a C4 diagram (`Person("a)", "A")`), and the
+  label of a kanban card with a `:` and a `;` (`A["aStyle:#x;yb"]`). Without the
+  quotes, `Person(a), "A")` looks like a call that ends after `a`, and
+  `A[aStyle:#x;yb]` looks like a card that holds a style.
+- its text has a space at its start or its end, or is empty: an alias in a C4
+  diagram (`Person(" a ", "A")`, `Person("", "A")`). The quotes show that the
+  spaces belong to the alias and that the argument is empty; without them,
+  `Person( a , "A")` looks like a call with padding, and `Person(, "A")` looks
+  like a call from which an argument was left out.
+- its text starts or ends with a `-`, or holds two together, where the line of a
+  relationship or a link stands beside it: the name of an entity in an ER
+  diagram (`"a-" ||--o{ B : x`, `"-a" ||--o{ B : x`, `"a--b" ||--o{ B : x`), and
+  a name that starts with `-` of a subgraph in a flowchart or a swimlane diagram
+  (`subgraph "-S"`). Without the quotes, the name runs into the line of the
+  relationship, or starts like a link.
+- its text is the word `direction` where the name of a subgraph stands in a
+  flowchart or a swimlane diagram (`subgraph "direction"`). Without the quotes,
+  it looks like the direction of the subgraph.
+- its text holds a `%%`: a text, an id, a name, a type, or a docref of a
+  requirement diagram (`text: "x%%{init: {}}%%y"`), and, where the text holds a
+  closed directive, a label of a kanban card, a mindmap node, a quadrant point,
+  an architecture service, or a Venn set. Without the quotes, the `%%` looks
+  like the start of a directive or of a comment.
+
+This form corrects the form of rule 3, as AGENTS.md (item 4) says of a rule
+whose form reads worse than another form that draws the same. The rules of each
+diagram type name its cases (see [Quotes of C4](./c4.md#quotes),
+[Entities of ER](./er.md#entities),
+[Quotes of flowchart](./flowchart.md#quotes),
+[Quotes of kanban](./kanban.md#quotes),
+[Directives of requirement](./requirement.md#directives), and the other diagram
+types).
 
 ## 4. Where none of these rules gives a form
 

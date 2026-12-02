@@ -1846,6 +1846,20 @@ text.
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
 [fixture: directives/inside-values-kept]
 
+A string used as a `text`, an `id`, a name, a `type`, or a `docRef` keeps its
+quotes where its text holds a `%%`, whether it is part of a closed directive or
+not, by the correction of [rule 3](./printed-form.md#3-a-spelling).
+
+[fixture: directives/inside-values-kept] [fixture:
+requirement/comments/percent-in-values-kept] [fixture:
+directives/id-in-quotes-kept] [fixture: directives/name-in-quotes-kept]
+[fixture: directives/type-in-quotes-kept] [fixture:
+directives/docref-in-quotes-kept] [fixture:
+directives/id-with-percent-in-quotes-kept] [fixture:
+directives/name-with-percent-in-quotes-kept] [fixture:
+directives/type-with-percent-in-quotes-kept] [fixture:
+directives/docref-with-percent-in-quotes-kept]
+
 A directive that is not closed is kept as written, with the text that goes on
 its line. An argument that starts with a word character ends with that word,
 also on the next line, and the directive takes the whitespace after it, line
