@@ -462,18 +462,21 @@ a block on a line of its own. A bare `%%` line inside a description block is
 accessible-description text in the mermaid.js Db, so the block retains it:
 removing it changes the description. Ordinary description body and standalone
 comment lines align one level inside the statement, since the Db removes
-indentation after LF. Keep line breaks and interior blank lines, and the
-whitespace at the end of each line of text except the last one: mermaid.js keeps
-the line breaks in the description, and a line of whitespace only becomes an
-empty line. Rule 1 keeps the line breaks between the lines of text, since
-mermaid.js keeps them in the value and joining two lines changes the
-description, and the row Blank lines of rule 1 gives the empty lines among them:
-a run of them becomes one, and none stands at the start or the end of the block.
-The released version keeps a run of empty lines and the empty lines at the start
-and the end of the block as written, which that row does not give. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. A separate `}` aligns with its statement.
+indentation after LF. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this level: mermaid.js reads these lines without their indentation, so
+they are lines inside a block, one level deeper than the line that opens it.
+Keep line breaks and interior blank lines, and the whitespace at the end of each
+line of text except the last one: mermaid.js keeps the line breaks in the
+description, and a line of whitespace only becomes an empty line. Rule 1 keeps
+the line breaks between the lines of text, since mermaid.js keeps them in the
+value and joining two lines changes the description, and the row Blank lines of
+rule 1 gives the empty lines among them: a run of them becomes one, and none
+stands at the start or the end of the block. The released version keeps a run of
+empty lines and the empty lines at the start and the end of the block as
+written, which that row does not give. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. A separate `}`
+aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
