@@ -1551,7 +1551,7 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/single-percent-kept] [fixture: comments/bare-percent-lines]
 [fixture: comments/levels-around-sections]
 
-ヘッダーの前のコメント行は 1 列目に置き、[ヘッダーより前の行は、
+ヘッダーの前のコメント行は 1 列目に置き、ヘッダーより前の行は、
 書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
