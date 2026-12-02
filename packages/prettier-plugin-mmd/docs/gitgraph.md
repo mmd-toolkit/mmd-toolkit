@@ -1100,13 +1100,15 @@ repaired output is supplied; Markdown leaves the payload to its host.
 ### Markdown fences
 
 Use the shared Markdown route for the dedented payload. A statement on the line
-of the header moves to a line of its own under
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), which
-gives a gap the form that the other diagram types print for the same kind of gap
-(see [Statements one per line](#statements-one-per-line)). The host supplies
-fence/list/quote indentation and EOL. It trims final payload-line padding,
-including a final hidden-boundary space, but interior hidden boundaries remain.
-Check host output and idempotence separately from payload Db, tree and source.
+of the header moves to a line of its own, as in
+[ER diagrams](./er.md#statements-one-per-line) and
+[Gantt charts](./gantt.md#statements-one-per-line);
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form (see [Statements one per line](#statements-one-per-line)). The host
+supplies fence/list/quote indentation and EOL. It trims final payload-line
+padding, including a final hidden-boundary space, but interior hidden boundaries
+remain. Check host output and idempotence separately from payload Db, tree and
+source.
 
 [test: gitgraph Markdown: top-level] [test: gitgraph Markdown: list] [test:
 gitgraph Markdown: quote] [test: gitgraph Markdown: zero] [test: gitgraph

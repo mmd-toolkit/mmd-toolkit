@@ -1241,9 +1241,9 @@ agentflow-beta TB
 意味を足さない通常の区切りと最上位の空文を取り除きます。
 本文の空文は所属に影響するので独立した行に保ちます。
 `;` で区切られた文を、本文に残す空文も含めて別の行にするのは、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-各文を自分の行に置く形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と
+[swimlane](./flowchart.ja.md#1-行に-1-文) の図も、各文を自分の行に置きます。
 flowとglobalの両方で、入れ子のendの後の空文も保ちます。
 globalの所属を平坦化しません。
 行の保持と、空のstyleに続く空の説明ブロックの同じ行の保持が優先します。
@@ -1543,9 +1543,10 @@ Prettier がブロックの中の行をそう印字するためです。
 行の保持ですでに保つ行は分けません。
 
 後続の文を自分の行に移すのは、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-`;` で区切られた各文を自分の行に置く形です。
-[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と
+[swimlane](./flowchart.ja.md#1-行に-1-文) の図も、
+ヘッダーの区切り `;` の後の文を自分の行に置きます。
 
 [fixture: directives/header-directive-before-body]
 [fixture: directives/header-directive-touching-body]
@@ -1662,8 +1663,10 @@ Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出�
 `accDescr {style:#x} direction LR;;` は、`flow` の中でも、先頭の桁に残します。
 字下げすると、mermaid.js が空の説明を読むからです。
 `;` がない場合や 1 つだけの場合は、説明と方向を別の行に移します。
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
-同じ種類の隙間に他の図種から採る、各文を自分の行に置く形です。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従う形です。
+[flowchart](./flowchart.ja.md#1-行に-1-文)、[state](./state.ja.md#1-行に-1-文)、
+[ER](./er.ja.md#1-行に-1-文) の図も、
+閉じた説明ブロックの後の文を自分の行に置きます。
 
 [fixture: direction/verbatim-direction-description]
 [fixture: direction/verbatim-direction-description-in-flow]

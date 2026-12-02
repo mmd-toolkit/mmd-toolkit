@@ -101,8 +101,9 @@ mermaid.js は `block: G` と `block:G` を同じに読み、
 見出しの後の最初の文と、`end` の後の文は、自分の行に移します。
 1 行に書かれた composite（`block:G a b end`）も同じで、
 どの composite も同じ形に置き、字下げが中身を示します。
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
-空でないブロックの配置を、同じ種類の隙間について他の図種から採ります。
+[状態図](./state.ja.md#複合状態)も、1 行に書かれた空でない本文を行に分けます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+この配置を与えます。
 `end` は自分の行に置き、`block:` と同じ段にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `end` はその `block:` の行と同じ段に置きます。
@@ -344,8 +345,11 @@ mermaid.js の文書の例では `block` と書くからです。
 の表にあります。
 前の空白は落とし（[インデント](#インデント)を参照）、
 同じ行の後ろの文は自分の行に移します（[行](#行)を参照）。
+[ER 図](./er.ja.md#1-行に-1-文)と
+[Gantt チャート](./gantt.ja.md#1-行に-1-文)も、
+ヘッダーと同じ行の文を自分の行に移します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
-同じ種類の隙間に他の図種から採る、ヘッダーと本文を分ける形です。
+このヘッダーと本文を分ける形を与えます。
 
 [fixture: header/block-beta-kept] [fixture: header/block-kept]
 [fixture: header/statement-after-the-header-on-a-line-of-its-own]

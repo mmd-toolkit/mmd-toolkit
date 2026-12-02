@@ -1412,7 +1412,8 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 ブロックを閉じる `end` の行も、同じに決めます。
 コメントが別の行でも同じに読まれるとき、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
-ほかの図種と同じく文を別々の行に置きます。
+[state](./state.ja.md#複合状態) の図と同じく、
+分かれ目と閉じる行をそれぞれの行に置きます。
 
 [fixture: statements-one-per-line/message-comment-entity-split-by-directive-trigger-in-other-statement]
 [fixture: statements-one-per-line/message-comment-entity-name-split-in-two-by-directive-trigger-in-other-statement]
@@ -1429,8 +1430,8 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 `# a;` など文字参照でない形で終わるとき、または `%%` で始まるときは、
 `;` の後に空白があってもなくても、`end` とそのコメントを別の行に印字します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
-Prettier にない種類の隙間に、
-ほかの図種が同じ種類の隙間に印字する形を与えるためです。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と [state](./state.ja.md#複合状態)
+の図から、閉じる行を別の行にする形を取るためです。
 `A->>B: style:#x;; end #;` は、`;` の後に空白 2 つやタブがあるときと同じに、
 2 行に印字します。
 コメントが `end #a;` のように文字参照で終わるときは、`;` の後に空白があっても、
@@ -1587,8 +1588,8 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 コメントが別の行にしても同じに読まれる `accDescr {style: x}end #;` は、
 `accDescr: style: x` と `end #;` の 2 行に印字します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
-Prettier にない種類の隙間には、
-同じ種類の隙間にほかの図種が印字する形を使います。
+[flowchart](./flowchart.ja.md#1-行に-1-文) と [state](./state.ja.md#1-行に-1-文)
+の図と同じく、閉じた説明ブロックの後ろの文を自分の行に印字します。
 分かれ目も同じで、`accDescr {style:#x}else x#a;` は 1 行に残します。
 `accDescr {style:#x}else x#a;` の分かれ目を同じ行に残すのは、
 対象にする版の mermaid.js はすべて、

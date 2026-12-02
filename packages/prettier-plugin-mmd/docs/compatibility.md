@@ -7688,12 +7688,11 @@ comment line]
   same (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
   A `.` after the number (`12.a`) and a quote (`12"x"`) make no difference, and
-  the line is split:
+  the line is split, as adjacent statements are in
+  [state](./state.md#statements-one-per-line) diagrams;
   [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-  gives a gap of a kind that Prettier does not have the form that the other
-  diagram types print for the same kind of gap, here separate statement lines.
-  Directives between the number and the character change nothing, since
-  mermaid.js removes them first.
+  gives this form. Directives between the number and the character change
+  nothing, since mermaid.js removes them first.
 
   [fixture: er/statements-one-per-line/number-name-then-name-kept] [fixture:
   er/statements-one-per-line/number-name-before-directive-kept] [fixture:
@@ -9393,10 +9392,10 @@ contents intact.
 c4/named-attributes/named-multiline]
 
 Empty description blocks remain adjacent, with both `beforeBody` gaps retained,
-because they supply neither a significant statement nor a newline. The pinned
-mermaid.js 12.3.0 rejects `C4Context\n  accDescr {}\n  Person(a, "A")\n`, where
-the empty description block is on a line of its own, while it accepts the block
-on the header's line. Multiline argument values retain their lines and columns.
+because they supply neither a significant statement nor a newline. Every version
+that counts rejects `C4Context\n  accDescr {}\n  Person(a, "A")\n`, where the
+empty description block is on a line of its own, while it accepts the block on
+the header's line. Multiline argument values retain their lines and columns.
 Named-key exterior gaps retain their line breaks with ordinary continuation
 indentation; joining direction text can make every version of mermaid.js that
 counts reject an accepted input even at column one (see

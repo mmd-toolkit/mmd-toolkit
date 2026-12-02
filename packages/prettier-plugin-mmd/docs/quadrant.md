@@ -222,11 +222,11 @@ quadrantChart
 The header `quadrantChart` is printed as written; mermaid.js detects it in
 exactly this case, so the printer has nothing to choose. The whitespace before
 it and after it is dropped, and a statement after it on its line goes to a line
-of its own under
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), which
-gives a gap the form that the other diagram types print for the same kind of gap
-(see [Statements one per line](#statements-one-per-line)). Prettier drops spaces
-and tabs at the end of a line, so
+of its own, as in [ER diagrams](./er.md#statements-one-per-line) and
+[Gantt charts](./gantt.md#statements-one-per-line);
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form (see [Statements one per line](#statements-one-per-line)). Prettier
+drops spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them when
 they end the header line.
 

@@ -2058,14 +2058,15 @@ requirementDiagram
 ### Line separators
 
 U+2028 and U+2029 are whitespace between the units of a requirement diagram and
-characters of a name, a value, and a string. Between statements they are a line
-break like any whitespace: the statements go to lines of their own under
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), which
-gives the same kind of gap the form that the other diagram types print (see
-[Statements one per line](#statements-one-per-line)). A gap inside a statement
-that holds one is printed as written, and so is a text: a name, a class, a
-value, and an accessibility text keep them. Rule 1 names no mark for a gap that
-holds one, so
+characters of a name, a value, and a string. Between statements they are printed
+as a line break, putting the statements on lines of their own; no rule gives
+this form, so the form that the released version prints stays until it is
+decided under
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+(see [Statements one per line](#statements-one-per-line)). A gap inside a
+statement that holds one is printed as written, and so is a text: a name, a
+class, a value, and an accessibility text keep them. Rule 1 names no mark for a
+gap that holds one, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 decides, as [sequence](./sequence.md#line-separators) and
 [state](./state.md#line-separators) print such a gap as written. The examples

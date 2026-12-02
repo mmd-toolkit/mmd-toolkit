@@ -95,9 +95,10 @@ and touches the node (see [Directives](#directives)). The first statement after
 the head, and the statement after `end`, go to lines of their own, also where
 the composite was written on one line (`block:G a b end`), so that every
 composite is laid out in the same way and the indentation shows its body:
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
-the layout of a nonempty block from the other diagram types for the same kind of
-gap. `end` stands on a line of its own, at the level of its `block:`.
+[state diagrams](./state.md#composite-states) split a nonempty body written on
+one line too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this layout. `end` stands on a line of its own, at the level of its `block:`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end` at the
 level of its `block:` line, as Prettier prints the lines inside a block.
 
@@ -323,10 +324,12 @@ only, and the examples of the documentation of mermaid.js write `block` (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The whitespace before it is dropped (see [Indentation](#indentation)), and a
-statement after it on its line goes to a line of its own (see [Rows](#rows)),
-the header/body separation that
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
-from the other diagram types for the same kind of gap.
+statement after it on its line goes to a line of its own (see [Rows](#rows)), as
+[ER diagrams](./er.md#statements-one-per-line) and
+[Gantt charts](./gantt.md#statements-one-per-line) move a statement off the
+header line;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this header/body separation.
 
 [fixture: header/block-beta-kept] [fixture: header/block-kept] [fixture:
 header/statement-after-the-header-on-a-line-of-its-own] [fixture:
