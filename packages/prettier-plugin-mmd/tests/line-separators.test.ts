@@ -767,6 +767,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>B:   x\u2028%% c\nC->>D: y\n",
   ],
   [
+    "a `%%` comment line after U+2028 after a message with one space, which joins the next line",
+    "sequenceDiagram\nA->>B: x\u2028%% c\nC->>D: y\n",
+    "sequenceDiagram\n  A->>B: x\u2028%% c\nC->>D: y\n",
+  ],
+  [
     "a `%%` comment line after U+2028 at the end of a block header",
     "sequenceDiagram\nalt a\u2028%% c\n b\nA->>B: x\nend\n",
     "sequenceDiagram\n  alt a\u2028%% c\n b\n    A ->> B: x\n  end\n",
