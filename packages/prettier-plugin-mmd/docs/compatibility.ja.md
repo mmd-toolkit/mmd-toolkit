@@ -350,6 +350,7 @@ ELK の配置のパッケージのどのリリースも、
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | 別行の `accDescr`、`%% c`、`{D}`                                                                                                         | `accDescr %% c` と次行の `{D}`                                            | なし                                                  | 10.9.8 から 12.3.0 がもう一方の形を拒否する                                                                              | [fixture: pie/description-blocks/opener-comment-break-kept]                                                                                                           |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `}`                                                                                                            | `%% c` をブロックの 1 段内側の独立した行に                                | なし                                                  | 10.9.8 から 12.3.0 が文字と構造を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-only-kept]                                                                                                            |
 | [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr {%% c` と次行の `D}`                                                                                                           | `%% c` と `D` を 1 段内側の別行、`}` を別行に                             | なし                                                  | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/description-blocks/opener-comment-with-text-kept]                                                                                                       |
+| [pie](./pie.ja.md#description-blocks)                                                                                                 | `accDescr { %% c`、空白 2 つ、改行、続く行に `first` と `}`                                                                              | 同じ形で、空白 2 つがないもの                                             | 規則 1                                                | 10.9.8 がコメントの後の空白を説明の一部として読む                                                                        | [fixture: pie/description-blocks/opener-comment-trailing-kept]                                                                                                        |
 | [pie](./pie.ja.md#directives-and-semicolons)                                                                                          | `accDescr {style:#x;y}`                                                                                                                  | `accDescr {style: #x;y}`                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が説明の文字を違って描き、12.3.0 は Db.accDescr も変える                                              | [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]                                                                                                   |
 | [pie](./compatibility.ja.md#1-行の説明ブロック)                                                                                       | `accDescr {a%%{init: {}}%%b}` を `accDescr: a%%{init: {}}%%b` と印字する                                                                 | `accDescr: a %%{init: {}}%% b`                                            | なし                                                  | 10.9.8 から 12.3.0 が、ほかの形にアクセシブルな説明 `a b` を与える                                                       | [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]                                                                                               |
 | [pie](./pie.ja.md#hidden-yaml)                                                                                                        | 行で文の後にある隠れた YAML ブロック、閉じの `---` の後の空白、次の行の文                                                                | 空白を除いた形                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する。10.9.8 は両方を拒否する                                        | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                  |
@@ -7560,7 +7561,19 @@ mermaid.js は `{` の後の空白を改行も含めて `{` と一緒に読む�
 [トークンの間のディレクティブ](#トークンの間のディレクティブ)に従います。
 ここでは、空白の連続やタブを空白 1 つにします。
 行末のディレクティブの後の空白は、`{` の後の空白と同じく落とします。
-コメントの後の空白はコメントの一部なので残します。
+コメントの後の空白は、図種によって残す理由が違います。
+flowchart、agentflow、C4、use case、class は、
+`{` の後の `%% c` を説明のテキストとして読むので、その後の空白は説明の一部で、
+数える版のすべてが、アクセシビリティのテキストとして描きます。
+pie は `%% c` をコメントとして読みますが、数える版の 1 つは、
+その後の空白を説明の一部として読みます（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+treeView は、数える版のすべてがコメントとして読み、
+空白があってもなくても同じに描くので、
+行末に空白もタブも残さない[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白のない形を与えます。
+リリース済みの版は、その形を印字しません。
 mermaid.js は、説明を読む前にディレクティブを除き、
 残る空白を開始波括弧と一緒に読みます。
 開始行のディレクティブの後の空白は、ディレクティブにも説明にも属さないので、
@@ -7589,6 +7602,12 @@ flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残�
 [fixture: usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
 [fixture: treeview/description-blocks/opener-directive-trailing-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-comment-trailing-kept]
+[fixture: pie/description-blocks/opener-comment-trailing-kept]
+[fixture: treeview/description-blocks/opener-comment-trailing-kept]
+[fixture: c4/description-blocks/opener-comment-trailing-kept]
+[fixture: usecase/direction-and-accessibility/accdescr-block-opener-comment-trailing-kept]
+[fixture: class/multi-line-values/accdescr-block-opener-comment-trailing-kept]
+[fixture: agentflow/accessibility/global-description-opener-comment-trailing-kept]
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-directive-trailing-dropped]

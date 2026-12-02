@@ -329,6 +329,7 @@ The table also names the pinned version where it needs the kept form.
 | [pie](./pie.md#description-blocks)                                                                                                              | `accDescr`, `%% c`, `{D}` on separate lines                                                                                                                                  | `accDescr %% c`, then `{D}` on the next line                                     | none                                                                 | 10.9.8 to 12.3.0 reject the other form                                                                                                     | [fixture: pie/description-blocks/opener-comment-break-kept]                                                                                                           |
 | [pie](./pie.md#description-blocks)                                                                                                              | `accDescr {%% c`, then `}` on the next line                                                                                                                                  | `%% c` on its own line one level inside the block                                | none                                                                 | 10.9.8 to 12.3.0 draw different text and structure; 12.3.0 changes Db.accDescr                                                             | [fixture: pie/description-blocks/opener-comment-only-kept]                                                                                                            |
 | [pie](./pie.md#description-blocks)                                                                                                              | `accDescr {%% c`, then `D}` on the next line                                                                                                                                 | `%% c` and `D` on their own lines one level inside; separate `}`                 | none                                                                 | 10.9.8 to 12.3.0 draw different description text; 12.3.0 changes Db.accDescr                                                               | [fixture: pie/description-blocks/opener-comment-with-text-kept]                                                                                                       |
+| [pie](./pie.md#description-blocks)                                                                                                              | `accDescr { %% c`, two spaces, a line break, then `first` and `}` on the lines after                                                                                         | the same without the two spaces                                                  | rule 1                                                               | 10.9.8 reads the whitespace after the comment as part of the description                                                                   | [fixture: pie/description-blocks/opener-comment-trailing-kept]                                                                                                        |
 | [pie](./pie.md#directives-and-semicolons)                                                                                                       | `accDescr {style:#x;y}`                                                                                                                                                      | `accDescr {style: #x;y}`                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different description text; 12.3.0 changes Db.accDescr                                                               | [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]                                                                                                   |
 | [pie](./compatibility.md#a-description-block-on-one-line)                                                                                       | `accDescr {a%%{init: {}}%%b}` printed `accDescr: a%%{init: {}}%%b`                                                                                                           | `accDescr: a %%{init: {}}%% b`                                                   | none                                                                 | 10.9.8 to 12.3.0 give the other form the accessible description `a b`                                                                      | [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]                                                                                               |
 | [pie](./pie.md#hidden-yaml)                                                                                                                     | a hidden YAML block after a statement on its line, a space after its closing `---`, and a statement on the next line                                                         | the space left out                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form; 10.9.8 rejects both                                                              | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                  |
@@ -7424,8 +7425,19 @@ by a line break is printed `accDescr {`. A comment or a directive after the `{`
 stays, with the gap before it as under
 [Directives between tokens](#directives-between-tokens), where a run or a tab
 becomes one space; the whitespace after a directive at the end of the line is
-left out like the whitespace after the `{`, and the whitespace after a comment
-is part of the comment, so it stays. Before reading the description, mermaid.js
+left out like the whitespace after the `{`. The whitespace after a comment
+stays, for a reason that depends on the diagram type. A flowchart, an agentflow
+diagram, a C4 diagram, a use case diagram, and a class diagram read the `%% c`
+after the `{` as text of the description, so the whitespace after it is part of
+the description, which every version that counts draws as an accessibility text.
+A pie chart reads the `%% c` as a comment, but a version that counts reads the
+whitespace after it as part of the description (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+A treeView reads it as a comment in every version that counts, which draw the
+same with and without the whitespace, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which leaves no
+space or tab at the end of a line, gives the form without it, and the released
+version does not print that form. Before reading the description, mermaid.js
 removes the directive and consumes the remaining whitespace with the opening
 brace. Spaces after an opening-line directive are therefore outside both the
 directive and the description, so
@@ -7459,7 +7471,14 @@ flowchart/multi-line-values/accdescr-block-opener-comment-trailing-kept]
 [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped] [fixture:
-pie/description-blocks/opener-directive-trailing-dropped] [fixture:
+pie/description-blocks/opener-comment-trailing-kept] [fixture:
+treeview/description-blocks/opener-comment-trailing-kept] [fixture:
+c4/description-blocks/opener-comment-trailing-kept] [fixture:
+usecase/direction-and-accessibility/accdescr-block-opener-comment-trailing-kept]
+[fixture: class/multi-line-values/accdescr-block-opener-comment-trailing-kept]
+[fixture:
+agentflow/accessibility/global-description-opener-comment-trailing-kept]
+[fixture: pie/description-blocks/opener-directive-trailing-dropped] [fixture:
 c4/description-blocks/opener-whitespace-dropped] [fixture:
 c4/description-blocks/opener-directive-trailing-dropped] [fixture:
 agentflow/accessibility/global-description-opener-whitespace-dropped] [fixture:
