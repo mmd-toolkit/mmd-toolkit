@@ -500,21 +500,25 @@ another figure in every version that counts. Within a printed line, place a
 directive as under [Directives](./flowchart.md#directives). When formatting
 splits units that were on the same line, a directive in their gap moves with the
 following unit: its right boundary stays touching or separated, while its left
-contact is broken, because a directive left touching the header, as in
-`info%%{wrap}%%`, joins its marker directly to the header word. Align only an
-ordinary standalone start one body step in.
+contact is broken; where the written directive touches the header, leaving it
+there, as in `info%%{wrap}%%`, joins its marker directly to the header word.
+Where a space separates the directive from the preceding header word, or the
+directive follows a `}`, no rule gives the form, so the form printed by the
+released version stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+[fixture: info/global-directives/header-to-body]
+
+[fixture: info/global-directives/header-to-empty-description] [fixture:
+info/global-directives/split-with-unclosed-word-directive]
+
+Align only an ordinary standalone start one body step in.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Keep complete component boundaries and value-internal
 directives, multiline contents, malformed init arguments and EOF-reaching
 endings. Do not gather, reformat or delete them: an init directive can change
 configuration even though info’s Db remains empty.
-
-[fixture: info/global-directives/header-to-body]
-
-[fixture: info/global-directives/header-to-empty-description]
-
-[fixture: info/global-directives/split-with-unclosed-word-directive]
 
 [fixture: info/global-directives/global-colon-brace]
 

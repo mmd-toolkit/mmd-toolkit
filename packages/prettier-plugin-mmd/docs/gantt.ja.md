@@ -1900,11 +1900,18 @@ Prettier がブロックの中の行をそう印字するためです。
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
-`gantt%%{wrap}%%` のようにヘッダーに付けると、
+書かれたディレクティブがヘッダーの語に接している場合は、
+`gantt%%{wrap}%%` のように接したまま残すと、
 ディレクティブの印がヘッダーの語に直結するためです。
 右側の接触・分離は保ち、左側の接触は切れます。
+ディレクティブが前のヘッダーの語と空白で離れている場合と、`}` の後にある場合は、
+どの決まりも形を与えないため、
+形が決まるまで公開済みの版が印字する形を保ちます（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 
 [fixture: gantt/directives/split-directive-gap]
+
 [fixture: gantt/directives/split-directive-gap-before-empty-description]
 [fixture: gantt/directives/split-unclosed-directive-gap]
 

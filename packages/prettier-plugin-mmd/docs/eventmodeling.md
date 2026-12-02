@@ -1501,12 +1501,17 @@ eventmodeling/frontmatter-extra-whitespace-line-boundary]
 Use the shared directive placement: on the same printed line place a directive
 as under [Directives](./flowchart.md#directives). When statements, clauses or
 items split into lines, attach an intervening directive to the following unit,
-retaining its right-side contact or separation, because a directive left
-touching the preceding name looks like part of that name.
+retaining its right-side contact or separation; where the written directive
+touches the preceding name, leaving it there makes it look like part of that
+name. Where a space separates the directive from the preceding name, or the
+directive follows a `}`, no rule gives the form, so the form printed by the
+released version stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
-[fixture: eventmodeling/global-directives/split-with-unclosed-word-directive]
 [fixture:
 eventmodeling/global-directives/directive-follows-split-next-statement]
+
+[fixture: eventmodeling/global-directives/split-with-unclosed-word-directive]
 [fixture: eventmodeling/global-directives/directive-follows-split-next-gwt-item]
 [fixture: eventmodeling/global-directives/directive-follows-split-clause]
 [fixture: eventmodeling/global-directives/split-after-empty-description]

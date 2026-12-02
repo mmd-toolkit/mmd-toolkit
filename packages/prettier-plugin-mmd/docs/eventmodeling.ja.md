@@ -1547,10 +1547,17 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 文・節・項目を行に分ける場合、間のディレクティブは次の単位へ付け、
 右の接し方を保ちます。
-ディレクティブを前の名前に接したままにすると、その名前の一部に見えるためです。
+書かれたディレクティブが前の名前に接している場合は、接したまま残すと、
+その名前の一部に見えるためです。
+ディレクティブが前の名前と空白で離れている場合と、`}` の後にある場合は、
+どの決まりも形を与えないため、
+形が決まるまで公開済みの版が印字する形を保ちます（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+
+[fixture: eventmodeling/global-directives/directive-follows-split-next-statement]
 
 [fixture: eventmodeling/global-directives/split-with-unclosed-word-directive]
-[fixture: eventmodeling/global-directives/directive-follows-split-next-statement]
 [fixture: eventmodeling/global-directives/directive-follows-split-next-gwt-item]
 [fixture: eventmodeling/global-directives/directive-follows-split-clause]
 [fixture: eventmodeling/global-directives/split-after-empty-description]

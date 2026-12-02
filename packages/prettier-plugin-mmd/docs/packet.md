@@ -605,20 +605,24 @@ component boundaries and value-internal text. Within a printed line, place a
 directive as under [Directives](./flowchart.md#directives). When formatting
 splits units that were on the same line, a directive in their gap moves with the
 following unit: its right boundary stays touching or separated, while its left
-contact is broken, because a directive left touching the header, as in
-`packet%%{wrap}%%`, joins its marker directly to the header word. Ordinary
-standalone starts align one body step in; multiline interiors and EOF-reaching
-endings stay written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the depth of a standalone directive line inside the diagram body, as
-Prettier prints the lines inside a block. Common removal supplies no separator,
-and deleting init can change row configuration. Native hidden DIRECTIVE stays a
-separate owned node.
+contact is broken; where the written directive touches the header, leaving it
+there, as in `packet%%{wrap}%%`, joins its marker directly to the header word.
+Where a space separates the directive from the preceding header word, or the
+directive follows a `}`, no rule gives the form, so the form printed by the
+released version stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: packet/global-directives/header-to-body]
 
-[fixture: packet/global-directives/header-to-empty-description]
+[fixture: packet/global-directives/header-to-empty-description] [fixture:
+packet/global-directives/split-with-unclosed-word-directive]
 
-[fixture: packet/global-directives/split-with-unclosed-word-directive]
+Ordinary standalone starts align one body step in; multiline interiors and
+EOF-reaching endings stay written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
+standalone directive line inside the diagram body, as Prettier prints the lines
+inside a block. Common removal supplies no separator, and deleting init can
+change row configuration. Native hidden DIRECTIVE stays a separate owned node.
 
 [fixture: packet/global-directives/global-positions]
 

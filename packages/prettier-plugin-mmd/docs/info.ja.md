@@ -519,8 +519,20 @@ info
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
-`info%%{wrap}%%` のようにディレクティブを見出しに接したまま残すと、
+書かれたディレクティブが見出しの語に接している場合は、
+`info%%{wrap}%%` のように接したまま残すと、
 その記号が見出しの語に直結するためです。
+ディレクティブが前の見出しの語と空白で離れている場合と、`}` の後にある場合は、
+どの決まりも形を与えないため、
+形が決まるまで公開済みの版が印字する形を保ちます（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+
+[fixture: info/global-directives/header-to-body]
+
+[fixture: info/global-directives/header-to-empty-description]
+[fixture: info/global-directives/split-with-unclosed-word-directive]
+
 通常の独立ディレクティブの開始列だけを本文の1段へ合わせます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -528,12 +540,6 @@ Prettier がブロックの中の行をそう印字するためです。
 完全な構成要素境界、値内部、複数行、不正な `init`、EOF に達する終端も保ちます。
 収集、再整形、削除はしません。
 info の Db が空でも `init` は設定を変えうるためです。
-
-[fixture: info/global-directives/header-to-body]
-
-[fixture: info/global-directives/header-to-empty-description]
-
-[fixture: info/global-directives/split-with-unclosed-word-directive]
 
 [fixture: info/global-directives/global-colon-brace]
 

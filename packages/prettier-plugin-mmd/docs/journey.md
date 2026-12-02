@@ -1077,12 +1077,17 @@ directives/statement-after-directive-line]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact, since attaching it to the header, as
-`journey%%{wrap}%%`, joins its marker directly to the header word.
+break its left contact; where the written directive touches the header, leaving
+it there, as `journey%%{wrap}%%`, joins its marker directly to the header word.
+Where a space separates the directive from the preceding header word, or the
+directive follows a `}`, no rule gives the form, so the form printed by the
+released version stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
-[fixture: journey/directives/split-directive-gap] [fixture:
-journey/directives/split-directive-gap-before-empty-description] [fixture:
-journey/directives/split-unclosed-directive-gap]
+[fixture: journey/directives/split-directive-gap]
+
+[fixture: journey/directives/split-directive-gap-before-empty-description]
+[fixture: journey/directives/split-unclosed-directive-gap]
 
 A directive between two units stays in its authored gap, placed as under
 [Directives](#directives). Structural continuation columns follow
