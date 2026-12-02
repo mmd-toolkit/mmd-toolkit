@@ -74,6 +74,11 @@ Contents:
   does not decide that alone", in the printed-form document.
 - "The released version keeps it as written" as the printed form of a rules
   document; it is false once a later release prints otherwise.
+- "Is printed as written, though rule N gives X", and a rule of this skill that
+  asked for such a sentence of two facts, in the rules documents. A rules
+  document states the printed form and its reason only; the form that a rule
+  gives and the formatter does not print is held by the rows of To fix by the
+  rule.
 - A reason for the directives at the start of a text that left most of the cells
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to

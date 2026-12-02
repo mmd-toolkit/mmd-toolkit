@@ -159,9 +159,11 @@ The wrong forms of this section are listed in
   how long it is printed so. How such a form is decided is said once, in section
   4 of the printed-form document. Wrong: "no rule gives the form, so the form
   that the released version prints stays until it is decided".
-- A form that a rule gives and the formatter does not print is written as both
-  facts: what the formatter prints, and the form that the rule gives, with the
-  facts that rule needs. No word says when the print changes.
+- A form that a rule gives and the formatter does not print is written, like any
+  other form, as the form that is printed. The form that the rule gives is held
+  by a row of the section To fix by the rule of the list (section 6), not by the
+  rules document. Wrong: "is printed as written, though rule 1 gives the form
+  without the spaces at the end of the line".
 - A sentence names no arrangement of the work: no list outside the repository,
   no row or section names of that list, no pull request numbers, no "propose to
   the user". Wrong: "the list of undecided forms (D35)".
