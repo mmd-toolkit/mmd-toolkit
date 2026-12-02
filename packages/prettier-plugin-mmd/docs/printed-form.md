@@ -474,7 +474,9 @@ text is defined in the document of its diagram type.
 ## 2. A gap of a kind that Prettier does not have
 
 A gap of a kind that Prettier does not have takes the form that the other
-diagram types print for the same kind of gap.
+diagram types print for the same kind of gap. Only a form whose own document
+gives it a reason counts: a form that a document states without a reason is
+followed by no other diagram type.
 
 Where a statement stands, apart from the lines inside a block that rule 1 gives
 (see [the start of a line](#1-the-whitespace-beside-a-mark)), is a gap of this

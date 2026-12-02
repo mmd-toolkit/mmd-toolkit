@@ -1,0 +1,315 @@
+---
+name: prettier-plugin-docs
+description: >-
+  Write and review the documents of prettier-plugin-mmd: its rules documents
+  (docs/<diagram>.md, docs/compatibility.md, docs/printed-form.md) and its
+  README. It covers the form of each document, what makes a reason for a printed
+  form, what a sentence of those documents states, how a sentence is backed by
+  runs and fixtures, what a review of such a change checks, and the list of
+  forms printed without a reason. Use when a document of the formatter is
+  written, changed, or reviewed, together with the prettier-plugin skill.
+---
+
+# Writing the documents of the formatter (prettier-plugin-docs)
+
+These hold for this work too:
+
+- sections 3, 5, and 6 of the skill
+  [prettier-plugin](../prettier-plugin/SKILL.md) (deciding the formatting,
+  changing a rule, and the tests);
+- the document that decides the printed forms,
+  [How the printed form is decided](../../../packages/prettier-plugin-mmd/docs/printed-form.md);
+- the section [Documents](../conventions/SKILL.md#documents) of the skill
+  `conventions`.
+
+Read them first. A review also follows the skill [review](../review/SKILL.md).
+
+Each rule of sections 2 to 6 gives one wrong form that was written before, so
+that a writer and a reviewer recognize it. The other wrong forms that were
+written before, each with what is wrong with it, are in
+[references/wrong-forms.md](references/wrong-forms.md): before writing a
+sentence, a row of the list, or a review, search it for the words, the marks,
+and the diagram types that the text is about.
+
+Each time a wrong form of this work is found, by a review, a check, or a reader,
+the change that corrects it adds the form to that file, with what is wrong with
+it. Where no rule of this skill would have caught it, the same change adds the
+rule to the section it belongs to, or corrects the rule that let it through.
+
+## 1. The documents and their form
+
+- `docs/<diagram>.md` and `.ja.md`: one `###` heading per rule (the heading in
+  lower case, with spaces replaced by `-`, is the name of the fixture folder),
+  an explanation of the rule (how mermaid.js reads the text, and therefore what
+  is done), and examples. An example is a line that links to a fixture file, and
+  an `mmd` code block with its content; `tests/docs.test.ts` checks that they
+  match. An example that needs whitespace at the end of a line is not shown,
+  since a code block does not keep it; point to the folder instead (a rule
+  without examples goes on the list in `docs.test.ts`).
+- Example blocks copied by hand drift from the fixtures. Make the document from
+  a draft (the headings, the prose, and marks where examples go) by inserting
+  the content of the fixtures, then run `npx prettier --write`.
+- Before making a document again from its draft, check that the draft is current
+  (that the document has not been edited directly).
+- `docs/compatibility.md` and `.ja.md`: where the plugin differs from
+  mermaid.js, and where formatting keeps text as written, with the reasons.
+- `README.md` and `.ja.md`: the supported diagram types, the guarantees and
+  limitations. The root README links to the heading
+  `Guarantees and limitations`; when changing it, change the link in the root
+  README too.
+- After writing, run `pnpm run format:check`, `pnpm run lint:docs`, and
+  `pnpm run lint:chars`.
+
+## 2. What makes a reason
+
+- A reason names the rule of the printed-form document that decides the form
+  (rule 1, 2, or 3) and the facts that rule needs: what Prettier prints, what
+  the other diagram types print with a reason of their own, or the count of the
+  examples in the documentation of the pinned mermaid.js. Each "so" of the
+  sentence follows from what stands before it. Wrong: "a field is read without
+  the whitespace at its ends, so the comma touches the fields" (trimming makes
+  every spacing draw the same; it picks no form).
+- Where no rule gives a form, a reason that the printed form reads better stands
+  only where every disinterested reader, set the two forms side by side, picks
+  it on the point that the reason names. Check it with two or three readers on
+  different models who are not told which form is printed, and have the reasons
+  of a reader who picks the other form assessed before calling the question one
+  where readers differ. The point agrees with how mermaid.js reads the text: a
+  point that the other form looks like something that mermaid.js does not read
+  it as can stand, and a point that states a reading that mermaid.js does not
+  have fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
+  given as what mermaid.js reads (it gives `A` the class `c` in both forms).
+- The Db is the check, not a reason. A form is kept as written because of what
+  mermaid.js draws (the SVG, link targets, the functions a click calls and their
+  arguments, tooltips, accessibility texts) or because a version that counts
+  rejects the other form. A difference of the Db alone is no reason. Wrong: "the
+  Db of 12.3.0 holds the whitespace, so it stays".
+- A version that rejects both forms, or only the written form, shows no
+  difference; a text that draws in neither form gives no reason.
+- A fact about a version outside the versions that count for the diagram type is
+  no reason. A form kept for such a version is kept for nothing. Wrong: a
+  gitGraph `"commit-x"` kept for a version that no longer counts.
+- "Draws the same in every version that counts" holds in every layout that the
+  bundle of each version can select (ELK and dagre for 12.x, the bundled ELK of
+  10.9.8, dagre for 11.x). Wrong: a flowchart `TB` judged on the default layout
+  of 12.x only.
+- At the end of a line, rule 1 covers spaces and tabs. A reason says "spaces and
+  tabs", not "whitespace". Rule 1 gives a form for another character only where
+  every language that has that mark or place (JavaScript, CSS, HTML, YAML,
+  Markdown) prints it alike, which is run for that exact place. Wrong: a rule 1
+  reason for a no-break space at the end of a comment.
+- Rule 2 takes the form of another diagram type only where that type's own
+  document states the form with a reason of its own. Each precedent is opened
+  and run, and the sentence cites it only for what its section prints. Wrong: a
+  precedent that is itself a row of the list of forms printed without a reason
+  (`state f1 <<fork>>` for the space before a class annotation).
+- The other form that a reason compares with is exactly the form that rules 1 to
+  3 print from the kept form, and a run shows that a version that counts rejects
+  it or draws it differently. A form that moves, joins, or hides a comment, a
+  directive, or a `;`, replaces or removes a character of the text, or is
+  normalized only in part is no comparison. Wrong: `rgb( 1 ,2,3 )` compared with
+  `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`.
+- "A text that the tree holds whole", "as written", "the written text", and "the
+  chosen form" are no reason. Where the tree holds a text whole, the reason is a
+  fact about what the text is or what mermaid.js draws.
+- Who decided a form is no reason, and a document never names a person as the
+  cause ("the user chose", "the author's form"). Where a form corrects a rule,
+  the sentence gives the content of the reason.
+- A form is kept for the versions that count only where a rule would print
+  another form there. A reason of the printer's structure ("it would leave an
+  empty line") is no version reason. Wrong: a table row for `autonumber 5%% c`,
+  which rule 2 already prints touching.
+- A spelling that draws something else stays as written, and the document says
+  how the drawing changes: `fn ()` stays, since a click on it runs
+  `window["fn "]`.
+
+## 3. What a sentence states
+
+- A sentence states what the formatter prints and why, and is true whenever it
+  is read (the section [Documents](../conventions/SKILL.md#documents) of the
+  skill `conventions`). A form that no rule of the printed-form document gives
+  is written as the form that is printed: no reason, no sentence that no rule
+  gives it, and no word of how long it is printed so. How such a form is decided
+  is said once, in section 4 of the printed-form document. Wrong: "no rule gives
+  the form, so the form that the released version prints stays until it is
+  decided".
+- A form that a rule gives and the formatter does not print is written as both
+  facts: what the formatter prints, and the form that the rule gives, with the
+  facts that rule needs. No word says when the print changes.
+- A sentence names no arrangement of the work: no list outside the repository,
+  no row or section names of that list, no pull request numbers, no "propose to
+  the user". Wrong: "the list of undecided forms (D35)".
+- A conditional reason names the cases that it does not cover, in a table or a
+  list, and each named case has a reason of its own or is a form that no rule
+  gives. The sentence is checked on every member of its table, not on one.
+  Wrong: a reason for directives at the start of a text that left 37 of 150
+  cells unnamed.
+- A sentence states only what its own table shows for the places and the diagram
+  types it holds; types that print the same gap differently are named group by
+  group. Wrong: "a directive that anything but spaces, tabs, and directives
+  follows belongs to the text", which is not so in every type.
+- A reason stands right after the sentence it explains, not between a rule and
+  its own reason. The section that a table row of
+  [Forms kept for versions of mermaid.js that count](../../../packages/prettier-plugin-mmd/docs/compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+  links to holds both the sentence that keeps the form and its reason.
+- A row of that table: the diagram label is the name that the document test
+  uses; a `|` inside a cell has a backslash before it; a Japanese row translates
+  every cell and links `./<type>.ja.md#…`; "every version that counts" is
+  written only where the run covered every counted version of that type, and
+  "some of the versions that count" otherwise.
+- A fixture citation stays right after the sentence that it backs, also where a
+  Japanese sentence is split for the line rule: it follows the claim, not the
+  "see" sentence after it.
+- A sentence that starts with a link to a rule writes `[Rule 2](…)`, with a
+  capital.
+- A grammar symbol or a comment mark in prose stands in a code span, since
+  Prettier turns a pair of asterisks in prose into emphasis. Wrong: "/* through
+  the first */" printed as `_/ … /_`.
+- An example is written as the formatter prints it, and a Db value that a
+  document states is run through mermaid.js. `#word;` is not used in an example
+  unless entities are the point. Wrong: `S["style:#x;y"]` documented as the
+  label `style:#x;y` (mermaid.js reads an entity).
+
+## 4. How a sentence is backed
+
+- Every case that a sentence distinguishes, and every other rule that meets it
+  at the place it names, has a fixture (AGENTS.md, Principles). A fixture of a
+  rule that meets the sentence is needed also where that rule does not change
+  the result. A claim that a case cannot be written is made only after the
+  trigger was tried in the other units of the line and the value in the other
+  statements.
+- The case table of a sentence is written before the fix, with one input per
+  case on one diagram type of each class that the sentence splits, one input per
+  diagram type for membership, and one input per other rule that meets it. The
+  second formatting is run; a form that the second formatting changes is a
+  defect to report, never a rule to document. Every new sentence of a fix is run
+  on its inputs before it is written.
+- For each clause added or changed, run: each line kind that it names and one
+  that it does not name with the same gap; the line last in the text and with a
+  statement after it; one space, a run of spaces, a tab, a no-break space,
+  U+2028, and U+2029; a directive that holds a line break and one that holds a
+  `;`; two directives, and a comment touching the directive.
+- A condition that keeps a form "because the other form cannot hold it" is
+  backed by running the other form, with the neighbours inside the condition
+  that should not differ and those outside it that do, each checked alone.
+  Wrong: `accDescr { a }` kept for a no-break space inside, where `accDescr: a`
+  is read the same in 26 types.
+- A layout that carries structure (indentation, columns, prefixes) is kept as
+  written only after the form that normalizes it to the structure that
+  mermaid.js reads was run and compared. Wrong: a treeView `    ├─ b` above
+  `  └─ c` kept, where mermaid.js reads `b` and `c` as siblings.
+- A claim of a first version ("from 11.13.0") is checked by reading the grammar
+  at the tags before the named version and at each boundary.
+- A sentence that states a fact of every version that counts has a record of a
+  run in each of them (a row of the table of kept forms, or a drawing result).
+- "Drawn the same" is backed by drawing both forms in each version and layout
+  with fixed ids, and comparing the SVG with only generated ids, the whitespace
+  of CSS, and the text runs that a kind of exception names normalized. Equal
+  pixels prove nothing alone. Wrong: `subgraph  S` with `click S href`, where
+  the pixels were equal and the cluster lost its `clickable` class. A pixel
+  count and an SVG verdict that disagree are resolved before either is written.
+- The printed side of a drawing pair comes from running the formatter on the
+  written input, never from typing it by analogy.
+- A claim that a whitespace character draws like a space covers only what was
+  drawn: short and long words on each side, and one and two events after it. A
+  style is drawn on a node that uses it.
+- A name that the renderer compares (a section name, a journey actor, a kanban
+  group id, a class name) is drawn with a colliding pair (`section A` and
+  `section  A`); such a name keeps its whitespace.
+- For a value that formatting changes, list the Db fields that hold it, follow
+  each into every renderer that reads it (each shape, each statement order), and
+  open the renderer function before naming its drawing.
+- A rule is judged on the line as printed and in the form that mermaid.js reads
+  it: with directives removed, a directive inside a keyword, a directive over a
+  line feed, the line rule on the printed line, and the second formatting.
+- When a change moves text over a line feed or removes a directive or a quote
+  next to a word, the whole-line rules of the lexer (the `direction` rules,
+  state `<<fork>>`) are tried with each trigger word in every diagram type whose
+  lexer has them.
+- A rule that trims the end of a text is tried with "text, blanks, directive,
+  blanks" and "text, directive". A decision that reads a text before a later
+  step rewrites it lists every later step (collapsing runs, trimming, removing a
+  `;`) with each trigger.
+- A case with an unclosed `%%{` writes out the span that the directive takes, as
+  the specification defines it, before the rule form or a pair for the readers
+  is written.
+- A claim about what Prettier prints, and a claim about what a released version
+  printed, is backed by running it; a sentence copied from earlier text is no
+  evidence.
+- A sentence stated for every diagram type is checked by inserting each line
+  that it names into a test of the rule in every type. Wrong: "the next line is
+  a statement of its own" carried to every type, where flowchart, requirement,
+  and xychart keep it in the same statement.
+- A claim that no document states something is made after reading the section
+  where it would stand and searching every defining document.
+
+## 5. Reviewing a change of these documents
+
+These checks come with those of the skill [review](../review/SKILL.md).
+
+- When a finding names a phrase as no reason, every rules document, English and
+  Japanese, is searched for the phrase and its variants in the same report. The
+  search for a person given as a reason uses: user, chose, choice, decided,
+  author, writer, written text, chosen
+  form, ユーザー, 選んだ, 選択, 作者, 書き手, 書かれた文, 書いた形.
+- Each added reason is read with the lines around it: it stands after the
+  sentence that it explains, the linked section holds both, every cell of an
+  added Japanese row is translated, and every fact of every counted version has
+  a run behind it.
+- Every precedent of a rule 2 reason is opened and run; a precedent without a
+  reason of its own is a finding.
+- The other form of a reason is compared with the form that rules 1 to 3 print,
+  run in every counted version of the type; a partly normalized or moved form is
+  a finding.
+- A reason that claims the form is forced is checked against the other documents
+  of the printer and against the closest sibling printer run on the same input
+  (mindmap and kanban, flowchart and block).
+- The added lines are scanned for an opening `[` that nothing closes; Prettier
+  and the Markdown lint pass it.
+
+## 6. The list of forms printed without a reason
+
+The list `packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md` and
+its Japanese pair hold the printed forms that have no reason, and its opening
+paragraphs say what a row holds. A change that writes a reason for a form, or
+moves it to the section To fix by the rule, takes its rows out of the list in
+the same change; a change that rewrites a sentence that a row of the list quotes
+changes the quote of that row in the same change.
+
+- A row is taken out as it stands in the list, quote and input alike. A row is
+  taken out whole only where every input that it holds has a reason or is moved;
+  otherwise it stays, and the inputs that have a reason are taken out of it.
+  Wrong: a removal that left out five of the twelve inputs of a row, so that the
+  row no longer matched and stayed in the list.
+- The input cell of a row is never trimmed: its whitespace at either end, and
+  its final line break, are part of the form. Wrong: `A->>B:`, a tab, a space,
+  and a line feed written as `A->>B:`.
+- A quote is made of the visible text of the sentence in the document of the
+  same change: link syntax and backticks are left out, and each run of
+  whitespace, a line break too, is one space. A cell that holds several quotes
+  is split, and each quote is checked. Wrong: a quote with `[rule 2](…)` inside.
+- The diagram cell holds the names of the diagram types as the list spells them,
+  in lower case, separated by commas and sorted; what part of the diagram the
+  row concerns goes into the quote or the input, not into that cell. Wrong:
+  `Gantt, journey, timeline (title)`.
+- A Japanese row links to the heading of the Japanese document. Wrong:
+  `requirement.ja.md#directives`, which the document check rejects since the
+  Japanese heading is `ディレクティブ`.
+- The English and the Japanese rows are compared pair by pair: the same diagram
+  cell, the same input, the same kind of quote, in the same section.
+- Before a row is added, the whole list is searched for its input and for rows
+  that quote the same sentence, in every section, To fix by the rule and Reasons
+  still to be written included. Wrong: a row added to one question that another
+  question already held with the same quote and input.
+- A row counts as covered by another row only where that row holds the same form
+  (the same quoted sentence, or a sentence that states the same choice), not
+  where it holds the same input.
+- A form that seems missing is searched for by its written form before it is
+  added, and the place where it already stands is named.
+- A row whose reason rests on rule 2 is taken out only where every precedent of
+  that reason has a reason of its own.
+- A row whose two forms draw the same in every version that counts moves to To
+  fix by the rule; it is moved only after both forms were drawn.
+- A region of forms that no rule gives is entered as rows that name its
+  boundaries, with the observed forms as inputs, and not as one sentence of a
+  rules document per observed form.

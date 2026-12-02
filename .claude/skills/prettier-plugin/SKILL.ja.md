@@ -124,6 +124,8 @@ fixture は tests の SKILL で直す。
    Db に効くために書かれたまま残すものと、mermaid.js と違う箇所は、
    `docs/compatibility.md` にも書く。
    決定を残す場所は、この 2 つの文書だけにする。
+   理由の書き方、裏づけ、確かめは、
+   スキル [prettier-plugin-docs](../prettier-plugin-docs/SKILL.ja.md) にある。
 
 ## 4. printer を書く
 
@@ -360,23 +362,9 @@ fixture は tests の SKILL で直す。
 
 ## 7. 文書
 
-- `docs/<図種>.md` と `.ja.md`: 規則ごとに `###` の見出し、規則の説明、例。
-  見出しを小文字にし、空白を `-` にしたものが fixture のフォルダーの名前。
-  説明は、mermaid.js がどう読むから、そうするのかを書く。
-  例は fixture のファイルへのリンクの行と、その中身の `mmd` のコードブロックで、
-  `tests/docs.test.ts` が一致を確かめる。
-  行末の空白が要る例は、コードブロックに残らないので載せず、
-  フォルダーを指す（例のない規則は `docs.test.ts` の一覧に足す）。
-- 例のコードブロックを手で写すと、fixture とずれる。
-  下書き（見出しと文と、例を置く場所の印）から、
-  fixture の中身を差し込んで文書を作り、`npx prettier --write` を掛ける。
-- `docs/compatibility.md` と `.ja.md`: mermaid.js と違う箇所と、
-  整形が書かれたまま残す箇所を、理由とともに書く。
-- `README.md` と `.ja.md`: 対応する図種、保証と制限。
-  見出し `Guarantees and limitations` は、ルートの README からリンクされている。
-  変えるときは、ルートの README のリンクも直す。
-- 書いたら `pnpm run format:check`、`pnpm run lint:docs`、
-  `pnpm run lint:chars` を通す。
+整形ツールの文書は、
+スキル [prettier-plugin-docs](../prettier-plugin-docs/SKILL.ja.md)
+のとおりに書き、確かめる。
 
 ## 8. 確かめ方と出力
 
@@ -418,8 +406,6 @@ fixture は tests の SKILL で直す。
     木の `comments` は文書のノードで包んで渡す。
   - `embed` は、扱わないノードで `null` を返す。
   - `printDocToString` は `endOfLine` を見る。
-- 文書の例を下書きから作り直すときは、
-  下書きが最新か（文書に直接の修正が入っていないか）を、作り直す前に確かめる。
 
 ## 10. mermaid.js の更新のとき
 
