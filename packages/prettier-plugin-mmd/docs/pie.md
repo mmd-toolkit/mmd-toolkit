@@ -629,13 +629,21 @@ ignored
 Apply the same shared source/boundary reason as [Hidden yaml](#hidden-yaml) to
 directive-kind PieIgnoredText. It is distinct from a Root directive. Keep
 empty/punctuation/multiline forms, source gaps before colon/number/flag, global
-cuts inside the range and textAfter of all five statement forms. A digit-glued
-nonqualifying closer can be a real comment, or a later closer can qualify;
-preserve that classification instead of adding a boundary: a space added after
-such a `}%%` would make the comment that Mermaid reads a hidden token instead.
-Strings and blocks retain earlier lexical priority. Closing spaces and spare LF
-remain significant where they are under [Hidden yaml](#hidden-yaml): before a
-statement on the next line, also with comment lines between (see
+cuts inside the range and textAfter of all five statement forms; the empty
+closed suffix in `title T%%{}%%` stays because a version of mermaid.js that
+counts reads it as title text and draws `T%%{}%%`; removing it gives the title
+`T` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: pie/hidden-directives/empty-title-suffix-kept]
+
+A digit-glued nonqualifying closer can be a real comment, or a later closer can
+qualify; preserve that classification instead of adding a boundary: a space
+added after such a `}%%` would make the comment that Mermaid reads a hidden
+token instead. Strings and blocks retain earlier lexical priority. Closing
+spaces and spare LF remain significant where they are under
+[Hidden yaml](#hidden-yaml): before a statement on the next line, also with
+comment lines between (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 a closed form at EOF can gain the shared final LF. This is one of the places
 where mermaid.js decides against the whitespace of rule 1 (see
