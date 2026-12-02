@@ -995,7 +995,11 @@ pie
 [バイト順マーク](./compatibility.ja.md#バイト順マーク)を再利用します。
 Prettier は印字前に CR・CRLF を正規化し、後から `endOfLine` を適用します。
 ラベル・ブロック・隠れた形の消費する LF も Mermaid の読みを保ちます。
-LS・PS・NBSP・BOM は値・コメント・無視された部分のモードに従って残します。
+LS・PS・NBSP・BOM は値・コメント・無視された部分のモードに従って残し、
+コメントの中の空白の連なりにある NBSP と BOM を保つ形は、「コメントの本文は、
+印の後から、先頭の空白と中の空白の連なりも含めて、
+書かれたまま印字する」と述べる
+[規則 1](./printed-form.ja.md#1-記号の横の空白)によります。
 LS・PS は pie の区切りではなく、文字列、共通値、コメント、
 無視された部分の内部では内容で、構造上の位置では不正なので、
 そこで分割しても置換してもいけません。
@@ -1003,6 +1007,8 @@ LS・PS は pie の区切りではなく、文字列、共通値、コメント�
 保護範囲外の共通値は、
 両端の [仕様で定義する共通の空白](../../spec/docs/common.ja.md#表記)
 を除きます。
+
+[test: pie: comment-interior-nbsp-bom]
 
 [corpus fixture: pie/review-common-all-whitespace-trim]
 

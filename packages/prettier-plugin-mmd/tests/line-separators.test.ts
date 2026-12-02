@@ -5774,6 +5774,22 @@ async function expectKept(
 }
 
 /**
+ * Interior comment characters follow rule 1's text-after-the-mark rule
+ * (docs/pie.md, Line terminators and unicode).
+ */
+describe("characters inside comment text", () => {
+  it.each([
+    [
+      "pie: comment-interior-nbsp-bom",
+      'pie\n%% c\u00a0\ufeff d\n"A":1\n',
+      'pie\n  %% c\u00a0\ufeff d\n  "A": 1\n',
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
  * Each example is a timeline with U+2028 or U+2029: they are whitespace
  * between the units, so a gap between statements that holds one is printed as
  * a line break, while a gap inside a statement that holds one is printed as
