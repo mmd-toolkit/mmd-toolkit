@@ -3197,7 +3197,9 @@ printed `x = a; /*c*/`), and one between two block comments
 directive can be another directive: `A   %%{x}%%   %%{y}%%` is printed
 `A %%{x}%% %%{y}%%`. A U+2028 or U+2029 in that run becomes the space too,
 beside a unit or beside another directive, with the same Db and the same
-drawing.
+drawing; no rule gives this form, and the form of the released version stays
+until one is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: directives/line-edge-whitespace] [fixture:
 directives/line-edge-two-directives] [test: U+2028 between two directives at the

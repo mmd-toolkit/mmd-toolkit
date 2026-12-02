@@ -3313,6 +3313,10 @@ mermaid.js の行の規則が空白を読む可能性のある隙間では、
 その連なりの中の U+2028 と U+2029 も、単位の隣でも別のディレクティブの隣でも、
 空白 1 つにします。
 Db も描画も同じです。
+この形を与える規則はなく、リリース済みの版の形は、形が決まるまで残ります。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [fixture: directives/line-edge-whitespace]
 [fixture: directives/line-edge-two-directives]
