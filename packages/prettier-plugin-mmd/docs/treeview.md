@@ -3557,7 +3557,11 @@ treeview/line-terminators-and-unicode/branch-added-name-line-separator-directive
 ### Source order
 
 Keep every authored node, name, annotation, common assignment and shared trivia
-in source order, including duplicates, empty values and overwritten assignments.
+in source order, including duplicates, empty values and overwritten assignments,
+with standalone directives at column one: for `treeView-beta`, a comment line,
+`%%{x}%%`, and `R` on successive lines, every version that counts that accepts
+the written text rejects the text when the directive is indented two spaces with
+the comment and the node. See [Comments](#comments) for the column-one rule.
 Repeated names stay in source order because mermaid.js creates a separate Db
 node for each occurrence; dropping a duplicate removes a node. An empty final
 common assignment suppresses the earlier value, so it stays even though its
@@ -3575,6 +3579,8 @@ treeview/common-repeat-empty]
 [corpus fixture: treeview/box-decoration-only]
 
 [fixture: treeview/source-order/source-duplicate]
+
+[fixture: treeview/source-order/comment-before-standalone-directive]
 
 [fixture: treeview/source-order/source-unused-title]
 

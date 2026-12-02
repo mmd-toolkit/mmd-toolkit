@@ -1648,9 +1648,11 @@ a one-line block never (see
 [fixture: timeline/directives/whitespace-on-both-sides-collapsed]
 
 A directive between two units stays in its authored gap, placed as under
-[Directives](#directives). Structural continuation columns follow
-[Multi-line statements](#multi-line-statements). A directive inside a value is
-part of that text.
+[Directives](#directives); before a directive after an event and before the next
+colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one
+space before a comment between two things. Structural continuation columns
+follow [Multi-line statements](#multi-line-statements). A directive inside a
+value is part of that text.
 
 [fixture: directives/between-units] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]

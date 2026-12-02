@@ -3894,9 +3894,11 @@ attribute name]
 An entity header, a subgraph header, or a class definition with a comment line
 after U+2028 or U+2029 keeps the whitespace and the line breaks of that span as
 written: mermaid.js removes the comment line and its preceding whitespace,
-joining the continuation to the text before the separator. With a line feed in
-place of the separator, the continuation stands on a line of its own, and the
-versions of mermaid.js that count reject the text (see
+joining the continuation to the text before the separator, and every version
+that counts rejects replacing the separator-containing gap before the comment
+with one ASCII space in the U+2028 entity-header case. With a line feed in place
+of the separator, the continuation stands on a line of its own, and the versions
+of mermaid.js that count reject the text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The colors of a class definition on it are printed as under [Colors](#colors).
 
