@@ -1649,8 +1649,11 @@ characters as escapes too (see
   last event of a line, keep U+2028 and U+2029 as characters of the text and
   leave out the spaces after one. The whitespace after the last of them is
   dropped. A block header other than a box, `loop x`, U+2028, and ` ;` for one,
-  is trimmed by mermaid.js, and the character is dropped with the whitespace at
-  the end of its text.
+  is trimmed by mermaid.js. No rule gives the character a form at the end of a
+  line: Prettier reads it as a line break in JavaScript and keeps it in YAML and
+  Markdown. The released version drops it with the whitespace at the end of its
+  text (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [test: U+2028 at the end of the text of a box] [test: whitespace around U+2028
   at the end of the text of a box] [test: U+2029 at the end of the text of a
@@ -1757,8 +1760,11 @@ characters as escapes too (see
 
   [test: U+2028 and spaces at the end of a title]
 
-- After the `end` of a block, which is not kept: `end`, U+2028, and a line break
-  is printed as `end`, as mermaid.js reads the character there as whitespace.
+- After the `end` of a block, which is not kept: mermaid.js reads the character
+  there as whitespace. No rule gives it a form: Prettier reads it as a line
+  break in JavaScript and keeps it in YAML and Markdown. The released version
+  drops it: `end`, U+2028, and a line break is printed as `end` (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [test: U+2028 after the `end` of a block of a sequence diagram] [test: U+2029
   and whitespace around it after the last `end` of a sequence diagram]

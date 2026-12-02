@@ -1361,7 +1361,13 @@ agentflow-beta TB
 最後の `end` だけがそうなります。
 `end` の間か後ろにある U+2028 と U+2029 は、空白です。
 Agentflow の `end` は、スペースとタブだけを取り、改行は取りません。
-残す行でも、ほかの行と同じように落とします。
+それらに、どの規則も形を与えません。
+Prettier は、それらを JavaScript では改行として読み、
+YAML と Markdown では残します。
+リリース済みの版は、残す行でも、ほかの行と同じように落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [fixture: semicolons/nested-closings-after-kept-line]
 [fixture: semicolons/nested-closings-style-space-after-kept-line]

@@ -1314,8 +1314,10 @@ between them: `end end ; C` stays as it is. A closing that stands after the
 statement goes to a line of its own where nothing follows it: in
 `flow F; flow G; A[x;] --> B; end; C; end` only the last `end` does. U+2028 and
 U+2029 between or after the `end` are whitespace, as Agentflow's `end` takes
-only spaces and tabs and no line feed, and they are dropped on a kept line as on
-any line.
+only spaces and tabs and no line feed. No rule gives them a form: Prettier reads
+them as a line break in JavaScript and keeps them in YAML and Markdown. The
+released version drops them on a kept line as on any line (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: semicolons/nested-closings-after-kept-line] [fixture:
 semicolons/nested-closings-style-space-after-kept-line] [fixture:

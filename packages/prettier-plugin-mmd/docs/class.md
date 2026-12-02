@@ -564,8 +564,11 @@ A style that starts with the `:` is printed as any other: one space after the
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 
 U+2028 and U+2029 after the `}` that closes a class body or a namespace are
-whitespace to mermaid.js, and are dropped with the whitespace at the end of the
-line.
+whitespace to mermaid.js. No rule gives them a form at the end of a line:
+Prettier reads them as a line break in JavaScript and keeps them in YAML and
+Markdown. The released version drops them with the whitespace at the end of the
+line (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: U+2029 after the `}` of a class body] [test: U+2028 after the `}` of a
 namespace]

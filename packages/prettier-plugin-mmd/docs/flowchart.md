@@ -1256,9 +1256,12 @@ after it into the style (`classDef a, b fill:red` gives `a` the style
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
 
-U+2028 and U+2029 after the `end` of a subgraph are whitespace to mermaid.js,
-and are dropped with the whitespace at the end of the line: `end`, U+2028, and a
-line break is printed as `end`.
+U+2028 and U+2029 after the `end` of a subgraph are whitespace to mermaid.js. No
+rule gives them a form at the end of a line: Prettier reads them as a line break
+in JavaScript and keeps them in YAML and Markdown. The released version drops
+them with the whitespace at the end of the line: `end`, U+2028, and a line break
+is printed as `end` (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: U+2028 after the `end` of a subgraph] [test: U+2029 and whitespace around
 it after the `end` of a subgraph]
