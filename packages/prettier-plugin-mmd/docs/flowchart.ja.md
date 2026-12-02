@@ -836,6 +836,15 @@ flowchart LR
 [test: U+2029 after a `;` before an edge id]
 [test: U+2029 after a `;` and a space before an edge id]
 
+`A[style:#x];e1@-->B` の辺の id の前の隙間は `; ` と印字します。
+対象にする版の一部が `A[style:#x];e1@--> B` を拒否するためです。
+行の規則が `;` を取り除くと、形と辺の id の間に空白が残りません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: semicolons/ignored-semicolon-before-edge-id-touching]
+
 文と同じ行でその後ろにある U+2028 または U+2029 の後ろにある、
 `style` や `classDef` の文を終わらせる `;` は、間に空白と改行だけがあり、
 その `;` の行にコメント行が続くときは残します。
