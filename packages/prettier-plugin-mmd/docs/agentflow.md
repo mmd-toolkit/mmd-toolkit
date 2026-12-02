@@ -977,9 +977,8 @@ among them), so a run of whitespace before the comment, of one kind of character
 or of several, is printed as one space, but
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment after something on its line even where none was written
-(`A["x" %% c` rather than `A["x"%% c`), and the released version does not print
-that space for a touching comment. A comment that touches stays touching. A bare
-label is printed in quotes (see
+(`A["x" %% c` rather than `A["x"%% c`). A comment that touches stays touching. A
+bare label is printed in quotes (see
 [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)),
 and the closing bracket stands on a line of its own, one level deeper than the
 vertex. Where the comment holds a `;`, the label is not quoted, the characters

@@ -337,21 +337,21 @@ tf 01 evt Alpha [[D]]
 Keep type-tag inner gaps tight, as in `` `json` ``, and use one ordinary space
 before its body. Retain the presence or absence of a tag and all eight authored
 type words. A tag does not ask the formatter to parse its payload as JSON or
-another language; hidden forms and global trivia retain their boundaries, but
+another language; hidden forms and global trivia retain their boundaries.
+`` `/*a*/json/*b*/`/*c*/{x} `` is printed as written, though
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which gives one
 space on each side of a comment between two things except beside a mark that
 takes none, gives a space before `/*b*/` and `/*c*/` in
-`` `/*a*/json/*b*/`/*c*/{x} ``, and the released version does not print those
-two spaces. A comment inside a tag or right after it stays touching where it
-touches, and a run of spaces and tabs before it becomes one space, also right
-after the opening backtick. A run of spaces and tabs after a comment inside the
-tag becomes one space too, while the gaps between the parts of the tag itself
-stay tight, whichever whitespace they hold (spaces, tabs, a no-break space,
-U+3000, U+2028, or U+2029). A wide space, a U+2028, or a U+2029 (see
-[Comments](#comments)) before a comment inside the tag, right after the opening
-backtick, after a comment inside the tag, and before and after a comment that
-follows the tag also becomes one space; each of these places has a row for a
-no-break space, U+3000, U+2028, and U+2029. Before a comment,
+`` `/*a*/json/*b*/`/*c*/{x} ``. A comment inside a tag or right after it stays
+touching where it touches, and a run of spaces and tabs before it becomes one
+space, also right after the opening backtick. A run of spaces and tabs after a
+comment inside the tag becomes one space too, while the gaps between the parts
+of the tag itself stay tight, whichever whitespace they hold (spaces, tabs, a
+no-break space, U+3000, U+2028, or U+2029). A wide space, a U+2028, or a U+2029
+(see [Comments](#comments)) before a comment inside the tag, right after the
+opening backtick, after a comment inside the tag, and before and after a comment
+that follows the tag also becomes one space; each of these places has a row for
+a no-break space, U+3000, U+2028, and U+2029. Before a comment,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for a wide space, as under [Comments](#comments). After a comment, and for
 U+2028 and U+2029, no rule gives that form: no other diagram type has a type
@@ -1283,11 +1283,10 @@ error, so the parser rejects them there too. JavaScript reads U+2028 and U+2029
 as line terminators, not as whitespace, so rule 1 gives no form for them, and
 the printers above print them otherwise: before U+2028 or U+2029, sequence,
 journey, and timeline keep the line as written where a statement follows the
-comment and put the comment on a line of its own where the text ends. So no rule
-gives the form of U+2028 and U+2029 before a comment. Outside these values,
-after a frame statement, one space before `%%` shows an ordinary gap in the text
-instead of an invisible U+2028 or U+2029, whether another statement follows or
-the text ends.
+comment and put the comment on a line of its own where the text ends. Outside
+these values, after a frame statement, one space before `%%` shows an ordinary
+gap in the text instead of an invisible U+2028 or U+2029, whether another
+statement follows or the text ends.
 
 [test: U+2028 before a `%%` comment after a statement of an eventmodeling
 diagram]

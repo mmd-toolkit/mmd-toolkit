@@ -2165,11 +2165,8 @@ before a comment after something on its line, and a C4 diagram keeps the spaces;
 everything else is as in the table. A whitespace character that is no space or
 tab and no U+2028 or U+2029 before the directive of such a title is left out by
 the Langium types and a quadrant chart and stays in the other types
-(`\u00a0%%{x}%%%% c`), though no rule gives the form that leaves out a no-break
-space (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-No rule gives the first form for a form feed, and the form that the released
-version prints stays until it is decided (see
+(`\u00a0%%{x}%%%% c`). No rule gives the first form for a form feed, and the
+form that the released version prints stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Prettier prints `return`, a form feed, and `x` as `return x` in JavaScript and
 `@media`, a form feed, and `screen` as `@media screen` in CSS, but keeps the
