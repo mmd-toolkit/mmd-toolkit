@@ -566,9 +566,12 @@ better stands only where every disinterested reader, set the two forms side by
 side, picks it on the point that the reason names, and that point agrees with
 how mermaid.js reads the text. Such a reason is written in the document of the
 diagram type: it does not depend on who judges, which is why these rules are
-written down, and it changes no output. Where readers differ, or pick the other
-form, the form is decided as AGENTS.md (item 4) says, added to these rules, and
-printed after that.
+written down, and it changes no output. Where readers pick the other form, or
+differ, the form is decided as AGENTS.md (item 4) says, added to these rules,
+and printed after that. Where they differ, the reasons of each side are first
+assessed by another reader who is not told the conclusion, and no form is
+decided on the answer of one reader or on the judgment of whoever is working on
+the formatter.
 
 ### Forms decided under rule 4
 
