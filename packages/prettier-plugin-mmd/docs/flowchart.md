@@ -2867,9 +2867,17 @@ same top-level or subgraph rule.
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-kept]
 
 In a multiline block whose text starts on the line of the `{`, one space stands
-inside each brace.
+inside each brace: extra spaces there add no information and look accidental.
 
-[fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
+[fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
+multi-line-values/accdescr-inline-edges-comment-line] [fixture:
+multi-line-values/accdescr-inline-edges-empty-line] [fixture:
+multi-line-values/accdescr-inline-edges-semicolon] [fixture:
+multi-line-values/accdescr-inline-edges-directive] [fixture:
+multi-line-values/accdescr-inline-edges-unclosed-directive] [fixture:
+multi-line-values/accdescr-inline-edges-end-of-text] [test: U+2028 at the inline
+closing edge of a multiline flowchart description] [test: U+2029 at the inline
+closing edge of a multiline flowchart description]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line),

@@ -2970,8 +2970,18 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 
 複数行のブロックのテキストが `{` と同じ行から始まるときは、
 波括弧の内側に空白を 1 つずつ置きます。
+空白を重ねてもテキストと波括弧の区切りは変わらず、
+余分な空白が誤って残ったように見えるためです。
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
+[fixture: multi-line-values/accdescr-inline-edges-comment-line]
+[fixture: multi-line-values/accdescr-inline-edges-empty-line]
+[fixture: multi-line-values/accdescr-inline-edges-semicolon]
+[fixture: multi-line-values/accdescr-inline-edges-directive]
+[fixture: multi-line-values/accdescr-inline-edges-unclosed-directive]
+[fixture: multi-line-values/accdescr-inline-edges-end-of-text]
+[test: U+2028 at the inline closing edge of a multiline flowchart description]
+[test: U+2029 at the inline closing edge of a multiline flowchart description]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従い、

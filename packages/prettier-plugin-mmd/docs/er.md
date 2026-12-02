@@ -2137,7 +2137,8 @@ the start or the end of the block. The released version keeps a run of empty
 lines and the empty lines at the start and the end of the block as written,
 which that row does not give. The whitespace at the end of the last line of text
 is dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. Inside a subgraph, mermaid.js
+space where the closer follows it on that line, since extra spaces before the
+closer add no information and look accidental. Inside a subgraph, mermaid.js
 also reads the text of such a block, without the whitespace at its ends, as a
 node of the subgraph, with the columns of its later lines (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -2181,6 +2182,10 @@ accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
 [fixture: accessibility-statements/block-trailing-whitespace-in-a-subgraph]
 [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line-in-a-subgraph]
+[fixture: accessibility-statements/block-inline-closer-directive] [fixture:
+accessibility-statements/block-inline-closer-end-of-text] [test: U+2028 at the
+inline closing edge of a multiline ER description] [test: U+2029 at the inline
+closing edge of a multiline ER description]
 
 A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
