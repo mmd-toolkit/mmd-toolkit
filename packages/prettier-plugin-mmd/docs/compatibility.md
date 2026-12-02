@@ -3540,15 +3540,18 @@ printed from the directive on depends on the text. The table below gives it for
 each group of texts that print alike, with one form in each column: a space, two
 spaces, a tab, a no-break space, a U+2028, nothing, two directives with a space
 between them, two directives that touch, and a directive that holds a line break
-or a `;`, each followed by a space. The text is `A  b`, and `+x  y` for a member
-of a class diagram; `\t`, `\u00a0`, `\u2028`, and `\n` stand for a tab, a
-no-break space, a U+2028, and a line break. A vertical tab, a form feed, and the
-other whitespace characters that are no space, tab, or line separator (U+1680,
-U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF) are printed as the
-no-break space is, and a U+2029 as the U+2028 is. mermaid.js rejects a tab, a
-vertical tab, and a form feed after a directive at the start of the label of a
-quadrant, of an axis, or of the right end of an axis of a quadrant chart, and
-formatting reports a syntax error there.
+or a `;`, each followed by a space, and where no rule gives the form that a cell
+prints, the form that the released version prints stays until a form is decided
+(see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+The text is `A  b`, and `+x  y` for a member of a class diagram; `\t`, `\u00a0`,
+`\u2028`, and `\n` stand for a tab, a no-break space, a U+2028, and a line
+break. A vertical tab, a form feed, and the other whitespace characters that are
+no space, tab, or line separator (U+1680, U+2000 to U+200A, U+202F, U+205F,
+U+3000, and U+FEFF) are printed as the no-break space is, and a U+2029 as the
+U+2028 is. mermaid.js rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the label of a quadrant, of an axis, or of the right
+end of an axis of a quadrant chart, and formatting reports a syntax error there.
 
 | Texts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b` | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b` | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | ------------- | ---------------------- | -------------------- | ----------------------- | ------------------------ |
@@ -4242,6 +4245,94 @@ directive] [test: the label of an axis of a quadrant chart that starts with a
 directive that holds a line break, and the same text without the directive]
 [test: the right label of an axis of a quadrant chart that starts with a
 directive that holds a line break, and the same text without the directive]
+
+A member in the body of a class diagram stands in that table for the space after
+the directive: the line printed there has one space after it, and the line of
+the text without the directive has none after its indentation;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space
+where spaces or tabs were written after the directive, and where a no-break
+space, a U+2028, or a U+2029 was, no rule gives the form, and the form that the
+released version prints, one space, stays until a form is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+The directive is a block comment that stands before the member on its line, and
+Prettier prints one space between a block comment and what it stands before: it
+prints `f( /* c */ a )` as `f(/* c */ a);`. So the spaces and tabs that were
+written after the directive are printed as one space, also after the last of two
+directives with a space between them and after a directive that holds a line
+break: `%%{x}%%`, two spaces, and `+x  y` is printed `%%{x}%% +x y`;
+`%%{x}%% %%{y}%% +x  y` is printed `%%{x}%% %%{y}%% +x y`; and `%%{init: {`, a
+line break, and `}}%% +x  y` is printed with `}}%% +x y` on its second line.
+mermaid.js takes the directive out before it reads the line, and the whitespace
+at the start of the line of a member is no part of the member, so it reads the
+same member with one space after the directive, with several, and with none: the
+Db of 12.3.0 has the same member, but for the run of spaces inside it, which the
+formatter prints as one space, and 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
+draw the same figure from the three.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives whitespace to
+spaces and tabs only, and gives any other whitespace character a form only where
+every language that has the place prints it alike; after a directive a no-break
+space and a U+2028 are one space in JavaScript and stay a character of a value
+in CSS, so no rule gives their form.
+
+[test: two spaces after a directive at the start of a member of a class diagram]
+[test: a tab after a directive at the start of a member of a class diagram]
+[test: two directives with a space between them at the start of a member of a
+class diagram] [test: a directive that holds a line break at the start of a
+member of a class diagram] [test: runs after a directive at the start of a
+member of a class diagram] [test: a no-break space after a directive at the
+start of a member of a class diagram] [test: a U+2028 after a directive at the
+start of a member of a class diagram] [test: a U+2029 after a directive at the
+start of a member of a class diagram]
+
+In the `title` of a Wardley map and of a railroad diagram, a directive that
+holds a `;` and starts the text is followed by one space, whether nothing,
+spaces, or a tab was written after it, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives; where a
+no-break space or a U+2028 was, no rule gives the form, and the form that the
+released version prints, one space, stays until a form is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+`%%{init: {a;b}}%%A  b`, and the same text with two spaces or a tab between the
+directive and `A  b`, are printed `%%{init: {a;b}}%% A b`, and so is the text
+with a no-break space or a U+2028 there. The directive is a block comment
+between the keyword and the text, and Prettier prints one space on each side of
+a block comment between two things: it prints `x = a/* c */+b` as
+`x = a /* c */ + b;`. mermaid.js reads the same title from the form with the
+space and from the form that touches the text, so no reading takes the space
+away: the Db of 12.3.0 is the same, and 11.14.0 (Wardley map) or 11.16.1
+(railroad diagram), 11.17.2, 12.0.0, and 12.3.0 draw the same figure from the
+written forms and from the printed one.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives whitespace to
+spaces and tabs only, and gives any other whitespace character a form only where
+every language that has the place prints it alike; after a directive a no-break
+space and a U+2028 are one space in JavaScript and stay a character of a value
+in CSS, so no rule gives their form. With no text after the directive, with a
+comment after it, or after another directive, the line stays as written.
+
+[test: the title of a Wardley map that starts with a directive that holds a
+semicolon, and the same text without the directive] [test: the title of a
+railroad diagram that starts with a directive that holds a semicolon, and the
+same text without the directive] [test: nothing after a directive that holds a
+semicolon at the start of the text of a Wardley map] [test: nothing after a
+directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: two spaces after a directive that holds a semicolon at the start of the
+text of a Wardley map] [test: two spaces after a directive that holds a
+semicolon at the start of the text of a railroad diagram] [test: a tab after a
+directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a tab after a directive that holds a semicolon at the start of the text
+of a railroad diagram] [test: a no-break space after a directive that holds a
+semicolon at the start of the text of a Wardley map] [test: a no-break space
+after a directive that holds a semicolon at the start of the text of a railroad
+diagram] [test: a U+2028 after a directive that holds a semicolon at the start
+of the text of a Wardley map] [test: a U+2028 after a directive that holds a
+semicolon at the start of the text of a railroad diagram] [test: a directive
+that holds a semicolon and no text after it in the title of a Wardley map]
+[test: a directive that holds a semicolon and no text after it in the title of a
+railroad diagram] [test: a directive that holds a semicolon and a comment after
+it in the title of a Wardley map] [test: a directive that holds a semicolon and
+a comment after it in the title of a railroad diagram] [test: a directive that
+holds a semicolon after another directive at the start of the text of a Wardley
+map] [test: a directive that holds a semicolon after another directive at the
+start of the text of a railroad diagram]
 
 The written text and the printed text of each cell that is not as written were
 drawn, for a text of each row and each character named above, with the versions

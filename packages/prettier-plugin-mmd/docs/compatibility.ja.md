@@ -3667,7 +3667,11 @@ railroad 図の文字列と特殊シーケンスです。
 上の表のテキストの先頭のディレクティブの後ろには、書かれたテキストでは空白、
 何もなし、別のディレクティブのどれかが続き、
 ディレクティブから後ろの印字はテキストによって異なります。
-次の表は、同じに印字するテキストごとの印字を、列ごとに 1 つの形で示します。
+次の表は、同じに印字するテキストごとの印字を、列ごとに 1 つの形で示し、
+どの規則もセルが印字する形を与えない所では、リリース済みの形が、
+形が決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 形は、空白 1 つ、空白 2 つ、タブ、ノーブレークスペース、U+2028、何もなし、
 空白をはさんだ 2 つのディレクティブ、接する 2 つのディレクティブ、
 改行を含むディレクティブ、`;` を含むディレクティブで、
@@ -4202,6 +4206,99 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the link text of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
 [test: the label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
 [test: the right label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
+
+class diagram の本体のメンバーは、ディレクティブの後ろの空白のために、
+その表に載っていて、この空白は、空白かタブが書かれたときは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与え、ノーブレークスペース、
+U+2028、U+2029 が書かれたときは、どの規則も形を与えず、リリース済みの形、
+つまり空白 1 つが、
+形が決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+その表が印字する行は、ディレクティブの後ろに空白を 1 つ置きます。
+ディレクティブのないテキストの行は、字下げの後ろに空白を置きません。
+ディレクティブは、行でメンバーの前に立つブロックコメントです。
+Prettier は、ブロックコメントと、その後ろに立つものの間に、
+空白を 1 つ印字します。
+`f( /* c */ a )` は `f(/* c */ a);` と印字します。
+そのため、ディレクティブの後ろに書かれた空白とタブは、空白 1 つに印字します。
+空白をはさんだ 2 つのディレクティブの最後の後ろでも、
+改行を含むディレクティブの後ろでも同じです。
+`%%{x}%%`、空白 2 つ、`+x  y` は `%%{x}%% +x y` と印字します。
+`%%{x}%% %%{y}%% +x  y` は `%%{x}%% %%{y}%% +x y` と印字します。
+`%%{init: {`、改行、`}}%% +x  y` は、2 行目を `}}%% +x y` と印字します。
+mermaid.js は、行を読む前にディレクティブを外します。
+メンバーの行の先頭の空白は、メンバーの一部ではありません。
+そのため、ディレクティブの後ろが空白 1 つでも、いくつかでも、なくても、
+同じメンバーを読みます。
+12.3.0 の Db のメンバーは同じで、違うのは中の空白の連なりだけです。
+その連なりは、整形器が空白 1 つに印字します。
+10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は、この 3 つの形から同じ図を描きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白を与えるのは、
+空白とタブだけです。
+ほかの空白文字には、その場所を持つすべての言語が同じに印字する所でだけ、
+形を与えます。
+ディレクティブの後の改行しない空白と U+2028 は、JavaScript では空白 1 つになり、
+CSS では値の文字として残るので、形を与える規則がありません。
+
+[test: two spaces after a directive at the start of a member of a class diagram]
+[test: a tab after a directive at the start of a member of a class diagram]
+[test: two directives with a space between them at the start of a member of a class diagram]
+[test: a directive that holds a line break at the start of a member of a class diagram]
+[test: runs after a directive at the start of a member of a class diagram]
+[test: a no-break space after a directive at the start of a member of a class diagram]
+[test: a U+2028 after a directive at the start of a member of a class diagram]
+[test: a U+2029 after a directive at the start of a member of a class diagram]
+
+Wardley map と railroad diagram の `title` では、`;` を含み、
+テキストの先頭にあるディレクティブの後ろに、何も書かれていなくても、
+空白かタブが書かれていても、空白を 1 つ置いて印字します。
+この空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+ノーブレークスペースか U+2028 が書かれたときは、どの規則も形を与えず、
+リリース済みの形、つまり空白 1 つが、
+形が決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+`%%{init: {a;b}}%%A  b` と、
+ディレクティブと `A  b` の間に空白 2 つかタブを置いた同じテキストは、
+どれも `%%{init: {a;b}}%% A b` と印字し、
+ノーブレークスペースか U+2028 を置いたテキストも同じです。
+ディレクティブは、キーワードとテキストの間にあるブロックコメントです。
+Prettier は、2 つのものの間にあるブロックコメントの両側に、
+空白を 1 つずつ印字します。
+`x = a/* c */+b` は `x = a /* c */ + b;` と印字します。
+mermaid.js は、空白のある形からも、テキストに接する形からも、
+同じ title を読みます。
+空白をなくす読み方はありません。
+12.3.0 の Db は同じで、11.14.0（Wardley map）か 11.16.1（railroad diagram）、
+11.17.2、12.0.0、12.3.0 は、書かれた形からも印字した形からも同じ図を描きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白を与えるのは、
+空白とタブだけです。
+ほかの空白文字には、その場所を持つすべての言語が同じに印字する所でだけ、
+形を与えます。
+ディレクティブの後の改行しない空白と U+2028 は、JavaScript では空白 1 つになり、
+CSS では値の文字として残るので、形を与える規則がありません。
+ディレクティブの後ろにテキストがないとき、コメントがあるとき、
+別のディレクティブの後ろにあるときは、その行を書かれたままにします。
+
+[test: the title of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
+[test: the title of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
+[test: nothing after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: nothing after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: two spaces after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: two spaces after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a tab after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a tab after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a no-break space after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a no-break space after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a U+2028 after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a U+2028 after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a directive that holds a semicolon and no text after it in the title of a Wardley map]
+[test: a directive that holds a semicolon and no text after it in the title of a railroad diagram]
+[test: a directive that holds a semicolon and a comment after it in the title of a Wardley map]
+[test: a directive that holds a semicolon and a comment after it in the title of a railroad diagram]
+[test: a directive that holds a semicolon after another directive at the start of the text of a Wardley map]
+[test: a directive that holds a semicolon after another directive at the start of the text of a railroad diagram]
 
 書かれたテキストと、書かれたままではないセルの印字したテキストを、
 各行のテキスト 1 つと上に挙げた各文字について、その図種で数える版で描き、
