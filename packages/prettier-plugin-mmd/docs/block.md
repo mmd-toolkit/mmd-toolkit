@@ -1062,9 +1062,15 @@ a-tab-after-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
 [test: block:
 a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-line-break-join-is-lower-case]
 
-Joining comment regions retain their original layout. A comment region after
-U+2028 or U+2029 makes mermaid.js read the lines around it as one. How the
-formatter prints such a line, and the cases that it prints otherwise, are in
+Joining comment regions retain their original layout: replacing the U+2028
+between `block: G` and `%% c` with an ASCII space makes the pinned mermaid.js
+read `%%` and `c` as two extra nodes in the composite.
+
+[test: block: ls-comment-after-composite-head-name]
+
+A comment region after U+2028 or U+2029 makes mermaid.js read the lines around
+it as one. How the formatter prints such a line, and the cases that it prints
+otherwise, are in
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029).
 A composite head is one more case: where a name stands on the line of the colon,
 the gap between them is printed as on a plain head, `block:G`, U+2028, and

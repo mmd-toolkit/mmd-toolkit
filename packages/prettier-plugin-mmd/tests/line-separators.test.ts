@@ -19590,6 +19590,11 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  accDescr: A\u2028B\n  Person(a, "A")\n',
   ],
   [
+    "c4: ls-comment-after-empty-header-block-opener-kept",
+    'C4Context accDescr {\u2028%% note\n}\nPerson(a,"A")\n',
+    'C4Context accDescr {\u2028%% note\n}\n  Person(a, "A")\n',
+  ],
+  [
     "c4: ps-empty-block-gap",
     'C4Context accDescr {\u2029}\naccDescr {}Person(a,"A")',
     'C4Context accDescr {\u2029}\n  accDescr {}Person(a, "A")\n',
