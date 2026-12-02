@@ -1316,17 +1316,37 @@ railroad/description-blocks/peg-edges]
 
 In a block with a text over several lines, ordinary description body and
 standalone comment lines align one level inside the statement: the Db removes
-indentation after LF. Keep line breaks and interior blank lines, and the
-whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. Rule 1 keeps the line breaks between the
-lines of text, since mermaid.js keeps them in the value and joining two lines
-changes the description, and the row Blank lines of rule 1 gives the empty lines
-among them: a run of them becomes one, and none stands at the start or the end
-of the block. The released version keeps a run of empty lines and the empty
-lines at the start and the end of the block as written, which that row does not
-give. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. A separate `}` aligns with its statement.
+indentation after LF. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this level: mermaid.js reads these lines without their indentation, so
+they are lines inside a block, one level deeper than the line that opens it.
+Keep line breaks and interior blank lines, and the whitespace at the end of each
+line of text except the last one; a line of whitespace only becomes an empty
+line. Rule 1 gives the end of a line the form none, and neither the Db of the
+pinned version nor the figure of a version that counts changes without the
+spaces and tabs at the end of a line of text (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also in the places where they meet another rule, which
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+names. The spaces and tabs at the end of the last line of text are dropped, as
+the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
+them in the value and joining two lines changes the description, and the row
+Blank lines of rule 1 gives the empty lines among them: a run of them becomes
+one, and none stands at the start or the end of the block. The released version
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written, which that row does not give. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. A separate `}`
+aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -1342,7 +1362,15 @@ railroad/description-blocks/ebnf-lines] [fixture:
 railroad/description-blocks/ir-lines] [fixture:
 railroad/description-blocks/peg-lines] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
-description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: railroad no-break-space-at-line-ends] [test: accessibility blocks:
+railroad whitespace-before-line-separators-kept]
 
 A block that a comment of the diagram type's own kind follows on its line stays
 a block (`accDescr { d } ; c` in an ABNF diagram, `(* c *)` or `/* c */` in an

@@ -94,8 +94,11 @@ break, and `G` become `block: G`. A directive in that gap stands after the space
 and touches the node (see [Directives](#directives)). The first statement after
 the head, and the statement after `end`, go to lines of their own, also where
 the composite was written on one line (`block:G a b end`), so that every
-composite is laid out in the same way and the indentation shows its body. `end`
-stands on a line of its own, at the level of its `block:`.
+composite is laid out in the same way and the indentation shows its body:
+[state diagrams](./state.md#composite-states) split a nonempty body written on
+one line too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this layout. `end` stands on a line of its own, at the level of its `block:`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end` at the
 level of its `block:` line, as Prettier prints the lines inside a block.
 
@@ -321,7 +324,12 @@ only, and the examples of the documentation of mermaid.js write `block` (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The whitespace before it is dropped (see [Indentation](#indentation)), and a
-statement after it on its line goes to a line of its own (see [Rows](#rows)).
+statement after it on its line goes to a line of its own (see [Rows](#rows)), as
+[ER diagrams](./er.md#statements-one-per-line) and
+[Gantt charts](./gantt.md#statements-one-per-line) move a statement off the
+header line;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this header/body separation.
 
 [fixture: header/block-beta-kept] [fixture: header/block-kept] [fixture:
 header/statement-after-the-header-on-a-line-of-its-own] [fixture:
@@ -476,8 +484,10 @@ printed with the space.
 A comment line or a directive there keeps its line, and a U+2028 or U+2029 stays
 where it is, as it does in a gap inside a statement (see
 [Line separators](#line-separators)). A line break next to a comment or a
-directive stays. Before the first direction, before a `,`, and before the `)`, a
-comment line or a directive line stays where it is written, at column one or
+directive stays: every version that counts rejects `c<["c"]>(right, %% c`
+followed by `down)` on the next line, where the comment has moved onto the
+direction's line. Before the first direction, before a `,`, and before the `)`,
+a comment line or a directive line stays where it is written, at column one or
 indented, and the next line is not indented, since the whitespace there is in
 the Db (see above); after a `,`, where the whitespace is in no direction, the
 comment line or the directive line and the next line stand one level deeper. A
@@ -1429,13 +1439,9 @@ A block with a directive or comment line keeps its contents and line breaks,
 with standalone trivia one level inside and its closer at statement level.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block. Rule 1 does not
-decide the depth of these standalone trivia lines at a block boundary, so
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-decides their depth, as [pie](./pie.md#description-blocks),
-[sequence](./sequence.md#multi-line-values), and
-[info](./info.md#description-blocks) stand a comment or directive line of a
-block on a line of its own one level inside.
+the closing line at the level of the line that opens a block. Rule 1 gives these
+standalone trivia lines their depth too, one level inside, as lines inside a
+block whose indentation the Db does not hold.
 
 [fixture: empty-description-blocks/trivia-continuations]
 

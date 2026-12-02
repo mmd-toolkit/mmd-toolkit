@@ -426,7 +426,9 @@ mermaid.js は `card8(-x)` を `card8(-"x")` と同じに読むからです。
 `:` と `;` を持つラベルは、
 [規則 3](./printed-form.ja.md#3-綴り)の直しにより引用符を保ちます。
 引用符がないと、`A[aStyle:#x;yb]` はスタイルを持つカードに見えるからです。
-markdown 文字列は書かれたまま残します。
+markdown 文字列は書かれたまま残しますが、
+[規則 3](./printed-form.ja.md#3-綴り)がそのテキストに与える、
+引用符を外した形は、リリース済みの版が印字しません。
 文字列とダッシュの間にディレクティブがあっても、変わりません。
 mermaid.js は、テキストを読む前にそれらを取り除くので、
 `card7("x"%%{init: {}}%%-)` は引用符を残し、
@@ -437,6 +439,12 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [fixture: quotes/dash-closer-after-a-directive-kept]
 [fixture: quotes/dash-opener-string-unquoted]
 [fixture: line-rule-and-kept-lines/lex-label-style-rule-upper]
+
+閉じたディレクティブを含むカードのラベルは、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
+
+[fixture: quotes/card-label-with-a-closed-directive]
 
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/kanban/quotes/labels-without-quotes-input.mmd)):
@@ -1332,8 +1340,10 @@ Prettier がプラグインより前に扱うからです。
 印字は区切りを残します。
 区切りは次のノードの字下げの 1 文字で、
 残してもコメントの領域を作り直さずに済むからです。
-改行と空白 1 つを書いても Db は同じなので、境界を残すのは強制ではなく、
-保守的な選択です。
+改行と空白 1 つを書いても Db は同じなので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの隙間に与える、
+[mindmap](./mindmap.ja.md#行区切り文字)と同じ改行と数えた字下げの形は、
+リリース済みの版が印字しません。
 `;` を持つ行でも同じで、区切りの後のノードは行の始まりです。
 `S[x]%% c;`、U+2028、` T` は、コメント、区切り、項目としての `T` を印字し、
 コメントの中の `;` は `T` を行につなぎません。

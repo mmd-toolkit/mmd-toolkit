@@ -3744,27 +3744,45 @@ it, so the released form stays until it is decided.
 
 Protected trivia and semicolon layouts keep their gaps. Ordinary description
 body and standalone comment lines align one level inside the statement: the Db
-removes indentation after LF. A directive line among the lines of a block with
-text stands there too, one level inside the statement, as
-[quadrant](./quadrant.md#titles-and-accessibility-statements) indents the body
-of such a block. Keep line breaks and interior blank lines, and the whitespace
-at the end of each line of text except the last one; a line of whitespace only
-becomes an empty line. Rule 1 keeps the line breaks between the lines of text,
-since mermaid.js keeps them in the value and joining two lines changes the
-description, and the row Blank lines of rule 1 gives the empty lines among them:
-a run of them becomes one, and none stands at the start or the end of the block.
-The released version keeps a run of empty lines and the empty lines at the start
-and the end of the block as written, which that row does not give. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source, including in a block that contains only a directive, and
-trivia keeps its shared continuation layout. Rule 1 does not decide the depth of
-comment lines at the boundary of a description block. For a block that holds
-only comment lines, rule 2 decides the depth of those boundary comment lines, as
-[flowchart](./flowchart.md#multi-line-values) keeps the comment lines of a block
-without text and puts them one level inside the block. A separate `}` stands at
-the level of the `accDescr`.
+removes indentation after LF.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A directive line among
+the lines of a block with text stands there too, one level inside the statement,
+as [quadrant](./quadrant.md#titles-and-accessibility-statements) indents the
+body of such a block. Keep line breaks and interior blank lines, and the
+whitespace at the end of each line of text except the last one; a line of
+whitespace only becomes an empty line. Rule 1 gives the end of a line the form
+none, and neither the Db of the pinned version nor the figure of a version that
+counts changes without the spaces and tabs at the end of a line of text (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also in the places where they meet another rule, which
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+names. The spaces and tabs at the end of the last line of text are dropped, as
+the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
+them in the value and joining two lines changes the description, and the row
+Blank lines of rule 1 gives the empty lines among them: a run of them becomes
+one, and none stands at the start or the end of the block. The released version
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written, which that row does not give. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. Directives and
+shared removed comment regions keep their complete source, including in a block
+that contains only a directive, and trivia keeps its shared continuation layout.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
+lines of a description block one level inside the block, also in a block that
+holds only comment lines, as lines inside a block whose indentation the Db does
+not hold. A separate `}` stands at the level of the `accDescr`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -3787,7 +3805,15 @@ wardley/accessibility/description-comment-only] [fixture:
 wardley/accessibility/description-directive-only] [fixture:
 wardley/accessibility/block-trailing-whitespace] [fixture:
 wardley/accessibility/block-trailing-whitespace-closer-on-the-text-line]
-[fixture: wardley/accessibility/description-directive-line]
+[fixture: accessibility/block-trailing-tab] [fixture:
+accessibility/block-trailing-before-comment-line] [fixture:
+accessibility/block-trailing-before-directive-line] [fixture:
+accessibility/block-trailing-before-closed-directive] [fixture:
+accessibility/block-trailing-semicolon] [fixture:
+accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
+wardley no-break-space-at-line-ends] [test: accessibility blocks: wardley
+whitespace-before-line-separators-kept] [fixture:
+wardley/accessibility/description-directive-line]
 
 Input (escaped): `"wardley-beta\naccTitle \t:  A  B \t\naccDescr\t:  C  D \t"`.
 

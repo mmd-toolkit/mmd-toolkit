@@ -695,15 +695,17 @@ A block on one line follows
 [fixture: accessibility-statements/block-text-on-the-opening-line]
 
 In a block with a text over several lines, indent the body one level inside the
-statement: mermaid.js discards indentation after LF from the description. A
-separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block. A block that
-is not closed runs to the end of the text without adding a `}`: mermaid.js reads
-no text for it, and a `}` that the printer wrote would make the block a
-description (`accDescr {` and `abc` at the end of the text have an empty
-description in the Db, and the same with a `}` have `abc`).
+statement: mermaid.js discards indentation after LF from the description.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth when the `{` stands on the `accDescr` line: it puts the closing
+line at the level of the opening line, as Prettier prints the closing line of a
+block. A block that is not closed runs to the end of the text without adding a
+`}`: mermaid.js reads no text for it, and a `}` that the printer wrote would
+make the block a description (`accDescr {` and `abc` at the end of the text have
+an empty description in the Db, and the same with a `}` have `abc`).
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
@@ -787,6 +789,35 @@ xychart
     b
   }
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that finishes
+reading the block draws a description with the spaces or tabs at the end of a
+line of text differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: accessibility-statements/block-trailing-whitespace] [fixture:
+accessibility-statements/block-trailing-tab] [fixture:
+accessibility-statements/block-trailing-before-comment-line] [fixture:
+accessibility-statements/block-trailing-before-directive-line] [fixture:
+accessibility-statements/block-trailing-before-closed-directive] [fixture:
+accessibility-statements/block-trailing-semicolon] [fixture:
+accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
+blocks: xychart no-break-space-at-line-ends] [test: accessibility blocks:
+xychart whitespace-before-line-separators-kept]
 
 ### Empty description blocks
 
@@ -880,7 +911,9 @@ multi-line-statements/text-over-several-line-breaks-joined] [fixture:
 multi-line-statements/next-statement-after-trailing-whitespace]
 
 Keep line breaks between structural parts with a comment or directive in their
-gaps: titles, headers, axes, plots and accessibility line statements. Place
+gaps: titles, headers, axes, plots and accessibility line statements. For
+example, every version that counts rejects `xychart %% orientation` followed by
+`horizontal` on the next line, so the comment cannot move onto the header. Place
 later parts and standalone trivia lines one continuation level inside their
 statement. Preserve each gap's first line tail, including complete inline
 directives: its whitespace must start before LF for the statement to continue.
@@ -925,7 +958,11 @@ xychart/multi-line-statements/header-comment-region-ps]
 
 Strings keep their authored line breaks and whitespace, which are part of their
 values. Description-body lines align one step inside their statement; Mermaid
-discards their indentation after LF. Keep the remaining text and line breaks.
+discards their indentation after LF.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. Keep the remaining text
+and line breaks.
 
 [fixture: multi-line-values/string-with-line-breaks-kept] [fixture:
 multi-line-values/string-label-with-line-breaks-kept] [fixture:

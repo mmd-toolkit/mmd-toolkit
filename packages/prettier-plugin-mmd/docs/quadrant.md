@@ -229,7 +229,10 @@ quadrantChart
 The header `quadrantChart` is printed as written; mermaid.js detects it in
 exactly this case, so the printer has nothing to choose. The whitespace before
 it and after it is dropped, and a statement after it on its line goes to a line
-of its own (see [Statements one per line](#statements-one-per-line)). Prettier
+of its own, as in [ER diagrams](./er.md#statements-one-per-line) and
+[Gantt charts](./gantt.md#statements-one-per-line);
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form (see [Statements one per line](#statements-one-per-line)). Prettier
 drops spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them when
 they end the header line.
@@ -237,7 +240,9 @@ they end the header line.
 [fixture: header/header-only] [fixture: header/trailing-whitespace-dropped]
 [fixture: header/comment-after-the-header] [fixture:
 header/comment-glued-to-the-header] [fixture: header/directive-after-the-header]
-[fixture: header/directive-glued-to-the-header]
+[fixture: header/directive-glued-to-the-header] [fixture:
+header/unclosed-directive-kept] [fixture:
+statements-one-per-line/header-then-axis]
 
 Input
 ([header/comment-after-the-header-input.mmd](../tests/fixtures/quadrant/header/comment-after-the-header-input.mmd)):
@@ -434,12 +439,16 @@ after the `[`, around the comma, and before the `]`, and before the `:` when a
 whitespace character comes first. A point written over several lines is printed
 on one line, where the line break is whitespace to the lexer, so that each
 statement is on one line; a point with a comment line or a directive in it is
-printed with its line breaks and continuation indentation (see
-[Multi-line statements](#multi-line-statements)).
+printed with its line breaks and continuation indentation, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks (see [Multi-line statements](#multi-line-statements)).
 
 [fixture: points/line-breaks-joined] [fixture:
 points/line-break-with-a-comment-line-kept] [fixture:
 points/line-break-with-a-directive-kept] [fixture:
+points/comment-and-empty-line-kept] [fixture:
 multi-line-statements/point-over-lines-joined] [fixture:
 multi-line-statements/name-then-colon-on-the-next-line-joined]
 
@@ -610,12 +619,20 @@ is printed `quadrant-1 A`.
 
 [fixture: quotes/texts-before-a-semicolon]
 
+The text of a point keeps its quotes where it holds a closed directive, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
+
+[fixture: quotes/point-with-a-closed-directive]
+
 Any other string and a markdown string are printed as written: their quotes and
-their text, with a run of spaces and tabs inside them printed as one space.
-mermaid.js reads `"L"` and `L`, and `"a b"` and `a b`, as the same text, but a
-string can hold what a text without quotes cannot (`"a: b"` has a colon, which a
-text without quotes is rejected for), so the quotes of such a text stay, and a
-quote is never added.
+their text, with a run of spaces and tabs inside them printed as one space,
+though [rule 3](./printed-form.md#3-a-spelling) gives a markdown string, and a
+string that holds no character that a text without quotes cannot hold, without
+quotes, which the released version does not print. mermaid.js reads `"L"` and
+`L`, and `"a b"` and `a b`, as the same text, but a string can hold what a text
+without quotes cannot (`"a: b"` has a colon, which a text without quotes is
+rejected for), so the quotes of such a text stay, and a quote is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/plain-texts-without-quotes] [fixture:
@@ -714,12 +731,15 @@ A block on one line follows
 [fixture: titles-and-accessibility-statements/block-text-on-the-opening-line]
 
 In a block with a text over several lines, indent the body one level inside the
-statement: mermaid.js discards indentation after LF from the description. A
-separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block. A block that
-is not closed makes the input rejected, so it is not printed.
+statement: mermaid.js discards indentation after LF from the description.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth when the `{` stands on the `accDescr` line: it puts the closing
+line at the level of the opening line, as Prettier prints the closing line of a
+block. A block that is not closed makes the input rejected, so it is not
+printed.
 
 [fixture: titles-and-accessibility-statements/block-lines-kept] [fixture:
 titles-and-accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
@@ -923,10 +943,13 @@ inside the name of a class]
 
 Strings keep their authored line breaks and whitespace, which are part of their
 values. Description-body lines align one step inside their statement; Mermaid
-discards their indentation after LF. Keep the remaining text and line breaks.
-The spaces at the end of an inner line of an `accDescr` block stay: the Db holds
-them, and every version that counts puts another description text in the SVG
-without them (see
+discards their indentation after LF.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. Keep the remaining text
+and line breaks. The spaces at the end of an inner line of an `accDescr` block
+stay: the Db holds them, and every version that counts puts another description
+text in the SVG without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
@@ -975,6 +998,35 @@ quadrantChart
     b
   }
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
+[fixture: multi-line-values/block-trailing-tab] [fixture:
+multi-line-values/block-trailing-before-comment-line] [fixture:
+multi-line-values/block-trailing-before-directive-line] [fixture:
+multi-line-values/block-trailing-before-closed-directive] [fixture:
+multi-line-values/block-trailing-semicolon] [fixture:
+multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
+blocks: quadrant no-break-space-at-line-ends] [test: accessibility blocks:
+quadrant whitespace-before-line-separators-kept]
 
 ### Keyword case
 
