@@ -5286,6 +5286,10 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 キーワードとコロンの間では、キーのコロンは前に空白を取らないので、
 ディレクティブの前に空白を 1 つ置き、後ろには置きません。
 `x = { a/* c */: 1 }` は `x = { a /* c */: 1 };` に印字されます。
+ほかの 23 図種は、
+この形をキーワードに接して `accDescr%%{init: {}}%%: c` と印字します。
+規則 1 は、ディレクティブの前に空白を 1 つ与えます。
+リリース済みの版は接した形を印字し、これは規則 1 が与えない形です。
 空白がほかの形である同じ本文、
 つまり pie の `accDescr: %%{init: {}}%%a` と `accDescr: a%%{init: {}}%%`、
 flowchart、agentflow、swimlane の `accDescr%%{init: {}}%%: c` は、
@@ -5369,6 +5373,11 @@ Prettier が行の中で何かの後にあるコメントを印字するのと�
 コメントが本文に接している同じ本文も、これらの図種について数える版のうち、
 それを読む版のどれでも、受け付けられ、同じ説明を持つ同じ図に描かれます。
 したがって、空白を求める版はありません。
+treemap と treeView の図は、
+コメントを本文に接して `accDescr: a%% c` と印字します。
+同じ本文をコロンで書くと、`accDescr: a %% c` と空白を残します。
+規則 1 は空白を与え、リリース済みの版は接した形を印字します。
+これは規則 1 が与えない形です。
 同じ行でブロックの後に続く文は、その行が文を同じ行に保つ行でなければ、
 ほかの文と同じく独立した行に移します。
 `accDescr { %%{init: {}}%% a } A` は、
@@ -5408,6 +5417,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [fixture: packet/description-blocks/block-then-comment]
 [fixture: radar/description-blocks/block-then-comment]
 [fixture: railroad/description-blocks/abnf-percent-comment-after-block]
+[fixture: treemap/description-blocks/block-then-comment]
+[fixture: treeview/description-blocks/block-then-comment]
 [fixture: wardley/accessibility/block-then-comment]
 [fixture: flowchart/accessibility-lines/block-last-on-a-line-with-a-semicolon]
 [fixture: sequence/multi-line-values/accdescr-block-before-message-with-kept-semicolon-between-directives]
@@ -6701,7 +6712,13 @@ C4 図の `accTitle: %% c Text` は `%% c Text` という title を持ちます�
 コメント行は、それが隔てる 2 つの部分の間に残ります。
 コメントを文の前や後ろに動かしても、block 図、quadrant 図、C4 図では、
 数える版のどれでも同じに描かれます。
-したがって、Db と図が置き場所を決めるわけではありません。
+したがって、Db と図が置き場所を決めるわけではなく、この 3 つの図種では、
+どの規則も、コメントの置き場所と、
+コメント行とその後ろの部分が文の 1 段内側に立つことを与えず、
+リリース済みの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 ほかの規則が配置を書かれたまま残す所は別です（Db が空白ごとテキストを持つ所や、
 動かすと mermaid.js がテキストを拒否する所などです）。
 LF の前に必要な空白を含め、各隙間の最初の行末を保ち、
@@ -8686,7 +8703,11 @@ Db や字句解析器が読むものは変えません。
   [fixture: multi-line-statements/semicolon-on-the-last-line-joined]
 
 - コメント行や指令を含む点とアクセシビリティの文は必要な改行を残し、
-  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえます。
+  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえますが、
+  どの規則も、継続行のこの深さを与えず、リリース済みの形は、
+  決まるまで残ります（詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照）。
 
   [fixture: multi-line-statements/comment-line-inside-kept]
   [fixture: multi-line-statements/directive-inside-kept]
@@ -8774,7 +8795,11 @@ Db や字句解析器が読むものは変えません。
   [fixture: multi-line-statements/line-rule-line-kept-with-composite]
 
 - コメント行や指令を含む文は必要な改行を残し、
-  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえます。
+  [構造の継続行](#コメントやディレクティブの前後の構造の継続行)をそろえますが、
+  どの規則も、継続行のこの深さを与えず、リリース済みの形は、
+  決まるまで残ります（詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照）。
 
   [fixture: multi-line-statements/comment-line-inside-kept]
   [fixture: multi-line-statements/directive-inside-kept]
@@ -9592,7 +9617,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: c4/boundary-bodies/empty-beforebody-comment-columns]
 
 コロン形式のアクセシビリティは注釈の改行を残し、
-値の外側の構造と独立した注釈を継続行として字下げします。
+値の外側の構造と独立した注釈を継続行として字下げしますが、どの規則も、
+この字下げを与えず、リリース済みの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 説明ブロックの独立したディレクティブは本文にそろえ、内容と接触は変えません。
 図固有の `title` と `accDescription` の値の前置空白、方向の文字を含む行、
 セミコロンの保護、コメントで結合される領域は、それぞれの保持規則に従います。
@@ -10618,7 +10647,12 @@ treemap に図固有の隠れた YAML やディレクティブのノードはあ
 4 列の部品で一つの形にそろえます。
 元の太さだけを保つと、二つの描き方が混ざるためです。
 枝付きや混在の根は全部に枝を付け、
-それ以外は根と第 1 世代の枝を第 1 列に置きます。
+それ以外は根と第 1 世代の枝を第 1 列に置きますが、
+mermaid.js の文書にある罫線の木 3 つは、どれもすべての根に枝を持つので、
+どの規則もこの形を与えず、リリース済みの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 誤った見た目の列、兄弟の印、太さとダッシュの数を、読む木の形に置き換えます。
 同じ物理行のノードも原順で行を分け、その木から枝を描きます。
 
