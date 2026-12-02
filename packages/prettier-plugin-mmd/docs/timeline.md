@@ -1360,10 +1360,12 @@ multi-line-values/description-zero-width]
 
 Keep line breaks and interior blank lines, and the whitespace at the end of each
 line of text except the last one; a line of whitespace only becomes an empty
-line. The Db holds the whitespace at the end of a line of text, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it as written,
-as Prettier keeps the whitespace at the end of the lines inside a template
-literal of JavaScript (see
+line. The figure of a timeline diagram does not show the description, so no
+version that counts draws the spaces or tabs at the end of a line of text
+differently. They stay as written all the same, as they do in the other diagram
+types, where mermaid.js draws them, and no kind of exception is made for a
+diagram type whose figure shows no description: this form corrects the form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1376,17 +1378,16 @@ text, such as a no-break space, a form: Prettier removes it from the end of a
 line in JavaScript and keeps it in YAML and Markdown. The released version drops
 it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the Db holds it, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it. Rule 1
-keeps the line breaks between the lines of text, since mermaid.js keeps them in
-the value and joining two lines changes the description, and the row Blank lines
-of rule 1 gives the empty lines among them: a run of them becomes one, and none
-stands at the start or the end of the block. The released version keeps a run of
-empty lines and the empty lines at the start and the end of the block as
-written, which that row does not give. The whitespace at the end of the last
-line of text is dropped where the closer stands on a line of its own, and is
-printed as one space where the closer follows it on that line. Text on the
-opening line stays there, and empty lines inside the text stay empty.
+at the end of another line of text, it stays as written, as the spaces and tabs
+do. Rule 1 keeps the line breaks between the lines of text, since mermaid.js
+keeps them in the value and joining two lines changes the description, and the
+row Blank lines of rule 1 gives the empty lines among them: a run of them
+becomes one, and none stands at the start or the end of the block. The released
+version keeps a run of empty lines and the empty lines at the start and the end
+of the block as written, which that row does not give. The whitespace at the end
+of the last line of text is dropped where the closer stands on a line of its
+own, and is printed as one space where the closer follows it on that line. Text
+on the opening line stays there, and empty lines inside the text stay empty.
 
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-kept] [fixture:
 timeline/multi-line-values/blank-line-run-kept] [fixture:

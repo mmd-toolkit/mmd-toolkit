@@ -976,10 +976,9 @@ quadrantChart
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The Db holds the whitespace at the end of a line of text, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it as written,
-as Prettier keeps the whitespace at the end of the lines inside a template
-literal of JavaScript (see
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -992,8 +991,8 @@ text, such as a no-break space, a form: Prettier removes it from the end of a
 line in JavaScript and keeps it in YAML and Markdown. The released version drops
 it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the Db holds it, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it.
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab] [fixture:
