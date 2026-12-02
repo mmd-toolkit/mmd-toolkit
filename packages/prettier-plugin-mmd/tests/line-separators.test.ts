@@ -6533,6 +6533,16 @@ const quadrantLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "U+2028 before the directive of a title of directives only at the end of the text",
+    "quadrantChart\ntitle \u2028%%{x}%%\n",
+    "quadrantChart\n  title %%{x}%%\n",
+  ],
+  [
+    "U+2029 before the directive of a title of directives only at the end of the text",
+    "quadrantChart\ntitle \u2029%%{x}%%\n",
+    "quadrantChart\n  title %%{x}%%\n",
+  ],
+  [
     "U+2028 between the words of a text",
     "quadrantChart\nquadrant-1 a\u2028b\n",
     "quadrantChart\n  quadrant-1 a\u2028b\n",

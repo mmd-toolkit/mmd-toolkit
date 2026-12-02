@@ -1042,12 +1042,14 @@ Output (escaped): `"gitGraph\n  commit id: \"A\"\n"`.
 
 Send only safe real frontmatter to the existing YAML formatter. Keep delimiter
 padding and malformed, indented, HTML-hazard or delimiter-producing YAML as
-written. YAML uses the shared positive indentation minimum even at tabWidth
-zero. If retained preheader hidden text exists, keep the entire prefix,
-including leading LF, comments, bare-line trivia, second-scan forms and
-real/hidden order: removing the leading LF from the prefix with `title: Ignored`
-makes every version that counts draw the title `Ignored` where the written form
-draws none. Hidden forms never enter the YAML formatter.
+written; with `title: <a` in the frontmatter and `accTitle: b="c">d` below
+`gitGraph`, the accessibility line is printed as written. YAML uses the shared
+positive indentation minimum even at tabWidth zero. If retained preheader hidden
+text exists, keep the entire prefix, including leading LF, comments, bare-line
+trivia, second-scan forms and real/hidden order: removing the leading LF from
+the prefix with `title: Ignored` makes every version that counts draw the title
+`Ignored` where the written form draws none. Hidden forms never enter the YAML
+formatter.
 
 [fixture: gitgraph/frontmatter-yaml/frontmatter-safe] [fixture:
 gitgraph/frontmatter-yaml/prefix-promote-change] [fixture:

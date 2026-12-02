@@ -113,8 +113,13 @@ Prettier が `return  x` を `return x;` と印字するためです。
 `null` または空白だけの値は裸の `title` にします。
 値の中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-空行、コメント、ディレクティブを挟んでも、次の物理行を値に取り込みません。
+空行、コメント、ディレクティブを挟んでも、次の物理行を値に取り込まず、
+[packet 図](./packet.ja.md#statements-one-per-line)で、
+空の題と後続のアクセシビリティの行も別々の行へ置くのと同じく、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+各文をそれぞれの行へ置きます。
 注釈類を含む値、隠れた後置部分、セミコロン保護では原文の境界を保ちます。
+`title T%% c` は書かれたまま印字します。
 題のテキストの後にディレクティブだけが続くときは、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
@@ -133,9 +138,15 @@ Prettier は行末の空白とタブを除きます。
 
 [test: info/title/title-unicode-edges]
 
+[fixture: info/final-newline/final-common]
+
 [fixture: info/title/title-next-empty-line]
 
 [fixture: info/title/title-next-comment-directive]
+
+[fixture: info/title/title-next-unclosed-directive]
+
+[fixture: info/statements-one-per-line/order-and-empty]
 
 [fixture: info/title/title-comment-edge]
 
@@ -167,7 +178,11 @@ info
 空値はコロンまでにします。
 この一貫した簡潔な形で、内部の本文と接触するコメントを保ちます。
 コロン後の波括弧は行の内容です。
-空行、コメント、ディレクティブの先の物理行を空値へ取り込みません。
+空行、コメント、ディレクティブの先の物理行を空値へ取り込まず、
+[packet 図](./packet.ja.md#statements-one-per-line)で、
+空のアクセシビリティの行と次の文を別々の行へ置くのと同じく、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+各文をそれぞれの行へ置きます。
 隠れた後置部分と保護隙間は保持します。
 値のテキストの後にディレクティブだけが続くときは、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
@@ -186,6 +201,8 @@ Prettier は行末の空白とタブを除きます。
 [fixture: info/accessibility-lines/a11y-empty]
 
 [fixture: info/accessibility-lines/a11y-next-forms]
+
+[fixture: info/accessibility-lines/a11y-next-unclosed-directive]
 
 [fixture: info/accessibility-lines/a11y-line-braces]
 
