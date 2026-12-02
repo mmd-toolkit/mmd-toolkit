@@ -468,10 +468,13 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/box-text-runs-collapsed]
 
-参加者のデータブロック `@{ ... }` は id に接します。
-mermaid.js は、間に空白があっても、ないときと同じ図を読むので、
-空白は取り除きます。
-NBSP、全角空白、BOM も同じです。
+参加者のデータブロック `@{ ... }` は id に接し、間に NBSP、全角空白、
+BOM が書かれていても同じです。
+対象にする版の一部は、`participant A`、NBSP、
+`@{ "type": "queue" }` の形を拒否しますが、
+`participant A@{ "type": "queue" }` は受理します（詳しくは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [test: no-break space between the id of a participant and its data block]
 [test: byte order mark between the id of a participant and its data block]

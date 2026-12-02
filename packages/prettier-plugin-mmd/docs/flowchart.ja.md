@@ -1553,6 +1553,10 @@ flowchart LR
 
 それ以外の辺の id の前には、空白を 1 つ置きます（`=a`、`~~a`、`.a`、`x-a`、
 `x~~~a` など）。
+形の閉じ括弧の後では、対象にする版の一部が、接する形の `A[x]e1@--> B` を拒否し、
+`A[x] e1@--> B` を受理するからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
 

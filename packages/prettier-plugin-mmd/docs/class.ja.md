@@ -744,12 +744,24 @@ mermaid.js のドキュメントの書き方のとおり、空白を 1 つずつ
 [fixture: arrow-spacing/whitespace-runs-collapsed]
 
 矢印の関係の端と線はそれぞれトークンで、間に空白を書けますが、
-1 つの矢印として接した形で印字します。
+その間に空白やタブだけがある場合は、1 つの矢印として接した形で印字します。
+`<| -- *` の中の空白は、矢印の両端を、それらが属する線から離して見せるからです。
 `A <|  --  * B` は `A <|--* B` になります。
 
 [fixture: arrow-spacing/spaced]
 [fixture: arrow-spacing/end-or-line-apart-joined]
+[fixture: arrow-spacing/tabs-between-arrow-tokens]
+[fixture: arrow-spacing/end-and-line-at-eof]
+
+このトークンの間のディレクティブや無視される `;` は、
+[ディレクティブ](#ディレクティブ)に従います。
+隙間の U+2028 と U+2029 は、その場所に残します。
+
 [fixture: arrow-spacing/directive-between-arrow-tokens]
+[fixture: arrow-spacing/unclosed-directive-between-arrow-tokens]
+[fixture: arrow-spacing/ignored-semicolon-between-arrow-tokens]
+[test: U+2028 between a class relation end and its line]
+[test: U+2029 between a class relation line and its end]
 
 入力
 ([arrow-spacing/spaced-input.mmd](../tests/fixtures/class/arrow-spacing/spaced-input.mmd)):
