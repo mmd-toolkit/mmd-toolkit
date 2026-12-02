@@ -1976,10 +1976,20 @@ quadrant/db-acc-descr-comment-kept]
 | `\u2028T`                                  | `T`                                                                  | as written                                          |
 | `\u2029T`                                  | `T`                                                                  | as written                                          |
 
-A directive that is not closed in a title takes the rest of the text.
+A directive that is not closed in a title takes the text after it as in
+[A line that a directive that is not closed joins](#a-line-that-a-directive-that-is-not-closed-joins):
+a word after it, also on the next line, is its argument, and the text after that
+word goes on the line of the title, as `a, b` does after `axis` in a radar
+chart; where the text after it does not start with a word character, as `"a": 1`
+in a pie chart, it takes that text up to the next U+2028 or U+2029, after which
+the text goes on the line of the title, or else the rest of the text.
 `title T %%{x` and `title T%%{x` are not changed in any type. The second table
 gives what the whitespace before it prints, by whether a statement follows the
 title or the text ends there.
+
+[test: pie title: U+2028 after the free-text argument of a directive that is not
+closed, before two lines] [test: pie title: U+2029 after the free-text argument
+of a directive that is not closed, before two lines]
 
 | Written after `title ` | Before a statement                                                                                                                                                             | At the end of the text                                                                                                                                                         |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -6855,9 +6865,10 @@ a line break, and `A { }`.
 [fixture: er/attribute-blocks/written-line-unclosed-directive]
 
 A directive with a free-text argument, such as `init`, and no `}%%` extends to
-the end of the text (the specification's
+the next U+2028 or U+2029 (see below), or else to the end of the text (the
+specification's
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is)), so
-everything after it is printed as written, as part of the directive:
+everything after it up to there is printed as written, as part of the directive:
 `A --> B %%{init: {};` is formatted up to the directive and the lines after it
 stay as they are. A directive whose argument is a word, such as `%%{wrap foo;`,
 ends after the word, and the lines after it are formatted.
@@ -6865,16 +6876,59 @@ ends after the word, and the lines after it are formatted.
 [fixture: flowchart/directives/unclosed-free-text-takes-the-rest] [fixture:
 flowchart/directives/unclosed-word-argument-stops-after-word]
 
-Whitespace that holds a U+2028 or U+2029 is printed as written, with the
-directive, wherever the directive stands. The free text of the argument stops
-before such a character, which is no whitespace to it, and the directive takes
-the whitespace after it; with the character printed as a space, the argument
-would reach past it, and take the statements that follow, up to the next `}%%`
-or the end of the text. `class A%%{init: {}`, a space, U+2028, `class D`, and
-`class B` declare the classes `AclassD` and `B`, and with a space in place of
-the U+2028, only `A`.
+In a description block `accDescr { ... }` of any diagram type, the line of such
+a directive is a line inside the block, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one level deeper
+than the line that opens the block, except where the node of a subgraph holds
+its indentation (see
+[Accessibility statements](./er.md#accessibility-statements) of ER), and what
+goes on its line stays as written. With a line `a`, a line `%%{x`, a line `b`,
+and a line `}`, the argument is `b`, and the `}` goes on the line of the
+directive. With a line `%%{x` and then a line `}`, the `}` is no word, so the
+argument is free text that takes the `}` and the text after it up to the next
+U+2028 or U+2029, or else the rest of the text, and the block is not closed:
+flowchart, swimlane, agentflow, sequence, state, and xychart read it as a block
+with an empty description, treeView reads `accDescr {` as the name of a node,
+and the other diagram types reject it. The released version keeps every line of
+the block after the opening line as written where the `}` goes on the line of
+the directive. Where the directive takes the `}`, it prints the line of the
+directive at the level of the statement, and agentflow keeps the block as
+written. Rule 1 gives neither.
+
+[fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
+[fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
+[fixture:
+er/accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+[fixture: flowchart/directives/compat-unclosed-directive-takes-the-closer]
+[fixture:
+flowchart/directives/swimlane-compat-unclosed-directive-takes-the-closer]
+[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer-kept]
+[fixture: sequence/directives/compat-unclosed-directive-takes-the-closer]
+[fixture: state/directives/compat-unclosed-directive-takes-the-closer] [fixture:
+xychart/directives/compat-unclosed-directive-takes-the-closer]
+
+After a free-text argument, whitespace that holds a U+2028 or U+2029 is printed
+as written, with the directive, wherever the directive stands. The free text of
+the argument stops before such a character, which is no whitespace to it, and
+the directive takes the whitespace after it; with the character printed as a
+space, the argument would reach past it, and take the statements that follow, up
+to the next `}%%` or the end of the text. `class A%%{init: {}`, a space, U+2028,
+`class D`, and `class B` declare the classes `AclassD` and `B`, and with a space
+in place of the U+2028, only `A`.
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
+
+After a word argument, such a character at the end of a line is whitespace to
+the directive, as a space and a line break are, and the next line goes on the
+line of the directive either way: `A->>B: x %%{wrap foo`, U+2028, a line break,
+and `B->>A: y` of a sequence diagram read as they do without the U+2028.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops it, as it drops
+any whitespace at the end of a line. The released version keeps it as written,
+which rule 1 does not give.
+
+[test: U+2028 after a directive that is not closed] [test: U+2029 after a
+directive that is not closed] [test: U+2028 after a directive that is not
+closed, before two lines]
 
 ## A `;` that the line rule ignores before the value of its statement
 
