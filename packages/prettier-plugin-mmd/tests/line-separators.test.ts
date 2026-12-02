@@ -46138,6 +46138,43 @@ describe("the exceptions to the rule for a line that a comment line after a line
   })
 })
 
+describe("titles of one directive at line boundaries", () => {
+  it.each([
+    [
+      "pie title with U+2028 before its only directive and a statement after it",
+      'pie\ntitle \u2028%%{x}%%\n"a": 1\n',
+      'pie\n  title %%{x}%%\n  "a": 1\n',
+    ],
+    [
+      "pie title with U+2029 before its only directive and a statement after it",
+      'pie\ntitle \u2029%%{x}%%\n"a": 1\n',
+      'pie\n  title %%{x}%%\n  "a": 1\n',
+    ],
+    [
+      "pie title with U+2028 before its only directive at the end of the text",
+      "pie\ntitle \u2028%%{x}%%\n",
+      "pie\n  title %%{x}%%\n",
+    ],
+    [
+      "pie title with U+2029 before its only directive at the end of the text",
+      "pie\ntitle \u2029%%{x}%%\n",
+      "pie\n  title %%{x}%%\n",
+    ],
+    [
+      "quadrant title with U+2028 before its only directive at the end of the text",
+      "quadrantChart\ntitle \u2028%%{x}%%\n",
+      "quadrantChart\n  title %%{x}%%\n",
+    ],
+    [
+      "quadrant title with U+2029 before its only directive at the end of the text",
+      "quadrantChart\ntitle \u2029%%{x}%%\n",
+      "quadrantChart\n  title %%{x}%%\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("title and composite-head boundaries beside hidden forms", () => {
   it.each([
     [

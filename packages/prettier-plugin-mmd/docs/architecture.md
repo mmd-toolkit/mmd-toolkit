@@ -19,8 +19,12 @@ the first statement its line. A header at column one is easier to find than an
 indented one. Keep empty bodies. Hidden boundaries and protected header/body
 segments take precedence, though
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-the first statement of `architecture-beta%%{}%% group a` its line below the
-header, which the released version does not print; never invent a glued keyword.
+this gap the form printed by [sequence](./sequence.md#statements-one-per-line)
+and [ER](./er.md#statements-one-per-line) diagrams, placing the first statement
+of `architecture-beta%%{}%% group a` and its hidden prefix below the header; the
+released version does not print that form; never invent a glued keyword.
+
+[fixture: architecture/hidden-boundaries/header-and-statement]
 
 [fixture: architecture/header/header-empty]
 

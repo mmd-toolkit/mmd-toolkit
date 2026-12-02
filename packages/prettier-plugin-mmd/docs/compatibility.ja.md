@@ -1918,6 +1918,20 @@ U+2028 か U+2029 の前にディレクティブやテキストがある行、�
 上の最初の表は、その行 `\u2028%%{x}%%` と `\u2029%%{x}%%` だけを、
 文がすぐ後に続くか、そこでテキストが終わるときに示します。
 U+2028 か U+2029 を含むほかの形は示しません。
+その 2 行の Langium と quadrant の列では、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の、
+行の最後の単位の後のディレクティブについての段落により、
+最後のディレクティブの前に空白 1 つを置き、行末のその後には何も置きません。
+
+[test: pie title with U+2028 before its only directive and a statement after it]
+[test: pie title with U+2029 before its only directive and a statement after it]
+[test: pie title with U+2028 before its only directive at the end of the text]
+[test: pie title with U+2029 before its only directive at the end of the text]
+[test: quadrant title with U+2028 before its only directive at the end of the text]
+[test: quadrant title with U+2029 before its only directive at the end of the text]
+[test: U+2028 before the directive of a title of directives only]
+[test: U+2029 before the directive of a title of directives only]
+
 ほかの形について、リリース済みの版が印字する形は、決めるまで変えません。
 （[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)）。
 info は、空行、空白だけの行、

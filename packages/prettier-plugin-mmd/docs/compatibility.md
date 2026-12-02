@@ -1811,8 +1811,22 @@ the title are outside the table, and no form of this table is stated for them. A
 title of a directive without a comment is outside this table: the first table
 above states its rows `\u2028%%{x}%%` and `\u2029%%{x}%%`, where a statement
 follows the title directly or the text ends after it, and no other form of it
-that holds a U+2028 or a U+2029. The forms that the released version prints for
-the others stay until they are decided (see
+that holds a U+2028 or a U+2029. In the Langium and quadrant columns of those
+two rows, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space before the final directive and none after it at the end of the line, as in
+its paragraph on a directive after the last unit of a line.
+
+[test: pie title with U+2028 before its only directive and a statement after it]
+[test: pie title with U+2029 before its only directive and a statement after it]
+[test: pie title with U+2028 before its only directive at the end of the text]
+[test: pie title with U+2029 before its only directive at the end of the text]
+[test: quadrant title with U+2028 before its only directive at the end of the
+text] [test: quadrant title with U+2029 before its only directive at the end of
+the text] [test: U+2028 before the directive of a title of directives only]
+[test: U+2029 before the directive of a title of directives only]
+
+The forms that the released version prints for the others stay until they are
+decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 An info diagram rejects a statement after an empty line, a line of spaces, or a
 line of a directive (mermaid.js rejects it too), so the rows that put a
