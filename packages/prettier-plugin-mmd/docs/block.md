@@ -1062,9 +1062,12 @@ a-tab-after-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
 [test: block:
 a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-line-break-join-is-lower-case]
 
-Joining comment regions retain their original layout: replacing the U+2028
-between `block: G` and `%% c` with an ASCII space makes the pinned mermaid.js
-read `%%` and `c` as two extra nodes in the composite.
+Joining comment regions retain their original layout. Every version that counts
+draws another figure when the U+2028 between `block: G` and `%% c` is an ASCII
+space (`%%` and `c` become two extra nodes in the composite), and the same
+figure when it is a line break. No rule gives the printed form of that U+2028,
+so the form that the released version prints stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [test: block: ls-comment-after-composite-head-name]
 
