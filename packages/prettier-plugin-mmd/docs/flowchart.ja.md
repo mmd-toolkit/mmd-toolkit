@@ -3649,8 +3649,7 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 方向のない見出し（`flowchart`、`graph`、
 `flowchart-elk` だけ）は書かれたまま印字しますが、
 [規則 3](./printed-form.ja.md#3-綴り)が与えるのは `TD` です。
-mermaid.js の文書の例は、方向のない見出しを 1 回（設定の頁で）書き、
-ほかのすべてに方向を書いています。
+mermaid.js の文書の例に、方向のない見出しはありません。
 数える版は、`TD` があってもなくても同じ図を描きます。
 ただし、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
