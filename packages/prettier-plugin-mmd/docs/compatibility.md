@@ -7454,7 +7454,7 @@ of the `{`, which rule 1 does not give, and every version that counts draws the
 two forms the same. Text on the line of the `{` is spaced as any other token.
 This holds in every diagram type that has the block. In a flowchart, an opening
 line that holds a U+2028 or a U+2029 stays as written; no rule gives a form for
-it, and the form that the released version prints stays until it is decided (see
+it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
