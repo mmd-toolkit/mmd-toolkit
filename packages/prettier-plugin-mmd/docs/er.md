@@ -2121,9 +2121,11 @@ er/lex-acc-title-line-feed-after-colon] [fixture:
 multi-line-statements/acc-colon-and-brace-joined]
 
 Later text lines of an ordinary `accDescr { ... }` block stand one level inside
-its statement, replacing only ASCII spaces and tabs immediately after LF. The
-description setter drops that indentation; line breaks and directive interiors
-stay written (see
+its statement, replacing only ASCII spaces and tabs immediately after LF.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. The description setter
+drops that indentation; line breaks and directive interiors stay written (see
 [Description block indentation](./compatibility.md#description-block-indentation),
 which states the level and why replacing the indentation keeps the Db). Keep
 line breaks and interior blank lines, and the whitespace at the end of each line
@@ -2230,16 +2232,16 @@ and usecase.
 [test: accessibility revisions: er empty-description-nbsp]
 
 Blocks with comments or directives keep their line breaks and complete contents,
-while ordinary standalone trivia aligns inside the block. Rule 1 does not decide
-the depth of these comment lines at a block boundary, so
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-decides their depth, as [flowchart](./flowchart.md#multi-line-values) keeps the
-comment lines of a block without text and puts them one level inside the block.
-Its `}` stands at the level of the `accDescr`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block. A block that holds
-a directive is another case: [flowchart](./flowchart.md#multi-line-values),
+while ordinary standalone trivia aligns inside the block.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
+lines one level inside the block, as lines inside a block whose indentation the
+Db does not hold, also in a block without text, as
+[flowchart](./flowchart.md#multi-line-values) does. Its `}` stands at the level
+of the `accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the closer that level where the opening `{` stands on the statement's
+line, as Prettier prints the closing line at the level of the line that opens a
+block. A block that holds a directive is another case:
+[flowchart](./flowchart.md#multi-line-values),
 [xychart](./xychart.md#empty-description-blocks), and
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
 breaks, but their documents give that form no reason, and it is a question of
