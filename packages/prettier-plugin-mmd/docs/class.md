@@ -337,7 +337,10 @@ delimiters: `class S<<i>>` and `class S <<  i  >>` are printed `class S <<i>>`,
 and `<<interface>>Class01` and `<< interface>>Class01` are printed
 `<<interface>> Class01`. No rule gives these spaces, since the rows of rule 1
 name no mark of this kind (`<<` and `>>` are neither a mark between two things
-nor parentheses or square brackets), so the form that the released version
+nor parentheses or square brackets). Rule 2 gives no form either: the one other
+form for the same gap, the mark of a pseudostate after a name in a state diagram
+(`state f1 <<fork>>`), has no reason of its own that names a rule (see
+[Pseudostates](./state.md#pseudostates)). So the form that the released version
 prints stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 mermaid.js trims the text of an annotation outside a body, so every spelling
