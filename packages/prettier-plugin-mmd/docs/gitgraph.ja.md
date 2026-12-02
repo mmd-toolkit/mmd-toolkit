@@ -298,15 +298,10 @@ gitGraph
 
 ### Messages
 
-導入語のない引用メッセージと明示した `msg:` の形を、
-空値や反復も含めて保持します。
-`commit "bare" msg:"explicit" "last"` から `"bare"` を削除すると、
-対象にするすべての版が異なる図を描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+導入語のない引用メッセージと明示した `msg:` の形を保持します。
+空値や反復も保持します。
 導入の形は書かれたまま保持します。
-Db の要約にはメッセージ本文がないため、要約の一致は描画の一致を示しません。
+Db の要約にメッセージ本文がなくても、一致を理由に変更や削除はしません。
 
 [fixture: gitgraph/messages/message-forms]
 [fixture: gitgraph/messages/message-empty]
