@@ -918,6 +918,58 @@ where a form is kept for one of them.
 | [treeView](./treeview.md#description-blocks)             | no                                                | none                                      | as written; rule 1 gives none | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
 | [Wardley](./wardley.md#accessibility)                    | no                                                | none                                      | as written; rule 1 gives none | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
 
+In the diagram types of the table where neither the Db nor the figure of a
+version that counts holds the whitespace, the released version keeps the
+whitespace as written also in the places below, where it meets another rule. The
+table gives each place, what is written there, and what the rules give.
+
+| Place                                                             | Written                                                     | What the rules give                                                                                                         |
+| ----------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | Rule 1 gives one space before the directive, as the row A comment after something on its line gives before a block comment. |
+| After a directive that closes on the line, at the end of the line | `x`, a space, `%%{init: {}}%%`, and two spaces              | Rule 1 gives none after the directive at the end of the line, as the same row does after a block comment.                   |
+| After a `;` that the line rule ignores, at the end of the line    | `style:#x;` and two spaces, and `style:#x;;` and two spaces | Rule 1 gives the end of a line the form none.                                                                               |
+| Before a `;` that the line rule ignores                           | `style:#x`, two spaces, and `;`                             | No rule gives it a form.                                                                                                    |
+| At the end of the text on the line of the `{`                     | `accDescr {x` and two spaces                                | Rule 1 gives the end of a line the form none.                                                                               |
+| Before a U+2028 or a U+2029                                       | `a`, two spaces, a U+2028, and `b`                          | No rule gives it a form: it is not at the end of a line, since neither ends a line of the text.                             |
+
+[fixture:
+architecture/description-blocks/block-trailing-before-closed-directive]
+[fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
+[fixture: info/description-blocks/block-trailing-before-closed-directive]
+[fixture: packet/description-blocks/block-trailing-before-closed-directive]
+[fixture: radar/description-blocks/block-trailing-before-closed-directive]
+[fixture: railroad/description-blocks/block-trailing-before-closed-directive]
+[fixture: treemap/description-blocks/block-trailing-before-closed-directive]
+[fixture: treeview/description-blocks/block-trailing-before-closed-directive]
+[fixture: wardley/accessibility/block-trailing-before-closed-directive]
+[fixture: architecture/description-blocks/block-trailing-semicolon] [fixture:
+cynefin/description-blocks/block-trailing-semicolon] [fixture:
+info/description-blocks/block-trailing-semicolon] [fixture:
+packet/description-blocks/block-trailing-semicolon] [fixture:
+radar/description-blocks/block-trailing-semicolon] [fixture:
+railroad/description-blocks/block-trailing-semicolon] [fixture:
+treemap/description-blocks/block-trailing-semicolon] [fixture:
+treeview/description-blocks/block-trailing-semicolon] [fixture:
+wardley/accessibility/block-trailing-semicolon] [fixture:
+architecture/description-blocks/block-trailing-text-on-brace-line] [fixture:
+cynefin/description-blocks/block-trailing-text-on-brace-line] [fixture:
+info/description-blocks/block-trailing-text-on-brace-line] [fixture:
+packet/description-blocks/block-trailing-text-on-brace-line] [fixture:
+radar/description-blocks/block-trailing-text-on-brace-line] [fixture:
+railroad/description-blocks/block-trailing-text-on-brace-line] [fixture:
+treemap/description-blocks/block-trailing-text-on-brace-line] [fixture:
+treeview/description-blocks/block-trailing-text-on-brace-line] [fixture:
+wardley/accessibility/block-trailing-text-on-brace-line] [test: accessibility
+blocks: architecture whitespace-before-line-separators-kept] [test:
+accessibility blocks: cynefin whitespace-before-line-separators-kept] [test:
+accessibility blocks: info whitespace-before-line-separators-kept] [test:
+accessibility blocks: packet whitespace-before-line-separators-kept] [test:
+accessibility blocks: radar whitespace-before-line-separators-kept] [test:
+accessibility blocks: railroad whitespace-before-line-separators-kept] [test:
+accessibility blocks: treemap whitespace-before-line-separators-kept] [test:
+accessibility blocks: treeview whitespace-before-line-separators-kept] [test:
+accessibility blocks: wardley whitespace-before-line-separators-kept]
+
 A diagram type that has no such block, or whose block mermaid.js rejects in
 every version that counts, is not in the table. The block of an eventmodeling
 diagram stands on the header line, and the formatter keeps it whole (see

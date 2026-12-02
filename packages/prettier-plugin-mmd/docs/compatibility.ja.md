@@ -957,6 +957,58 @@ Db が持つ空白は書かれたまま残します。
 | [treeView](./treeview.ja.md#description-blocks)         | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: treeview/description-blocks/block-trailing-whitespace]                        |
 | [Wardley](./wardley.ja.md#アクセシビリティ)             | 持たない                     | なし                     | 書かれたまま。規則 1 が与える形は、なし | [fixture: wardley/accessibility/block-trailing-whitespace]                              |
 
+Db
+も数える版の図も空白を持たない図種（上の表で「持たない」と「なし」の図種）では、
+リリース済みの版は、他の規則と出会う次の場所でも、
+その空白を書かれたまま残します。
+表は、場所ごとに、そこに書かれる形と、規則が与える形を示します。
+
+| 場所                                   | 書かれた形                                        | 規則が与える形                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| テキストの後の、その行で閉じる指令の前 | `x`、空白 2 つ、`%%{init: {}}%%`                  | 規則 1 は、指令の前に空白 1 つを与えます。表の「行の中で、何かの後にあるコメント」の行が、ブロックコメントの前に与える形です。 |
+| その行で閉じる指令の後の、行末         | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 規則 1 は、行末の指令の後に何も与えません。同じ行が、ブロックコメントの後に与える形です。                                      |
+| 行の規則が無視する `;` の後の、行末    | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 規則 1 は、行末にあたる所に空白を与えません。                                                                                  |
+| 行の規則が無視する `;` の前            | `style:#x`、空白 2 つ、`;`                        | どの規則も形を与えません。                                                                                                     |
+| `{` と同じ行のテキストの終わり         | `accDescr {x` と空白 2 つ                         | 規則 1 は、行末にあたる所に空白を与えません。                                                                                  |
+| U+2028 や U+2029 の前                  | `a`、空白 2 つ、U+2028、`b`                       | どの規則も形を与えません。空白は行末になく、U+2028 も U+2029 もテキストの行を終わらせません。                                  |
+
+[fixture: architecture/description-blocks/block-trailing-before-closed-directive]
+[fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
+[fixture: info/description-blocks/block-trailing-before-closed-directive]
+[fixture: packet/description-blocks/block-trailing-before-closed-directive]
+[fixture: radar/description-blocks/block-trailing-before-closed-directive]
+[fixture: railroad/description-blocks/block-trailing-before-closed-directive]
+[fixture: treemap/description-blocks/block-trailing-before-closed-directive]
+[fixture: treeview/description-blocks/block-trailing-before-closed-directive]
+[fixture: wardley/accessibility/block-trailing-before-closed-directive]
+[fixture: architecture/description-blocks/block-trailing-semicolon]
+[fixture: cynefin/description-blocks/block-trailing-semicolon]
+[fixture: info/description-blocks/block-trailing-semicolon]
+[fixture: packet/description-blocks/block-trailing-semicolon]
+[fixture: radar/description-blocks/block-trailing-semicolon]
+[fixture: railroad/description-blocks/block-trailing-semicolon]
+[fixture: treemap/description-blocks/block-trailing-semicolon]
+[fixture: treeview/description-blocks/block-trailing-semicolon]
+[fixture: wardley/accessibility/block-trailing-semicolon]
+[fixture: architecture/description-blocks/block-trailing-text-on-brace-line]
+[fixture: cynefin/description-blocks/block-trailing-text-on-brace-line]
+[fixture: info/description-blocks/block-trailing-text-on-brace-line]
+[fixture: packet/description-blocks/block-trailing-text-on-brace-line]
+[fixture: radar/description-blocks/block-trailing-text-on-brace-line]
+[fixture: railroad/description-blocks/block-trailing-text-on-brace-line]
+[fixture: treemap/description-blocks/block-trailing-text-on-brace-line]
+[fixture: treeview/description-blocks/block-trailing-text-on-brace-line]
+[fixture: wardley/accessibility/block-trailing-text-on-brace-line]
+[test: accessibility blocks: architecture whitespace-before-line-separators-kept]
+[test: accessibility blocks: cynefin whitespace-before-line-separators-kept]
+[test: accessibility blocks: info whitespace-before-line-separators-kept]
+[test: accessibility blocks: packet whitespace-before-line-separators-kept]
+[test: accessibility blocks: radar whitespace-before-line-separators-kept]
+[test: accessibility blocks: railroad whitespace-before-line-separators-kept]
+[test: accessibility blocks: treemap whitespace-before-line-separators-kept]
+[test: accessibility blocks: treeview whitespace-before-line-separators-kept]
+[test: accessibility blocks: wardley whitespace-before-line-separators-kept]
+
 そのようなブロックのない図種や、
 数えるどの版でも mermaid.js がブロックを拒否する図種は、表にありません。
 eventmodeling のブロックはヘッダーの行にあり、
