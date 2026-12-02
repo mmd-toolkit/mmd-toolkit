@@ -6532,11 +6532,15 @@ xychart/div-title-digit-after-axis-space-and-directive]
 Ordinary comments and directives between structural parts retain their required
 line breaks without freezing the parts' columns. Continuations and intervening
 standalone trivia use one indentation level inside the statement. Other rules
-keep the layout as written where the Db holds the text with its whitespace,
-where moving a line makes mermaid.js reject the text, and the like. Keep each
-first gap-line tail, including whitespace needed before LF, and keep value and
-directive interiors whole. Joining comment regions, semicolon protections and
-diagram-specific value boundaries still take precedence.
+keep the layout as written where moving a line changes what mermaid.js draws,
+where it makes mermaid.js reject the text, and the like. Where mermaid.js draws
+the same and only the Db holds the text with its whitespace, no rule gives the
+layout unless a kind of exception covers the change, and the released version
+keeps it as written (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Keep each first gap-line tail, including whitespace needed before LF, and keep
+value and directive interiors whole. Joining comment regions, semicolon
+protections and diagram-specific value boundaries still take precedence.
 
 This applies to class and state statements, ER statements, requirement headers,
 fields and statements, and sequence statements other than trivia-separated

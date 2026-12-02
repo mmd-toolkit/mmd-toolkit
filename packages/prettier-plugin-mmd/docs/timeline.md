@@ -473,9 +473,13 @@ before a later event] [test: U+2029 inside a period before a later event]
 
 Comment lines and directive lines between event lines align with the next event
 colon. When the colons use ordinary continuation indentation, these lines use
-that indentation too. Other rules keep the layout as written where the Db holds
-the text with its whitespace, where moving a line makes mermaid.js reject the
-text, and the like. A run of empty lines inside the statement becomes one.
+that indentation too. Other rules keep the layout as written where moving a line
+changes what mermaid.js draws, where it makes mermaid.js reject the text, and
+the like. Where mermaid.js draws the same and only the Db holds the text with
+its whitespace, no rule gives the layout unless a kind of exception covers the
+change, and the released version keeps it as written (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+A run of empty lines inside the statement becomes one.
 
 [fixture: periods-and-events/comment-lines-inside] [fixture:
 periods-and-events/empty-lines-inside] [fixture:
@@ -1236,9 +1240,14 @@ does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written (where the Db holds the text with its whitespace, where moving a line
-makes mermaid.js reject the text, and the like). Joining comment regions keep
-their original layout; semicolon protection follows the joining decision below.
+written (where moving a line changes what mermaid.js draws, where it makes
+mermaid.js reject the text, and the like). Where mermaid.js draws the same and
+only the Db holds the text with its whitespace, no rule gives the layout unless
+a kind of exception covers the change, and the released version keeps it as
+written (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Joining comment regions keep their original layout; semicolon protection follows
+the joining decision below.
 
 [fixture: multi-line-statements/accessibility-trivia-continuations]
 

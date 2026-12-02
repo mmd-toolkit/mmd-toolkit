@@ -1671,8 +1671,11 @@ previous multiline statement layout: continuation and directive lines stand one
 level deeper than the keyword, with their text and authored line breaks
 retained. A line break next to a comment or a directive and the whitespace
 before it stay; in some places another rule also keeps the layout as written
-(where the Db holds the text with its whitespace, where moving a line makes
-mermaid.js reject the text, and the like).
+(where moving a line changes what mermaid.js draws, where it makes mermaid.js
+reject the text, and the like). Where mermaid.js draws the same and only the Db
+holds the text with its whitespace, no rule gives the layout unless a kind of
+exception covers the change, and the released version keeps it as written (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: accessibility/inline-directive-kept] [fixture:
 accessibility/next-line-directive-kept] [fixture:
@@ -1764,15 +1767,18 @@ level inside its top-level statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Inside a flow or global
-body, keep their columns, because the raw text also participates in membership.
-In a flow, mermaid.js reads the text of such a block, without the whitespace at
-its ends, as a node of the flow, with the columns of its later lines, so the
-indentation of the later lines, and a run of empty lines, a line of whitespace
-only, and a directive line between two lines of text, stay as written there,
-since the node holds them; a line that starts with `%%` there is a line of text
-of the node. The indentation of the first line of text and the empty lines, the
-lines of whitespace only, and the directive lines at the start and the end of
-the block are no part of the node:
+body, the released version keeps their columns. In a flow, mermaid.js reads the
+text of such a block, without the whitespace at its ends, as a node of the flow,
+with the columns of its later lines. The figure is the same whatever the
+indentation of the later lines is, and whatever a run of empty lines, a line of
+whitespace only, or a directive line between two lines of text is, and no kind
+of exception covers a change of them, so no rule gives their form, and the
+released version keeps them as written there (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+a line that starts with `%%` there is a line of text of the node. The
+indentation of the first line of text and the empty lines, the lines of
+whitespace only, and the directive lines at the start and the end of the block
+are no part of the node:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the first line
 and those directive lines one level deeper than the line that opens the block
 and leaves out those empty lines, and the released version keeps them as

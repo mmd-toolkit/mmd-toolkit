@@ -823,12 +823,16 @@ does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written (where the Db holds the text with its whitespace, where moving a line
-makes mermaid.js reject the text, and the like). Joining comment regions keep
-their original layout. A `;` does not keep a statement over several lines from
-being joined: no `;` separates statements in a journey, and the first line of
-such a statement holds only its keyword, so joining its lines cannot change
-which `;` the line rule ignores.
+written (where moving a line changes what mermaid.js draws, where it makes
+mermaid.js reject the text, and the like). Where mermaid.js draws the same and
+only the Db holds the text with its whitespace, no rule gives the layout unless
+a kind of exception covers the change, and the released version keeps it as
+written (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Joining comment regions keep their original layout. A `;` does not keep a
+statement over several lines from being joined: no `;` separates statements in a
+journey, and the first line of such a statement holds only its keyword, so
+joining its lines cannot change which `;` the line rule ignores.
 
 [fixture: multi-line-statements/semicolon-value-joined] [fixture:
 multi-line-statements/accessibility-trivia-continuations]
