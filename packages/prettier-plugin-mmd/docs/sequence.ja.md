@@ -1665,7 +1665,7 @@ sequenceDiagram
 ```
 
 ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
-[書かれた字下げより読みやすい形で、
+書かれた字下げより読みやすい形で、
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。
@@ -1716,7 +1716,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 - コメントと、同じ行でその後ろに続くコメント行の間。
   文やブロックの見出しの終わりと、そのようなコメント行の間も同じです。
   図のコメントは、そのコメント行を越えて次の行まで続くため、
-  文字の代わりに改行を置くと、その後の文が文として読まれます。
+  文字の代わりに改行を置くと、その後の文が文として読まれ、空白を置くと、
+  コメント行がその前のテキストに残ります。
+  `A->>B: x`、U+2028、`%% c`、改行、`C->>D: y` は 1 つのメッセージで、
+  U+2028 を空白 1 つか改行に替えると、数える版はどれも違う図を描きます。
 
   [corpus fixture: sequence/lex-hash-comment-across-comment-line]
 
@@ -1753,6 +1756,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
   [test: a `#` comment after U+2028, which joins no lines]
   [test: a `%%` comment line after U+2028, which joins the next line]
+  [test: a `%%` comment line after U+2028 after a message with one space, which joins the next line]
   [test: a `%%` comment line after U+2028 at the end of a block header]
   [test: a `%%` comment line after U+2028 at the end of a participant]
   [test: U+2029 after a comment that a comment line follows]
@@ -2002,7 +2006,7 @@ sequenceDiagram
 ```
 
 ヘッダーより前の指令の行は、1 列目に置きます。
-[書かれた字下げより読みやすい形で、
+書かれた字下げより読みやすい形で、
 その理由は
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 に書きます。
@@ -2122,6 +2126,9 @@ U+2028 を空白 1 つに替えると拒否するからです。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
+コメント行が U+2028 の後にあって次の行につなぐメッセージも、
+書かれたまま残します。
+理由は[行区切り](#行区切り)が述べるとおりです。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、
 最後の行の終わりを `;` が決める場合は、その改行を残します。
