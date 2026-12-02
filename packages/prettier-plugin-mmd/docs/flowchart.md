@@ -2446,14 +2446,21 @@ statement's line, as Prettier prints the closing line of a block. Prettier
 chooses between the two forms: the block stays on its line where the line fits,
 and where the line would still be too long up to the `{` (a long text of the
 node stands before it), the lines would not shorten what is too long, so the
-block stays.
+block stays, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+which splits a block only where the lines read better than the one line.
 
 [fixture: data-blocks/long-split] [fixture:
-data-blocks/long-prefix-too-long-kept]
+data-blocks/long-prefix-too-long-kept] [fixture: data-blocks/one-line-padded]
+[fixture: data-blocks/long-surrounding-trivia]
 
 The width of the line is the width that Prettier measures, in which a tab counts
 for nothing, so a line with tabs can be wider on the screen than it measures and
-stay on its line.
+stay on its line, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+which splits a block only where the lines read better than the one line.
 
 [fixture: data-blocks/long-tabs-not-counted]
 
@@ -2474,7 +2481,11 @@ the spaces and tabs at their ends: only the whitespace, the line breaks and the
   [fixture: sequence/whitespace-between-tokens/data-block-long-kept] [fixture:
   usecase/native-metadata/long-block-kept]
 
-- `tabWidth` is not zero, as for a block of several lines;
+- `tabWidth` is not zero, as for a block of several lines: at zero the block
+  stays on one line, a form decided under
+  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+  which splits a block only where the lines read better than the one line;
 
   [fixture: data-blocks/long-zero-width-kept]
 
@@ -2490,13 +2501,20 @@ the spaces and tabs at their ends: only the whitespace, the line breaks and the
 - it is the only block of its statement and the last thing in it, on the first
   line of the statement: text after its `}` would stand after the `}` on a line
   of its own, which changes the form of the block, and the first line supplies
-  the level of the statement;
+  the level of the statement; these limits are part of a form decided under
+  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+  which splits a block only where the lines read better than the one line;
 
   [fixture: data-blocks/long-text-after-kept] [fixture:
-  data-blocks/long-two-blocks-kept]
+  data-blocks/long-two-blocks-kept] [fixture:
+  data-blocks/long-continuation-kept]
 
 - it has at least two entries: the lines of a single entry would not shorten the
-  line, and only add lines;
+  line, and only add lines, so the block stays on one line, a form decided under
+  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+  which splits a block only where the lines read better than the one line;
 
   [fixture: data-blocks/long-one-entry-kept]
 

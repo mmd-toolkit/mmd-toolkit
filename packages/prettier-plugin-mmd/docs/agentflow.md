@@ -1904,10 +1904,12 @@ cb
 
 Reuse [Chains](./flowchart.md#chains) and
 [Line wrapping](./flowchart.md#line-wrapping): author-chosen statement
-boundaries stay, and `printWidth` never redistributes links. Keep long lines,
-except that a data block on one line whose line is wider than `printWidth`
-prints on lines under the conditions of [Metadata blocks](#metadata-blocks), a
-form decided under
+boundaries stay, and `printWidth` never redistributes links. Keep long lines
+under [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have),
+which gives a gap of a kind that Prettier does not have the
+[form printed in flowcharts](./flowchart.md#line-wrapping), except that a data
+block on one line whose line is wider than `printWidth` prints on lines under
+the conditions of [Metadata blocks](#metadata-blocks), a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form); keep
 explicit split statements, repetitions and source order. Agentflow routing,
 generated ids and completion-order containers make that order observable. Domain
