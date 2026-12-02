@@ -143,6 +143,14 @@ journey には文を区切るものがなく（diagrams/journey.md、図と文�
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
 同じ行の 2 つの文の間のディレクティブは、後ろの文と一緒に置きます。
+指令の前にある、空でない 1 行の説明ブロックは、
+[規則 3](./printed-form.md#3-a-spelling)によってコロンの形にします。
+この規則は、固定された mermaid.js の例で、
+ほかのどの形よりも 2 倍以上使われる綴りを選びます。
+例はコロンの形を 3 回使い、1 行のブロックは使っていません。
+数え方は、
+[1 行の説明ブロック](./compatibility.md#a-description-block-on-one-line)
+を参照してください。
 
 [fixture: statements-one-per-line/directive-after-statement]
 

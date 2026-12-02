@@ -2467,9 +2467,13 @@ compaction, retain the `;` and use the empty block layout.
 description-blocks/block-ignored-semicolon-interior]
 
 For blocks that keep their braces, put one space between `accDescr` and `{`,
-even when originally touching, to distinguish the keyword from its body.
-Prettier puts one space before the brace that opens a block, so plain whitespace
-between `accDescr` and `{` becomes one space under
+even when originally touching, to distinguish the keyword from its body; for
+`accDescr%%{init: {}}%%{│}`, however, [rule 3](./printed-form.md#3-a-spelling)
+gives `accDescr%%{init: {}}%%: │`, since it takes the spelling used at least
+twice as often as any other in the documentation of the pinned mermaid.js (three
+colon descriptions and no equivalent one-line blocks), and the released version
+does not print that form. Prettier puts one space before the brace that opens a
+block, so plain whitespace between `accDescr` and `{` becomes one space under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join plain opener
 whitespace, align ordinary body lines one step inside the statement, and
 preserve trivia contents. A separate `}` aligns with its statement.
