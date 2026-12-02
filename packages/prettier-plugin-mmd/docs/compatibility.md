@@ -3962,6 +3962,31 @@ directive that holds a line break, and the same text without the directive]
 [test: the right label of an axis of a quadrant chart that starts with a
 directive that holds a line break, and the same text without the directive]
 
+A member in the body of a class diagram stands in that table for the space after
+the directive: the line printed there has one space after it, and the line of
+the text without the directive has none after its indentation.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space. The
+directive is a block comment that stands before the member on its line, and
+Prettier prints one space between a block comment and what it stands before: it
+prints `f( /* c */ a )` as `f(/* c */ a);`. So the spaces that were written
+after the directive are printed as one space, also after the last of two
+directives with a space between them and after a directive that holds a line
+break: `%%{x}%%`, two spaces, and `+x  y` is printed `%%{x}%% +x y`;
+`%%{x}%% %%{y}%% +x  y` is printed `%%{x}%% %%{y}%% +x y`; and `%%{init: {`, a
+line break, and `}}%% +x  y` is printed with `}}%% +x y` on its second line.
+mermaid.js takes the directive out before it reads the line, and the whitespace
+at the start of the line of a member is no part of the member, so it reads the
+same member with one space after the directive, with several, and with none: the
+Db of 12.3.0 has the same member, but for the run of spaces inside it, which the
+formatter prints as one space, and 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
+draw the same figure from the three.
+
+[test: two spaces after a directive at the start of a member of a class diagram]
+[test: two directives with a space between them at the start of a member of a
+class diagram] [test: a directive that holds a line break at the start of a
+member of a class diagram] [test: runs after a directive at the start of a
+member of a class diagram]
+
 The written text and the printed text of each cell that is not as written were
 drawn, for a text of each row and each character named above, with the versions
 that count for its diagram type, and the SVG was the same without the generated

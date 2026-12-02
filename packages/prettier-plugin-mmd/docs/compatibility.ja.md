@@ -3903,6 +3903,35 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
 [test: the right label of an axis of a quadrant chart that starts with a directive that holds a line break, and the same text without the directive]
 
+class diagram の本体のメンバーは、ディレクティブの後ろの空白のために、
+その表に載っています。
+そこで印字する行は、ディレクティブの後ろに空白を 1 つ置き、
+ディレクティブのないテキストの行は、字下げの後ろに空白を置かないからです。
+この空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+ディレクティブは、行でメンバーの前に立つブロックコメントです。
+Prettier は、ブロックコメントと、その後ろに立つものの間に、
+空白を 1 つ印字します。
+`f( /* c */ a )` は `f(/* c */ a);` と印字します。
+そのため、ディレクティブの後ろに書かれた空白が 1 つでも 2 つ以上でも、
+空白 1 つに印字します。
+空白をはさんだ 2 つのディレクティブの最後の後ろでも、
+改行を含むディレクティブの後ろでも同じです。
+`%%{x}%%`、空白 2 つ、`+x  y` は `%%{x}%% +x y` と印字します。
+`%%{x}%% %%{y}%% +x  y` は `%%{x}%% %%{y}%% +x y` と印字します。
+`%%{init: {`、改行、`}}%% +x  y` は、2 行目を `}}%% +x y` と印字します。
+mermaid.js は、行を読む前にディレクティブを外します。
+メンバーの行の先頭の空白は、メンバーの一部ではありません。
+そのため、ディレクティブの後ろが空白 1 つでも、いくつかでも、なくても、
+同じメンバーを読みます。
+12.3.0 の Db のメンバーは同じで、違うのは中の空白の連なりだけです。
+その連なりは、整形器が空白 1 つに印字します。
+10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は、この 3 つの形から同じ図を描きます。
+
+[test: two spaces after a directive at the start of a member of a class diagram]
+[test: two directives with a space between them at the start of a member of a class diagram]
+[test: a directive that holds a line break at the start of a member of a class diagram]
+[test: runs after a directive at the start of a member of a class diagram]
+
 書かれたテキストと、書かれたままではないセルの印字したテキストを、
 各行のテキスト 1 つと上に挙げた各文字について、その図種で数える版で描き、
 SVG は、生成された id とテキストノードの空白を除いて同じでした。
