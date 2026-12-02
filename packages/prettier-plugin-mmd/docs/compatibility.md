@@ -3987,6 +3987,49 @@ class diagram] [test: a directive that holds a line break at the start of a
 member of a class diagram] [test: runs after a directive at the start of a
 member of a class diagram]
 
+In the `title` of a Wardley map and of a railroad diagram, a directive that
+holds a `;` and starts the text is followed by one space, whether nothing,
+spaces, a tab, a no-break space, or a U+2028 was written after it:
+`%%{init: {a;b}}%%A  b`, and the same text with two spaces, a tab, a no-break
+space, or a U+2028 between the directive and `A  b`, are printed
+`%%{init: {a;b}}%% A b`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space. The
+directive is a block comment between the keyword and the text, and Prettier
+prints one space on each side of a block comment between two things: it prints
+`x = a/* c */+b` as `x = a /* c */ + b;`. mermaid.js reads the same title from
+the form with the space and from the form that touches the text, so no reading
+takes the space away: the Db of 12.3.0 is the same, and 11.14.0 (Wardley map) or
+11.16.1 (railroad diagram), 11.17.2, 12.0.0, and 12.3.0 draw the same figure
+from the written forms and from the printed one. With no text after the
+directive, with a comment after it, or after another directive, the line stays
+as written.
+
+[test: the title of a Wardley map that starts with a directive that holds a
+semicolon, and the same text without the directive] [test: the title of a
+railroad diagram that starts with a directive that holds a semicolon, and the
+same text without the directive] [test: nothing after a directive that holds a
+semicolon at the start of the text of a Wardley map] [test: nothing after a
+directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: two spaces after a directive that holds a semicolon at the start of the
+text of a Wardley map] [test: two spaces after a directive that holds a
+semicolon at the start of the text of a railroad diagram] [test: a tab after a
+directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a tab after a directive that holds a semicolon at the start of the text
+of a railroad diagram] [test: a no-break space after a directive that holds a
+semicolon at the start of the text of a Wardley map] [test: a no-break space
+after a directive that holds a semicolon at the start of the text of a railroad
+diagram] [test: a U+2028 after a directive that holds a semicolon at the start
+of the text of a Wardley map] [test: a U+2028 after a directive that holds a
+semicolon at the start of the text of a railroad diagram] [test: a directive
+that holds a semicolon and no text after it in the title of a Wardley map]
+[test: a directive that holds a semicolon and no text after it in the title of a
+railroad diagram] [test: a directive that holds a semicolon and a comment after
+it in the title of a Wardley map] [test: a directive that holds a semicolon and
+a comment after it in the title of a railroad diagram] [test: a directive that
+holds a semicolon after another directive at the start of the text of a Wardley
+map] [test: a directive that holds a semicolon after another directive at the
+start of the text of a railroad diagram]
+
 The written text and the printed text of each cell that is not as written were
 drawn, for a text of each row and each character named above, with the versions
 that count for its diagram type, and the SVG was the same without the generated

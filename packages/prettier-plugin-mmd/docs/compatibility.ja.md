@@ -3932,6 +3932,45 @@ mermaid.js は、行を読む前にディレクティブを外します。
 [test: a directive that holds a line break at the start of a member of a class diagram]
 [test: runs after a directive at the start of a member of a class diagram]
 
+Wardley map と railroad diagram の `title` では、`;` を含み、
+テキストの先頭にあるディレクティブの後ろに、何も書かれていなくても、空白、タブ、
+ノーブレークスペース、U+2028 のどれが書かれていても、
+空白を 1 つ置いて印字します。
+`%%{init: {a;b}}%%A  b` と、ディレクティブと `A  b` の間に空白 2 つ、タブ、
+ノーブレークスペース、U+2028 を置いた同じテキストは、
+どれも `%%{init: {a;b}}%% A b` と印字します。
+この空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+ディレクティブは、キーワードとテキストの間にあるブロックコメントです。
+Prettier は、2 つのものの間にあるブロックコメントの両側に、
+空白を 1 つずつ印字します。
+`x = a/* c */+b` は `x = a /* c */ + b;` と印字します。
+mermaid.js は、空白のある形からも、テキストに接する形からも、
+同じ title を読みます。
+空白をなくす読み方はありません。
+12.3.0 の Db は同じで、11.14.0（Wardley map）か 11.16.1（railroad diagram）、
+11.17.2、12.0.0、12.3.0 は、書かれた形からも印字した形からも同じ図を描きます。
+ディレクティブの後ろにテキストがないとき、コメントがあるとき、
+別のディレクティブの後ろにあるときは、その行を書かれたままにします。
+
+[test: the title of a Wardley map that starts with a directive that holds a semicolon, and the same text without the directive]
+[test: the title of a railroad diagram that starts with a directive that holds a semicolon, and the same text without the directive]
+[test: nothing after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: nothing after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: two spaces after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: two spaces after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a tab after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a tab after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a no-break space after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a no-break space after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a U+2028 after a directive that holds a semicolon at the start of the text of a Wardley map]
+[test: a U+2028 after a directive that holds a semicolon at the start of the text of a railroad diagram]
+[test: a directive that holds a semicolon and no text after it in the title of a Wardley map]
+[test: a directive that holds a semicolon and no text after it in the title of a railroad diagram]
+[test: a directive that holds a semicolon and a comment after it in the title of a Wardley map]
+[test: a directive that holds a semicolon and a comment after it in the title of a railroad diagram]
+[test: a directive that holds a semicolon after another directive at the start of the text of a Wardley map]
+[test: a directive that holds a semicolon after another directive at the start of the text of a railroad diagram]
+
 書かれたテキストと、書かれたままではないセルの印字したテキストを、
 各行のテキスト 1 つと上に挙げた各文字について、その図種で数える版で描き、
 SVG は、生成された id とテキストノードの空白を除いて同じでした。
