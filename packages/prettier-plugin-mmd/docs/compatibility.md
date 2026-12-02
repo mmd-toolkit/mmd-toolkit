@@ -8056,23 +8056,15 @@ draws as an accessibility text. A pie chart reads the `%% c` as a comment,
 except that a version that counts reads it, with the whitespace after it, as
 text of the description (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-In a treeView, the whitespace after the comment stays as written, though
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which leaves no
-space or tab at the end of a line, gives the form without it: every version that
-counts reads it as a comment and draws the same with and without the whitespace.
-Before reading the description, mermaid.js removes the directive and consumes
-the remaining whitespace with the opening brace. Spaces after an opening-line
-directive are therefore outside both the directive and the description, so
+In a treeView, the whitespace after the comment stays as written. Before reading
+the description, mermaid.js removes the directive and consumes the remaining
+whitespace with the opening brace. Spaces after an opening-line directive are
+therefore outside both the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
 trailing line whitespace. A directive after the `{` is kept on the line of the
-`{`, though [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts it
-on a line of its own inside the block, one level deeper than the line of the
-`accDescr`, since the lines of a description block are lines inside a block of
-that rule and Prettier moves a block comment after a `{` at the end of a line
-into the block. Every version that counts draws the two forms the same. Text on
-the line of the `{` is spaced as any other token. This holds in every diagram
-type that has the block. In a flowchart, an opening line that holds a U+2028 or
-a U+2029 stays as written.
+`{`. Text on the line of the `{` is spaced as any other token. This holds in
+every diagram type that has the block. In a flowchart, an opening line that
+holds a U+2028 or a U+2029 stays as written.
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]
