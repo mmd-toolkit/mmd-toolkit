@@ -2033,7 +2033,10 @@ YAML と Markdown では残します。
 [fixture: accessibility/next-line-values]
 [fixture: accessibility/empty-block-lines]
 
-複数行に書かれた文は改行を保ちます。
+複数行に書かれた文は改行を保ちますが、`A-->` の次の行に `B` がある場合は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「2 つのものの間に置く、
+ほかの記号」が矢印の両側に空白 1 つずつを与え、1 行の `A --> B` になるものの、
+公開版はこの形を印字しません。
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
 [アクセシビリティ](#accessibility) の説明本文の字下げを除き、
 値の後続行の桁位置は文字だからです。
@@ -2081,7 +2084,11 @@ cb
 [連鎖](./flowchart.ja.md#連鎖)と
 [折り返し](./flowchart.ja.md#折り返し)と同じく、著者が選ぶ文の境界を保ち、
 `printWidth`で辺を再配置しません。
-長い行を保ちますが、1行に書いたデータブロックは、その行が`printWidth`より広く、
+長い行は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従って保ちます。
+Prettier にない種類の隙間には、
+[フローチャートが印字する形](./flowchart.ja.md#折り返し)を使うためです。
+ただし、1行に書いたデータブロックは、その行が`printWidth`より広く、
 [データブロック](#metadata-blocks)の条件を満たすときに、複数行で印字します。
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 明示的に分けた文、反復と原文の順序を保ちます。
@@ -2584,10 +2591,14 @@ Prettier が `return  x;` を `return x;` と印字する形です。
 引用符付きの tooltip が複数行にまたがる場合も同じです。
 tooltip の改行と後続行の桁位置は文字列の値なので、書かれたままにします。
 隙間に改行があるとき、または空の `f(` と `)` の間に改行があるときは、
-文を書かれたまま残します。
+文を書かれたまま残しますが、`click A` の次の行に `cb` がある場合は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「並んで続く値」が、
+対象とコールバック名の間に空白 1 つを与え、1 行の `click A cb` になるものの、
+公開版はこの形を印字しません。
 
 [fixture: click-statements/string-over-lines-keyword-gap]
 [fixture: click-statements/callback-parentheses-over-lines]
+[fixture: multiline-statements-and-values/multiline-click]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA\nclick   A cb\n"`。
 

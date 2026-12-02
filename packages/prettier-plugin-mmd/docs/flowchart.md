@@ -2084,7 +2084,10 @@ statement over several lines is joined as usual, also when it holds a `;`.
 [fixture: accessibility-lines/semicolon-value-kept] [fixture:
 accessibility-lines/neighbour-semicolon-kept]
 
-A `;` alone does not prevent joining.
+A `;` alone does not prevent joining, because
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a key colon no
+whitespace before it and one space after it, including before a value read from
+the next line.
 
 [fixture: accessibility-lines/next-line-semicolon-joined]
 
@@ -2270,11 +2273,15 @@ blocks: swimlane whitespace-before-line-separators-kept]
 
 A statement written over several lines keeps its line breaks, except ordinary
 accessibility colon lines and closed empty description blocks without trivia,
-which join under [Accessibility lines](#accessibility-lines). Each later line of
-other statements stands one level deeper than the first. A line break between
-tokens needs no whitespace at the end of the line, which the printer never
-writes; a sequence diagram, a class diagram, and a state diagram join such lines
-instead, because there a line break counts only after whitespace.
+which join under [Accessibility lines](#accessibility-lines); for `A -->`,
+`B -->`, and `C` on successive lines, however,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+each side of a mark between two things and joins them as `A --> B --> C`, which
+the released version does not print. Each later line of other statements stands
+one level deeper than the first. A line break between tokens needs no whitespace
+at the end of the line, which the printer never writes; a sequence diagram, a
+class diagram, and a state diagram join such lines instead, because there a line
+break counts only after whitespace.
 
 [fixture: multi-line-statements/continuation-in-subgraph] [fixture:
 multi-line-statements/label-over-lines] [fixture:
@@ -2521,14 +2528,21 @@ statement's line, as Prettier prints the closing line of a block. Prettier
 chooses between the two forms: the block stays on its line where the line fits,
 and where the line would still be too long up to the `{` (a long text of the
 node stands before it), the lines would not shorten what is too long, so the
-block stays.
+block stays, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+which splits a block only where the lines read better than the one line.
 
 [fixture: data-blocks/long-split] [fixture:
-data-blocks/long-prefix-too-long-kept]
+data-blocks/long-prefix-too-long-kept] [fixture: data-blocks/one-line-padded]
+[fixture: data-blocks/long-surrounding-trivia]
 
 The width of the line is the width that Prettier measures, in which a tab counts
 for nothing, so a line with tabs can be wider on the screen than it measures and
-stay on its line.
+stay on its line, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+which splits a block only where the lines read better than the one line.
 
 [fixture: data-blocks/long-tabs-not-counted]
 
@@ -2549,7 +2563,11 @@ the spaces and tabs at their ends: only the whitespace, the line breaks and the
   [fixture: sequence/whitespace-between-tokens/data-block-long-kept] [fixture:
   usecase/native-metadata/long-block-kept]
 
-- `tabWidth` is not zero, as for a block of several lines;
+- `tabWidth` is not zero, as for a block of several lines: at zero the block
+  stays on one line, a form decided under
+  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+  which splits a block only where the lines read better than the one line;
 
   [fixture: data-blocks/long-zero-width-kept]
 
@@ -2565,13 +2583,20 @@ the spaces and tabs at their ends: only the whitespace, the line breaks and the
 - it is the only block of its statement and the last thing in it, on the first
   line of the statement: text after its `}` would stand after the `}` on a line
   of its own, which changes the form of the block, and the first line supplies
-  the level of the statement;
+  the level of the statement; these limits are part of a form decided under
+  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+  which splits a block only where the lines read better than the one line;
 
   [fixture: data-blocks/long-text-after-kept] [fixture:
-  data-blocks/long-two-blocks-kept]
+  data-blocks/long-two-blocks-kept] [fixture:
+  data-blocks/long-continuation-kept]
 
 - it has at least two entries: the lines of a single entry would not shorten the
-  line, and only add lines;
+  line, and only add lines, so the block stays on one line, a form decided under
+  [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+  [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+  which splits a block only where the lines read better than the one line;
 
   [fixture: data-blocks/long-one-entry-kept]
 

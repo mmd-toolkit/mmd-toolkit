@@ -425,13 +425,17 @@ space in [flowchart](./flowchart.md#whitespace-between-tokens) and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same gap before a non-null style. Plain maximal separator whitespace may
 cross blank lines; join it even when the literal looks like another row or class
-definition. The AST already owns that text as style. Keep the line breaks in
-separator gaps containing comments/directives and align their standalone trivia
-and style continuation one level inside `classDef`, so the style remains visibly
-attached to its definition. The maximal separator discards this indentation; the
-style value itself is unchanged. Inline native comments that already supply an
-indentation run and semicolon-protected segments of a statement over several
-lines retain their existing columns.
+definition, because
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the one-space gap before a style, as in
+[flowchart](./flowchart.md#whitespace-between-tokens) and
+[ER](./er.md#styles-and-classes) diagrams. The AST already owns that text as
+style. Keep the line breaks in separator gaps containing comments/directives and
+align their standalone trivia and style continuation one level inside
+`classDef`, so the style remains visibly attached to its definition. The maximal
+separator discards this indentation; the style value itself is unchanged. Inline
+native comments that already supply an indentation run and semicolon-protected
+segments of a statement over several lines retain their existing columns.
 
 [fixture: treemap/style-gaps/spaces]
 
@@ -797,10 +801,14 @@ diagram. Text that no part of the layout holds stays as written. A statement
 over several lines whose lines, joined with one space or with nothing, could
 change which `;` the line rule ignores keeps the text of each segment, up to its
 last kept `;`, as written; any other statement over several lines is formatted
-like one on a single line.
+like one on a single line, with the one-space gap before a non-null style that
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+from [flowchart](./flowchart.md#whitespace-between-tokens) and
+[ER](./er.md#styles-and-classes) diagrams.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture: semicolons/protected-class-column]
+[fixture: semicolons/style-gap-joined]
 
 Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line
