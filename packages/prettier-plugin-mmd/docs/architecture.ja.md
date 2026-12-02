@@ -858,7 +858,9 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 のとおり、決めるまでそのままです。
 
 `title %%{x}%%  T  %% c` のコメントの前の隙間は空白 1 つで印字します。
-その空白は `T` と `%% c` を隔て、2 つめの空白は別の境界を表しません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+同じ行の何かの後ろにあるコメントの前に、空白 1 つを与えるためです。
+Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: title/leading-directive-comment-gap]
 
@@ -3417,7 +3419,9 @@ U+2029 のない行です（`title a   b   style:#x;` は `title a b style:#x;`
 [test: a classDef trigger with nothing after the `;` in a title, runs before it, of an architecture diagram]
 
 `title a   b   style:#x;  %% c` のコメントの前の隙間は空白 1 つで印字します。
-その空白は題とコメントを隔て、2 つめの空白は別の境界を表しません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+同じ行の何かの後ろにあるコメントの前に、空白 1 つを与えるためです。
+Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [test: released output that the document does not state: a comment after the `;` that the line rule ignores in a title, of an architecture diagram]
 

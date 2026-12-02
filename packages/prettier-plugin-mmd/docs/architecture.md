@@ -803,9 +803,10 @@ text starts with a directive. The released version prints them as it prints them
 until they are decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
-In `title %%{x}%%  T  %% c`, the gap before the comment is printed as one space:
-that space separates `T` from `%% c`, and a second space marks no further
-boundary.
+In `title %%{x}%%  T  %% c`, the gap before the comment is printed as one space,
+since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before a comment after something on its line, as Prettier prints `x = 1;   // c`
+as `x = 1; // c`.
 
 [fixture: title/leading-directive-comment-gap]
 
@@ -4470,8 +4471,9 @@ classDef trigger with nothing after the `;` in a title, runs before it, of an
 architecture diagram]
 
 In `title a   b   style:#x;  %% c`, the gap before the comment is printed as one
-space: that space separates the title from the comment, and a second space marks
-no further boundary.
+space, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space before a comment after something on its line, as Prettier prints
+`x = 1;   // c` as `x = 1; // c`.
 
 [test: released output that the document does not state: a comment after the `;`
 that the line rule ignores in a title, of an architecture diagram]
