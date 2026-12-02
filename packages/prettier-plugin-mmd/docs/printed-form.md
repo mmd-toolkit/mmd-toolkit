@@ -127,20 +127,25 @@ rules of [Notes](./state.md#notes) align the later lines of a note and those of
 [Data blocks](./eventmodeling.md#data-blocks) the body of a `data` block, the Db
 changes in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
-allows, and the alignment is not the form that this row gives. A line whose
-indentation mermaid.js does not hold in the Db is a line inside a block of this
-row, and it stands one level deeper than the line that opens the block, whatever
-its written indentation, as every line inside a block does. So do the lines
-between the `{` and the `}` of a description block: its text lines, which
-mermaid.js reads without their indentation but for the later lines inside such a
-`subgraph` or `flow`; its comment lines, which it removes with their indentation
-(in an agentflow diagram, a line there that starts with `%%` is a line of text);
-and its directive lines, which it removes, but for those between two lines of
-text inside such a `subgraph` or `flow`, whose indentation stays in the node. So
-do the lines of a description block in the `global` body of an agentflow
-diagram, whose text decides the members of a later flow but whose whitespace
-does not; the first line of the body of a note of a state diagram, which
-mermaid.js reads without its indentation; the lines of the body of an
+allows, and the alignment is not the form that this row gives. Which form such
+lines get is not decided where the aligned form, or the form that keeps the
+nesting of the lines and moves them together, may read better than the written
+one: that question is on the list of undecided forms (D35), and the released
+alignment stays until it is decided (see
+[Where none of these rules gives a form](#4-where-none-of-these-rules-gives-a-form)).
+A line whose indentation mermaid.js does not hold in the Db is a line inside a
+block of this row, and it stands one level deeper than the line that opens the
+block, whatever its written indentation, as every line inside a block does. So
+do the lines between the `{` and the `}` of a description block: its text lines,
+which mermaid.js reads without their indentation but for the later lines inside
+such a `subgraph` or `flow`; its comment lines, which it removes with their
+indentation (in an agentflow diagram, a line there that starts with `%%` is a
+line of text); and its directive lines, which it removes, but for those between
+two lines of text inside such a `subgraph` or `flow`, whose indentation stays in
+the node. So do the lines of a description block in the `global` body of an
+agentflow diagram, whose text decides the members of a later flow but whose
+whitespace does not; the first line of the body of a note of a state diagram,
+which mermaid.js reads without its indentation; the lines of the body of an
 eventmodeling note and of a `data` block that no frame reads, which no field of
 the Db holds; and a comment line among the arguments of a `click` call written
 over lines, which mermaid.js removes with its indentation. The line breaks

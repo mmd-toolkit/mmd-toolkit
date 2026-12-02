@@ -3508,9 +3508,9 @@ states for every diagram type that accepts a block, and keeps the line break
 after a directive that stands between them. Preserve comment/directive-only
 interiors. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
 comment lines of a description block one level inside the block, also in a block
-that holds only comment lines, as lines inside a block whose indentation
-mermaid.js does not draw. A separate `}` stands at the level of the `accDescr`.
-No rule gives the interior of a block that holds a directive:
+that holds only comment lines, as lines inside a block whose indentation the Db
+does not hold. A separate `}` stands at the level of the `accDescr`. No rule
+gives the interior of a block that holds a directive:
 [flowchart](./flowchart.md#multi-line-values),
 [xychart](./xychart.md#empty-description-blocks), and
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
@@ -3521,18 +3521,18 @@ released form stays until it is decided (see
 Ordinary description body and standalone comment lines align one level inside
 the statement: the Db removes indentation after LF, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that level, as
-it gives the lines inside a block whose indentation mermaid.js does not draw.
-Keep line breaks and interior blank lines, and the whitespace at the end of each
-line of text except the last one; a line of whitespace only becomes an empty
-line. Rule 1 keeps the line breaks between the lines of text, since mermaid.js
-keeps them in the value and joining two lines changes the description, and the
-row Blank lines of rule 1 gives the empty lines among them: a run of them
-becomes one, and none stands at the start or the end of the block. The released
-version keeps a run of empty lines and the empty lines at the start and the end
-of the block as written, which that row does not give. The whitespace at the end
-of the last line of text is dropped where the closer stands on a line of its
-own, and is printed as one space where the closer follows it on that line. Align
-a separate opener or closer with the statement.
+it gives the lines inside a block whose indentation the Db does not hold. Keep
+line breaks and interior blank lines, and the whitespace at the end of each line
+of text except the last one; a line of whitespace only becomes an empty line.
+Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
+them in the value and joining two lines changes the description, and the row
+Blank lines of rule 1 gives the empty lines among them: a run of them becomes
+one, and none stands at the start or the end of the block. The released version
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written, which that row does not give. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. Align a
+separate opener or closer with the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment

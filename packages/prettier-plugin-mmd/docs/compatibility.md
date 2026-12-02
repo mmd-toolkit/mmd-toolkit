@@ -6444,7 +6444,7 @@ stands at the level of its statement.
 level where the opening `{` stands on the statement's line, as Prettier prints
 the closing line at the level of the line that opens a block. Rule 1 gives these
 standalone trivia lines their depth too, one level inside the block, as lines
-inside a block whose indentation mermaid.js does not draw.
+inside a block whose indentation the Db does not hold.
 
 [fixture: requirement/empty-description-blocks/in-body-with-comment-line-kept]
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]

@@ -1427,7 +1427,7 @@ with standalone trivia one level inside and its closer at statement level.
 level where the opening `{` stands on the statement's line, as Prettier prints
 the closing line at the level of the line that opens a block. Rule 1 gives these
 standalone trivia lines their depth too, one level inside, as lines inside a
-block whose indentation mermaid.js does not draw.
+block whose indentation the Db does not hold.
 
 [fixture: empty-description-blocks/trivia-continuations]
 

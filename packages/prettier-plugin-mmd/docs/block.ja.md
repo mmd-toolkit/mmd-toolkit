@@ -1452,7 +1452,7 @@ block-beta
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
 規則 1 は、これらの独立した注釈類にも、1 段内側の段を与えます。
-mermaid.js が字下げを描かない、ブロックの中の行だからです。
+Db が字下げを持たない、ブロックの中の行だからです。
 
 [fixture: empty-description-blocks/trivia-continuations]
 

@@ -6563,7 +6563,7 @@ requirement と element の本文内の空の説明ブロックも、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
 規則 1 は、これらの独立した注釈にも、ブロックの 1 段内側の段を与えます。
-mermaid.js が字下げを描かない、ブロックの中の行だからです。
+Db が字下げを持たない、ブロックの中の行だからです。
 
 [fixture: requirement/empty-description-blocks/in-body-with-comment-line-kept]
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]

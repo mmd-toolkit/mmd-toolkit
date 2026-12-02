@@ -2878,16 +2878,17 @@ specification's
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is)), so what
 follows it goes on the line of the directive and is printed as written, as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins).
-Any other argument, as in `%%{init: {}`, runs to the end of the text (see
-[Directives](#directives)), which is then printed as written. In a line `%%{x`,
-a line `b`, and a line `}`, the name of the directive is `x`, its argument is
-`b`, and the `}` goes on the line of the directive with the indentation before
-it. The line of the directive itself is printed as any other directive line of
-the block, as above. The released version keeps that line where it is written
-inside a subgraph, also at the start or the end of the block. Where the closer
-goes on the line of the directive, it also keeps every line of the block after
-the opening line as written, at the top level and inside a subgraph. Rule 1
-gives neither.
+Any other argument, as in `%%{init: {}`, runs to the next U+2028 or U+2029,
+which the directive takes as whitespace, or else to the end of the text (see
+[Directives](#directives)); the directive is printed as written up to there. In
+a line `%%{x`, a line `b`, and a line `}`, the name of the directive is `x`, its
+argument is `b`, and the `}` goes on the line of the directive with the
+indentation before it. The line of the directive itself is printed as any other
+directive line of the block, as above. The released version keeps that line
+where it is written inside a subgraph, also at the start or the end of the
+block. Where the closer goes on the line of the directive, it also keeps every
+line of the block after the opening line as written, at the top level and inside
+a subgraph. Rule 1 gives neither.
 
 [fixture: multi-line-values/accdescr-block-subgraph-raw-membership-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]

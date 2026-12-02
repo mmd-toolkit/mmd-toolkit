@@ -3765,8 +3765,8 @@ their complete source, including in a block that contains only a directive, and
 trivia keeps its shared continuation layout.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
 lines of a description block one level inside the block, also in a block that
-holds only comment lines, as lines inside a block whose indentation mermaid.js
-does not draw. A separate `}` stands at the level of the `accDescr`.
+holds only comment lines, as lines inside a block whose indentation the Db does
+not hold. A separate `}` stands at the level of the `accDescr`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment

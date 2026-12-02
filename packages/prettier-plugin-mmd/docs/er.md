@@ -2234,8 +2234,8 @@ and usecase.
 Blocks with comments or directives keep their line breaks and complete contents,
 while ordinary standalone trivia aligns inside the block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
-lines one level inside the block, as lines inside a block whose indentation
-mermaid.js does not draw, also in a block without text, as
+lines one level inside the block, as lines inside a block whose indentation the
+Db does not hold, also in a block without text, as
 [flowchart](./flowchart.md#multi-line-values) does. Its `}` stands at the level
 of the `accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives the closer that level where the opening `{` stands on the statement's
