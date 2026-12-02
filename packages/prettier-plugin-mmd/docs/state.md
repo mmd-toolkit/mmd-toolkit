@@ -2001,7 +2001,9 @@ continuation indentation when joining would make a direction statement:
 case-insensitively, even after other value text. This preserves the title or
 description instead of changing the diagram's direction. Thus
 `"accTitle:\n direction LR"` prints `"  accTitle:\n    direction LR"`;
-`direction TD` still joins because `TD` is not a state direction.
+`direction TD` still joins because `TD` is not a state direction, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+before a key colon and one space after it, on the line of the key.
 
 [fixture: multi-line-statements/next-line-direction-title] [fixture:
 multi-line-statements/next-line-direction-description] [fixture:
@@ -2021,8 +2023,12 @@ the configured line ending and continuation indentation.
 accessibility revisions: state next-line-direction-nbsp]
 
 So `classDef c` followed by a line `fill:red` is printed as
-`classDef c fill: red`; a line `B --> C` after `classDef a` is a style of `a`,
-not a transition, and the printed text shows it.
+`classDef c fill: red`, since
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the same one-space gap before the first style as in
+[flowchart](./flowchart.md#whitespace-between-tokens) and
+[treemap](./treemap.md#style-gaps) diagrams; a line `B --> C` after `classDef a`
+is a style of `a`, not a transition, and the printed text shows it.
 
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/classdef-takes-next-line]

@@ -2084,7 +2084,10 @@ statement over several lines is joined as usual, also when it holds a `;`.
 [fixture: accessibility-lines/semicolon-value-kept] [fixture:
 accessibility-lines/neighbour-semicolon-kept]
 
-A `;` alone does not prevent joining.
+A `;` alone does not prevent joining, because
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a key colon no
+whitespace before it and one space after it, including before a value read from
+the next line.
 
 [fixture: accessibility-lines/next-line-semicolon-joined]
 
@@ -2270,11 +2273,15 @@ blocks: swimlane whitespace-before-line-separators-kept]
 
 A statement written over several lines keeps its line breaks, except ordinary
 accessibility colon lines and closed empty description blocks without trivia,
-which join under [Accessibility lines](#accessibility-lines). Each later line of
-other statements stands one level deeper than the first. A line break between
-tokens needs no whitespace at the end of the line, which the printer never
-writes; a sequence diagram, a class diagram, and a state diagram join such lines
-instead, because there a line break counts only after whitespace.
+which join under [Accessibility lines](#accessibility-lines); for `A -->`,
+`B -->`, and `C` on successive lines, however,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+each side of a mark between two things and joins them as `A --> B --> C`, which
+the released version does not print. Each later line of other statements stands
+one level deeper than the first. A line break between tokens needs no whitespace
+at the end of the line, which the printer never writes; a sequence diagram, a
+class diagram, and a state diagram join such lines instead, because there a line
+break counts only after whitespace.
 
 [fixture: multi-line-statements/continuation-in-subgraph] [fixture:
 multi-line-statements/label-over-lines] [fixture:

@@ -9780,7 +9780,11 @@ documents of the diagram types say what is theirs:
   does the end of the text. What the next line is depends on the diagram type.
   Where a statement may go on after a line break, the next line is the rest of
   it, and it is printed as written too, for example the rest of an edge in a
-  flowchart, the block of a requirement, and the orientation in an xychart.
+  flowchart, the block of a requirement, and the orientation in an xychart; for
+  a flowchart edge whose later lines are `-->`, an empty line, and `B`, however,
+  [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+  each side of the arrow and joins those lines as `--> B`, which the released
+  version does not print.
 
   [test: a directive line after a comment line after U+2028, and the rest of an
   edge on the next line, in a flowchart] [test: an empty line after a comment

@@ -2033,7 +2033,10 @@ YAML と Markdown では残します。
 [fixture: accessibility/next-line-values]
 [fixture: accessibility/empty-block-lines]
 
-複数行に書かれた文は改行を保ちます。
+複数行に書かれた文は改行を保ちますが、`A-->` の次の行に `B` がある場合は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「2 つのものの間に置く、
+ほかの記号」が矢印の両側に空白 1 つずつを与え、1 行の `A --> B` になるものの、
+公開版はこの形を印字しません。
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
 [アクセシビリティ](#accessibility) の説明本文の字下げを除き、
 値の後続行の桁位置は文字だからです。
@@ -2588,10 +2591,14 @@ Prettier が `return  x;` を `return x;` と印字する形です。
 引用符付きの tooltip が複数行にまたがる場合も同じです。
 tooltip の改行と後続行の桁位置は文字列の値なので、書かれたままにします。
 隙間に改行があるとき、または空の `f(` と `)` の間に改行があるときは、
-文を書かれたまま残します。
+文を書かれたまま残しますが、`click A` の次の行に `cb` がある場合は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「並んで続く値」が、
+対象とコールバック名の間に空白 1 つを与え、1 行の `click A cb` になるものの、
+公開版はこの形を印字しません。
 
 [fixture: click-statements/string-over-lines-keyword-gap]
 [fixture: click-statements/callback-parentheses-over-lines]
+[fixture: multiline-statements-and-values/multiline-click]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA\nclick   A cb\n"`。
 

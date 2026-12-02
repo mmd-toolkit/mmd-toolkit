@@ -686,10 +686,13 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 引用符のない名前は空白やほかの文字を含められます。
 最初の改行の後の名前がすべて、
 文字列か `style-word` として読める引用符のない名前のときは、文を 1 行にします。
-そのような名前は、1 行にしても字句解析器が同じに読みます。
+そのような名前は、1 行にしても字句解析器が同じに読み、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+続けて並ぶ値である 2 つのリストの間に空白 1 つを与えます。
 
 [fixture: styles-and-classes/class-over-lines-joined]
 [fixture: styles-and-classes/class-uppercase-digit-next-line]
+[fixture: styles-and-classes/class-over-lines-quoted-joined]
 
 それ以外のときは改行を残し、続きの行は 1 段深く置きます。
 
