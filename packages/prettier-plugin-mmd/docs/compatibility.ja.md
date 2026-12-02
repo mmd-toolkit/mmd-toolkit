@@ -7558,11 +7558,7 @@ mermaid.js は `{` の後の空白を改行も含めて `{` と一緒に読む�
 `accDescr { ` の後に改行が続くときは、`accDescr {` と印字します。
 `{` の後のコメントやディレクティブは残し、その前の隙間は、
 [トークンの間のディレクティブ](#トークンの間のディレクティブ)に従います。
-ここでは、空白の連続やタブを空白 1 つにし、
-同じ行の先行するものとコメントの間に空白 1 つを置く
-[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
-説明ブロックの行は、この規則のブロックの中の行ではないので、
-ディレクティブはブロックの中へ移りません。
+ここでは、空白の連続やタブを空白 1 つにします。
 行末のディレクティブの後の空白は、`{` の後の空白と同じく落とします。
 コメントの後の空白はコメントの一部なので残します。
 mermaid.js は、説明を読む前にディレクティブを除き、
@@ -7570,6 +7566,13 @@ mermaid.js は、説明を読む前にディレクティブを除き、
 開始行のディレクティブの後の空白は、ディレクティブにも説明にも属さないので、
 行末の空白として除き、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 この形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+`{` の後のディレクティブにも、
+`accDescr` の行より 1 段深いブロックの中の自分の行を与えます。
+説明ブロックの行は、その規則のブロックの中の行であり、Prettier も、
+行末の `{` の後のブロックコメントをブロックの中へ移すためです。
+リリース済みの版は、ディレクティブを `{` の行に残します。
+これは規則 1 が与える形ではなく、数える版のすべてが 2 つの形を同じに描きます。
 `{` の行にある本文は、ほかのトークンと同じように空白を整えます。
 これは、このブロックを持つすべての図種に適用します。
 flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残します。
@@ -7588,8 +7591,11 @@ flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残�
 [fixture: flowchart/multi-line-values/accdescr-block-opener-comment-trailing-kept]
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped]
+[fixture: pie/description-blocks/opener-directive-trailing-dropped]
 [fixture: c4/description-blocks/opener-whitespace-dropped]
+[fixture: c4/description-blocks/opener-directive-trailing-dropped]
 [fixture: agentflow/accessibility/global-description-opener-whitespace-dropped]
+[fixture: agentflow/accessibility/global-description-opener-directive-trailing-dropped]
 [test: flowchart: U+2028 before an opening-line description directive]
 [test: flowchart: U+2029 before an opening-line description directive]
 [test: flowchart: U+2028 after an opening-line description directive]

@@ -7423,21 +7423,24 @@ mermaid.js reads the whitespace after the `{`, line breaks included, with the
 by a line break is printed `accDescr {`. A comment or a directive after the `{`
 stays, with the gap before it as under
 [Directives between tokens](#directives-between-tokens), where a run or a tab
-becomes one space by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-which gives one space before a comment after something on its line (the lines of
-a description block are no lines inside a block of that rule, so the directive
-does not move into the block); the whitespace after a directive at the end of
-the line is left out like the whitespace after the `{`, and the whitespace after
-a comment is part of the comment, so it stays. Before reading the description,
-mermaid.js removes the directive and consumes the remaining whitespace with the
-opening brace. Spaces after an opening-line directive are therefore outside both
-the directive and the description, so
+becomes one space; the whitespace after a directive at the end of the line is
+left out like the whitespace after the `{`, and the whitespace after a comment
+is part of the comment, so it stays. Before reading the description, mermaid.js
+removes the directive and consumes the remaining whitespace with the opening
+brace. Spaces after an opening-line directive are therefore outside both the
+directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
-trailing line whitespace. Text on the line of the `{` is spaced as any other
-token. This holds in every diagram type that has the block. In a flowchart, an
-opening line that holds a U+2028 or a U+2029 stays as written; no rule gives a
-form for it, and the form that the released version prints stays until it is
-decided (see
+trailing line whitespace.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also puts a directive
+after the `{` on a line of its own inside the block, one level deeper than the
+line of the `accDescr`, since the lines of a description block are lines inside
+a block of that rule and Prettier moves a block comment after a `{` at the end
+of a line into the block. The released version keeps the directive on the line
+of the `{`, which rule 1 does not give, and every version that counts draws the
+two forms the same. Text on the line of the `{` is spaced as any other token.
+This holds in every diagram type that has the block. In a flowchart, an opening
+line that holds a U+2028 or a U+2029 stays as written; no rule gives a form for
+it, and the form that the released version prints stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
@@ -7456,9 +7459,12 @@ flowchart/multi-line-values/accdescr-block-opener-comment-trailing-kept]
 [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped] [fixture:
+pie/description-blocks/opener-directive-trailing-dropped] [fixture:
 c4/description-blocks/opener-whitespace-dropped] [fixture:
-agentflow/accessibility/global-description-opener-whitespace-dropped] [test:
-flowchart: U+2028 before an opening-line description directive] [test:
+c4/description-blocks/opener-directive-trailing-dropped] [fixture:
+agentflow/accessibility/global-description-opener-whitespace-dropped] [fixture:
+agentflow/accessibility/global-description-opener-directive-trailing-dropped]
+[test: flowchart: U+2028 before an opening-line description directive] [test:
 flowchart: U+2029 before an opening-line description directive] [test:
 flowchart: U+2028 after an opening-line description directive] [test: flowchart:
 U+2029 after an opening-line description directive]
