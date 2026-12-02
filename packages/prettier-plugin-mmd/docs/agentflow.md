@@ -700,7 +700,10 @@ which can reach a link, a name that ends with `stroke` keeps whether whitespace
 stands between it and the `:`, a run of whitespace becoming one space (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The single space before the colon matches the one after it; the longer run in
-`stroke   : red` lines up no column.
+`stroke   : red` lines up no column. No rule gives the form of a run that puts
+the colons of successive lines in one column, so the form that the released
+version prints, one space, stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
 single-space-gaps/link-style-stroke-before-colon-kept] [fixture:

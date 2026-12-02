@@ -738,8 +738,8 @@ classDiagram
 
 関係の矢印の前後と、各多重度の両側には、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-2 つのものの間にあるほかの記号の両側と、続く値の間に空白を 1 つ与え、
-mermaid.js のドキュメントもそう書くため、空白を 1 つずつ置きます。
+2 つのものの間にあるほかの記号の両側と、続く値の間に空白を 1 つ与えるため、
+空白を 1 つずつ置きます。
 `Customer"1"-->"*"Ticket` は `Customer "1" --> "*" Ticket` になります。
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/cardinality-on-one-side]

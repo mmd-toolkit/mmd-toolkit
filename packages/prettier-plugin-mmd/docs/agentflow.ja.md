@@ -698,6 +698,11 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 
 `:` の前の空白 1 つは後ろの空白 1 つとそろい、
 `stroke   : red` の長い空白の連続はどの列もそろえません。
+連続する行の `:` を 1 つの列にそろえる空白の連続は、どの規則も形を決めないので、
+リリース済みの版が印字する空白 1 つの形は、
+決まるまで残ります（詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
 
 [fixture: single-space-gaps/stroke-colon-gap-run]
 [fixture: single-space-gaps/link-style-stroke-before-colon-kept]

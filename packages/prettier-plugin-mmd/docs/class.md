@@ -686,8 +686,8 @@ classDiagram
 A relation has one space before and after its arrow, and one on each side of
 each cardinality, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives one space on each side of another mark between two things and one space
-between values that follow one another, and as mermaid.js's documentation writes
-it: `Customer"1"-->"*"Ticket` becomes `Customer "1" --> "*" Ticket`.
+between values that follow one another: `Customer"1"-->"*"Ticket` becomes
+`Customer "1" --> "*" Ticket`.
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/cardinality-on-one-side]
 [fixture: arrow-spacing/whitespace-runs-collapsed]
