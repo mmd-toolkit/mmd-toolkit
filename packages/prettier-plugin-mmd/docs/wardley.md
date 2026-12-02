@@ -3752,7 +3752,13 @@ the lines of a block with text stands there too, one level inside the statement,
 as [quadrant](./quadrant.md#titles-and-accessibility-statements) indents the
 body of such a block. Keep line breaks and interior blank lines, and the
 whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. Rule 1 keeps the line breaks between the
+whitespace only becomes an empty line. Rule 1 gives the end of a line the form
+none, and no version that counts draws the description differently with the
+whitespace at the end of a line of text, and the Db of the pinned version is the
+same (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without it, and the released version keeps it
+as written, which rule 1 does not give. Rule 1 keeps the line breaks between the
 lines of text, since mermaid.js keeps them in the value and joining two lines
 changes the description, and the row Blank lines of rule 1 gives the empty lines
 among them: a run of them becomes one, and none stands at the start or the end
@@ -3789,7 +3795,11 @@ wardley/accessibility/description-comment-only] [fixture:
 wardley/accessibility/description-directive-only] [fixture:
 wardley/accessibility/block-trailing-whitespace] [fixture:
 wardley/accessibility/block-trailing-whitespace-closer-on-the-text-line]
-[fixture: wardley/accessibility/description-directive-line]
+[fixture: accessibility/block-trailing-tab] [fixture:
+accessibility/block-trailing-before-comment-line] [fixture:
+accessibility/block-trailing-before-directive-line] [test: accessibility blocks:
+wardley line-end-no-break-space-kept] [fixture:
+wardley/accessibility/description-directive-line]
 
 Input (escaped): `"wardley-beta\naccTitle \t:  A  B \t\naccDescr\t:  C  D \t"`.
 

@@ -3887,29 +3887,30 @@ released form stays until it is decided (see
 Ordinary description body and standalone comment lines align one level inside
 the statement, since the Db removes indentation after LF. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The whitespace at
-the end of the last line of text is dropped where the closer stands on a line of
-its own, and is printed as one space where the closer follows it on that line.
-Rule 1 gives the level of the description text and comment lines: the Db holds
-no indentation of them, so they are lines inside a block and stand one level
-inside the statement. Rule 1 keeps the line breaks between the lines of text,
-since mermaid.js keeps them in the value and joining two lines changes the
-description, and the row Blank lines of rule 1 gives the empty lines among them:
-a run of them becomes one, and none stands at the start or the end of the block.
-The released version keeps a run of empty lines and the empty lines at the start
-and the end of the block as written, which that row does not give. No rule gives
-the whitespace at the end of each line and the last line of the block: those
-types print them in the same way, but in each of them these forms are a question
-of the list of undecided forms (D38 and D39), so their printing is no decided
-form, and the released form stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Directives and shared removed comment regions keep their complete source. A
-separate closer aligns with the statement; the first closing brace still ends
-the value. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-closer that level, as Prettier prints the closing line at the level of the line
-that opens a block: the line that holds the `{` is the statement's line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+the last one; a line of whitespace only becomes an empty line. Rule 1 gives the
+end of a line the form none, and no version that counts draws the description
+differently with the whitespace at the end of a line of text, and the Db of the
+pinned version is the same (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without it, and the released version keeps it
+as written, which rule 1 does not give. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. Rule 1 gives the
+level of the description text and comment lines: the Db holds no indentation of
+them, so they are lines inside a block and stand one level inside the statement.
+Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
+them in the value and joining two lines changes the description, and the row
+Blank lines of rule 1 gives the empty lines among them: a run of them becomes
+one, and none stands at the start or the end of the block. The released version
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written, which that row does not give. Directives and shared removed
+comment regions keep their complete source. A separate closer aligns with the
+statement; the first closing brace still ends the value.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
+level, as Prettier prints the closing line at the level of the line that opens a
+block: the line that holds the `{` is the statement's line or, where a comment
+or a directive stands before the `{`, a later line at the level of the
+statement.
 
 [fixture: architecture/description-blocks/blank-line-run-kept] [fixture:
 architecture/description-blocks/brace-on-a-later-line]
@@ -3917,7 +3918,11 @@ architecture/description-blocks/brace-on-a-later-line]
 [fixture: architecture/description-blocks/asymmetric] [fixture:
 architecture/description-blocks/directive-line-between-keyword-and-brace]
 [fixture: description-blocks/block-trailing-whitespace] [fixture:
-description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [test: accessibility
+blocks: architecture line-end-no-break-space-kept]
 
 [fixture: architecture/description-blocks/block-empty-fixed]
 

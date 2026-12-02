@@ -2928,6 +2928,13 @@ Db で LF 後の字下げが取り除かれるためです。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えず、数える版のどれも、
+行末の空白のある説明を違って描かず、固定した版の Db も同じです。
+そのため規則 1 の形は空白のない形で、リリース済みの版はそれを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -2969,6 +2976,10 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: wardley/accessibility/description-directive-only]
 [fixture: wardley/accessibility/block-trailing-whitespace]
 [fixture: wardley/accessibility/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: accessibility/block-trailing-tab]
+[fixture: accessibility/block-trailing-before-comment-line]
+[fixture: accessibility/block-trailing-before-directive-line]
+[test: accessibility blocks: wardley line-end-no-break-space-kept]
 [fixture: wardley/accessibility/description-directive-line]
 
 入力（エスケープ表記）:

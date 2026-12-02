@@ -622,14 +622,20 @@ lines align one level inside it.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. A block
-description's line breaks form part of its value in mermaid.js, so joining
-description lines with spaces changes the Db. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. Directives and
-shared removed comment regions keep their complete source. Comments/directives
-inside empty blocks retain their shared layout. Native-looking text inside a
-value remains value text.
+the last one; a line of whitespace only becomes an empty line. Rule 1 gives the
+end of a line the form none, and no version that counts draws the description
+differently with the whitespace at the end of a line of text, and the Db of the
+pinned version is the same (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without it, and the released version keeps it
+as written, which rule 1 does not give. A block description's line breaks form
+part of its value in mermaid.js, so joining description lines with spaces
+changes the Db. The whitespace at the end of the last line of text is dropped
+where the closer stands on a line of its own, and is printed as one space where
+the closer follows it on that line. Directives and shared removed comment
+regions keep their complete source. Comments/directives inside empty blocks
+retain their shared layout. Native-looking text inside a value remains value
+text.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
 
@@ -637,7 +643,11 @@ value remains value text.
 
 [fixture: cynefin/description-blocks/description-empty] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
-description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [test: accessibility
+blocks: cynefin line-end-no-break-space-kept]
 
 [fixture: cynefin/description-blocks/description-touching]
 

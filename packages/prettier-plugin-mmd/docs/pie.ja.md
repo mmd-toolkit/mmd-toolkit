@@ -505,6 +505,13 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 これはその行が与える形ではありません。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+数える版のうちの 1 つは、行末の空白のある説明と、
+ない説明を違うものとして描くので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、それを書かれたまま残します。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白) と、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
@@ -542,6 +549,10 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: pie/description-blocks/opener-comment-break-kept]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[test: accessibility blocks: pie line-end-no-break-space-kept]
 
 入力（エスケープ表記）:
 `"pie\naccDescr {\n  first\n    second\n        }\n\"Data\":2"`

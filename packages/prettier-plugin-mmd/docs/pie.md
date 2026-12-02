@@ -461,7 +461,13 @@ description empty or just `D`, respectively (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
 statement. Keep line breaks and interior blank lines, and the whitespace at the
-end of each line of text except the last one.
+end of each line of text except the last one. A version that counts draws a
+description with the whitespace at the end of a line of text differently from
+one without it, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+keeps it as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
 the line breaks between the lines of text, since mermaid.js keeps them in the
@@ -505,7 +511,11 @@ pie/description-blocks/opener-comment-only-kept] [fixture:
 pie/description-blocks/opener-comment-with-text-kept] [fixture:
 pie/description-blocks/opener-comment-break-kept] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
-description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [test: accessibility
+blocks: pie line-end-no-break-space-kept]
 
 Input (escaped):
 `"pie\naccDescr {\n  first\n    second\n        }\n\"Data\":2"`.

@@ -10,6 +10,66 @@ import {
 
 const cases = [
   {
+    name: "accessibility blocks: gitgraph line-end-no-break-space-kept",
+    input: "gitGraph\naccDescr {\nx\u00a0\ny\n}\ncommit\n",
+    output: "gitGraph\n  accDescr {\n    x\u00a0\n    y\n  }\n  commit\n",
+  },
+  {
+    name: "accessibility blocks: pie line-end-no-break-space-kept",
+    input: 'pie\naccDescr {\nx\u00a0\ny\n}\n"A": 1\n',
+    output: 'pie\n  accDescr {\n    x\u00a0\n    y\n  }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: requirement line-end-no-break-space-kept",
+    input: "requirementDiagram\naccDescr {\nx\u00a0\ny\n}\n",
+    output: "requirementDiagram\n  accDescr {\n    x\u00a0\n    y\n  }\n",
+  },
+  {
+    name: "accessibility blocks: timeline line-end-no-break-space-kept",
+    input: "timeline\naccDescr {\nx\u00a0\ny\n}\n",
+    output: "timeline\n  accDescr {\n    x\u00a0\n    y\n  }\n",
+  },
+  {
+    name: "accessibility blocks: architecture line-end-no-break-space-kept",
+    input:
+      "architecture-beta\naccDescr {\nx\u00a0\ny\n}\nservice a(server)[A]\n",
+    output:
+      "architecture-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  service a(server)[A]\n",
+  },
+  {
+    name: "accessibility blocks: cynefin line-end-no-break-space-kept",
+    input: "cynefin-beta\naccDescr {\nx\u00a0\ny\n}\n",
+    output: "cynefin-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n",
+  },
+  {
+    name: "accessibility blocks: info line-end-no-break-space-kept",
+    input: "info\naccDescr {\nx\u00a0\ny\n}\n",
+    output: "info\n  accDescr {\n    x\u00a0\n    y\n  }\n",
+  },
+  {
+    name: "accessibility blocks: packet line-end-no-break-space-kept",
+    input: 'packet-beta\naccDescr {\nx\u00a0\ny\n}\n0-7: "a"\n',
+    output: 'packet-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  0-7: "a"\n',
+  },
+  {
+    name: "accessibility blocks: radar line-end-no-break-space-kept",
+    input: "radar-beta\naccDescr {\nx\u00a0\ny\n}\naxis a\ncurve c{1}\n",
+    output:
+      "radar-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  axis a\n  curve c{1}\n",
+  },
+  {
+    name: "accessibility blocks: railroad line-end-no-break-space-kept",
+    input: 'railroad-beta\naccDescr {\nx\u00a0\ny\n}\nr=terminal("x");\n',
+    output:
+      'railroad-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  r = terminal("x");\n',
+  },
+  {
+    name: "accessibility blocks: wardley line-end-no-break-space-kept",
+    input: "wardley-beta\naccDescr {\nx\u00a0\ny\n}\ncomponent A [0.5, 0.5]\n",
+    output:
+      "wardley-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  component A [0.5, 0.5]\n",
+  },
+  {
     name: "accessibility blocks: flowchart empty-block-unicode",
     input: "flowchart LR\naccDescr {\u00a0\u2028\u2029}\nA[Unicode empty]",
     output: "flowchart LR\n  accDescr {}\n  A[Unicode empty]\n",

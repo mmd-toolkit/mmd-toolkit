@@ -1379,6 +1379,12 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+Db は行末の空白を持つので、[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じく、
+それを書かれたまま残します。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -1395,6 +1401,10 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 [fixture: multi-line-values/description-line-ending-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace]
 [fixture: multi-line-values/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[test: accessibility blocks: timeline line-end-no-break-space-kept]
 
 ブロック内の `#` コメントはテキストなので、同じ字下げを使います。
 `%%` のコメント行もテキストにそろえます。

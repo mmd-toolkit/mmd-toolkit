@@ -653,6 +653,13 @@ mermaid.js は説明本文の改行を Db に記録するので、
 改行を空白に替えると値が変わります。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えず、数える版のどれも、
+行末の空白のある説明を違って描かず、固定した版の Db も同じです。
+そのため規則 1 の形は空白のない形で、リリース済みの版はそれを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
@@ -666,6 +673,10 @@ mermaid.js は説明本文の改行を Db に記録するので、
 [fixture: cynefin/description-blocks/description-empty]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[test: accessibility blocks: cynefin line-end-no-break-space-kept]
 
 [fixture: cynefin/description-blocks/description-touching]
 

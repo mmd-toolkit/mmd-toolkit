@@ -1360,21 +1360,29 @@ multi-line-values/description-zero-width]
 
 Keep line breaks and interior blank lines, and the whitespace at the end of each
 line of text except the last one; a line of whitespace only becomes an empty
-line. Rule 1 keeps the line breaks between the lines of text, since mermaid.js
-keeps them in the value and joining two lines changes the description, and the
-row Blank lines of rule 1 gives the empty lines among them: a run of them
-becomes one, and none stands at the start or the end of the block. The released
-version keeps a run of empty lines and the empty lines at the start and the end
-of the block as written, which that row does not give. The whitespace at the end
-of the last line of text is dropped where the closer stands on a line of its
-own, and is printed as one space where the closer follows it on that line. Text
-on the opening line stays there, and empty lines inside the text stay empty.
+line. The Db holds the whitespace at the end of a line of text, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps it as written,
+as Prettier keeps the text inside a template literal of JavaScript (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
+them in the value and joining two lines changes the description, and the row
+Blank lines of rule 1 gives the empty lines among them: a run of them becomes
+one, and none stands at the start or the end of the block. The released version
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written, which that row does not give. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. Text on the
+opening line stays there, and empty lines inside the text stay empty.
 
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-kept] [fixture:
 timeline/multi-line-values/blank-line-run-kept] [fixture:
 multi-line-values/description-line-ending-whitespace] [fixture:
 multi-line-values/block-trailing-whitespace] [fixture:
-multi-line-values/block-trailing-whitespace-closer-on-the-text-line]
+multi-line-values/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+multi-line-values/block-trailing-tab] [fixture:
+multi-line-values/block-trailing-before-comment-line] [fixture:
+multi-line-values/block-trailing-before-directive-line] [test: accessibility
+blocks: timeline line-end-no-break-space-kept]
 
 A hash comment inside the block is text and receives the same indentation; a
 `%%` comment line also aligns with the text.

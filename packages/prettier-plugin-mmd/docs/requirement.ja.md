@@ -1279,6 +1279,12 @@ mermaid.js は説明から行送り後の字下げを除きます。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+Db は行末の空白を持つので、[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じく、
+それを書かれたまま残します。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 独立した行の `}` は文と同じ段に置きます。
@@ -1290,6 +1296,10 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-comment-and-empty-lines-kept]
 [fixture: accessibility-statements/block-trailing-whitespace]
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: accessibility-statements/block-trailing-tab]
+[fixture: accessibility-statements/block-trailing-before-comment-line]
+[fixture: accessibility-statements/block-trailing-before-directive-line]
+[test: accessibility blocks: requirement line-end-no-break-space-kept]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
