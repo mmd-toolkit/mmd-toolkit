@@ -394,8 +394,11 @@ mindmap
 
 ### Shapes
 
-The opener and the closer of a shape are printed as written. The closer need not
-match the opener: `[text)` is a rectangle and `((x)` a circle.
+The opener and the closer of a shape are printed as written because matching
+them changes the figure that every version that counts draws: `b(z]` and `b(z)`
+are drawn as different shapes, and the Db has type `4` for the first and type
+`1` for the second. The closer need not match the opener: `[text)` is a
+rectangle and `((x)` a circle.
 
 [fixture: shapes/openers-and-closers-kept] [fixture:
 shapes/mismatched-closers-kept]

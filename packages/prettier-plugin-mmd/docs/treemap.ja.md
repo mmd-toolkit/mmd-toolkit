@@ -596,8 +596,11 @@ treemap
 
 ### Colors
 
-`classDef` のスタイルの色は、小文字で印字します。
-（[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)）。
+`classDef` のスタイルの色は、
+文書の例がほかの形の 2 倍以上使う綴りを選ぶ
+[規則 3](./printed-form.ja.md#3-綴り)に従って、小文字で印字します。
+例の中の文字を含む 16 進数の色は、小文字が 64 個で、ほかの形はありません。
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照してください。
 `classDef zz fill:#ABCDEF` は `classDef zz fill: #abcdef` と印字します。
 対象にする版は、`#ABCDEF` と `#abcdef` を同じに描きます。
 `url(#ABC)` の `#ABC` は要素を指すもので、

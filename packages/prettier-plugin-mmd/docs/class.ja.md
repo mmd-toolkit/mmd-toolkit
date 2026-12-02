@@ -351,6 +351,8 @@ U+2028 と U+2029 は、そのまま残します。
 クラスの注釈 `<<interface>>` は、
 `<<` の前（クラスの前にあるときは `>>` の後）に空白を 1 つ置き、
 区切りの内側には何も置きません。
+[規則 3](./printed-form.ja.md#3-綴り)に従い、固定版の mermaid.js の文書の例が、
+ほかのどの形の 2 倍以上も使う綴りを取ります。
 `class S<<i>>` と `class S <<  i  >>` は `class S <<i>>` に、
 `<<interface>>Class01` と `<< interface>>Class01` は `<<interface>> Class01`
 になります。

@@ -887,8 +887,11 @@ quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`.
 
 [fixture: edge-labels/pipe-label-string-kept]
 
-So does a closing pipe that was written apart from the closing quote:
-`A-->|"x" |B` is printed `A -->|"x"| B`.
+So does a closing pipe that was written apart from the closing quote, unless
+[rule 3](./printed-form.md#3-a-spelling) prints the label without quotes and
+between two arrows as under [Quotes](#quotes), since the documentation's two
+labels use that form and none uses the quoted pipe form: `A-->|"x" |B` is
+printed `A -- x --> B`.
 
 [fixture: edge-labels/pipe-string-closing-touches] [test: agentflow: U+2028
 between the closing quote and the `|` of an edge label]

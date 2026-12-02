@@ -333,11 +333,13 @@ class]
 
 The annotation of a class, `<<interface>>`, has one space before the `<<` (or
 after the `>>`, where it stands before the class) and nothing inside the
-delimiters: `class S<<i>>` and `class S <<  i  >>` are printed `class S <<i>>`,
-and `<<interface>>Class01` and `<< interface>>Class01` are printed
-`<<interface>> Class01`. mermaid.js trims the text of an annotation outside a
-body, so every spelling gives the same Db. The documentation of mermaid.js
-writes both placements with this spacing:
+delimiters, taking the spelling that the examples in the documentation of the
+pinned mermaid.js use at least twice as often as any other under
+[rule 3](./printed-form.md#3-a-spelling): `class S<<i>>` and `class S <<  i  >>`
+are printed `class S <<i>>`, and `<<interface>>Class01` and
+`<< interface>>Class01` are printed `<<interface>> Class01`. mermaid.js trims
+the text of an annotation outside a body, so every spelling gives the same Db.
+The documentation of mermaid.js writes both placements with this spacing:
 [`class Shape <<interface>>`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L544)
 and
 [`<<interface>> Shape`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/classDiagram.md#L552).

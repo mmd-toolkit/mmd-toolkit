@@ -902,8 +902,12 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 
 [fixture: edge-labels/pipe-label-string-kept]
 
-閉じ引用符から離して書かれた閉じパイプも同じで、
-`A-->|"x" |B` は `A -->|"x"| B` と印字します。
+閉じ引用符から離して書かれた閉じパイプも同じですが、
+[引用符](#quotes)の条件では、
+[規則 3](./printed-form.ja.md#3-綴り)が引用符なしのラベルを 2
+つの矢印の間に印字し、文書のラベルの例は 2 つともその形で、
+引用符付きのパイプ形式は使わないため、
+`A-->|"x" |B` は `A -- x --> B` と印字します。
 
 [fixture: edge-labels/pipe-string-closing-touches]
 [test: agentflow: U+2028 between the closing quote and the `|` of an edge label]
