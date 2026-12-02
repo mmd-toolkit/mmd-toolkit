@@ -46,7 +46,12 @@ mermaid.js が `TD` を `TB` と同じように扱うようになった版より
 [対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版)
 を参照してください。
 agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
-方向の省略と記号を保ち、次行のLRは頂点のままです。
+方向の省略は保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与えるのは `agentflow-beta TB` です。
+mermaid.js の文書の例は、見出し 12 個のすべてに方向を書き（`TB` が 10 回、
+`LR` が 2 回）、数える版は、2 つを同じに描きます。
+リリース済みの版は、この形を印字しません。
+記号と次行のLRは頂点のままです。
 見出しに続くディレクティブの後にある方向も、ほかの方向と同じに印字します。
 `TD` は `TB` になり、
 `agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%%TB`
@@ -1085,7 +1090,9 @@ IDの分割、並べ替え、末尾コンマの補完はしません。
 スタイルの対象、classの接尾辞、2つ目のclassのID、
 コンマを含む頂点IDは1つのIdentifierで、
 コンマで分かれるのは文法上のIDリストだけで、`class A c` にコンマは足しません。
-`class A, c` は、2 つのノードのリストで class がないように読めるためです。
+`class A, c` は、2 つのノードのリストで class がないように見えるためです。
+mermaid.js は `class A, c` を `class A c` と同じに読み、
+数える版はどちらも同じに描きます。
 プロパティのオペランドはIdentifierであり、書き換える数値ではありません。
 
 [fixture: vertices-and-lists/class-list-holes]

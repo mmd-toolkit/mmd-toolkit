@@ -11626,10 +11626,8 @@ does not freeze the entire line. Directives keep both contacts within a printed
 line; when units split, the directive moves with the following unit.
 Common-value intervals override this ordinary placement. Comments keep their
 marks and contents; native line comments include LS/PS. A block comment `/*…*/`
-between two units of a line is not respelt `%%…`, since a `%%` comment runs to
-the end of the line and takes the frame after it, which every version that
-counts then draws differently. When units split, intervening inline comments and
-directives move with the following unit in source order.
+between two units of a line is printed as written. When units split, intervening
+inline comments and directives move with the following unit in source order.
 
 [fixture: eventmodeling/comments/mixed-directive-order] [fixture:
 eventmodeling/comments/slash-comment-before-frame-kept] [fixture:

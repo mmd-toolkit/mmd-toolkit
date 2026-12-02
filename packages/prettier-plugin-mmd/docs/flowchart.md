@@ -3502,6 +3502,19 @@ direction/header-keyword-kept] [fixture:
 direction/statement-td-kept-with-other-header] [fixture:
 direction/statement-values-kept]
 
+A header without a direction (`flowchart` or `graph` alone) stays as written,
+though [rule 3](./printed-form.md#3-a-spelling) gives `TD`: none of the examples
+in the documentation of mermaid.js writes a header without a direction, and
+every version that counts draws the same figure with and without `TD`, except
+for a flowchart that has a subgraph of the kind described above, which 10.9.8
+and 11.7.0 draw differently with and without `TD`; there the header stays as
+written for that reason. In every other flowchart the released version does not
+print the form that rule 3 gives.
+
+[fixture: direction/header-no-direction-kept] [fixture:
+direction/header-graph-no-direction-kept] [fixture:
+direction/header-no-direction-unlinked-subgraph-kept]
+
 A `direction` statement is kept as written: mermaid.js keeps the `TD` of a
 `direction` statement in a subgraph as written, so changing it there would
 change the diagram. The header of a swimlane diagram is printed with `TB` for
