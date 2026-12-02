@@ -210,13 +210,17 @@ stays where it is, with the spaces and tabs beside it printed as one space each:
 the oldest version that counts draws it as a part of the title, where the later
 versions trim it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-`title T`, a no-break space, and `%% c` is not changed, `title T`, two spaces,
-and `%% c` print `title T %% c`, and a directive that touches the comment does
-not change that (`title T`, a no-break space, `%%{x}%%`, and `%% c` is not
-changed). A `%%{` that no word character follows after its whitespace, such as
-`%%{}%%`, is read as text by that version, as a `%%` is, so the same holds
-before it: `title T`, a no-break space, and `%%{}%%` is not changed, and
-`title T`, two spaces, and `%%{}%%` print `title T %%{}%%` (see
+The spaces and tabs on each side take the one-space form before a comment that
+stands after something on its line from
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+`x = 1;   // c` as `x = 1; // c`. `title T`, a no-break space, and `%% c` is not
+changed, `title T`, two spaces, and `%% c` print `title T %% c`, and a directive
+that touches the comment does not change that (`title T`, a no-break space,
+`%%{x}%%`, and `%% c` is not changed). A `%%{` that no word character follows
+after its whitespace, such as `%%{}%%`, is read as text by that version, as a
+`%%` is, so the same holds before it: `title T`, a no-break space, and `%%{}%%`
+is not changed, and `title T`, two spaces, and `%%{}%%` print `title T %%{}%%`
+(see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 Where whitespace follows a directive that follows the text, one space stands
 before the comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
@@ -242,14 +246,16 @@ character that is no space or tab before an empty directive after the title of a
 pie chart] [test: a no-break space before a comment after the title of a pie
 chart] [test: U+3000 before a comment after the title of a pie chart] [test:
 U+2003 before a comment after the title of a pie chart] [test: spaces and a
-no-break space before a comment after the title of a pie chart] [test: a
-no-break space before a directive and a comment after the title of a pie chart]
-[test: two spaces before a comment after the title of a pie chart] [test: a
-no-break space at the end of the title of a pie chart] [test: a whitespace
-character that is no space or tab before a comment after the title of a pie
-chart] [test: a no-break space before a directive and two spaces before a
-comment after the title of a pie chart] [test: spaces before the text, a
-no-break space before a directive and two spaces before a comment after the
+no-break space before a comment after the title of a pie chart] [test: spaces on
+both sides of a no-break space before a comment after the title of a pie chart]
+[test: tabs on both sides of a no-break space before a comment after the title
+of a pie chart] [test: a no-break space before a directive and a comment after
+the title of a pie chart] [test: two spaces before a comment after the title of
+a pie chart] [test: a no-break space at the end of the title of a pie chart]
+[test: a whitespace character that is no space or tab before a comment after the
+title of a pie chart] [test: a no-break space before a directive and two spaces
+before a comment after the title of a pie chart] [test: spaces before the text,
+a no-break space before a directive and two spaces before a comment after the
 title of a pie chart] [test: a no-break space before a directive and a tab
 before a comment after the title of a pie chart] [test: a no-break space before
 two directives and a comment after the title of a pie chart] [test: a no-break

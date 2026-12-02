@@ -227,6 +227,9 @@ Db のタイトルが変わるため、そのまま残します。
 対象にする版のうち最も古い版が title の一部として描き、
 後の版は取り除くからです。
 （[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)）。
+両側の空白とタブは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+同じ行の何かの後ろにあるコメントの前に与える空白 1 つの形にします。
+Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 `title T`、改行しない空白、`%% c` は変えず、`title T`、空白 2 つ、
 `%% c` は `title T %% c` と印字します。
 コメントに接するディレクティブがあっても同じです（`title T`、改行しない空白、
@@ -266,6 +269,8 @@ U+2029 があるときを除きます。
 [test: U+3000 before a comment after the title of a pie chart]
 [test: U+2003 before a comment after the title of a pie chart]
 [test: spaces and a no-break space before a comment after the title of a pie chart]
+[test: spaces on both sides of a no-break space before a comment after the title of a pie chart]
+[test: tabs on both sides of a no-break space before a comment after the title of a pie chart]
 [test: a no-break space before a directive and a comment after the title of a pie chart]
 [test: two spaces before a comment after the title of a pie chart]
 [test: a no-break space at the end of the title of a pie chart]

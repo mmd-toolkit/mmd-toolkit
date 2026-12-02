@@ -337,19 +337,19 @@ tf 01 evt Alpha [[D]]
 Keep type-tag inner gaps tight, as in `` `json` ``, and use one ordinary space
 before its body. Retain the presence or absence of a tag and all eight authored
 type words. A tag does not ask the formatter to parse its payload as JSON or
-another language; hidden forms and global trivia retain their boundaries. A
-comment inside a tag or right after it stays touching where it touches, and a
-run of spaces and tabs before it becomes one space, also right after the opening
-backtick. A run of spaces and tabs after a comment inside the tag becomes one
-space too, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives before the next type word as one side of a comment between two things,
-while the gaps between the parts of the tag itself stay tight, whichever
-whitespace they hold (spaces, tabs, a no-break space, U+3000, U+2028, or
-U+2029). A wide space, a U+2028, or a U+2029 (see [Comments](#comments)) before
-a comment inside the tag, right after the opening backtick, after a comment
-inside the tag, and before and after a comment that follows the tag also becomes
-one space; each of these places has a row for a no-break space, U+3000, U+2028,
-and U+2029. Before a comment,
+another language; hidden forms and global trivia retain their boundaries.
+`` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment inside a tag or
+right after it stays touching where it touches, and a run of spaces and tabs
+before it becomes one space, also right after the opening backtick. A run of
+spaces and tabs after a comment inside the tag becomes one space too, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before the next
+type word as one side of a comment between two things, while the gaps between
+the parts of the tag itself stay tight, whichever whitespace they hold (spaces,
+tabs, a no-break space, U+3000, U+2028, or U+2029). A wide space, a U+2028, or a
+U+2029 (see [Comments](#comments)) before a comment inside the tag, right after
+the opening backtick, after a comment inside the tag, and before and after a
+comment that follows the tag also becomes one space; each of these places has a
+row for a no-break space, U+3000, U+2028, and U+2029. Before a comment,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for a wide space, as under [Comments](#comments). For a wide space after a
 comment, and for U+2028 and U+2029, one space is printed.
@@ -1278,18 +1278,23 @@ error, so the parser rejects them there too. JavaScript reads U+2028 and U+2029
 as line terminators, not as whitespace, so rule 1 gives no form for them, and
 the printers above print them otherwise: before U+2028 or U+2029, sequence,
 journey, and timeline keep the line as written where a statement follows the
-comment and put the comment on a line of its own where the text ends. So no rule
-gives the form of U+2028 and U+2029 before a comment, and the form that the
-released version prints, one space, stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-When units split into separate lines, attach intervening inline comments to the
-following unit, in the same direction as directives. Keep marks, contents,
-trailing padding and block-comment continuation columns. The whitespace at the
-start of the text of a comment and the runs of whitespace inside it stay as
-written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
-text of a comment as written but for the whitespace at the end of its line, as
-Prettier prints `//    spaced   text` as written. The whitespace at the end of
-the line of a comment, which stays too, is not the form of
+comment and put the comment on a line of its own where the text ends. Outside
+these values, after a frame statement, one space before `%%` shows an ordinary
+gap in the text instead of an invisible U+2028 or U+2029, whether another
+statement follows or the text ends.
+
+[test: U+2028 before a `%%` comment after a statement of an eventmodeling
+diagram]
+
+At the other places, one space is printed. When units split into separate lines,
+attach intervening inline comments to the following unit, in the same direction
+as directives. Keep marks, contents, trailing padding and block-comment
+continuation columns. The whitespace at the start of the text of a comment and
+the runs of whitespace inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
+comment as written but for the whitespace at the end of its line, as Prettier
+prints `//    spaced   text` as written. The whitespace at the end of the line
+of a comment, which stays too, is not the form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
 out, as Prettier does at the end of every line. Native `//` and `%%` run through
 LS/PS to physical LF. A `%%` comment line inside a data block, a note, an
