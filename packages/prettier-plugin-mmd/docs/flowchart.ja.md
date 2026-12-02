@@ -200,6 +200,10 @@ direction 行はそれより前へは届きません。
 
 語の後で行の規則が無視する `;` は、その語と次に残る `;` を分けません。
 その語と同じ行に残す範囲は、残る区切りだけで決まります。
+無視された文末の `;` は取り除きます。
+この形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
@@ -3381,6 +3385,12 @@ flowchart LR
 
 flowchart、agentflow 図、sequence 図、quadrant 図、XY 図では、
 `;` が文を区切るので、テキストの末尾の `;` はどの文も表さず、印字しません。
+この形は、flowchart 図と swimlane 図では、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+agentflow 図、sequence 図、quadrant 図、XY 図では、
+flowchart 図と swimlane 図を前例として、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 U+2028 か U+2029 の後のコメント行が次の行をその行につなぐのは、
 字句解析器がコメント行の後にそれらの `;` 以外のものを読むときです。
 文かディレクティブがあるとき、
@@ -3391,12 +3401,12 @@ U+2028 か U+2029 の後のコメント行が次の行をその行につなぐ�
 その `;` とその後のコメント行はテキストではありません。
 コメント行の前にあるものは、それらがないものとして印字し、
 2 回目の整形も同じ結果になります。
-flowchart でそれだけで最上位に置かれた `;` を除くのは、
+flowchart と swimlane 図でそれだけで最上位に置かれた `;` を除くのは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 agentflow、sequence、quadrant、XY の図には、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
-その flowchart の形を先例として同じ形を与えます。
+その flowchart と swimlane 図の形を先例として同じ形を与えます。
 そのほかの図の種類では、`;` はテキストか、それだけで 1 つの文で、
 コメント行の後のどこにあってもテキストとして数えます。
 文、U+2028、`%% c`、空行、`;` の行は、state 図、block 図、treeView で、
@@ -3544,6 +3554,10 @@ Db も描画も同じです。
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+文を区切っていた `;` は取り除きます。
+この形は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: flowchart/directives/same-line-as-statements]
 

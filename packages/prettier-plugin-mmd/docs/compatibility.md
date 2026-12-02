@@ -7383,8 +7383,11 @@ and tabs after the character keeps the terminator]
 
 In class, state, ER, requirement, block, Venn and usecase diagrams, line-ending
 `classDef` and `style` semicolons are dropped where this leaves the Db
-unchanged. This includes the ignored terminator and its preceding whitespace,
-with a closed directive before it retained.
+unchanged. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. This includes the ignored terminator and its preceding
+whitespace, with a closed directive before it retained.
 
 [fixture:
 class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -7413,8 +7416,11 @@ treemap/semicolons/class-terminator-entity-kept]
 
 State style statements and block `classDef` statements drop a final `;` from the
 last style only when it is that style's sole semicolon and follows
-non-whitespace text. Other style semicolons remain where deleting them changes
-the Db.
+non-whitespace text. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. Other style semicolons remain where deleting them changes the
+Db.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture:
@@ -7481,7 +7487,13 @@ one of those two things. That is the case on a line that holds
 
 A `;` after a directive that is closed, with no other `;`, changes nothing when
 it is dropped, so it is dropped: `A-->B %%{init: {}}%% ;` is printed as
-`A --> B %%{init: {}}%%`.
+`A --> B %%{init: {}}%%`. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;` as
+a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). For the
+other diagram types covered here,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form, with a flowchart and a swimlane diagram as its precedent.
 
 [fixture: flowchart/semicolons/closed-directive-formatted] [fixture:
 sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]

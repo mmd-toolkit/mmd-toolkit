@@ -192,7 +192,9 @@ lines of their own.
 
 A `;` that the line rule ignores after a word does not separate it from the next
 surviving `;`: only that surviving separator determines the line kept with the
-word.
+word. The ignored statement-ending `;` is dropped, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
 
@@ -3239,24 +3241,31 @@ flowchart LR
 
 In a flowchart, an agentflow diagram, a sequence diagram, a quadrant chart, and
 an XY chart, a `;` separates statements, so the `;` that end the text stand for
-no statement and are not printed. A comment line after a U+2028 or U+2029 joins
-the next line to its line where the lexer reads something after the comment line
-besides those `;`: a statement or a directive, or a `;` on the line right after
-the comment line, which stays with the line that the comment line joins, as
-written: `B --> C`, U+2028, `%% c`, a line feed, and `;` are printed as they
-are. Where only `;`, whitespace, and comment lines follow, and no `;` stands on
-the line right after the comment line, the `;` and the comment lines after it
-are no text: what stands before the comment line is printed as it is without
-them, and a second formatting finds the same; omitting those standalone
-top-level `;` is, in a flowchart, a form decided under
+no statement and are not printed. In a flowchart and a swimlane diagram, this
+form is decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)); in
+an agentflow diagram, a sequence diagram, a quadrant chart, and an XY chart,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form with the flowchart and the swimlane diagram as its precedent. A
+comment line after a U+2028 or U+2029 joins the next line to its line where the
+lexer reads something after the comment line besides those `;`: a statement or a
+directive, or a `;` on the line right after the comment line, which stays with
+the line that the comment line joins, as written: `B --> C`, U+2028, `%% c`, a
+line feed, and `;` are printed as they are. Where only `;`, whitespace, and
+comment lines follow, and no `;` stands on the line right after the comment
+line, the `;` and the comment lines after it are no text: what stands before the
+comment line is printed as it is without them, and a second formatting finds the
+same; omitting those standalone top-level `;` is, in a flowchart and a swimlane
+diagram, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same form to agentflow, sequence, quadrant, and XY diagrams from that
-flowchart precedent. In every other diagram type a `;` is text or a statement of
-its own, and it counts as text after the comment line wherever it stands: a
-statement, U+2028, `%% c`, an empty line, and a line of `;` are printed as they
-are in a state diagram, a block diagram, and a treeView.
+flowchart and swimlane precedent. In every other diagram type a `;` is text or a
+statement of its own, and it counts as text after the comment line wherever it
+stands: a statement, U+2028, `%% c`, an empty line, and a line of `;` are
+printed as they are in a state diagram, a block diagram, and a treeView.
 
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a
 comment, an empty line, and a line of a semicolon] [test: flowchart: a statement
@@ -3394,7 +3403,10 @@ directives/content-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. The `;` that separated the statements is dropped, a form
+decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: flowchart/directives/same-line-as-statements]
 

@@ -997,7 +997,11 @@ is dropped.
 
 For `classDef` without a `#` in the statement, a final `;` of the last style is
 dropped when it is the only semicolon of that style and follows non-whitespace
-text: mermaid.js removes its first `;`.
+text: mermaid.js removes its first `;`. [Flowchart](./flowchart.md#semicolons)
+and [swimlane](./flowchart.md#semicolons) diagrams drop this statement
+terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 

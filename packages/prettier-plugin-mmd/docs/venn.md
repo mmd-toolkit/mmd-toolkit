@@ -845,8 +845,10 @@ venn-beta
 ### Line rule and kept lines
 
 A kept semicolon between a declaration and its same-line explicit text stays,
-just as it does before another declaration. The label therefore keeps the same
-line-rule context on the next formatting.
+just as it does before another declaration. On that line, the `;` marks where
+the declaration ends and the `text` statement begins; without it the two
+statements run together. The label therefore keeps the same line-rule context on
+the next formatting.
 
 [fixture: line-rule-and-kept-lines/semicolon-before-explicit-text]
 

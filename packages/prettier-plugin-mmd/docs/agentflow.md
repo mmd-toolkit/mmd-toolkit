@@ -1214,9 +1214,13 @@ agentflow-beta TB
 ### Semicolons
 
 Reuse [Semicolons](./flowchart.md#semicolons): ordinary separators and top-level
-EmptyStatements add no meaning and are dropped; body EmptyStatements can be
-members and stay on their own lines. Splitting statements separated by `;`,
-including a retained body EmptyStatement, follows
+EmptyStatements add no meaning and are dropped.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop these separators and top-level EmptyStatements too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form. Body EmptyStatements can be members and stay on their own lines.
+Splitting statements separated by `;`, including a retained body EmptyStatement,
+follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [flowchart](./flowchart.md#statements-one-per-line) and
 [swimlane](./flowchart.md#statements-one-per-line) diagrams print each statement
@@ -1257,6 +1261,10 @@ a value or comment therefore keeps all its statements and semicolons together.
 The presence of whitespace between a colon and a later `#` is kept, since those
 characters select the ignored semicolon. Ordinary token gaps still format. A
 sole terminal ignored semicolon can drop when no other candidate remains.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this terminal ignored semicolon too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:
