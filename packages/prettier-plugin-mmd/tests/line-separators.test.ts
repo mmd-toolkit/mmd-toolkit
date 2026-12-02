@@ -46139,6 +46139,18 @@ describe("the exceptions to the rule for a line that a comment line after a line
 })
 
 describe("description block opener directive gaps", () => {
+  it("flowchart: U+2028 before an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  \u2028  %%{init: {}}%%  \nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  \u2028  %%{init: {}}%%  \n    first\n  }\n  A --> B\n",
+    )
+  })
+  it("flowchart: U+2029 before an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  \u2029  %%{init: {}}%%  \nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  \u2029  %%{init: {}}%%  \n    first\n  }\n  A --> B\n",
+    )
+  })
   it("flowchart: U+2028 after an opening-line description directive", async () => {
     await expectKept(
       "flowchart LR\naccDescr {  %%{init: {}}%%\u2028\nfirst\n}\nA --> B\n",

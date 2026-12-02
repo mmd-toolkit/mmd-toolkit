@@ -7422,19 +7422,23 @@ mermaid.js reads the whitespace after the `{`, line breaks included, with the
 `{`, so the text starts after it and the Db is the same. `accDescr { ` followed
 by a line break is printed `accDescr {`. A comment or a directive after the `{`
 stays, with the gap before it as under
-[Directives between tokens](#directives-between-tokens), where, outside opening
-lines kept for U+2028 or U+2029, a run or a tab becomes one space by
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which gives one
-space before a comment after something on its line and one space on each side of
-a comment between two things; the whitespace after a directive at the end of the
-line is left out like the whitespace after the `{`, and the whitespace after a
-comment is part of the comment, so it stays. Before reading the description,
+[Directives between tokens](#directives-between-tokens), where a run or a tab
+becomes one space by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+which gives one space before a comment after something on its line (the lines of
+a description block are no lines inside a block of that rule, so the directive
+does not move into the block); the whitespace after a directive at the end of
+the line is left out like the whitespace after the `{`, and the whitespace after
+a comment is part of the comment, so it stays. Before reading the description,
 mermaid.js removes the directive and consumes the remaining whitespace with the
 opening brace. Spaces after an opening-line directive are therefore outside both
 the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
 trailing line whitespace. Text on the line of the `{` is spaced as any other
-token. This holds in every diagram type that has the block.
+token. This holds in every diagram type that has the block. In a flowchart, an
+opening line that holds a U+2028 or a U+2029 stays as written; no rule gives a
+form for it, and the form that the released version prints stays until it is
+decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]
@@ -7454,6 +7458,8 @@ flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped] [fixture:
 c4/description-blocks/opener-whitespace-dropped] [fixture:
 agentflow/accessibility/global-description-opener-whitespace-dropped] [test:
+flowchart: U+2028 before an opening-line description directive] [test:
+flowchart: U+2029 before an opening-line description directive] [test:
 flowchart: U+2028 after an opening-line description directive] [test: flowchart:
 U+2029 after an opening-line description directive]
 
