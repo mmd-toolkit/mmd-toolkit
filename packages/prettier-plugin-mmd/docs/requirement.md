@@ -2059,22 +2059,25 @@ requirementDiagram
 
 U+2028 and U+2029 are whitespace between the units of a requirement diagram and
 characters of a name, a value, and a string. Between statements they are a line
-break like any whitespace: the statements go to lines of their own. A gap inside
-a statement that holds one is printed as written, and so is a text: a name, a
-class, a value, and an accessibility text keep them. Rule 1 names no mark for a
-gap that holds one, so
+break like any whitespace: the statements go to lines of their own under
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), which
+gives the same kind of gap the form that the other diagram types print (see
+[Statements one per line](#statements-one-per-line)). A gap inside a statement
+that holds one is printed as written, and so is a text: a name, a class, a
+value, and an accessibility text keep them. Rule 1 names no mark for a gap that
+holds one, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 decides, as [sequence](./sequence.md#line-separators) and
 [state](./state.md#line-separators) print such a gap as written. The examples
 are written as strings, in which `\u2028` is U+2028 and `\n` is a line break.
 
-[test: U+2028 after the closing brace of a body] [test: U+2028 inside a name]
-[test: U+2028 inside a class] [test: U+2028 after the keyword of a requirement]
-[test: U+2028 inside a value] [test: U+2029 inside a string] [test: U+2028
-before the colon of a field] [test: U+2028 before the arrow of a relationship]
-[test: U+2028 after the name of a relationship] [test: U+2028 between direction
-and its value] [test: U+2028 after the colon of accTitle] [test: U+2028 inside
-an accessibility text]
+[test: U+2028 after the closing brace of a body] [test: U+2029 after the closing
+brace of a body] [test: U+2028 inside a name] [test: U+2028 inside a class]
+[test: U+2028 after the keyword of a requirement] [test: U+2028 inside a value]
+[test: U+2029 inside a string] [test: U+2028 before the colon of a field] [test:
+U+2028 before the arrow of a relationship] [test: U+2028 after the name of a
+relationship] [test: U+2028 between direction and its value] [test: U+2028 after
+the colon of accTitle] [test: U+2028 inside an accessibility text]
 
 A string that a U+2028 or U+2029 follows right away keeps its quotes where a
 comment after the character removes the line feed that ends the line, so that

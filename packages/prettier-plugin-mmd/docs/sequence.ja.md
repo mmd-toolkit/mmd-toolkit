@@ -1410,7 +1410,9 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 コメントとそのディレクティブは、メッセージと一緒に残します。
 ブロックの分かれ目（`else`、`and`、`option`）の行と、
 ブロックを閉じる `end` の行も、同じに決めます。
-文を印字すると、それらも 1 行ずつになるからです。
+コメントが別の行でも同じに読まれるとき、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+ほかの図種と同じく文を別々の行に置きます。
 
 [fixture: statements-one-per-line/message-comment-entity-split-by-directive-trigger-in-other-statement]
 [fixture: statements-one-per-line/message-comment-entity-name-split-in-two-by-directive-trigger-in-other-statement]
@@ -1420,11 +1422,15 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 [fixture: statements-one-per-line/critical-option-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/end-comment-empty-entity-trigger-in-other-statement]
+[fixture: statements-one-per-line/alt-else-comment-empty-entity-trigger-in-other-statement]
 
 ブロックを閉じる `end` は、ほかの文の行と同じに決めます。
 `end` の後のコメントが、別の行にしても同じに読まれるとき、つまり `#;`、
 `# a;` など文字参照でない形で終わるとき、または `%%` で始まるときは、
 `;` の後に空白があってもなくても、`end` とそのコメントを別の行に印字します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+Prettier にない種類の隙間に、
+ほかの図種が同じ種類の隙間に印字する形を与えるためです。
 `A->>B: style:#x;; end #;` は、`;` の後に空白 2 つやタブがあるときと同じに、
 2 行に印字します。
 コメントが `end #a;` のように文字参照で終わるときは、`;` の後に空白があっても、
@@ -1442,6 +1448,8 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 を参照）。
 
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
+[fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
+[fixture: statements-one-per-line/end-comment-tab-after-separator]
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch]
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-tab]
 [fixture: statements-one-per-line/end-percent-comment-ignored-semicolon-after-gaps-before-the-stretch-ends-without-whitespace]
@@ -1578,6 +1586,9 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 コロンの形にすると `end` がテキストに入るからです。
 コメントが別の行にしても同じに読まれる `accDescr {style: x}end #;` は、
 `accDescr: style: x` と `end #;` の 2 行に印字します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+Prettier にない種類の隙間には、
+同じ種類の隙間にほかの図種が印字する形を使います。
 分かれ目も同じで、`accDescr {style:#x}else x#a;` は 1 行に残します。
 `accDescr {style:#x}else x#a;` の分かれ目を同じ行に残すのは、
 対象にする版の mermaid.js はすべて、

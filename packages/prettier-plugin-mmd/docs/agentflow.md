@@ -1193,10 +1193,14 @@ agentflow-beta TB
 
 Reuse [Semicolons](./flowchart.md#semicolons): ordinary separators and top-level
 EmptyStatements add no meaning and are dropped; body EmptyStatements can be
-members and stay on their own lines. Keep them in both flow and global bodies,
-including after nested end. Do not flatten global membership. Kept lines and
-style statements with a final empty style and following empty description blocks
-override separator deletion.
+members and stay on their own lines. Splitting statements separated by `;`,
+including a retained body EmptyStatement, is a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
+each statement stands on a line of its own. Keep them in both flow and global
+bodies, including after nested end. Do not flatten global membership. Kept lines
+and style statements with a final empty style and following empty description
+blocks override separator deletion.
 
 [fixture: semicolons/semicolon-before-directive] [fixture:
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
@@ -1495,6 +1499,11 @@ directive after a header separator moves into the body with its following
 statement, keeping whether they touch. A line already kept under Kept lines
 stays together.
 
+Moving the following statement to a line of its own is a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
+each statement stands on a line of its own when `;` separates them.
+
 [fixture: directives/header-directive-before-body] [fixture:
 directives/header-directive-touching-body] [fixture:
 directives/header-touching-kept-line] [fixture: directives/directive-gap]
@@ -1609,7 +1618,9 @@ This includes a line that stays as written because an ignored `;` stands next to
 another `;`: `accDescr {style:#x} direction LR;;` stays at the first column,
 also in a `flow`, since mermaid.js reads an empty description where it is
 indented. Without the `;`, or with only one, the description and the direction
-move to lines of their own, as before.
+move to lines of their own, the separate statement lines that
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+from the other diagram types for the same kind of gap.
 
 [fixture: direction/verbatim-direction-description] [fixture:
 direction/verbatim-direction-description-in-flow] [fixture:

@@ -2083,7 +2083,11 @@ requirementDiagram
 
 U+2028 と U+2029 は、requirement の図の単位の間の空白であり、名前、値、
 文字列の文字でもあります。
-文の間では、どの空白とも同じ改行として扱い、文はそれぞれの行に移ります。
+文の間では、どの空白とも同じ改行として扱い、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+文はそれぞれの行に移ります。
+この規則は、同じ種類の隙間に他の図の種類が印字する形を与えます。
+[1 行に 1 文](#1-行に-1-文)を参照してください。
 文の中で、これを含む間隔は書かれたまま印字し、名前、クラス、値、
 アクセシビリティのテキストの中のものも書かれたまま残します。
 規則 1 の表に、これを含む間隔の印はないので、
@@ -2092,7 +2096,8 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 も、これを含む間隔を書かれたまま印字します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
 
-[test: U+2028 after the closing brace of a body] [test: U+2028 inside a name]
+[test: U+2028 after the closing brace of a body]
+[test: U+2029 after the closing brace of a body] [test: U+2028 inside a name]
 [test: U+2028 inside a class] [test: U+2028 after the keyword of a requirement]
 [test: U+2028 inside a value] [test: U+2029 inside a string]
 [test: U+2028 before the colon of a field]

@@ -138,6 +138,9 @@ statements-one-per-line/events-stay-with-the-period]
 A statement that touches the one before it goes to a line of its own as well,
 since mermaid.js reads both the same: the period `-x ` after the header in
 `timeline-x : 1`, and a period after the `}` of an empty description block.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this gap of a kind that Prettier does not have the form that the other diagram
+types print for the same kind of gap: separate statement lines.
 
 [fixture: statements-one-per-line/header-glued-period] [fixture:
 statements-one-per-line/empty-description-block-glued-period]
@@ -159,7 +162,10 @@ whitespace before its colon in the Db, so `section T : Google` is the section
 `T ` and an event, and moving the event to its own line would leave the space at
 the end of the line of the section: the two stay together, with the whitespace
 between them as written. Without that whitespace, as in `section T: Google`, the
-event goes to a line of its own.
+event goes to a line of its own, following
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have): a gap
+of a kind that Prettier does not have takes the form that the other diagram
+types print for the same kind of gap, here separate statement lines.
 
 [fixture:
 statements-one-per-line/section-with-trailing-whitespace-keeps-the-event]

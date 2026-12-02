@@ -225,8 +225,11 @@ quadrantChart
 
 ヘッダー `quadrantChart` は書かれたままに印字します。
 mermaid.js はこの大文字小文字だけを検出するので、印字側が選ぶものはありません。
-前後の空白は落とし、
-同じ行の後ろの文は自分の行に移します（[1 行 1 文](#1-行-1-文)を参照）。
+前後の空白は落とし、同じ行の後ろの文は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+自分の行に移します。
+この規則は、同じ種類の隙間に他の図の種類が印字する形を与えます。
+[1 行 1 文](#1-行-1-文)を参照してください。
 Prettier は、行末の空白とタブを落とします。
 ヘッダー行の末尾からも空白とタブを落とす形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -236,6 +239,8 @@ Prettier は、行末の空白とタブを落とします。
 [fixture: header/comment-glued-to-the-header]
 [fixture: header/directive-after-the-header]
 [fixture: header/directive-glued-to-the-header]
+[fixture: header/unclosed-directive-kept]
+[fixture: statements-one-per-line/header-then-axis]
 
 入力
 ([header/comment-after-the-header-input.mmd](../tests/fixtures/quadrant/header/comment-after-the-header-input.mmd)):
