@@ -7422,13 +7422,16 @@ mermaid.js reads the whitespace after the `{`, line breaks included, with the
 `{`, so the text starts after it and the Db is the same. `accDescr { ` followed
 by a line break is printed `accDescr {`. A comment or a directive after the `{`
 stays, with the gap before it as under
-[Directives between tokens](#directives-between-tokens), where a run or a tab
-becomes one space; the whitespace after a directive at the end of the line is
-left out like the whitespace after the `{`, and the whitespace after a comment
-is part of the comment, so it stays. Before reading the description, mermaid.js
-removes the directive and consumes the remaining whitespace with the opening
-brace. Spaces after an opening-line directive are therefore outside both the
-directive and the description, so
+[Directives between tokens](#directives-between-tokens), where, outside opening
+lines kept for U+2028 or U+2029, a run or a tab becomes one space by
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which gives one
+space before a comment after something on its line and one space on each side of
+a comment between two things; the whitespace after a directive at the end of the
+line is left out like the whitespace after the `{`, and the whitespace after a
+comment is part of the comment, so it stays. Before reading the description,
+mermaid.js removes the directive and consumes the remaining whitespace with the
+opening brace. Spaces after an opening-line directive are therefore outside both
+the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
 trailing line whitespace. Text on the line of the `{` is spaced as any other
 token. This holds in every diagram type that has the block.
@@ -7450,7 +7453,9 @@ flowchart/multi-line-values/accdescr-block-opener-comment-trailing-kept]
 flowchart/multi-line-values/accdescr-block-subgraph-opener-whitespace-dropped]
 [fixture: pie/description-blocks/opener-whitespace-dropped] [fixture:
 c4/description-blocks/opener-whitespace-dropped] [fixture:
-agentflow/accessibility/global-description-opener-whitespace-dropped]
+agentflow/accessibility/global-description-opener-whitespace-dropped] [test:
+flowchart: U+2028 after an opening-line description directive] [test: flowchart:
+U+2029 after an opening-line description directive]
 
 Keep authored description columns when the raw text also determines membership:
 inside flowchart subgraphs, Agentflow flow/global bodies and ER subgraphs.
