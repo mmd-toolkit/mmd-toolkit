@@ -1538,7 +1538,7 @@ break added after it where none follows (`S[x] %% c`, a line break, and a U+2028
 print the comment, the line of the U+2028, and a line break). No rule gives the
 form of a last line that holds only U+2028 or U+2029, since JavaScript drops it,
 Markdown and HTML keep it, YAML keeps it after a comment, and CSS rejects it, so
-the form that the released version prints stays until it is decided (see
+that last line stays as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Prettier ends a text with one line break. For a retained last line that holds
 U+2028 or U+2029 after a header or statement comment,

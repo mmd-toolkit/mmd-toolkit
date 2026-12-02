@@ -340,8 +340,8 @@ name no mark of this kind (`<<` and `>>` are neither a mark between two things
 nor parentheses or square brackets). Rule 2 gives no form either: the one other
 form for the same gap, the mark of a pseudostate after a name in a state diagram
 (`state f1 <<fork>>`), has no reason of its own that names a rule (see
-[Pseudostates](./state.md#pseudostates)). So the form that the released version
-prints stays until it is decided (see
+[Pseudostates](./state.md#pseudostates)). So the annotation is printed with one
+space outside its delimiters and nothing inside them (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 mermaid.js trims the text of an annotation outside a body, so every spelling
 gives the same Db. The documentation of mermaid.js writes both placements with
