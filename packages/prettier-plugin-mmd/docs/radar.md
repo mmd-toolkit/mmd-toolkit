@@ -538,7 +538,9 @@ and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 `"`, and not the option: the examples in the documentation of mermaid.js write
 408 of the 409 strings of the diagram types that read a string between `'`
 between `"` (see [Strings between `"`](./compatibility.md#strings-between-)).
-Removing an empty label changes the ID fallback.
+Removing an empty label changes the ID fallback. The quotes around
+`["<b>N</b> &amp; #35;"]` stay because the pinned mermaid.js rejects the bare
+label `[<b>N</b> &amp; #35;]` at the opening `<`.
 
 [fixture: radar/quotes/single-quote-sensitive-kept] [fixture:
 radar/quotes/quotes-and-empty]
@@ -3506,13 +3508,12 @@ printed in the form with the colon: the formatter, run on a flowchart, prints
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)
 states for every diagram type that accepts a block, and keeps the line break
 after a directive that stands between them. Preserve comment/directive-only
-interiors. Rule 1 does not decide the depth of comment lines at the boundary of
-a description block. For a block that holds only comment lines, rule 2 decides
-the depth of those boundary comment lines, as
-[flowchart](./flowchart.md#multi-line-values) keeps the comment lines of a block
-without text and puts them one level inside the block. A separate `}` stands at
-the level of the `accDescr`. No rule gives the interior of a block that holds a
-directive: [flowchart](./flowchart.md#multi-line-values),
+interiors. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+comment lines of a description block one level inside the block, also in a block
+that holds only comment lines, as lines inside a block whose indentation the Db
+does not hold. A separate `}` stands at the level of the `accDescr`. No rule
+gives the interior of a block that holds a directive:
+[flowchart](./flowchart.md#multi-line-values),
 [xychart](./xychart.md#empty-description-blocks), and
 [quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
 breaks, but their documents give that form no reason, and it is a question of
@@ -3520,18 +3521,37 @@ the list of undecided forms (D34), so their printing is no decided form, and the
 released form stays until it is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Ordinary description body and standalone comment lines align one level inside
-the statement: the Db removes indentation after LF. Rule 1 does not decide the
-indentation of description text. Keep line breaks and interior blank lines, and
-the whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. Rule 1 keeps the line breaks between the
-lines of text, since mermaid.js keeps them in the value and joining two lines
-changes the description, and the row Blank lines of rule 1 gives the empty lines
-among them: a run of them becomes one, and none stands at the start or the end
-of the block. The released version keeps a run of empty lines and the empty
-lines at the start and the end of the block as written, which that row does not
-give. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Align a separate opener or closer with the statement.
+the statement: the Db removes indentation after LF, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that level, as
+it gives the lines inside a block whose indentation the Db does not hold. Keep
+line breaks and interior blank lines, and the whitespace at the end of each line
+of text except the last one; a line of whitespace only becomes an empty line.
+Rule 1 gives the end of a line the form none, and neither the Db of the pinned
+version nor the figure of a version that counts changes without the spaces and
+tabs at the end of a line of text (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+so the form of rule 1 is the one without them, and the released version keeps
+them as written, which rule 1 does not give. The released version keeps them as
+written also in the places where they meet another rule, which
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+names. The spaces and tabs at the end of the last line of text are dropped, as
+the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
+them in the value and joining two lines changes the description, and the row
+Blank lines of rule 1 gives the empty lines among them: a run of them becomes
+one, and none stands at the start or the end of the block. The released version
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written, which that row does not give. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. Align a
+separate opener or closer with the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -3546,7 +3566,15 @@ radar/description-blocks/brace-on-a-later-line]
 [fixture: radar/description-blocks/block-touching-with-text-fixed] [fixture:
 radar/description-blocks/block-empty-fixed] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
-description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: radar no-break-space-at-line-ends] [test: accessibility blocks: radar
+whitespace-before-line-separators-kept]
 
 [fixture: radar/description-blocks/block-touching-fixed]
 
@@ -3612,11 +3640,14 @@ last"]
 
 ### Source order
 
-Keep body, axis/curve/option groups and entry order with every occurrence.
-Preserve forward references, duplicate axes/curves/entries, extra named entries,
-zero-first matches, prototype-shaped names and empty common assignments.
-Different curves may use different entry forms; never convert positional and
-named lists. Sorting or deleting these occurrences can change the Db's reading.
+Keep body, axis/curve/option groups and entry order with every occurrence: for
+the named entries `North: 4` and `North: 6`, every version that counts of this
+diagram type draws the value `4` on each `North` axis, and deleting the earlier
+entry changes the drawn value to `6`. Preserve forward references, duplicate
+axes/curves/entries, extra named entries, zero-first matches, prototype-shaped
+names and empty common assignments. Different curves may use different entry
+forms; never convert positional and named lists. Sorting or deleting these
+occurrences can change the Db's reading.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -3659,7 +3690,10 @@ comment, after its mark, is printed as written", including the third `%` of
 physical EOL and keep LS/PS as content. Earlier strings/descriptions own
 enclosed percent text; removed common regions keep their complete source and
 continuation columns. These shared attachment rules prevent text from changing
-owner.
+owner. The first column reads better than the written indentation, for the
+reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: radar/comments/standalone-comments]
 

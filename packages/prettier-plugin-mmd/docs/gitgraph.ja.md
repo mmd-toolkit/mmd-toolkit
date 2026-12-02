@@ -585,10 +585,36 @@ Prettier がブロックを閉じる行を印字する形です。
 `{` のある行は、`accDescr` の行か、
 `{` の前にコメントかディレクティブがあるときは、文と同じ段の後の行です。
 通常の説明本文と独立したコメント行は、文より1段内側に揃えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 Db で LF 後の字下げが取り除かれるためです。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えませんが、数える版のうちの 1 つは、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白) と、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -610,6 +636,14 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 [test: gitgraph Unicode and tab interiors]
 [fixture: title-and-common-values/block-trailing-whitespace]
 [fixture: title-and-common-values/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: title-and-common-values/block-trailing-tab]
+[fixture: title-and-common-values/block-trailing-before-comment-line]
+[fixture: title-and-common-values/block-trailing-before-directive-line]
+[fixture: title-and-common-values/block-trailing-before-closed-directive]
+[fixture: title-and-common-values/block-trailing-semicolon]
+[fixture: title-and-common-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: gitgraph no-break-space-at-line-ends]
+[test: accessibility blocks: gitgraph whitespace-before-line-separators-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-run-kept]
 
@@ -713,6 +747,10 @@ gitGraph
 ### Comments
 
 通常の独立コメントは本文 1 段、見出し前は第 1 列へ揃えます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -1154,6 +1192,11 @@ C4 検出と単独のパーセントの行の差異も新設せず既存の識�
 ### Markdown fences
 
 共通の Markdown 経路で外側の字下げを除いた図の本文に同じ規則を使います。
+ヘッダーと同じ行の文は、
+[ER 図](./er.ja.md#1-行に-1-文)と
+[Gantt チャート](./gantt.ja.md#1-行に-1-文)と同じく、自分の行に移します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
+[Statements one per line](#statements-one-per-line)を参照してください。
 囲み・リスト・引用の字下げと改行は埋め込み先が担います。
 図の本文の最終行の余白は、最後の隠れた形の境界の空白も含めて、
 埋め込み先が取り除きますが、本文途中の隠れた形の境界は保たれます。

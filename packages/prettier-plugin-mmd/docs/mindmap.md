@@ -489,6 +489,12 @@ quotes/labels-that-need-quotes] [fixture:
 quotes/dash-closer-after-a-directive-kept] [fixture:
 quotes/dash-opener-string-unquoted]
 
+The text of a node keeps its quotes where it holds a closed directive, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print.
+
+[fixture: directives/inside-a-text]
+
 Input
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/mindmap/quotes/labels-without-quotes-input.mmd)):
 
@@ -700,7 +706,10 @@ and mark are kept as written.
 comments/at-the-end] [fixture: comments/bare-and-brace-lines] [fixture:
 comments/only-comments]
 
-A comment line before the header stands at the first column.
+A comment line before the header stands at the first column. The first column
+reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-the-header]
 
