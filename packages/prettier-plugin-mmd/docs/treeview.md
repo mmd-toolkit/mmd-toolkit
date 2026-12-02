@@ -2472,15 +2472,17 @@ Prettier puts one space before the brace that opens a block, so plain whitespace
 between `accDescr` and `{` becomes one space under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join plain opener
 whitespace, align ordinary body lines one step inside the statement, and
-preserve trivia contents. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. The lines of the description's body text are outside the
-"Lines inside a block" row of rule 1. Mermaid discards indentation after LF from
-the description. The body uses the configured indentation, including tabs and
-the positive minimum step at width zero. In box mode remove ordinary
+preserve trivia contents.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth: it puts the closing line at the level of the line that holds
+the `{`, as Prettier prints the closing line of a block, and that line is the
+`accDescr` line or, where a comment or a directive stands before the `{`, a
+later line at the level of the statement. Mermaid discards indentation after LF
+from the description. The body uses the configured indentation, including tabs
+and the positive minimum step at width zero. In box mode remove ordinary
 keyword/opener prefixes and place the common statement at column one, while
 keeping the body's authored columns: indenting a plain physical line can make
 box syntax reject it. Value-owned box geometry still keeps its complete brace
