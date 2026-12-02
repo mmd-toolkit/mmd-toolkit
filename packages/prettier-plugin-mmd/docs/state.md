@@ -575,7 +575,8 @@ U+2028 or U+2029 stays where it is.
 state]
 
 This holds for the `""` that mermaid.js does not read; the quotes of a floating
-note (`note "..." as ...`) are kept as written.
+note (`note "..." as ...`) are kept as written because the pinned mermaid.js
+rejects `note x as N`, the unquoted form of `note "x" as N`.
 
 [fixture: whitespace-between-tokens/floating-note-quotes-kept]
 

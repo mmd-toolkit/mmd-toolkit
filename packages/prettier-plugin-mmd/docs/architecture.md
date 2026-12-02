@@ -241,7 +241,10 @@ Keep each StringLiteral source span, including single/double quotes, opposite
 quotes, empty text, escapes, padding and physical continuation lines, except
 that a run of spaces and tabs inside the text is printed as one space (see
 [Label content](#label-content)); trimming the padding or decoding the escapes
-can change the Db. `singleQuote` does not rewrite it.
+can change the Db. `singleQuote` does not rewrite it. In `'It\'s'`, the
+backslash escapes the apostrophe that would close the string; changing only the
+wrapper to `"` would leave an escape before an apostrophe that does not close
+that wrapper.
 
 [fixture: architecture/text-icons/double-quote]
 
@@ -273,11 +276,17 @@ architecture-beta
 
 Keep the whole ArchitectureLabel range and its quote spelling, except that a
 label in quotes is printed without them where it is plain (see
-[Quotes](#quotes)). A label with padding before its quote (`[ "x" ]`) is a bare
-label in the tree, whose text holds the quote, but mermaid.js trims the padding
-and takes the quote off, so it reads `x` as it reads `["x"]` and `[x]`: it is
-printed like a label in quotes, `service padded [ "x" ]` as `service padded[x]`.
-Fallback quote-looking text stays bare; never infer kind from converted text.
+[Quotes](#quotes)). The pinned mermaid.js rejects an unquoted `[` inside a label
+(`[a[b]`), so the quotes of `['a[b']` and `["a[b"]` stay.
+
+[fixture: architecture/quotes/labels-that-need-quotes] [corpus fixture:
+architecture/lex-title-single-quoted-brackets]
+
+A label with padding before its quote (`[ "x" ]`) is a bare label in the tree,
+whose text holds the quote, but mermaid.js trims the padding and takes the quote
+off, so it reads `x` as it reads `["x"]` and `[x]`: it is printed like a label
+in quotes, `service padded [ "x" ]` as `service padded[x]`. Fallback
+quote-looking text stays bare; never infer kind from converted text.
 
 [fixture: architecture/label-forms/backslash-fallback]
 

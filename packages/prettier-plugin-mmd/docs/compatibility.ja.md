@@ -6095,6 +6095,12 @@ ASCII の空白以外の空白を挟んで立つテキスト、行の頭にあ�
 まったく書かれないので、書かれたまま残します。
 名前付き属性も、どの形でも値が文字列で、キーに引用符が含まれるので、
 書かれたまま残します。
+`UpdateElementStyle(a, red, white,)` のような引用符なしの色の組では、
+両方を引用符なしで残すことで、同じ役割であることが分かります。
+`red` だけに引用符を加えると、同じ種類の設定が違う形に見えます。
+[引用符](./c4.ja.md#quotes)を参照してください。
+
+[fixture: c4/quotes/style-colors-as-written]
 
 [fixture: c4/quotes/names-without-quotes]
 [fixture: c4/quotes/names-that-need-quotes]

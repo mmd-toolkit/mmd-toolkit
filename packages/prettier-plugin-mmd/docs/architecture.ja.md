@@ -250,6 +250,9 @@ architecture-beta
 空白 1 つにして印字します（[ラベルの内容](#label-content)を参照）。
 両端の空白を除いたりエスケープを復号したりすると、Db が変わりえます。
 `singleQuote` では書き換えません。
+`'It\'s'` のバックスラッシュは、文字列を閉じるアポストロフィをエスケープします。
+囲みだけを `"` に変えると、その囲みを閉じないアポストロフィの前に、
+エスケープが残ります。
 
 [fixture: architecture/text-icons/double-quote]
 
@@ -282,6 +285,12 @@ architecture-beta
 
 `ArchitectureLabel` の全範囲と引用符の綴りを保ちますが、
 引用符つきの平易なラベルは引用符なしで印字します（[引用符](#quotes)を参照）。
+固定した mermaid.js は、引用符なしのラベル内の `[`（`[a[b]`）を拒否するため、
+`['a[b']` と `["a[b"]` の引用符は残します。
+
+[fixture: architecture/quotes/labels-that-need-quotes] [corpus fixture:
+architecture/lex-title-single-quoted-brackets]
+
 引用符の前に余白があるラベル（`[ "x" ]`）は、
 木では引用符を含む引用符なしラベルですが、
 mermaid.js は余白を除いて引用符を外し `x` と読むので、

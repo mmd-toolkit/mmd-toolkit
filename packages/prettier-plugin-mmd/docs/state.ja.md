@@ -596,6 +596,8 @@ U+2028 と U+2029 は、そのまま残します。
 mermaid.js が読まない `""` も同じです。
 状態に結び付けない独立したノート（`note "..." as ...`）の引用符は、
 書かれたまま残します。
+固定した mermaid.js は、`note "x" as N` の引用符を外した形、
+`note x as N` を拒否するためです。
 
 [fixture: whitespace-between-tokens/floating-note-quotes-kept]
 
