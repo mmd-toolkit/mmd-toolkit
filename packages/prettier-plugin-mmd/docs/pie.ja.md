@@ -100,8 +100,9 @@ pie
 区分は `"label": value` とし、コロンはラベルに接し、後ろに空白 1 つを置きます。
 幅に合わせた整列はしません。
 区分のコロンはキーのコロンで、後ろに続くものは前のラベルのただ 1 つの値です。
-そのため、空白は Prettier がキーのコロンの隣に印字する形（前に空白なし、
-後ろに空白 1 つ）です。
+そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+Prettier がキーのコロンの隣に印字する空白、前に空白なし、
+後ろに空白 1 つを与えます。
 コロンの前に空白を置いて書く
 [Mermaid の pie の例](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/pie.md#L68-L73)
 とは違う形です。

@@ -271,7 +271,12 @@ railroad-peg-beta
 
 ### Assignment
 
-Put one ordinary space on either side of the assignment, without aligning names.
+Put one ordinary space on either side of the assignment, without aligning names:
+in `a   =` above `long=`, alignment pads the first name and leaves the second
+touching `=`, giving the same construct uneven spacing.
+
+[fixture: railroad/assignment/aligned-assignments-one-space]
+
 Rule 1 gives the spaces: Prettier prints the `=` that gives a name its value
 with one space on each side (`function f(a=1) {}` is printed
 `function f(a = 1) {}`), and another mark between two things, as the `<-` of

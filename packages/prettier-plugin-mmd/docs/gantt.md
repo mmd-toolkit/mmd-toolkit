@@ -453,12 +453,18 @@ line, and a section with padding after it]
 The colons stay where they are in these cases. A section in which no name has
 more than one space before its colon is left: no colon moves, and a name that
 touches its colon gets its one space as above. A section is left where the
-aligned lines would be longer than `printWidth` and longer than they are. A
+aligned lines would be longer than `printWidth` and longer than they are, a
+limit of lining up task colons one space after the longest name, a form decided
+under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
 chart that holds `white-space` is left, with its names that touch their colons,
 since the CSS of the chart may draw the whitespace at the end of a name, and the
 figure then depends on it. A section where a name holds a tab is left too, since
 a tab reaches the next tab stop of the editor, and no width that Prettier counts
-lines the colons up.
+lines the colons up; this is a limit of lining up task colons one space after
+the longest name, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: task-data/colon-column-tab-in-name-kept] [fixture:
 task-data/colon-column-single-space-kept] [fixture:
@@ -469,22 +475,28 @@ task-data/colon-touching-name-white-space-kept]
 A task keeps the whitespace before its colon as written, and is not one of the
 tasks that the others are aligned with, so its padding does not decide their
 column, and a name that touches its colon gets no space, where its name ends
-with a directive, since the whitespace beside a directive stays (see
-[Directives](#directives)), and where a directive stands before it with no
-statement between. Its colon and its data are printed as those of any other
-task: `%%{init: {}}%% A task:a2,after a1,2d` is printed
+with a directive (see [Directives](#directives)), and where a directive stands
+before it with no statement between, a limit of lining up task colons one space
+after the longest name, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). Its
+colon and its data are printed as those of any other task:
+`%%{init: {}}%% A task:a2,after a1,2d` is printed
 `%%{init: {}}%% A task: a2, after a1, 2d`. A task is left as written whole, its
 data too, where the printer prints its line as written (see
 [Statements one per line](#statements-one-per-line) and the data of whitespace
 only below), where it runs over lines, and where a statement stands before it on
-a line that stays together, since that line stays as it is. A statement before
-it on any other line is printed on a line of its own, with the directives around
-it, so the task then starts its line. Where the task does not start its line,
-its name does not start the line, so its colon would not line up with the
-others, and the whitespace before its colon could lie where the line rule of
-mermaid.js reads it: the rule reads the whitespace after a `:` that follows
-`style` or `classDef`, a name holds no `:`, and so a `:` before the colon of the
-task can only come from a statement before it (see
+a line that stays together, a limit of lining up task colons one space after the
+longest name, a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
+statement before it on any other line is printed on a line of its own, with the
+directives around it, so the task then starts its line. Where the task does not
+start its line, its name does not start the line, so its colon would not line up
+with the others, and the whitespace before its colon could lie where the line
+rule of mermaid.js reads it: the rule reads the whitespace after a `:` that
+follows `style` or `classDef`, a name holds no `:`, and so a `:` before the
+colon of the task can only come from a statement before it (see
 [Statements one per line](#statements-one-per-line)).
 
 [fixture: task-data/colon-column-line-as-written-kept] [fixture:

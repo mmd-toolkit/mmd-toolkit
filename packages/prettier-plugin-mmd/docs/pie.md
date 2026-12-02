@@ -94,9 +94,10 @@ pie
 
 Print a section as `"label": value`, with the colon touching the label, one
 space after it, and no width alignment. The colon of a section is the colon of a
-key: what follows it is the one value of the label before it, so the whitespace
-is the one that Prettier prints beside the colon of a key, none before it and
-one space after it, though the
+key: what follows it is the one value of the label before it, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the whitespace
+that Prettier prints beside the colon of a key, none before it and one space
+after it, though the
 [Mermaid pie examples](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/pie.md#L68-L73)
 write a space before it. Both quoted label forms and empty labels follow this
 rule. A gap containing a directive is placed as under
