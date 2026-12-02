@@ -589,12 +589,8 @@ label, as for the title of a group or a service (see
 [Label content](#label-content)): `a:R -[ Label ]- L:b` is printed
 `a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.
 mermaid.js trims the label, so the Db is the same. Preserve the rest of the
-label range, including empty quoted content. The quotes of an arrow label stay:
-11.7.0 rejects `a:R -["x"]- L:b` and reads `a:R -[x]- L:b`, so removing them
-would change what that version does with the text (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A label with a comment or a directive stays as written, and so does a padding
-with a U+2028 or U+2029 in it.
+label range, including empty quoted content. A label with a comment or a
+directive stays as written, and so does a padding with a U+2028 or U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
