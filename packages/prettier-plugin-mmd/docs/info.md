@@ -228,16 +228,19 @@ puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
 where a comment or a directive stands before the `{`, a later line at the level
 of the statement. Ordinary description body and standalone comment lines align
-one level inside the statement; LF indentation is absent from the Db. Keep line
-breaks and interior blank lines, and the whitespace at the end of each line of
-text except the last one; a line of whitespace only becomes an empty line. Rule
-1 keeps the line breaks between the lines of text, as it keeps each line inside
-a block on a line of its own, and the row Blank lines of rule 1 gives the empty
-lines among them: a run of them becomes one, and none stands at the start or the
-end of the block. The released version keeps a run of empty lines and the empty
-lines at the start and the end of the block as written, which that row does not
-give. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
+one level inside the statement; LF indentation is absent from the Db.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. Keep line breaks and
+interior blank lines, and the whitespace at the end of each line of text except
+the last one; a line of whitespace only becomes an empty line. Rule 1 keeps the
+line breaks between the lines of text, as it keeps each line inside a block on a
+line of its own, and the row Blank lines of rule 1 gives the empty lines among
+them: a run of them becomes one, and none stands at the start or the end of the
+block. The released version keeps a run of empty lines and the empty lines at
+the start and the end of the block as written, which that row does not give. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
 their complete source. Quotes and backslashes do not protect the first closing
 brace.
@@ -287,8 +290,12 @@ interior whitespace, case, quotes, escapes, HTML and entities, even though info
 publishes no common values. `singleQuote` does not rewrite quotes and
 `printWidth` does not wrap values. Physical multiline block content retains line
 breaks and blank lines, with body margins following
-[Description blocks](#description-blocks). A range cut by common trivia keeps
-its complete source without duplicating that trivia.
+[Description blocks](#description-blocks).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
+these lines, since mermaid.js reads them without their indentation, and keeps
+the line breaks between the lines of text, since mermaid.js keeps them in the
+value. A range cut by common trivia keeps its complete source without
+duplicating that trivia.
 
 [fixture: info/authored-values/literal-quotes-escapes]
 
