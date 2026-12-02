@@ -2959,10 +2959,10 @@ version keeps its column, which rule 1 does not give.
 
 In a multiline block whose text starts on the line of the `{`, one space stands
 inside each brace where spaces or tabs were written there: extra spaces there
-add no information and look accidental. Text that touches a brace stays
-touching, and a gap that holds a U+2028 or a U+2029 stays as written; no rule
-gives a form for either, and the forms that the released version prints stay
-until they are decided (see
+add no information and look accidental, and the width of a tab depends on the
+editor. Text that touches a brace stays touching, and a gap that holds a U+2028
+or a U+2029 stays as written; no rule gives a form for either, and the forms
+that the released version prints stay until they are decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
