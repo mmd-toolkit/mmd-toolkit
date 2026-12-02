@@ -157,9 +157,12 @@ stop ignoring a `;`, or ignore another. After `accDescr { style:#x }`, `A;B: 5`
 is the task `AB`, while `A;B: 5` on a line of its own is rejected, since the `;`
 ends the task text and is taken by no rule. So the statements of such a line
 stay on it, with the whitespace between them formatted as anywhere else, and the
-`;` stays as written.
+`;` stays as written; one space separates a description block from the following
+task because the closing `}` already shows where the task starts, and a wider
+gap adds no boundary.
 
-[fixture: statements-one-per-line/ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/ignored-semicolon-line-kept] [fixture:
+statements-one-per-line/protected-description-task-gap]
 
 Input
 ([statements-one-per-line/description-block-then-task-input.mmd](../tests/fixtures/journey/statements-one-per-line/description-block-then-task-input.mmd)):

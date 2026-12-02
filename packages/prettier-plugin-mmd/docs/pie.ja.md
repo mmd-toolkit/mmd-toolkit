@@ -821,7 +821,8 @@ pie
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
 `style` か `classDef` の後の最初の `:` から、
 最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
-その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
+その範囲の隙間と余白は空白の有無を保ち、空白の連続は通常の空白 1 つにします。
+タブで隙間の幅がエディターのタブ設定に左右されるのを避けるためです。
 範囲の外は、この図種の通常の規則に従います。
 どの部分の配置も持たないテキストは、書かれたまま残します。
 たとえば `accDescr {style:#x;y}` を `accDescr {style: #x;y}` にすると、
@@ -836,6 +837,7 @@ mermaid.js が描く説明のテキストが変わります（詳しくは
 [fixture: directives-and-semicolons/stretch-kept-rest-formatted]
 [fixture: directives-and-semicolons/no-stretch-formatted]
 [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]
+[fixture: directives-and-semicolons/protected-description-tab]
 
 保護したヘッダーと本文を分割しません。
 全セミコロン、style/classDef の両段階、

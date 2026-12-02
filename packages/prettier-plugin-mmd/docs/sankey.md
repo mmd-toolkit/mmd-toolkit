@@ -138,8 +138,10 @@ A `;` is a character of a field. The line rule of mermaid.js ignores the last
 that, and a `;` after that, but only when no whitespace lies between the `:` and
 the `#`. So the whitespace between a `:` and a later `#` of such a line keeps
 whether it is there, even where it lies around a comma, and is one space where
-it is there, since the rule asks only whether some is there and not how much.
-The whitespace elsewhere on the line does not change which `;` is ignored.
+it is there, since the rule asks only whether some is there and not how much;
+the comma already marks the field boundary, so a wider margin only pushes the
+following fields farther away. The whitespace elsewhere on the line does not
+change which `;` is ignored.
 
 [fixture: commas/style-line-colon-and-hash-in-two-fields-kept] [fixture:
 commas/style-line-colon-and-hash-touching-kept] [fixture:

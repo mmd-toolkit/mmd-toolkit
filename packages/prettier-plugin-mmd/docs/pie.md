@@ -759,8 +759,9 @@ formatting could change which `;` the line rule ignores. The rule reads a
 segment from the first `:` after `style` or `classDef` to the last `#` before
 its last kept `;`, with no whitespace between the `:` and the `#` (see
 [Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
-that stretch keep whether they hold whitespace, a run becoming one space, and
-the rest of the segment follows the ordinary rules of this diagram. Text that no
+that stretch keep whether they hold whitespace, a run becoming one plain space
+so that a tab does not make the gap depend on the editor's tab setting, and the
+rest of the segment follows the ordinary rules of this diagram. Text that no
 part of the layout holds stays as written. For example, changing
 `accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes the description text
 mermaid.js draws (see
@@ -772,7 +773,8 @@ lines is formatted like one on a single line.
 
 [fixture: directives-and-semicolons/stretch-kept-rest-formatted] [fixture:
 directives-and-semicolons/no-stretch-formatted] [fixture:
-pie/directives-and-semicolons/block-style-colon-gap-kept]
+pie/directives-and-semicolons/block-style-colon-gap-kept] [fixture:
+directives-and-semicolons/protected-description-tab]
 
 Do not split a protected header/body group. Keep every semicolon and both
 style/classDef passes, case/colon-hash whitespace distinctions, Unicode segment

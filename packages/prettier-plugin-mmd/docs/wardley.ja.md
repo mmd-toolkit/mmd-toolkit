@@ -61,7 +61,12 @@ CSS の規則の宣言と JavaScript のブロックの文を 1 段内側に印�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 見出しの後の文は 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
-保護区間の最初の行は本文の段に揃え、内部と後続行の列は保ちます。
+保護区間の最初の行は本文の段に揃え、内部と後続行の列は保ちますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+関係の矢印を 2 つのものの間の記号として両側に空白 1 つを与え、
+リリース版は保護区間の中ではその空白を印字しません。
+
+[fixture: wardley/semicolons/style-label]
 
 [fixture: wardley/indentation/indent-two]
 
