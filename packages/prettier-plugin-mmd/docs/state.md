@@ -2288,12 +2288,16 @@ diagram or the input would be rejected:
 
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
-keep their case: `scale`, `width`, `classDef`, and `style` stay as written;
-`click` and `href` stay because changing their case changes the drawing in
+keep their case: `scale`, `width`, and `classDef` stay as written; `style`,
+`click`, and `href` stay because changing their case changes the drawing in
 10.9.8; `left of` stays because changing its case changes the drawing in every
-version that counts; `right of` and `default` stay as written; `stateDiagram`
-and `stateDiagram-v2` stay because 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
+version that counts; `right of` stays as written; `default` stays because
+changing its case changes the drawing in every version that counts, including
+with the layout `dagre` in 12.0.0 and 12.3.0; `stateDiagram` and
+`stateDiagram-v2` stay because 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
 reject the changed case.
+
+[fixture: keyword-case/keywords-kept]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints

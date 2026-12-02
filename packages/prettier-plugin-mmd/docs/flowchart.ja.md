@@ -1989,6 +1989,8 @@ mermaid.js の文書の例はこの形を 12 回使い、もう一方の形は�
 `|` や `%%` を含むラベル、文字列、
 Markdown ラベルは flowchart では書かれた辺の形式を残します。
 `%%` を含む swimlane のラベルも書かれた辺の形式を残します。
+swimlane の Markdown ラベルも書かれた辺の形式を残し、
+``A -- "`text`" --> B`` と ``A -->|"`text`"| B`` は書かれたまま印字します。
 引用符を除ける swimlane のラベルは、同じ規則 3 により `|` の間に印字し、
 `A -- "text" --> B` は `A -->|text| B` になります。
 swimlane 図の `I -- left|right --> J` は、そのまま残します。
@@ -1998,6 +2000,7 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 を参照してください。
 
 [fixture: link-label-form/swimlane-arrows-to-pipes]
+[fixture: link-label-form/swimlane-markdown-label-kept]
 
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
