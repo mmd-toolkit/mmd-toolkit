@@ -349,11 +349,7 @@ comment inside the tag, and before and after a comment that follows the tag also
 becomes one space; each of these places has a row for a no-break space, U+3000,
 U+2028, and U+2029. Before a comment,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-for a wide space, as under [Comments](#comments). After a comment, and for
-U+2028 and U+2029, no rule gives that form: no other diagram type has a type
-tag, and the printers that [Comments](#comments) cites print these characters
-before a comment differently. One space is printed (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+for a wide space, as under [Comments](#comments).
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
 
@@ -676,13 +672,8 @@ frame reads, is in no field of the Db, and mermaid.js draws nothing of it. The
 formatter aligns the body of a `data` block that a frame reads, a change of the
 Db of the kind that the exception below defines, and keeps the body of a note or
 of a `data` block that no frame reads as written where the rules below keep a
-body. Which form such a body gets is not decided where the aligned form, or the
-form that keeps the nesting of the lines and moves them together, may read
-better than the written one; the body is aligned or kept as written as described
-above (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Use `2 * tabWidth` spaces when an ordinary header continuation remains, putting
-the body one further step inside its opening line, as
+body. Use `2 * tabWidth` spaces when an ordinary header continuation remains,
+putting the body one further step inside its opening line, as
 [sequence](./sequence.md#indentation) and [state](./state.md#indentation) stand
 the body of a block one level deeper than the line that opens it, and the
 continued line is that line. An authored LF that joins into the header, or an LF
@@ -1059,14 +1050,13 @@ text. EM_ACC_TITLE and EM_ACC_DESCR include some of these parts in their values:
 the Db of the pinned version has another accDescr for
 `eventmodeling   accDescr: A` than for `eventmodeling accDescr: A`, and the
 versions that were run draw both alike, so that padding stays as a part of the
-value. The padding between the header and an `accTitle` is no part of the Db
-(the setter strips leading whitespace) and the versions that were run draw both
-forms alike. It stays without a reason. The padding after the colon and at the
-end of an `accTitle` or `accDescr` line is part of the value too: the versions
-that were run draw other accessibility text, in the `<title>` or the `<desc>` of
-the SVG, with and without it, so it stays. For the `accTitle` line with a space
-and a tab before `:`, that gap stays, since every version of mermaid.js that
-counts draws different accessibility text when the gap is removed (see
+value. The padding between the header and an `accTitle` stays as written. The
+padding after the colon and at the end of an `accTitle` or `accDescr` line is
+part of the value too: the versions that were run draw other accessibility text,
+in the `<title>` or the `<desc>` of the SVG, with and without it, so it stays.
+For the `accTitle` line with a space and a tab before `:`, that gap stays, since
+every version of mermaid.js that counts draws different accessibility text when
+the gap is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An empty payload is still a nonempty terminal; the colon form is not converted
 into a description block. LS/PS inside line values remain content.
@@ -1162,8 +1152,7 @@ cannot remove an enclosing opening's protection on the next formatting.
 
 A hidden form that follows the `}` of a description block over several lines on
 its line stays on that line: `eventmodeling accDescr {A`, a line break, and
-`B} %%{{native}}%%` stay as they are, where the form went to a line of its own
-before.
+`B} %%{{native}}%%` stay as they are.
 
 [fixture:
 eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
@@ -1257,30 +1246,23 @@ header, a GWT item, a clause keyword, a data declaration, a note declaration, an
 entity declaration, a data reference, an inline body, a source reference, and
 the closing brace of a block. mermaid.js rejects U+0085, U+180E, and U+200B
 before a comment after a frame statement at the end of the text with a lexer
-error, so the parser rejects them there too. JavaScript reads U+2028 and U+2029
-as line terminators, not as whitespace, so rule 1 gives no form for them, and
-the printers above print them otherwise: before U+2028 or U+2029, sequence,
-journey, and timeline keep the line as written where a statement follows the
-comment and put the comment on a line of its own where the text ends. So no rule
-gives the form of U+2028 and U+2029 before a comment. One space is printed (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-When units split into separate lines, attach intervening inline comments to the
-following unit, in the same direction as directives. Keep marks, contents,
-trailing padding and block-comment continuation columns. The whitespace at the
-start of the text of a comment and the runs of whitespace inside it stay as
-written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
-whitespace at the start and the runs of whitespace inside it as written, as
-Prettier prints `//    spaced   text` as written. The whitespace at the end of
-the line of a comment stays as written. Native `//` and `%%` run through LS/PS
-to physical LF. A `%%` comment line inside a data block, a note, an `accDescr`
-block, a slash block comment or a hidden form is part of that text. Its columns
-stay written except for the block-body margin adjustment in
-[Data blocks](#data-blocks), since in a `data` block that a frame reads the Db
-holds them as a part of the value. Boundaries needed for metadata or a required
-`title` take precedence. Slash comments are not moved before the header, where
-detection would reject them. A comment line before the header stands at column
-one. The first column reads better than the written indentation, for the reasons
-that
+error, so the parser rejects them there too. When units split into separate
+lines, attach intervening inline comments to the following unit, in the same
+direction as directives. Keep marks, contents, trailing padding and
+block-comment continuation columns. The whitespace at the start of the text of a
+comment and the runs of whitespace inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the whitespace
+at the start and the runs of whitespace inside it as written, as Prettier prints
+`//    spaced   text` as written. The whitespace at the end of the line of a
+comment stays as written. Native `//` and `%%` run through LS/PS to physical LF.
+A `%%` comment line inside a data block, a note, an `accDescr` block, a slash
+block comment or a hidden form is part of that text. Its columns stay written
+except for the block-body margin adjustment in [Data blocks](#data-blocks),
+since in a `data` block that a frame reads the Db holds them as a part of the
+value. Boundaries needed for metadata or a required `title` take precedence.
+Slash comments are not moved before the header, where detection would reject
+them. A comment line before the header stands at column one. The first column
+reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

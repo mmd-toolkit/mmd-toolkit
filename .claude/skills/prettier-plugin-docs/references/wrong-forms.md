@@ -79,6 +79,16 @@ Contents:
   document states the printed form and its reason only; the form that a rule
   gives and the formatter does not print is held by the rows of To fix by the
   rule.
+- A clause that names the form that a rule gives, taken out together with the
+  condition of the printed form ("unless a kind of exception covers the
+  change"), so that "the layout is kept as written" stands beside a sentence
+  that says a run of empty lines becomes one.
+- A sentence taken out of a paragraph and the next one left to start with a
+  lower-case letter after a period (". the later lines of an eligible paragraph
+  stand one level deeper").
+- A sentence that says a form is decided under rule 4, taken out with the links
+  to section 4 of the printed-form document as if it said that no rule gives the
+  form.
 - A reason for the directives at the start of a text that left most of the cells
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to

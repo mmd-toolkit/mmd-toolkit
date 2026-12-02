@@ -615,13 +615,7 @@ mermaid.js がその文字をスタイルに残し、CSS は空白として読�
 
 クラスの本体や namespace を閉じる `}` の後の U+2028 と U+2029 は、
 mermaid.js にとって空白です。
-行末のそれらに、どの規則も形を与えません。
-Prettier は、それらを JavaScript では改行として読み、
-YAML と Markdown では残します。
 整形器は、行末の空白と一緒に落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
 
 [test: U+2029 after the `}` of a class body]
 [test: U+2028 after the `}` of a namespace]
@@ -1697,13 +1691,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
 それらがなくても変わりません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-どの規則も形を与えません。
-Prettier は、それを JavaScript では行末から取り除き、
-YAML と Markdown では残します。
 整形器はそれを落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
 ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
 
 [fixture: multi-line-values/block-trailing-whitespace]

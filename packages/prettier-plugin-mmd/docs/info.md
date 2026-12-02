@@ -241,16 +241,13 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
-and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Rule 1 keeps the line breaks between the lines of text, as it keeps each line
-inside a block on a line of its own. The formatter keeps a run of empty lines
-and the empty lines at the start and the end of the block as written. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
+without them. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written, and drops it at the end of the last line
+of text. Rule 1 keeps the line breaks between the lines of text, as it keeps
+each line inside a block on a line of its own. The formatter keeps a run of
+empty lines and the empty lines at the start and the end of the block as
+written. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
 their complete source. Quotes and backslashes do not protect the first closing
 brace.

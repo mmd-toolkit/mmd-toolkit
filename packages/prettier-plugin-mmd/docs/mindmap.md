@@ -323,9 +323,7 @@ so `style:#a;b[x]`, the line without that `;`, has the id `style:#ab`.
 node-text/ignored-semicolon-before-shape-kept-at-end-of-text]
 
 Elsewhere the `;` is left out with the whitespace around it: `style:#a ;[x]` is
-printed `style:#a[x]`, the same node. No rule gives this form. The `;` is left
-out with the whitespace around it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+printed `style:#a[x]`, the same node.
 
 [fixture: node-text/ignored-semicolon-before-shape-dropped] [fixture:
 node-text/ignored-semicolon-before-shape-dropped-at-end-of-text]

@@ -447,10 +447,7 @@ railroad-peg-beta
 Compact ordinary gaps inside EBNF `(expr)`, `[expr]` and `{expr}`, ABNF `(expr)`
 and `[expr]`, and PEG `(expr)`. Keep every delimiter, including nested and
 singleton groups. This chooses tight inner edges while preserving the source
-structure even where removing a group would keep the Db. None of the examples in
-the documentation of mermaid.js writes a group that holds a single term that is
-not a choice, or only another group, so [rule 3](./printed-form.md#3-a-spelling)
-gives no form for it and keeps the delimiters as written.
+structure even where removing a group would keep the Db.
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -496,11 +493,7 @@ EBNF chain order and the single PEG suffix. Swapping the two postfixes of
 `"chain" * +` gives another Db in the pinned version. EBNF special-sequence
 priority is already represented by the AST: question marks inside its raw leaf
 are not reinterpreted as postfixes. Attached operators stay, without replacing
-them with calls or groups. In EBNF the postfix `?` is printed as written too,
-though [rule 3](./printed-form.md#3-a-spelling) gives the optional brackets
-(`[reference]` for `reference ?`), which the examples in the documentation of
-mermaid.js write twice against the postfix once, and which every version that
-counts draws the same.
+them with calls or groups. In EBNF the postfix `?` is printed as written too.
 
 [fixture: railroad/postfixes/ebnf-chain]
 
@@ -1336,17 +1329,15 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
-and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
-them in the value and joining two lines changes the description. The formatter
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written. The whitespace at the end of the last line of text is dropped
-where the closer stands on a line of its own, and is printed as one space where
-the closer follows it on that line. A separate `}` aligns with its statement.
+without them. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written, and drops it at the end of the last line
+of text. Rule 1 keeps the line breaks between the lines of text, since
+mermaid.js keeps them in the value and joining two lines changes the
+description. The formatter keeps a run of empty lines and the empty lines at the
+start and the end of the block as written. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. A separate `}`
+aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,

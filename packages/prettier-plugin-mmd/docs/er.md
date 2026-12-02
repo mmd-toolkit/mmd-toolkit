@@ -130,11 +130,7 @@ The name, the alias, and the classes before the `{` are formatted as in
 
 An empty block, with nothing but whitespace between its braces, is printed as
 `{ }` on the line of the entity, however it is written: `{}`, `{   }`, and
-braces on different lines all declare the entity without attributes. The
-versions that were run accept `{}` for an entity, also in a subgraph, and give
-`{ }` the same result: the one that rejects `{}` after an entity with a class,
-`C:::c {}`, rejects `{ }` there as well. No version needs the space, so it has
-no reason.
+braces on different lines all declare the entity without attributes.
 
 [fixture: attribute-blocks/empty-unified] [corpus fixture: er/gram-block-empty]
 [corpus fixture: er/gram-block-empty-space] [corpus fixture:
@@ -274,12 +270,9 @@ attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-pl
 [fixture:
 attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
 
-Apart from the spacing between the parts of an attribute, no rule of
-[How the printed form is decided](./printed-form.md) gives the form of what
-stays as written on such a line: the attributes of a block whose `}` it holds,
-and a subgraph whose `end` it holds. The attributes and the subgraph are kept as
-written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Apart from the spacing between the parts of an attribute, the attributes of a
+block whose `}` stands on such a line and a subgraph whose `end` stands on such
+a line are kept as written.
 
 A line that holds a `;` and stays as written for no other reason is formatted,
 and so is the line of a subgraph header that holds an empty description block
@@ -831,10 +824,8 @@ Directives between the number and that character change nothing, since
 mermaid.js removes the directives before it reads the text. Any other number,
 such as `2.5x`, is split from the statement after it. The line of such an entity
 is printed as written, and so is a subgraph that ends on it, from its header to
-its `end`, without the indentation of a level for its lines. No rule gives the
-form of that line and of that subgraph: the line and the subgraph are kept as
-written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+its `end`, without the indentation of a level for its lines. The line and the
+subgraph are kept as written.
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-before-uppercase] [fixture:
@@ -1629,8 +1620,7 @@ name runs into the line of the relationship.
 
 [fixture: entities/left-name-with-a-trailing-dash]
 
-The versions that were run read `"a--b"` and `a--b` alike, and the quotes of
-that name are kept without a reason.
+The quotes of `"a--b"` are kept.
 
 A directive between the parts of an entity is placed as under
 [Directives](#directives).
@@ -1859,12 +1849,9 @@ erDiagram
 ### Direction
 
 A direction line is `direction` and its value, with the text that mermaid.js
-does not read before and after them. The text is kept as written. No rule of
-[How the printed form is decided](./printed-form.md) gives this form; it is kept
-as written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-One space stands between it and `direction`, where they were written apart, and
-between `direction` and the value, as
+does not read before and after them. The text is kept as written. One space
+stands between it and `direction`, where they were written apart, and between
+`direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and its text (Prettier prints `return  x` as `return x;`); the
 value keeps the case in which it is written (`lr` stays `lr`), since a version
@@ -2248,13 +2235,7 @@ Db does not hold, also in a block without text, as
 of the `accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives the closer that level where the opening `{` stands on the statement's
 line, as Prettier prints the closing line at the level of the line that opens a
-block. A block that holds a directive is another case:
-[flowchart](./flowchart.md#multi-line-values),
-[xychart](./xychart.md#empty-description-blocks), and
-[quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
-breaks, but their documents give that form no reason. The block keeps its
-contents and line breaks (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+block. A block that holds a directive keeps its contents and line breaks.
 
 [fixture: accessibility-statements/empty-blocks] [fixture:
 accessibility-statements/empty-block-with-directive-or-comment-line] [corpus
@@ -2429,13 +2410,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops the other whitespace at the end of the last
+line of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:
@@ -2544,16 +2521,13 @@ directive stands after its space and touches the unit that follows it. This
 holds where no other rule keeps the layout as written: a directive that is not
 closed, below, and a line that a comment region joins, see
 [Multi-line statements](#multi-line-statements). A gap that holds U+2028 or
-U+2029 is not a gap that is printed so: class, sequence, state, and flowchart
-keep it as written, and no precedent gives a form that ER prints for it except
-where ER keeps the gap as written too. The gap is printed with one space, no
-added space, or line breaks, or kept as written, as described below (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-In a relationship, where no space or tab comes before the character, it stays
-and the directive stands after one space and touches the unit that follows it,
-whichever other whitespace character comes before it (a no-break space, U+1680,
-U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF; mermaid.js rejects a
-vertical tab and a form feed there, which are `invalid` units of the
+U+2029 is printed with one space, no added space, or line breaks, or kept as
+written, as described below. In a relationship, where no space or tab comes
+before the character, it stays and the directive stands after one space and
+touches the unit that follows it, whichever other whitespace character comes
+before it (a no-break space, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
+or U+FEFF; mermaid.js rejects a vertical tab and a form feed there, which are
+`invalid` units of the
 [statement context](../../spec/docs/diagrams/er.md#units-and-contexts)); where a
 space or tab comes before it, the gap stays as written. In an attribute (`int`,
 U+2029, `%%{x}%%`, a space, and `a` are printed `int`, U+2029, a space, and
@@ -2570,23 +2544,23 @@ and `B : y`, a space, U+2028, `%%{x}%%`, and `z` with the U+2028 alone on the
 second line and `%%{x}%% z` on the third. Where nothing but directives and a
 comment follow the U+2028 or U+2029, the line stays as written. At the other
 places of a statement, where no whitespace comes before the U+2028 or U+2029 and
-spaces follow the directive, four forms are printed: no precedent gives the
-first three, and rule 2 gives the fourth. Between an entity and the `{` of its
-attributes, between the name of a `style`, a `classDef`, or a `class` statement
-and what follows it, between the name of a relationship and its colon, and
-between the name of an attribute and its key or its comment, the character stays
-and the directive stands after one space and touches the unit that follows it,
-as in a relationship. Between an entity and its alias, between an entity and its
-CSS class, and between the name of a subgraph and its title, the character
-stays, the spaces after the directive are left out, and the directive touches
-the unit that follows it. Between two entities on a line, after the colons of a
-CSS class, between `title` and its text, and between the colon of a relationship
-and its label, the character ends the line, and the directive and the text after
-it stand on the next line. The fourth form is after `direction`, after the colon
-of `accTitle`, and after the keyword of a `style` or a `classDef` statement,
-where the gap stays as written: rule 2 gives that form, since
-[flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or U+2029
-at these places as written. The other places are not stated here.
+spaces follow the directive, four forms are printed; rule 2 gives the fourth.
+Between an entity and the `{` of its attributes, between the name of a `style`,
+a `classDef`, or a `class` statement and what follows it, between the name of a
+relationship and its colon, and between the name of an attribute and its key or
+its comment, the character stays and the directive stands after one space and
+touches the unit that follows it, as in a relationship. Between an entity and
+its alias, between an entity and its CSS class, and between the name of a
+subgraph and its title, the character stays, the spaces after the directive are
+left out, and the directive touches the unit that follows it. Between two
+entities on a line, after the colons of a CSS class, between `title` and its
+text, and between the colon of a relationship and its label, the character ends
+the line, and the directive and the text after it stand on the next line. The
+fourth form is after `direction`, after the colon of `accTitle`, and after the
+keyword of a `style` or a `classDef` statement, where the gap stays as written:
+rule 2 gives that form, since [flowchart](./flowchart.md#directives) keeps a gap
+that holds U+2028 or U+2029 at these places as written. The other places are not
+stated here.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:

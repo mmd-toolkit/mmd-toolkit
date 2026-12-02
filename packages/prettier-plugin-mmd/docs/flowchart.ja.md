@@ -1088,11 +1088,7 @@ mermaid.js がラベルのスタイルとして読みません。
 長い空白の連続は幅を足すだけで、何もそろえません。
 `:` の前の幅が違う行で、
 長い空白の連続が `:` を 1 つの列にそろえる形（`linkStyle 0 fill    : red` と
-`linkStyle 1,2 fill  : blue`）は、
-どの規則も形を決めません（詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照）。
-空白 1 つで印字します。
+`linkStyle 1,2 fill  : blue`）も、空白 1 つで印字します。
 対象にする版に、辺のラベルのスタイルを辺のスタイルから作り、
 その中の最初の `fill:` を `color:` に置き換えるものがあります。
 swimlane 図では、最初のスタイルの中だけを置き換えます。
@@ -1317,14 +1313,8 @@ mermaid.js が `class A, B c` のような空白のある形を拒否するか�
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
 
 subgraph の `end` の後の U+2028 と U+2029 は mermaid.js にとって空白です。
-行末のそれらに、どの規則も形を与えません。
-Prettier は、それらを JavaScript では改行として読み、
-YAML と Markdown では残します。
 整形器は、行末の空白と一緒に落とします。
 `end`、U+2028、改行は `end` と印字します。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
 
 [test: U+2028 after the `end` of a subgraph]
 [test: U+2029 and whitespace around it after the `end` of a subgraph]
@@ -1538,19 +1528,6 @@ flowchart LR
 [fixture: arrow-spacing/directive-in-text-between-arrows]
 
 `|` で囲んだラベルは矢印とその `|` に接し、辺の id はその `@` と矢印に接します。
-規則 1 は、この `@` の空白を決めません。
-`@` は辺の id の一部で、2 つの間に立つ印ではないからです。
-詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
-規則 2 も形を与えません。
-[agentflow](./agentflow.ja.md#arrows) と
-[usecase](./usecase.ja.md#relationship-labels-and-ids) は辺の id
-をこのページと同じに印字し、ほかの図種に辺の id はないからです。
-規則 3 も形を与えません。
-規則 3 は綴りを決め、空白は決めないからです。
-そのため、この形を与える規則はありません。
-辺の id はその `@` と矢印に接して印字します（詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照）。
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds]
 [fixture: arrow-spacing/edge-id-with-labels]
@@ -1979,9 +1956,6 @@ flowchart LR
 
 辺のラベルは、書かれた形を保ちます。
 2 つの矢印の間のテキストか、矢印の後の `|` の間のテキストです。
-mermaid.js の文書の例は前者を 14 回、後者を 8 回使い、2 倍にはならないので、
-[規則 3](./printed-form.ja.md#3-綴り)は形を与えません。
-[リンクのラベル](./compatibility.ja.md#リンクのラベル)を参照してください。
 書かれた形を残すのは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
@@ -2323,13 +2297,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
 それらがなくても変わりません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-どの規則も形を与えません。
-Prettier は、それを JavaScript では行末から取り除き、
-YAML と Markdown では残します。
 整形器はそれを落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
 ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
 
 [fixture: accessibility-lines/block-trailing-whitespace]
@@ -3475,10 +3443,6 @@ mermaid.js の行の規則が空白を読む可能性のある隙間では、
 その連なりの中の U+2028 と U+2029 も、単位の隣でも別のディレクティブの隣でも、
 空白 1 つにします。
 Db も描画も同じです。
-この形を与える規則はなく、
-その連なりの U+2028 と U+2029 は空白 1 つで印字します（詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照）。
 
 [fixture: directives/line-edge-whitespace]
 [fixture: directives/line-edge-two-directives]
@@ -3694,13 +3658,9 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/statement-values-kept]
 
 方向のない見出し（`flowchart`、`graph`、
-`flowchart-elk` だけ）は書かれたまま印字しますが、
-[規則 3](./printed-form.ja.md#3-綴り)が与えるのは `TD` です。
-mermaid.js の文書の例に、方向のない見出しはありません。
-数える版は、`TD` があってもなくても同じ図を描きます。
-ただし、
+`flowchart-elk` だけ）は書かれたまま印字します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-の表が挙げる場合は、版によって違う図を描くので、
+の表が挙げる場合は、`TD` があるかないかで数える版が違う図を描くので、
 その見出しは書かれたまま残します。
 
 [fixture: direction/header-no-direction-kept]
@@ -3826,15 +3786,6 @@ mermaid.js はどちらの形も同じに読むので、形を強いるものは
 タイトルの `[` は、添字の `[` と同じく名前に付くからです。
 Prettier は `x [ 0 ];` を `x[0];` と印字し、
 規則 1 は `subgraph S [t]` を `subgraph S[t]` と印字する例を挙げています。
-flowchart の文書にあるタイトル付きの subgraph は 2 件で、
-どちらも空白があります。
-1 件目は、
-[`subgraph ide1 [one]`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/flowchart.md#L1030)
-です。
-2 件目は、
-[`subgraph one [My Group]`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/flowchart.md#L1109)
-です。
-これは形を決める根拠にはなりません。
 隙間が、`:` と `#` の間にあり、`:` の前に `style` か `classDef` があり、
 `#` の後ろに `;` がある行にあるとき（`subgraph style: [#x;]`）、
 その隙間は空白があるかないかを保ちます（[セミコロン](#セミコロン)と同じです）。

@@ -41,16 +41,12 @@ diagram type is later than the version of mermaid.js that made `TD` behave as
 `TB`, so every version that counts and reads it draws the two the same (see
 [Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
 Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
-printed as absent, though [rule 3](./printed-form.md#3-a-spelling) gives
-`agentflow-beta TB`: the examples in the documentation of mermaid.js write a
-direction in all 12 of their headers (`TB` 10 times, `LR` twice) and every
-version that counts draws the two the same. Symbol directions stay written, a
-direction that stands after a directive which follows the header is printed like
-any other (`TD` as `TB`, and `agentflow-beta%%{init: {}}%% TD` as
-`agentflow-beta %%{init: {}}%%TB`), and next-line LR remains a vertex. Ordinary
-header followers move into the body; directive attachment follows Directives. A
-directive that touches the end of the header, with no direction after it, stays
-touching it.
+printed as absent. Symbol directions stay written, a direction that stands after
+a directive which follows the header is printed like any other (`TD` as `TB`,
+and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%%TB`), and
+next-line LR remains a vertex. Ordinary header followers move into the body;
+directive attachment follows Directives. A directive that touches the end of the
+header, with no direction after it, stays touching it.
 
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated] [fixture:
@@ -707,11 +703,9 @@ The single space before the colon matches the one after it; the longer run in
 `stroke   : red` lines up no column. Where successive lines have the same width
 before the colon (`classDef c stroke   : red` and `classDef d stroke   : blue`),
 their colons stand in one column with one space already, so the longer run adds
-width and aligns nothing. No rule gives the form of lines of different widths
-before the colon whose longer runs put the colons in one column
-(`classDef c stroke   : red` and `classDef dd stroke  : blue`). One space is
-printed (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+width and aligns nothing. On lines of different widths before the colon whose
+longer runs put the colons in one column (`classDef c stroke   : red` and
+`classDef dd stroke  : blue`), one space is printed.
 
 [fixture: single-space-gaps/stroke-colon-gap-run] [fixture:
 single-space-gaps/stroke-colon-gap-run-same-width] [fixture:
@@ -1065,7 +1059,7 @@ The Agentflow grammar rejects whitespace separating an id, its shape, `:::`
 class and data suffixes, so those parts stay joined. Do not split ids, sort
 lists or manufacture a trailing comma: a style target, a class suffix, a second
 class id or a vertex id that contains commas is one Identifier, and only the
-grammar's own id lists split at commas, so `class A c` gets no comma, since
+grammar's own id lists split at commas. `class A c` gets no comma, since
 `class A, c` looks like a list of two nodes and no class, though mermaid.js
 reads it as `class A c` and every version that counts draws the two alike;
 property operands are Identifiers, not numbers to rewrite.
@@ -1338,10 +1332,8 @@ between them: `end end ; C` stays as it is. A closing that stands after the
 statement goes to a line of its own where nothing follows it: in
 `flow F; flow G; A[x;] --> B; end; C; end` only the last `end` does. U+2028 and
 U+2029 between or after the `end` are whitespace, as Agentflow's `end` takes
-only spaces and tabs and no line feed. No rule gives them a form: Prettier reads
-them as a line break in JavaScript and keeps them in YAML and Markdown. The
-formatter drops them on a kept line as on any line (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+only spaces and tabs and no line feed. The formatter drops them on a kept line
+as on any line.
 
 [fixture: semicolons/nested-closings-after-kept-line] [fixture:
 semicolons/nested-closings-style-space-after-kept-line] [fixture:
@@ -1936,13 +1928,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops the other whitespace at the end of the last
+line of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: accessibility/block-trailing-whitespace] [fixture:
 accessibility/block-trailing-tab] [fixture:

@@ -2111,18 +2111,13 @@ directly after the title or after a comment line, with a line of spaces after it
 (with nothing after the line of spaces, or then a statement), with a line of a
 directive with nothing after it, or with a line of a directive after a space
 (with nothing after it, or then a statement), the title stays as written, the
-whitespace between the directive and the comment included. Other sequences of
-lines between the title and the next statement are not given, and one region of
-them has forms that no rule gives: where an empty line, or a line of a directive
-that stands alone at the first column, lies between the next statement and a
-title, an `accTitle:` line, or an `accDescr:` line that holds a U+2028 or a
-U+2029 with a directive and a comment, the whitespace around the separators and
-between the directive and the comment is printed in forms that depend on each
-character beside each separator, and an `accDescr:` line differs from the other
-two. The whitespace around the separators and between the directive and the
-comment is printed according to each character beside each separator, with an
-`accDescr:` line differing from the other two (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+whitespace between the directive and the comment included. Where an empty line,
+or a line of a directive that stands alone at the first column, lies between the
+next statement and a title, an `accTitle:` line, or an `accDescr:` line that
+holds a U+2028 or a U+2029 with a directive and a comment, the whitespace around
+the separators and between the directive and the comment is printed in forms
+that depend on each character beside each separator, and an `accDescr:` line
+differs from the other two.
 
 Where the last directive holds a line break or a `;` (`%%{init: {`, a line
 break, and `}}%%`, or `%%{init: {a;b}}%%`), the table gives the forms with
@@ -2649,11 +2644,9 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
-and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+without them. The formatter keeps the other whitespace at the end of a line of
+text, such as a no-break space, as written, and drops it at the end of the last
+line of text.
 
 [fixture: description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:

@@ -1067,14 +1067,12 @@ before the colon matches the one after it; the longer run in `fill   :red` lines
 up no column. Where successive lines have the same width before the colon
 (`linkStyle 0 fill   : red` and `linkStyle 1 fill   : blue`), their colons stand
 in one column with one space already, so the longer run adds width and aligns
-nothing. No rule gives the form of lines of different widths before the colon
-whose longer runs put the colons in one column (`linkStyle 0 fill    : red` and
-`linkStyle 1,2 fill  : blue`) (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-One space is printed. A version that counts makes the style of the label of a
-link from the styles of the link and puts `color:` in the place of the first
-`fill:` in them, or, in a swimlane diagram, in the first style only, and
-`fill :` is no `fill:` (see
+nothing. On lines of different widths before the colon whose longer runs put the
+colons in one column (`linkStyle 0 fill    : red` and
+`linkStyle 1,2 fill  : blue`), one space is printed. A version that counts makes
+the style of the label of a link from the styles of the link and puts `color:`
+in the place of the first `fill:` in them, or, in a swimlane diagram, in the
+first style only, and `fill :` is no `fill:` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
@@ -1272,12 +1270,9 @@ after it into the style (`classDef a, b fill:red` gives `a` the style
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
 
-U+2028 and U+2029 after the `end` of a subgraph are whitespace to mermaid.js. No
-rule gives them a form at the end of a line: Prettier reads them as a line break
-in JavaScript and keeps them in YAML and Markdown. The formatter drops them with
-the whitespace at the end of the line: `end`, U+2028, and a line break is
-printed as `end` (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+U+2028 and U+2029 after the `end` of a subgraph are whitespace to mermaid.js.
+The formatter drops them with the whitespace at the end of the line: `end`,
+U+2028, and a line break is printed as `end`.
 
 [test: U+2028 after the `end` of a subgraph] [test: U+2029 and whitespace around
 it after the `end` of a subgraph]
@@ -1488,15 +1483,7 @@ each side of each part, including beside the text.
 arrow-spacing/directive-in-text-between-arrows]
 
 A label between `|` touches the arrow and its `|`, and an edge id touches its
-`@` and the arrow. Rule 1 gives no spacing for this `@`, since it is a part of
-the id of the edge and not a mark between two things
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Rule 2 gives no
-form either: [agentflow](./agentflow.md#arrows) and
-[usecase](./usecase.md#relationship-labels-and-ids) print an edge id as this
-page does, and no other diagram type has one. Rule 3 gives no form either, since
-it decides spellings and not whitespace, so no rule gives this form. An edge id
-touches its `@` and the arrow (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+`@` and the arrow.
 
 [fixture: arrow-spacing/pipe-label-other-link-kinds] [fixture:
 arrow-spacing/edge-id-with-labels] [fixture:
@@ -1906,11 +1893,7 @@ flowchart LR
 ### Link label form
 
 A link label keeps the form it is written in: text between two arrows, or text
-between `|` after the arrow. The examples in the documentation of mermaid.js use
-the first form 14 times and the second 8 times, which is not twice as often, so
-[rule 3](./printed-form.md#3-a-spelling) gives no form (see
-[The label of a link](./compatibility.md#the-label-of-a-link)); keeping the
-written form is a form decided under
+between `|` after the arrow. Keeping the written form is a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
@@ -2241,13 +2224,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops the other whitespace at the end of the last
+line of text, such as a no-break space. At the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: accessibility-lines/block-trailing-whitespace] [fixture:
 accessibility-lines/block-trailing-tab] [fixture:
@@ -3332,9 +3311,7 @@ printed `x = a; /*c*/`), and one between two block comments
 directive can be another directive: `A   %%{x}%%   %%{y}%%` is printed
 `A %%{x}%% %%{y}%%`. A U+2028 or U+2029 in that run becomes the space too,
 beside a unit or beside another directive, with the same Db and the same
-drawing; no rule gives this form, and a U+2028 or U+2029 in that run is printed
-as one space (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+drawing.
 
 [fixture: directives/line-edge-whitespace] [fixture:
 directives/line-edge-two-directives] [test: U+2028 between two directives at the
@@ -3542,12 +3519,10 @@ direction/statement-td-kept-with-other-header] [fixture:
 direction/statement-values-kept]
 
 A header without a direction (`flowchart`, `graph`, or `flowchart-elk` alone) is
-printed as written, though [rule 3](./printed-form.md#3-a-spelling) gives `TD`:
-none of the examples in the documentation of mermaid.js writes a header without
-a direction, and every version that counts draws the same figure with and
-without `TD`, except in the cases that the table of
+printed as written. In the cases that the table of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
-names, where the header stays as written for that reason.
+names, versions that count draw different figures with and without `TD`, so the
+header stays as written.
 
 [fixture: direction/header-no-direction-kept] [fixture:
 direction/header-graph-no-direction-kept] [fixture:
@@ -3664,13 +3639,9 @@ label of a node touches its id, as in `A[t]`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form, with
 `subgraph S [t]` printed `subgraph S[t]` as its example: the `[` of the title
 attaches to the name as the `[` of an index does (Prettier prints `x [ 0 ];` as
-`x[0];`). The documentation of flowchart has two subgraphs with a title, and
-both have a space
-([`subgraph ide1 [one]`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/flowchart.md#L1030),
-[`subgraph one [My Group]`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/flowchart.md#L1109)),
-which does not decide the form. Where the gap lies between a `:` and a `#` of a
-line that holds `style` or `classDef` before the `:` and a `;` after the `#`, as
-in `subgraph style: [#x;]`, it keeps whether it holds whitespace, as under
+`x[0];`). Where the gap lies between a `:` and a `#` of a line that holds
+`style` or `classDef` before the `:` and a `;` after the `#`, as in
+`subgraph style: [#x;]`, it keeps whether it holds whitespace, as under
 [Semicolons](#semicolons); `subgraph a: [#x;]` and `subgraph style: [#x]` have
 no such `;` and touch.
 

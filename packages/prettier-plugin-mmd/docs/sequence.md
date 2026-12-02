@@ -1681,11 +1681,8 @@ characters as escapes too (see
   last event of a line, keep U+2028 and U+2029 as characters of the text and
   leave out the spaces after one. The whitespace after the last of them is
   dropped. A block header other than a box, `loop x`, U+2028, and ` ;` for one,
-  is trimmed by mermaid.js. No rule gives the character a form at the end of a
-  line: Prettier reads it as a line break in JavaScript and keeps it in YAML and
-  Markdown. The formatter drops it with the whitespace at the end of its text
-  (see
-  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+  is trimmed by mermaid.js. The formatter drops the character with the
+  whitespace at the end of its text.
 
   [test: U+2028 at the end of the text of a box] [test: whitespace around U+2028
   at the end of the text of a box] [test: U+2029 at the end of the text of a
@@ -1798,10 +1795,8 @@ characters as escapes too (see
   [test: U+2028 and spaces at the end of a title]
 
 - After the `end` of a block, which is not kept: mermaid.js reads the character
-  there as whitespace. No rule gives it a form: Prettier reads it as a line
-  break in JavaScript and keeps it in YAML and Markdown. The formatter drops it:
-  `end`, U+2028, and a line break is printed as `end` (see
-  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+  there as whitespace. The formatter drops it: `end`, U+2028, and a line break
+  is printed as `end`.
 
   [test: U+2028 after the `end` of a block of a sequence diagram] [test: U+2029
   and whitespace around it after the last `end` of a sequence diagram]
@@ -1810,12 +1805,9 @@ characters as escapes too (see
   `option`), where the `end` or the divider goes to a line of its own, also
   where its comment ends in `#;`: `accDescr {style: x}`, U+2029, and `end #;` is
   printed as `accDescr: style: x` and `end #;` on lines of their own, with the
-  character dropped. mermaid.js reads the character there as whitespace. No rule
-  gives it a form: Prettier reads it as a line break in JavaScript and keeps it
-  in YAML and Markdown. The formatter drops it, as it does in the item After the
-  `end` of a block and before an `end` that has no comment or a `%%` comment
-  (see
-  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+  character dropped. mermaid.js reads the character there as whitespace. The
+  formatter drops it, as it does in the item After the `end` of a block and
+  before an `end` that has no comment or a `%%` comment.
 
   [test: U+2029 between an accDescr block and an end whose comment ends in `#;`,
   which goes to a line of its own] [test: U+2028 between an accDescr block and
@@ -2283,13 +2275,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops other whitespace at the end of the last line
+of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:

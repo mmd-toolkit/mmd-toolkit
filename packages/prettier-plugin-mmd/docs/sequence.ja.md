@@ -1697,14 +1697,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   その後の空白は除きます。
   最後の文字より後の空白は落とします。
   `box` 以外のブロックの見出しは、mermaid.js がテキストの両端を取り除きます。
-  行末のその文字に、どの規則も形を与えません。
-  Prettier は、それを JavaScript では改行として読み、
-  YAML と Markdown では残します。
   整形器は、テキストの末尾の空白と一緒に落とします（`loop x`、U+2028、
   ` ;` など）。
-  詳しくは
-  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-  を参照してください。
 
   [test: U+2028 at the end of the text of a box]
   [test: whitespace around U+2028 at the end of the text of a box]
@@ -1837,13 +1831,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
 - ブロックの `end` の後（残しません）。
   mermaid.js は、そこでこの文字を空白として読みます。
-  どの規則も、それに形を与えません。
-  Prettier は、それを JavaScript では改行として読み、
-  YAML と Markdown では残します。
   整形器は、それを落とし、`end`、U+2028、改行は `end` と印字します。
-  詳しくは
-  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-  を参照してください。
 
   [test: U+2028 after the `end` of a block of a sequence diagram]
   [test: U+2029 and whitespace around it after the last `end` of a sequence diagram]
@@ -1854,14 +1842,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `accDescr {style: x}`、U+2029、`end #;` は、
   `accDescr: style: x` と `end #;` をそれぞれの行に印字し、文字は落とします。
   mermaid.js は、そこでこの文字を空白として読みます。
-  どの規則も、それに形を与えません。
-  Prettier は、それを JavaScript では改行として読み、
-  YAML と Markdown では残します。
   整形器は、項目「ブロックの `end` の後」と、`end` にコメントがないときや、
   `%%` のコメントのときと同じに、それを落とします。
-  詳しくは
-  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-  を参照してください。
 
   [test: U+2029 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own]
   [test: U+2028 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own]
@@ -2354,13 +2336,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
 それらがなくても変わりません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-どの規則も形を与えません。
-Prettier は、それを JavaScript では行末から取り除き、
-YAML と Markdown では残します。
 整形器はそれを落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
 ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
 
 [fixture: multi-line-values/block-trailing-whitespace]

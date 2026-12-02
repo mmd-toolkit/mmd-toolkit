@@ -998,14 +998,8 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
 それらがなくても変わりません。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-どの規則も形を与えません。
-Prettier は、それを JavaScript では行末から取り除き、
-YAML と Markdown では残します。
-整形器はそれを落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
+整形器は、
+テキストの最後の行の行末のほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]

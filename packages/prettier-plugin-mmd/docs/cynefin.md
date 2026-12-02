@@ -632,18 +632,15 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
-and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-A block description's line breaks form part of its value in mermaid.js, so
-joining description lines with spaces changes the Db. The whitespace at the end
-of the last line of text is dropped where the closer stands on a line of its
-own, and is printed as one space where the closer follows it on that line.
-Directives and shared removed comment regions keep their complete source.
-Comments/directives inside empty blocks retain their shared layout.
-Native-looking text inside a value remains value text.
+without them. The formatter keeps the other whitespace at the end of a line of
+text, such as a no-break space, as written, and drops it at the end of the last
+line of text. A block description's line breaks form part of its value in
+mermaid.js, so joining description lines with spaces changes the Db. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Directives and shared removed comment regions keep
+their complete source. Comments/directives inside empty blocks retain their
+shared layout. Native-looking text inside a value remains value text.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
 

@@ -1277,18 +1277,15 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written. The whitespace at the end of the last line of text
-is dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. A separate `}` aligns with its
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-depth when the `{` stands on the `accDescr` line: it puts the closing line at
-the level of the opening line, as Prettier prints the closing line of a block.
+without them. The formatter drops other whitespace at the end of the last line
+of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
+follows it on that line. A separate `}` aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
+the `{` stands on the `accDescr` line: it puts the closing line at the level of
+the opening line, as Prettier prints the closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept] [fixture:
@@ -1520,15 +1517,10 @@ multi-line-statements/string-continued-joined]
 Comments and directives keep line breaks without freezing structural columns:
 continuations and intervening trivia stand one level deeper. This applies to
 block headers, fields, relationships and other statements. The line that holds
-the name and the `{` of a block stands at the level of its statement. No rule of
-[How the printed form is decided](./printed-form.md) gives these levels;
-continuations and intervening trivia stand one level deeper, and the line that
-holds the name and the `{` of a block stands at the level of its statement (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Whitespace inside values and before the first line break of each gap stays.
-After the `-` of a relation, before such a line break, it is needed: every
-version that counts rejects `a -`, a line break, and `satisfies -> b` without it
-(see
+the name and the `{` of a block stands at the level of its statement. Whitespace
+inside values and before the first line break of each gap stays. After the `-`
+of a relation, before such a line break, it is needed: every version that counts
+rejects `a -`, a line break, and `satisfies -> b` without it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Joining regions keep their complete source. A line break stays where joining it,
 with one space or with nothing, could change which `;` the line rule ignores,
@@ -2100,13 +2092,11 @@ requirementDiagram
 
 U+2028 and U+2029 are whitespace between the units of a requirement diagram and
 characters of a name, a value, and a string. Between statements they are printed
-as a line break, putting the statements on lines of their own; no rule gives
-this form, and a line break is printed between statements (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
-and [Statements one per line](#statements-one-per-line)). A gap inside a
-statement that holds one is printed as written, and so is a text: a name, a
-class, a value, and an accessibility text keep them. Rule 1 names no mark for a
-gap that holds one, so
+as a line break, putting the statements on lines of their own (see
+[Statements one per line](#statements-one-per-line)). A gap inside a statement
+that holds one is printed as written, and so is a text: a name, a class, a
+value, and an accessibility text keep them. Rule 1 names no mark for a gap that
+holds one, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 decides, as [sequence](./sequence.md#line-separators) and
 [state](./state.md#line-separators) print such a gap as written. The examples

@@ -174,10 +174,8 @@ not, because a run of nodes and `space` blocks on one line is a row of the grid
 that a `columns` statement sets, and the documentation of mermaid.js writes them
 so (`a b c`, `a["A label"] b:2 c:2 d`, `Start(("Start")) space:2`). Putting each
 node on a line of its own would hide the rows, and the number of columns would
-have to be counted again from the `columns` statement. No rule of
-[How the printed form is decided](./printed-form.md) gives this form. A run of
-nodes and `space` blocks on one line stays on that line (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+have to be counted again from the `columns` statement. A run of nodes and
+`space` blocks on one line stays on that line.
 
 [fixture: rows/documentation-row-with-widths] [fixture: rows/space-in-a-row]
 
@@ -636,17 +634,13 @@ times and `--` once (the opening of the label of a link, `A-- "X" -->B`), and
 never a longer line of that kind (`--->`) (see
 [The length of an arrow](./compatibility.md#the-length-of-an-arrow)), so rule 3
 gives the shortest form for it ([A spelling](./printed-form.md#3-a-spelling)).
-It writes no other kind of line (`---`, `-.->`, `==>`, `<-->`, `--x`, `--o`,
-`~~~`, `-.-`) at all, so no rule gives the length of the lines that the
-formatter shortens (`-----`, `-..->`, `====>`, `<--->`, `-..-`): the shortest
-form is printed (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-A line that starts with `<` is shortened whatever it ends in, since the versions
-that count draw it the same: `<---x` is `<--x`, and `<====` is `<===`. A line
-without the `<` that ends in `x` or `o` stays as written, since some of the
-versions that count draw `---x` and `--x`, and `---o` and `--o`, differently. So
-does a thick line that does not end in `>` (`====`), which some of them read as
-ids that differ with the length (see
+The lines `-----`, `-..->`, `====>`, `<--->`, and `-..-` are printed in their
+shortest form. A line that starts with `<` is shortened whatever it ends in,
+since the versions that count draw it the same: `<---x` is `<--x`, and `<====`
+is `<===`. A line without the `<` that ends in `x` or `o` stays as written,
+since some of the versions that count draw `---x` and `--x`, and `---o` and
+`--o`, differently. So does a thick line that does not end in `>` (`====`),
+which some of them read as ids that differ with the length (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A line of `~` stays as written too: every version reads it as an id, and its
 length is the text of that id, which the Db keeps.
@@ -1075,9 +1069,7 @@ a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-an
 Joining comment regions retain their original layout. Every version that counts
 draws another figure when the U+2028 between `block: G` and `%% c` is an ASCII
 space (`%%` and `c` become two extra nodes in the composite), and the same
-figure when it is a line break. No rule gives the printed form of that U+2028.
-It is kept as written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+figure when it is a line break. It is kept as written.
 
 [test: block: ls-comment-after-composite-head-name]
 
@@ -1703,16 +1695,14 @@ on a line of its own, as block does, and state and ER keep the line as written
 empty line stands before the statement that follows it,
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 gives the comment line a line of its own without the U+2028 or U+2029, the form
-of the rows above that drop it; elsewhere no rule gives the form, and the U+2028
-or U+2029 is kept or dropped, with the lines on their own or kept together, as
-the conditions above state (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-On such a line, a color before a comma on its line, also after a space, a tab,
-or a form feed, and the last color of the last line, where no `;` that the line
-rule ignores follows it, are in lower case; a color before a comma at the start
-of the line after the comment line stays as written (`#F00`, and `#abc` after
-it); a color that spaces, tabs, or form feeds and characters follow on its line
-is in lower case (`#F00 x`, U+2028, `%% c`, and ` y` print `#f00 x`); and a
+of the rows above that drop it; elsewhere the U+2028 or U+2029 is kept or
+dropped, with the lines on their own or kept together, as the conditions above
+state. On such a line, a color before a comma on its line, also after a space, a
+tab, or a form feed, and the last color of the last line, where no `;` that the
+line rule ignores follows it, are in lower case; a color before a comma at the
+start of the line after the comment line stays as written (`#F00`, and `#abc`
+after it); a color that spaces, tabs, or form feeds and characters follow on its
+line is in lower case (`#F00 x`, U+2028, `%% c`, and ` y` print `#f00 x`); and a
 color that a `;` that the line rule ignores touches on a line after the comment
 line stays as written (`#F00`, and `#ABC;` after it; the `;` before the U+2028
 is stated below), also where any character but a space, a tab, or a form feed

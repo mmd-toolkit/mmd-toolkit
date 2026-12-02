@@ -566,20 +566,17 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The formatter keeps it as written,
-and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
-them in the value and joining two lines changes the description. The formatter
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written. The whitespace at the end of the last line of text is dropped
-where the closer stands on a line of its own, and is printed as one space where
-the closer follows it on that line. Directives and shared removed comment
-regions keep their complete source. Whitespace-only interiors print `{}` because
-there is no text for interior whitespace to surround; tabs, line breaks and
-Unicode whitespace follow the same rule.
+without them. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written, and drops it at the end of the last line
+of text. Rule 1 keeps the line breaks between the lines of text, since
+mermaid.js keeps them in the value and joining two lines changes the
+description. The formatter keeps a run of empty lines and the empty lines at the
+start and the end of the block as written. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. Directives and
+shared removed comment regions keep their complete source. Whitespace-only
+interiors print `{}` because there is no text for interior whitespace to
+surround; tabs, line breaks and Unicode whitespace follow the same rule.
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]

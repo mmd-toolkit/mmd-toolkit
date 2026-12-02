@@ -1386,19 +1386,16 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, it stays as written, as the spaces and tabs
-do. Rule 1 keeps the line breaks between the lines of text, since mermaid.js
-keeps them in the value and joining two lines changes the description. The
-formatter keeps a run of empty lines and the empty lines at the start and the
-end of the block as written. The whitespace at the end of the last line of text
-is dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. Text on the opening line stays
-there, and empty lines inside the text stay empty.
+without them. The formatter drops the other whitespace at the end of the last
+line of text, such as a no-break space; at the end of another line of text, it
+stays as written, as the spaces and tabs do. Rule 1 keeps the line breaks
+between the lines of text, since mermaid.js keeps them in the value and joining
+two lines changes the description. The formatter keeps a run of empty lines and
+the empty lines at the start and the end of the block as written. The whitespace
+at the end of the last line of text is dropped where the closer stands on a line
+of its own, and is printed as one space where the closer follows it on that
+line. Text on the opening line stays there, and empty lines inside the text stay
+empty.
 
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-kept] [fixture:
 timeline/multi-line-values/blank-line-run-kept] [fixture:

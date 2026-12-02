@@ -92,11 +92,7 @@ Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
 `class A {}`. Comments or directives between the name and the brace keep the
 line breaks; the brace aligns with the state keyword, and the intervening trivia
 stands one level deeper. The line that holds the `{` of a block, with its name
-or on a line of its own, stands at the level of its statement. No rule of
-[How the printed form is decided](./printed-form.md) gives these levels, and the
-brace stands at the level of its statement while the intervening trivia stands
-one level deeper (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+or on a line of its own, stands at the level of its statement.
 
 [fixture: composite-states/split] [fixture:
 composite-states/brace-after-one-space] [fixture:
@@ -550,8 +546,7 @@ whitespace-between-tokens/touching-class-kept]
 
 The `:::` of a state reference, in a transition or on a line of its own, touches
 the state before it and the class after it: `A :::c` and `A ::: c` are printed
-`A:::c`. mermaid.js reads every spelling as the same state, so nothing forces
-the form.
+`A:::c`. mermaid.js reads every spelling as the same state.
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
@@ -714,9 +709,8 @@ The ids of a `class` statement are separated by a `,` that touches the id before
 it and has one space after it: `class A,B c` is printed `class A, B c`, as the
 lists of ER, requirement, and usecase are (see
 [Styles and classes](./er.md#styles-and-classes)). mermaid.js reads `A,B`,
-`A, B`, and `A,  B` as the same statement, so nothing forces the form. Its
-documentation writes the two examples of the statement with a space after the
-comma
+`A, B`, and `A,  B` as the same statement. Its documentation writes the two
+examples of the statement with a space after the comma
 ([`class Moving, Crash movement`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/stateDiagram.md#L397)),
 which is the form printed.
 
@@ -1137,21 +1131,19 @@ notes/html-first-line-tabs] [fixture: notes/html-first-line-zero-width]
 Mermaid keeps the margins in the Db, so the Db of the printed note differs from
 the Db of the written note, but it draws the same figure. The later lines of an
 eligible paragraph stand one level deeper than the line of `note`, and the other
-later lines keep their margins as written (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-The first line, whose margin mermaid.js trims, is a line inside a block of rule
-1, one level deeper than the line of `note`. Both texts of each fixture of this
-section whose printed note differs from the written one were drawn with pinned
-mermaid.js in Chromium, after the state that the note refers to was declared
-where the fixture does not declare it, and with `handDrawnSeed` set, since the
-lines of the box of a note are random otherwise. The SVG, without the generated
-ids, and the pixels were the same, except for `notes/over-lines-empty-id-kept`,
-whose note refers to an empty id and which pinned mermaid.js cannot draw in
-either form. The tests compare the Db of the printed text with the margins of
-the notes restored from the Db of the written text
-(`stateDbForFormattingComparison` in `tests/state-note-margins.ts`). When the
-pinned mermaid.js is updated, draw both texts of each fixture again before the
-exception stays.
+later lines keep their margins as written. The first line, whose margin
+mermaid.js trims, is a line inside a block of rule 1, one level deeper than the
+line of `note`. Both texts of each fixture of this section whose printed note
+differs from the written one were drawn with pinned mermaid.js in Chromium,
+after the state that the note refers to was declared where the fixture does not
+declare it, and with `handDrawnSeed` set, since the lines of the box of a note
+are random otherwise. The SVG, without the generated ids, and the pixels were
+the same, except for `notes/over-lines-empty-id-kept`, whose note refers to an
+empty id and which pinned mermaid.js cannot draw in either form. The tests
+compare the Db of the printed text with the margins of the notes restored from
+the Db of the written text (`stateDbForFormattingComparison` in
+`tests/state-note-margins.ts`). When the pinned mermaid.js is updated, draw both
+texts of each fixture again before the exception stays.
 
 For example, the first line of the following note uses the configured four
 spaces. Its blank-separated later paragraphs retain their two spaces: moving
@@ -1838,13 +1830,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The formatter drops it
-(see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. Other whitespace at the end of the last line of text, such as a
+no-break space, is dropped; at the end of another line of text, the figure
+differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:

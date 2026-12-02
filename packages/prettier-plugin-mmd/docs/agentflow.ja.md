@@ -46,10 +46,7 @@ mermaid.js が `TD` を `TB` と同じように扱うようになった版より
 [対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版)
 を参照してください。
 agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
-方向の省略は書かれたまま印字しますが、
-[規則 3](./printed-form.ja.md#3-綴り)が与えるのは `agentflow-beta TB` です。
-mermaid.js の文書の例は、見出し 12 個のすべてに方向を書き（`TB` が 10 回、
-`LR` が 2 回）、数える版は、2 つを同じに描きます。
+方向の省略は書かれたまま印字します。
 記号の方向は書かれたまま、次の行の LR は頂点のままです。
 見出しに続くディレクティブの後にある方向も、ほかの方向と同じに印字します。
 `TD` は `TB` になり、
@@ -707,11 +704,8 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 空白 1 つでも `:` は 1 つの列にそろっているので、
 長い空白の連続は幅を足すだけで、何もそろえません。
 `:` の前の幅が違う行で、
-長い空白の連続が `:` を 1 つの列にそろえる形（`classDef c stroke   : red` と
-`classDef dd stroke  : blue`）は、どの規則も形を決めません。
-空白 1 つを印字します（詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照）。
+長い空白の連続が `:` を 1 つの列にそろえるとき（`classDef c stroke   : red` と
+`classDef dd stroke  : blue`）、空白 1 つを印字します。
 
 [fixture: single-space-gaps/stroke-colon-gap-run]
 [fixture: single-space-gaps/stroke-colon-gap-run-same-width]
@@ -1102,7 +1096,8 @@ agentflow の文法は、ID、形、`:::` の class 接尾辞、データの接�
 IDの分割、並べ替え、末尾コンマの補完はしません。
 スタイルの対象、classの接尾辞、2つ目のclassのID、
 コンマを含む頂点IDは1つのIdentifierで、
-コンマで分かれるのは文法上のIDリストだけで、`class A c` にコンマは足しません。
+コンマで分かれるのは文法上のIDリストだけです。
+`class A c` にコンマは足しません。
 `class A, c` は、2 つのノードのリストで class がないように見えるためです。
 mermaid.js は `class A, c` を `class A c` と同じに読み、
 数える版はどちらも同じに描きます。
@@ -1388,13 +1383,7 @@ agentflow-beta TB
 最後の `end` だけがそうなります。
 `end` の間か後ろにある U+2028 と U+2029 は、空白です。
 Agentflow の `end` は、スペースとタブだけを取り、改行は取りません。
-それらに、どの規則も形を与えません。
-Prettier は、それらを JavaScript では改行として読み、
-YAML と Markdown では残します。
 整形器は、残す行でも、ほかの行と同じように落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
 
 [fixture: semicolons/nested-closings-after-kept-line]
 [fixture: semicolons/nested-closings-style-space-after-kept-line]
@@ -1999,13 +1988,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
 それらがなくても変わりません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-どの規則も形を与えません。
-Prettier は、それを JavaScript では行末から取り除き、
-YAML と Markdown では残します。
 整形器はそれを落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
 ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
 
 [fixture: accessibility/block-trailing-whitespace]

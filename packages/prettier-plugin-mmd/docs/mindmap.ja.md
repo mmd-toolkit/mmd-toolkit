@@ -321,9 +321,6 @@ mermaid.js は `style:#` を持つ行の最後の `;` を無視するので（�
 
 そのほかの所では、`;` をまわりの空白とともに除き、
 `style:#a ;[x]` は同じノードの `style:#a[x]` と印字します。
-この形はどの決まりも与えません。
-`;` をまわりの空白とともに除きます。
-（[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)）。
 
 [fixture: node-text/ignored-semicolon-before-shape-dropped]
 [fixture: node-text/ignored-semicolon-before-shape-dropped-at-end-of-text]
