@@ -600,8 +600,9 @@ Apply the same shared source/boundary reason as [Hidden yaml](#hidden-yaml) to
 directive-kind PieIgnoredText. It is distinct from a Root directive. Keep
 empty/punctuation/multiline forms, source gaps before colon/number/flag, global
 cuts inside the range and textAfter of all five statement forms; the empty
-closed suffix in `title T%%{}%%` stays because the oldest version that counts
-reads it as title text and draws `T%%{}%%`; removing it gives the title `T` (see
+closed suffix in `title T%%{}%%` stays because a version of mermaid.js that
+counts reads it as title text and draws `T%%{}%%`; removing it gives the title
+`T` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: pie/hidden-directives/empty-title-suffix-kept]
