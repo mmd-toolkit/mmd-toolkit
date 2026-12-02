@@ -46167,8 +46167,8 @@ describe("title and composite-head boundaries beside hidden forms", () => {
     ],
     [
       "pie title: a U+2028 before a directive and a touching comment, then a bare percent line and a statement",
-      "pie\ntitle \u2028 %%{x}%%%% c\n%%\n\"a\": 1\n",
-      "pie\n  title \u2028 %%{x}%%%% c\n%%\n  \"a\": 1\n",
+      'pie\ntitle \u2028 %%{x}%%%% c\n%%\n"a": 1\n',
+      'pie\n  title \u2028 %%{x}%%%% c\n%%\n  "a": 1\n',
     ],
     [
       "pie title: a U+2028 before a directive and a touching comment, then two comment lines at the end",
