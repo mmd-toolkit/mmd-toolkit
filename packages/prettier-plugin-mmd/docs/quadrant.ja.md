@@ -1313,6 +1313,8 @@ title、アクセシビリティのテキスト、説明ブロックのテキス
 後ろに何もないとき、それを除きます（`title`、空白、U+2028、`%%{x}%%` は、
 タイトルのすぐ後に文が続くか、そこでテキストが終わるとき、
 `title %%{x}%%` と印字します）。
+ここで除くのは、区切るタイトルのテキストがないディレクティブの前にある、
+目に見えない行区切り文字です。
 それらを含む隙間と、それらを含むテキストは、書かれたまま印字します。
 テキストの中の空白は、Db に入ります。
 U+2028 か U+2029 を含むテキストは、
@@ -1331,6 +1333,9 @@ U+2028 か U+2029 を含むテキストは、
 [test: U+2029 before the directive of a title of directives only]
 [test: a whitespace character that is no space or tab at the start of a title, in each group]
 [test: a whitespace character that is no space or tab at the start and at the end of an accessibility line, in each group]
+
+[test: U+2028 before the directive of a title of directives only at the end of the text]
+[test: U+2029 before the directive of a title of directives only at the end of the text]
 
 ### 空白文字
 

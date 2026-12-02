@@ -1133,6 +1133,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  A[style:#x] ;\u2029 e1@-->B\n",
   ],
   [
+    "U+2028 at the start of the continuation line that closes a flowchart label",
+    'flowchart LR\nA["x"\n\u2028]\n',
+    "flowchart LR\n  A[x\n    ]\n",
+  ],
+  [
+    "U+2029 at the start of the continuation line that closes a flowchart label",
+    'flowchart LR\nA["x"\n\u2029]\n',
+    "flowchart LR\n  A[x\n    ]\n",
+  ],
+  [
     "U+2028 between the closing quote and the bracket of a flowchart label",
     'flowchart LR\nA["x"\u2028]\n',
     "flowchart LR\n  A[x\u2028]\n",
@@ -6523,6 +6533,16 @@ const quadrantLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "U+2028 before the directive of a title of directives only at the end of the text",
+    "quadrantChart\ntitle \u2028%%{x}%%\n",
+    "quadrantChart\n  title %%{x}%%\n",
+  ],
+  [
+    "U+2029 before the directive of a title of directives only at the end of the text",
+    "quadrantChart\ntitle \u2029%%{x}%%\n",
+    "quadrantChart\n  title %%{x}%%\n",
+  ],
+  [
     "U+2028 between the words of a text",
     "quadrantChart\nquadrant-1 a\u2028b\n",
     "quadrantChart\n  quadrant-1 a\u2028b\n",
@@ -8679,6 +8699,11 @@ const blockLineSeparatorExamples: readonly (readonly [
  */
 const blockWhitespaceExamples: readonly (readonly [string, string, string])[] =
   [
+    [
+      "two U+00A0 between two statements of a row",
+      "block-beta\na\u00a0\u00a0b\n",
+      "block-beta\n  a b\n",
+    ],
     [
       "U+00A0 between two statements of a row",
       "block-beta\na\u00a0b\n",
@@ -17063,6 +17088,18 @@ const architectureDirectiveEndExamples: readonly (readonly [
 ]
 
 describe("the directives that end the title or the value of an accessibility line of an architecture diagram", () => {
+  it("architecture title: U+2028 before a closed directive at the end of the text", async () => {
+    await expectKept(
+      "architecture-beta\ntitle T\u2028%%{x}%%",
+      "architecture-beta\n  title T %%{x}%%\n",
+    )
+  })
+  it("architecture title: U+2029 before an unclosed directive at the end of the text", async () => {
+    await expectKept(
+      "architecture-beta\ntitle T\u2029%%{x}",
+      "architecture-beta\n  title T %%{x}",
+    )
+  })
   it.each(architectureDirectiveEndExamples)(
     "keeps %s as printed",
     async (_name, line, expected) => {
@@ -17072,6 +17109,21 @@ describe("the directives that end the title or the value of an accessibility lin
       )
     },
   )
+})
+
+describe("an architecture description with a separator before its comment", () => {
+  it("architecture description: U+2028 and a comment before an empty block", async () => {
+    await expectKept(
+      "architecture-beta\naccDescr\u2028%% c\n{}\n",
+      "architecture-beta\n  accDescr\n    %% c\n  {}\n",
+    )
+  })
+  it("architecture description: U+2029 before a directive and comment, an empty line and an empty block at the end", async () => {
+    await expectKept(
+      "architecture-beta\naccDescr\u2029%%{x}%% %% c\n\n{}",
+      "architecture-beta\n  accDescr\n    %%{x}%% %% c\n\n  {}\n",
+    )
+  })
 })
 
 const architectureDirectiveCommentExamples: readonly (readonly [
@@ -46384,6 +46436,33 @@ describe("the exceptions to the rule for a line that a comment line after a line
     await expectKept(
       "mindmap\nroot\n  a %% c\u2028%% d\n     b\n",
       "mindmap\n  root\n    a %% c\u2028%% d\n     b\n",
+    )
+  })
+})
+
+describe("description block opener directive gaps", () => {
+  it("flowchart: U+2028 before an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  \u2028  %%{init: {}}%%  \nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  \u2028  %%{init: {}}%%  \n    first\n  }\n  A --> B\n",
+    )
+  })
+  it("flowchart: U+2029 before an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  \u2029  %%{init: {}}%%  \nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  \u2029  %%{init: {}}%%  \n    first\n  }\n  A --> B\n",
+    )
+  })
+  it("flowchart: U+2028 after an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  %%{init: {}}%%\u2028\nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  %%{init: {}}%%\u2028\n    first\n  }\n  A --> B\n",
+    )
+  })
+  it("flowchart: U+2029 after an opening-line description directive", async () => {
+    await expectKept(
+      "flowchart LR\naccDescr {  %%{init: {}}%%\u2029\nfirst\n}\nA --> B\n",
+      "flowchart LR\n  accDescr {  %%{init: {}}%%\u2029\n    first\n  }\n  A --> B\n",
     )
   })
 })

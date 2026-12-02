@@ -803,14 +803,16 @@ no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F,
 U+3000, or U+FEFF) after the last directive is left out too, and before the
 first directive it is printed as one space (`a[t]`, a no-break space, and
 `%%{x}%%` print `a[t] %%{x}%%`, and so do `::icon(fa)`, a U+2003, and
-`%%{x}%%`); after a bare node or the root text it stays, since mermaid.js draws
-other text without it. After a bare node, a class, or the root text, such a
-character after the last directive, and text after a directive, keep the line as
-written, the spaces after the directive included: `a`, `%%{x}%%`, U+3000, and
-two spaces are not changed, and neither is `a`, two spaces, `%%{x}%%`, two
-spaces, `%% c`, and two spaces. After a shape, a run before a directive becomes
-one space. A run before a comment after the last directive becomes one space
-too. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+`%%{x}%%`); a no-break space there is printed as a space because it looks like
+one and a reader cannot see that it is another character; after a bare node or
+the root text it stays, since mermaid.js draws other text without it. After a
+bare node, a class, or the root text, such a character after the last directive,
+and text after a directive, keep the line as written, the spaces after the
+directive included: `a`, `%%{x}%%`, U+3000, and two spaces are not changed, and
+neither is `a`, two spaces, `%%{x}%%`, two spaces, `%% c`, and two spaces. After
+a shape, a run before a directive becomes one space. A run before a comment
+after the last directive becomes one space too.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is printed
 `a[t] %%{x}%% %% c`.
