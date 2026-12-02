@@ -921,11 +921,25 @@ and one or two digits, which must be followed by whitespace or `%%`; and
 `title`, in any case, followed by one whitespace character. So `1 ->> 2: x` is
 rejected, and `title ->> B: x` is a title, while `1->>2: x` and `title->>B: x`
 are messages. Ids such as `1a`, `1.234`, or `titles` are spaced as any other.
+Every version that counts rejects `1 ->> 2: x` and `1 ->>2: x`, and draws
+another figure for `title ->> B: x` and `title ->>B: x`, which are titles. A
+space after the arrow alone, as in `1->> 2: x` and `title->> B: x`, is accepted
+and drawn the same by every version that counts, and it is not printed. The
+arrow cannot have the space before it, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
+two things a space on each side, as Prettier prints `x = 1+ 2` and `x = 1 +2` as
+`x = 1 + 2;`, and none on one side only. So where mermaid.js rejects the space
+before the arrow, none is printed after it either, as the colon of the width of
+a block has no space before it where mermaid.js rejects the space after it (see
+[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
+A tab or a run of spaces after the arrow is dropped in the same way, and a
+directive after the arrow stays, touching it.
 
 [fixture: arrow-spacing/touching-before-read-otherwise-kept] [corpus fixture:
 sequence/lex-number-as-id] [corpus fixture: sequence/lex-number-before-space]
 [fixture: arrow-spacing/number-and-title-forms-kept] [fixture:
-arrow-spacing/near-misses-spaced]
+arrow-spacing/near-misses-spaced] [fixture:
+arrow-spacing/touching-before-space-after-dropped]
 
 Input
 ([arrow-spacing/touching-before-read-otherwise-kept-input.mmd](../tests/fixtures/sequence/arrow-spacing/touching-before-read-otherwise-kept-input.mmd)):

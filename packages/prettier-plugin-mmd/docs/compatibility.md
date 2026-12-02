@@ -5498,13 +5498,34 @@ packet, pie, radar, railroad, treemap, treeView, use case, and wardley diagram
 (the other 12); `accDescr %%{init: {}}%% {c}` is printed
 `accDescr %%{init: {}}%%: c` in a flowchart, an agentflow, and a swimlane
 diagram and `accDescr%%{init: {}}%%: c` in the other 23. Each of these is the
-output of the same text written with the colon.
+output of the same text written with the colon. The whitespace of the forms of
+the second group, of the form between the keyword and the colon of a flowchart,
+an agentflow, and a swimlane diagram, and of a directive after the text is that
+of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which reads a
+directive as a block comment. After the text it stands one space after it, as
+Prettier prints a comment after something on its line: `x = { a: 1/* c */ }` is
+printed `x = { a: 1 /* c */ };`. Between the colon and the text of the second
+group it has one space on each side, as Prettier prints a comment between two
+things: `x = { a:/* c */ 1 }` is printed `x = { a: /* c */ 1 };`. Between the
+keyword and the colon it has one space before it and none after it, since the
+colon of a key takes none before it: `x = { a/* c */: 1 }` is printed
+`x = { a /* c */: 1 };`. The other 23 diagram types print that form touching the
+keyword, `accDescr%%{init: {}}%%: c`, where rule 1 gives it one space before the
+directive; the released version prints the touching form, which rule 1 does not
+give. The same text with the other whitespace, `accDescr: %%{init: {}}%%a` and
+`accDescr: a%%{init: {}}%%` in a pie chart, and `accDescr%%{init: {}}%%: c` in a
+flowchart, an agentflow, and a swimlane diagram, is accepted and drawn the same,
+with the same description, by every version that counts for each of them, so no
+version asks for the whitespace of the other form.
 
 [fixture: class/multi-line-values/block-with-directive-before-the-text]
 [fixture: class/multi-line-values/colon-with-directive-before-the-text]
 [fixture: pie/accessibility-lines/block-with-directive-before-the-text]
 [fixture: pie/accessibility-lines/colon-with-directive-before-the-text]
 [fixture: flowchart/accessibility-lines/block-with-directive-before-the-text]
+[fixture: agentflow/accessibility/block-with-directive-before-the-brace]
+[fixture:
+flowchart/accessibility-lines/swimlane-block-with-directive-before-the-brace]
 [fixture: flowchart/accessibility-lines/colon-with-directive-before-the-text]
 [fixture: flowchart/accessibility-lines/block-tight-text] [fixture:
 flowchart/accessibility-lines/block-spaced-text] [fixture:
@@ -5561,20 +5582,32 @@ written source is retained after the description.
 
 A comment that starts with a `%%` after the `}` stays after the text in the
 diagram types that end the text of the form with the colon before a `%%`, as the
-list below says. A statement that follows the block on its line goes to a line
-of its own, as any statement does, where the line does not keep its statements
-together: `accDescr { %%{init: {}}%% a } A` is `accDescr: %%{init: {}}%%a` and
-`A`, on two lines. The line that counts is the one that the block ends on: a
-block that starts on a line that keeps its statements together and ends on one
-that does not is printed in the form with the colon too, with the statement
-after its `}` on a line of its own, so that `A["x;y"] accDescr {`, `d`, and
-`} Z` are `A["x;y"] accDescr: d` and `Z` at once, and not the block the first
-time and the form with the colon the second. Where the line that the block ends
-on keeps its statements together, as in `} B["x;y"]`, the block stays. A block
-on a line that keeps its statements together is printed in the form with the
-colon where it is the last statement of the line and only whitespace, comments,
-and directives follow it: `A --> B; accDescr {a;b}` is `A --> B; accDescr: a;b`,
-and in a C4 diagram a block after an empty block, `accDescr {}accDescr {D}`, is
+list below says. In an architecture, cynefin, info, packet, radar, railroad, and
+Wardley diagram it stands one space after the text where the source has spaces
+or tabs between the `}` and the `%%`, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment after
+something on its line (Prettier prints `x = 1;   // c` as `x = 1; // c`):
+`accDescr {a} %% c` and `accDescr {a}   %% c` are printed `accDescr: a %% c`.
+The same text with the comment touching the text is accepted and drawn the same,
+with the same description, by every version that counts for these diagram types
+and reads it, so no version asks for the space. A treemap and a treeView diagram
+print the comment touching the text, `accDescr: a%% c`, where the same text
+written with the colon, `accDescr: a %% c`, keeps its space: rule 1 gives the
+space, and the released version prints the touching form, which rule 1 does not
+give. A statement that follows the block on its line goes to a line of its own,
+as any statement does, where the line does not keep its statements together:
+`accDescr { %%{init: {}}%% a } A` is `accDescr: %%{init: {}}%%a` and `A`, on two
+lines. The line that counts is the one that the block ends on: a block that
+starts on a line that keeps its statements together and ends on one that does
+not is printed in the form with the colon too, with the statement after its `}`
+on a line of its own, so that `A["x;y"] accDescr {`, `d`, and `} Z` are
+`A["x;y"] accDescr: d` and `Z` at once, and not the block the first time and the
+form with the colon the second. Where the line that the block ends on keeps its
+statements together, as in `} B["x;y"]`, the block stays. A block on a line that
+keeps its statements together is printed in the form with the colon where it is
+the last statement of the line and only whitespace, comments, and directives
+follow it: `A --> B; accDescr {a;b}` is `A --> B; accDescr: a;b`, and in a C4
+diagram a block after an empty block, `accDescr {}accDescr {D}`, is
 `accDescr {}accDescr: D`. A `;` that stays on the line after the block, with a
 comment or a directive after it, is none of these: the line rule of mermaid.js
 does not ignore it, and the form with the colon would read it as a character of
@@ -5590,8 +5623,16 @@ with branch characters (a box), the characters of the drawing before the keyword
 and between the keyword and the `{` are redrawn, not printed, so they do not
 keep the block.
 
-[fixture: flowchart/accessibility-lines/block-last-on-a-line-with-a-semicolon]
-[fixture:
+[fixture: architecture/description-blocks/block-then-comment] [fixture:
+cynefin/description-blocks/block-then-comment] [fixture:
+info/comments/comments-inline] [fixture:
+packet/description-blocks/block-then-comment] [fixture:
+radar/description-blocks/block-then-comment] [fixture:
+railroad/description-blocks/abnf-percent-comment-after-block] [fixture:
+treemap/description-blocks/block-then-comment] [fixture:
+treeview/description-blocks/block-then-comment] [fixture:
+wardley/accessibility/block-then-comment] [fixture:
+flowchart/accessibility-lines/block-last-on-a-line-with-a-semicolon] [fixture:
 sequence/multi-line-values/accdescr-block-before-message-with-kept-semicolon-between-directives]
 [fixture:
 sequence/multi-line-values/accdescr-block-before-message-with-kept-semicolon-touching-directives]
@@ -6808,12 +6849,33 @@ xychart/div-title-digit-after-axis-space-and-directive]
 
 Ordinary comments and directives between structural parts retain their required
 line breaks without freezing the parts' columns. Continuations and intervening
-standalone trivia use one indentation level inside the statement. Other rules
-keep the layout as written where the Db holds the text with its whitespace,
-where moving a line makes mermaid.js reject the text, and the like. Keep each
-first gap-line tail, including whitespace needed before LF, and keep value and
-directive interiors whole. Joining comment regions, semicolon protections and
-diagram-specific value boundaries still take precedence.
+standalone trivia use one indentation level inside the statement. A comment line
+keeps the line break after it, because it runs to the end of its line: the part
+after it, joined onto its line, is read as the comment's text. In a block
+diagram `classDef %% c c fill:red`, and in a quadrant chart `A: %% c [0.3,0.6]`,
+are rejected, and in a C4 diagram `accTitle: %% c Text` has the title
+`%% c Text`. The comment line stays between the two parts that it separates.
+Moving the comment before or after the statement draws the same in a block
+diagram, a quadrant chart, and a C4 diagram, in every version that counts, so
+the Db and the figure do not force the place, and no rule gives the place of the
+comment, or the one level inside the statement of the comment line and of the
+part after it, in every diagram type that refers to this section: the released
+form stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Other rules keep the layout as written where the Db holds the text with its
+whitespace, where moving a line makes mermaid.js reject the text, and the like.
+Keep each first gap-line tail, including whitespace needed before LF, and keep
+value and directive interiors whole. Joining comment regions, semicolon
+protections and diagram-specific value boundaries still take precedence.
+
+[fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
+[fixture:
+block/multi-line-statements/comment-lines-empty-line-and-directive-after-classdef-kept]
+[fixture: quadrant/multi-line-statements/comment-after-point-colon-kept]
+[fixture:
+quadrant/multi-line-statements/comment-lines-empty-line-and-directive-after-point-colon-kept]
+[fixture: c4/accessibility-lines/acc-colon-comment] [fixture:
+c4/accessibility-lines/acc-colon-comment-lines-empty-line-and-directive]
 
 This applies to class and state statements, ER statements, requirement headers,
 fields and statements, and sequence statements other than trivia-separated
@@ -7532,7 +7594,12 @@ source is an id that whitespace after it would make another unit: a number, as
 in `1->>2: x`, where `1 ->>2: x` is rejected, and `title` in any case, as in
 `title->>B: x`, where `title ->> B: x` is a title (the specification's
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context)).
-Such a message keeps its arrow touching on both sides. See
+Such a message keeps its arrow touching on both sides. Every version that counts
+rejects the space before the arrow of a number, and draws another figure for the
+space before the arrow of `title`. The space after the arrow alone is accepted
+and drawn the same, but it is not printed:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
+two things a space on each side, and never a space on one side only. See
 [Arrow spacing](./sequence.md#arrow-spacing).
 
 [fixture: sequence/arrow-spacing/touching-before-read-otherwise-kept]
@@ -8475,7 +8542,10 @@ it. See [Periods and events](./timeline.md#periods-and-events),
   11.17.2, 12.0.0, and 12.3.0 draw both the same (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
   Accessibility lines instead follow
-  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives).
+  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
+  no rule gives the depth of the continuations, and the released form stays
+  until it is decided (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
   A line that holds a `;` keeps its statements together.
 
   [fixture: timeline/multi-line-statements/comment-line-inside-kept] [fixture:
@@ -8651,7 +8721,10 @@ the Db or the lexer reads stays. See [Text units](./xychart.md#text-units) and
 
 - A statement with a comment or directive keeps the required line breaks while
   structural continuations align under
-  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives).
+  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
+  no rule gives the depth of the continuations, and the released form stays
+  until it is decided (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
   multi-line-statements/directive-inside-kept]
@@ -8739,7 +8812,10 @@ around them. What the Db or the lexer reads stays. See
 
 - A point or accessibility statement with a comment or directive keeps the
   required line breaks while structural continuations align under
-  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives).
+  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
+  no rule gives the depth of the continuations, and the released form stays
+  until it is decided (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
   multi-line-statements/directive-inside-kept] [fixture:
@@ -8821,7 +8897,10 @@ What the Db or the lexer reads stays. See [Rows](./block.md#rows),
 
 - A statement with a comment or directive keeps the required line breaks while
   structural continuations align under
-  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives).
+  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
+  no rule gives the depth of the continuations, and the released form stays
+  until it is decided (see
+  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
   [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
   multi-line-statements/directive-inside-kept] [fixture:
@@ -9697,11 +9776,13 @@ and brace-joining rules still apply.
 c4/boundary-bodies/empty-beforebody-comment-columns]
 
 Colon accessibility forms keep trivia line breaks while ordinary exterior tokens
-and standalone trivia use continuation indentation. Own-line directives in
-description blocks align with the body, keeping directive contents and contact
-unchanged. Native `title` and `accDescription` value prefixes, direction-text
-lines, semicolon protections and joining comment regions retain their separate
-preservation rules.
+and standalone trivia use continuation indentation; no rule gives that
+indentation, and the released form stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Own-line directives in description blocks align with the body, keeping directive
+contents and contact unchanged. Native `title` and `accDescription` value
+prefixes, direction-text lines, semicolon protections and joining comment
+regions retain their separate preservation rules.
 
 [fixture: c4/accessibility-lines/colon-trivia-continuations] [fixture:
 c4/description-blocks/block-directive-lines] [fixture:
@@ -9834,12 +9915,16 @@ ishikawa/frontmatter-yaml/frontmatter-html-guard] [test: ishikawa: eol-crlf]
 [test: ishikawa Markdown: quote-list-clamped]
 
 Header-line directives touching the header stay there when a separated root
-moves below. A whitespace-separated directive instead moves with a same-line
-root and its following gaps count toward the root's indentation under
+moves below: removed, they leave no whitespace after the header, so the text
+with the root on a line of its own is accepted and drawn the same, in every
+version that counts. A whitespace-separated directive instead moves with a
+same-line root and its following gaps count toward the root's indentation under
 [Inline directives](./ishikawa.md#inline-directives); otherwise its removal
-would leave header trailing whitespace that Mermaid rejects. A directive
-touching root text keeps the whole header group, and header directives without a
-same-line root keep their specified reading.
+would leave header trailing whitespace, which every version that counts rejects:
+`ishikawa %%{init: {}}%%`, with the root and a child on lines of their own, is
+rejected by 11.13.0, 11.17.2, 12.0.0, and 12.3.0. A directive touching root text
+keeps the whole header group, and header directives without a same-line root
+keep their specified reading.
 
 [fixture: ishikawa/standalone-directives/header-spaced-directive] [fixture:
 ishikawa/standalone-directives/header-spaced-multiline-directive] [fixture:
@@ -10624,10 +10709,14 @@ and drawn from the tree they say what mermaid.js reads. Light strokes, two
 dashes and four-column cells give one form to branches and guides that are
 already being drawn anew; keeping only authored weights would mix two ways of
 drawing. Mixed or prefixed roots all receive root branches; otherwise roots and
-first-generation branches start at column one. This deliberately replaces
-misleading source columns, sibling marks, heavy strokes and dash counts with the
-tree Mermaid reads. Nodes sharing a physical line also split in source order and
-receive their branches from that tree.
+first-generation branches start at column one, where no rule gives that form,
+since each of the three trees drawn with box characters in the documentation of
+mermaid.js gives every root a branch, and the released form stays until it is
+decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+This deliberately replaces misleading source columns, sibling marks, heavy
+strokes and dash counts with the tree Mermaid reads. Nodes sharing a physical
+line also split in source order and receive their branches from that tree.
 
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
@@ -10712,14 +10801,22 @@ Outer decoration becomes a continuing guide or a blank line, while a necessary
 mode selector remains. A sole selector in an `accDescr` opener gap keeps only
 that gap; other structure follows the description rules, while box-mode body
 columns remain authored. Common and native-comment prefixes are removed; a
-comment's carried branch is drawn once at its node. Prefixed annotations move
-inline in source order only without an earlier description or intervening shared
-trivia or selected semicolon. Indentation-mode annotation lines stay separate.
-After a joining comment region or removed directive, an annotation starting its
-own physical line keeps positive leading spaces at its owner's name column, with
-a minimum of one space. This keeps its marker separate from the preceding name
-even when Mermaid joins the LF. Every name, value, annotation occurrence,
-arbitrary prefix character and shared trivia remains authored text.
+comment's carried branch is drawn once at its node. A comment is no tree child:
+`R`, `├─ %%! kept`, `│`, and `C` give the tree of `R` with the child `C`, the
+same as `R`, `%%! kept`, `│`, and `└── C` do, and mermaid.js rejects the branch
+written on both lines (`├── %%! kept` and `└── C`) in every version that counts
+and reads box diagrams. The branch on the comment would show a sibling that the
+tree does not have, and the node without a branch would look like a root while
+mermaid.js reads it as a child, so the drawing says what mermaid.js reads only
+with the branch at the node, as [rule 3](./printed-form.md#3-a-spelling) says of
+every branch of a box diagram. Prefixed annotations move inline in source order
+only without an earlier description or intervening shared trivia or selected
+semicolon. Indentation-mode annotation lines stay separate. After a joining
+comment region or removed directive, an annotation starting its own physical
+line keeps positive leading spaces at its owner's name column, with a minimum of
+one space. This keeps its marker separate from the preceding name even when
+Mermaid joins the LF. Every name, value, annotation occurrence, arbitrary prefix
+character and shared trivia remains authored text.
 
 [fixture:
 treeview/decorations/review159-sole-opener-selector-line-rule-semicolon]
