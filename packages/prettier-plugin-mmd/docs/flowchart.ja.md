@@ -1740,7 +1740,11 @@ mermaid.js は空白とタブがいくつあっても同じ空のテキストと
 [fixture: label-inner-whitespace/quotes-kept]
 [fixture: label-inner-whitespace/string-closing-touches]
 
-落とすのは、閉じの引用符と同じ行にある空白だけです。
+落とすのは、閉じの引用符と同じ行にある空白だけですが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の「丸括弧と角括弧」の「内側は詰める」は、
+`]` の前の通常の改行を除いた `A[x]` を与え、
+リリース済みの版はその形を印字しません。
 引用符と括弧の間の改行、コメント行、ディレクティブと、
 その行にある U+2028 と U+2029 は残り、改行の後の括弧は継続行になります。
 継続行の先頭にある U+2028 と U+2029 は字下げとして読まれるので、
@@ -3535,7 +3539,11 @@ mermaid.js は、どちらの書き方も同じ subgraph として読みます�
 [fixture: subgraph-header/title-padding-dropped]
 [fixture: subgraph-header/title-interior-whitespace-dropped]
 
-括弧の中の改行とコメント行は、ヘッダーの行として残ります。
+括弧の中の改行とコメント行は、ヘッダーの行として残りますが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の「丸括弧と角括弧」の「内側は詰める」は、
+`]` の前の通常の改行を除いた `subgraph S[T]` を与え、
+リリース済みの版はその形を印字しません。
 改行の前の空白は、どの行末でもそうであるように落ち、
 その後の括弧は継続行になります。
 

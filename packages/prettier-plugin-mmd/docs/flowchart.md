@@ -1688,9 +1688,11 @@ label-inner-whitespace/string-closing-touches]
 Only whitespace on the line of the closing quote is dropped: a line break, a
 comment line, a directive, or a U+2028 or U+2029 on that line between the quote
 and the bracket stays, and a bracket after a line break stands as a continuation
-line. A U+2028 or U+2029 at the start of a continuation line is read as its
-indentation, so it is replaced by the indentation that the printer gives the
-line.
+line, although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+(Parentheses and square brackets: none inside) gives `A[x]` for the ordinary
+line break before `]`, and the released version does not print that form. A
+U+2028 or U+2029 at the start of a continuation line is read as its indentation,
+so it is replaced by the indentation that the printer gives the line.
 
 [fixture: label-inner-whitespace/string-closing-break-and-directive-kept] [test:
 U+2028 between the closing quote and the bracket of a flowchart label] [test:
@@ -3418,7 +3420,10 @@ subgraph-header/title-interior-whitespace-dropped]
 
 A line break or a comment line in the brackets stays, as a line of the header:
 the whitespace before the line break is dropped, as at the end of any line, and
-the bracket after it stands as a continuation line.
+the bracket after it stands as a continuation line, although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (Parentheses and
+square brackets: none inside) gives `subgraph S[T]` for the ordinary line break
+before `]`, and the released version does not print that form.
 
 [fixture: subgraph-header/title-padding-beside-line-break]
 
