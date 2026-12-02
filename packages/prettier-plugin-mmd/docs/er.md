@@ -513,9 +513,9 @@ er/gram-attribute-split-lines] [corpus fixture: er/gram-name-then-key-next-line]
 An attribute with a comment line or a directive between its parts keeps its line
 breaks. Later structural parts and standalone trivia stand one level inside the
 attribute, also in a subgraph; type, name and quoted-comment interiors stay as
-written, since the Db holds them as written. An attribute that holds a comment
-region that joins two of its lines stays as written whole (see below). The line
-breaks next to the comment line or the directive stay, as
+written. An attribute that holds a comment region that joins two of its lines
+stays as written whole (see below). The line breaks next to the comment line or
+the directive stay, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
@@ -2016,7 +2016,8 @@ gap as written, and the statement keeps its styles as written.
 
 The line rule ignores the `;` only when no whitespace lies between the `:` and
 the `#`. Where the rule does not apply, `#f00;` is an entity, so removing the
-`;` would change the Db: `style A fill: #f00;` keeps its space and semicolon.
+`;` would change the drawing: `style A fill: #f00;` keeps its space and
+semicolon.
 
 [fixture: styles-and-classes/space-after-colon-before-hash-kept]
 
@@ -3083,7 +3084,7 @@ written, and the statement keeps its styles as written.
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-unit-kept]
 
 Where a `#` is present but the line rule does not apply, the `;` stays: `#f00;`
-is an entity, so removing its terminator changes the Db.
+is an entity, so removing its terminator changes the drawing.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]

@@ -83,8 +83,10 @@ level of its opener, as Prettier prints the lines inside a block. Give
 connectors no body. `useTabs` uses one tab per level. Agentflow uses the shared
 significant indentation width: even with `tabWidth: 0`, each body step is at
 least one space. Indented lines such as `accTitle: direction LR` are direction
-statements; moving them to column one would change the Db or reject a
-style-prefixed direction line. Non-direction lines whose reading depends on
+statements; moving them to column one changes the accessible text in every
+version that counts, with either layout. Style-prefixed direction lines keep
+their indentation: every version that counts rejects `style A direction LR` at
+column one, with either layout. Non-direction lines whose reading depends on
 their columns keep their written indentation under Direction.
 
 [fixture: indentation/indent-direction-unsafe] [fixture:
@@ -542,12 +544,16 @@ names-and-headings/name-whitespace-only] [fixture:
 names-and-headings/directive-after-erased-string]
 
 After name text read as a click id, exactly one whitespace character ends that
-reading. Keep that character, including a tab or LF, before a title, data, or a
-statement that follows, also one after a `;` that becomes a line break: without
-it the line break ends the id and the next statement is read as a part of the
-name, so the Db differs. Drop a space or tab where nothing follows it but
-whitespace, line breaks, and separators: the text then ends the id, as at EOF
-without the character, and the Db and the figure are the same. When only
+reading. Keep that character, including a tab or LF: removing it at the end of a
+click-id name line changes the drawing in every version that counts, with either
+layout. Before a title, removing it changes the drawing in 12.0.0 and 12.3.0
+with the default layout `elk`, and those versions reject the changed form with
+the layout `dagre`; before data, every version that counts rejects the changed
+form, with either layout; before a following statement, including one after a
+`;` that becomes a line break, removing it changes the drawing in every version
+that counts, with either layout. Drop a space or tab where nothing follows it
+but whitespace, line breaks, and separators: the text then ends the id, as at
+EOF without the character, and the Db and the figure are the same. When only
 whitespace, line breaks, and separators follow a click id, its exit space or tab
 ends the printed line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes it. A `;`
@@ -811,12 +817,12 @@ One exterior space stands on each side of an arrow, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for another
 mark between two things (Prettier prints `x = a+b` as `x = a + b;`). An edge id
 touches its @ and arrow. Keep directive touching and exact dash/dot counts,
-including counts beyond the Db cap. Below the cap a shorter or longer arrow is
-another arrow (`A---->B` printed as `A --> B` is read differently); beyond the
-cap the Db is the same, and a Db-equal capped arrow is not shortened. Agentflow
-has only sequence `-->`, failure `--x`, and reference `-.-`, with their
-extensions. Reference length counts dots. A following x may be vertex text; no
-unsupported arrow family is introduced.
+including counts beyond the Db cap. Below the cap, shortening or lengthening an
+arrow changes the drawing in 12.0.0 and 12.3.0 with the layout `dagre`
+(`A---->B` printed as `A --> B`); beyond the cap an arrow is not shortened.
+Agentflow has only sequence `-->`, failure `--x`, and reference `-.-`, with
+their extensions. Reference length counts dots. A following x may be vertex
+text; no unsupported arrow family is introduced.
 
 [fixture: arrows/arrow-cap-spelling] [fixture:
 arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths] [fixture:
@@ -1974,10 +1980,10 @@ Keep those raw value lines, including LS/PS/VT/FF/NBSP, and never align an
 opaque data closer as an accessibility closer. mermaid.js keeps those later
 blank lines, and the spaces that start the line after them, in the text of the
 vertex: the label `"a}  \n\n  b"`, written with escapes, has the text
-`a}\n\n  b`. Removing them changes that value, beyond the allowed Db exceptions.
-A U+2028 inside a quoted label stays as written because mermaid.js stores it as
-part of the vertex text in the Db. Replacing it with a space or a line feed
-changes that value, beyond the allowed Db exceptions.
+`a}\n\n  b`. Removing those blank lines changes the drawing in every version
+that counts, with either layout; the spaces that start the following line stay
+as written. A U+2028 inside a quoted label stays as written: replacing it with a
+line feed changes the drawing in every version that counts, with either layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [corpus fixture:
 agentflow/lex-quoted-u2028]
@@ -2425,9 +2431,7 @@ call parentheses belongs to its name. Normalize the harmless first click-keyword
 gap; keep the id/list/value suffix and multiline columns, including href/call
 presence, targets, punctuation/numeric/prototype ids, holes, URL/tooltip
 whitespace and a second call supplying arguments. A tooltip keeps its internal
-runs of whitespace because mermaid.js stores them as part of the tooltip value
-in the Db. Collapsing a run changes that value, beyond the allowed Db
-exceptions. Agentflow retains each erased click/empty
+runs of whitespace. Agentflow retains each erased click/empty
 description/string/markdown/call in textBeforeUrl/textBeforeTooltip with its
 exact source gaps, including either side of href. It has no prefix field before
 a callback name or target. The single whitespace characters required before

@@ -2067,9 +2067,10 @@ stay. Removing spaces and tabs after a final U+2028 or U+2029 leaves the drawing
 unchanged under
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those spaces
-and tabs at the line end. Mermaid.js records the separator as a character of the
-title or format in the Db. A single space before it is inside the value, so
-removing it changes recorded text outside that end-trimming exception.
+and tabs at the line end. A single space before U+2028 or U+2029 at the end of a
+title stays because removing it changes the drawing in every version that
+counts; in a date format, that space stays as written; in an axis format, it
+stays because removing it changes the drawing in every version that counts.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format]

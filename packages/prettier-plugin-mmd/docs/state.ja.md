@@ -800,7 +800,7 @@ ids の後ろのクラス（`class A x,y`）と、
 `style` 文の id（`style A,B fill:red`）は、書かれたまま印字します。
 `x, y` と書くと、`x, y` という名前の 1 つのクラスになり、
 `style A, B fill:red` は `A` にスタイル `B fill:red` を付けるので、
-Db が変わります。
+対象にする版のすべてで描画が変わります。
 詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)
 を参照してください。
 
@@ -1317,13 +1317,7 @@ Markdown の強制改行なので、その末尾空白と後続行は原文を�
 条件を満たす先頭行の余白だけをそろえます。
 最後以外の本文行の末尾の空白 1 個と、最後の本文行の末尾の空白は、
 本文の余白をそろえる場合も保ちます。
-mermaid.js は仕様のとおり、本文の両端の空白だけを除くので、
-ノート内部の改行の前の空白 1 個は、Db の本文に含まれます。
-末尾のこの空白を除くと、許可された段落の行頭変更の範囲外で、
-Db の本文が変わるので残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+mermaid.js は仕様のとおり、本文の両端の空白だけを除きます。
 
 [fixture: notes/prose-trailing-spaces] [fixture: notes/prose-one-trailing-space]
 
@@ -1720,11 +1714,10 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
-色でないテキストの大文字小文字は mermaid.js が Db に持つスタイルの一部で、
-それを変えることは、整形が Db に起こしてよい変化のどの種類にも当たりません。
-詳しくは
-[確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
-を参照してください。
+`style` 文の色でないテキストの大文字小文字を変えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で SVG が変わります。
+12.0.0 と 12.3.0 のレイアウト `dagre` でも同じです。
+`classDef` 文では、対象にする版のすべてで SVG が変わります。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
@@ -1885,11 +1878,6 @@ agentflow、usecase に合わせます。
 [fixture: notes/payment-prose]
 
 複数行に書かれた独立したノートの本文は、書かれたまま残します。
-mermaid.js は仕様のとおり、独立したノートの内部の改行と余白を、
-Db の本文に含めます。
-行を結ぶか字下げを変えると、保存された本文が変わり、
-ブロックノートの余白の例外も、引用符内の本文には及ばないので、
-書かれたまま残します。
 
 [fixture: multi-line-values/kept]
 [fixture: multi-line-values/floating-note-empty-line-kept]
@@ -2434,9 +2422,15 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   [corpus fixture: state/header-v1]
   [fixture: indentation/header-without-v2-kept] [fixture: header/spellings-kept]
 
-次のテキストは、どちらの形でも Db が同じなので、選択として書かれたまま残します。
-表にないキーワードの大文字小文字です。
-（[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
+[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
+の表で挙げていないキーワードは、大文字小文字を保ちます。
+`scale`、`width`、`classDef`、`style` は書かれたままです。
+`click` と `href` は、大文字小文字を変えると 10.9.8 で図が変わるので残します。
+`left of` は、
+大文字小文字を変えると対象にする版のすべてで図が変わるので残します。
+`right of` と `default` は書かれたままです。
+`stateDiagram` と `stateDiagram-v2` は、大文字小文字を変えた形を、10.9.8、
+11.7.0、11.17.2、12.0.0、12.3.0 が拒否するので残します。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。

@@ -67,9 +67,8 @@ organized and checked is described in
 ### Indentation
 
 With spaces, one configured indentation level is at least one character, even
-with `tabWidth: 0`; `useTabs` still supplies a tab. Formatting must not change
-the Db, and one character is the smallest width that keeps the indentation's
-reading.
+with `tabWidth: 0`; `useTabs` still supplies a tab. One character is the
+smallest indentation width; removing it changes the drawing.
 
 [fixture: kanban/indentation/tab-width-0] [fixture:
 kanban/indentation/tab-width-0-use-tabs]
@@ -323,20 +322,18 @@ kanban
 
 A label is printed bare (`A[x y]`; a plain string `B["x y"]` loses its quotes,
 see [Quotes](#quotes)) or as markdown (`C["`x y`"]`). The whitespace inside a
-label is in the Db and stays, and so do whitespace-only labels (`S[ ]`,
-`A[" "]`). The spaces and tabs at the ends of a bare label are dropped:
-`S[  x  ]` is printed `S[x]`, since mermaid.js draws the same node without them
-(see
+label stays as written; whitespace-only labels (`S[ ]`, `A[" "]`) stay because
+removing their space is rejected in every version that counts. The spaces and
+tabs at the ends of a bare label are dropped: `S[  x  ]` is printed `S[x]`,
+since mermaid.js draws the same node without them (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A quote is the start of a string only right after the opener, so `D[ "x" ]` has
 the bare text `"x"` with its quotes and the spaces around it, and the printer
 does not move them. Entities (`a#35;b`) and HTML attributes (`<a href="x">`) are
-text and stay, and so does a node written `""` or `"``"` outside a shape. Entity
-placeholders remain in the Db until mermaid.js renders them, so entity spellings
-stay: decoding or re-encoding them changes that stored form. For bare nodes that
-look like empty strings, mermaid.js stores the quotes and backticks in both ids
-and labels; removing them changes or removes a node, so those characters stay.
-Neither change falls under a documented Db exception.
+text and stay, and so does a node written `""` or `"``"` outside a shape. For
+bare nodes that look like empty strings, the quotes and backticks in both ids
+and labels stay because removing them changes the drawing in every version that
+counts.
 
 [corpus fixture: kanban/db-grid-entity-item-label-quoted] [corpus fixture:
 kanban/db-empty-string-node] [corpus fixture: kanban/db-empty-markdown-node]
@@ -629,8 +626,7 @@ Move space-only lines by the same amount, making them empty when no spaces
 remain, and leave empty lines empty: Prettier leaves no spaces or tabs on an
 empty line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps
 an empty line outside a scalar empty when the surrounding text lines move. Keep
-trailing spaces: literal block scalars read both their trailing spaces and
-blank-line widths, so discarding them can change the Db.
+trailing spaces.
 
 [fixture: data-blocks/scalar-blank-lines] [fixture:
 data-blocks/scalar-blank-lines-outdent]
@@ -645,13 +641,13 @@ data-blocks/directive-inside-kept] [fixture: data-blocks/kept-body-line]
 [fixture: data-blocks/zero-width-kept] [fixture:
 data-blocks/document-start-kept]
 
-With `useTabs`, the lines of the block move as without it, indented with spaces,
-as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints the lines
-of a YAML block: Prettier indents YAML with spaces, whatever `useTabs` says. The
-node line takes the indentation that its role gives it, which is not printed as
-written because mermaid.js reads it as the level of the node (see
-[Indentation](#indentation)), so the statement cannot be printed as written as
-in the other diagram types (see [Data blocks](./flowchart.md#data-blocks)).
+With `useTabs`, the lines of the block move as without it, indented with spaces:
+the formatter follows Prettier, which indents YAML with spaces whatever
+`useTabs` says. The node line takes the indentation that its role gives it,
+which is not printed as written because mermaid.js reads it as the level of the
+node (see [Indentation](#indentation)), so the statement cannot be printed as
+written as in the other diagram types (see
+[Data blocks](./flowchart.md#data-blocks)).
 
 [fixture: data-blocks/tab-statement-space-body] [fixture:
 data-blocks/use-tabs-empty-lines-kept] [fixture:
@@ -1221,14 +1217,17 @@ vertical tab, a form feed, a U+2028, and a U+2029 are each one character, and
 each is replaced by one space (or one tab with `useTabs`); see
 [Indentation](#indentation). Inside a label, an icon, a data block, a bare id,
 and a class they are characters of the text and stay
-(`A\u00a0B[x\ufeff\t\u3000y]`). The Db of mermaid.js keeps internal Unicode
-whitespace in an icon and in the id and label of a bare node, so those
-characters stay. Replacing them with ASCII spaces changes the stored values and
-falls outside the changes to end spaces and tabs allowed by
-[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same).
-A U+0085 is text, not whitespace, and stays. A U+2028 and a U+2029 are not line
-breaks: `S[x\u2028y]` is one node. A file that starts with a U+FEFF keeps it, as
-Prettier handles it before the plugin.
+(`A\u00a0B[x\ufeff\t\u3000y]`). Replacing Unicode whitespace with ASCII spaces
+in a bare node's id or label, or in a label, changes the drawing in every
+version that counts; a data block's value stays as written; replacing that
+whitespace in a class changes the SVG in every version that counts. A tab in
+value text stays as written; replacing NBSP (U+00A0) with an ASCII space changes
+the SVG in every version that counts, and replacing BOM (U+FEFF), a vertical tab
+or a form feed changes the drawing in every version that counts; U+2028 and
+U+2029 in value text stay as written. A U+0085 is text, not whitespace, and
+stays. A U+2028 and a U+2029 are not line breaks: `S[x\u2028y]` is one node. A
+file that starts with a U+FEFF keeps it, as Prettier handles it before the
+plugin.
 
 [corpus fixture: kanban/db-grid-ideographic-item-icon] [corpus fixture:
 kanban/lex-nbsp-bare-value]
@@ -1295,11 +1294,13 @@ comment-line-then-directive-section-zero]
 A `;` is a character of text in a kanban board: no `;` separates statements.
 `S;T` is one node with the id `S;T`, `A["x;y"]` has a `;` in the label, `;`
 alone is a node, and `:::c;d` has a `;` in the class. The printer keeps every
-`;`, the ones that the line rule of mermaid.js ignores included (see
-[Line rule and kept lines](#line-rule-and-kept-lines)); dropping one, or
-splitting a line at it, would change the text that the Db holds or which `;` the
-line rule ignores. The `;` that the rule ignores between the text of a card or a
-column and its shape stays with the whitespace before it (`style:#a ;[x]`):
+`;` (see [Line rule and kept lines](#line-rule-and-kept-lines)): dropping one
+from text, from a label or from a node of its own changes the drawing in every
+version that counts; a `;` in a class stays as written; dropping one that the
+line rule ignores before a shape changes the SVG in every version that counts.
+Lines are not split at a text `;`, because doing so changes the drawing in every
+version that counts. The `;` that the rule ignores between the text of a card or
+a column and its shape stays with the whitespace before it (`style:#a ;[x]`):
 without it, `style:#a;b ;[x]` would be `style:#a;b[x]`, whose id the rule reads
 as `style:#ab`. A `;` right after a shape is not part of the shape and is
 rejected (`S[x];`).
@@ -1415,14 +1416,14 @@ kanban
 
 ### Multi-line values
 
-A label and an icon may run over several lines, and the line breaks and the
-whitespace in them are in the Db (the label of `A["x`, a line break, and ` y"]`
-holds the line break and the space). The printer keeps every line of such a
-value as written, with the columns of its continuation lines, a comment line or
-a directive inside it, and an empty line inside it. Only the first line of a
-decoration is aligned (see [Icons and classes](#icons-and-classes)). It does not
-join the lines, since a line break in a value is a character of it and joining
-would change the Db or make another node.
+A label and an icon may run over several lines (the label of `A["x`, a line
+break, and ` y"]` holds the line break and the space). The printer keeps every
+line of such a value as written, with the columns of its continuation lines, a
+comment line or a directive inside it, and an empty line inside it. Only the
+first line of a decoration is aligned (see
+[Icons and classes](#icons-and-classes)). It does not join the lines of an icon;
+joining the physical lines of a label changes the drawing in every version that
+counts, so those lines stay too.
 
 [fixture: multi-line-values/labels-and-icon] [fixture:
 multi-line-values/multiline-join] [fixture:

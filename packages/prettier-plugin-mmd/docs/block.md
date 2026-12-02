@@ -1000,7 +1000,7 @@ this form.
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
 Keep `classDef c fill:red;;` and `style A fill:red;`: removing the last
-semicolon changes the Db.
+semicolon changes the SVG in 11.17.2, 12.0.0 and 12.3.0.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 

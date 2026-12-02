@@ -175,6 +175,31 @@ Contents:
   accepts `click A`, a line feed, `cb`.
 - "No document states when the reference input is not compared"; the parser's
   `docs/testing.md` states it.
+- A drawing pair that tests another input than the example the sentence names:
+  `A\u2028B` against `A B` is drawn the same, and a pair `Alpha\u2028 Beta`
+  against `Alpha  Beta` that is drawn differently stood for it.
+- A drawing pair for the first place that a sentence names, taken for the whole
+  sentence: the mindmap indentation of the root, where the children are the
+  cause that every version that counts rejects a text with no indentation.
+- A clause that says a version rejects the other form, removed with the clause
+  that gives the Db as the reason. Rejection is a reason and stays when the
+  other form is run.
+- A difference of the SVG with equal pixels written as a difference of the
+  drawing; write "the SVG", and for a difference of the `<title>` or `<desc>`,
+  "the accessible text".
+- A form feed said to be drawn the same at the start or at the end of a title,
+  an axis format, and an `accDescription`, where it is drawn the same only at
+  the end of the title of a user journey, a timeline, a sequence diagram, and a
+  C4 diagram.
+- A drawing of 12.0.0 and 12.3.0 taken for the layout `dagre`: the default
+  layout of those versions is ELK, and `layout: dagre` is the other layout. The
+  agentflow arrow `A---->B` against `A --> B` draws the same with ELK and
+  differently with `dagre`; the same holds for every diagram type that has a
+  choice of layout (flowchart, state, class, ER, requirement, mindmap, use case,
+  agentflow).
+- A sentence that names several places, characters, or kinds drawn for the first
+  one only; the places that were not drawn differ (a form feed at the end of the
+  title of a Gantt chart against that of a user journey).
 
 ## 4. Reviewing a change of these documents
 

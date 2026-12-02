@@ -296,11 +296,13 @@ A NumericLiteral that is digits with an optional fraction, or a fraction alone,
 is printed in the shortest form: no zero at the end of the fraction and a `0`
 before a `.` at the start (`1.50` is `1.5`, and `.5` is `0.5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-Every other source span stays as written: a sign, a `.` at the end, separators,
-underscores, a second dot, a zero at the start of the integer part, and more
-than 15 digits. Do not reprint its numeric value. Mermaid reads `1_000` as 1;
-other spellings can round, become NaN, overflow or underflow. Re-encoding can
-change the Db or produce rejected numeric syntax.
+Every other source span stays as written: a sign and a `.` at the end stay;
+separators stay because reprinting them changes the SVG in every version that
+counts; underscores, a second dot, a zero at the start of the integer part, and
+more than 15 digits stay. Do not reprint its numeric value. Mermaid reads
+`1_000` as 1; other spellings can round, become NaN, overflow or underflow. A
+spelling whose value is NaN or overflows stays because 11.17.2, 12.0.0, and
+12.3.0 reject the reprinted value; an underflowing spelling stays as written.
 
 [fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
 [fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
@@ -342,18 +344,15 @@ treemap
 Keep complete StringLiteral source spans: empty names, padding, backslashes,
 HTML, entities, percent text and physical continuation columns, with a run of
 spaces and tabs inside the name printed as one space, so a name of spaces and
-tabs only becomes one space. An empty quoted name still names a node in the Db,
-so deleting its occurrence removes that node. Padding at the ends of a name is
-name text: the exception for runs of whitespace shortens a run to one space and
-never deletes the last space. Removing HTML from a name, or replacing an entity
-by the text it decodes to, changes the name that mermaid.js stores. A pair of
-percent signs inside a quoted name is name text too, and treating it as a
-comment would change the name or leave the string unclosed. The columns of
-continuation lines are characters of a multiline name as well, and
-[the exception for runs of whitespace](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-excludes multiline text, so reindenting them changes the Db. A name between `'`
-is printed between `"`, unless it holds a `'`, a `"`, a backslash, a line break,
-a backquote, `&`, `#`, or `<` (see
+tabs only becomes one space. An empty quoted name stays because deleting its
+occurrence changes the drawing in every version that counts. Padding at the ends
+of a name is name text: the exception for runs of whitespace shortens a run to
+one space and never deletes the last space. Removing HTML from a name, or
+replacing an entity by the text it decodes to, changes the name that mermaid.js
+stores. A pair of percent signs inside a quoted name is name text too, and
+treating it as a comment would change the name or leave the string unclosed. A
+name between `'` is printed between `"`, unless it holds a `'`, a `"`, a
+backslash, a line break, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 the `"`: the examples in the documentation of mermaid.js write 408 of the 409
@@ -606,10 +605,9 @@ write 64 hexadecimal colors with letters in lower case and none otherwise (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
 `classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. The versions
 that count draw `#ABCDEF` and `#abcdef` the same. A `#` that is no color, such
-as the `#ABC` of `url(#ABC)`, which refers to an element, stays as written. Its
-case is part of the style that mermaid.js keeps in the Db, and a change of it is
-no kind of change of the Db that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
+as the `#ABC` of `url(#ABC)`, which refers to an element, stays as written.
+Lowercasing the fragment of `url(#ABC)` changes the SVG in every version that
+counts.
 
 [fixture: colors/colors-in-lower-case]
 
@@ -1321,9 +1319,11 @@ treemap whitespace-before-line-separators-kept]
 
 ### Long lines
 
-Do not wrap names, numbers, styles or common values at printWidth. New value
-line breaks can change the Db, and new style lines can reject. Keep authored
-value line breaks rather than treating them as layout opportunities.
+Do not wrap names at printWidth; do not wrap numbers because 11.17.2, 12.0.0,
+and 12.3.0 reject the inserted line break. Styles stay unwrapped, and common
+values stay unwrapped because 11.17.2, 12.0.0, and 12.3.0 reject the inserted
+line break. Keep authored value line breaks rather than treating them as layout
+opportunities.
 
 [fixture: treemap/long-lines/name-and-number]
 
@@ -1447,8 +1447,8 @@ no row uses, and every version that counts rejects both (see
 Use the AST hierarchy rather than whitespace already removed with common comment
 regions. Native comments retain LS/PS as content. Mermaid.js reads the text
 after a U+2028 or U+2029 inside a native comment as part of the comment.
-Replacing the character with a line feed would expose that text as diagram
-syntax, which can change the Db or produce a rejected row.
+Replacing U+2028 or U+2029 with a line feed would expose that text as diagram
+syntax and change the drawing in every version that counts.
 
 [corpus fixture: treemap/comment-ls] [corpus fixture: treemap/comment-ps]
 
@@ -1590,10 +1590,7 @@ of blank lines as one and none at the start or the end of a block or of the
 file, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
 blank-line gaps. First move any meaningful whitespace-only indentation run to
 its row. Preserve blank lines inside names, descriptions, directives and common
-comment regions as owned text. Blank lines inside a quoted name stay because
-removing one removes a line feed from the name in the Db, and
-[the exception for runs of whitespace](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-excludes multiline text.
+comment regions as owned text. Blank lines inside a quoted name stay.
 
 [corpus fixture: treemap/lex-string-multiline]
 
@@ -1625,14 +1622,11 @@ treemap
 
 Decide by owner rather than trimming every line. Retain tails inside names,
 styles, comments and directives; common line values use their shared exterior
-trimming. A multiline name keeps the whitespace at the ends of its lines because
-mermaid.js stores physical continuation whitespace in the name. Trimming a line
-tail would change that text in the Db, and
-[the exception for runs of whitespace](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-excludes multiline text. Exterior runs after structural text may supply the next
-row’s indent and move there once. This keeps authored values and parentage
-distinct. The fixtures contain significant trailing whitespace that code blocks
-cannot display reliably.
+trimming. A multiline name keeps the whitespace at the ends of its lines.
+Exterior runs after structural text may supply the next row’s indent and move
+there once. This keeps authored values and parentage distinct. The fixtures
+contain significant trailing whitespace that code blocks cannot display
+reliably.
 
 [corpus fixture: treemap/lex-string-multiline]
 

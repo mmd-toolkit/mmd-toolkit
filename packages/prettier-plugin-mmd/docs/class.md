@@ -1294,8 +1294,8 @@ value of a style; it is never shortened, and a text that is no color stays as
 written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 The exception for hexadecimal colors changes only their case. Shortening a color
-or changing text that is not a color changes the style text in mermaid.js's Db
-outside that exception, so those characters stay as written.
+or changing text that is not a color changes the SVG in every version that
+counts, so those characters stay as written.
 
 [corpus fixture: class/db-style-spaces]
 
@@ -1712,15 +1712,12 @@ continuations and intervening trivia stand one level deeper.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 
-Whitespace inside values remains unchanged: a run of spaces inside the text of a
-note is part of the note in the Db (`note "a %%{init: {}}%% b"` has the text
-`a`, two spaces, and `b`), and a change of it is no kind of change of the Db
-that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-The whitespace before the first line break of each gap is retained; joining
-regions keep the whole statement as written. A `;` does not keep a statement
-over several lines from being joined: no `;` separates statements in a class
-diagram, and the first line of such a statement holds only its keyword, so
+Whitespace inside values remains unchanged, including a run of spaces inside the
+text of a note (`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and
+`b`). The whitespace before the first line break of each gap is retained;
+joining regions keep the whole statement as written. A `;` does not keep a
+statement over several lines from being joined: no `;` separates statements in a
+class diagram, and the first line of such a statement holds only its keyword, so
 joining its lines cannot change which `;` the line rule ignores. The colon after
 `accTitle` or `accDescr` gives a key its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary

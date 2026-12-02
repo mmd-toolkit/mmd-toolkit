@@ -306,10 +306,8 @@ and `classDef` statements of a use case diagram are printed so. A color is a `#`
 and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a style;
 it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The case of a text that is no color is part of the style that mermaid.js keeps
-in the Db, and a change of it is no kind of change of the Db that formatting may
-make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
+Changing the case of a text that is no color changes the SVG in every version
+that counts.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:
@@ -1366,11 +1364,9 @@ Reuse [class blank grouping](./class.md#blank-lines): collapse ordinary blank
 runs to one and drop diagram/boundary-edge blanks. ASCII space/tab-only lines
 are ordinary blanks, including after native bare comments and around standalone
 directives. Values, native metadata, JSON, directives and protected
-common-region joins keep their own blank lines. A blank line inside a markdown
-label is part of the label that mermaid.js keeps in the Db, and removing it is
-no kind of change of the Db that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-No C4 recovery-gap or Ishikawa blank-pairing rule is imported.
+common-region joins keep their own blank lines. Removing a blank line inside a
+markdown label changes the SVG in every version that counts. No C4 recovery-gap
+or Ishikawa blank-pairing rule is imported.
 
 [fixture: blank-lines/blank-runs] [fixture: blank-lines/blank-boundary]
 [fixture: blank-lines/blank-comments] [fixture: blank-lines/blank-in-value]
@@ -1545,12 +1541,10 @@ boundaries normalize exterior whitespace by their sibling rules.
 [fixture: stereotypes/side-padding]
 
 Quoted/markdown values, JSON, native property strings, comments and directive
-contents keep their trailing characters. The characters at the end of a string
-of the native metadata or of a JSON table are part of the value that mermaid.js
-keeps in the Db (`icon:'person  '` is the icon `person` and two spaces), and a
-change of them is no kind of change of the Db that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db));
-a markdown label keeps them for the versions that count (see
+contents keep their trailing characters. A native icon string keeps its trailing
+characters as written; a string in a JSON table keeps them because removing them
+changes the SVG in every version that counts; a markdown label keeps them
+because removing them changes the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: trailing-whitespace/trailing-values] [fixture:
@@ -1586,12 +1580,13 @@ physical CR/CRLF to LF before reading, and output follows `endOfLine`, including
 inside metadata, JSON, markdown, accessibility, CSS and directives. LS/PS remain
 contextual characters in labels, stereotype text, notes, quoted native/CSS
 values, accessibility and comments; accessibility and stereotype exterior
-whitespace follows their normalization rules. An interior U+2028 or U+2029 in
-stereotype or accessibility text, or one in a note label or quoted native or CSS
-value, is part of the Db value. Replacing it with a space or line break changes
-that value outside the documented whitespace exceptions. Native comments
-continue through these characters; replacing one with LF can expose text that
-mermaid.js reads as part of the comment.
+whitespace follows their normalization rules. Interior U+2028 and U+2029 in
+stereotype text stay as written, and 12.0.0 and 12.3.0, including with the
+layout `dagre`, reject replacing them with LF. In accessibility text, replacing
+them with a space changes the accessible text in every version that counts; note
+labels and quoted native metadata and CSS values keep them as written. Native
+comments continue through these characters; replacing one with LF can expose
+text that mermaid.js reads as part of the comment.
 
 [corpus fixture: usecase/gram-stereotype-u2028] [corpus fixture:
 usecase/lex-native-label-separators] [corpus fixture:

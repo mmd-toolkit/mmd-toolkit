@@ -752,7 +752,7 @@ the comma of a state class statement]
 The classes after the ids, `class A x,y`, and the ids of a `style` statement,
 `style A,B fill:red`, are printed as written: `x, y` would be one class named
 `x, y`, and `style A, B fill:red` would give `A` the style `B fill:red`, so the
-Db would change (see
+drawing would change in every version that counts (see
 [Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
@@ -1230,12 +1230,8 @@ A line ending in two or more ASCII spaces before another content line is a
 Markdown hard break: keep its trailing spaces and subsequent body lines as
 written, aligning only the trimmed first-row margin when eligible. One trailing
 space on an earlier line, and trailing spaces on the last body line, stay
-written when the body margin is aligned. A single trailing space before an
-internal note line break belongs to the note text in the Db: mermaid.js removes
-only the text's outer whitespace, as the specification records. Removing that
-space changes stored text outside the permitted changes to the starts of
-paragraph lines, so it stays (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+written when the body margin is aligned. mermaid.js removes only the text's
+outer whitespace, as the specification records.
 
 [fixture: notes/prose-trailing-spaces] [fixture: notes/prose-one-trailing-space]
 
@@ -1618,10 +1614,10 @@ and `classDef` statements of a state diagram are printed so. A color is a `#`
 and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a style;
 it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The case of a text that is no color is part of the style that mermaid.js keeps
-in the Db, and a change of it is no kind of change of the Db that formatting may
-make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
+Changing the case of a text that is no color in a `style` statement changes the
+SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, including with the layout `dagre` in
+12.0.0 and 12.3.0; in a `classDef` statement it changes the SVG in every version
+that counts.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:
@@ -1775,11 +1771,7 @@ Block note paragraphs follow the restricted [Notes](#notes) rule.
 
 [fixture: notes/payment-prose]
 
-The text of a floating note written over several lines stays as written. As the
-specification records, mermaid.js stores a floating note's internal line breaks
-and margins in its text in the Db. Joining or reindenting those lines changes
-that stored text, and the exception for paragraph margins in block notes does
-not cover quoted floating notes, so they stay as written.
+The text of a floating note written over several lines stays as written.
 
 [fixture: multi-line-values/kept] [fixture:
 multi-line-values/floating-note-empty-line-kept]
@@ -2301,10 +2293,14 @@ diagram or the input would be rejected:
   [corpus fixture: state/header-v1] [fixture:
   indentation/header-without-v2-kept] [fixture: header/spellings-kept]
 
-Some text is kept as written by choice, because the Db is the same either way:
-the case of the keywords that the table under
+Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
-does not list.
+keep their case: `scale`, `width`, `classDef`, and `style` stay as written;
+`click` and `href` stay because changing their case changes the drawing in
+10.9.8; `left of` stays because changing its case changes the drawing in every
+version that counts; `right of` and `default` stay as written; `stateDiagram`
+and `stateDiagram-v2` stay because 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
+reject the changed case.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints

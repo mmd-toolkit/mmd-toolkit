@@ -101,10 +101,10 @@ venn-beta
 ### Indentation
 
 With spaces, one configured indentation level is at least one character, even
-with `tabWidth: 0`; `useTabs` still supplies a tab. Formatting must not change
-the Db, and one character is the smallest width that keeps the indentation's
-reading. Only implicit text needs that positive marker; the other statements
-stand at the level that `tabWidth` gives them, which is none with `tabWidth: 0`.
+with `tabWidth: 0`; `useTabs` still supplies a tab. Without that character of
+indentation, 11.17.2, 12.0.0, and 12.3.0 reject implicit text. Only implicit
+text needs that positive marker; the other statements stand at the level that
+`tabWidth` gives them, which is none with `tabWidth: 0`.
 
 [fixture: venn/indentation/tab-width-0] [fixture:
 venn/indentation/tab-width-0-leading-directive] [fixture:
@@ -464,10 +464,8 @@ properties of a `style` statement of a Venn diagram are printed so. A color is a
 `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a
 style; it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A style value consisting of `#` and five or seven hexadecimal digits is text in
-the Db of mermaid.js, outside the
-[exception for the case of colors](./compatibility.md#colors-that-are-drawn-the-same).
-Changing its case changes that stored text, so its spelling stays as written.
+A style value consisting of `#` and five or seven hexadecimal digits is no
+color, so its spelling stays as written.
 
 [corpus fixture: venn/db-style-hex-five] [corpus fixture:
 venn/db-style-hex-seven]
@@ -649,12 +647,12 @@ A zero at the start of the integer part and signed zero retain their spelling.
 An overflowing decimal size has the numeric value `Infinity` in the Db, but
 mermaid.js rejects `Infinity` written as a size. The overflowing size therefore
 keeps its decimal spelling. Numeric text ids also retain their spelling because
-rewriting them changes the Db, and so do the numbers of a `text` or `style`
-statement (`text A 1.50`, `opacity:0.50`), which mermaid.js reads as text.
-Absent size and written zero remain distinct written forms. A set without a size
-has Db size 10 in mermaid.js, while a set with `: 0` has size 0. The omitted
-size and written zero stay distinct because replacing one with the other changes
-the Db.
+rewriting them changes the drawing in every version that counts; the numbers of
+a `text` or `style` statement (`text A 1.50`, `opacity:0.50`) retain their
+spelling too. Absent size and written zero remain distinct written forms. A set
+without a size has Db size 10 in mermaid.js, while a set with `: 0` has size 0.
+The omitted size and written zero stay distinct because replacing one with the
+other changes the drawing in every version that counts.
 
 [corpus fixture: venn/db-form-set] [corpus fixture: venn/db-size-zero]
 
@@ -714,9 +712,8 @@ with a `;` that the printer keeps, the gap after the colon stays as written
 (`style A fill:#f00;%% c`), since the line rule of mermaid.js ignores a `;` by
 whether whitespace lies between a `:` and a `#`. Each bare value is one written
 `VennLiteral`. A run of spaces and tabs between its atoms, outside the
-parentheses of an rgb/rgba token, is printed as one space: mermaid.js joins the
-atoms with one space, so the Db is the same, and whether whitespace stands
-between two atoms stays as written.
+parentheses of an rgb/rgba token, is printed as one space, and whether
+whitespace stands between two atoms stays as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space,
 as between values that follow one another: Prettier prints `margin: 1px    2px;`
 in CSS as `margin: 1px 2px;`. A comment line inside the parentheses
@@ -725,10 +722,10 @@ value is read, so its characters, a `)` among them, are no part of the value and
 stay as written. The whitespace at the start of the text of a comment and the
 runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written. Space inside an
-rgb/rgba token is different: changing a component gap changes the Db, and so
-does quoting a joined bare value; a quoted value is printed without quotes as
-[Quotes](#quotes) says, and whole rgb/rgba tokens, key case, repetitions and
+written, as Prettier prints `//    spaced   text` as written. Whole rgb/rgba
+tokens, including their component gaps, stay as written; a quoted value is
+printed without quotes as [Quotes](#quotes) says; key case stays because
+changing it changes the drawing in every version that counts; repetitions and
 separate statements stay as written. A kept prefix overrides punctuation spacing
 so colon-to-hash gaps cannot change semicolon selection.
 
@@ -947,14 +944,13 @@ between `title` and its text, as Prettier prints `return  x` as `return x;`. The
 title's final spaces and tabs are whitespace at the end of a line, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes. The
 exception for title margins permits these Db changes because mermaid.js draws
-the title without those margins. Every later value character, including
-statement-looking words, stays as written, because everything after the one
-separator is the title value in the tree and in the Db. At the end of the title,
-U+2028 and U+2029 are characters of the title and no spaces or tabs: the spaces
-after one are left out, and the spaces before it stay. U+2028 and U+2029 remain
-in the title's Db value, so a space before either character is interior
-whitespace, outside the exception for title margins. Spaces and tabs after the
-last title character form the removable margin, and
+the title without those margins. Every later value character stays as written;
+statement-looking words stay because moving them to their own line changes the
+drawing in every version that counts. At the end of the title, U+2028 and U+2029
+are characters of the title and no spaces or tabs: the spaces after one are left
+out, and the spaces before it stay. Spaces before U+2028 and U+2029 stay because
+removing them changes the drawing in every version that counts. Spaces and tabs
+after the last title character form the removable margin, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
 without them.
 
@@ -1162,14 +1158,11 @@ including after kept parts and safe suffixes where they are outside values and
 protected gaps. Prettier removes such spaces and tabs, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it the same
 form here. Spaces inside names, colors, style strings, comments and directives
-stay as written. The spaces inside a name and a style string are part of the
-value that mermaid.js keeps in the Db (`set " A "` is the set whose name has a
-space before and after `A`), and a change of them is no kind of change of the Db
-that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-A run of spaces and tabs inside a label or a title value is printed as one
-space, and the spaces at the end of a title are left out (see [Title](#title)
-and
+stay as written. The spaces inside a name stay because trimming them changes the
+SVG in every version that counts (`set " A "` is the set whose name has a space
+before and after `A`); the spaces inside a style string stay as written. A run
+of spaces and tabs inside a label or a title value is printed as one space, and
+the spaces at the end of a title are left out (see [Title](#title) and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: venn/trailing-whitespace/continuation-spaces] [corpus fixture:
@@ -1186,10 +1179,9 @@ Input `"venn-beta \nset A \n"` prints `"venn-beta\nset A\n"`; `title T  ` prints
 
 ### Multiline values
 
-Value lines, blank lines and continuation columns stay as written because
-joining or reindenting can change the Db. Statements and values do not wrap for
-`printWidth`, since ordinary token boundaries cannot gain newlines; the title
-separator is the narrow exception above.
+Value lines, blank lines and continuation columns stay as written. Statements
+and values do not wrap for `printWidth`, since ordinary token boundaries cannot
+gain newlines; the title separator is the narrow exception above.
 
 [fixture: venn/multiline-values/comment-in-value] [corpus fixture:
 venn/lex-identifier-blank-line] [corpus fixture:
@@ -1279,11 +1271,11 @@ mermaid.js reads them as LF.
 [test: a venn diagram with other line endings] [test: uses lone CR inside values
 and after implicit text]
 
-U+2028/U+2029 stay as characters in values, comments and directives, because
-they are characters of the stored text and replacing one with LF changes the Db;
-a Venn diagram comment runs through them to LF or EOF. Only the consumed first
-title separator can become an ASCII space; Unicode separators are rejected as
-ordinary body or bare-style gaps.
+U+2028/U+2029 stay as characters in values; in comments they stay because
+replacing them with LF changes the drawing in every version that counts; in
+directives they stay as written. A Venn diagram comment runs through them to LF
+or EOF. Only the consumed first title separator can become an ASCII space;
+Unicode separators are rejected as ordinary body or bare-style gaps.
 
 [fixture: venn/line-terminators/ls-comment-split-unsafe-control] [fixture:
 venn/line-terminators/ls-value-to-lf-differs-control] [fixture:
@@ -1310,12 +1302,11 @@ Escaped input and output:
 
 Ordinary gaps normalize only accepted ASCII spaces/tabs; non-ASCII whitespace
 inside values stays, while broader leading detection whitespace and title
-separators use their dedicated rules. A no-break space inside a name is part of
-the name that mermaid.js stores in the Db. Replacing it with an ASCII space
-changes that name outside the permitted whitespace exceptions, so the no-break
-space stays as written. U+0085 is not whitespace, and NBSP, BOM, U+3000, VT and
-FF do not become accepted body gaps. File-leading BOM and BOM/frontmatter
-limitations follow shared host handling.
+separators use their dedicated rules. Replacing a no-break space inside a name
+with an ASCII space changes the SVG, so the no-break space stays as written.
+U+0085 is not whitespace, and NBSP, BOM, U+3000, VT and FF do not become
+accepted body gaps. File-leading BOM and BOM/frontmatter limitations follow
+shared host handling.
 
 [corpus fixture: venn/lex-nbsp-quoted-value]
 

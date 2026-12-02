@@ -571,9 +571,9 @@ railroad-abnf-beta
 
 ABNF numeric values remain one source span, including base-letter case, digits,
 leading zeroes, dots and hyphens, even when digits do not fit the stated base.
-The published terminal is raw text, so normalization can change the Db. A
-trailing reference outside the span remains a separate sequence member, as in
-`%x42 Z`.
+Changing the case of the numeric base letter or hexadecimal digits, or changing
+leading zeroes, changes the drawing in every version that counts. A trailing
+reference outside the span remains a separate sequence member, as in `%x42 Z`.
 
 [fixture: railroad/numeric-values/abnf-spellings]
 
@@ -645,7 +645,7 @@ railroad-beta
 EBNF exception `-` has one ordinary space on each side. Preserve left
 association and the right primary. A hyphen already inside an Identifier stays
 there. This spacing is necessary because `left-right` names one reference while
-`left - right` is an exception and has a different Db.
+`left - right` is an exception and has a different drawing.
 
 [fixture: railroad/exceptions/ebnf-hyphenated-name]
 
@@ -692,8 +692,9 @@ string printed as one space, so a string of spaces and tabs only becomes one
 space. The name of a rule holds no whitespace, so a nonterminal whose string
 holds a run refers to no rule, and the string is printed like any other. An
 empty quoted IR argument is a value and mermaid.js rejects an empty call, so the
-empty string stays. Characters that look like hidden forms or comments belong to
-string values in the Db, so removing them changes the Db.
+empty string stays. Characters that look like hidden forms or comments stay in
+string values, because removing them changes the drawing in every version that
+counts.
 
 [corpus fixture: railroad/ir-db-empty-strings] [corpus fixture:
 railroad/ir-error-empty-call] [corpus fixture:
@@ -706,8 +707,8 @@ between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
 backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read; ABNF allows double quotes only and treats
-backslash as ordinary text. Trimming content or using the wrong escape model
-changes the Db.
+backslash as ordinary text. Treating an ABNF backslash as an escape changes the
+drawing in every version that counts.
 
 [fixture: railroad/quotes/ir-single-quote-sensitive-kept] [fixture:
 railroad/quotes/ebnf-single-quote-sensitive-kept] [fixture:
@@ -999,10 +1000,9 @@ railroad-peg-beta
 
 Keep physical newlines, internal blank lines and continuation columns inside
 strings and EBNF special sequences. These values are indivisible atoms and gain
-no structural indentation on their later lines. Reflowing or reindenting these
-contents can change the Db, including PEG predicate labels. Description body
-indentation and exterior edges use the shared description rule. A separate `}`
-aligns with its statement.
+no structural indentation on their later lines. PEG predicate labels also stay
+as written. Description body indentation and exterior edges use the shared
+description rule. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -3073,15 +3073,14 @@ Follow the shared host policy: read physical CR/CRLF as LF and emit the
 configured LF, CRLF or CR, even inside values, hidden text and frontmatter.
 Leading BOM follows the host removal/restoration limit. LS/PS/NBSP/BOM are not
 ordinary native gap whitespace; retain them where strings, special sequences or
-native line comments own them. The Db that mermaid.js produces includes U+2028,
-U+2029, NBSP and BOM in string values. Replacing them with an ordinary space or
-LF changes those values, outside the exception for runs of spaces and tabs, so
-strings keep these characters. Shared common-value edges still trim Notation
-whitespace. This follows native lexical ownership rather than converting Unicode
-separators into structural newlines. For a nonempty one-line accessibility
-value, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space after the key colon, and removes the spaces and tabs at the end of the
-line, so the value loses its trailing padding.
+native line comments own them. In strings, replacing NBSP with an ordinary space
+changes the SVG in every version that counts, and replacing BOM changes the
+drawing in every version that counts. Shared common-value edges still trim
+Notation whitespace. This follows native lexical ownership rather than
+converting Unicode separators into structural newlines. For a nonempty one-line
+accessibility value, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space after the key colon, and removes the spaces and tabs at the end
+of the line, so the value loses its trailing padding.
 
 [corpus fixture: railroad/ebnf-line-string-values] [corpus fixture:
 railroad/ir-space-string-values]
@@ -3134,9 +3133,9 @@ Output (escaped): `"railroad-ebnf-beta\n  r = ? cr\n continuation ?;\n"`.
 
 Keep source order and every occurrence: rules, alternatives, duplicate names,
 forward/undefined references, repeated metadata and empty resets. Keep calls,
-groups, repeats and complete predicate operands from the AST. Sorting or
-deleting overwritten/empty metadata can change the Db; equal normalized
-singleton forms do not justify rebuilding the source from the Db.
+groups, repeats and complete predicate operands from the AST. Sorting the rules
+changes the drawing in every version that counts; deleting an empty metadata
+reset changes the accessible text in every version that counts.
 
 [fixture: railroad/source-order/abnf-duplicates]
 

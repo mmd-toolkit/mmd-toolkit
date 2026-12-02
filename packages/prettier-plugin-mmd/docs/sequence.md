@@ -2316,10 +2316,10 @@ because changing it would change the diagram or the input would be rejected:
   a U+2028 or U+2029 between a comment and a comment line after it;
 - the arrows.
 
-Some text is kept as written by choice, because the Db is the same either way:
-the case of the keywords that the table under
+The case of the keywords that the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
-does not list. The space before a comment is given by
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as described in
-[Comments](#comments). A comment that touches stays touching. After
-`autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.
+does not list stays as written; changing the case of the header keyword
+`sequenceDiagram` is rejected in every version that counts. The space before a
+comment is given by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+as described in [Comments](#comments). A comment that touches stays touching.
+After `autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.

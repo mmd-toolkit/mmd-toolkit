@@ -301,8 +301,8 @@ treeview/statements-one-per-line/review159-box-quoted-unprefixed-leading-ps]
 A branch whose name is a `;` alone is a node: nothing follows its prefix, and
 the prefix is drawn like any other. The treeview specification reads the `;`
 after a branch prefix as the node's bare name. Removing its only branch prefix
-would move that node to the top level and change the Db tree, so the prefix
-remains.
+would move that node to the top level and change the drawing in every version
+that counts, so the prefix remains.
 
 [fixture: treeview/branch-prefixes/branch-semicolon-name]
 
@@ -1806,10 +1806,10 @@ Keep complete bare-name and StringLiteral source spans: empty names,
 backslashes, internal whitespace, the whitespace inside quotes, HTML/entity
 spelling and directory slashes; only the spaces and tabs at the end of a bare
 name at the end of a line go (see [Trailing whitespace](#trailing-whitespace)).
-Empty quoted names are Db nodes, and literal backslashes, whitespace inside
-quotes, HTML and entity spellings remain in node names; removing or rewriting
-them changes the Db. A bare name's final slash selects a directory, so dropping
-it selects a file. Under
+Empty quoted names, literal backslashes, whitespace inside quotes, HTML and
+entity spellings remain in node names because removing or rewriting them changes
+the drawing in every version that counts. A bare name's final slash selects a
+directory, so dropping it selects a file. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
 the end of a bare name's line are removed, where mermaid.js already trims them
 without changing the figure. For a bare name, `A   B` stays instead of `A B`,

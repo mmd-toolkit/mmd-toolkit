@@ -1021,12 +1021,13 @@ ishikawa/div-header-ps-line-node]
 
 An actual diagram-comment ending keeps its separator, counting it once toward
 the next node's chosen depth and supplying only the remaining characters.
-Mermaid counts that separator as one character of the next node's indentation,
-so the printed total must be the node's chosen depth indentation: a shallower
-total makes the node a sibling of the previous cause instead of its child, which
-changes the Db. The separator is kept rather than replaced with a line feed,
-which keeps the tree too. An LF comment ending instead starts a new line without
-contributing an indentation character.
+Mermaid counts U+2028 or U+2029 ending a diagram comment as one character of the
+next node's indentation, so the printed total must be the node's chosen depth
+indentation: a shallower total makes the node a sibling of the previous cause
+instead of its child, which changes the drawing in every version that counts.
+The separator is kept rather than replaced with a line feed, which keeps the
+tree too. An LF comment ending instead starts a new line without contributing an
+indentation character.
 
 [fixture: ishikawa/line-separators/lf-comment-boundary] [test: ishikawa:
 ls-comment-boundary] [test: ishikawa: kept-comment-ls-before] [test: ishikawa:
@@ -1080,7 +1081,7 @@ input character once, including tabs, VT/FF, NBSP, BOM and ideographic space;
 visual tab expansion is never a parenting rule: Mermaid counts each indentation
 character once, so expanding a tab to visual columns would make a later line
 deeper than Mermaid reads it, and the following lines become children of `A` and
-change the Db.
+change the drawing in every version that counts.
 
 [corpus fixture: ishikawa/lex-space-positions] [corpus fixture:
 ishikawa/lex-tab-positions] [fixture:

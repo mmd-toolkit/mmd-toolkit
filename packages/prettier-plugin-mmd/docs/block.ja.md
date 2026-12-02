@@ -1058,7 +1058,8 @@ mermaid.js が最初の `;` を取り除くためです。
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
 `classDef c fill:red;;` と `style A fill:red;` は、
-最後のセミコロンを削除すると Db が変わるので残します。
+最後のセミコロンを削除すると 11.17.2、12.0.0、12.3.0 で SVG が変わるので、
+残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 

@@ -402,8 +402,8 @@ cynefin-beta
 ### Empty domains
 
 Keep a word-only empty domain as its own line. It can replace an earlier
-declaration with an empty list, so deleting it can change the Db even when a
-standalone empty domain draws nothing. Ordinary declarations and statements
+declaration with an empty list, so deleting it can change the drawing even when
+a standalone empty domain draws nothing. Ordinary declarations and statements
 stand on separate lines in [Venn](./venn.md#statements-one-per-line) and
 [flowchart](./flowchart.md#statements-one-per-line) diagrams;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -432,8 +432,8 @@ all confusion items. A later declaration replaces its predecessor; merging
 blocks changes that reading. For each authored item, mermaid.js records an entry
 in an ordered list, including confusion items beyond the displayed subset.
 Reordering items, removing duplicates or truncating confusion items changes the
-Db, so item order and all these occurrences stay. Neither the effective Db order
-nor a rendering limit justifies sorting, deletion or truncation.
+drawing in every version that counts, so item order and all these occurrences
+stay.
 
 [corpus fixture: cynefin/db-all-fields] [corpus fixture:
 cynefin/gram-item-duplicates]
@@ -635,9 +635,9 @@ of the pinned version and the figure of every version that counts are the same
 without them. The formatter keeps the other whitespace at the end of a line of
 text, such as a no-break space, as written, and drops it at the end of the last
 line of text. A block description's line breaks form part of its value in
-mermaid.js, so joining description lines with spaces changes the Db. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
+mermaid.js, so joining description lines with spaces changes the accessible
+text. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
 their complete source. Comments/directives inside empty blocks retain their
 shared layout. Native-looking text inside a value remains value text.
@@ -1092,9 +1092,7 @@ exterior spaces and tabs after completed structural units. Preserve value
 continuations, comments, directive/hidden interiors, required closer padding and
 protected text. Decide by owner: trimming every physical line can change values
 or cause rejection. The spaces and tabs at the end of a line inside a multiline
-quoted item are part of the label that mermaid.js keeps in the Db, and a change
-of them is no kind of change of the Db that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
+quoted item stay as written.
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 
@@ -1148,8 +1146,9 @@ The first protected line uses its body depth, including item depth; content and
 later columns remain written. Count segments as Mermaid reads them, including
 directives and comment-region joins. Cynefin has no grammatical semicolon, so
 verbatimStyleLines is false: ordinary style/classDef word lines still format.
-Deleting semicolons or relocating their triggers can change the Db or
-acceptance.
+Deleting a selected semicolon changes the drawing in every version that counts.
+Its triggers stay in place: every version that counts rejects the text where the
+trigger `style:#` moves from one quoted item to the next.
 
 [fixture: cynefin/hidden-boundaries/semicolon-hidden-header-directive]
 
@@ -1258,13 +1257,13 @@ the form that [Line wrapping](./flowchart.md#line-wrapping) decides under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). Apart from
 domain/item splitting, retain physical string and transition-label contents,
 continuation columns and interior blanks. Description bodies use the shared
-indentation above. Reflow or reindentation can change the Db, and wrapping
-transition components can reject. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement.
+indentation above. Transition components stay on their written lines: every
+version that counts rejects a line break before the arrow. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth: it puts the closing line at the level of the line that holds
+the `{`, as Prettier prints the closing line of a block, and that line is the
+`accDescr` line or, where a comment or a directive stands before the `{`, a
+later line at the level of the statement.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
 

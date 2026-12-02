@@ -856,23 +856,22 @@ data D {
 ### Data boundaries
 
 Preserve whether block-data consumes its closing LF or stops at a whitespace
-lookahead. Block-data consumes an LF that immediately follows its closer and
-only looks ahead at other whitespace, so replacing the lookahead with an LF can
-change the Db (see
-[Eventmodeling terminals and source boundaries](./compatibility.md#eventmodeling-terminals-and-source-boundaries)).
-Keep closing horizontal padding before moving an ordinary successor to a new
-line: the padding stands between the closer and the LF, and trimming it would
-leave the LF to the block, while the successor goes to a line of its own as
-under [Statements one per line](#statements-one-per-line). LS/PS lookahead
+lookahead. Keep closing horizontal padding before moving an ordinary successor
+to a new line: the padding stands between the closer and the LF, and trimming it
+would leave the LF to the block, while the successor goes to a line of its own
+as under [Statements one per line](#statements-one-per-line). LS/PS lookahead
 remains outside the terminal rather than becoming LF, for the same reason: an LF
 there would be consumed by the block. Before a common successor, retain the
 first LF or its absence, the complete leading run and its connection to the
-prior unit, even at width zero: adding a spare LF, removing indentation or
-trimming closing padding can change the Db or reject the text. EOF's logical LF
-may become one explicit final LF: mermaid.js appends a LF to the text before it
-reads it (see [End of text](../../spec/docs/common.md#end-of-text)), so the
-explicit LF is a character that it already reads, and Prettier ends a file with
-one line break (see [Final newline](#final-newline)).
+prior unit, even at width zero. Replacing a tab before a same-line common
+successor with a space changes the accessible text in every version that counts;
+adding a spare LF, removing the leading indentation, or removing that tab is
+rejected by every version that counts. Closing padding before the first LF stays
+as written. EOF's logical LF may become one explicit final LF: mermaid.js
+appends a LF to the text before it reads it (see
+[End of text](../../spec/docs/common.md#end-of-text)), so the explicit LF is a
+character that it already reads, and Prettier ends a file with one line break
+(see [Final newline](#final-newline)).
 
 [fixture: eventmodeling/data-boundaries/block-eof-logical-lf-kept]
 
@@ -1049,16 +1048,15 @@ tf 01 evt Alpha
 Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
 text. EM_ACC_TITLE and EM_ACC_DESCR include some of these parts in their values:
-the Db of the pinned version has another accDescr for
-`eventmodeling   accDescr: A` than for `eventmodeling accDescr: A`, and the
-versions that were run draw both alike, so that padding stays as a part of the
-value. The padding between the header and an `accTitle` stays as written. The
-padding after the colon and at the end of an `accTitle` or `accDescr` line is
-part of the value too: the versions that were run draw other accessibility text,
-in the `<title>` or the `<desc>` of the SVG, with and without it, so it stays.
-For the `accTitle` line with a space and a tab before `:`, that gap stays, since
-every version of mermaid.js that counts draws different accessibility text when
-the gap is removed (see
+`eventmodeling   accDescr: A` and `eventmodeling accDescr: A` have different
+accessible text in every version that counts, so that padding stays as a part of
+the value. The padding between the header and an `accTitle` stays as written.
+The padding after the colon and at the end of an `accTitle` or `accDescr` line
+is part of the value too: the versions that were run draw other accessibility
+text, in the `<title>` or the `<desc>` of the SVG, with and without it, so it
+stays. For the `accTitle` line with a space and a tab before `:`, that gap
+stays, since every version of mermaid.js that counts draws different
+accessibility text when the gap is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An empty payload is still a nonempty terminal; the colon form is not converted
 into a description block. LS/PS inside line values remain content.
@@ -1258,9 +1256,12 @@ written, as Prettier prints `//    spaced   text` as written. The whitespace at
 the end of the line of a comment stays as written. Native `//` and `%%` run
 through LS/PS to physical LF. A `%%` comment line inside a data block, a note,
 an `accDescr` block, a slash block comment or a hidden form is part of that
-text. Its columns stay written except for the block-body margin adjustment in
-[Data blocks](#data-blocks), since in a `data` block that a frame reads the Db
-holds them as a part of the value. Boundaries needed for metadata or a required
+text. Its columns in a `data` block stay written except for the block-body
+margin adjustment in [Data blocks](#data-blocks): in a `data` block that a frame
+reads, changing the indentation of a column-one comment-looking line changes the
+drawing in 12.3.0. Its columns in a note stay as written; its columns in an
+`accDescr` block stay as written; its columns in a slash block comment or a
+hidden form stay as written. Boundaries needed for metadata or a required
 `title` take precedence. Slash comments are not moved before the header, where
 detection would reject them. A comment line before the header stands at column
 one. The first column reads better than the written indentation, for the reasons

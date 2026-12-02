@@ -436,11 +436,7 @@ form.
 
 An event stays on the line on which it was written: events after the period on
 its line stay on that line, and an event written on a later line, or after a
-period that stands alone on its line, stays on a later line. Moving an event
-from line to line would change the Db: joining `2004 : Facebook` and `: Google`
-into one line with a space between would give the event `Facebook ` instead of
-`Facebook`, and splitting an event off the line would leave the whitespace
-before it at the end of the line.
+period that stands alone on its line, stays on a later line.
 
 [fixture: periods-and-events/events-on-the-period-line] [fixture:
 periods-and-events/events-on-later-lines] [fixture:
@@ -504,10 +500,10 @@ The word `title` or `section` alone on a line is a period, because no text
 follows it. When a line of only a directive follows it, with comment lines
 between them or without, that line is empty once mermaid.js removes the
 directive; whitespace before the directive would be the text of a title or a
-section, and change the Db. After an empty line the whitespace is not read. The
-printer does not tell the two apart: every line of only a directive in the gap
-before the next statement stands at the first column, which is one rule instead
-of two.
+section, and change the drawing in every version that counts. After an empty
+line the whitespace is not read. The printer does not tell the two apart: every
+line of only a directive in the gap before the next statement stands at the
+first column, which is one rule instead of two.
 
 [fixture: periods-and-events/title-word-then-directive-line] [fixture:
 periods-and-events/section-word-then-directive-line] [fixture:
@@ -1426,10 +1422,7 @@ closer at statement level.
 [fixture: multi-line-values/description-comment-only-lines] [fixture:
 multi-line-values/description-directive-only-lines]
 
-U+2028 and U+2029 within a text line remain as written. Inside a description,
-mermaid.js keeps U+2028 and U+2029 as characters of the Db value. Replacing
-either with LF changes the description outside the permitted whitespace
-exceptions, so both characters stay as written.
+U+2028 and U+2029 within a text line remain as written.
 
 [corpus fixture: timeline/lex-acc-descr-block-line-separator-inside]
 
@@ -1803,10 +1796,6 @@ spaces before it stay. Prettier removes spaces and tabs at a line's end, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those after
 U+2028 or U+2029 under
 [the end-margin exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same).
-Spaces before either character are inside the value and stay: changing them
-changes the Db, and
-[the whitespace-run exception](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-excludes texts containing either character.
 
 [test: U+2029 and spaces at the end of a timeline title] [test: U+2028 and
 spaces at the end of the last event of a line]

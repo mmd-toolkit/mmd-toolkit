@@ -449,10 +449,6 @@ event のテキストは、`:` の後ろに空白 1 つを置いて続けます�
 event は、書かれた行に残します。
 period の行にある event はその行に、後ろの行に書かれた event や、
 period だけの行の後ろの event は、後ろの行に残します。
-event を行の間で動かすと、Db が変わります。
-`2004 : Facebook` と `: Google` を空白 1 つで 1 行にすると、
-event が `Facebook` から `Facebook ` になります。
-行から event を分けると、その前の空白が行末に残ります。
 
 [fixture: periods-and-events/events-on-the-period-line]
 [fixture: periods-and-events/events-on-later-lines]
@@ -521,7 +517,7 @@ period の後ろのコメントは行に残し、
 その後ろに指令だけの行が続くと（間にコメント行があってもかまいません）、
 その行は、mermaid.js が指令を取り除いた後に空になります。
 指令の前に空白があると、その空白が title や section のテキストになり、
-Db が変わります。
+対象にする版のすべてで図が変わります。
 空行の後では、その空白は読まれません。
 印字はこの 2 つを分けず、次の文までの間にある指令だけの行を、
 すべて 1 列目に置きます。
@@ -1449,9 +1445,6 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 [fixture: multi-line-values/description-directive-only-lines]
 
 テキスト行の中の U+2028 と U+2029 は書かれたまま残します。
-mermaid.js は、説明の中の U+2028 と U+2029 を、Db の値の文字として持ちます。
-LF への置き換えは、認められた空白変更の例外には含まれず、Db の説明が変わるので、
-その文字を残します。
 
 [corpus fixture: timeline/lex-acc-descr-block-line-separator-inside]
 
@@ -1844,9 +1837,6 @@ Prettier は、行末の空白とタブを落とします。
 U+2028 と U+2029 の後ろでも、
 [テキスト末尾の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 の範囲で、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
-それらの前の空白は値の内部にあり、変えると Db が変わり、
-[テキスト中の空白の連なりの例外](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-も、これらの文字を含むテキストを対象にしないので残します。
 
 [test: U+2029 and spaces at the end of a timeline title]
 [test: U+2028 and spaces at the end of the last event of a line]

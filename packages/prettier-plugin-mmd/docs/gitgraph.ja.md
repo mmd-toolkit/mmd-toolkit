@@ -10,8 +10,8 @@ English version: [gitgraph.md](./gitgraph.md)
 
 ### Header
 
-正確な `gitGraph` と書かれた方向を保持します。
-方向は Db に影響します。
+正確な `gitGraph` は、変えると対象にするどの版も拒否するので保持し、
+書かれた方向は、変えると対象にするどの版でも図が変わるので保持します。
 通常の隙間は `gitGraph LR:` または `gitGraph` とし、
 キーワードと取るものの間の空白 1
 つは[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます（Prettier は
@@ -276,7 +276,9 @@ gitGraph
 上書きされた id・type・メッセージ、反復や空の tag を含め、
 オプションと文のすべての出現を原順序で印字します。
 並べ替えたりスカラーを最終値だけに減らしたりしません。
-スカラー・tag・文の順序は Db に影響します。
+スカラーか tag のオプションの順序を変えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
+文の順序を変えると、対象にするどの版でも図が変わります。
 
 [fixture: gitgraph/order-and-repetitions/order-reverse-id]
 [fixture: gitgraph/order-and-repetitions/order-reverse-type]
@@ -399,7 +401,11 @@ id が空白の連なりだけ違う 2 つの commit は 2 つで、連なりを
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-変換後の Db から再構築せず、エスケープを JavaScript として解釈しません。
+commit の id の U+FEFF は、書かれたまま残します。
+commit の id の U+2028、U+2029、NBSP は、
+変えると対象にするどの版でも図が変わるので残します。
+文字列や参照の値は変換後の Db から再構築せず、
+エスケープを JavaScript として解釈しません。
 物理 CR の変換は別途埋め込み先が行います。
 
 [fixture: gitgraph/authored-values/inner-padding-change]
@@ -490,7 +496,7 @@ gitGraph
 cherry-pick の id・parent・tag を原順序で残し、
 通常の操作語とコロンの空白規則を適用します。
 上書き前の不正参照、空 parent、反復や空の tag も残します。
-`id` は元コミットを指し、空 tag の削除は既定 tag を復活させ Db を変えます。
+`id` は元コミットを指し、空 tag の削除は既定 tag を復活させ描画を変えます。
 マージ元のコミットの `parent` の条件は受理側の責務です。
 
 [fixture: gitgraph/cherry-pick-options/cherry-spacing]
@@ -1002,7 +1008,7 @@ gitGraph
 保護された見出しと最初の文を分けません。
 style・classDef の走査、コロンとハッシュ記号の空白、大小文字、反復、
 ディレクティブが再結合する条件を満たす語と LS/PS の境界を残します。
-選ばれたセミコロンの削除は別の選択を起こして Db を変えます。
+選ばれたセミコロンの削除は別の選択を起こして描画を変えます。
 単位の途中での分断は拒否します。
 
 [fixture: gitgraph/semicolons/native-commit-value]
@@ -1057,12 +1063,6 @@ gitGraph
 物理 CR/CRLF を LF にして `endOfLine` で出力します。
 値・ブロック・隠れた形の内部も同じです。
 内容の LS/PS/NBSP/BOM は保持し、共通の行値の外端からだけ共通空白を除きます。
-その文字は mermaid.js が Db に持つ値の一部で、U+FEFF を持つ id は、
-持たない id とは別の commit を指します。
-それを変えることは、整形が Db に起こしてよい変化のどの種類にも当たりません。
-詳しくは
-[確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
-を参照してください。
 通常のブロック開始記号の空白は結合できます。
 構造上の非 ASCII 区切りは拒否を保ちます。
 先頭 BOM は埋め込み先の Prettierの扱いに従い、バイト同一は保証しません。

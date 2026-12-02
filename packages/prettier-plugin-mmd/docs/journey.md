@@ -1060,15 +1060,11 @@ A comment after a statement, or after the header, stays on the line. A comment
 that touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Moving it to a line of its own would change
-the Db after a `section`, where the whitespace before the comment is part of the
-value; after a `title` that whitespace is left out like the other spaces and
-tabs at the end of a title (see [Titles and sections](#titles-and-sections)).
-One rule keeps the comment on its line in both, as in a Gantt chart. A one-line
-block followed by a hash comment stays a block: in the colon form of `accDescr`,
-mermaid.js reads the `#` and its comment after the colon as part of the
-accessible description, which changes the Db and the description in the SVG of
-every version that counts (see
+`x = 1;   // c` as `x = 1; // c`. One rule keeps the comment on its line, as in
+a Gantt chart. A one-line block followed by a hash comment stays a block: in the
+colon form of `accDescr`, mermaid.js reads the `#` and its comment after the
+colon as part of the accessible description, which changes the Db and the
+description in the SVG of every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
@@ -1304,10 +1300,7 @@ accTitle]
 
 At the end of a title, U+2028 and U+2029 are characters of the text and no
 spaces or tabs: the spaces after one are left out with the other whitespace at
-the end of the title, and the spaces before it stay. A space before U+2028 or
-U+2029 belongs to the title text in the Db; the permitted
-[changes at its ends](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
-do not cover removing it, so it stays.
+the end of the title, and the spaces before it stay.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
 tabs after the separator at the end of the line.
 
@@ -1332,12 +1325,10 @@ U+00A0 and U+FEFF are whitespace to the lexer between units, and characters of a
 text. Where the lexer reads one whitespace character, such as the separator
 after a keyword, a space stands for it; around the score and the people of a
 task they are dropped like spaces; and before the colon of a task, the
-description keeps them. U+00A0 and U+FEFF before the first colon of a task
-belong to its description in the Db. The
-[drawing exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
-covers only spaces and tabs there, so these characters stay as written. The
-examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
-U+FEFF.
+description keeps them. U+00A0 before the first colon of a task stays because
+removing it changes the drawing in every version that counts; U+FEFF there also
+stays as written. The examples are written as strings, in which `\u00a0` is
+U+00A0 and `\ufeff` is U+FEFF.
 
 [corpus fixture: journey/lex-task-text-nbsp]
 

@@ -1701,41 +1701,44 @@ and C4 diagrams (the description `accDescription` of a C4 diagram too):
 printed `dateFormat YYYY-MM-DD`. The whitespace inside the text stays as
 written, and so does a text of spaces and tabs only. A no-break space, U+3000,
 or another whitespace character that is no space or tab at the start or at the
-end of the text stays too, since the Db of 12.3.0 holds it: with one at the ends
-of a title, an axis format, an `accDescription`, or the second description of a
-state alias, every version that counts draws other text or geometry (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-but for a form feed at the start or at the end of a title of a Gantt chart, a
-user journey, a timeline, a sequence diagram, or a C4 diagram, of the axis
-format of a Gantt chart, and of the `accDescription` of a C4 diagram, which are
-drawn the same with and without it and stay as written all the same. With one at
-the end of the date format of a Gantt chart or of the last event of a line of a
-timeline, the drawing is the same in every version that counts, and it stays as
-written there too. The title of a pie chart, a radar chart, a packet diagram, an
-architecture diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a
-treeView, an info diagram, a railroad diagram, and a quadrant chart loses the
-whitespace of the specification at its end, and at its start in every one of
-them but a quadrant chart, which keeps a U+2028 or a U+2029 at its start where
-text follows it, and drops any other whitespace character there, since it keeps
-a gap that holds a U+2028 or a U+2029 as written (`\u2028T`, `\u2029T`, and
-`\u2028%%{x}%% T` in the first table below; see
-[Line separators](./quadrant.md#line-separators)); a title of directives only
-loses them there in a quadrant chart too (`\u2028%%{x}%%`, the separator
-touching the directive with nothing after it, where a statement follows the
-title directly or the text ends after it). The whitespace is U+0009 to U+000D,
-U+0020, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F,
-U+3000, and U+FEFF, the characters that `String.prototype.trim` removes (see
-[Notation](../../spec/docs/common.md#notation)). The title loses them because
-the Db of 12.3.0 is the same with and without them and the drawing is the same
-in every version that counts. That reason holds for a title in which no
-directive and no comment stands; beside one, a whitespace character that is no
-space or tab is printed as the tables below say. A U+2028 or a U+2029 that a
-title loses according to the tables below, at its end or before a directive, is
-lost where a statement follows the title directly or the text ends after it (see
-the nine rows named before the first table). The last event of a line of a
-timeline and the second description of a state with an alias lose the spaces and
-tabs at their end in the same way, not the whitespace at their start, which
-aligns the colons of a timeline: `2020 : e   ` is printed `2020 : e`, and
+end of the text stays too: removing one from the ends of a title or an axis
+format changes the drawing in every version that counts; removing one from an
+`accDescription` changes the accessible text in every version that counts;
+removing one from the second description of a state alias changes the drawing in
+every version that counts with its default layout and with `dagre` in 12.0.0 and
+12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A form feed stays at the start of a title, at the end of the title of a Gantt
+chart, and at either end of its axis format because removing it changes the
+drawing in every version that counts, and at either end of the `accDescription`
+of a C4 diagram because removing it changes the accessible text in every version
+that counts. A form feed at the end of the title of a user journey, a timeline,
+a sequence diagram, or a C4 diagram is drawn the same with and without it, and
+it stays as written. With one at the end of the date format of a Gantt chart or
+of the last event of a line of a timeline, the drawing is the same in every
+version that counts, and it stays as written there too. The title of a pie
+chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a
+cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a
+railroad diagram, and a quadrant chart loses the whitespace of the specification
+at its end, and at its start in every one of them but a quadrant chart, which
+keeps a U+2028 or a U+2029 at its start where text follows it, and drops any
+other whitespace character there (`\u2028T`, `\u2029T`, and `\u2028%%{x}%% T` in
+the first table below; see [Line separators](./quadrant.md#line-separators)); a
+title of directives only loses them there in a quadrant chart too
+(`\u2028%%{x}%%`, the separator touching the directive with nothing after it,
+where a statement follows the title directly or the text ends after it). The
+whitespace is U+0009 to U+000D, U+0020, U+00A0, U+1680, U+2000 to U+200A,
+U+2028, U+2029, U+202F, U+205F, U+3000, and U+FEFF, the characters that
+`String.prototype.trim` removes (see
+[Notation](../../spec/docs/common.md#notation)). This form applies to a title in
+which no directive and no comment stands; beside one, a whitespace character
+that is no space or tab is printed as the tables below say. A U+2028 or a U+2029
+that a title loses according to the tables below, at its end or before a
+directive, is lost where a statement follows the title directly or the text ends
+after it (see the nine rows named before the first table). The last event of a
+line of a timeline and the second description of a state with an alias lose the
+spaces and tabs at their end in the same way, not the whitespace at their start,
+which aligns the colons of a timeline: `2020 : e   ` is printed `2020 : e`, and
 `state "d" as A : x   ` is printed `state "d" as A : x`. The spaces and tabs
 after the last event of a timeline line or the second description of a state
 alias stand at the end of a line. Prettier prints no whitespace there, so
@@ -1797,22 +1800,18 @@ with one space where spaces or tabs preceded them and keep touching where none
 did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
 and tabs after the last directive, as at other line ends. The runs of spaces and
-tabs inside a date format, an axis format, or the value of an `accTitle:` line
-stay as written before the directives as they do without them. An axis format
-and an accessibility title retain their internal spaces and tabs in the Db after
-mermaid.js removes trailing directives. The permitted exceptions cover the axis
-format's exterior spaces and tabs and runs inside accessibility descriptions.
-Collapsing these internal runs falls outside those exceptions and changes the
-value, so they stay as written. A whitespace character that is no space or tab,
-such as U+00A0 or U+3000, that stands before the last directive that ends the
-text is printed as one space in the title of a pie chart, a radar chart, a
-packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a
-treemap, a Wardley map, a treeView, an info diagram, and a railroad diagram, and
-in the `accTitle:` and `accDescr:` lines of a usecase diagram, where a U+2028 or
-a U+2029 is printed so too: `title T`, U+00A0, `%%{x}%%`, and a space are
-printed `title T %%{x}%%`. The ordinary ASCII space removes a lookalike no-break
-space from the gap: a no-break space looks the same but is a different
-character.
+tabs inside a date format or an axis format stay as written before the
+directives as they do without them; the runs inside the value of an `accTitle:`
+line stay as written because collapsing them changes the accessible text in
+every version that counts. A whitespace character that is no space or tab, such
+as U+00A0 or U+3000, that stands before the last directive that ends the text is
+printed as one space in the title of a pie chart, a radar chart, a packet
+diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a
+Wardley map, a treeView, an info diagram, and a railroad diagram, and in the
+`accTitle:` and `accDescr:` lines of a usecase diagram, where a U+2028 or a
+U+2029 is printed so too: `title T`, U+00A0, `%%{x}%%`, and a space are printed
+`title T %%{x}%%`. The ordinary ASCII space removes a lookalike no-break space
+from the gap: a no-break space looks the same but is a different character.
 
 [test: pie title: U+00A0 before the directive]
 
@@ -2120,8 +2119,14 @@ directive and the comment on a line of their own it reads no title and the slice
 `a`. A radar chart, a treeView, and a quadrant chart change in the same way. In
 a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram,
 and a C4 diagram the text is the title in both forms, and `moved` takes the
-U+2028 out of it (`\u2028A->>B: x` and `  A->>B: x` in a sequence diagram). No
-kind of exception covers either change.
+U+2028 out of it (`\u2028A->>B: x` and `  A->>B: x` in a sequence diagram).
+Moving the directive and comment to a line of their own changes the drawing of
+the pie chart in every version that counts; it changes the radar chart in
+11.7.0, 11.17.2, 12.0.0, and 12.3.0, and the treeView in 11.17.2, 12.0.0, and
+12.3.0; it changes the quadrant chart, the Gantt chart, the user journey, and
+the timeline in every version that counts, and the sequence diagram in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0. The Venn diagram and the C4 diagram keep the
+directive and comment as written.
 
 Where the title stays as written, the first line after it stays as written too:
 a statement, a comment line `%% z` before a statement, a line of spaces, a line
@@ -2131,13 +2136,17 @@ empty line is printed as usual (the lines of a statement after its first are
 indented as usual). At the end of the text, a Gantt chart, a user journey, a
 timeline, a sequence diagram, and a Venn diagram drop an empty line and align a
 comment line with text (`%% z`) and a line of a directive and a comment, and a
-C4 diagram keeps them as written. In a Gantt chart, a user journey, a timeline,
-a sequence diagram, a Venn diagram, and a C4 diagram the lines after the title
-are text of the title, so an indentation would add whitespace between the U+2028
-and the text of the title in the Db (`\u2028section S` and `\u2028  section S`
-in a Gantt chart), which no exception covers, since the whitespace is inside the
-title and not at its ends. The other types print them in their column too, as
-every line that a comment region joins is printed (see
+C4 diagram keeps them as written. In a Gantt chart the lines after the title are
+text of the title, so an indentation changes the drawing in every version that
+counts by adding whitespace between the U+2028 and the text of the title
+(`\u2028section S` and `\u2028  section S`). In a user journey, a timeline, and
+a sequence diagram, the lines after the title keep their written column because
+indenting them changes the drawing in every version that counts; in a Venn
+diagram, they keep their written column because indenting them changes the
+drawing in 11.17.2, 12.0.0, and 12.3.0; in a C4 diagram, they keep their written
+column because indenting them changes the drawing in every version that counts.
+The other types print them in their column too, as every line that a comment
+region joins is printed (see
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
 
 [test: the Db of a diagram changes when the directive and the comment after the
@@ -2244,41 +2253,42 @@ the Db of 12.3.0 and in the drawing of every version that counts either way (a
 radar chart). A U+3000 before a comment (`T\u3000%% c`) is printed as one space
 by the Langium types but a pie chart and a gitGraph, the Db and the drawing
 being the same. The last column leaves `T  %%{x}%%  %%{y}%%  %% c` as written in
-both lines. The Db of 12.3.0 holds the spaces before the `%%` in the value (`T`,
-six spaces, and `%% c`). The section
+both lines. The value holds the spaces before the `%%` (`T`, six spaces, and
+`%% c`). The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
-written, and the check of the formatter does not restore the runs of such a
-text. The runs are kept as written. The runs of an `accTitle:` line stay as
-written too. A U+3000 before the comment stays as written in the last column in
-both lines, since the accessible text differs with one space in every one of
-these types but a timeline, which draws neither line (a C4 diagram draws the
-title that `accTitle:` sets, and it differs too). In a quadrant chart,
+written: collapsing their internal runs changes the accessible text in every
+version that counts. The runs are kept as written. The runs of an `accTitle:`
+line stay as written too. A U+3000 before the comment stays as written in the
+last column in both lines, since the accessible text differs with one space in
+every one of these types but a timeline, which draws neither line (a C4 diagram
+draws the title that `accTitle:` sets, and it differs too). In a quadrant chart,
 mermaid.js reads `%%` and what follows as part of an `accTitle:` or `accDescr:`
-value. A U+3000 before `%%` in either value, and a tab there in `accTitle:`,
-therefore stay as written: replacing them with an ASCII space changes the Db
-beyond the permitted whitespace exceptions. The seven rows `T %%{x}%%\u2028  `,
+value. A U+3000 before `%%` in either value and a tab there in `accTitle:` stay
+as written because replacing them with an ASCII space changes the accessible
+text in every version that counts. The seven rows `T %%{x}%%\u2028  `,
 `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`, `T  \u2028`, `T\u2029`, and
 `T\u2028  ` of that table are for a line that a statement follows directly or
 after which the text ends, as the same rows of the first table are. A line of
 directives only is not in the table: the Langium types print it as written,
 mermaid.js rejects it in a Gantt chart, a user journey, and a timeline, and in a
 quadrant chart, a sequence diagram, and a C4 diagram the next line is its value.
-In a C4 diagram, the Db of 12.3.0 has an empty `accTitle` for an `accTitle:`
-line of directives only and the next line as the title of the diagram
-(`accTitle:` sets the title of a C4 diagram), and the next line as the
-`accDescr` for an `accDescr:` line; the formatter prints the next line as
-written, one level deeper. A line of a directive and a comment with no text is
-in the last rows of the table: the types of the last column print `%%{x}%%%% c`,
-and the Langium types keep the line as written, the written and the printed
-forms being drawn the same in every version that counts. In a quadrant chart, a
-Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram,
-the Db of 12.3.0 and the drawing are the same with and without a no-break space,
-U+3000, U+2003, U+2028, or U+2029 at the start or at the end of the value of
-these lines, once the directives are removed, whereas the same characters at the
-ends of the `title` of a Gantt chart, a user journey, a timeline, a sequence
-diagram, and a C4 diagram change the Db and the drawing (a form feed does not,
-as above), so the last column leaves them out at the end where the title of the
+In a C4 diagram, an `accTitle:` line of directives only leaves an empty
+`accTitle` and the next line is the title of the diagram (`accTitle:` sets the
+title of a C4 diagram), and the next line of an `accDescr:` line is the
+`accDescr`; the formatter prints the next line as written, one level deeper. A
+line of a directive and a comment with no text is in the last rows of the table:
+the types of the last column print `%%{x}%%%% c`, and the Langium types keep the
+line as written, the written and the printed forms being drawn the same in every
+version that counts. In a quadrant chart, a Gantt chart, a user journey, a
+timeline, a sequence diagram, and a C4 diagram, the Db of 12.3.0 and the drawing
+are the same with and without a no-break space, U+3000, U+2003, U+2028, or
+U+2029 at the start or at the end of the value of these lines, once the
+directives are removed, whereas the same characters at the ends of the `title`
+of a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4
+diagram change the Db and the drawing (a form feed at the end of the `title` of
+a user journey, a timeline, a sequence diagram, or a C4 diagram does not, as
+above), so the last column leaves them out at the end where the title of the
 same type keeps them. At the start, a quadrant chart, a Gantt chart, a user
 journey, a timeline, a sequence diagram, and a C4 diagram leave out every such
 character but a U+2028 and a U+2029, which stay (`\u2028T` and `\u2029T` in the
@@ -5224,17 +5234,26 @@ usecase/arrows/arrows-semantic-case-one-form] [fixture:
 venn/keyword-case-and-order/keyword-case-one-form] [fixture:
 xychart/keyword-case/statement-keywords-one-form]
 
-A keyword that the table does not list stays as written: one that the examples
-do not use (the `todayMarker` of a Gantt chart, the `HIDE EMPTY DESCRIPTION` of
-a state diagram), one that the examples use in no case twice as often as in
-another, and one whose other case changes the Db or the drawing. A block diagram
-reads `COLUMNS` and `SPACE` as ids, a state diagram keeps the `LEFT`, `RIGHT`,
-and `OF` of a note in its Db as written, and a note with `LEFT` or `OF` was
-drawn differently, an ER diagram keeps the key `PK` or `FK` of an attribute in
-its Db as written, a Gantt chart keeps the tags `done` and `crit` and the
-`after` of a task, an xychart keeps `horizontal`, and a treeView reads `ICON(…)`
-as part of a name. An ER diagram keeps `direction`, its value, `subgraph`, and
-`end` as written too: some versions that count have no direction line and read
+A keyword that the table does not list stays as written, including one that the
+examples do not use (the `todayMarker` of a Gantt chart, the
+`HIDE EMPTY DESCRIPTION` of a state diagram), one that the examples use in no
+case twice as often as in another, and one whose other case changes the drawing.
+A block diagram reads `COLUMNS` and `SPACE` as ids and keeps them as written
+because changing their case changes the drawing in every version that counts. A
+state diagram keeps the `LEFT` of a note because changing it to `left` changes
+the drawing in every version that counts with its default layout and with
+`dagre` in 12.0.0 and 12.3.0; `RIGHT` stays as written; `OF` stays because
+changing it to `of` changes the drawing in those same versions and layouts. An
+ER diagram keeps the key `PK` or `FK` of an attribute because changing their
+case changes the drawing in every version that counts with its default layout
+and with `dagre` in 12.0.0 and 12.3.0. A Gantt chart keeps the tags `done` and
+`crit` because changing their case changes the drawing in every version that
+counts, and the `after` of a task because every version that counts rejects
+`AFTER`. An xychart keeps `horizontal` because `Horizontal` changes the drawing
+in 11.17.2, 12.0.0, and 12.3.0, and a treeView reads `ICON(…)` as part of a name
+and keeps it because 11.17.2, 12.0.0, and 12.3.0 reject the changed form with
+`icon`. An ER diagram keeps `direction`, its value, `subgraph`, and `end` as
+written too: some versions that count have no direction line and read
 `direction tb` as two entities, and some have no subgraph and read `subgraph S`
 and `end` as entities, whose names keep their case. `direction tb` and
 `direction TB` were drawn differently by the first and the same by the others. A
@@ -5246,13 +5265,14 @@ The `style` of an ER diagram, a requirement diagram, and a Venn diagram, and the
 quadrant chart stay as written too. Before it reads a text, mermaid.js removes
 the last `;` of a line that has a `style` or a `classDef` in exactly this case,
 then a `:`, then a `#` after non-blank characters only, then a `;`. It reads a
-line with the keyword in another case with that `;`, so `STYLE A fill:#f00;` has
-another Db than `style A fill:#f00;`. The rule reads the line after the
-directives and the comments are removed, so a directive that spans lines joins
-its two sides into one line, and whether another case reads a line the same
-cannot be told from the line of the keyword alone. The quadrant chart rejects
-some texts that the two cases would read differently and reads the others the
-same, and stays as written too.
+line with the keyword in another case with that `;`, so changing
+`STYLE A fill:#f00;` to `style A fill:#f00;` changes the drawing in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0, with their default layouts and with `dagre` in
+12.0.0 and 12.3.0. The rule reads the line after the directives and the comments
+are removed, so a directive that spans lines joins its two sides into one line,
+and whether another case reads a line the same cannot be told from the line of
+the keyword alone. The quadrant chart rejects some texts that the two cases
+would read differently and reads the others the same, and stays as written too.
 
 [fixture: er/whitespace-between-tokens/keyword-case-kept] [fixture:
 er/direction/case-kept] [fixture: er/direction/case-bt-rl-kept] [fixture:
@@ -7245,11 +7265,9 @@ removes, and takes the statement after it (see
 comment line, nothing continues, and the `;` stays only where whitespace that is
 no space or tab stands between the character and the `;`, which the comment line
 would take with it. These statements keep the character too (see
-[Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)). In a
-flowchart style, mermaid.js stores a U+2028 before the retained terminator in
-the last style's value. Removing the character changes that value outside the
-permitted trimming of trailing spaces and tabs, so the character stays with the
-terminator.
+[Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)). Removing
+a U+2028 before the retained terminator of a flowchart style changes the drawing
+in 10.9.8, so the character stays with the terminator.
 
 [corpus fixture: flowchart/style-line-separator-semicolon-4e7b7434] [corpus
 fixture: flowchart/gram-style-semicolon-ends-statement]
@@ -7320,7 +7338,7 @@ non-whitespace text. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
 too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 gives this form. Other style semicolons remain where deleting them changes the
-Db.
+drawing.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture:
@@ -7937,9 +7955,9 @@ remaining text, line breaks, trailing whitespace and directive contents. In a
 two-line `accDescr` body, mermaid.js stores the line break between the text
 lines in the description value;
 [a description after a colon](./compatibility.md#a-description-block-on-one-line)
-occupies one line. Replacing that line break with a space changes the Db outside
-the defined whitespace exceptions, so the body keeps the line break. Quoted
-strings and opaque data blocks retain their separate value-preservation rules.
+occupies one line. Replacing that line break with a space changes the accessible
+text, so the body keeps the line break. Quoted strings and opaque data blocks
+retain their separate value-preservation rules.
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 
@@ -9317,23 +9335,34 @@ a U+2028 or U+2029 as nothing or as a line break, so a comment after one, on the
 line of a statement, stands where a reader does not look for a comment; on a
 line of its own, it reads as the comment line it is. This form corrects the form
 of keeping such a line as written, as AGENTS.md (item 4) says of a rule whose
-form reads worse than another form that draws the same. Where mermaid.js reads
-the U+2028 or U+2029 as a character of a text or of a name, or as a node,
-leaving it out would change the Db in a way that no kind of exception allows
-(see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)),
-and the line stays as written: at the end of the title of a Gantt chart and of a
-user journey, of a period and of an event of a timeline, of the text of a
-mindmap node and of a kanban card, of the name of an entity and of the label of
-a relationship of an ER diagram, of the value of a `style` of a swimlane diagram
-and of a `classDef` of a treemap, and of the value of a `style` of a class
-diagram, which every version that counts then draws without the style; where it
-reads it as a node of a treeView diagram; and after the label in quotes of a
-relationship of an ER diagram, where it reads it as an entity. So does the line
-where mermaid.js rejects the text without it: a title of a treemap that a line
-of whitespace only follows at the end of the text. The value of a `style` of a
-flowchart keeps it as well, since a version that counts draws the style
-otherwise without it (see
+form reads worse than another form that draws the same. At the end of the title
+of a Gantt chart, U+2028 and U+2029 stay because leaving them out changes the
+drawing in every version that counts. The line also stays as written with U+2028
+or U+2029 at the end of the title of a user journey, of a period or an event of
+a timeline, because leaving them out changes the drawing in every version that
+counts; at the end of the text of a mindmap node because leaving them out
+changes the drawing in every version that counts with its default layout and
+with `dagre` in 12.0.0 and 12.3.0; and at the end of the text of a kanban card
+because leaving them out changes the drawing in 11.7.0, 11.17.2, 12.0.0, and
+12.3.0. At the end of the name of an entity or of the label of a relationship of
+an ER diagram, the line stays as written because every version that counts
+rejects the form without the character, with its default layout and with `dagre`
+in 12.0.0 and 12.3.0. At the end of the value of a `style` of a swimlane
+diagram, the line stays as written because leaving the character out changes the
+drawing in 11.17.2, 12.0.0, and 12.3.0; at the end of the value of a `classDef`
+of a treemap, the line stays as written. At the end of the value of a `style` of
+a class diagram, the line stays as written because leaving the character out
+changes the SVG in every version that counts with its default layout and with
+`dagre` in 12.0.0 and 12.3.0, which then draw without the style. Where
+mermaid.js reads either character as a node of a treeView diagram, the line
+stays as written because leaving it out changes the drawing in 11.17.2, 12.0.0,
+and 12.3.0; after the label in quotes of a relationship of an ER diagram, where
+mermaid.js reads it as an entity, the line stays as written because every
+version that counts rejects the form without it, with its default layout and
+with `dagre` in 12.0.0 and 12.3.0. So does the line where mermaid.js rejects the
+text without it: a title of a treemap that a line of whitespace only follows at
+the end of the text. The value of a `style` of a flowchart keeps it as well,
+since a version that counts draws the style otherwise without it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
@@ -10448,9 +10477,12 @@ messages, reference forms, order digits and every source-ordered
 option/statement occurrence. The colon after the header, `switch` for
 `checkout`, and the quotes of a string are printed in one form (see
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same)).
-String/reference padding, escapes, HTML, entities and tag order can change the
-Db, and empty cherry-pick tags can suppress a default tag. The summary's
-omission of messages does not permit deleting them.
+String/reference padding stays as written; escapes, HTML, and entities stay as
+written because changing them changes the drawing in every version that counts;
+tag order stays as written because changing it changes the drawing in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0; empty cherry-pick tags stay because they can
+suppress a default tag, and deleting them changes the drawing in every version
+that counts. The summary's omission of messages does not permit deleting them.
 
 [fixture: gitgraph/header/header-tb] [fixture:
 gitgraph/checkout-aliases/alias-one-form] [fixture:
@@ -10542,14 +10574,15 @@ info/trailing-whitespace/trailing-hidden-eof-kept] [fixture:
 info/retained-prefix/prefix-leading-lf-kept] [fixture:
 info/frontmatter-yaml/frontmatter-zero-minimum]
 
-All semicolons remain, and shared source-segment protection keeps crossing
-values/trivia and protected header/body groups whole; changing a trigger's
-segment can change acceptance. Global directive source remains, placed in its
-gap as under [Directives](./flowchart.md#directives), since removing init can
-change configuration despite the empty Db. Physical EOL and EOF-reaching global
-endings use the shared path. Prettier removes/restores a leading BOM; inside the
-plugin, an opening-fence BOM can therefore make hidden YAML read as real
-frontmatter. A BOM repeated before the closer instead causes the shared
+All semicolons remain because deleting selected semicolons changes the drawing
+in 11.17.2, 12.0.0, and 12.3.0; crossing values/trivia and protected header/body
+groups stay whole, and their triggers stay in place because moving them changes
+the drawing in those same versions. Global directive source remains, placed in
+its gap as under [Directives](./flowchart.md#directives), since removing init
+can change configuration despite the empty Db. Physical EOL and EOF-reaching
+global endings use the shared path. Prettier removes/restores a leading BOM;
+inside the plugin, an opening-fence BOM can therefore make hidden YAML read as
+real frontmatter. A BOM repeated before the closer instead causes the shared
 standalone syntax-error limitation. Markdown trims final payload padding;
 interior hidden boundaries remain.
 
@@ -10580,9 +10613,10 @@ remove occurrences after the publication cap; repeated labels stay separate
 because every version that counts of this diagram type draws separate blocks at
 their positions, and deleting one of the occurrences removes a drawn block.
 Empty common assignments remain: deleting an empty title can restore an earlier
-title. Labels retain padding, escapes, HTML, entities and physical continuation
-columns because rewriting these can change the Db; a label between `'` is
-printed between `"` as under
+title and changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Labels retain
+padding and escapes; HTML and entities stay as written because changing them
+changes the drawing in 11.17.2, 12.0.0, and 12.3.0; physical continuation
+columns stay as written. A label between `'` is printed between `"` as under
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same). Numeric
 digits remain written even when double conversion rounds or overflows them;
 exponent/Infinity output is not packet syntax.
@@ -10622,10 +10656,10 @@ description-body prefixes follow
 and hidden-form continuation columns stay authored. Global directives keep
 opaque content and attachment; removing init can change row configuration. All
 semicolons remain, using shared segment protection for crossing values/trivia
-and header/body groups: removing selected semicolons or moving their triggers
-can change the Db. Physical EOL, BOM, final-newline and Markdown handling are
-shared. Markdown trims final payload-line padding; interior hidden padding stays
-necessary.
+and header/body groups: removing selected semicolons changes the drawing. Their
+triggers stay in place. Physical EOL, BOM, final-newline and Markdown handling
+are shared. Markdown trims final payload-line padding; interior hidden padding
+stays necessary.
 
 [fixture: packet/title/title-no-next] [fixture:
 packet/accessibility-lines/a11y-empty-next] [fixture:
@@ -10656,12 +10690,13 @@ The [architecture rules](./architecture.md) keep bracketed labels as complete
 source ranges, including bare/quoted kind, quote spelling, empty quoted text,
 escapes, HTML and entities, except for the spaces, tabs, and no-break spaces
 next to the brackets of a title or an arrow label, which are dropped (see
-[Label content](./architecture.md#label-content)). Interior whitespace and
-escape conversion can change the Db. Text icons retain their complete
-StringLiteral source, and named icons retain their names: trimming, decoding or
-replacing these values can change what mermaid.js reads. `singleQuote` does not
-rewrite icons or labels. Keep the actual arrow marker characters, including
-reversed `>--<`, rather than reconstructing them from presence flags.
+[Label content](./architecture.md#label-content)). Interior whitespace stays as
+written; converting an escape in a bracketed label is rejected in 11.17.2,
+12.0.0, and 12.3.0. Text icons retain their complete StringLiteral source, and
+named icons retain their names: trimming, decoding or replacing these values can
+change what mermaid.js reads. `singleQuote` does not rewrite icons or labels.
+Keep the actual arrow marker characters, including reversed `>--<`, rather than
+reconstructing them from presence flags.
 
 [fixture: architecture/label-forms/padded-quotes] [fixture:
 architecture/label-content/bare-padding] [fixture:
@@ -11265,12 +11300,11 @@ dialects have backslash escapes. ABNF repeat bounds retain leading zeroes,
 omitted bounds, exact forms and large integers; numeric values keep base-letter
 case, digits, dots and hyphens as raw text. EBNF special sequences keep their
 whole span, including exterior whitespace, with a run of spaces and tabs inside
-printed as one space. Converting these spellings or reflowing values can change
-the Db, except the leading zeroes of a repeat bound and of an exact repeat
-count: the Db is the same with and without them, and every version of mermaid.js
-that counts draws `002*004` and `2*4`, and `03"exact"` and `3"exact"`, the same.
-PEG predicates keep their entire authored operand rather than rebuilding it from
-a published label.
+printed as one space. PEG predicates keep their entire authored operand rather
+than rebuilding it from a published label. Changing ABNF string backslash
+content, string HTML or entities, or the base-letter case, digits, dot notation,
+or hyphen notation of numeric values changes the drawing in 11.17.2, 12.0.0, and
+12.3.0.
 
 [fixture: railroad/quotes/ir-escape] [fixture: railroad/quotes/ebnf-escape]
 [fixture: railroad/quotes/abnf-backslash] [fixture: railroad/quotes/peg-escape]

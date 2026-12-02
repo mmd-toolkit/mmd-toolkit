@@ -662,7 +662,9 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 行の規則が無視しないスタイル末尾の `;` は、スタイルの文字です。
-削除すると Db が変わるので残します。
+削除すると、11.7.0 と 11.17.2 で、
+また 12.0.0 と 12.3.0 の ELK と `dagre` のどちらでも SVG が変わるので、
+残します。
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1478,9 +1480,10 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-行の規則が無視しないセミコロンは、スタイルの文字として残します。
-`classDef c fill:red;` と `style r fill:red;` では、
-削除すると Db が変わるためです。
+行の規則が無視しないセミコロンは、スタイルの文字として、
+`classDef c fill:red;` と `style r fill:red;` に残します。
+削除すると、11.7.0 と 11.17.2 で、
+また 12.0.0 と 12.3.0 の ELK と `dagre` のどちらでも SVG が変わるためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 

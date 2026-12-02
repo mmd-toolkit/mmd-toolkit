@@ -647,7 +647,8 @@ styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
 A `;` at the end of a style that the line rule does not ignore is a character of
-the style; it stays because removing it changes the Db.
+the style; it stays because removing it changes the SVG in 11.7.0 and 11.17.2,
+and in 12.0.0 and 12.3.0 with either ELK or `dagre`.
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1463,9 +1464,9 @@ is dropped.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-A semicolon that the line rule does not ignore is a style character and stays:
-removing it changes the Db, as in `classDef c fill:red;` and
-`style r fill:red;`.
+A semicolon that the line rule does not ignore is a style character and stays in
+`classDef c fill:red;` and `style r fill:red;`, because removing it changes the
+SVG in 11.7.0 and 11.17.2, and in 12.0.0 and 12.3.0 with either ELK or `dagre`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 

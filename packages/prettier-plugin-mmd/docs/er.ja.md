@@ -490,8 +490,7 @@ Prettier は CSS の `margin: 1px`、改行、
 部分の間にコメント行かディレクティブがある属性は、改行を保ちます。
 後続の構造部分と独立した注釈類行は、subgraph の中でも、
 属性の内側に 1 段字下げします。
-型、名前、引用符付きコメントの内部は、Db が書かれたまま持つので、
-書かれたまま残します。
+型、名前、引用符付きコメントの内部は、書かれたまま残します。
 2 つの行を結ぶコメント領域を含む属性は、全体を書かれたまま残します（下を参照）。
 コメント行やディレクティブの隣の改行は残ります。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
@@ -1994,8 +1993,7 @@ Db は同じで mermaid.js の読みも見えます。
 [fixture: styles-and-classes/ending-semicolon-rules]
 
 行の規則は、`:` と `#` の間に空白がないときだけ `;` を無視します。
-規則が適用されないときは `#f00;` が実体参照になり、
-`;` の削除で Db が変わるので、
+規則が適用されないときは `#f00;` が実体参照になり、`;` の削除で図が変わるので、
 `style A fill: #f00;` は空白とセミコロンを保ちます。
 
 [fixture: styles-and-classes/space-after-colon-before-hash-kept]
@@ -3011,7 +3009,7 @@ erDiagram
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-unit-kept]
 
 `#` があって行の規則が適用されない場合は、`;` を残します。
-`#f00;` は実体参照なので、終端を削除すると Db が変わるためです。
+`#f00;` は実体参照なので、終端を削除すると図が変わるためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
 

@@ -244,11 +244,10 @@ architecture-beta
 Keep each StringLiteral source span, including single/double quotes, opposite
 quotes, empty text, escapes, padding and physical continuation lines, except
 that a run of spaces and tabs inside the text is printed as one space (see
-[Label content](#label-content)); trimming the padding or decoding the escapes
-can change the Db. `singleQuote` does not rewrite it. In `'It\'s'`, the
-backslash escapes the apostrophe that would close the string; changing only the
-wrapper to `"` would leave an escape before an apostrophe that does not close
-that wrapper.
+[Label content](#label-content)). `singleQuote` does not rewrite it. In
+`'It\'s'`, the backslash escapes the apostrophe that would close the string;
+changing only the wrapper to `"` would leave an escape before an apostrophe that
+does not close that wrapper.
 
 [fixture: architecture/text-icons/double-quote]
 
@@ -4461,10 +4460,11 @@ ignores in a title, runs before it, of an architecture diagram] [test: a
 classDef trigger with nothing after the `;` in a title, runs before it, of an
 architecture diagram]
 
-Protected header/first-statement groups stay together. Removing one selected
-semicolon or moving style/classDef triggers can select another and change the
-Db, so keep both passes, nontriggers, entities, physical value lines and
-global-rejoined triggers.
+Protected header/first-statement groups stay together. Keep selected semicolons,
+both passes, style/classDef triggers, nontriggers and entities: deleting a
+selected semicolon or moving a trigger changes the drawing in 11.17.2, 12.0.0
+and 12.3.0. Physical value lines stay as written; global-rejoined triggers stay
+because moving them changes the drawing in 11.17.2, 12.0.0 and 12.3.0.
 
 [fixture: architecture/semicolons/native-service-value]
 

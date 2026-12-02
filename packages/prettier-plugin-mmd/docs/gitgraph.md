@@ -10,9 +10,10 @@ cases.
 
 ### Header
 
-Keep the exact `gitGraph` word and the authored direction, which changes the Db.
-Print ordinary gaps as `gitGraph LR:` or `gitGraph`, with the one space between
-a keyword and what it takes that
+Keep the exact `gitGraph` word, since changing it is rejected in every version
+that counts, and the authored direction, since changing it changes the drawing
+in every version that counts. Print ordinary gaps as `gitGraph LR:` or
+`gitGraph`, with the one space between a keyword and what it takes that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (Prettier
 prints `return  x;` as `return x;`); an ordinary inline first statement moves
 below the header. The colon of a header without a direction is left out, as the
@@ -256,8 +257,9 @@ gitGraph
 
 Print every option and statement occurrence in source order, including
 overwritten ids/types/messages and repeated or empty tags. Do not sort or reduce
-scalar options to their final values. Scalar/tag/statement order can change the
-Db.
+scalar options to their final values. Changing scalar or tag option order
+changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; changing statement
+order changes the drawing in every version that counts.
 
 [fixture: gitgraph/order-and-repetitions/order-reverse-id] [fixture:
 gitgraph/order-and-repetitions/order-reverse-type] [fixture:
@@ -367,8 +369,10 @@ can change identity, lookup and tag values: two commits whose ids differ only by
 a run of spaces are two commits, and with the run printed as one space every
 version that counts draws one (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Do not reconstruct them from converted Db values or decode escapes as
-JavaScript. Physical CR conversion is handled separately by the host.
+U+FEFF in a commit id stays as written; U+2028, U+2029 and NBSP in a commit id
+stay because changing them changes the drawing in every version that counts. Do
+not reconstruct string or reference values from converted Db values or decode
+escapes as JavaScript. Physical CR conversion is handled separately by the host.
 
 [fixture: gitgraph/authored-values/inner-padding-change] [fixture:
 gitgraph/authored-values/ids-differing-by-a-run-kept] [fixture:
@@ -457,7 +461,7 @@ gitGraph
 Keep all cherry-pick id/parent/tag options in source order and apply the
 ordinary operation/colon spacing. Keep overwritten invalid references, empty
 parents, repeated tags and empty tags. The id names the source, and deleting an
-empty tag can restore a default tag and change the Db. Merge-source parent
+empty tag can restore a default tag and change the drawing. Merge-source parent
 requirements belong to acceptance, not to printer reconstruction.
 
 [fixture: gitgraph/cherry-pick-options/cherry-spacing] [corpus fixture:
@@ -953,7 +957,7 @@ semicolons/no-stretch-formatted]
 Do not split protected header/first-statement groups. Preserve style/classDef
 passes, colon/hash whitespace, case, repeated semicolons and directive-rejoined
 triggers; LS/PS segment bounds stay distinct. Removing a selected semicolon can
-select another and change the Db. Atomic cuts remain failures.
+select another and change the drawing. Atomic cuts remain failures.
 
 [fixture: gitgraph/semicolons/native-commit-value] [fixture:
 gitgraph/semicolons/semicolon-header-protect] [corpus fixture:
@@ -1004,13 +1008,9 @@ gitGraph
 Reuse the shared host line-ending policy: normalize physical CR/CRLF to LF and
 emit configured endOfLine, including within values, blocks and hidden forms.
 Preserve LS/PS/NBSP/BOM in content; only common line-value edges trim common
-whitespace. Such a character is part of the value that mermaid.js keeps in the
-Db, so that an id with a U+FEFF names another commit than the id without it, and
-a change of it is no kind of change of the Db that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-Plain block-opener whitespace can join. Structural non-ASCII separators stay
-rejected. A leading BOM follows Prettier host handling, not a byte-identity
-guarantee.
+whitespace. Plain block-opener whitespace can join. Structural non-ASCII
+separators stay rejected. A leading BOM follows Prettier host handling, not a
+byte-identity guarantee.
 
 [test: gitgraph/line-terminators-and-unicode/eol-cr] [test:
 gitgraph/line-terminators-and-unicode/eol-crlf] [test:

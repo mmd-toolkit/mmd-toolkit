@@ -3561,10 +3561,10 @@ radar-beta
 
 ### Multiline values
 
-Do not wrap at printWidth. New visible line breaks can reject group components,
-and reflowing values can change the Db. Keep physical label continuation lines,
-columns and internal blank lines. Description bodies use the shared indentation
-above. Long axis groups and entry lists stay unwrapped.
+Do not wrap at printWidth. Keep physical label continuation lines, columns and
+internal blank lines. Description bodies use the shared indentation above. Long
+axis groups stay unwrapped because every version that counts rejects a line
+break after the comma of an axis group; entry lists also stay unwrapped.
 
 [fixture: radar/multiline-values/long-axis-no-wrap]
 

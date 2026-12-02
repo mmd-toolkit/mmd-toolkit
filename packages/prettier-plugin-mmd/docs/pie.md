@@ -705,12 +705,12 @@ counts reads it as part of the title (see
 [Accessibility lines](#accessibility-lines)). Keep bare/triple-percent marks and
 trailing comment spaces. The whitespace at the end of the line of a comment
 stays too. Pie native comments end at LF, retaining LS/PS inside them, because
-pie does not treat them as separators: ending a comment at one would expose the
-rest of the line as a statement and change the Db; strings and block interiors
-keep percent content, while line common values stop at it. Common removed
-regions keep their complete swallowed source and joined continuation columns,
-because re-indenting a continuation adds spaces to the joined label. The
-whitespace at the start of the text of a comment and the runs of whitespace
+ending a comment at U+2028 or U+2029 would expose the rest of the line as a
+statement and change the drawing in every version that counts; strings and block
+interiors keep percent content, while line common values stop at it. Common
+removed regions keep their complete swallowed source and joined continuation
+columns, because re-indenting a continuation adds spaces to the joined label.
+The whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. A protected
@@ -969,10 +969,11 @@ Reuse [shared line endings](./compatibility.md#line-endings) and
 CR/CRLF before printing and applies endOfLine afterwards. These physical
 conversions preserve Mermaid reading, including in labels, blocks and hidden
 consumed LF. Preserve LS/PS/NBSP/BOM in value/comment/ignored content according
-to its mode: LS and PS are not pie separators, so they are content inside
-strings, common values, comments and ignored bodies, and invalid in structural
-places, and splitting at them changes the Db; unprotected common value edges
-trim
+to its mode: LS and PS stay as content inside strings; splitting common values
+at them is rejected in every version that counts, and ending native comments at
+them changes the drawing in every version that counts, so they stay there too;
+they stay as content inside ignored bodies and are invalid in structural places;
+unprotected common value edges trim
 [common whitespace as defined in the specification](../../spec/docs/common.md#notation)
 at either end; for NBSP and BOM in a comment's interior whitespace,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form by

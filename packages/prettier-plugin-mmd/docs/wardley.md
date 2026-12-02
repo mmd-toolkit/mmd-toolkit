@@ -255,8 +255,9 @@ there.
 [corpus fixture: wardley/space-name-values] [corpus fixture:
 wardley/gram-reference-same-whitespace]
 
-Collapsing name whitespace or trimming string contents changes the Db, and a
-requoting that needs another escape interpretation is not made.
+Collapsing name whitespace changes the drawing in every version that counts;
+string contents stay as written, and a requoting that needs another escape
+interpretation is not made because 11.17.2, 12.0.0, and 12.3.0 reject it.
 
 [fixture: wardley/names-and-quotes/name-spaces] [fixture:
 wardley/names-and-quotes/names-differing-by-a-run]
@@ -538,17 +539,15 @@ wardley-beta
 ### Flows
 
 Keep the interior of each +'label'>, +'label'< or +'label'<> flow as written:
-empty labels, padding, backslashes and physical continuation columns included.
-The Db holds the label as written: a backslash is an ordinary character in it
-and no escape is read, so `A +'a\n\q'> B` has the label `a\n\q`, and a label
-over several lines stays as written, as any text over several lines does (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-Root directives between its complete components retain their source boundaries.
-Ordinary inserted spaces reject the composite unit: every version of mermaid.js
-that counts rejects `Alpha+ ' F  G\n\q ' >Beta` (see
+empty labels, padding, backslashes and physical continuation columns included. A
+backslash is an ordinary character in the label and no escape is read, so
+`A +'a\n\q'> B` has the label `a\n\q`; decoding the apparent `\n` or `\q` escape
+changes the drawing in every version that counts. A label over several lines
+stays as written. Root directives between its complete components retain their
+source boundaries. Ordinary inserted spaces reject the composite unit: every
+version of mermaid.js that counts rejects `Alpha+ ' F  G\n\q ' >Beta` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Trimming content changes the Db. Keep both ports and the semicolon label even
-when flow precedence hides them.
+Keep both ports and the semicolon label even when flow precedence hides them.
 
 [test: wardley/flows/unicode-flow] [fixture: wardley/flows/flow-forward]
 
@@ -4099,11 +4098,10 @@ JavaScript, CSS, and YAML, and [radar](./radar.md#trailing-whitespace),
 [gitgraph](./gitgraph.md#trailing-whitespace) print none after the header or a
 statement. Decide by owner: preserve link-label tails, string/flow contents,
 comments, directives, hidden interiors, required closer padding and protected
-stretches. Trimming every physical line can change the Db or reject a
-whitespace-only link label in every version of mermaid.js that counts (see
+stretches. Trimming every physical line rejects a whitespace-only link label in
+every version of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A space or a tab at the end of a line inside a quoted note stays: mermaid.js
-holds it in the text of the note.
+A space or a tab at the end of a line inside a quoted note stays as written.
 
 [fixture: wardley/trailing-whitespace/trailing-exterior]
 
@@ -4224,10 +4222,10 @@ Do not wrap at printWidth, as a flowchart does not:
 the form that [Line wrapping](./flowchart.md#line-wrapping) decides under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). Keep
 physical string and flow contents, continuation columns and interior blank
-lines. Description bodies use the shared indentation above. Visible LF between
-ordinary statement components can reject the input, and reindenting value
-continuations changes the Db. Long component/evolution statements stay
-unwrapped; description openers and closers use Accessibility.
+lines. Description bodies use the shared indentation above. A visible LF between
+ordinary statement components is rejected by every version that counts. Long
+component/evolution statements stay unwrapped; description openers and closers
+use Accessibility.
 
 [fixture: wardley/multiline-values/long-component]
 
@@ -4312,11 +4310,12 @@ Use the shared host policy: read CR/CRLF as LF and print the configured line
 ending, including inside values and hidden forms. mermaid.js reads CR and CRLF
 as it reads LF, and Prettier prints the line ending of its `endOfLine` option,
 as for every other language (see
-[Line endings](./compatibility.md#line-endings)). LS/PS/NBSP/BOM retain their
-lexical roles, except shared common-value edge trimming and plain
-description-opener whitespace. Converting these to general padding can change
-the Db or repair rejected input. Prettier removes/restores a file-leading BOM;
-original frontmatter status and byte identity are not guaranteed.
+[Line endings](./compatibility.md#line-endings)). LS/PS retain their lexical
+roles; NBSP/BOM retain theirs because converting them to general padding changes
+the drawing in every version that counts. Shared common-value edge trimming and
+plain description-opener whitespace are the exceptions. Prettier
+removes/restores a file-leading BOM; original frontmatter status and byte
+identity are not guaranteed.
 
 [test: wardley/line-terminators-and-unicode/cr-structure]
 

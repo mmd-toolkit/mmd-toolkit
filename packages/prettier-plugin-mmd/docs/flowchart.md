@@ -1202,8 +1202,9 @@ whitespace-between-tokens/subgraph-quoted-name-runs-collapsed]
 In a `style`, `classDef`, or `linkStyle` statement, the whitespace before the
 first style, which the statement rule of mermaid.js reads, becomes one space,
 which stands before a directive there, as under [Directives](#directives):
-`style A %%{init: {}}%%  fill:red` is printed `style A %%{init: {}}%%fill:red`,
-and the two give the same Db. The first style follows one space in
+`style A %%{init: {}}%% fill:red` is printed `style A %%{init: {}}%%fill:red`;
+removing the spaces after the directive changes the SVG in 10.9.8 with its
+default layout and its bundled ELK layout. The first style follows one space in
 [ER](./er.md#styles-and-classes) and
 [requirement](./requirement.md#styles-and-classes) diagrams, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -1217,12 +1218,8 @@ prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A run inside a
 single-quoted string and inside a comment that is not closed stays as written,
 and so does the escape after a backslash, since CSS reads it as part of the
 value: the hexadecimal digits (at most six) and the one space or tab that
-follows them, or else the next character. A run inside a comment that is not
-closed stays as written because the Db holds it: `fill:red/* a   b` and
-`fill:red/* a b` differ in the Db, and
-[the exception for styles](./compatibility.md#styles-that-are-drawn-the-same)
-names only the runs between the words of a style. The run after the escape is a
-run like any other: `font-family:a\   b` is printed `font-family: a\  b`,
+follows them, or else the next character. The run after the escape is a run like
+any other: `font-family:a\   b` is printed `font-family: a\  b`,
 `font-family:Arial\20   Black` is printed `font-family: Arial\20  Black`, and
 `font-family:Arial\0000201   Black`, where the escape ends after six digits, is
 printed `font-family: Arial\0000201 Black`.
@@ -2900,11 +2897,10 @@ data-blocks/body-line-trailing-whitespace-kept]
 Directives, comments, blank lines, empty description blocks and a discarded
 statement `;` beside the block keep their own rules. CRLF and CR follow
 `endOfLine`; U+2028 and U+2029 inside values remain characters. A U+2028 or
-U+2029 inside a value of a data block is a character of the loaded text, so
-replacing it with a space changes the Db (`A\u2028B` and `A B` differ). It is no
-space or tab, so
-[the exception for runs of whitespace](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-does not cover it.
+U+2029 inside a value of a data block stays as written. Replacing U+2028 or
+U+2029 next to a space inside a value with a space changes the drawing in
+11.7.0, 11.17.2, 12.0.0, and 12.3.0, with their default layouts and with `dagre`
+in 12.0.0 and 12.3.0.
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028] [test:
@@ -2958,19 +2954,15 @@ its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 this level: mermaid.js reads these lines without their indentation, so they are
 lines inside a block, one level deeper than the line that opens it. mermaid.js
 discards the indentation after a line feed from the description. Inside a
-subgraph, keep the columns of a block with text, because its raw text is also
-stored among the subgraph's members: mermaid.js reads the text of such a block,
-without the whitespace at its ends, as a node of the subgraph, with the columns
-of its later lines, so aligning them changes the Db. A line of whitespace only
-and a run of empty lines among them stay as written there too, and so does the
-indentation of a directive line among them, which stays in the node when
-mermaid.js removes the directive: the node holds them. The indentation of the
-first line of text and the empty lines, the lines of whitespace only, and the
-directive lines at the start and the end of such a block are no part of the
-node, which mermaid.js reads without the whitespace at its ends. The formatter
-keeps them as written. A directive that is not closed and whose argument starts
-with a word character, also on the next line, takes the whitespace after that
-word, line breaks included (the specification's
+subgraph, keep the columns of a block with text. A line of whitespace only and a
+run of empty lines among them stay as written there too, and so does the
+indentation of a directive line among them. The indentation of the first line of
+text and the empty lines, the lines of whitespace only, and the directive lines
+at the start and the end of such a block are no part of the node, which
+mermaid.js reads without the whitespace at its ends. The formatter keeps them as
+written. A directive that is not closed and whose argument starts with a word
+character, also on the next line, takes the whitespace after that word, line
+breaks included (the specification's
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is)), so what
 follows it goes on the line of the directive and is printed as written, as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins).
@@ -3747,11 +3739,13 @@ and a `;`, as in `subgraph "S"accDescr {} accDescr {}` and
 [fixture: subgraph-header/whitespace-before-first-block-kept]
 
 The blocks read no token, so that whitespace follows the name: the subgraph has
-the id `subGraph0`, and the id `S` without it, which the Db holds
-(`subgraphs[0].id`), while every version that counts draws the same figure up to
-the ids. That the whitespace is there is kept; how wide it is, only before the
-first block, where it follows the name as written, and a run between two blocks
-or before a `;` becomes one space.
+the id `subGraph0`, and the id `S` without it. Removing whitespace before the
+first block, between two blocks, or between the last block and a `;` changes the
+SVG in every version that counts, with each version's default layout, with
+`dagre` in 12.0.0 and 12.3.0, and with the bundled ELK layout in 10.9.8. That
+the whitespace is there is kept; how wide it is, only before the first block,
+where it follows the name as written, and a run between two blocks or before a
+`;` becomes one space.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
@@ -4225,13 +4219,8 @@ before a comment that stands after something on its line, as Prettier prints
 
 [test: prints a form feed before a comment as one space]
 
-A no-break space before the comment is no part of such a run, and it stays. CSS
-does not read it as whitespace, and mermaid.js keeps it, with the comment, in
-the value of the last style, so that the line without it has another style in
-the Db: `fill:red`, a no-break space, and ` %% c` against `fill:red %% c`. The
-figure is the same: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw both lines
-alike, since the value with the comment is no color and the browser drops the
-whole declaration.
+A no-break space before the comment is no part of such a run, and it stays: CSS
+does not read it as whitespace.
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 
