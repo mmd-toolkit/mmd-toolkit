@@ -185,8 +185,14 @@ packet
 ### Relative plus
 
 Print ordinary plus/count gaps without a space, as `+3`, so the prefix and
-relative length read together. Keep the count digits as written. Global trivia
-and hidden forms retain their contact and consumed LF. For
+relative length read together. Keep the count digits as written, since replacing
+`+9007199254740993` with `+9007199254740992` changes the drawing in a version of
+mermaid.js that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: packet/numbers/number-precision]
+
+Global trivia and hidden forms retain their contact and consumed LF. For
 `+%%{!count}%% 3:"Hidden plus"`, the space after the hidden form stays, since
 some of the versions of mermaid.js that count reject
 `+%%{!count}%%3:"Hidden plus"` (see

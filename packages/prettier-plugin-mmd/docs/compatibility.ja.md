@@ -213,6 +213,7 @@ ELK の配置のパッケージのどのリリースも、
 | [packet](./packet.ja.md#header)                                                                                                       | `packet-beta`                                                                                                                            | `packet`                                                                  | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0 が `packet` を拒否する                                                                                            | [fixture: packet/header/header-beta]                                                                                                                                  |
 | [packet](./packet.ja.md#range-dash)                                                                                                   | `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`                                                                                             | `0%%{!left}%%-%%{!right}%%2:"Hidden dash"`                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 が空白のない形を拒否する                                                                         | [fixture: packet/range-dash/dash-hidden]                                                                                                                              |
 | [packet](./packet.ja.md#relative-plus)                                                                                                | `+%%{!count}%% 3:"Hidden plus"`                                                                                                          | `+%%{!count}%%3:"Hidden plus"`                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 が空白のない形を拒否する                                                                         | [fixture: packet/relative-plus/plus-hidden]                                                                                                                           |
+| [packet](./packet.ja.md#relative-plus)                                                                                                | `+9007199254740993`                                                                                                                      | `+9007199254740992`                                                       | なし                                                  | 11.17.2 が 2 つの count を異なる形に描く                                                                                 | [fixture: packet/numbers/number-precision]                                                                                                                            |
 | [packet](./packet.ja.md#block-colons)                                                                                                 | `0%%{!before}%% :%%{!after}%% "Gap"`                                                                                                     | `0%%{!before}%%:%%{!after}%% "Gap"`                                       | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 が空白のない形を拒否する                                                                         | [fixture: packet/block-colons/colon-hidden]                                                                                                                           |
 | [packet](./packet.ja.md#description-blocks)                                                                                           | `accDescr`、コメント行、次の行の `{`                                                                                                     | コメントを `accDescr` の行に置く形                                        | なし                                                  | 11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                             | [fixture: packet/description-blocks/description-opener-comment]                                                                                                       |
 | [packet](./packet.ja.md#hidden-directives)                                                                                            | 別の文の前の文の末尾の `%%{!tail}%%` の後の空白                                                                                          | 空白を除く形                                                              | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                             | [fixture: packet/hidden-directives/hidden-suffix-single]                                                                                                              |
@@ -4931,6 +4932,10 @@ XY チャートの x 軸の分類 `007` や `1.50`）、
 `-0`、単純な十進表記でない値（sankey のリンクの値の `abc`、`1_0`、`0x1`）、
 この節にない図種の数は、書かれたまま残します。
 Wardley マップの座標は、小数 168 個のうち 81 個で小数部の末尾にゼロがあります。
+`[0.50, 0.50]` のような座標対で両方の末尾のゼロを保つと、
+両方の座標が小数第 2 位までになります。
+最初だけを `0.5` に縮めると、一方は小数第 1 位まで、
+もう一方は第 2 位までになります。
 
 [fixture: venn/sizes-and-numbers/text-number-forms]
 [fixture: venn/sizes-and-numbers/text-and-style-numbers-kept]
@@ -11048,6 +11053,13 @@ Markdown は埋込み整形を辞退します。
 
 [Wardley の規則](./wardley.ja.md)は名前、文字列、数の原綴、原順、
 全出現を保ちます。
+`[0.10, 0.20]` のような座標対で両方の末尾のゼロを保つと、
+両方の座標が小数第 2 位までになります。
+最初だけを `0.1` に縮めると、一方は小数第 1 位まで、
+もう一方は第 2 位までになります。
+
+[fixture: wardley/numbers/forms-kept]
+
 引用符なしの名前がちょうど `title` のときは、後続部品との接し方を保ちます。
 空白を入れると component、リンク、evolve、
 進化段階がメタデータに変わることがあるためです。

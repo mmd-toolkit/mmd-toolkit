@@ -193,7 +193,15 @@ packet
 ### Relative plus
 
 接頭記号と相対長をまとめて読めるよう、通常は `+3` と詰めます。
+`+9007199254740993` を `+9007199254740992` に置き換えると、
+対象にする版の mermaid.js の 1 つで描画が変わるので、
 `count` の数字は原綴を保ちます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: packet/numbers/number-precision]
+
 大域的な注釈類と隠れた形の接触状態と消費 LF は保ちます。
 `+%%{!count}%% 3:"Hidden plus"` は、
 対象にする版の mermaid.js のうちいくつかは `+%%{!count}%%3:"Hidden plus"`

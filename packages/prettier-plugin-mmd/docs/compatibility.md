@@ -192,6 +192,7 @@ The table also names the pinned version where it needs the kept form.
 | [packet](./packet.md#header)                                                                                                                    | `packet-beta`                                                                                                                                                                | `packet`                                                                         | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0 rejects `packet`                                                                                                                    | [fixture: packet/header/header-beta]                                                                                                                                  |
 | [packet](./packet.md#range-dash)                                                                                                                | `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`                                                                                                                                 | `0%%{!left}%%-%%{!right}%%2:"Hidden dash"`                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0, 12.3.0 reject the form without the space                                                                                  | [fixture: packet/range-dash/dash-hidden]                                                                                                                              |
 | [packet](./packet.md#relative-plus)                                                                                                             | `+%%{!count}%% 3:"Hidden plus"`                                                                                                                                              | `+%%{!count}%%3:"Hidden plus"`                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0, 12.3.0 reject the form without the space                                                                                  | [fixture: packet/relative-plus/plus-hidden]                                                                                                                           |
+| [packet](./packet.md#relative-plus)                                                                                                             | `+9007199254740993`                                                                                                                                                          | `+9007199254740992`                                                              | none                                                                 | 11.17.2 draws the two counts differently                                                                                                   | [fixture: packet/numbers/number-precision]                                                                                                                            |
 | [packet](./packet.md#block-colons)                                                                                                              | `0%%{!before}%% :%%{!after}%% "Gap"`                                                                                                                                         | `0%%{!before}%%:%%{!after}%% "Gap"`                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0, 12.3.0 reject the form without the space                                                                                  | [fixture: packet/block-colons/colon-hidden]                                                                                                                           |
 | [packet](./packet.md#description-blocks)                                                                                                        | `accDescr`, a comment line, and `{` on the next line                                                                                                                         | the comment on the line of `accDescr`                                            | none                                                                 | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                           | [fixture: packet/description-blocks/description-opener-comment]                                                                                                       |
 | [packet](./packet.md#hidden-directives)                                                                                                         | a space after `%%{!tail}%%` at the end of a statement before another statement                                                                                               | the space left out                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                           | [fixture: packet/hidden-directives/hidden-suffix-single]                                                                                                              |
@@ -4908,7 +4909,9 @@ the start of its integer part (`007`), more than 15 digits, an exponent (`1e3`),
 or is `-0`, where it is no plain decimal (`abc`, `1_0`, `0x1` as the value of a
 sankey link), and in a diagram type that this section does not list: the
 coordinates of a Wardley map have a zero at the end of the fraction in 81 of its
-168 decimals.
+168 decimals. In a pair such as `[0.50, 0.50]`, keeping both trailing zeros
+shows both coordinates with two decimal places; shortening only the first to
+`0.5` leaves one coordinate with one decimal place and the other with two.
 
 [fixture: venn/sizes-and-numbers/text-number-forms] [fixture:
 venn/sizes-and-numbers/text-and-style-numbers-kept] [fixture:
@@ -10825,10 +10828,16 @@ ir-rejected]
 ## Wardley authored text and required line breaks
 
 The [Wardley rules](./wardley.md) preserve names and strings, numeric spellings,
-source order and every occurrence. Bare names exactly `title` keep their contact
-with following components: inserting whitespace can turn a component, link,
-evolve or evolution stage into metadata. Quoted names and longer bare names use
-ordinary spacing.
+source order and every occurrence. In a pair such as `[0.10, 0.20]`, keeping
+both trailing zeros shows both coordinates with two decimal places; shortening
+only the first to `0.1` leaves one coordinate with one decimal place and the
+other with two.
+
+[fixture: wardley/numbers/forms-kept]
+
+Bare names exactly `title` keep their contact with following components:
+inserting whitespace can turn a component, link, evolve or evolution stage into
+metadata. Quoted names and longer bare names use ordinary spacing.
 
 [fixture: wardley/name-boundaries/component-title-contact] [fixture:
 wardley/name-boundaries/link-title-contact] [fixture:
