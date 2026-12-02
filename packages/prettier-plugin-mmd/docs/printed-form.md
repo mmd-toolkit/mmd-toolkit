@@ -166,29 +166,22 @@ them, as the rules of [Notes](./state.md#notes) and of
 [Data blocks](./eventmodeling.md#data-blocks) do, the Db changes and the drawing
 does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
-allows. The alignment is not the form that this row gives. Which form such lines
-get is not decided where the aligned form, or the form that keeps the nesting of
-the lines and moves them together, may read better than the written one: that
-question is on the list of undecided forms (D35) (see
-[Where none of these rules gives a form](#4-where-none-of-these-rules-gives-a-form)).
-Three kinds of lines hold their indentation in the Db, and every version that
-counts and accepts them draws them the same whatever it is: the later lines of a
-string of a flowchart label written over lines; the later lines of a description
-block inside a `subgraph` of a flowchart, a swimlane diagram, or an ER diagram,
-or inside a `flow` of an agentflow diagram, whose text mermaid.js also reads,
-without the whitespace at its ends, as a node of the subgraph or the flow, with
-the columns of its later lines; and the lines of the arguments of a `click` call
-written over lines outside the quotes, the line of its `)` among them, for which
-the function gets the same arguments. No kind of exception covers a change of
-them:
+allows. The alignment is not the form that this row gives. Three kinds of lines
+hold their indentation in the Db, and every version that counts and accepts them
+draws them the same whatever it is: the later lines of a string of a flowchart
+label written over lines; the later lines of a description block inside a
+`subgraph` of a flowchart, a swimlane diagram, or an ER diagram, or inside a
+`flow` of an agentflow diagram, whose text mermaid.js also reads, without the
+whitespace at its ends, as a node of the subgraph or the flow, with the columns
+of its later lines; and the lines of the arguments of a `click` call written
+over lines outside the quotes, the line of its `)` among them, for which the
+function gets the same arguments. No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
-holds the arguments of a call on one line. The released version keeps these
-lines as written, which no rule gives, and that question is on the list of
-undecided forms (D35) too. A line whose indentation does not change what
-mermaid.js draws is a line inside a block of this row, and it stands one level
-deeper than the line that opens the block, whatever its written indentation, as
-every line inside a block does. Where putting the line there changes the Db, a
-kind of exception of
+holds the arguments of a call on one line. These lines are kept as written. A
+line whose indentation does not change what mermaid.js draws is a line inside a
+block of this row, and it stands one level deeper than the line that opens the
+block, whatever its written indentation, as every line inside a block does.
+Where putting the line there changes the Db, a kind of exception of
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 must allow the change; where none does, as for the three kinds of lines above,
 no rule gives the form of the line, and the released version keeps it as
