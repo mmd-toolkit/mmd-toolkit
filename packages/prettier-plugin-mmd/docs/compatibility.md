@@ -1586,21 +1586,21 @@ The Db of 12.3.0 and the drawing of every version that counts are the same with
 the one space of the Langium types, since these types end the title before the
 comment and lose the whitespace at its end (a radar chart has the title `T` for
 `T`, a form feed, and `%% c`, and for `T %% c`). No rule of
-[How the printed form is decided](./printed-form.md) gives that one space, since
-Prettier prints a whitespace character that is no space or tab before a comment
-as one space in JavaScript and keeps it in Markdown and in YAML. A pie chart
-stays as written, since 10.9.8 reads the `%%` and what follows as part of the
-title and draws other text with one space. The other seven types read the `%%`
-and what follows as part of the title, so the character is in the Db (the title
-is `T`, a form feed, and `%% c`), no kind of exception covers a character that
-is no space or tab, and the form with one space draws other text or other
-geometry in every version that counts in each of these seven types, a form feed
-included. Where only directives follow the text, each keeps whether spaces or
-tabs precede it, a run becoming one space, and the spaces and tabs after the
-last one are dropped like any spaces and tabs at the end of the line, so the
-line is printed alike whether or not spaces and tabs follow its last directive,
-unless a directive of the line holds a line break, a `;`, a U+2028, or a U+2029
-(see
+[How the printed form is decided](./printed-form.md) gives that one space: for
+example, Prettier prints a form feed before a comment as one space in JavaScript
+and in CSS and keeps it in YAML. The comment `<!-- c -->` in Markdown is an HTML
+block that Prettier passes as written, which no rule counts. A pie chart stays
+as written, since 10.9.8 reads the `%%` and what follows as part of the title
+and draws other text with one space. The other seven types read the `%%` and
+what follows as part of the title, so the character is in the Db (the title is
+`T`, a form feed, and `%% c`), no kind of exception covers a character that is
+no space or tab, and the form with one space draws other text or other geometry
+in every version that counts in each of these seven types, a form feed included.
+Where only directives follow the text, each keeps whether spaces or tabs precede
+it, a run becoming one space, and the spaces and tabs after the last one are
+dropped like any spaces and tabs at the end of the line, so the line is printed
+alike whether or not spaces and tabs follow its last directive, unless a
+directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](#directives-that-hold-a-line-break-or-a-semicolon)):
 `title T  %%{x}%%  %%{y}%%` and `title T  %%{x}%%  %%{y}%%  ` are both printed
 `title T %%{x}%% %%{y}%%`, `title T%%{x}%%%%{y}%%  ` is printed
@@ -1914,21 +1914,22 @@ other types (`\u00a0%%{x}%%%% c`), though no rule gives the form that leaves out
 a no-break space, and the form that the released version prints stays until it
 is decided (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first form
-for a form feed: a keyword stands one space before what it takes, whatever
-whitespace was written (Prettier prints `return`, a form feed, and `x` as
-`return x` in JavaScript, and `@media`, a form feed, and `screen` as
-`@media screen` in CSS), and the Db of 12.3.0 and the drawing of every version
-that counts are the same without the character in a radar chart and in a
-quadrant chart. For a no-break space Prettier prints one space in JavaScript and
-keeps the character in CSS (`@media`, a no-break space, and `screen`), so no
-rule gives the first form, though the Db and the drawing are the same without it
-in a radar chart and in a quadrant chart. In a Gantt chart, a user journey, a
-timeline, a sequence diagram, a Venn diagram, and a C4 diagram the character
-starts the text of the title (the title of the Db is the character and `%% c`),
-which the exception for the spaces and tabs at the start of a title does not
-cover, and each of them draws the title otherwise without it, for a form feed
-and for a no-break space. With spaces around the comment
+No rule gives the first form for a form feed, and the form that the released
+version prints stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Prettier prints `return`, a form feed, and `x` as `return x` in JavaScript and
+`@media`, a form feed, and `screen` as `@media screen` in CSS, but keeps the
+form feed in the YAML directive `%YAML\u000c1.2`. The Db of 12.3.0 and the
+drawing of every version that counts are the same without the character in a
+radar chart and in a quadrant chart. For a no-break space Prettier prints one
+space in JavaScript and keeps the character in CSS (`@media`, a no-break space,
+and `screen`), so no rule gives the first form, though the Db and the drawing
+are the same without it in a radar chart and in a quadrant chart. In a Gantt
+chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4
+diagram the character starts the text of the title (the title of the Db is the
+character and `%% c`), which the exception for the spaces and tabs at the start
+of a title does not cover, and each of them draws the title otherwise without
+it, for a form feed and for a no-break space. With spaces around the comment
 (`\u00a0%%{x}%%  %% c  `), the Langium types, a Venn diagram, and a C4 diagram
 keep the title as written, a quadrant chart prints `%%{x}%%%% c`, and a Gantt
 chart, a user journey, a timeline, and a sequence diagram keep the character and
@@ -1955,14 +1956,17 @@ space before each has `T`, three spaces, and `%% c`. The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
 written, and the check of the formatter does not restore the runs of such a
-text, so the form with one space before each changes the Db beyond the permitted
-differences, though every version that counts draws the two forms the same (a
-quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a
-Venn diagram, and a C4 diagram: the image is the same and the SVG differs only
-in the run). They stay as written. After the text, a comment and then a
-directive (`T %% c %%{x}%%`), and a no-break space between a directive and a
-comment (`T %%{x}%%\u00a0%% c`), stay as written in every type, and so does a
-comment that touches the text (`T%% c`).
+text. Every version that counts draws the two forms the same (a quadrant chart,
+a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram,
+and a C4 diagram: the image is the same and the SVG differs only in the run).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form with
+one space before each, but no kind of exception covers the change of the Db that
+it makes, so the form that the released version prints stays until it is decided
+(see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+After the text, a comment and then a directive (`T %% c %%{x}%%`), and a
+no-break space between a directive and a comment (`T %%{x}%%\u00a0%% c`), stay
+as written in every type, and so does a comment that touches the text (`T%% c`).
 
 [test: a whitespace character that is no space or tab before the directive of a
 title of a directive and a comment only, in each group] [test: the Db of a radar
@@ -1994,10 +1998,13 @@ Db without it), and the Langium types, a Venn diagram, and a C4 diagram keep it,
 which rule 1 does not give. The runs before the directive and before the comment
 stay in the types that read the comment as text of the title (a quadrant chart,
 a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram,
-and a C4 diagram): the Db of 12.3.0 holds them, and the form with one space
-before each changes the Db beyond the permitted differences, as above, though
-every version that counts draws it the same. The Langium types print one space
-before each, as rule 1 gives it.
+and a C4 diagram). The Db of 12.3.0 holds them, and every version that counts
+draws the form with one space before each the same.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form, but,
+as above, no kind of exception covers the change of the Db that it makes, so the
+form that the released version prints stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+The Langium types print one space before each, as rule 1 gives it.
 
 A U+2028 or U+2029 at the end of a title with no directive, with the spaces
 before it, is left out by the Langium types and a quadrant chart and stays in
@@ -2021,25 +2028,27 @@ the Db of 12.3.0 and in the drawing of every version that counts either way (a
 radar chart). A U+3000 before a comment (`T\u3000%% c`) is printed as one space
 by the Langium types but a pie chart and a gitGraph, though no rule gives that
 one space, the Db and the drawing being the same. The last column leaves
-`T  %%{x}%%  %%{y}%%  %% c` as written in both lines: the Db of 12.3.0 holds the
-spaces before the `%%` in the value (the `desc` or the title element of a
-quadrant chart, a Gantt chart, a user journey, a sequence diagram, and a C4
-diagram shows `T`, six spaces, and `%% c`; a timeline draws neither), the
-section
+`T  %%{x}%%  %%{y}%%  %% c` as written in both lines. The Db of 12.3.0 holds the
+spaces before the `%%` in the value (`T`, six spaces, and `%% c`), and every
+version that counts draws the two forms the same (a timeline draws neither
+line). The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
 written, and the check of the formatter does not restore the runs of such a
-text, so the form with one space before each changes the Db beyond the permitted
-differences, though every version that counts draws the two the same; the runs
-of an `accTitle:` line stay in any case. A U+3000 before the comment stays as
-written in the last column in both lines, since the Db of 12.3.0 has it in the
-value, and the accessible text differs with one space in every one of these
-types but a timeline, which draws neither line (a C4 diagram draws the title
-that `accTitle:` sets, and it differs too). In a quadrant chart, mermaid.js
-reads `%%` and what follows as part of an `accTitle:` or `accDescr:` value. A
-U+3000 before `%%` in either value, and a tab there in `accTitle:`, therefore
-stay as written: replacing them with an ASCII space changes the Db beyond the
-permitted whitespace exceptions. The seven rows `T %%{x}%%\u2028  `,
+text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
+with one space before each, but no kind of exception covers the change of the Db
+that it makes, so the form that the released version prints stays until it is
+decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+The runs of an `accTitle:` line stay in the released output too. A U+3000 before
+the comment stays as written in the last column in both lines, since the Db of
+12.3.0 has it in the value, and the accessible text differs with one space in
+every one of these types but a timeline, which draws neither line (a C4 diagram
+draws the title that `accTitle:` sets, and it differs too). In a quadrant chart,
+mermaid.js reads `%%` and what follows as part of an `accTitle:` or `accDescr:`
+value. A U+3000 before `%%` in either value, and a tab there in `accTitle:`,
+therefore stay as written: replacing them with an ASCII space changes the Db
+beyond the permitted whitespace exceptions. The seven rows `T %%{x}%%\u2028  `,
 `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`, `T  \u2028`, `T\u2029`, and
 `T\u2028  ` of that table are for a line that a statement follows directly or
 after which the text ends, as the same rows of the first table are. A line of
