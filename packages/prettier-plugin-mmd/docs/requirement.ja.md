@@ -1271,12 +1271,37 @@ requirementDiagram
 
 `accDescr { ... }` ブロックの後続の本文行は、文の内側に 1 段字下げし、
 LF 直後の ASCII 空白とタブだけを置き換えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 mermaid.js は説明から行送り後の字下げを除きます。
-説明の本文の行は規則 1 の「ブロックの中の行」の対象ではありません。
 改行とディレクティブの内部は保ちます。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 独立した行の `}` は文と同じ段に置きます。
@@ -1288,6 +1313,14 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-comment-and-empty-lines-kept]
 [fixture: accessibility-statements/block-trailing-whitespace]
 [fixture: accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: accessibility-statements/block-trailing-tab]
+[fixture: accessibility-statements/block-trailing-before-comment-line]
+[fixture: accessibility-statements/block-trailing-before-directive-line]
+[fixture: accessibility-statements/block-trailing-before-closed-directive]
+[fixture: accessibility-statements/block-trailing-semicolon]
+[fixture: accessibility-statements/block-trailing-text-on-brace-line]
+[test: accessibility blocks: requirement no-break-space-at-line-ends]
+[test: accessibility blocks: requirement whitespace-before-line-separators-kept]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
@@ -1723,7 +1756,11 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/lines-at-statement-level]
 [fixture: comments/single-mark-lines-kept]
 
-ヘッダーの前のコメント行は 1 桁目に置き、
+ヘッダーの前のコメント行は 1 桁目に置き、[ヘッダーより前の行は、
+書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 本体の末尾とテキストの末尾のコメント行は、単独の行に残します。
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
@@ -1864,6 +1901,16 @@ Prettier がブロックの中の行をそう印字するためです。
 
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
 [fixture: directives/inside-values-kept]
+
+閉じたディレクティブを含む `text` の値は、引用符を保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が与える引用符なしの形は、
+リリース済みの版が印字しません。
+`id`、名前、`type`、`docRef` の値も、閉じたディレクティブを含めば同じです。
+
+[fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
+[fixture: directives/name-in-quotes-kept]
+[fixture: directives/type-in-quotes-kept]
+[fixture: directives/docref-in-quotes-kept]
 
 閉じていないディレクティブは、その行に乗るテキストとともに書かれたまま残します。
 語の文字で始まる引数は、次の行にあってもその語で終わり、
@@ -2083,7 +2130,10 @@ requirementDiagram
 
 U+2028 と U+2029 は、requirement の図の単位の間の空白であり、名前、値、
 文字列の文字でもあります。
-文の間では、どの空白とも同じ改行として扱い、文はそれぞれの行に移ります。
+文の間では文をそれぞれの行に移す改行として印字し、この形を与える規則はないため、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+に従って形が決まるまでは、公開済みの版が印字する形を保ちます。
+[1 行に 1 文](#1-行に-1-文)を参照してください。
 文の中で、これを含む間隔は書かれたまま印字し、名前、クラス、値、
 アクセシビリティのテキストの中のものも書かれたまま残します。
 規則 1 の表に、これを含む間隔の印はないので、
@@ -2092,7 +2142,8 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 も、これを含む間隔を書かれたまま印字します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
 
-[test: U+2028 after the closing brace of a body] [test: U+2028 inside a name]
+[test: U+2028 after the closing brace of a body]
+[test: U+2029 after the closing brace of a body] [test: U+2028 inside a name]
 [test: U+2028 inside a class] [test: U+2028 after the keyword of a requirement]
 [test: U+2028 inside a value] [test: U+2029 inside a string]
 [test: U+2028 before the colon of a field]

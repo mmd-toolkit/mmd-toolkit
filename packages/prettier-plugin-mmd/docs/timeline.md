@@ -54,10 +54,14 @@ it. A header at the first column is easier to find than an indented one.
 [fixture: indentation/header-leading-whitespace]
 
 The later text lines of an `accDescr` block stand one level inside its statement
-(see [Multi-line values](#multi-line-values)). A separate `}` aligns with its
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-depth when the `{` stands on the `accDescr` line: it puts the closing line at
-the level of the opening line, as Prettier prints the closing line of a block.
+(see [Multi-line values](#multi-line-values)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth when the `{` stands on the `accDescr` line: it puts the closing
+line at the level of the opening line, as Prettier prints the closing line of a
+block.
 
 [fixture: indentation/description-block-under-a-section]
 
@@ -138,6 +142,10 @@ statements-one-per-line/events-stay-with-the-period]
 A statement that touches the one before it goes to a line of its own as well,
 since mermaid.js reads both the same: the period `-x ` after the header in
 `timeline-x : 1`, and a period after the `}` of an empty description block.
+[ER](./er.md#statements-one-per-line) diagrams print a statement after the
+header or a closed description block on a line of its own too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
 [fixture: statements-one-per-line/header-glued-period] [fixture:
 statements-one-per-line/empty-description-block-glued-period]
@@ -165,7 +173,10 @@ whitespace before its colon in the Db, so `section T : Google` is the section
 `T ` and an event, and moving the event to its own line would leave the space at
 the end of the line of the section: the two stay together, with the whitespace
 between them as written. Without that whitespace, as in `section T: Google`, the
-event goes to a line of its own.
+event goes to a line of its own; [ER](./er.md#statements-one-per-line) diagrams
+print the statements that follow one another (`A B`) on lines of their own too,
+and [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form.
 
 [fixture:
 statements-one-per-line/section-with-trailing-whitespace-keeps-the-event]
@@ -1083,11 +1094,14 @@ A block on one line follows
 accessibility-statements/block-inner-runs-collapsed]
 
 In a block with a text over several lines, later text lines stand one level
-inside the statement (see [Multi-line values](#multi-line-values)). A separate
-`}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block.
+inside the statement (see [Multi-line values](#multi-line-values)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth when the `{` stands on the `accDescr` line: it puts the closing
+line at the level of the opening line, as Prettier prints the closing line of a
+block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
@@ -1342,9 +1356,11 @@ T
 ### Multi-line values
 
 Indent later text lines of an `accDescr` block one level inside the statement,
-replacing only ASCII spaces and tabs immediately after a line feed. The Db
-setter drops that indentation, so this keeps text inside its block, including
-under a section.
+replacing only ASCII spaces and tabs immediately after a line feed.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. The Db setter drops that
+indentation, so this keeps text inside its block, including under a section.
 
 [fixture: multi-line-values/description-block-lines-kept] [fixture:
 indentation/description-block-under-a-section]
@@ -1357,7 +1373,26 @@ multi-line-values/description-zero-width]
 
 Keep line breaks and interior blank lines, and the whitespace at the end of each
 line of text except the last one; a line of whitespace only becomes an empty
-line. Rule 1 keeps the line breaks between the lines of text, since mermaid.js
+line. The figure of a timeline diagram does not show the description, so no
+version that counts draws the spaces or tabs at the end of a line of text
+differently. They stay as written all the same, as they do in the other diagram
+types, where mermaid.js draws them, and no kind of exception is made for a
+diagram type whose figure shows no description: this form corrects the form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, it stays as written, as the spaces and tabs
+do. Rule 1 keeps the line breaks between the lines of text, since mermaid.js
 keeps them in the value and joining two lines changes the description, and the
 row Blank lines of rule 1 gives the empty lines among them: a run of them
 becomes one, and none stands at the start or the end of the block. The released
@@ -1371,7 +1406,15 @@ on the opening line stays there, and empty lines inside the text stay empty.
 timeline/multi-line-values/blank-line-run-kept] [fixture:
 multi-line-values/description-line-ending-whitespace] [fixture:
 multi-line-values/block-trailing-whitespace] [fixture:
-multi-line-values/block-trailing-whitespace-closer-on-the-text-line]
+multi-line-values/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+multi-line-values/block-trailing-tab] [fixture:
+multi-line-values/block-trailing-before-comment-line] [fixture:
+multi-line-values/block-trailing-before-directive-line] [fixture:
+multi-line-values/block-trailing-before-closed-directive] [fixture:
+multi-line-values/block-trailing-semicolon] [fixture:
+multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
+blocks: timeline no-break-space-at-line-ends] [test: accessibility blocks:
+timeline whitespace-before-line-separators-kept]
 
 A hash comment inside the block is text and receives the same indentation; a
 `%%` comment line also aligns with the text.
@@ -1483,7 +1526,10 @@ Prettier prints the lines inside a block.
 A comment line before the header stands at the first column, and one at the end
 of the text stays on a line of its own, with the line break added.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the line break,
-as Prettier ends a text with one line break.
+as Prettier ends a text with one line break. The first column reads better than
+the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 

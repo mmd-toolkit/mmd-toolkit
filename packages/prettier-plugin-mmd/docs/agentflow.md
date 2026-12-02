@@ -872,10 +872,13 @@ arrows.
 Pipes touch the arrow and their label; split text has one exterior space. Print
 one post-pipe gap. Only sequence/failure support split labels. Keep
 string/markdown kind, bare continuation, and split semicolons, percent text and
-line breaks; do not invent another string or split reference form. A semicolon
-or line break inside split-label text is part of the label value that mermaid.js
-reads before the closing arrow. Removing a semicolon or replacing a line break
-with a space changes the edge text in the Db, so both stay as written.
+line breaks; do not invent another string or split reference form, though
+[rule 3](./printed-form.md#3-a-spelling) gives `A -- firstsecond --> B` for
+`A -- "first"second --> B`, which the released version does not print. A
+semicolon or line break inside split-label text is part of the label value that
+mermaid.js reads before the closing arrow. Removing a semicolon or replacing a
+line break with a space changes the edge text in the Db, so both stay as
+written.
 
 [corpus fixture: agentflow/lex-split-edge-semicolon-newline]
 
@@ -1193,10 +1196,15 @@ agentflow-beta TB
 
 Reuse [Semicolons](./flowchart.md#semicolons): ordinary separators and top-level
 EmptyStatements add no meaning and are dropped; body EmptyStatements can be
-members and stay on their own lines. Keep them in both flow and global bodies,
-including after nested end. Do not flatten global membership. Kept lines and
-style statements with a final empty style and following empty description blocks
-override separator deletion.
+members and stay on their own lines. Splitting statements separated by `;`,
+including a retained body EmptyStatement, follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[flowchart](./flowchart.md#statements-one-per-line) and
+[swimlane](./flowchart.md#statements-one-per-line) diagrams print each statement
+on a line of its own. Keep them in both flow and global bodies, including after
+nested end. Do not flatten global membership. Kept lines and style statements
+with a final empty style and following empty description blocks override
+separator deletion.
 
 [fixture: semicolons/semicolon-before-directive] [fixture:
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
@@ -1314,8 +1322,10 @@ between them: `end end ; C` stays as it is. A closing that stands after the
 statement goes to a line of its own where nothing follows it: in
 `flow F; flow G; A[x;] --> B; end; C; end` only the last `end` does. U+2028 and
 U+2029 between or after the `end` are whitespace, as Agentflow's `end` takes
-only spaces and tabs and no line feed, and they are dropped on a kept line as on
-any line.
+only spaces and tabs and no line feed. No rule gives them a form: Prettier reads
+them as a line break in JavaScript and keeps them in YAML and Markdown. The
+released version drops them on a kept line as on any line (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: semicolons/nested-closings-after-kept-line] [fixture:
 semicolons/nested-closings-style-space-after-kept-line] [fixture:
@@ -1481,6 +1491,13 @@ agentflow-beta TB
   B
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: comments/comments-align] [fixture: directives/directives-align]
+
 ### Directives
 
 Removal supplies no separator. Keep contents, order and continuation columns,
@@ -1494,6 +1511,12 @@ space, an inline directive follows that space and touches the next unit. A
 directive after a header separator moves into the body with its following
 statement, keeping whether they touch. A line already kept under Kept lines
 stays together.
+
+Moving the following statement to a line of its own follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[flowchart](./flowchart.md#statements-one-per-line) and
+[swimlane](./flowchart.md#statements-one-per-line) diagrams print a statement
+after the header's `;` separator on a line of its own.
 
 [fixture: directives/header-directive-before-body] [fixture:
 directives/header-directive-touching-body] [fixture:
@@ -1520,6 +1543,13 @@ Output
 agentflow-beta TB
   %%{init: {}}%%A
 ```
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: directives/directives-align]
 
 ### Default size branches
 
@@ -1609,7 +1639,12 @@ This includes a line that stays as written because an ignored `;` stands next to
 another `;`: `accDescr {style:#x} direction LR;;` stays at the first column,
 also in a `flow`, since mermaid.js reads an empty description where it is
 indented. Without the `;`, or with only one, the description and the direction
-move to lines of their own, as before.
+move to lines of their own, following
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[flowchart](./flowchart.md#statements-one-per-line),
+[state](./state.md#statements-one-per-line), and
+[ER](./er.md#statements-one-per-line) diagrams also print a statement after a
+closed description block on a line of its own.
 
 [fixture: direction/verbatim-direction-description] [fixture:
 direction/verbatim-direction-description-in-flow] [fixture:
@@ -1760,11 +1795,39 @@ accessibility/block-right-padding-only]
 
 At the top level, align the body lines of a closed description block one step
 inside its statement. The body lines of a closed description block stand one
-level inside its top-level statement. Inside a flow or global body, keep their
-columns, because the raw text also participates in membership. Changing a global
-body's text can change the members of a later flow.
+level inside its top-level statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. Inside a flow or global
+body, keep their columns, because the raw text also participates in membership.
+In a flow, mermaid.js reads the text of such a block, without the whitespace at
+its ends, as a node of the flow, with the columns of its later lines, so the
+indentation of the later lines, and a run of empty lines, a line of whitespace
+only, and a directive line between two lines of text, stay as written there,
+since the node holds them; a line that starts with `%%` there is a line of text
+of the node. The indentation of the first line of text and the empty lines, the
+lines of whitespace only, and the directive lines at the start and the end of
+the block are no part of the node:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the first line
+and those directive lines one level deeper than the line that opens the block
+and leaves out those empty lines, and the released version keeps them as
+written, which rule 1 does not give. A directive that is not closed is read and
+printed as in [Multi-line values](./flowchart.md#multi-line-values) of
+flowchart: what follows it goes on its line and stays as written, the line of
+the directive is printed as any other directive line of the block, and the
+released version keeps that line where it is written in a flow, which rule 1
+does not give. In a global body, the text of such a block decides the members of
+a later flow (a text `X` leaves the node `X` out of a later flow that holds it),
+but none of its whitespace does, so rule 1 puts all its lines one level deeper
+than the line that opens the block and gives its empty lines the row Blank
+lines, and the released version keeps its columns and its empty lines as
+written, which rule 1 does not give.
 
-[fixture: accessibility/global-description-membership-kept]
+[fixture: accessibility/global-description-membership-kept] [fixture:
+accessibility/flow-description-directive-lines-at-the-ends-kept] [fixture:
+accessibility/flow-description-blank-lines-at-the-ends-kept] [fixture:
+accessibility/flow-description-unclosed-directive-line-kept] [fixture:
+accessibility/global-description-blank-lines-kept]
 
 A closed description brace on its own line aligns with `accDescr`, whether
 written at column zero or indented. A separate `}` aligns with its statement.
@@ -1852,6 +1915,35 @@ agentflow-beta TB
     Title after directive
   A["Continuation"]
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: accessibility/block-trailing-whitespace] [fixture:
+accessibility/block-trailing-tab] [fixture:
+accessibility/block-trailing-before-comment-line] [fixture:
+accessibility/block-trailing-before-directive-line] [fixture:
+accessibility/block-trailing-before-closed-directive] [fixture:
+accessibility/block-trailing-semicolon] [fixture:
+accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
+agentflow no-break-space-at-line-ends] [test: accessibility blocks: agentflow
+whitespace-before-line-separators-kept]
 
 ### Multiline statements and values
 

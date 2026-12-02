@@ -436,8 +436,11 @@ pie
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces, body lines stand one step inside the
-statement. The keyword and opener use one ordinary space, even when written
-touching. Prettier puts one space before the opening brace of a block, so
+statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+level: mermaid.js reads these lines without their indentation, so they are lines
+inside a block, one level deeper than the line that opens it. The keyword and
+opener use one ordinary space, even when written touching. Prettier puts one
+space before the opening brace of a block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one-space
 gap between `accDescr` and `{`. A gap made only of whitespace has that form even
 across line breaks. Protected trivia and semicolon layouts keep their gaps.
@@ -458,16 +461,35 @@ description empty or just `D`, respectively (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
 statement. Keep line breaks and interior blank lines, and the whitespace at the
-end of each line of text except the last one. Rule 1 keeps the line breaks
-between the lines of text, since mermaid.js keeps them in the value and joining
-two lines changes the description, and the row Blank lines of rule 1 gives the
-empty lines among them: a run of them becomes one, and none stands at the start
-or the end of the block. The released version keeps a run of empty lines and the
-empty lines at the start and the end of the block as written, which that row
-does not give. A line of whitespace only becomes an empty line. The whitespace
-at the end of the last line of text is dropped where the closer stands on a line
-of its own, and is printed as one space where the closer follows it on that
-line. A separate `}` aligns with its statement.
+end of each line of text except the last one. Rule 1 gives the end of a line the
+form none, but a version that counts draws a description with the spaces or tabs
+at the end of a line of text differently from one without them, so they stay as
+written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+They stay also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of a line of text,
+such as a no-break space, a form: Prettier removes it from the end of a line in
+JavaScript and keeps it in YAML and Markdown. The released version keeps it as
+written, and drops it at the end of the last line of text (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
+these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
+the line breaks between the lines of text, since mermaid.js keeps them in the
+value and joining two lines changes the description, and the row Blank lines of
+rule 1 gives the empty lines among them: a run of them becomes one, and none
+stands at the start or the end of the block. The released version keeps a run of
+empty lines and the empty lines at the start and the end of the block as
+written, which that row does not give. A line of whitespace only becomes an
+empty line. The whitespace at the end of the last line of text is dropped where
+the closer stands on a line of its own, and is printed as one space where the
+closer follows it on that line. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -500,7 +522,15 @@ pie/description-blocks/opener-comment-only-kept] [fixture:
 pie/description-blocks/opener-comment-with-text-kept] [fixture:
 pie/description-blocks/opener-comment-break-kept] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
-description-blocks/block-trailing-whitespace-closer-on-the-text-line]
+description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
+description-blocks/block-trailing-tab] [fixture:
+description-blocks/block-trailing-before-comment-line] [fixture:
+description-blocks/block-trailing-before-directive-line] [fixture:
+description-blocks/block-trailing-before-closed-directive] [fixture:
+description-blocks/block-trailing-semicolon] [fixture:
+description-blocks/block-trailing-text-on-brace-line] [test: accessibility
+blocks: pie no-break-space-at-line-ends] [test: accessibility blocks: pie
+whitespace-before-line-separators-kept]
 
 Input (escaped):
 `"pie\naccDescr {\n  first\n    second\n        }\n\"Data\":2"`.
@@ -686,7 +716,10 @@ and the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
 comment as written but for the whitespace at the end of its line, as Prettier
 prints `//    spaced   text` as written. A protected preheader prefix overrides
-ordinary alignment.
+ordinary alignment. The first column reads better than the written indentation,
+for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: pie/comments/comment-text-as-written] [fixture:
 pie/comments/comments-align] [fixture:

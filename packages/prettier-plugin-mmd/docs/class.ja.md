@@ -616,7 +616,14 @@ mermaid.js がその文字をスタイルに残し、CSS は空白として読�
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 
 クラスの本体や namespace を閉じる `}` の後の U+2028 と U+2029 は、
-mermaid.js にとって空白なので、行末の空白と一緒に落とします。
+mermaid.js にとって空白です。
+行末のそれらに、どの規則も形を与えません。
+Prettier は、それらを JavaScript では改行として読み、
+YAML と Markdown では残します。
+リリース済みの版は、行末の空白と一緒に落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 
 [test: U+2029 after the `}` of a class body]
 [test: U+2028 after the `}` of a namespace]
@@ -1203,6 +1210,14 @@ mermaid.js は、文の後のコメントの後の改行をコメントの一部
 [fixture: comments/whitespace-line-at-end-of-text-dropped]
 [fixture: comments/empty-line-after-comment-kept]
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/before-header] [fixture: directives/before-header]
+
 ### ディレクティブ
 
 行に単独のディレクティブは周りの文と同じ段に置きます。
@@ -1342,6 +1357,14 @@ U+2028 か U+2029 で先に止まらない限り、テキストの終わりま�
 [fixture: directives/unclosed-free-text-takes-the-rest]
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
+ヘッダーより前の指令の行は、1 列目に置きます。
+[書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: directives/before-header]
+
 ### 色
 
 スタイルの色は、mermaid.js の文書の例と Prettier の CSS 整形と同じく、
@@ -1440,7 +1463,9 @@ ASCII の英字、数字、`_` からなる 1 語で、
 2 語の名前（`` `A B` ``）は、2 語を空白なしで結合したものになるので、
 バッククォートを保ちます。
 ほかの文字を含む名前（`` `a-b` ``、`` `Animal Class!` ``、`` `é` ``）と、
-コメントやディレクティブのある行の名前も、バッククォートを保ちます。
+コメントやディレクティブのある行の名前も、バッククォートを保ちますが、
+[規則 3](./printed-form.ja.md#3-綴り)が、
+その名前に与えるバッククォートなしの形は、リリース済みの版が印字しません。
 ただし、U+2028 か U+2029 の後から始まるコメントやディレクティブは、
 printer が別の行に置くので、その行の名前は数えません。
 `` class `A_Car` ``、その文字、`%% c` は、`class A_Car` と、
@@ -1583,6 +1608,9 @@ classDiagram
 
 [flowchart のトップレベルの説明](./flowchart.ja.md#複数行の値)と同じく、
 `accDescr { ... }` の本文行は文より 1 段深くそろえます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
@@ -1643,6 +1671,41 @@ classDiagram
   class A~T,
   U~
 ```
+
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: multi-line-values/block-trailing-whitespace]
+[fixture: multi-line-values/block-trailing-tab]
+[fixture: multi-line-values/block-trailing-before-comment-line]
+[fixture: multi-line-values/block-trailing-before-directive-line]
+[fixture: multi-line-values/block-trailing-before-closed-directive]
+[fixture: multi-line-values/block-trailing-semicolon]
+[fixture: multi-line-values/block-trailing-text-on-brace-line]
+[test: accessibility blocks: class no-break-space-at-line-ends]
+[test: accessibility blocks: class whitespace-before-line-separators-kept]
 
 ### スタイル文の末尾のセミコロン
 

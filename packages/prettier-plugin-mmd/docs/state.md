@@ -575,7 +575,8 @@ U+2028 or U+2029 stays where it is.
 state]
 
 This holds for the `""` that mermaid.js does not read; the quotes of a floating
-note (`note "..." as ...`) are kept as written.
+note (`note "..." as ...`) are kept as written because the pinned mermaid.js
+rejects `note x as N`, the unquoted form of `note "x" as N`.
 
 [fixture: whitespace-between-tokens/floating-note-quotes-kept]
 
@@ -1133,18 +1134,27 @@ notes/html-first-line-tabs] [fixture: notes/html-first-line-zero-width]
 [fixture: notes/first-tab-markup-margin]
 
 Mermaid keeps the margins in the Db, so the Db of the printed note differs from
-the Db of the written note, but it draws the same figure. Both texts of each
-fixture of this section whose printed note differs from the written one were
-drawn with pinned mermaid.js in Chromium, after the state that the note refers
-to was declared where the fixture does not declare it, and with `handDrawnSeed`
-set, since the lines of the box of a note are random otherwise. The SVG, without
-the generated ids, and the pixels were the same, except for
-`notes/over-lines-empty-id-kept`, whose note refers to an empty id and which
-pinned mermaid.js cannot draw in either form. The tests compare the Db of the
-printed text with the margins of the notes restored from the Db of the written
-text (`stateDbForFormattingComparison` in `tests/state-note-margins.ts`). When
-the pinned mermaid.js is updated, draw both texts of each fixture again before
-the exception stays.
+the Db of the written note, but it draws the same figure. Since the Db keeps the
+margins of the later lines,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps those lines as
+written, as Prettier keeps the text inside a template literal of JavaScript, and
+the alignment of a later line is not the form that rule 1 gives. Which form the
+later lines get is a question of the list of undecided forms (D35), and the
+released alignment stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+The first line, whose margin mermaid.js trims, is a line inside a block of rule
+1, one level deeper than the line of `note`. Both texts of each fixture of this
+section whose printed note differs from the written one were drawn with pinned
+mermaid.js in Chromium, after the state that the note refers to was declared
+where the fixture does not declare it, and with `handDrawnSeed` set, since the
+lines of the box of a note are random otherwise. The SVG, without the generated
+ids, and the pixels were the same, except for `notes/over-lines-empty-id-kept`,
+whose note refers to an empty id and which pinned mermaid.js cannot draw in
+either form. The tests compare the Db of the printed text with the margins of
+the notes restored from the Db of the written text
+(`stateDbForFormattingComparison` in `tests/state-note-margins.ts`). When the
+pinned mermaid.js is updated, draw both texts of each fixture again before the
+exception stays.
 
 For example, the first line of the following note uses the configured four
 spaces. Its blank-separated later paragraphs retain their two spaces: moving
@@ -1197,7 +1207,9 @@ paragraph alignment.
 
 Notes containing comments, directives, semicolons or protected joining regions
 keep their complete bodies as written. This includes semicolon-terminated
-entities.
+entities. The first line of such a body then keeps its written margin, which
+rule 1 does not give unless that margin is one level deeper than the line of
+`note` (above).
 
 [fixture: comments/text-in-note-lines-kept] [fixture:
 notes/over-lines-directive-on-header-line] [corpus fixture:
@@ -1551,6 +1563,14 @@ stateDiagram-v2
   }
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/comment-before-the-header-at-the-first-column] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
@@ -1594,6 +1614,13 @@ stateDiagram-v2
   }
   Foo %%{init: {}}%%--> B
 ```
+
+A directive line before the header stands at the first column, which reads
+better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### Colors
 
@@ -1720,12 +1747,15 @@ stateDiagram-v2
 
 ### Multi-line values
 
-Align the lines of an `accDescr { ... }` body one step inside its statement. A
-separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
-the `{` stands on the `accDescr` line: it puts the closing line at the level of
-the opening line, as Prettier prints the closing line of a block. mermaid.js
-discards the indentation after a line feed from the description.
+Align the lines of an `accDescr { ... }` body one step inside its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
+mermaid.js reads these lines without their indentation, so they are lines inside
+a block, one level deeper than the line that opens it. A separate `}` aligns
+with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this depth when the `{` stands on the `accDescr` line: it puts the closing
+line at the level of the opening line, as Prettier prints the closing line of a
+block. mermaid.js discards the indentation after a line feed from the
+description.
 
 [fixture: multi-line-values/kept] [fixture:
 multi-line-values/accdescr-block-single-line] [fixture:
@@ -1801,6 +1831,35 @@ stateDiagram-v2
   note "line one
   line two" as N
 ```
+
+A line of text of a description block (`accDescr { … }`) may end in whitespace.
+Rule 1 gives the end of a line the form none, but every version that counts
+draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+It stays also beside a `;` that the line rule ignores, beside a directive that
+closes on the line, at the end of the text on the line of the `{`, and before a
+U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
+at the end of the last line of text are dropped, as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
+of the pinned version and the figure of every version that counts are the same
+without them. No rule gives the other whitespace at the end of the last line of
+text, such as a no-break space, a form: Prettier removes it from the end of a
+line in JavaScript and keeps it in YAML and Markdown. The released version drops
+it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
+at the end of another line of text, the figure differs as it does for spaces and
+tabs, so it stays as written.
+
+[fixture: multi-line-values/block-trailing-whitespace] [fixture:
+multi-line-values/block-trailing-tab] [fixture:
+multi-line-values/block-trailing-before-comment-line] [fixture:
+multi-line-values/block-trailing-before-directive-line] [fixture:
+multi-line-values/block-trailing-before-closed-directive] [fixture:
+multi-line-values/block-trailing-semicolon] [fixture:
+multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
+blocks: state no-break-space-at-line-ends] [test: accessibility blocks: state
+whitespace-before-line-separators-kept]
 
 ### Semicolons at the end of a style statement
 

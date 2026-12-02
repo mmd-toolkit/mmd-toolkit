@@ -730,6 +730,9 @@ Prettier は行末の空白とタブを取り除きます。
 [fixture: accessibility-statements/block-text-on-the-opening-line]
 
 本文が複数行のブロックでは、本文を文より 1 段深くします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 mermaid.js が説明から LF 後の字下げを除くためです。
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
@@ -823,6 +826,41 @@ xychart
     b
   }
 ```
+
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、ブロックを最後まで読むどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: accessibility-statements/block-trailing-whitespace]
+[fixture: accessibility-statements/block-trailing-tab]
+[fixture: accessibility-statements/block-trailing-before-comment-line]
+[fixture: accessibility-statements/block-trailing-before-directive-line]
+[fixture: accessibility-statements/block-trailing-before-closed-directive]
+[fixture: accessibility-statements/block-trailing-semicolon]
+[fixture: accessibility-statements/block-trailing-text-on-brace-line]
+[test: accessibility blocks: xychart no-break-space-at-line-ends]
+[test: accessibility blocks: xychart whitespace-before-line-separators-kept]
 
 ### 空の説明ブロック
 
@@ -919,6 +957,9 @@ mermaid.js が複数行にわたって読む文は、
 
 title、ヘッダー、軸、プロット、アクセシビリティの行の文では、
 構造部分の隙間にコメントや指令がある場合、その改行を保ちます。
+たとえば対象にする版はどれも、
+`xychart %% orientation` と次の行の `horizontal` を拒否するので、
+コメントをヘッダーの行へ移せません。
 後続の部分と独立した注釈行を、その文より 1 段深くそろえます。
 文を続ける空白は LF より前から始まる必要があるため、各隙間の最初の行の末尾と、
 その中の完全な行内の指令を保ちます。
@@ -964,6 +1005,9 @@ title、ヘッダー、軸、プロット、アクセシビリティの行の文
 
 文字列の改行と空白は値の一部なので、原文どおり保ちます。
 説明本文の行は文より 1 段深くそろえます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 Mermaid が LF 後の字下げを除くためです。
 それ以外の文字と改行は保ちます。
 
@@ -1065,6 +1109,10 @@ xychart
 Prettier がブロックの中の行をそう印字するためです。
 最後の文の後のコメント行は、その後ろに残ります。
 ヘッダーより前のコメント行は 1 列目に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 文字列、アクセシビリティのテキスト、説明ブロックの中の `%%` は、その文字です。
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement]

@@ -503,8 +503,12 @@ Prettier は CSS の `margin: 1px`、改行、
 書かれたまま残します。
 2 つの行を結ぶコメント領域を含む属性は、全体を書かれたまま残します（下を参照）。
 コメント行やディレクティブの隣の改行は残ります。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+[sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
 
 [fixture: attribute-spacing/comment-line-inside-kept]
+[fixture: attribute-spacing/comment-and-empty-line-kept]
 [fixture: attribute-spacing/directive-inside-kept]
 [fixture: attribute-spacing/comment-continuation-with-multiline-value]
 [fixture: attribute-spacing/directive-continuation-tabs]
@@ -1574,8 +1578,6 @@ ASCII 以外の文字を含む名前（`"Zoë"`）は、
 引用符を外した名前は、前の行か後の行と結ばれるためです。
 `-` で始まる名前と数の引用符には理由があります。
 対象にする版のいくつかが、引用符を外した形を拒否するためです。
-走らせた版は `"a-"` と `a-`、`"a--b"` と `a--b` を同じに読むので、
-それらの名前の引用符は理由なしに残し、その行は一覧（D04）にあります。
 
 [fixture: entities/plain-names-without-quotes]
 [fixture: entities/hyphenated-names-without-quotes]
@@ -1583,6 +1585,15 @@ ASCII 以外の文字を含む名前（`"Zoë"`）は、
 [fixture: entities/name-with-dot-kept]
 [fixture: entities/names-next-to-a-direction-line]
 [fixture: entities/names-kept]
+
+関係の左側で末尾に `-` がある名前は、
+[規則 3](./printed-form.ja.md#3-綴り)の直しにより引用符を保ちます。
+引用符がないと、名前が関係の線に連なって見えるためです。
+
+[fixture: entities/left-name-with-a-trailing-dash]
+
+走らせた版は `"a--b"` と `a--b` を同じに読むので、
+その名前の引用符は理由なしに残し、その行は一覧（D04）にあります。
 
 実体の部分の間にあるディレクティブは、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
@@ -1852,8 +1863,12 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 
 ディレクティブやコメント行がある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+[sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
 
 [fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/comment-and-empty-line-kept]
 
 入力
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
@@ -2118,6 +2133,9 @@ Db は両端の空白を持たないからです。
 
 通常の `accDescr { ... }` ブロックの後続の本文行は、文の内側に 1 段字下げし、
 LF 直後の ASCII 空白とタブだけを置き換えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 説明の設定関数がこの字下げを捨てるためです。
 改行とディレクティブの内部は保ちます。
 段と、
@@ -2236,11 +2254,10 @@ agentflow、usecase に合わせます。
 
 コメントやディレクティブがあるブロックは、改行と完全な内容を保ち、
 普通の独立した注釈類はブロックの内側にそろえます。
-規則 1 は、ブロックの境界にあるこれらのコメント行の段を決めないので、
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がその段を決めます。
-[flowchart](./flowchart.ja.md#複数行の値)は、
-本文のないブロックのコメント行をそのまま残し、
-ブロックの内側に 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、これらのコメント行を、
+Db が字下げを持たないブロックの中の行として、ブロックの内側に 1 段深く置きます。
+本文のないブロックでも同じで、
+[flowchart](./flowchart.ja.md#複数行の値)も同じです。
 `}` は `accDescr` と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 開始の `{` が文と同じ行にある場合に、
@@ -2413,6 +2430,41 @@ accTitle: direction BT
   end
 ```
 
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
+行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
+それらは書かれたまま残ります。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+その空白は、行の規則が無視する `;` のそばや、その行で閉じる指令のそばや、
+`{` と同じ行のテキストの終わりでも、U+2028 や U+2029 の前でも、
+書かれたまま残ります。
+U+2028 と U+2029 は、テキストの行を終わらせません。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+
+[fixture: accessibility-statements/block-trailing-whitespace]
+[fixture: accessibility-statements/block-trailing-tab]
+[fixture: accessibility-statements/block-trailing-before-comment-line]
+[fixture: accessibility-statements/block-trailing-before-directive-line]
+[fixture: accessibility-statements/block-trailing-before-closed-directive]
+[fixture: accessibility-statements/block-trailing-semicolon]
+[fixture: accessibility-statements/block-trailing-text-on-brace-line]
+[test: accessibility blocks: er no-break-space-at-line-ends]
+[test: accessibility blocks: er whitespace-before-line-separators-kept]
+
 ### コメント
 
 コメント行、つまり行頭の `%%` は、周りの文と同じ段に置き、
@@ -2430,6 +2482,10 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: comments/last-in-body] [fixture: comments/text-kept]
 
 ヘッダーより前のコメント行は 1 桁目に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 
 [fixture: comments/before-header]
 

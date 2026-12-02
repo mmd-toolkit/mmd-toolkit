@@ -2918,6 +2918,9 @@ treemap、treeview は、文と同じ段に置きます。
 
 保護された注釈とセミコロンの配置では、隙間を保ちます。
 通常の説明本文と独立したコメント行は文より 1 段深くそろえます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 Db で LF 後の字下げが取り除かれるためです。
 テキストのあるブロックの行の間のディレクティブの行も、文より 1 段深く置きます。
 [quadrant](./quadrant.ja.md#title-とアクセシビリティの文)も、
@@ -2925,6 +2928,31 @@ Db で LF 後の字下げが取り除かれるためです。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
+規則 1 は行末にあたる所に空白を与えず、固定した版の Db も、数える版の図も、
+テキストの行末の空白とタブがなくても変わりません。
+そのため規則 1 の形は空白とタブのない形で、
+リリース済みの版はその空白とタブを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+リリース済みの版は、その空白とタブを、
+他の規則と出会う場所でも書かれたまま残します。
+その場所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -2937,11 +2965,10 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 ディレクティブと共有処理で取り除かれるコメント領域は、
 ディレクティブだけを含むブロックでも原文全体を保ちます。
 注釈は共有の継続行の配置を保ちます。
-規則 1 は、説明ブロックの境界にあるコメント行の段を決めません。
-コメント行だけのブロックでは、規則 2 が境界のコメント行の段を決めます。
-[flowchart](./flowchart.ja.md#複数行の値)は、
-本文のないブロックのコメント行をそのまま残し、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+コメント行だけのブロックでも、説明ブロックのコメント行を、
 ブロックの内側に 1 段深く置きます。
+Db が字下げを持たない、ブロックの中の行だからです。
 `}` は `accDescr` と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
@@ -2967,6 +2994,14 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: wardley/accessibility/description-directive-only]
 [fixture: wardley/accessibility/block-trailing-whitespace]
 [fixture: wardley/accessibility/block-trailing-whitespace-closer-on-the-text-line]
+[fixture: accessibility/block-trailing-tab]
+[fixture: accessibility/block-trailing-before-comment-line]
+[fixture: accessibility/block-trailing-before-directive-line]
+[fixture: accessibility/block-trailing-before-closed-directive]
+[fixture: accessibility/block-trailing-semicolon]
+[fixture: accessibility/block-trailing-text-on-brace-line]
+[test: accessibility blocks: wardley no-break-space-at-line-ends]
+[test: accessibility blocks: wardley whitespace-before-line-separators-kept]
 [fixture: wardley/accessibility/description-directive-line]
 
 入力（エスケープ表記）:
@@ -3224,6 +3259,10 @@ wardley-beta
 ### コメント
 
 普通の独立コメントは所属する本文の段、見出し前は第 1 列に揃えます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。

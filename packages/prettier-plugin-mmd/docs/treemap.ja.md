@@ -1073,6 +1073,11 @@ section か leaf が直後に続くときは、行を書かれたまま残しま
 その下の行は 1 段深いままにします。
 行頭から始まる title はそのまま行頭に置き、
 ヘッダーと同じ行に続く title（`treemaptitle T`）は次の行の行頭に移します。
+ヘッダーとの行の分離は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[ER 図](./er.ja.md#1-行に-1-文)と
+[Gantt チャート](./gantt.ja.md#1-行に-1-文)も、
+ヘッダーと同じ行に書かれた文を自分の行に印字します。
 treemap を持つ最初の版は、字下げされた title、`accTitle`、
 `accDescr` を拒否します。
 それ以降の版は、行頭の同じ文も 1 段深い同じ文も受け付け、同じに描きます。
@@ -1202,6 +1207,9 @@ Prettier は `class A{}` を `class A {}` と印字します。
 コメントやディレクティブの中身と境界、内部の空行は保ちます。
 本文行は文より 1 段深くそろえます。
 Mermaid が説明から LF 後の字下げを除くためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
+それを開く行より 1 段深く置くからです。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
 その間の空行は、規則 1 の「空行」の行が与えます。
@@ -1278,6 +1286,43 @@ accDescr {
 }
   "AfterDescription": 3
 ```
+
+説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
+規則 1 は行末にあたる所に空白を与えず、固定した版の Db も、数える版の図も、
+テキストの行末の空白とタブがなくても変わりません。
+そのため規則 1 の形は空白とタブのない形で、
+リリース済みの版はその空白とタブを書かれたまま残し、
+これは規則 1 が与える形ではありません。
+詳しくは
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+リリース済みの版は、その空白とタブを、
+他の規則と出会う場所でも書かれたまま残します。
+その場所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+を参照してください。
+テキストの最後の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
+それらがなくても変わりません。
+ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
+どの規則も形を与えません。
+Prettier は、それを JavaScript では行末から取り除き、
+YAML と Markdown では残します。
+リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+
+[fixture: description-blocks/block-trailing-whitespace]
+[fixture: description-blocks/block-trailing-tab]
+[fixture: description-blocks/block-trailing-before-comment-line]
+[fixture: description-blocks/block-trailing-before-directive-line]
+[fixture: description-blocks/block-trailing-before-closed-directive]
+[fixture: description-blocks/block-trailing-semicolon]
+[fixture: description-blocks/block-trailing-text-on-brace-line]
+[test: accessibility blocks: treemap no-break-space-at-line-ends]
+[test: accessibility blocks: treemap whitespace-before-line-separators-kept]
 
 ### Long lines
 
@@ -1376,6 +1421,10 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 [fixture: treemap/comments/aligned-zero]
 
 見出しの前のコメントと、文のない本文のコメントは第 1 列に置きます。
+[ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 
 [fixture: treemap/prefix/comment] [fixture: treemap/comments/only-comments]
 
