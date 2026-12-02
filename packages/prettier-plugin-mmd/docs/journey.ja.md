@@ -166,8 +166,13 @@ mermaid.js の行の規則は、`style`、その後の `:`、
 一方の形がもう一方の 2 倍以上書かれるならその形を印字するという規定で、
 数えたタスクのコロン 10
 個はすべて前に空白がありません（[タスクのデータ](#タスクのデータ)）。
+タスクのデータが残す余白は、コロンの直前の 2 つ以上の空白かタブで、
+`A ; : 5` でそこに立つのは `;` の後の空白 1 つだけなので、
+このタスクは余白を持ちません。
 
 [fixture: statements-one-per-line/ignored-semicolon-before-task-colon]
+[fixture: statements-one-per-line/ignored-semicolon-before-padded-task-colon]
+[fixture: statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
 
 入力
 ([statements-one-per-line/description-block-then-task-input.mmd](../tests/fixtures/journey/statements-one-per-line/description-block-then-task-input.mmd)):

@@ -163,9 +163,13 @@ colon its touching form by step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is), which says
 that where one form is written at least twice as often as the other, that form
 is printed, and the ten counted task colons all have no space before them (see
-[Task data](#task-data)).
+[Task data](#task-data)). The padding that Task data keeps is two spaces or
+tabs, or more, directly before the colon, and in `A ; : 5` only the one space
+after the `;` stands there, so the task is not padded.
 
-[fixture: statements-one-per-line/ignored-semicolon-before-task-colon]
+[fixture: statements-one-per-line/ignored-semicolon-before-task-colon] [fixture:
+statements-one-per-line/ignored-semicolon-before-padded-task-colon] [fixture:
+statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
 
 Input
 ([statements-one-per-line/description-block-then-task-input.mmd](../tests/fixtures/journey/statements-one-per-line/description-block-then-task-input.mmd)):

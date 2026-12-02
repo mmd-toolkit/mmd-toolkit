@@ -835,13 +835,6 @@ before an edge id] [test: U+2028 after a `;` and a space before an edge id]
 [test: U+2029 after a `;` before an edge id] [test: U+2029 after a `;` and a
 space before an edge id]
 
-In `A[style:#x];e1@-->B`, the gap before the edge id is printed `; ` because
-some versions that count reject `A[style:#x];e1@--> B`: the line rule removes
-the `;`, leaving no space between the shape and the edge id (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-
-[fixture: semicolons/ignored-semicolon-before-edge-id-touching]
-
 A `;` that ends a `style` or `classDef` statement and stands after a U+2028 or
 U+2029 that follows the statement on its line, with only whitespace and line
 feeds between them, stays where a comment line follows its line, for the reason
