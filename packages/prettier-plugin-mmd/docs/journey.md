@@ -147,6 +147,12 @@ statement starts, and stands on a line of its own too.
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
 A directive between two statements on a line moves with the statement after it.
+The nonempty one-line description block before the directive takes the colon
+form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
+used at least twice as often as any other in the examples of the pinned
+mermaid.js: these examples use the colon three times and a one-line block never
+(see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: statements-one-per-line/directive-after-statement]
 

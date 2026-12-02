@@ -2468,9 +2468,13 @@ Prettier が `x = { }` を `x = {}`
 [fixture: description-blocks/block-empty]
 [fixture: description-blocks/block-ignored-semicolon-interior]
 
-波括弧を残すブロックは、`accDescr` と `{` の間を、
-元が接していても空白 1 つにします。
-キーワードと本文の開始を見分けやすくするためです。
+波括弧を残すブロックは、`accDescr` と `{` の間を、元が接していても、
+キーワードと本文の開始を見分けやすくするために空白 1 つにしますが、
+`accDescr%%{init: {}}%%{│}` には、
+固定した mermaid.js の文書で他のどの綴りより 2 倍以上多い綴りを選ぶ
+[規則 3](./printed-form.ja.md#3-綴り)が、
+コロンの説明が 3 例で同じ内容の 1 行ブロックが 0 例なので
+`accDescr%%{init: {}}%%: │` を与え、リリース済みの版はこの形を印字しません。
 `accDescr` と `{` の間の普通の空白は、
 Prettier がブロックの開始波括弧の前に置く、空白 1 つに寄せます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。

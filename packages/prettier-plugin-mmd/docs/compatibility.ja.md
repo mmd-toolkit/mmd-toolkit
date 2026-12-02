@@ -5760,7 +5760,10 @@ mermaid.js は、`accDescr {text}` と `accDescr: text` を、
 ブロック図は空のブロックだけを受理し、ishikawa 図は両方の形をノードとして読み、
 説明に本文を与えず、イベントモデリング図はトークンを書かれたまま格納するため、
 説明が一方では ` accDescr {a}`、他方では ` accDescr: a` になります。
-本文が 1 行のブロックは、コロンの形で独立した行に印字します。
+本文が 1 行のブロックは、
+例がほかのどの形の 2 倍以上使う綴りを取る
+[規則 3](./printed-form.ja.md#3-綴り)により、
+コロンの形で独立した行に印字します。
 `accDescr {a}`、`accDescr { a }`、`accDescr{ a }` は、`accDescr: a` になります。
 [ER 図](./er.ja.md#1-行に-1-文) と [sequence 図](./sequence.ja.md#1-行に-1-文)
 は、各文を独立した行に印字します。
@@ -5831,6 +5834,7 @@ flowchart、agentflow、swimlane の `accDescr%%{init: {}}%%: c` は、
 同じ説明を持つ同じ図に描かれます。
 したがって、もう一方の形の空白を求める版はありません。
 
+[fixture: class/multi-line-values/block-text-on-one-line-padded]
 [fixture: class/multi-line-values/block-with-directive-before-the-text]
 [fixture: class/multi-line-values/colon-with-directive-before-the-text]
 [fixture: pie/accessibility-lines/block-with-directive-before-the-text]
@@ -5876,7 +5880,9 @@ flowchart、agentflow、swimlane の `accDescr%%{init: {}}%%: c` は、
 改行、`direction` との分離、treeView の箱の文字を調べるときは、
 ディレクティブとそれが取り除く空白を除いた後の図のテキストを読みます。
 そのため、閉じたディレクティブの中の改行や箱の文字は、
-波かっこを残す理由になりません。
+波かっこを残す理由にならず、[規則 3](./printed-form.ja.md#3-綴り)が、
+残りの 1 行の説明に、
+上で数えた例がほかのどの形の 2 倍以上使うコロンの綴りを与えます。
 ブロックが 1 行にあるかを判断するときは、
 開き波かっこの前のディレクティブにも同じ規則を適用します。
 
@@ -5887,11 +5893,14 @@ flowchart、agentflow、swimlane の `accDescr%%{init: {}}%%: c` は、
 [test: accessibility blocks: pie separator-inside-directive-converted]
 
 閉じ波かっこの後の共通コメント領域は、図が文を読む前に取り除かれるため、
+[規則 3](./printed-form.ja.md#3-綴り)が、
+上で数えた例がほかのどの形の 2 倍以上使う綴りとして与える、
 コロンの形への変換を妨げません。
 波かっこの後で行の規則が無視する `;` も後続の文としては数えず、
 書かれた `;` は説明の後に残します。
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
+[test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
 
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
@@ -5923,7 +5932,9 @@ treemap と treeView の図は、
 1 回で置き換わります。
 1 回目はブロックのまま、2 回目にコロンの形になる、ということはありません。
 ブロックが終わる行が文を同じ行に保つ行のとき（`} B["x;y"]`）は、
-ブロックのままです。
+対象にする版の mermaid.js はどれも flowchart の行 `accDescr: d B["x;y"]` を、
+説明が `d B["x;y"]` で頂点 `B` がないものとして読み、
+ブロックなら説明が `d` で頂点 `B` があるため、ブロックのままです。
 文を同じ行に保つ行のブロックは、その行の最後の文で、後ろに空白、コメント、
 ディレクティブだけが続く場合に、コロンの形で印字します。
 `A --> B; accDescr {a;b}` は `A --> B; accDescr: a;b` になり、
@@ -5943,7 +5954,9 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 `accDescr {x} activate A; %% c`、railroad 図の `accDescr {x} r = "a"; %% c`）。
 枝の文字で描く treeView 図（箱）では、
 キーワードの前とキーワードと `{` の間の描画の文字は、印字せずに描き直すため、
-それらの文字があることは、ブロックを残す理由になりません。
+それらの文字があることは、ブロックを残す理由にならず、
+[規則 3](./printed-form.ja.md#3-綴り)が、空でない 1 行の説明に、
+上で数えた例がほかのどの形の 2 倍以上使うコロンの綴りを与えます。
 
 [fixture: architecture/description-blocks/block-then-comment]
 [fixture: cynefin/description-blocks/block-then-comment]
@@ -6049,7 +6062,12 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [`;` を含む行](#-を含む行)を参照してください。
   C4 でブロックが空のブロックの隣にある行も、そのような行です。
   このようなブロックをコロンの形で印字するのは、ブロックが 1 行にあり、
-  その行が文を同じ行に保つ行でない場合だけです。
+  その行が文を同じ行に保つ行でない場合だけで、
+  flowchart では対象にする版の mermaid.js はどれも
+  `accDescr: %%{init: {}}%%a;b A` を、
+  説明が `a;b A` で頂点 `A` がないものとして読み、
+  `accDescr { %%{init: {}}%% a;b } A` なら説明が `a;b` で頂点 `A`
+  があるためです。
   それ以外ではブロックの形で印字し、2 回目の整形でも変わりません。
 
   [fixture: flowchart/accessibility-lines/block-with-directive-before-the-text-over-lines]
@@ -6178,9 +6196,20 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [test: flowchart PS semicolon inside block]
 
   ブロックの前の文が別の行に印字されるとき、または規則が、
-  どちらの形でも同じ `;` を無視するときは、ブロックをコロンの形で印字します。
+  どちらの形でも同じ `;` を無視するときは、次の場合を除いて、
+  上で数えた例がほかのどの形の 2 倍以上使う綴りを取る
+  [規則 3](./printed-form.ja.md#3-綴り)により、
+  ブロックをコロンの形で印字します。
+  flowchart の `A["style:#x"]; accDescr {d;e}` では、
+  波かっこが説明の範囲を示し、`A["style:#x"]; accDescr: d;e` では、
+  同じ行がすでに `;` で文を区切っているため、
+  `d;e` の中の `;` も文の区切りに見えます。
+  この形は、AGENTS.md の項目 4 が、
+  同じ図を描くほかの形より読みにくい形を与える規則について定めるとおり、
+  [規則 3](./printed-form.ja.md#3-綴り)の形を訂正するものです。
 
   [fixture: flowchart/accessibility-lines/block-text-semicolon-after-plain-text-converted]
+  [fixture: flowchart/accessibility-lines/block-semicolon-after-statement-separator-extent-kept]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-statement-after-brace]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-no-following-statement]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-on-closing-line]
@@ -6286,10 +6315,13 @@ architecture、packet、radar、railroad、cynefin、wardley、info の各図は
 そのため、`}` の後にコメントがあるブロックは、
 pie 図と gitGraph ではテキストの両端に空白を足したブロックのまま残し、
 `%%` をテキストの一部として読む図種でもブロックのまま残し、
-ほかの図種ではコロンの形で印字します。
+info を含むほかの図種では、空でない 1 行の説明を、
+上で数えた例がほかのどの形の 2 倍以上使う綴りを取る
+[規則 3](./printed-form.ja.md#3-綴り)により、コロンの綴りにします。
 
 [fixture: pie/description-blocks/block-then-comment]
 [fixture: gitgraph/title-and-common-values/block-then-comment-kept]
+[fixture: info/comments/comments-inline]
 
 ### テキストの引用符
 

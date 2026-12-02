@@ -164,6 +164,14 @@ event の前に書かれたときは、
 [fixture: statements-one-per-line/empty-description-block-then-event]
 
 行の上で 2 つの文の間にある指令は、後ろの文と一緒に移ります。
+指令の前にある、空でない 1 行の説明ブロックは、
+[規則 3](./printed-form.md#3-a-spelling)によってコロンの形にします。
+この規則は、固定された mermaid.js の例で、
+ほかのどの形よりも 2 倍以上使われる綴りを選びます。
+例はコロンの形を 3 回使い、1 行のブロックは使っていません。
+数え方は、
+[1 行の説明ブロック](./compatibility.md#a-description-block-on-one-line)
+を参照してください。
 
 [fixture: statements-one-per-line/directive-after-statement]
 
@@ -1669,6 +1677,14 @@ Prettier がブロックの中の行をそう印字するためです。
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+指令の前にある、空でない 1 行の説明ブロックは、
+[規則 3](./printed-form.md#3-a-spelling)によってコロンの形にします。
+この規則は、固定された mermaid.js の例で、
+ほかのどの形よりも 2 倍以上使われる綴りを選びます。
+例はコロンの形を 3 回使い、1 行のブロックは使っていません。
+数え方は、
+[1 行の説明ブロック](./compatibility.md#a-description-block-on-one-line)
+を参照してください。
 
 [fixture: timeline/directives/whitespace-on-both-sides-collapsed]
 
