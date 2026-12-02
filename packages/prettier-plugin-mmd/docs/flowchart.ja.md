@@ -3622,9 +3622,11 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 [fixture: direction/header-tb-with-direction-statement]
 [fixture: direction/header-td-kept]
 [fixture: direction/header-tb-unlinked-subgraph-kept]
+[fixture: direction/header-graph-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-linked-out]
 [fixture: direction/header-tb-link-to-subgraph-id-kept]
 [fixture: direction/header-tb-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-graph-tb-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-tb-nested-inner-unlinked-kept]
 [fixture: direction/header-tb-nested-inner-linked]
 [fixture: direction/header-tb-subgraph-own-direction]
@@ -3659,7 +3661,9 @@ mermaid.js の文書の例は、方向のない見出しを 1 回（設定の頁
 [fixture: direction/header-graph-no-direction-kept]
 [fixture: direction/header-elk-no-direction-kept]
 [fixture: direction/header-no-direction-unlinked-subgraph-kept]
+[fixture: direction/header-graph-no-direction-unlinked-subgraph-kept]
 [fixture: direction/header-no-direction-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 `direction` の文は書かれたまま残します。
