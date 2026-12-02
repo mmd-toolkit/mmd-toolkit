@@ -165,8 +165,8 @@ Contents:
 
 - A review that read only the diff of the last commit, not the whole change.
 - A search for "until it is decided" that took 「決まるまで」 only and
-  left「決めるまで」 and 「公開済みの版」 in the Japanese documents; a search of
-  each line that missed "No rule gives" split over two lines.
+  left 「決めるまで」 and 「公開済みの版」 in the Japanese documents; a search
+  of each line that missed "No rule gives" split over two lines.
 - A review that did not list the premises `B; end; A@{` and a line that
   continues the statement before it.
 - A phrase flagged in the pie document only, where the printed-form document and
