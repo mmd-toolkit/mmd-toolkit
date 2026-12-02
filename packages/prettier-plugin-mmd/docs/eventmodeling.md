@@ -354,8 +354,7 @@ and U+2029. Before a comment,
 for a wide space, as under [Comments](#comments). For a wide space after a
 comment, and for U+2028 and U+2029, no rule gives that form: no other diagram
 type has a type tag, and the printers that [Comments](#comments) cites print
-these characters before a comment differently. The released form stays until it
-is decided (see
+these characters before a comment differently. One space is printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
