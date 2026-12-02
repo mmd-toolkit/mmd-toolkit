@@ -1792,6 +1792,22 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 after the `end` of a block of a sequence diagram]
   [test: U+2029 and whitespace around it after the last `end` of a sequence diagram]
 
+- 文と、そのブロックの `end` の間（`end` が自分の行に置かれるとき。
+  `end` のコメントが `#;` で終わるときも同じです）。
+  `accDescr {style: x}`、U+2029、`end #;` は、
+  `accDescr: style: x` と `end #;` をそれぞれの行に印字し、文字は落とします。
+  `end` にコメントがないときや、`%%` のコメントのときと同じです。
+  mermaid.js はそこでこの文字を空白として読むからです。
+
+  [test: U+2029 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own]
+  [test: U+2028 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own]
+  [test: a space and U+2029 between an accDescr block and an end whose comment ends in `#;`]
+  [test: U+2029 between an accDescr block over lines and an end whose comment ends in `#;`]
+  [test: U+2028 between an accDescr block over lines and an end whose comment ends in `#;`]
+  [test: U+2029 between an accDescr block and an end whose comment ends in `#;`, in a block in a block]
+  [test: U+2029 between an accDescr block and an end without a comment]
+  [test: U+2029 between an accDescr block and an end with a `%%` comment]
+
 - 文の 2 つの部分の間（すべての図種）。
   間の空白に U+2028 か U+2029 があるときは、書かれたまま残します。
   この文字は、
