@@ -2091,13 +2091,16 @@ Prettier にない種類の隙間には、
 ただし、1行に書いたデータブロックは、その行が`printWidth`より広く、
 [データブロック](#metadata-blocks)の条件を満たすときに、複数行で印字します。
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
-明示的に分けた文、反復と原文の順序を保ちます。
+明示的に分けた文、反復と原文の順序を保ち、繰り返す辺は、
+この図種で対象にするすべての版が 2 つの `A --> B` 文を 2 本の辺として描き、
+片方を削ると 1 本になるので残します。
 agentflowの振り分け、生成ID、完了順のコンテナーでは順序が観測できます。
 Dbの正規化で等しくても、ドメインの形、数値やプロトタイプ名のオペランド、
 実体参照、HTML、診断に関わる綴りを保ちます。
 
 [fixture: chains-and-line-wrapping/long-chain]
 [fixture: chains-and-line-wrapping/order-repeated]
+[fixture: chains-and-line-wrapping/repeated-edges]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA[first]\nA[second]"`。
 

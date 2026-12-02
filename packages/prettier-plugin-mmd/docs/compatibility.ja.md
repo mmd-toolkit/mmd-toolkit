@@ -10430,10 +10430,14 @@ CR/LFとMarkdownも共通のホスト処理に従います。
 usecase は書かれた AST に従います。
 境界の所属、端点の出現、矢印と id の境界、宣言と更新の役割、
 原文の順序を解決後の Db から作り直しません。
+同じ `A --> B` 文が 2 つある場合、この図種で対象にするすべての版は、
+2 本の関連を描き、片方を削除すると 1 本になるためです。
 本文の字下げは構造の表示なので `tabWidth: 0` は 0 のままです。
 保護条件付きの YAML は共有の最小幅 1 を保ちます。
 `A --order` は `A --o rder`、`A -- order` は端点全体を保ちます。
 [usecase の規則](./usecase.ja.md)を参照してください。
+
+[fixture: usecase/multiline-values-and-order/repeated-order]
 
 [fixture: usecase/arrow-id-boundaries/circle-prefix-suffixes]
 [fixture: usecase/indentation/indent-zero]
@@ -10820,8 +10824,10 @@ C4 の検出、
 [packet の規則](./packet.ja.md)は、
 見出しの名前を書かれたまま保ち（[見出しの名前](#ヘッダーの名前)を参照）、
 範囲指定・単一位置指定・相対指定の 3 形式を保ちます。
-公開行から block を再構成せず、公開上限後の出現も除きません。
-同じ label は別々に残し、空の共通代入も残します。
+公開行から block を再構成せず、公開上限後の出現も除かず、同じ label は、
+この図種で対象にするすべての版が各位置に別々の block を描き、
+出現を 1 つ削除すると描かれる block が 1 つ減るため、別々に残します。
+空の共通代入も残します。
 空 title の削除は、それ以前の title を復活させ得るためです。
 label の余白、エスケープ、HTML、実体参照と物理的な継続列は、
 書き換えが Db を変え得るため保ちます。
@@ -10829,6 +10835,8 @@ label の余白、エスケープ、HTML、実体参照と物理的な継続列�
 [同じに描かれる綴り](#同じに描かれる綴り)に従って `"` で囲んで印字します。
 数値は倍精度浮動小数点数で丸め・桁あふれしても原綴です。
 指数・Infinity は packet の構文ではありません。
+
+[corpus fixture: packet/db-same-label]
 
 [fixture: packet/block-forms-and-order/block-three-forms]
 [fixture: packet/block-forms-and-order/keep-interleaving]

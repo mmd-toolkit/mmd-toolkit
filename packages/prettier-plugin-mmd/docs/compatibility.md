@@ -10249,10 +10249,14 @@ agentflow Markdown: null style host limitation]
 
 Usecase follows its written AST: boundary membership, endpoint occurrences,
 arrow/id boundaries, declaration/update roles and source order are not rebuilt
-from the resolved Db. Body indentation is structural presentation, so
-`tabWidth: 0` stays zero; guarded YAML retains the shared minimum of one.
-`A --order` prints `A --o rder`, while `A -- order` keeps its complete target.
-See the [usecase rules](./usecase.md).
+from the resolved Db, since every version that counts of this diagram type draws
+two associations for two identical `A --> B` statements, and deleting either
+leaves only one. Body indentation is structural presentation, so `tabWidth: 0`
+stays zero; guarded YAML retains the shared minimum of one. `A --order` prints
+`A --o rder`, while `A -- order` keeps its complete target. See the
+[usecase rules](./usecase.md).
+
+[fixture: usecase/multiline-values-and-order/repeated-order]
 
 [fixture: usecase/arrow-id-boundaries/circle-prefix-suffixes] [fixture:
 usecase/indentation/indent-zero] [fixture:
@@ -10612,14 +10616,18 @@ info/div-bare-before-header-ls] [test: info Markdown: rejected]
 The [packet rules](./packet.md) keep the header name as written (see
 [The names of a header](#the-names-of-a-header)) and all three block forms:
 range, single and relative. Never reconstruct blocks from published rows or
-remove occurrences after the publication cap. Repeated labels stay separate, and
-empty common assignments remain: deleting an empty title can restore an earlier
+remove occurrences after the publication cap; repeated labels stay separate
+because every version that counts of this diagram type draws separate blocks at
+their positions, and deleting one of the occurrences removes a drawn block.
+Empty common assignments remain: deleting an empty title can restore an earlier
 title. Labels retain padding, escapes, HTML, entities and physical continuation
 columns because rewriting these can change the Db; a label between `'` is
 printed between `"` as under
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same). Numeric
 digits remain written even when double conversion rounds or overflows them;
 exponent/Infinity output is not packet syntax.
+
+[corpus fixture: packet/db-same-label]
 
 [fixture: packet/block-forms-and-order/block-three-forms] [fixture:
 packet/block-forms-and-order/keep-interleaving] [fixture:
