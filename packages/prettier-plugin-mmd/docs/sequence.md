@@ -2062,15 +2062,19 @@ since its text includes indentation. Joining regions also stay as written: every
 version that counts accepts `accDescr`, U+2028, `%% c`, a line break, and
 `{ D }`, but rejects the same text with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-A line break stays where joining it, with one space or with nothing, could
-change which `;` the line rule ignores (`style ->>`, a line break, and
-`B: x:#y;` is drawn with another message when joined; see
+A message `A->>B: x`, U+2028, `%% c`, a line break, and `C->>D: y` are one
+message, and every version that counts draws another figure when a space or a
+line break stands in place of the U+2028. A line break stays where joining it,
+with one space or with nothing, could change which `;` the line rule ignores
+(`style ->>`, a line break, and `B: x:#y;` is drawn with another message when
+joined; see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and where a `;` decides the end of the last line; any other line break is joined
 as usual, also in a statement that holds a `;`.
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept] [test: sequence
-keeps a comment region before a description opener]
+keeps a comment region before a description opener] [test: a `%%` comment line
+after U+2028 after a message with one space, which joins the next line]
 
 A `;` alone does not prevent joining.
 

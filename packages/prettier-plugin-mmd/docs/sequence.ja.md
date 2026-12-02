@@ -2120,6 +2120,8 @@ U+2028 を空白 1 つに替えると拒否するからです。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
+メッセージ `A->>B: x`、U+2028、`%% c`、改行、`C->>D: y` は 1 つのメッセージで、
+U+2028 を空白 1 つか改行に替えると、数える版はどれも違う図を描きます。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、
 最後の行の終わりを `;` が決める場合は、その改行を残します。
@@ -2131,6 +2133,7 @@ U+2028 を空白 1 つに替えると拒否するからです。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [test: sequence keeps a comment region before a description opener]
+[test: a `%%` comment line after U+2028 after a message with one space, which joins the next line]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
