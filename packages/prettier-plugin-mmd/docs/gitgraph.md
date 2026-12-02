@@ -728,7 +728,10 @@ of a comment, which stays too, is not the form of
 out, as Prettier does at the end of every line. Native comments keep LS/PS as
 content; strings/blocks own percent text while line values stop before it.
 Common removed regions retain complete source spans. Retained prefixes override
-ordinary alignment.
+ordinary alignment. The first column reads better than the written indentation,
+for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: gitgraph/comments/comment-text-as-written] [fixture:
 gitgraph/comments/comment-placement] [fixture:
@@ -1042,12 +1045,13 @@ padding and malformed, indented, HTML-hazard or delimiter-producing YAML as
 written. YAML uses the shared positive indentation minimum even at tabWidth
 zero. If retained preheader hidden text exists, keep the entire prefix,
 including leading LF, comments, bare-line trivia, second-scan forms and
-real/hidden order. Removing the leading LF can promote ignored YAML into
-effective title/configuration and change the Db. Hidden forms never enter the
-YAML formatter.
+real/hidden order: removing the leading LF from the prefix with `title: Ignored`
+makes every version that counts draw the title `Ignored` where the written form
+draws none. Hidden forms never enter the YAML formatter.
 
 [fixture: gitgraph/frontmatter-yaml/frontmatter-safe] [fixture:
 gitgraph/frontmatter-yaml/prefix-promote-change] [fixture:
+gitgraph/frontmatter-yaml/prefix-malformed-yaml-kept] [fixture:
 gitgraph/frontmatter-yaml/prefix-retained] [corpus fixture:
 gitgraph/detect-block-after-real-frontmatter] [corpus fixture:
 gitgraph/lex-hidden-directive-second-scan] [corpus fixture:

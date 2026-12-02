@@ -468,10 +468,13 @@ sequenceDiagram
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/box-text-runs-collapsed]
 
-参加者のデータブロック `@{ ... }` は id に接します。
-mermaid.js は、間に空白があっても、ないときと同じ図を読むので、
-空白は取り除きます。
-NBSP、全角空白、BOM も同じです。
+参加者のデータブロック `@{ ... }` は id に接し、間に NBSP、全角空白、
+BOM が書かれていても同じです。
+対象にする版の一部は、`participant A`、NBSP、
+`@{ "type": "queue" }` の形を拒否しますが、
+`participant A@{ "type": "queue" }` は受理します（詳しくは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [test: no-break space between the id of a participant and its data block]
 [test: byte order mark between the id of a participant and its data block]
@@ -858,6 +861,7 @@ mermaid.js の文書で `+` か `-` のあるメッセージ 12 件のうち、
 隙間の中の改行は[複数行の文](#複数行の文)と同じく 1 行に結び、
 空白も改行と一緒になくなります。
 コメント行があるときは行を保ちます。
+対象にする版はどれも、`A ->> + %% c` と次の行の `B: a` を拒否するからです。
 
 [fixture: arrow-spacing/touching-over-line-breaks-joined]
 [fixture: arrow-spacing/touching-with-comment-line-kept]
@@ -1658,6 +1662,15 @@ sequenceDiagram
   end
 ```
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/comment-before-the-header-at-the-first-column]
+[fixture: indentation/directive-before-the-header-at-the-first-column]
+
 ### 行区切り
 
 U+2028 と U+2029 は空白ですが、
@@ -1701,7 +1714,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 - コメントと、同じ行でその後ろに続くコメント行の間。
   文やブロックの見出しの終わりと、そのようなコメント行の間も同じです。
   図のコメントは、そのコメント行を越えて次の行まで続くため、
-  文字の代わりに改行を置くと、その後の文が文として読まれます。
+  文字の代わりに改行を置くと、その後の文が文として読まれ、空白を置くと、
+  コメント行がその前のテキストに残ります。
+  `A->>B: x`、U+2028、`%% c`、改行、`C->>D: y` は 1 つのメッセージで、
+  U+2028 を空白 1 つか改行に替えると、数える版はどれも違う図を描きます。
 
   [corpus fixture: sequence/lex-hash-comment-across-comment-line]
 
@@ -1738,6 +1754,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
   [test: a `#` comment after U+2028, which joins no lines]
   [test: a `%%` comment line after U+2028, which joins the next line]
+  [test: a `%%` comment line after U+2028 after a message with one space, which joins the next line]
   [test: a `%%` comment line after U+2028 at the end of a block header]
   [test: a `%%` comment line after U+2028 at the end of a participant]
   [test: U+2029 after a comment that a comment line follows]
@@ -1833,6 +1850,37 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 after the `end` of a block of a sequence diagram]
   [test: U+2029 and whitespace around it after the last `end` of a sequence diagram]
 
+- 文と、そのブロックの `end` か区切り（`else`、`and`、
+  `option`）の間（`end` か区切りが自分の行に置かれるとき。
+  そのコメントが `#;` で終わるときも同じです）。
+  `accDescr {style: x}`、U+2029、`end #;` は、
+  `accDescr: style: x` と `end #;` をそれぞれの行に印字し、文字は落とします。
+  mermaid.js は、そこでこの文字を空白として読みます。
+  どの規則も、それに形を与えません。
+  Prettier は、それを JavaScript では改行として読み、
+  YAML と Markdown では残します。
+  リリース済みの版は、項目「ブロックの `end` の後」と、
+  `end` にコメントがないときや、`%%` のコメントのときと同じに、
+  それを落とします。
+  詳しくは
+  [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+  を参照してください。
+
+  [test: U+2029 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own]
+  [test: U+2028 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own]
+  [test: a space and U+2029 between an accDescr block and an end whose comment ends in `#;`]
+  [test: U+2029 between an accDescr block over lines and an end whose comment ends in `#;`]
+  [test: U+2028 between an accDescr block over lines and an end whose comment ends in `#;`]
+  [test: U+2029 between an accDescr block and an end whose comment ends in `#;`, in a block in a block]
+  [test: U+2029 between an accDescr block and an end without a comment]
+  [test: U+2029 between an accDescr block and an end with a `%%` comment]
+  [test: U+2029 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own]
+  [test: U+2029 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own]
+  [test: U+2029 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own]
+  [test: U+2028 between an accDescr block and an else whose comment ends in `#;`, which goes to a line of its own]
+  [test: U+2028 between an accDescr block and an and whose comment ends in `#;`, which goes to a line of its own]
+  [test: U+2028 between an accDescr block and an option whose comment ends in `#;`, which goes to a line of its own]
+
 - 文の 2 つの部分の間（すべての図種）。
   間の空白に U+2028 か U+2029 があるときは、書かれたまま残します。
   この文字は、
@@ -1873,7 +1921,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: a `;` after U+2028 at the end of a title]
 
 `;` を落とすと、行の終わりか、行の規則が無視する `;` が変わる行は、
-書かれたまま印字します。
+書かれたまま印字しますが、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+キーワードとそれが取るものの間に空白 1 つを与え（`participant B`）、
+リリース版は保護された行の中ではその空白を印字しません。
 閉じていないディレクティブの後の `;`、別の `;` に接する無視される `;`、
 U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照）。
@@ -1952,6 +2002,14 @@ sequenceDiagram
     A ->> B: y %%{init: {}}%%
   end
 ```
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: indentation/directive-before-the-header-at-the-first-column]
 
 ### Quotes
 
@@ -2061,6 +2119,14 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 キーワードと本文の間に注釈があるタイトルは、本文の字下げも値に含むので、
 全体を原文のまま残します。
 コメントで結合される領域も、文全体を原文のまま残します。
+対象にする版はどれも、`accDescr`、U+2028、`%% c`、改行、`{ D }` を受理しますが、
+U+2028 を空白 1 つに替えると拒否するからです。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+コメント行が U+2028 の後にあって次の行につなぐメッセージも、
+書かれたまま残します。
+理由は[行区切り](#行区切り)が述べるとおりです。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、
 最後の行の終わりを `;` が決める場合は、その改行を残します。
@@ -2071,6 +2137,7 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
+[test: sequence keeps a comment region before a description opener]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
@@ -2325,12 +2392,18 @@ YAML と Markdown では残します。
 - 参加者のデータブロックの内容。
 - 数の形か `title` の綴りの送り元に、矢印が接していること。
 - キーワードと本文の間に注釈があるタイトル。
-- セミコロン行かコメントで結合される領域の保護対象の文。
+- セミコロン行かコメントで結合される領域の保護対象の文ですが、
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+  キーワードとそれが取るものの間に空白 1 つを与え（`participant B`）、
+  リリース版は保護された行の中ではその空白を印字しません。
   データブロックを持つ participant の行で `;` がつなぐ文は、
   分けると拒否されます。
   詳しくは
   [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
+
+  [fixture: statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
+
 - 注釈を含む隙間の最初の改行の前の空白。
 - `autonumber 5` の後の `%%` コメントの前に空白があるかどうかと、
   コメントとその後のコメント行の間の U+2028 か U+2029。

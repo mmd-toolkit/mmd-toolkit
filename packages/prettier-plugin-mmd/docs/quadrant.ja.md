@@ -115,6 +115,8 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 の[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
 `;` は、書かれたままにします（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) を参照）。
+`x-axis` とその値の間は、キーワードとそのキーワードが取るものの間なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
 その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
 行の末尾にある、規則が無視する `;` は落とします。
 印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。
@@ -127,6 +129,7 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 [fixture: statements-one-per-line/line-rule-line-kept-together]
 [fixture: statements-one-per-line/line-rule-line-after-the-header-kept-together]
 [fixture: statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
+[fixture: statements-one-per-line/protected-keyword-gap]
 
 入力
 ([statements-one-per-line/header-then-axis-input.mmd](../tests/fixtures/quadrant/statements-one-per-line/header-then-axis-input.mmd)):
@@ -456,10 +459,14 @@ mermaid.js は、点の中の改行を空白として読みます。
 複数行に書かれた点は、改行が字句解析器にとって空白である所で 1 行に印字します。
 コメント行か指令を含む点は、その改行を保ち、
 続きの列をそろえます（[複数行の文](#複数行の文)を参照）。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
+[sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
 
 [fixture: points/line-breaks-joined]
 [fixture: points/line-break-with-a-comment-line-kept]
 [fixture: points/line-break-with-a-directive-kept]
+[fixture: points/comment-and-empty-line-kept]
 [fixture: multi-line-statements/point-over-lines-joined]
 [fixture: multi-line-statements/name-then-colon-on-the-next-line-joined]
 
@@ -1113,6 +1120,10 @@ quadrantChart
 Prettier がブロックの中の行をそう印字するためです。
 最後の文の後のコメント行は、その後ろに残ります。
 ヘッダーより前のコメント行は 1 列目に置きます。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 title、アクセシビリティのテキスト、説明ブロック、文字列の中の `%%` は、
 その文字です。
 点の角括弧の中の `%%` は、入力を拒否させます。

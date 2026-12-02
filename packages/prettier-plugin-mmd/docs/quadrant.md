@@ -111,11 +111,13 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-When such a line is the line of the header, the statements stay on the header's
-line. A `;` that the rule ignores at the end of the line is dropped, and the
-line that is printed has no `;` for the rule to read, so its whitespace is
-formatted as anywhere else. After the ignored final `;` is dropped, the colon in
-`classDef c color: #f00` is the colon of a key.
+The gap between `x-axis` and its value is that of a keyword before what it
+takes, for which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space. When such a line is the line of the header, the statements stay
+on the header's line. A `;` that the rule ignores at the end of the line is
+dropped, and the line that is printed has no `;` for the rule to read, so its
+whitespace is formatted as anywhere else. After the ignored final `;` is
+dropped, the colon in `classDef c color: #f00` is the colon of a key.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that colon no
 space before and one space after.
 
@@ -124,6 +126,7 @@ statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
 statements-one-per-line/line-rule-line-after-the-header-kept-together] [fixture:
 statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
+[fixture: statements-one-per-line/protected-keyword-gap]
 
 Input
 ([statements-one-per-line/header-then-axis-input.mmd](../tests/fixtures/quadrant/statements-one-per-line/header-then-axis-input.mmd)):
@@ -432,12 +435,16 @@ after the `[`, around the comma, and before the `]`, and before the `:` when a
 whitespace character comes first. A point written over several lines is printed
 on one line, where the line break is whitespace to the lexer, so that each
 statement is on one line; a point with a comment line or a directive in it is
-printed with its line breaks and continuation indentation (see
-[Multi-line statements](#multi-line-statements)).
+printed with its line breaks and continuation indentation, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks (see [Multi-line statements](#multi-line-statements)).
 
 [fixture: points/line-breaks-joined] [fixture:
 points/line-break-with-a-comment-line-kept] [fixture:
 points/line-break-with-a-directive-kept] [fixture:
+points/comment-and-empty-line-kept] [fixture:
 multi-line-statements/point-over-lines-joined] [fixture:
 multi-line-statements/name-then-colon-on-the-next-line-joined]
 
@@ -1067,7 +1074,10 @@ statement stays after it, and one before the header stands at the first column.
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. A `%%` inside a title, an accessibility text, a description
 block, or a string is a character of it, and inside the brackets of a point it
-makes the input rejected.
+makes the input rejected. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-line-at-the-end] [fixture:

@@ -744,19 +744,33 @@ classDiagram
 ### 矢印の前後の空白
 
 関係の矢印の前後と、各多重度の両側には、
-mermaid.js のドキュメントの書き方のとおり、空白を 1 つずつ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+2 つのものの間にあるほかの記号の両側と、続く値の間に空白を 1 つ与えるため、
+空白を 1 つずつ置きます。
 `Customer"1"-->"*"Ticket` は `Customer "1" --> "*" Ticket` になります。
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/cardinality-on-one-side]
 [fixture: arrow-spacing/whitespace-runs-collapsed]
 
 矢印の関係の端と線はそれぞれトークンで、間に空白を書けますが、
-1 つの矢印として接した形で印字します。
+その間に空白やタブだけがある場合は、1 つの矢印として接した形で印字します。
+`<| -- *` の中の空白は、矢印の両端を、それらが属する線から離して見せるからです。
 `A <|  --  * B` は `A <|--* B` になります。
 
 [fixture: arrow-spacing/spaced]
 [fixture: arrow-spacing/end-or-line-apart-joined]
+[fixture: arrow-spacing/tabs-between-arrow-tokens]
+[fixture: arrow-spacing/end-and-line-at-eof]
+
+このトークンの間のディレクティブや無視される `;` は、
+[ディレクティブ](#ディレクティブ)に従います。
+隙間の U+2028 と U+2029 は、その場所に残します。
+
 [fixture: arrow-spacing/directive-between-arrow-tokens]
+[fixture: arrow-spacing/unclosed-directive-between-arrow-tokens]
+[fixture: arrow-spacing/ignored-semicolon-between-arrow-tokens]
+[test: U+2028 between a class relation end and its line]
+[test: U+2029 between a class relation line and its end]
 
 入力
 ([arrow-spacing/spaced-input.mmd](../tests/fixtures/class/arrow-spacing/spaced-input.mmd)):
@@ -1210,6 +1224,14 @@ mermaid.js は、文の後のコメントの後の改行をコメントの一部
 [fixture: comments/whitespace-line-at-end-of-text-dropped]
 [fixture: comments/empty-line-after-comment-kept]
 
+ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: comments/before-header] [fixture: directives/before-header]
+
 ### ディレクティブ
 
 行に単独のディレクティブは周りの文と同じ段に置きます。
@@ -1348,6 +1370,14 @@ U+2028 か U+2029 で先に止まらない限り、テキストの終わりま�
 [fixture: directives/semicolon-on-next-line-after-unclosed-directive-kept]
 [fixture: directives/unclosed-free-text-takes-the-rest]
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
+
+ヘッダーより前の指令の行は、1 列目に置きます。
+書かれた字下げより読みやすい形で、
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
+
+[fixture: directives/before-header]
 
 ### 色
 
@@ -1925,7 +1955,10 @@ classDiagram
 namespace の本体の中では拒否されます。
 mermaid.js は `direction` の前のテキストと値の後のテキストを読みません。
 そのテキストは書かれたまま残します。
-それと `direction` の間、`direction` と値の間の空白は空白 1 つにし、
+それと `direction` の間、`direction` と値の間の空白は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+2 つのものの間にあるキーワードの両側と、
+キーワードとそれが取るものの間に空白を 1 つ与えるため空白 1 つにし、
 値に接したテキストは接したまま残します。
 
 [fixture: direction-lines/text-kept]

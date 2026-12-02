@@ -105,12 +105,20 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 の[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
 `;` は、書かれたままにします（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) を参照）。
+そのような行では、
+引用符付きのタイトルとその後のプロットの間を空白 1 つにします。
+閉じる引用符とプロットのキーワードがすでにプロットの始まりを示すので、
+それより広い隙間は境界を示すために要りません。
 その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
 行の末尾にある、規則が無視する `;` は落とします。
-印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。
+印字した行には規則が読む `;` がないので、その空白はほかと同じに整え、
+続けて並ぶ値の間と値リストの前は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が続けて並ぶ値を印字するように、
+空白 1 つにします。
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
+[fixture: statements-one-per-line/line-rule-title-plot-gap-one-space]
 [fixture: statements-one-per-line/line-rule-line-after-the-header-kept-together]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-becomes-one-space]
@@ -337,6 +345,9 @@ title は `Twowords`）ので、空白の連なりは空白 1 つにします。
 そのため、印字が変えるのは空白の量だけで、
 単位を離しておく最小の量が空白 1 つです。
 軸の title とその後ろのデータの間、分類の単語の間も同じです。
+軸の title とデータが離れて書かれているときは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+並んで続く値の間に空白 1 つを与えます。
 
 [fixture: text-units/title-words-apart]
 [fixture: text-units/title-words-apart-by-a-tab]
@@ -476,8 +487,9 @@ xychart
 mermaid.js の文書は、矢印を空白つきで書いています。
 範囲の前にある引用符なしの title は、
 [テキストの単位](#テキストの単位)に従います。
-接して書かれていれば範囲に接したまま（`x-axis Title1 --> 5`）、
-そうでなければ空白 1 つで離します。
+接して書かれていれば範囲に接したまま（`x-axis Title1 --> 5`）、そうでなければ、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+並んで続く値の間に与える空白 1 つで離します。
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side]
@@ -957,6 +969,9 @@ mermaid.js が複数行にわたって読む文は、
 
 title、ヘッダー、軸、プロット、アクセシビリティの行の文では、
 構造部分の隙間にコメントや指令がある場合、その改行を保ちます。
+たとえば対象にする版はどれも、
+`xychart %% orientation` と次の行の `horizontal` を拒否するので、
+コメントをヘッダーの行へ移せません。
 後続の部分と独立した注釈行を、その文より 1 段深くそろえます。
 文を続ける空白は LF より前から始まる必要があるため、各隙間の最初の行の末尾と、
 その中の完全な行内の指令を保ちます。
@@ -1106,6 +1121,10 @@ xychart
 Prettier がブロックの中の行をそう印字するためです。
 最後の文の後のコメント行は、その後ろに残ります。
 ヘッダーより前のコメント行は 1 列目に置きます。
+ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
+その理由は
+[ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
+に書きます。
 文字列、アクセシビリティのテキスト、説明ブロックの中の `%%` は、その文字です。
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement]

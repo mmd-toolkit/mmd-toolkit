@@ -99,14 +99,20 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-When such a line is the line of the header, the statements stay on the header's
-line. A `;` that the rule ignores at the end of the line is dropped, and the
-line that is printed has no `;` for the rule to read, so its whitespace is
-formatted as anywhere else.
+One space separates a title in quotes from the plot after it on such a line: the
+closing quote and the plot keyword already mark where the plot starts, so a
+wider gap adds no boundary. When such a line is the line of the header, the
+statements stay on the header's line. A `;` that the rule ignores at the end of
+the line is dropped, and the line that is printed has no `;` for the rule to
+read, so its whitespace is formatted as anywhere else, with one space between
+successive values and before their value list, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints values that
+follow one another.
 
 [fixture:
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
+statements-one-per-line/line-rule-title-plot-gap-one-space] [fixture:
 statements-one-per-line/line-rule-line-after-the-header-kept-together] [fixture:
 statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture:
@@ -319,7 +325,9 @@ which is another chart. Units apart cannot be joined, either: `title ba r` is
 the title `bar`, which `title bar` is not, since `bar` is a keyword. So the
 printer changes the amount of whitespace and nothing else, and one space is the
 least that keeps the units apart. The same holds between the title of an axis
-and the data after it, and between the words of a category.
+and the data after it, and between the words of a category; for the axis title
+and its data, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space between values that follow one another where they were written apart.
 
 [fixture: text-units/title-words-apart] [fixture:
 text-units/title-words-apart-by-a-tab] [fixture: text-units/words-touching-kept]
@@ -451,7 +459,8 @@ or not, is not read as part of it (`1-->-2` and `1 --> -2` have the same range).
 The documentation of mermaid.js writes the arrow with spaces. A title without
 quotes before the range follows [Text units](#text-units): it touches the range
 where it was written touching (`x-axis Title1 --> 5`), and one space apart
-otherwise.
+otherwise, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space between values that follow one another.
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side] [fixture:
@@ -904,7 +913,9 @@ multi-line-statements/text-over-several-line-breaks-joined] [fixture:
 multi-line-statements/next-statement-after-trailing-whitespace]
 
 Keep line breaks between structural parts with a comment or directive in their
-gaps: titles, headers, axes, plots and accessibility line statements. Place
+gaps: titles, headers, axes, plots and accessibility line statements. For
+example, every version that counts rejects `xychart %% orientation` followed by
+`horizontal` on the next line, so the comment cannot move onto the header. Place
 later parts and standalone trivia lines one continuation level inside their
 statement. Preserve each gap's first line tail, including complete inline
 directives: its whitespace must start before LF for the statement to continue.
@@ -1050,7 +1061,10 @@ statement stays after it, and one before the header stands at the first column.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone comment line inside the diagram body, as Prettier prints the lines
 inside a block. A `%%` inside a string, an accessibility text, or a description
-block is a character of it.
+block is a character of it. The first column reads better than the written
+indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-line-at-the-end] [fixture:

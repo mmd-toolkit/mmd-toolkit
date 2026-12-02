@@ -169,6 +169,14 @@ venn-beta
     text two
 ```
 
+A comment line or a directive line before the header stands at the first column,
+which reads better than the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
+
+[fixture: comments/comments-align] [fixture:
+indentation/directive-before-the-header-at-the-first-column]
+
 ### Statements one per line
 
 Ordinary complete statements split into separate lines, as
@@ -1230,11 +1238,14 @@ the examples in the documentation of mermaid.js write them (see
 and `style` keeps the case in which it is written (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)), and every
 declaration, target and property remain in source order, including repeated or
-Db-ineffective entries. Names, keys and colors retain case; the textual
-semicolon markers have exact case even though statement keywords are
-case-insensitive.
+Db-ineffective entries: two `set A` declarations are kept because every version
+that counts of this diagram type draws a different figure when one is deleted.
+The Db also has two subsets with `sets: ["A"]` and `size: 10`. Names, keys and
+colors retain case; the textual semicolon markers have exact case even though
+statement keywords are case-insensitive.
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form] [fixture:
+venn/keyword-case-and-order/identical-set-occurrences] [fixture:
 venn/keyword-case-and-order/all-written-repeats] [corpus fixture:
 venn/db-style-three-definitions-same-target] [corpus fixture:
 venn/db-text-three-definitions] [corpus fixture: venn/db-three-definitions]

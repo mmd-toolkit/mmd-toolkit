@@ -484,8 +484,10 @@ printed with the space.
 A comment line or a directive there keeps its line, and a U+2028 or U+2029 stays
 where it is, as it does in a gap inside a statement (see
 [Line separators](#line-separators)). A line break next to a comment or a
-directive stays. Before the first direction, before a `,`, and before the `)`, a
-comment line or a directive line stays where it is written, at column one or
+directive stays: every version that counts rejects `c<["c"]>(right, %% c`
+followed by `down)` on the next line, where the comment has moved onto the
+direction's line. Before the first direction, before a `,`, and before the `)`,
+a comment line or a directive line stays where it is written, at column one or
 indented, and the next line is not indented, since the whitespace there is in
 the Db (see above); after a `,`, where the whitespace is in no direction, the
 comment line or the directive line and the next line stand one level deeper. A
@@ -1070,9 +1072,18 @@ a-tab-after-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
 [test: block:
 a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-line-break-join-is-lower-case]
 
-Joining comment regions retain their original layout. A comment region after
-U+2028 or U+2029 makes mermaid.js read the lines around it as one. How the
-formatter prints such a line, and the cases that it prints otherwise, are in
+Joining comment regions retain their original layout. Every version that counts
+draws another figure when the U+2028 between `block: G` and `%% c` is an ASCII
+space (`%%` and `c` become two extra nodes in the composite), and the same
+figure when it is a line break. No rule gives the printed form of that U+2028,
+so the form that the released version prints stays until it is decided (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+[test: block: ls-comment-after-composite-head-name]
+
+A comment region after U+2028 or U+2029 makes mermaid.js read the lines around
+it as one. How the formatter prints such a line, and the cases that it prints
+otherwise, are in
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029).
 A composite head is one more case: where a name stands on the line of the colon,
 the gap between them is printed as on a plain head, `block:G`, U+2028, and
@@ -1285,7 +1296,10 @@ comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A comment line before the `end` of a
 composite block stands at the level of the statements inside it. A `%%` that
 does not start a line is the text of an id, and stays where it is, with the
-statement that it starts (see [Rows](#rows)).
+statement that it starts (see [Rows](#rows)). The first column reads better than
+the written indentation, for the reasons that
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
+gives.
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement] [fixture:
 comments/comment-before-the-header] [fixture:
