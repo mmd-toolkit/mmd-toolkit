@@ -1573,6 +1573,18 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 文・節・項目を行に分ける場合、間のディレクティブは次の単位へ付け、
 右の接し方を保ちます。
+書かれたディレクティブが前の名前に接している場合は、接したまま残すと、
+その名前の一部に見えるためです。
+ディレクティブが前の名前と空白で離れている場合と、`}` の後にある場合は、
+ディレクティブを次の単位へ付け、右側の接触・分離を保ちます。
+
+[fixture: eventmodeling/global-directives/directive-follows-split-next-statement]
+
+[fixture: eventmodeling/global-directives/split-with-unclosed-word-directive]
+[fixture: eventmodeling/global-directives/directive-follows-split-next-gwt-item]
+[fixture: eventmodeling/global-directives/directive-follows-split-clause]
+[fixture: eventmodeling/global-directives/split-after-empty-description]
+
 内容、順序、複数行の内部、値の中の位置、未完 EOF の終端を保ちます。
 独立した開始は所属本文の段に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -1597,12 +1609,6 @@ GWT の節の前では、節が文の一部で、ブロックの中の行では�
 
 [fixture: eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
 [fixture: eventmodeling/global-directives/directive-same-line-contacts]
-
-[fixture: eventmodeling/global-directives/directive-follows-split-next-statement]
-
-[fixture: eventmodeling/global-directives/directive-follows-split-next-gwt-item]
-
-[fixture: eventmodeling/global-directives/directive-follows-split-clause]
 
 [fixture: eventmodeling/global-directives/directive-in-value-exact]
 
