@@ -2019,13 +2019,17 @@ which gives a gap of a kind that Prettier does not have the
 block on one line whose line is wider than `printWidth` prints on lines under
 the conditions of [Metadata blocks](#metadata-blocks), a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form); keep
-explicit split statements, repetitions and source order. Agentflow routing,
-generated ids and completion-order containers make that order observable. Domain
-shapes, numeric/prototype operands, entities, HTML and diagnostic-related
-spelling remain authored even when a Db-normalized alternative exists.
+explicit split statements, repetitions and source order, with repeated edges
+kept because every version that counts of this diagram type draws two edges for
+two `A --> B` statements, and deleting either leaves only one. Agentflow
+routing, generated ids and completion-order containers make that order
+observable. Domain shapes, numeric/prototype operands, entities, HTML and
+diagnostic-related spelling remain authored even when a Db-normalized
+alternative exists.
 
 [fixture: chains-and-line-wrapping/long-chain] [fixture:
-chains-and-line-wrapping/order-repeated]
+chains-and-line-wrapping/order-repeated] [fixture:
+chains-and-line-wrapping/repeated-edges]
 
 Input (escaped): `"agentflow-beta TB\nA[first]\nA[second]"`.
 

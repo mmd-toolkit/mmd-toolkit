@@ -111,11 +111,13 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-When such a line is the line of the header, the statements stay on the header's
-line. A `;` that the rule ignores at the end of the line is dropped, and the
-line that is printed has no `;` for the rule to read, so its whitespace is
-formatted as anywhere else. After the ignored final `;` is dropped, the colon in
-`classDef c color: #f00` is the colon of a key.
+The gap between `x-axis` and its value is that of a keyword before what it
+takes, for which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space. When such a line is the line of the header, the statements stay
+on the header's line. A `;` that the rule ignores at the end of the line is
+dropped, and the line that is printed has no `;` for the rule to read, so its
+whitespace is formatted as anywhere else. After the ignored final `;` is
+dropped, the colon in `classDef c color: #f00` is the colon of a key.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that colon no
 space before and one space after.
 
@@ -124,6 +126,7 @@ statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
 statements-one-per-line/line-rule-line-after-the-header-kept-together] [fixture:
 statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
+[fixture: statements-one-per-line/protected-keyword-gap]
 
 Input
 ([statements-one-per-line/header-then-axis-input.mmd](../tests/fixtures/quadrant/statements-one-per-line/header-then-axis-input.mmd)):

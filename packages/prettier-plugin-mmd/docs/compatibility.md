@@ -339,6 +339,7 @@ too.
 | [pie](./pie.md#directives-and-semicolons)                                                                                                       | `accDescr {style:#x;y}`                                                                                                                                                      | `accDescr {style: #x;y}`                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different description text; 12.3.0 changes Db.accDescr                                                               | [fixture: pie/directives-and-semicolons/block-style-colon-gap-kept]                                                                                                   |
 | [pie](./compatibility.md#a-description-block-on-one-line)                                                                                       | `accDescr {a%%{init: {}}%%b}` printed `accDescr: a%%{init: {}}%%b`                                                                                                           | `accDescr: a %%{init: {}}%% b`                                                   | none                                                                 | 10.9.8 to 12.3.0 give the other form the accessible description `a b`                                                                      | [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]                                                                                               |
 | [pie](./pie.md#hidden-yaml)                                                                                                                     | a hidden YAML block after a statement on its line, a space after its closing `---`, and a statement on the next line                                                         | the space left out                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form; 10.9.8 rejects both                                                              | [fixture: pie/hidden-yaml/yaml-after-space-boundary]                                                                                                                  |
+| [pie](./pie.md#hidden-directives)                                                                                                               | `title T%%{}%%`                                                                                                                                                              | `title T`                                                                        | none                                                                 | 10.9.8 reads and draws the suffix as part of the title                                                                                     | [fixture: pie/hidden-directives/empty-title-suffix-kept]                                                                                                              |
 | [pie](./pie.md#hidden-directives)                                                                                                               | a hidden directive after a statement on its line, a space after its `}%%`, and a statement on the next line                                                                  | the space left out                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form; 10.9.8 draws both the same                                                       | [fixture: pie/hidden-directives/hidden-after-space]                                                                                                                   |
 | [quadrant](./quadrant.md#multi-line-statements)                                                                                                 | `style \n: [0.2, 0.7]; title x:#y;`                                                                                                                                          | ` style: [0.2, 0.7]; title x:#y;`                                                | [1, 2](./printed-form.md#what-decides-a-form)                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different title text                                                                       | [fixture: quadrant/multi-line-statements/semicolon-joining-changes-kept]                                                                                              |
 | [quadrant](./quadrant.md#multi-line-statements)                                                                                                 | `classDef A\u2028%% c\nBar color: #ff0000`                                                                                                                                   | ` classDef A\u2028%% c\n Bar color: #ff0000`                                     | none                                                                 | 11.17.2, 12.0.0 and 12.3.0 reject the rule's form                                                                                          | [test: a comment line after U+2028 inside the name of a class]                                                                                                        |
@@ -10255,10 +10256,14 @@ agentflow Markdown: null style host limitation]
 
 Usecase follows its written AST: boundary membership, endpoint occurrences,
 arrow/id boundaries, declaration/update roles and source order are not rebuilt
-from the resolved Db. Body indentation is structural presentation, so
-`tabWidth: 0` stays zero; guarded YAML retains the shared minimum of one.
-`A --order` prints `A --o rder`, while `A -- order` keeps its complete target.
-See the [usecase rules](./usecase.md).
+from the resolved Db, since every version that counts of this diagram type draws
+two associations for two identical `A --> B` statements, and deleting either
+leaves only one. Body indentation is structural presentation, so `tabWidth: 0`
+stays zero; guarded YAML retains the shared minimum of one. `A --order` prints
+`A --o rder`, while `A -- order` keeps its complete target. See the
+[usecase rules](./usecase.md).
+
+[fixture: usecase/multiline-values-and-order/repeated-order]
 
 [fixture: usecase/arrow-id-boundaries/circle-prefix-suffixes] [fixture:
 usecase/indentation/indent-zero] [fixture:
@@ -10618,14 +10623,18 @@ info/div-bare-before-header-ls] [test: info Markdown: rejected]
 The [packet rules](./packet.md) keep the header name as written (see
 [The names of a header](#the-names-of-a-header)) and all three block forms:
 range, single and relative. Never reconstruct blocks from published rows or
-remove occurrences after the publication cap. Repeated labels stay separate, and
-empty common assignments remain: deleting an empty title can restore an earlier
+remove occurrences after the publication cap; repeated labels stay separate
+because every version that counts of this diagram type draws separate blocks at
+their positions, and deleting one of the occurrences removes a drawn block.
+Empty common assignments remain: deleting an empty title can restore an earlier
 title. Labels retain padding, escapes, HTML, entities and physical continuation
 columns because rewriting these can change the Db; a label between `'` is
 printed between `"` as under
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same). Numeric
 digits remain written even when double conversion rounds or overflows them;
 exponent/Infinity output is not packet syntax.
+
+[corpus fixture: packet/db-same-label]
 
 [fixture: packet/block-forms-and-order/block-three-forms] [fixture:
 packet/block-forms-and-order/keep-interleaving] [fixture:

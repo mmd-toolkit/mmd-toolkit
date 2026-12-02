@@ -1182,16 +1182,24 @@ cynefin-beta
 `style` か `classDef` の後の最初の `:` から、
 最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
-範囲の外は、この図種の通常の規則に従います。
+範囲の外は、この図種の通常の規則に従い、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、引数を取るキーワードと、
+値が続く並びに与える空白 1 つを、ドメインのキーワードと項目の間、
+および続く項目の間に置きます。
 どの部分の配置も持たないテキストは、書かれたまま残します。
 複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
-書かれたまま残します。
+書かれたまま残し、そのテキストの外のドメインと項目の隙間は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロック内の行を開く行より 1 段深く置く形に従い、ドメインを単独の行に、
+項目を 1 段深く置きます。
 それ以外の複数行の文は、1 行の文と同じように整形します。
 
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 [fixture: semicolons/semi-line-other-value]
+[fixture: semicolons/protected-domain-and-item-gaps]
+[fixture: semicolons/protected-multiline-domain-item-gap]
 
 保護した最初の行は所属本文の段にし、項目なら項目の段にします。
 中身と後続行の列は保ちます。

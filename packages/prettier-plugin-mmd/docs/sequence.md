@@ -1872,7 +1872,10 @@ characters as escapes too (see
 A line that dropping a `;` would change the end of, or the `;` that the line
 rule ignores in, is printed as written: a `;` after a directive that is not
 closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between a keyword and what it takes (`participant B`), and the released version
+does not print that spacing inside the protected line.
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-06349fee] [corpus
 fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
@@ -2311,7 +2314,13 @@ because changing it would change the diagram or the input would be rejected:
 - a statement protected by a semicolon line or a joining comment region
   (statements that a `;` joins on the line of a participant with a data block
   are rejected when split; see
-  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+  although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+  space between a keyword and what it takes (`participant B`), and the released
+  version does not print that spacing inside the protected line;
+
+  [fixture: statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
+
 - the whitespace before the first line break of a gap containing trivia;
 - whether whitespace is written before a `%%` comment after `autonumber 5`, and
   a U+2028 or U+2029 between a comment and a comment line after it;

@@ -3640,11 +3640,14 @@ last"]
 
 ### Source order
 
-Keep body, axis/curve/option groups and entry order with every occurrence.
-Preserve forward references, duplicate axes/curves/entries, extra named entries,
-zero-first matches, prototype-shaped names and empty common assignments.
-Different curves may use different entry forms; never convert positional and
-named lists. Sorting or deleting these occurrences can change the Db's reading.
+Keep body, axis/curve/option groups and entry order with every occurrence: for
+the named entries `North: 4` and `North: 6`, every version that counts of this
+diagram type draws the value `4` on each `North` axis, and deleting the earlier
+entry changes the drawn value to `6`. Preserve forward references, duplicate
+axes/curves/entries, extra named entries, zero-first matches, prototype-shaped
+names and empty common assignments. Different curves may use different entry
+forms; never convert positional and named lists. Sorting or deleting these
+occurrences can change the Db's reading.
 
 [fixture: radar/source-order/declaration-order-kept]
 

@@ -186,8 +186,14 @@ this form: two statements on one line are printed on lines of their own in a
 of an attribute block also stands on the next line. Keep an empty unterminated
 class name touching its next quoted row, including intervening directives:
 whitespace would consume that row as style. A completed class definition has no
-such contact requirement; semicolon protection still takes precedence. Text
-already owned by a title or class style is one value, not a new statement.
+such contact requirement; semicolon protection still takes precedence, since
+changing only the first leaf's colon to `"style:#red;": 2` in a body that it
+keeps would give the same kind of separator two forms beside `"Following":3` and
+`"Child":4`. Keeping its colon spacing consistent with those leaves corrects the
+form of [rule 1](./printed-form.md#which-kind-a-colon-is), which puts one space
+after a leaf colon, as AGENTS.md (item 4) says of a rule whose form reads worse
+than another form that draws the same. Text already owned by a title or class
+style is one value, not a new statement.
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -202,6 +208,8 @@ already owned by a title or class style is one value, not a new statement.
 [fixture: treemap/statements-one-per-line/block-adjacent]
 
 [fixture: treemap/statements-one-per-line/title-owns-row]
+
+[fixture: semicolons/body-kept]
 
 Input (escaped): `"treemap\"Top\"  \"Left\":1   \"Right\",2\"Last\""`.
 
