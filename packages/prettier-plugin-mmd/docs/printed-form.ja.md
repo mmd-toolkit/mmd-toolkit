@@ -101,8 +101,8 @@ Markdown のうち持つもの）で同じに印字する所でだけ形を与�
 決まるまで残る（詳しくは
 [どの決まりも形を決めない所](#4-どの決まりも形を決めない所)を参照）。
 キーワードの後のフォームフィードは、
-JavaScript では空白 1 つになり（ `return\u000cx` は `return x` になる）、
-CSS でも空白 1 つになるが（ `@media\u000cscreen` は `@media screen` になる）、
+JavaScript では空白 1 つになり（`return\u000cx` は `return x` になる）、
+CSS でも空白 1 つになるが（`@media\u000cscreen` は `@media screen` になる）、
 YAML の指令の名前の後では残るので（`%YAML\u000c1.2` は書かれたまま）、
 どの規則も形を与えない。
 block コメントの後の改行しない空白は、
