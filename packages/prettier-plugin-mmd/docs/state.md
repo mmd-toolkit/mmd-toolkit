@@ -1139,8 +1139,9 @@ the same whatever the margins of the later lines are,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts those lines as
 lines inside a block, as it puts the first line, and the alignment of a later
 line is not the form that rule 1 gives. Which form the later lines get is a
-question of the list of undecided forms (D35), and the released alignment stays
-until it is decided (see
+question of the list of undecided forms (D35), and later lines in eligible
+paragraphs stand one level inside the note, while other later lines keep their
+margins as written (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 The first line, whose margin mermaid.js trims, is a line inside a block of rule
 1, one level deeper than the line of `note`. Both texts of each fixture of this
