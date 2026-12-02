@@ -974,10 +974,7 @@ ends before the comment (the text of `A[x  %% c`, a line break, and `]` is `x`
 in the Db, and it is also with another whitespace character of the specification
 in place of the spaces, a no-break space, U+3000, U+2003, U+2028, and U+2029
 among them), so a run of whitespace before the comment, of one kind of character
-or of several, is printed as one space, but
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment after something on its line even where none was written
-(`A["x" %% c` rather than `A["x"%% c`). A comment that touches stays touching. A
+or of several, is printed as one space. A comment that touches stays touching. A
 bare label is printed in quotes (see
 [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)),
 and the closing bracket stands on a line of its own, one level deeper than the
