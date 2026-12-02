@@ -1872,6 +1872,15 @@ text.
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
 [fixture: directives/inside-values-kept]
 
+A `text` value that holds a closed directive keeps its quotes, though
+[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
+released version does not print; so does an `id`, a name, a `type`, or a
+`docRef` value that holds one.
+
+[fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
+[fixture: directives/name-in-quotes-kept] [fixture:
+directives/type-in-quotes-kept] [fixture: directives/docref-in-quotes-kept]
+
 A directive that is not closed is kept as written, with the text that goes on
 its line. An argument that starts with a word character ends with that word,
 also on the next line, and the directive takes the whitespace after it, line

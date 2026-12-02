@@ -584,6 +584,8 @@ mermaid.js の文書の例は、`'` で囲んだ文字列も読む図種の文�
 408 件を `"` で囲んで書いています。
 詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)にあります。
 空ラベルを削除すると、代わりに ID を使う処理が変わります。
+固定した mermaid.js は、引用符なしのラベル `[<b>N</b> &amp; #35;]` を、
+先頭の `<` で拒否するため、`["<b>N</b> &amp; #35;"]` の引用符は残します。
 
 [fixture: radar/quotes/single-quote-sensitive-kept]
 [fixture: radar/quotes/quotes-and-empty]

@@ -1574,8 +1574,6 @@ ASCII 以外の文字を含む名前（`"Zoë"`）は、
 引用符を外した名前は、前の行か後の行と結ばれるためです。
 `-` で始まる名前と数の引用符には理由があります。
 対象にする版のいくつかが、引用符を外した形を拒否するためです。
-走らせた版は `"a-"` と `a-`、`"a--b"` と `a--b` を同じに読むので、
-それらの名前の引用符は理由なしに残し、その行は一覧（D04）にあります。
 
 [fixture: entities/plain-names-without-quotes]
 [fixture: entities/hyphenated-names-without-quotes]
@@ -1583,6 +1581,15 @@ ASCII 以外の文字を含む名前（`"Zoë"`）は、
 [fixture: entities/name-with-dot-kept]
 [fixture: entities/names-next-to-a-direction-line]
 [fixture: entities/names-kept]
+
+関係の左側で末尾に `-` がある名前は、
+[規則 3](./printed-form.ja.md#3-綴り)の直しにより引用符を保ちます。
+引用符がないと、名前が関係の線に連なって見えるためです。
+
+[fixture: entities/left-name-with-a-trailing-dash]
+
+走らせた版は `"a--b"` と `a--b` を同じに読むので、
+その名前の引用符は理由なしに残し、その行は一覧（D04）にあります。
 
 実体の部分の間にあるディレクティブは、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。

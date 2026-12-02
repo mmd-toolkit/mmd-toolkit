@@ -6515,7 +6515,9 @@ mindmap と kanban のボードでは、引用符で囲んだ形のテキスト�
 引用符なしで印字します。
 `(` と `-` は開き `(-` になり、`)` の前の `-` は閉じ `-)` になるためです。
 ダッシュの形は `(-"x"-)` で、その閉じ `-)` は文字列の後にだけ続きます。
-markdown 文字列は残します。
+markdown 文字列は残しますが、
+[規則 3](./printed-form.ja.md#3-綴り)がそのテキストに与える、
+引用符を外した形は、リリース済みの版が印字しません。
 
 [fixture: architecture/quotes/labels-without-quotes]
 [fixture: architecture/quotes/labels-that-need-quotes]
@@ -6543,6 +6545,12 @@ ASCII の空白以外の空白を挟んで立つテキスト、行の頭にあ�
 まったく書かれないので、書かれたまま残します。
 名前付き属性も、どの形でも値が文字列で、キーに引用符が含まれるので、
 書かれたまま残します。
+`UpdateElementStyle(a, red, white,)` のような引用符なしの色の組では、
+両方を引用符なしで残すことで、同じ役割であることが分かります。
+`red` だけに引用符を加えると、同じ種類の設定が違う形に見えます。
+[引用符](./c4.ja.md#quotes)を参照してください。
+
+[fixture: c4/quotes/style-colors-as-written]
 
 [fixture: c4/quotes/names-without-quotes]
 [fixture: c4/quotes/names-that-need-quotes]

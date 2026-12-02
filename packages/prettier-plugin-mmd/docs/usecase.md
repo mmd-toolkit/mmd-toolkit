@@ -207,7 +207,12 @@ usecase-beta
 ### Labels
 
 A markdown label keeps its kind, since markdown changes the label type, and
-every label keeps its interior characters, including empty quoted values.
+every label keeps its interior characters, including empty quoted values. The
+quotes of an empty parenthesized label (`A("")`) stay because the pinned
+mermaid.js rejects `A()`.
+
+[fixture: labels/label-empty-quotes]
+
 No-break spaces at a label's ends and literal backslashes are part of its Db
 text; entity decoding and HTML stripping also change the text mermaid.js
 records. Those characters therefore stay as written. The figure and the Db

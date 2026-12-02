@@ -6413,7 +6413,9 @@ where it holds none of `)`, `]`, `(`, and `}`, which end a text without quotes
 or are read as a closer, has no padding or line break, does not start with a `-`
 (`(` and a `-` make the opener `(-`, and a `-` before a `)` makes the closer
 `-)`), and does not stand next to a dash of the dash form (`(-"x"-)`, whose
-closer `-)` follows only a string). A markdown string stays.
+closer `-)` follows only a string). A markdown string stays, though
+[rule 3](./printed-form.md#3-a-spelling) gives its text without the quotes of
+the markdown string, which the released version does not print.
 
 [fixture: architecture/quotes/labels-without-quotes] [fixture:
 architecture/quotes/labels-that-need-quotes] [fixture:
@@ -6439,7 +6441,12 @@ arguments of `RelIndex`, the sprite, the tags, the link, the settings of an
 update, and the tags that stand at the third place of `Enterprise_Boundary`,
 `System_Boundary`, and `Container_Boundary` are written as named attributes in
 the examples, or not at all, and stay as written, and so does a named attribute,
-whose value is a string in every form and whose key holds the quotes.
+whose value is a string in every form and whose key holds the quotes. For a bare
+color pair such as `UpdateElementStyle(a, red, white,)`, keeping both colors
+bare shows their shared role; adding quotes to only `red` would make two
+settings of the same kind look different (see [Quotes](./c4.md#quotes)).
+
+[fixture: c4/quotes/style-colors-as-written]
 
 [fixture: c4/quotes/names-without-quotes] [fixture:
 c4/quotes/names-that-need-quotes] [fixture:

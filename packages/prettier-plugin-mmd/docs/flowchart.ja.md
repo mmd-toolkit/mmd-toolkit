@@ -4091,6 +4091,15 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 そのため、`"end"`、`"x end"`、`"click"`、`"end-x"`、`"x _self"`、`"direction"`、
 先頭か末尾に `-` があるか、2 つ続く名前（`"-a"`、`"a-"`、`"a--b"`）、
 `.` や ASCII 以外の文字を含む名前と、markdown 文字列は書かれたままにします。
+
+flowchart の名前 `"-a"` と `"direction"`、
+swimlane 図の名前 `"-S"` と `"direction"` は、
+[規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を残します。
+
+[fixture: quotes/subgraph-names-that-need-quotes]
+[fixture: quotes/swimlane-name-starting-with-dash]
+[fixture: quotes/swimlane-name-direction]
+
 `direction` で終わる名前（`"xdirection"`、`"my xdirection"`）は、
 後に何が続いても引用符を残します。
 字句解析器は、`direction`、空白（改行も含みます）、`TB`、`BT`、`RL`、`LR`、

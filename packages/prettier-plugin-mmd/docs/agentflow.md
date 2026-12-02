@@ -872,10 +872,13 @@ arrows.
 Pipes touch the arrow and their label; split text has one exterior space. Print
 one post-pipe gap. Only sequence/failure support split labels. Keep
 string/markdown kind, bare continuation, and split semicolons, percent text and
-line breaks; do not invent another string or split reference form. A semicolon
-or line break inside split-label text is part of the label value that mermaid.js
-reads before the closing arrow. Removing a semicolon or replacing a line break
-with a space changes the edge text in the Db, so both stay as written.
+line breaks; do not invent another string or split reference form, though
+[rule 3](./printed-form.md#3-a-spelling) gives `A -- firstsecond --> B` for
+`A -- "first"second --> B`, which the released version does not print. A
+semicolon or line break inside split-label text is part of the label value that
+mermaid.js reads before the closing arrow. Removing a semicolon or replacing a
+line break with a space changes the edge text in the Db, so both stay as
+written.
 
 [corpus fixture: agentflow/lex-split-edge-semicolon-newline]
 
