@@ -53,8 +53,8 @@ Contents:
   the same section that already gave that rule for the same form: rule 1 for the
   indentation, the body of a block, the blank lines, the comment lines, the
   spacing of attributes, and, in the Japanese document of requirement, the comma
-  of a list of styles; rule 2 for an empty description block and for the `;` at
-  the end of a statement.
+  of a list of names and classes; rule 2 for an empty description block and for
+  the `;` at the end of a statement.
 - A flowchart `TB` judged on the default layout of 12.x only. ELK and dagre are
   both drawn for 12.x.
 - A rule 1 reason for a U+2028 or a no-break space at the end of a comment, and
