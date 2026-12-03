@@ -223,10 +223,15 @@ mermaid.js の文書の例の書き方と同じです。
 `::: big red ` は `:::big red` と印字します。
 mermaid.js はその空白を Db に残しますが、同じノードを描きます。
 （[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
-テキストの中の空白は残し、空白とタブだけのテキストは空白 1 つで印字します。
-これが、テキストを保つ最小の空白です。
-空のアイコンや class は拒否され、mermaid.js は空白とタブの数によらず、
-同じ空のテキストを読むからです。
+テキストの中の空白は残します。
+空白とタブだけのアイコンは、空白 1 つで印字します。
+これが、アイコンを保つ最小の空白です。
+`::icon()` は、対象にするどの版でも `::icon( )` と違う SVG を描き、
+mermaid.js は空白とタブの数によらず、同じテキストを読むからです。
+空白とタブだけの class は、`:::` と空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行の末尾に空白を置かない `:::` を与え、
+`:::` は対象にするどの版でも同じに描かれます。
 
 [fixture: decorations/padding-in-icon-and-class-dropped]
 [fixture: decorations/blank-icon-and-class-one-space]
@@ -405,7 +410,9 @@ mermaid.js はその空白を Db に残しますが、同じノードを描き�
 余白を除くと引用符で始まるテキストは、その余白を残します。
 markdown 文字列、平易でない文字列、複数行にまたがるテキストは、
 書かれたままにし（markdown 文字列の理由は[引用符](#quotes)にあります）、
-空白とタブだけのテキストは空白 1 つで印字します。
+空白とタブだけのテキストは、
+対象にするどの版も空の形のテキスト（`a[]`）を拒否するので、
+空白 1 つで印字します。
 
 [fixture: shapes/inner-padding-dropped] [fixture: shapes/text-and-string-forms]
 [fixture: shapes/markdown-string]

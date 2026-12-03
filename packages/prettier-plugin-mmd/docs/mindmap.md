@@ -226,10 +226,14 @@ tabs at their ends: `::icon( fa fa-book )` is printed `::icon(fa fa-book)`, and
 `::: big red ` is printed `:::big red`. mermaid.js keeps them in the Db and
 draws the same node (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
-The whitespace inside the text stays, and a text of nothing but spaces and tabs
-is printed as one space, which is the least that keeps the text: an empty icon
-or class is rejected, and mermaid.js reads the same empty text for any number of
-them.
+The whitespace inside the text stays. An icon of nothing but spaces and tabs is
+printed as one space, which is the least that keeps it, since `::icon()` draws
+another SVG than `::icon( )` in every version that counts, and mermaid.js reads
+the same text for any number of spaces and tabs. A class of nothing but spaces
+and tabs is printed `:::` and one space, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `:::`, with no
+space at the end of the line, and `:::` is drawn the same in every version that
+counts.
 
 [fixture: decorations/padding-in-icon-and-class-dropped] [fixture:
 decorations/blank-icon-and-class-one-space]
@@ -403,7 +407,8 @@ text is plain is printed without its quotes (see [Quotes](#quotes)); the padding
 of a text that would start with a quote once it is gone stays. A markdown
 string, a string that is not plain, and a text over lines stay as written (a
 markdown string for the reason that [Quotes](#quotes) gives), and a text of
-nothing but spaces and tabs is printed as one space.
+nothing but spaces and tabs is printed as one space, since every version that
+counts rejects an empty shape text (`a[]`).
 
 [fixture: shapes/inner-padding-dropped] [fixture: shapes/text-and-string-forms]
 [fixture: shapes/markdown-string] [fixture:

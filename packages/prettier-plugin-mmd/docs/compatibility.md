@@ -4577,7 +4577,13 @@ text over lines, and a line with a comment or a directive in it or after it stay
 as written, except that the directives that end the text of a node, of a class,
 or of a card are printed as in
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same).
-A text of nothing but spaces and tabs is printed as one space.
+The text of a shape of nothing but spaces and tabs is printed as one space,
+since every version that counts rejects an empty shape text (`a[]`), and so is
+an icon, since `::icon()` draws another SVG than `::icon( )` in every version
+that counts. A class of nothing but spaces and tabs is printed `:::` and one
+space, where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+`:::`, with no space at the end of the line, and `:::` is drawn the same in
+every version that counts.
 
 [fixture: mindmap/node-text/directives-end-blanks-dropped] [fixture:
 kanban/trailing-whitespace/directives-end-blanks-dropped] [fixture:
