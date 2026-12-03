@@ -1657,7 +1657,7 @@ T
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-説明の内側の行の末尾の空白は、Db が持ち、書かれたまま残します。
+説明の内側の行の末尾の空白は、書かれたまま残します。
 
 [fixture: multi-line-values/call-arguments-kept]
 [fixture: multi-line-values/call-name-kept]
