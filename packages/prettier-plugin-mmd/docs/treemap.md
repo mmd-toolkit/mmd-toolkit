@@ -732,9 +732,7 @@ style, as in `classDef zz fill: #f00;`, dropping it changes the SVG in the same
 four versions: the `<style>` of `fill: #f00` holds a rule of the class that the
 `<style>` of `fill: #f00;` does not, and the `style` attribute of the leaf holds
 `#f00` for `classDef zz fill #f00` where it holds `&f00;` for
-`classDef zz fill #f00;`. After an entity, as in `a:#b; ;` and
-`a:#b;%%{init: {}}%%;`, dropping the `;` that is a unit makes the `;` of the
-entity end the style, so that the SVG differs in the same four versions.
+`classDef zz fill #f00;`.
 
 [fixture: semicolons/class-terminator-comment-kept] [fixture:
 semicolons/class-terminator-directive-run-moved] [fixture:

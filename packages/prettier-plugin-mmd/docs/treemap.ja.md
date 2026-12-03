@@ -765,9 +765,6 @@ style のない `classDef` の `;` は、消すと次の行が style になり�
 
 別の `;` が隣にあるときも残します。
 間にディレクティブがあってもなくても同じです。
-文字参照の後では、`a:#b; ;` や `a:#b;%%{init: {}}%%;` のように、
-文の単位である `;` を消すと、文字参照の `;` が style の終わりになるので、
-同じ 4 つの版で SVG が変わります。
 
 [fixture: semicolons/class-terminator-beside-semicolon-kept]
 [fixture: semicolons/class-terminator-beside-semicolon-directive-kept]
