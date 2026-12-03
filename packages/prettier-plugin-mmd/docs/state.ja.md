@@ -76,8 +76,9 @@ stateDiagram-v2
 Prettier がブロックの中の行をそう印字するためです。
 その行をまたぐ値や保護された原文の境界は変えません。
 引用符で囲んだ別名の説明は、内側の改行と余白を Db に含みます。
-それらを変えると保存された説明が変わるので、注釈を挟んで見出しが続く場合も、
-書かれたまま残します。
+注釈を挟んで見出しが続く場合も、内側の改行は、変えると対象にするすべての版で、
+12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、書かれたまま残します。
+内側の余白は書かれたまま残します。
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
 
@@ -90,10 +91,6 @@ Prettier がブロックの中の行をそう印字するためです。
 `{` は `state` のキーワードにそろえ、間の注釈は 1 段深く置きます。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
 文と同じ段に置きます。
-これらの段を与える規則はなく、決まるまでは公開した版の出力のままです。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
 `{` の前の空白 1 つは class 図と同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白と、
 次の行の `{` を名前の行に移す形を、どちらも与えます。
@@ -569,7 +566,7 @@ flowchart と同じです。
 遷移の中や単独の行にある状態参照の `:::` は、
 前の状態にも後ろのクラスにも接します。
 `A :::c` と `A ::: c` は `A:::c` になります。
-mermaid.js はどの書き方も同じ状態として読むので、形を強いるものはありません。
+mermaid.js はどの書き方も同じ状態として読みます。
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
@@ -718,13 +715,12 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `STATE A {` は `state A {`、`DIRECTION lr` は `direction LR`、
 `<<CHOICE>>` は `<<choice>>` です。
-mermaid.js は大文字小文字にかかわらず読み、Db は同じです。
 表にないキーワード（`STYLE`、`CLASSDEF`、`HIDE EMPTY DESCRIPTION`）は、
 書かれた大文字小文字を保ちます。
 `STYLE` と `CLASSDEF` は、mermaid.js が独自の規則で読みます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
-`Left Of` のようなノートの位置は、書かれたまま図の一部になります。
-Db が書かれたまま保つからです。
+`Left Of` のようなノートの位置は、変えると対象にするすべての版で、
+12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、書かれたまま残します。
 
 [fixture: whitespace-between-tokens/keyword-case-one-form]
 [fixture: whitespace-between-tokens/keyword-case-more-one-form]
@@ -755,8 +751,7 @@ Db が書かれたまま保つからです。
 ER、requirement、
 usecase
 の一覧と同じです（[スタイルとクラス](./er.ja.md#スタイルとクラス)を参照）。
-mermaid.js は `A,B`、`A, B`、`A,  B` を同じ文として読むので、
-形を強いるものはありません。
+mermaid.js は `A,B`、`A, B`、`A,  B` を同じ文として読みます。
 mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置いて書いています。
 その 1 件は、
 [`class Moving, Crash movement`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/stateDiagram.md#L397)
@@ -779,6 +774,8 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 一覧の `,` の後の改行は、その後ろの隙間に当たるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つの形を与えます。
 `,` の前のディレクティブは、書かれた順序を保ち、その隙間を変えません。
+`,` の前で同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、
+対象にするどの版でも図が変わります。
 
 [fixture: whitespace-between-tokens/class-ids-line-break-and-directive]
 
@@ -805,7 +802,7 @@ ids の後ろのクラス（`class A x,y`）と、
 `style` 文の id（`style A,B fill:red`）は、書かれたまま印字します。
 `x, y` と書くと、`x, y` という名前の 1 つのクラスになり、
 `style A, B fill:red` は `A` にスタイル `B fill:red` を付けるので、
-Db が変わります。
+対象にする版のすべてで描画が変わります。
 詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)
 を参照してください。
 
@@ -1199,8 +1196,6 @@ Mermaid は先頭行の余白を除きますが、後続行の余白は描画に
 [fixture: notes/markdown-code-kept] [fixture: notes/single-markup-row]
 [test: U+00A0 at the start of a later note row]
 
-Mermaid はこの余白をノートの格納前に取り除くため、
-HTML や Markdown があっても元の Db は完全に一致します。
 後続のすべての余白は原文を保ちます。
 たとえば `<pre>` の内側の字下げを変えると、描画も変わる場合があるためです。
 最初の行が空か、
@@ -1284,9 +1279,7 @@ stateDiagram-v2
 ノートにコメント、ディレクティブ、セミコロン、保護された結合領域がある場合は、
 本文全体を原文のまま保ちます。
 セミコロンで終わる文字参照も、この保護の対象です。
-そのとき本文の 1 行目も書かれた余白のまま残り、
-その余白が `note` の行より 1 段深いものでない限り、
-規則 1 が与える形ではありません（上を参照）。
+その本文の 1 行目は余白を書かれたまま残します。
 
 [fixture: comments/text-in-note-lines-kept]
 [fixture: notes/over-lines-directive-on-header-line]
@@ -1325,13 +1318,7 @@ Markdown の強制改行なので、その末尾空白と後続行は原文を�
 条件を満たす先頭行の余白だけをそろえます。
 最後以外の本文行の末尾の空白 1 個と、最後の本文行の末尾の空白は、
 本文の余白をそろえる場合も保ちます。
-mermaid.js は仕様のとおり、本文の両端の空白だけを除くので、
-ノート内部の改行の前の空白 1 個は、Db の本文に含まれます。
-末尾のこの空白を除くと、許可された段落の行頭変更の範囲外で、
-Db の本文が変わるので残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+mermaid.js は仕様のとおり、本文の両端の空白だけを除きます。
 
 [fixture: notes/prose-trailing-spaces] [fixture: notes/prose-one-trailing-space]
 
@@ -1481,8 +1468,6 @@ stateDiagram-v2
 ### 別名
 
 別名の定義の文字列、`as`、id の間は、接して書かれていても、空白 1 つにします。
-mermaid.js は `"d"as A` を `"d" as A` と同じに読み Db が同じなので、
-文の語を 1 つの形で離します（`asA` は `as` ではありません）。
 Prettier は 2 つのものの間のキーワードを、前後 1 つずつの空白で離します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 別名の `as` にもこの形を与えます。
@@ -1511,8 +1496,14 @@ mermaid.js は、それを両端の空白ごと読むので、
 ただし、行のディレクティブのどれかに `;`、U+2028、U+2029 があるときを除きます。
 （[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 `state "d" as A : x   %%{x}%%  ` は `state "d" as A : x %%{x}%%` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-最後のディレクティブの後の行末の空白とタブを除きます。
+ディレクティブは、ブロックコメントと同じ種類の印です。
+Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
+空白を 1 つ置き、
+行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
+`x = 1; /* c */` と印字します）。
+そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+前に空白かタブがある各ディレクティブの前の空白 1 つと、
+最後のディレクティブの後の行末の空白とタブの除去を与えます。
 空白とタブだけの説明と、`;` を含む説明は、書かれたままにします。
 `state "d" as A :` の後の空白 3 つからなる 2 つ目の説明は残します。
 その空白を除くと、対象にする版の mermaid.js のうちいくつかが、
@@ -1564,9 +1555,6 @@ stateDiagram-v2
 擬似状態の印は、`<<fork>>`、`<<join>>`、`<<choice>>` と、
 `[[ ]]` で書いた同じ語です。
 その前には、名前に接して書かれていても、空白を 1 つ置きます。
-mermaid.js は名前を末尾の空白を除いて読むので、
-`state f1<<fork>>` は `state f1 <<fork>>` と同じに読まれ、Db が同じだからです。
-別名の定義の語と同じく、印を名前から 1 つの形で離します。
 
 [corpus fixture: state/lex-fork-spaced-id]
 [corpus fixture: state/lex-choice-square-brackets]
@@ -1600,8 +1588,8 @@ stateDiagram-v2
 ブロックの中の単独のコメント行は、そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中のコメント行をそう印字するためです。
 行に単独のコメントの本文で、先頭と語の間の隙間は書かれたまま残します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
-コメントの本文を書かれたまま保つからです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それらを書かれたまま保つからです。
 Prettier は `//    spaced   text` を書かれたまま印字します。
 
 [fixture: comments/kept] [fixture: comments/text-kept]
@@ -1728,11 +1716,10 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
-色でないテキストの大文字小文字は mermaid.js が Db に持つスタイルの一部で、
-それを変えることは、整形が Db に起こしてよい変化のどの種類にも当たりません。
-詳しくは
-[確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
-を参照してください。
+`style` 文の色でないテキストの大文字小文字を変えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で SVG が変わります。
+12.0.0 と 12.3.0 のレイアウト `dagre` でも同じです。
+`classDef` 文では、対象にする版のすべてで SVG が変わります。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
@@ -1867,7 +1854,7 @@ Unicode の空白だけの内側も同じです。
 波括弧の内側の U+2028 と U+2029 も含みます。
 すでに空の内側は空のままです。
 キーワードと開始括弧の間には空白を 1 つ置きます。
-空白で囲む本文がないので、Db が同じ形の選択は、
+この形は、
 [flowchart のアクセシビリティの行](./flowchart.ja.md#アクセシビリティの行)、
 agentflow、usecase に合わせます。
 説明ブロック `accDescr` の開始括弧は、キーワードの後に置くので、
@@ -1893,11 +1880,6 @@ agentflow、usecase に合わせます。
 [fixture: notes/payment-prose]
 
 複数行に書かれた独立したノートの本文は、書かれたまま残します。
-mermaid.js は仕様のとおり、独立したノートの内部の改行と余白を、
-Db の本文に含めます。
-行を結ぶか字下げを変えると、保存された本文が変わり、
-ブロックノートの余白の例外も、引用符内の本文には及ばないので、
-書かれたまま残します。
 
 [fixture: multi-line-values/kept]
 [fixture: multi-line-values/floating-note-empty-line-kept]
@@ -1938,9 +1920,8 @@ stateDiagram-v2
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
-行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
-それらは書かれたまま残ります。
+数えるどの版も、行末に空白やタブのあるテキストの説明を、
+ない説明とは違うものとして描くので、それらは書かれたまま残ります。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
@@ -1952,14 +1933,8 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
 それらがなくても変わりません。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-どの規則も形を与えません。
-Prettier は、それを JavaScript では行末から取り除き、
-YAML と Markdown では残します。
-リリース済みの版はそれを落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
+テキストの最後の行の行末にあるほかの空白（たとえば no-break space）は、
+落とします。
 ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
 
 [fixture: multi-line-values/block-trailing-whitespace]
@@ -1989,7 +1964,6 @@ YAML と Markdown では残します。
 [flowchart](./flowchart.ja.md#セミコロン) と
 [swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
-この終端を削除しても Db は変わらず、スタイルが複数でも同じです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
@@ -2028,9 +2002,9 @@ mermaid.js は各スタイルの最初の `;` を取り除くためです。
 
 `classDef c fill:red;;`、`classDef c ;`、
 `style A fill : #f00;` は条件を満たさないので残します。
-`classDef c ;` では、mermaid.js が、存在するスタイルの最初の `;` を除き、
-Db に空のスタイルを 1 つ残します。
-元の `;` を除くと、その項目が Db からなくなるので、`;` を残します。
+`classDef c ;` のセミコロンは、除くと対象にするすべての版で、
+12.0.0 と 12.3.0 の配置 `dagre` も含めて SVG が変わるため、
+書かれたまま残します。
 `style A fill : #f00;` では、
 mermaid.js が `#` と `;` をエスケープされた文字として読むので、
 Db のスタイルも描画も、`style A fill : #f00` とは違います。
@@ -2148,7 +2122,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [test: accessibility revisions: state next-line-direction-crlf]
 [test: accessibility revisions: state next-line-direction-nbsp]
 
-そのため、`classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
+`classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
 [flowchart](./flowchart.ja.md#トークンの間の空白) と
 [treemap](./treemap.ja.md#style-gaps) の図と同じ空白 1 つを
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えるので、
@@ -2432,10 +2406,7 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
 - U+2028 か U+2029 を含む行。
 
-- セミコロン行かコメントで結合される領域の保護対象の文ですが、
-  [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-  遷移の矢印を 2 つのものの間の記号として両側に空白 1 つを与え、
-  リリース版は保護された遷移の中ではその空白を印字しません。
+- セミコロン行かコメントで結合される領域の保護対象の文。
 
   [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
@@ -2452,9 +2423,20 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   [corpus fixture: state/header-v1]
   [fixture: indentation/header-without-v2-kept] [fixture: header/spellings-kept]
 
-次のテキストは、どちらの形でも Db が同じなので、選択として書かれたまま残します。
-表にないキーワードの大文字小文字です。
-（[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
+[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
+の表で挙げていないキーワードは、大文字小文字を保ちます。
+`scale`、`width`、`classDef` は書かれたままです。
+`style`、`click`、`href` は、
+大文字小文字を変えると 10.9.8 で図が変わるので残します。
+`left of` は、
+大文字小文字を変えると対象にする版のすべてで図が変わるので残します。
+`right of` は書かれたままです。
+`default` は、大文字小文字を変えると対象にする版のすべてで、
+12.0.0 と 12.3.0 のレイアウト `dagre` でも図が変わるので残します。
+`stateDiagram` と `stateDiagram-v2` は、大文字小文字を変えた形を、10.9.8、
+11.7.0、11.17.2、12.0.0、12.3.0 が拒否するので残します。
+
+[fixture: keyword-case/keywords-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。

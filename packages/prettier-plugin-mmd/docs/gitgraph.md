@@ -10,9 +10,10 @@ cases.
 
 ### Header
 
-Keep the exact `gitGraph` word and the authored direction, which changes the Db.
-Print ordinary gaps as `gitGraph LR:` or `gitGraph`, with the one space between
-a keyword and what it takes that
+Keep the exact `gitGraph` word, since changing it is rejected in every version
+that counts, and the authored direction, since changing it changes the drawing
+in every version that counts. Print ordinary gaps as `gitGraph LR:` or
+`gitGraph`, with the one space between a keyword and what it takes that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (Prettier
 prints `return  x;` as `return x;`); an ordinary inline first statement moves
 below the header. The colon of a header without a direction is left out, as the
@@ -261,8 +262,14 @@ gitGraph
 
 Print every option and statement occurrence in source order, including
 overwritten ids/types/messages and repeated or empty tags. Do not sort or reduce
-scalar options to their final values. Scalar/tag/statement order can change the
-Db.
+scalar options to their final values. Changing scalar or tag option order
+changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; changing the order of
+two `commit`, `branch`, `merge`, or `cherry-pick` statements changes the drawing
+in every version that counts. Swapping two `tag` options or two `id` options of
+a `cherry-pick` changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text in every version that counts. Swapping two `title`
+assignments changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: gitgraph/order-and-repetitions/order-reverse-id] [fixture:
 gitgraph/order-and-repetitions/order-reverse-type] [fixture:
@@ -270,7 +277,12 @@ gitgraph/order-and-repetitions/order-reverse-tags] [fixture:
 gitgraph/order-and-repetitions/order-dedup-tags] [corpus fixture:
 gitgraph/gram-merge-repeated-options] [corpus fixture:
 gitgraph/db-overwritten-invalid-merge-id] [fixture:
-gitgraph/order-and-repetitions/order-statements]
+gitgraph/order-and-repetitions/order-statements] [fixture:
+gitgraph/order-and-repetitions/order-statements-branch] [fixture:
+gitgraph/order-and-repetitions/order-statements-merge] [fixture:
+gitgraph/order-and-repetitions/order-statements-cherry-pick] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-tags] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 Input (escaped): `"gitGraph\ncommit tag:\"x\" tag:\"x\"\n"`.
 
@@ -285,8 +297,7 @@ gitGraph
 ### Messages
 
 Keep the bare quoted message and explicit `msg:` forms, including empty and
-repeated messages. Their introducer is kept as written. The Db summary omits
-message text, so summary equality does not authorize changing or deleting it.
+repeated messages. Their introducer is kept as written.
 
 [fixture: gitgraph/messages/message-forms] [fixture:
 gitgraph/messages/message-empty]
@@ -372,8 +383,10 @@ can change identity, lookup and tag values: two commits whose ids differ only by
 a run of spaces are two commits, and with the run printed as one space every
 version that counts draws one (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Do not reconstruct them from converted Db values or decode escapes as
-JavaScript. Physical CR conversion is handled separately by the host.
+U+FEFF in a commit id stays as written; U+2028, U+2029 and NBSP in a commit id
+stay because changing them changes the drawing in every version that counts. Do
+not reconstruct string or reference values from converted Db values or decode
+escapes as JavaScript. Physical CR conversion is handled separately by the host.
 
 [fixture: gitgraph/authored-values/inner-padding-change] [fixture:
 gitgraph/authored-values/ids-differing-by-a-run-kept] [fixture:
@@ -460,10 +473,12 @@ gitGraph
 ### Cherry pick options
 
 Keep all cherry-pick id/parent/tag options in source order and apply the
-ordinary operation/colon spacing. Keep overwritten invalid references, empty
-parents, repeated tags and empty tags. The id names the source, and deleting an
-empty tag can restore a default tag and change the Db. Merge-source parent
-requirements belong to acceptance, not to printer reconstruction.
+ordinary operation/colon spacing. Swapping two `tag` options or two `id` options
+of a `cherry-pick` changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+Keep overwritten invalid references, empty parents, repeated tags and empty
+tags. The id names the source, and deleting an empty tag can restore a default
+tag and change the drawing. Merge-source parent requirements belong to
+acceptance, not to printer reconstruction.
 
 [fixture: gitgraph/cherry-pick-options/cherry-spacing] [corpus fixture:
 gitgraph/gram-cherry-pick-repeated-options] [corpus fixture:
@@ -471,7 +486,9 @@ gitgraph/gram-cherry-pick-merge-parent] [corpus fixture:
 gitgraph/gram-cherry-pick-empty-parent] [corpus fixture:
 gitgraph/gram-cherry-pick-tags] [corpus fixture:
 gitgraph/db-overwritten-invalid-source] [corpus fixture:
-gitgraph/db-cherry-pick-only-empty-tags]
+gitgraph/db-cherry-pick-only-empty-tags] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-tags] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 Input (escaped):
 `"gitGraph\ncommit id:\"A\"\nbranch b\ncommit id:\"B\"\ncheckout main\ncherry-pick tag:\"x\"id:\"B\"parent:\"A\"tag:\"\"\n"`.
@@ -559,10 +576,9 @@ one level inside it: the Db removes indentation after LF.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. Rule 1 gives the
-end of a line the form none, but a version that counts draws a description with
-the spaces or tabs at the end of a line of text differently from one without
-them, so they stay as written (see
+the last one; a line of whitespace only becomes an empty line. A version that
+counts draws a description with the spaces or tabs at the end of a line of text
+differently from one without them, so they stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -572,22 +588,20 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
-them in the value and joining two lines changes the description, and the row
-Blank lines of rule 1 gives the empty lines among them: a run of them becomes
-one, and none stands at the start or the end of the block. The released version
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written, which that row does not give. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. Directives and
+without them. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written, and drops it at the end of the last line
+of text. Rule 1 keeps the line breaks between the lines of text, since
+mermaid.js keeps them in the value and joining two lines changes the
+description. The formatter keeps a run of empty lines and the empty lines at the
+start and the end of the block as written. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. Directives and
 shared removed comment regions keep their complete source. Whitespace-only
 interiors print `{}` because there is no text for interior whitespace to
 surround; tabs, line breaks and Unicode whitespace follow the same rule.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}`:
+Prettier prints braces that hold nothing with nothing inside (`x = { }` is
+printed `x = {};`).
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
@@ -725,12 +739,9 @@ before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Keep marks, content and trailing whitespace.
 The whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written. The whitespace at the end of the line
-of a comment, which stays too, is not the form of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
-out, as Prettier does at the end of every line. Native comments keep LS/PS as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written. The whitespace at
+the end of the line of a comment stays as written. Native comments keep LS/PS as
 content; strings/blocks own percent text while line values stop before it.
 Common removed regions retain complete source spans. Retained prefixes override
 ordinary alignment. The first column reads better than the written indentation,
@@ -763,12 +774,13 @@ gitGraph %% header
 
 ### Global directives
 
-Keep global directive content, order and authored gaps. Within a printed line,
-place a directive as under [Directives](./flowchart.md#directives). When
-formatting splits units that were on the same line, a directive in their gap
-moves with the following unit: its right boundary stays touching or separated,
-while its left contact is broken. Ordinary standalone starting indentation
-becomes one body step.
+Keep global directive content, order and authored gaps. Swapping two global
+`init` directives that set the same option changes the drawing in every version
+that counts. Within a printed line, place a directive as under
+[Directives](./flowchart.md#directives). When formatting splits units that were
+on the same line, a directive in their gap moves with the following unit: its
+right boundary stays touching or separated, while its left contact is broken.
+Ordinary standalone starting indentation becomes one body step.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Preserve directives inside strings, word/colon boundaries and
@@ -967,7 +979,7 @@ semicolons/no-stretch-formatted]
 Do not split protected header/first-statement groups. Preserve style/classDef
 passes, colon/hash whitespace, case, repeated semicolons and directive-rejoined
 triggers; LS/PS segment bounds stay distinct. Removing a selected semicolon can
-select another and change the Db. Atomic cuts remain failures.
+select another and change the drawing. Atomic cuts remain failures.
 
 [fixture: gitgraph/semicolons/native-commit-value] [fixture:
 gitgraph/semicolons/semicolon-header-protect] [corpus fixture:
@@ -1018,13 +1030,9 @@ gitGraph
 Reuse the shared host line-ending policy: normalize physical CR/CRLF to LF and
 emit configured endOfLine, including within values, blocks and hidden forms.
 Preserve LS/PS/NBSP/BOM in content; only common line-value edges trim common
-whitespace. Such a character is part of the value that mermaid.js keeps in the
-Db, so that an id with a U+FEFF names another commit than the id without it, and
-a change of it is no kind of change of the Db that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-Plain block-opener whitespace can join. Structural non-ASCII separators stay
-rejected. A leading BOM follows Prettier host handling, not a byte-identity
-guarantee.
+whitespace. Plain block-opener whitespace can join. Structural non-ASCII
+separators stay rejected. A leading BOM follows Prettier host handling, not a
+byte-identity guarantee.
 
 [test: gitgraph/line-terminators-and-unicode/eol-cr] [test:
 gitgraph/line-terminators-and-unicode/eol-crlf] [test:
