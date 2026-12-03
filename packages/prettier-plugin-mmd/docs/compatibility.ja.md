@@ -5856,8 +5856,10 @@ C4 図で空のブロックの後にあるブロック `accDescr {}accDescr {D}`
 `accDescr {}accDescr: D` になります。
 ブロックの後に、コメントかディレクティブが続く、行に残る `;` があるときは、
 これに当たりません。
-mermaid.js の行の規則はその `;` を無視せず、quadrant 図でコロンの形にすると、
-対象にするどの版でもアクセシビリティのテキストが変わるためです。
+mermaid.js の行の規則はその `;` を無視しません。
+コロンの形にすると、アクセシビリティのテキストが、
+quadrant 図と agentflow 図では対象にするどの版でも、XY チャートでは 11.17.2、
+12.0.0、12.3.0 で変わるためです。
 ブロックは残します（quadrant 図の `accDescr {style:#x}; %% #a;`、
 XY チャートの `accDescr {D}; %% c`、
 agentflow 図の `accDescr {style:#x} ; %% #a;`）。

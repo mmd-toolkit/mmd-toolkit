@@ -5802,13 +5802,14 @@ the line and only whitespace, comments, and directives follow it:
 block after an empty block, `accDescr {}accDescr {D}`, is
 `accDescr {}accDescr: D`. A `;` that stays on the line after the block, with a
 comment or a directive after it, is none of these: the line rule of mermaid.js
-does not ignore it, and in a quadrant chart, changing the block to the form with
-the colon changes the accessible text in every version that counts, so the block
-stays (`accDescr {style:#x}; %% #a;` in a quadrant diagram, `accDescr {D}; %% c`
-in an XY chart, `accDescr {style:#x} ; %% #a;` in an agentflow diagram). A `;`
-that a statement after the block holds is none of these: that statement is
-printed on a line of its own with its `;`, and the block is printed in the form
-with the colon (`accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` and
+does not ignore it. Changing the block to the form with the colon changes the
+accessible text in every version that counts in a quadrant diagram
+(`accDescr {style:#x}; %% #a;`) and in an agentflow diagram
+(`accDescr {style:#x} ; %% #a;`), and in 11.17.2, 12.0.0, and 12.3.0 in an XY
+chart (`accDescr {D}; %% c`), so the block stays. A `;` that a statement after
+the block holds is none of these: that statement is printed on a line of its own
+with its `;`, and the block is printed in the form with the colon
+(`accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` and
 `accDescr {x} activate A; %% c` in a sequence diagram,
 `accDescr {x} r = "a"; %% c` in a railroad diagram). In a treeView diagram drawn
 with branch characters (a box), the characters of the drawing before the keyword
