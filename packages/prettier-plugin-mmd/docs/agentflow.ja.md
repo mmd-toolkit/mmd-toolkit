@@ -878,7 +878,8 @@ linkStyleの後とinterpolate名の前のタブは、
 
 `class`、`click`、`linkStyle` の文の `,` は、後ろに空白を置かず、
 書かれたまま残します。
-mermaid.js が `class A, B c` のような空白のある形を拒否するからです。
+mermaid.js が `class A, B c` や `class A, , B c`
+のような空白のある形を拒否するからです。
 `classDef` の名前の間の `,` の後ろに空白を置くと、
 その後ろの名前がスタイルに移ります。
 たとえば `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付けます。
@@ -1184,7 +1185,7 @@ ID、形、:::、データの接触、プロパティのIdentifier、
 出現と順序を保ちます。
 `class` のリストは、空の項目の隣でも、
 `,` の後に空白を置きません（`class ,A,,B, c`）。
-12.0.0 と 12.3.0 が `class A, B c` と `class A, , B c` を拒否するためです。
+詳しくは [Single space gaps](#single-space-gaps) を参照してください。
 agentflow の文法は、ID、形、`:::` の class 接尾辞、データの接尾辞を、
 空白で区切ると拒否するので、それらを接して印字します。
 IDの分割、並べ替え、末尾コンマの補完はしません。

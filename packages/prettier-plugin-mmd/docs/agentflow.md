@@ -856,10 +856,10 @@ grammar's required single whitespace character; both remain written.
 single-space-gaps/interpolate-required-tab]
 
 The `,` of a `class`, `click`, and `linkStyle` statement stays as written,
-without a space after it, since mermaid.js rejects `class A, B c` and the like.
-In a `classDef`, a space after the `,` between the names would move the name
-after it into the style (`classDef a, b fill:red` gives `a` the style
-`b fill:red`), so those names stay as written too (see
+without a space after it, since mermaid.js rejects `class A, B c`,
+`class A, , B c`, and the like. In a `classDef`, a space after the `,` between
+the names would move the name after it into the style (`classDef a, b fill:red`
+gives `a` the style `b fill:red`), so those names stay as written too (see
 [Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
 
 [fixture: single-space-gaps/comma-lists-without-space-kept]
@@ -1130,15 +1130,15 @@ two vertices `A` and `B` instead of one vertex `A&B` (see
 Keep tight id/shape/:::/data suffixes, property Identifiers, actual comma-list
 holes (including empty ends), comma-bearing single ids, occurrences and order. A
 `class` list has no space after its `,`, also beside an empty item
-(`class ,A,,B, c`), since mermaid.js rejects `class A, B c` and `class A, , B c`
-in 12.0.0 and 12.3.0. The Agentflow grammar rejects whitespace separating an id,
-its shape, `:::` class and data suffixes, so those parts stay joined. Do not
-split ids, sort lists or manufacture a trailing comma: a style target, a class
-suffix, a second class id or a vertex id that contains commas is one Identifier,
-and only the grammar's own id lists split at commas. `class A c` gets no comma,
-since `class A, c` looks like a list of two nodes and no class, though
-mermaid.js reads it as `class A c` and every version that counts draws the two
-alike; property operands are Identifiers, not numbers to rewrite.
+(`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. The
+Agentflow grammar rejects whitespace separating an id, its shape, `:::` class
+and data suffixes, so those parts stay joined. Do not split ids, sort lists or
+manufacture a trailing comma: a style target, a class suffix, a second class id
+or a vertex id that contains commas is one Identifier, and only the grammar's
+own id lists split at commas. `class A c` gets no comma, since `class A, c`
+looks like a list of two nodes and no class, though mermaid.js reads it as
+`class A c` and every version that counts draws the two alike; property operands
+are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
 vertices-and-lists/class-id-no-comma-added] [fixture:
