@@ -193,6 +193,9 @@ direction 行はそれより前へは届きません。
 [fixture: indentation/verbatim-direction-description-followed-by-text]
 
 `;` がない場合や 1 つだけの場合は、説明と方向を従来どおり別の行に移します。
+説明と方向をそれぞれ自分の行に置くのは、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: indentation/style-description-direction-split]
 
@@ -626,6 +629,13 @@ subgraph が 3 つのときも同じです。
 文の後ろにある閉じは、後ろに何も続かないとき、自分の行に移ります。
 `subgraph F; subgraph G; A[x;] --> B; end; C; end` では、
 最後の `end` だけがそうなります。
+閉じと単独の `;` だけが続くとき、閉じとその `;` が自分の行に移るのは、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+それぞれの閉じは、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従い、
+閉じるブロックと同じ段に置きます。
+Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
+それぞれが閉じるブロックと同じ段の別々の行に印字します。
 `end` の間か後ろにある U+2028 と U+2029 は、ほかの `end` の後ろと同じく、
 空白です。
 
@@ -691,6 +701,9 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 規則が問うのは空白があるかどうかで、いくつあるかではないからです。
 `A[style: ]-->B[#z;y]` はそのままで、
 `C[style:]   -->   D[#z;y]` は `C[style:] --> D[#z;y]` になります。
+辺の横にある隙間は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の空白 1 つの幅で印字します。
+Prettier は `x = a   +   b;` を `x = a + b;` と印字します。
 
 [fixture: semicolons/style-line-space-between-colon-and-hash-kept]
 [fixture: semicolons/style-line-spaces-between-colon-and-hash-become-one]
@@ -876,6 +889,9 @@ flowchart LR
 
 連続する空行は 1 つの空行にします。
 Prettier がコードでそうするのと同じです。
+空行の連なりを 1 つにするのは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+Prettier は `a();`、空行 3 つ、`b();` を、文の間に空行 1 つで印字します。
 
 [fixture: blank-lines/single-kept] [fixture: blank-lines/whitespace-only-lines]
 [fixture: blank-lines/inside-multi-line-statement]
@@ -883,12 +899,18 @@ Prettier がコードでそうするのと同じです。
 [fixture: blank-lines/around-directive-lines]
 
 テキストの先頭と末尾、subgraph の先頭と末尾の空行は取り除きます。
+これらの境界は、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier はブロックの先頭と末尾の空行を除き、
+テキストの末尾に改行を 1 つ残します。
 
 [fixture: blank-lines/after-comment-before-header]
 [fixture: blank-lines/after-frontmatter]
 
 行をまたいで書かれた値（ラベルなど）のテキストの中の空行は、
 値の一部なので残します。
+空行によって図が変わります。
+`A["x\n\n\n y"]` は `A["x\n\n y"]` と、10.9.8、11.17.2、12.0.0、
+12.3.0 では異なって描かれ、11.7.0 では同じに描かれます。
 
 [fixture: blank-lines/inside-values-kept]
 
@@ -1528,6 +1550,9 @@ flowchart LR
 
 辺の前と後に、mermaid.js のドキュメントの書き方のとおり、
 空白を 1 つずつ置きます。
+辺は 2 つのものの間の記号なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が両側に空白 1 つを置きます。
+Prettier は `x = a+b` を `x = a + b;` と印字します。
 
 [fixture: arrow-spacing/other-link-kinds]
 [fixture: arrow-spacing/ampersand-spacing-kept]
@@ -1756,6 +1781,10 @@ flowchart LR
 ### ラベルの内側の空白
 
 引用符のないラベルの両端の空白は、mermaid.js が取り除くのと同じく取り除きます。
+区切りはラベルを持つので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が内側の余白をなくします。
+Prettier は `f( "x" )` を `f("x");`、
+`x = [ "x" ];` を `x = ["x"];` と印字します。
 
 [fixture: label-inner-whitespace/trimmed-every-shape]
 
@@ -1777,6 +1806,9 @@ mermaid.js は空白とタブがいくつあっても同じ空のテキストと
 引用符で囲んだラベルは書かれたまま残しますが、
 閉じの引用符と閉じ括弧の間の空白は落とします。
 `A["x" ]` は `A["x"]` に、`B{"x" }`、`C(("x" ))`、`D[/"t" /]` も同じです。
+閉じ引用符の後の空白はラベルの区切りの内側の余白なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
+Prettier は `f( "x" )` を `f("x");` と印字します。
 
 [fixture: label-inner-whitespace/quotes-kept]
 [fixture: label-inner-whitespace/string-closing-touches]
@@ -2108,6 +2140,10 @@ flowchart LR
 
 通常の行は`accTitle: value`または`accDescr: value`と印字します。
 コロンを語に接し、値の前にASCII空白1つを置き、値の両端の空白を落とします。
+アクセシビリティの語は値に名前を付けるので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、コロンにキーの間隔を与え、
+行末の空白とタブを落とします。
+Prettier は `x = {a : 1}` を `x = { a: 1 };` と印字します。
 
 [fixture: accessibility-lines/tight-colon]
 [fixture: accessibility-lines/spaced-colon]
@@ -2440,6 +2476,10 @@ Prettier が JavaScript のテンプレートリテラルの中のテキスト�
 そのような文のほかの隙間には、普通の規則を掛けます。
 `click   A "/u" "x` と次の行の `y"` は、
 1 行の文と同じように `click A "/u" "x` と `y"` になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+`click` の後と続く値の間に空白 1 つを置きます。
+Prettier は `return  x;` を `return x;`、
+CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
 [fixture: multi-line-statements/click-string-over-lines-collapsed]
 [fixture: multi-line-statements/click-callback-args-over-lines-collapsed]
@@ -2562,6 +2602,10 @@ cb
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 `A@{shape: circle}` も `A@{   shape: circle   }` も `A@{ shape: circle }`
 になります。
+波括弧は名前とその値を持つので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+両端の内側に空白 1 つを与えます。
+Prettier は `x = {a:1}` を `x = { a: 1 };` と印字します。
 mermaid.js は 1 行のブロックの文字列を、前に `{` と改行、
 後ろに改行と `}` を付けて、YAML のフロー形式のマッピングとして読みます。
 ([flowchart](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/flowchart/flowDb.ts#L160-L168)、
@@ -2631,6 +2675,10 @@ sequence 図では、`@{}` は拒否され、`@{   }` は受理されます。
 
 接していないブロックは、1 文に複数あっても、それぞれ整えます。
 同じ文の複数行のブロックの隣にある 1 行のブロックも同じです。
+各 1 行のブロックの波括弧は名前とその値を持つので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+両端の内側に空白 1 つを与えます。
+Prettier は `x = {a:1}` を `x = { a: 1 };` と印字します。
 
 [fixture: data-blocks/one-line-separate-blocks-padded]
 
@@ -3515,6 +3563,9 @@ mermaid.js はテキストを読む前にディレクティブを取り除くの
 
 規則が空白を置かない隙間では、ディレクティブは両側の単位に接します。
 `click C call m( %%{x}%%  )` は `click C call m(%%{x}%%)` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブに空の丸括弧の中のブロックコメントと同じ間隔を与えます。
+Prettier は `m( /*x*/  );` を `m(/*x*/);` と印字します。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
@@ -3892,6 +3943,9 @@ mermaid.js は、どちらの書き方も同じ subgraph として読みます�
 タイトルの `[` は subgraph の名前に接します。
 `subgraph S [t]` は `subgraph S[t]` になります。
 名前が 1 語でも、複数の語でも、文字列でも、markdown 文字列でも同じです。
+タイトルの `[` は、添字が式に付くのと同じように名前に付くので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が隙間を置きません。
+Prettier は `x [ 0 ];` を `x[0];` と印字します。
 
 [fixture: subgraph-header/title-whitespace-before-dropped]
 [fixture: subgraph-header/title-touches-name]
