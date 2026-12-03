@@ -789,9 +789,6 @@ statement as below).
 styles/style-backslash-at-end-kept]
 
 A `classDef` takes the whitespace away first, and is printed in the one form.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space before
-a comma and one after it, as Prettier prints CSS `x: 3px\ ,4px` as
-`x: 3px\, 4px`.
 
 [fixture: styles/class-def-backslash-space-dropped]
 

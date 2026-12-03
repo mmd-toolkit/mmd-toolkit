@@ -852,9 +852,6 @@ block arrow と group の形が、スタイルを書かれたまま `;` でつ�
 [fixture: styles/style-backslash-at-end-kept]
 
 `classDef` は先に空白を取り除くので、1 つの形で印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-コンマの前には空白を置かず、後に 1 つ置きます。
-Prettier が CSS の `x: 3px\ ,4px` を `x: 3px\, 4px` と印字するためです。
 
 [fixture: styles/class-def-backslash-space-dropped]
 

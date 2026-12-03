@@ -648,7 +648,7 @@ parentheses, as under [Directives](#directives).
 So do the parentheses with a line break between them, while a comment line there
 stays on its own line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the blank gap
-inside the parentheses, as Prettier prints the call `f(\n)` as `f()`.
+inside the parentheses, as Prettier prints the call `f(\n);` as `f();`.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 

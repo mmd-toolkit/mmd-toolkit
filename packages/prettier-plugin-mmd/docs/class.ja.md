@@ -707,7 +707,7 @@ mermaid.js はどちらも引数のない同じ呼び出しとして読むから
 括弧の間に改行があっても同じで、そこにあるコメント行は 1 行のまま残ります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 括弧の中の空白だけの隙間を取り除きます。
-Prettier が呼び出し `f(\n)` を `f()` と印字するためです。
+Prettier が呼び出し `f(\n);` を `f();` と印字するためです。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
