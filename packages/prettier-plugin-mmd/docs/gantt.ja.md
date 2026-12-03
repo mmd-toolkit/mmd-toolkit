@@ -1771,6 +1771,26 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 
 [fixture: click-statements/callback-args-comment-line-kept]
 
+複数行の説明ブロックの `{` とその行のテキストの間と、
+`}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
+書かれていなければテキストを波括弧に接したままにします。
+`accDescr {   a` と `b   }` は `accDescr { a` と `b }` と印字し、
+`accDescr {a` と `b}` はそのままです。
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: gantt: U+2028 beside the braces of a description block]
+
+[test: gantt: U+2029 beside the braces of a description block]
+
+[test: gantt: a no-break space beside the braces of a description block]
+
+[test: gantt: a tab beside the braces of a description block]
+
 ヘッダーの行末の空白は落とします。
 Prettier は、行末に空白を置かずに印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

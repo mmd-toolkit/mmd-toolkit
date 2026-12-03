@@ -1717,6 +1717,28 @@ through the `)`.
 
 [fixture: click-statements/callback-args-comment-line-kept]
 
+Where whitespace was written between the `{` of a description block over lines
+and the text on its line, or between the text on the line of its `}` and the
+`}`, one space is printed there; where none was written, the text touches the
+brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
+`accDescr {a` and `b}` stay as they are.
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: gantt: U+2028 beside the braces of a description block]
+
+[test: gantt: U+2029 beside the braces of a description block]
+
+[test: gantt: a no-break space beside the braces of a description block]
+
+[test: gantt: a tab beside the braces of a description block]
+
 The whitespace at the end of the header's line is dropped. Prettier prints no
 whitespace at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace

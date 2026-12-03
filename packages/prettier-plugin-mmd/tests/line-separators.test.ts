@@ -46652,6 +46652,58 @@ describe("a comment region before a description opener", () => {
   })
 })
 
+describe("the gaps beside the braces of a description block", () => {
+  it.each([
+    [
+      "gantt: U+2028 beside the braces of a description block",
+      "gantt\naccDescr {\u2028a\nb\u2028}",
+      "gantt\n  accDescr {\u2028a\n    b\u2028}\n",
+    ],
+    [
+      "gantt: U+2029 beside the braces of a description block",
+      "gantt\naccDescr {\u2029a\nb\u2029}",
+      "gantt\n  accDescr {\u2029a\n    b\u2029}\n",
+    ],
+    [
+      "gantt: a no-break space beside the braces of a description block",
+      "gantt\naccDescr {\u00a0a\nb\u00a0}",
+      "gantt\n  accDescr { a\n    b }\n",
+    ],
+    [
+      "gantt: a tab beside the braces of a description block",
+      "gantt\naccDescr {\ta\nb\t}",
+      "gantt\n  accDescr { a\n    b }\n",
+    ],
+    [
+      "flowchart: no-break spaces between the parts of a click without call",
+      'flowchart LR\nA\nclick\u00a0A\u00a0cb\u00a0"tip"\n',
+      'flowchart LR\n  A\n  click A cb "tip"\n',
+    ],
+    [
+      "flowchart: U+2028 between the id and the callback of a click without call",
+      'flowchart LR\nA\nclick A\u2028cb "tip"\n',
+      'flowchart LR\n  A\n  click A\u2028cb "tip"\n',
+    ],
+    [
+      "flowchart: spaces beside U+2028 after the click keyword of a click without call",
+      'flowchart LR\nA\nclick  \u2028  A cb "tip"\n',
+      'flowchart LR\n  A\n  click  \u2028  A cb "tip"\n',
+    ],
+    [
+      "flowchart: spaces beside U+2029 between the callback and the tooltip of a click without call",
+      'flowchart LR\nA\nclick A cb  \u2029  "tip"\n',
+      'flowchart LR\n  A\n  click A cb  \u2029  "tip"\n',
+    ],
+    [
+      "flowchart: U+2029 between the callback and the tooltip of a click without call",
+      'flowchart LR\nA\nclick A cb\u2029"tip"\n',
+      'flowchart LR\n  A\n  click A cb\u2029"tip"\n',
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("the gaps beside the braces of a description block of a timeline and a journey", () => {
   it.each([
     [

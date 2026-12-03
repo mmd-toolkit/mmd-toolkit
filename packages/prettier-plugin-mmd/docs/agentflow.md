@@ -1063,9 +1063,8 @@ before the comment are printed as one space in the same way, and the spaces and
 tabs after the `;` stay: `A[x  %% c;` and two spaces, a line break, and `]`
 print `A[x %% c;`, the two spaces, and `]` one level deeper. Where the label
 goes on after the line break of such a comment, both spaces before it stay.
-Tildes remain content. Shape spellings, entities and HTML remain authored. The
-Db keeps the text of a label, so an entity stays as written: `&amp;` is not
-printed `&`, a change of the text that no rule of this document defines (see
+Tildes remain content. Shape spellings, entities and HTML remain authored. For
+example, `&amp;` is not printed `&` (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 
 [fixture: labels/labels-closers] [fixture: labels/labels-leading-sensitive]
@@ -2519,7 +2518,11 @@ call parentheses belongs to its name. Normalize the harmless first click-keyword
 gap; keep the id/list/value suffix and multiline columns, including href/call
 presence, targets, punctuation/numeric/prototype ids, holes, URL/tooltip
 whitespace and a second call supplying arguments. A tooltip keeps its internal
-runs of whitespace. Agentflow retains each erased click/empty
+runs of whitespace. A callback and a tooltip that touch stay touching: in every
+version that counts, `click A cb"tip"` is a callback named `cb"tip"` with no
+tooltip, so a click calls the function `cb"tip"` and the SVG has no `title`
+attribute, where `click A cb "tip"`, in the versions and the layouts that draw
+it, calls `cb` and has `title="tip"`. Agentflow retains each erased click/empty
 description/string/markdown/call in textBeforeUrl/textBeforeTooltip with its
 exact source gaps, including either side of href. It has no prefix field before
 a callback name or target. The single whitespace characters required before
@@ -2531,6 +2534,7 @@ not apply to Agentflow.
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 
 [fixture: click-statements/callback-padding-unsafe] [fixture:
+click-statements/callback-tooltip-touching-kept] [fixture:
 click-statements/tooltip-required-tab] [fixture: click-statements/url-form-kept]
 
 A tab before a fixed link target also stays written, and directives inside a
