@@ -715,7 +715,8 @@ with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this depth when the `{` stands on the `accDescr` line: it puts the closing
 line at the level of the opening line, as Prettier prints the closing line of a
 block. A block that is not closed runs to the end of the text without adding a
-`}` because adding it changes the accessible text in every version that counts.
+`}` because adding it either changes the accessible text or keeps the drawing
+from finishing in every version that counts.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-closing-brace-at-the-level-of-the-statement]

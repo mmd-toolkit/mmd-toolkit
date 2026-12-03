@@ -764,7 +764,8 @@ mermaid.js が説明から LF 後の字下げを除くためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 閉じていないブロックはテキストの最後まで続き、`}` を足しません。
-足すと対象にするどの版でもアクセシビリティのテキストが変わるためです。
+足すと、対象にするどの版でも、アクセシビリティのテキストが変わるか、
+描画が終わらなくなるためです。
 
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-closing-brace-at-the-level-of-the-statement]

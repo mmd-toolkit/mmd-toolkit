@@ -1533,13 +1533,12 @@ only comments and directives can stand on the header line
 2, as if the statement stood on a line of its own, which is one level deeper
 than the 2 and 0 that rule 1 gives for a block that opens on the header line.
 Mermaid discards this indentation from the description. In an `accDescr` body,
-spaces and tabs after text and before an interior line break stay as written
-because removing them changes the accessible text in every version that counts,
-also with the layout `dagre` in 12.0.0 and 12.3.0. A string, a backquoted name,
-and a generic type written over several lines are kept as written too. Line
-feeds inside a note string stay as written because joining the lines changes the
-drawing in every version that counts, also with the layout `dagre` in 12.0.0 and
-12.3.0; indentation inside a backquoted class name stays as written.
+spaces and tabs after text and before an interior line break stay as written. A
+string, a backquoted name, and a generic type written over several lines are
+kept as written too. Line feeds inside a note string stay as written because
+joining the lines changes the drawing in every version that counts, also with
+the layout `dagre` in 12.0.0 and 12.3.0; indentation inside a backquoted class
+name stays as written.
 
 [corpus fixture: class/lex-string-multi-line]
 

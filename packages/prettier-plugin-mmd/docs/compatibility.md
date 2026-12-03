@@ -1711,33 +1711,32 @@ written, and so does a text of spaces and tabs only. A no-break space, U+3000,
 or another whitespace character that is no space or tab at the start or at the
 end of the text stays too: removing one from the ends of a title or an axis
 format changes the drawing in every version that counts; removing one from an
-`accDescription` changes the accessible text in every version that counts;
-removing one from the second description of a state alias changes the drawing in
-every version that counts with its default layout and with `dagre` in 12.0.0 and
-12.3.0 (see
+`accDescription` other than a form feed changes the accessible text in every
+version that counts; removing one from the second description of a state alias
+changes the drawing in every version that counts with its default layout and
+with `dagre` in 12.0.0 and 12.3.0 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A form feed stays at the start of a title, at the end of the title of a Gantt
 chart, and at either end of its axis format because removing it changes the
-drawing in every version that counts, and at either end of the `accDescription`
-of a C4 diagram because removing it changes the accessible text in every version
-that counts. A form feed at the end of the title of a user journey, a timeline,
-a sequence diagram, or a C4 diagram is drawn the same with and without it, and
-it stays as written. With one at the end of the date format of a Gantt chart or
-of the last event of a line of a timeline, the drawing is the same in every
-version that counts, and it stays as written there too. The title of a pie
-chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a
-cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a
-railroad diagram, and a quadrant chart loses the whitespace of the specification
-at its end, and at its start in every one of them but a quadrant chart, which
-keeps a U+2028 or a U+2029 at its start where text follows it, and drops any
-other whitespace character there (`\u2028T`, `\u2029T`, and `\u2028%%{x}%% T` in
-the first table below; see [Line separators](./quadrant.md#line-separators)); a
-title of directives only loses them there in a quadrant chart too
-(`\u2028%%{x}%%`, the separator touching the directive with nothing after it,
-where a statement follows the title directly or the text ends after it). The
-whitespace is U+0009 to U+000D, U+0020, U+00A0, U+1680, U+2000 to U+200A,
-U+2028, U+2029, U+202F, U+205F, U+3000, and U+FEFF, the characters that
-`String.prototype.trim` removes (see
+drawing in every version that counts. A form feed stays at either end of the
+`accDescription` of a C4 diagram too. A form feed at the end of the title of a
+user journey, a timeline, a sequence diagram, or a C4 diagram is drawn the same
+with and without it, and it stays as written. With one at the end of the date
+format of a Gantt chart or of the last event of a line of a timeline, the
+drawing is the same in every version that counts, and it stays as written there
+too. The title of a pie chart, a radar chart, a packet diagram, an architecture
+diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an
+info diagram, a railroad diagram, and a quadrant chart loses the whitespace of
+the specification at its end, and at its start in every one of them but a
+quadrant chart, which keeps a U+2028 or a U+2029 at its start where text follows
+it, and drops any other whitespace character there (`\u2028T`, `\u2029T`, and
+`\u2028%%{x}%% T` in the first table below; see
+[Line separators](./quadrant.md#line-separators)); a title of directives only
+loses them there in a quadrant chart too (`\u2028%%{x}%%`, the separator
+touching the directive with nothing after it, where a statement follows the
+title directly or the text ends after it). The whitespace is U+0009 to U+000D,
+U+0020, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F,
+U+3000, and U+FEFF, the characters that `String.prototype.trim` removes (see
 [Notation](../../spec/docs/common.md#notation)). This form applies to a title in
 which no directive and no comment stands; beside one, a whitespace character
 that is no space or tab is printed as the tables below say. A U+2028 or a U+2029
@@ -1810,9 +1809,8 @@ did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards.
 and tabs after the last directive, as at other line ends. The runs of spaces and
 tabs inside a date format or an axis format stay as written before the
 directives as they do without them; the runs inside the value of an `accTitle:`
-line stay as written because collapsing them changes the accessible text in
-every version that counts. A whitespace character that is no space or tab, such
-as U+00A0 or U+3000, that stands before the last directive that ends the text is
+line stay as written. A whitespace character that is no space or tab, such as
+U+00A0 or U+3000, that stands before the last directive that ends the text is
 printed as one space in the title of a pie chart, a radar chart, a packet
 diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a
 Wardley map, a treeView, an info diagram, and a railroad diagram, and in the
@@ -2269,16 +2267,15 @@ both lines. The value holds the spaces before the `%%` (`T`, six spaces, and
 `%% c`). The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
-written: collapsing their internal runs changes the accessible text in every
-version that counts. The runs are kept as written. The runs of an `accTitle:`
-line stay as written too. A U+3000 before the comment stays as written in the
-last column in both lines, since the accessible text differs with one space in
-every one of these types but a timeline, which draws neither line (a C4 diagram
-draws the title that `accTitle:` sets, and it differs too). In a quadrant chart,
+written. The runs are kept as written. The runs of an `accTitle:` line stay as
+written too. A U+3000 before the comment stays as written in the last column in
+both lines, since the accessible text differs with one space in every one of
+these types but a timeline, which draws neither line (a C4 diagram draws the
+title that `accTitle:` sets, and it differs too). In a quadrant chart,
 mermaid.js reads `%%` and what follows as part of an `accTitle:` or `accDescr:`
-value. A U+3000 before `%%` in either value and a tab there in `accTitle:` stay
-as written because replacing them with an ASCII space changes the accessible
-text in every version that counts. The seven rows `T %%{x}%%\u2028  `,
+value. A U+3000 before `%%` in either value stays as written because replacing
+it with an ASCII space changes the accessible text in every version that counts.
+A tab there in `accTitle:` stays as written. The seven rows `T %%{x}%%\u2028  `,
 `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`, `T  \u2028`, `T\u2029`, and
 `T\u2028  ` of that table are for a line that a statement follows directly or
 after which the text ends, as the same rows of the first table are. A line of
@@ -7987,9 +7984,8 @@ remaining text, line breaks, trailing whitespace and directive contents. In a
 two-line `accDescr` body, mermaid.js stores the line break between the text
 lines in the description value;
 [a description after a colon](./compatibility.md#a-description-block-on-one-line)
-occupies one line. Replacing that line break with a space changes the accessible
-text, so the body keeps the line break. Quoted strings and opaque data blocks
-retain their separate value-preservation rules.
+occupies one line. The body keeps the line break. Quoted strings and opaque data
+blocks retain their separate value-preservation rules.
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 
@@ -9009,9 +9005,8 @@ Formatting changes most whitespace of an XY chart. See
 ## Quadrant chart lines that the texts, the quotes, or the lexer decide
 
 Formatting leaves the whitespace inside quadrant labels and titles as written;
-it leaves the whitespace inside accessibility texts as written because
-collapsing its internal runs changes the accessible text in every version that
-counts; it changes the whitespace around those texts. See
+it leaves the whitespace inside accessibility texts as written; it changes the
+whitespace around those texts. See
 [Keywords and texts](./quadrant.md#keywords-and-texts) and
 [Quotes](./quadrant.md#quotes).
 

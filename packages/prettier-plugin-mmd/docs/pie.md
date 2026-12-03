@@ -944,14 +944,15 @@ because reordering changes the drawing in 11.17.2, 12.0.0 and 12.3.0; duplicate
 converted labels stay as written; prototype-looking keys stay because dropping
 them changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; numeric-looking
 keys keep their order because reordering them changes the drawing in 11.17.2,
-12.0.0 and 12.3.0; repeated common assignments stay because dropping them
-changes the accessible text in every version that counts; empty common
-assignments stay because dropping them changes the accessible text in 11.7.0,
-11.17.2, 12.0.0 and 12.3.0; zero and small slices stay because dropping them
-changes the drawing in every version that counts. Swapping two `title` lines
-changes the drawing in every version that counts. Swapping two `accTitle` lines,
-two `accDescr` lines, or two `accDescr` blocks changes the accessible text in
-every version that counts.
+12.0.0 and 12.3.0; the last of repeated common assignments stays because
+dropping it changes the accessible text in every version that counts; an empty
+common assignment that follows a value of its keyword stays because dropping it
+changes the accessible text in every version that counts, an empty `accDescr {}`
+block only in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; zero and small slices stay
+because dropping them changes the drawing in every version that counts. Swapping
+two `title` lines changes the drawing in every version that counts. Swapping two
+`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts.
 
 [corpus fixture: pie/db-prototype-labels] [corpus fixture:
 pie/db-numeric-label-order]

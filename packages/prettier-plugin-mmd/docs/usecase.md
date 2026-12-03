@@ -1148,8 +1148,7 @@ mermaid.js that counts draws different title text for `accTitle: first last`
 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The spaces at the end of each text line but the last in a multiline `accDescr`
-block stay as written because removing them changes the accessible text in every
-version that counts, with either layout (see
+block stay as written (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Empty and whitespace-only lines print the colon form without a value. An empty
 accessibility line ends at its colon, so a following space would be trailing
