@@ -599,9 +599,22 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+U+2028 のあるスタイルは、書かれたまま残します。
+同じスタイルの U+2028
+を[規則 1](./printed-form.ja.md#1-記号の横の空白)の空白に置き換えた形は、
+対象にするどの版でも違って描かれるからです（`style A fill:#f00`、U+2028、
+`,color:white` と `style A fill: #f00, color: white`）。
+保つ `;` のある行も、書かれたまま残します。
+`style A fill:#f00;color:white;` を規則 1 の空白にした
+`style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
 
 [fixture: whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
+
+[fixture: whitespace-between-tokens/style-kept-semicolon-kept]
+
+[test: class: U+2028 inside a style statement]
+
 [fixture: whitespace-between-tokens/style-comma-beside-directive-kept]
 [fixture: whitespace-between-tokens/style-colon-and-comma-spaced]
 
@@ -692,6 +705,9 @@ mermaid.js はどちらも引数のない同じ呼び出しとして読むから
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
 括弧の間に改行があっても同じで、そこにあるコメント行は 1 行のまま残ります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+括弧の中の空白だけの隙間を取り除きます。
+Prettier が呼び出し `f(\n)` を `f()` と印字するためです。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
@@ -1737,6 +1753,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
 削除する `;` の直前の空白も一緒に削除します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+文を終える `;` の前には空白もタブも置きません。
+Prettier が `a ;` を `a;` と印字するためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/space-before-terminator]
 

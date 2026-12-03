@@ -547,8 +547,19 @@ after the last style is no part of the statement, which is formatted as usual
 versions of mermaid.js that count draw different styles for
 `style A fill: #f00 %%{x}%%, color: white` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A style that holds a U+2028 stays as written, since the same style with the
+spacing of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) in its
+place is drawn differently in every version that counts: `style A fill:#f00`,
+U+2028, and `,color:white` against `style A fill: #f00, color: white`. A line
+that holds a kept `;` stays as written, since `style A fill:#f00;color:white;`
+with the spacing of rule 1, `style A fill: #f00; color: white;`, is rejected in
+every version that counts.
 
-[fixture: whitespace-between-tokens/style-comma-before-dropped] [fixture:
+[fixture: whitespace-between-tokens/style-comma-before-dropped]
+
+[fixture: whitespace-between-tokens/style-kept-semicolon-kept]
+
+[test: class: U+2028 inside a style statement] [fixture:
 whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-colon-and-comma-spaced]
@@ -636,6 +647,8 @@ parentheses, as under [Directives](#directives).
 
 So do the parentheses with a line break between them, while a comment line there
 stays on its own line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the blank gap
+inside the parentheses, as Prettier prints the call `f(\n)` as `f()`.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
@@ -1629,6 +1642,8 @@ styles.
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
 Whitespace immediately before a dropped `;` is dropped with it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space or tab
+before a statement-ending `;`, as Prettier prints `a ;` as `a;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/space-before-terminator]
 

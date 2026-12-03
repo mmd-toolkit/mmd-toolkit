@@ -46651,3 +46651,10 @@ describe("a comment region before a description opener", () => {
     )
   })
 })
+
+it("class: U+2028 inside a style statement", async () => {
+  await expectKept(
+    "classDiagram\nclass A\nstyle A fill:#f00\u2028,color:white\n",
+    "classDiagram\n  class A\n  style A fill:#f00\u2028,color:white\n",
+  )
+})

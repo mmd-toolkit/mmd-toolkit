@@ -10170,9 +10170,13 @@ line endings] [test: venn: unicode-role-whitespace]
 ## Ishikawa nesting and literal lines
 
 Ishikawa uses the nested AST, not written indentation widths or temporary Db
-levels: the root stands one configured positive step below the header, each
-child one deeper, with a one-character minimum at `tabWidth: 0`. Root column is
-not a parenting input. See the [Ishikawa rules](./ishikawa.md).
+levels, where the written indentation shows the tree by nesting alone: the root
+stands one configured positive step below the header, each child one deeper,
+with a one-character minimum at `tabWidth: 0`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
+normalized depths, as Prettier prints `if (a) {\nx();\n}` as
+`if (a) {\n  x();\n}\n`. Root column is not a parenting input. See the
+[Ishikawa rules](./ishikawa.md).
 
 [fixture: ishikawa/indentation/indent-depth] [fixture:
 ishikawa/indentation/indent-clamped] [fixture: ishikawa/indentation/indent-zero]
