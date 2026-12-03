@@ -2043,6 +2043,12 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 [test: a radar chart: a U+2028 between the text and a directive that ends a line, with the text ending after it]
 [test: a radar chart: a U+2028 and spaces after the last directive of a line, with the text ending after it]
 [test: a radar chart: a U+2029 and spaces after the last directive of a line, with the text ending after it]
+[test: a radar chart: a U+2028 after the text of a line, with the text ending after it]
+[test: a radar chart: spaces and a U+2028 after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2029 after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2028 and spaces after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2028 before a directive that is the whole title, with the text ending after it]
+[test: a radar chart: a U+2029 before a directive that is the whole title, with the text ending after it]
 
 Langium の図種では、タイトルのテキストの後の `%%` はコメントを始め、
 そのコメントの本文は、中の空白の連なりも含めて、
@@ -2501,6 +2507,10 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [test: a radar chart: a U+2028 between the text and a directive that ends a line, with the text ending after it]
 [test: a radar chart: a U+2028 and spaces after the last directive of a line, with the text ending after it]
 [test: a radar chart: a U+2029 and spaces after the last directive of a line, with the text ending after it]
+[test: a radar chart: a U+2028 after the text of a line, with the text ending after it]
+[test: a radar chart: spaces and a U+2028 after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2029 after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2028 and spaces after the text of a line, with the text ending after it]
 
 タイトルの中の閉じていないディレクティブは、
 [閉じていないディレクティブがつなぐ行](#閉じていないディレクティブがつなぐ行)

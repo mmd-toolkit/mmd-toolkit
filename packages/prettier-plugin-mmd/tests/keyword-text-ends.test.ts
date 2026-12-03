@@ -5350,7 +5350,14 @@ function radarLineLast(line: string, written: string, printed: string) {
   }
 }
 
-const radarEndRows = [
+/** The rows of the two tables of the document, in the form that a line at the end of the text has. */
+const radarEndRows: readonly {
+  readonly name: string
+  readonly written: string
+  readonly printed: string
+  /** A row of the table of titles only: the accessibility table has none like it. */
+  readonly titleOnly?: true
+}[] = [
   {
     name: "a radar chart: a U+2028 between the text and a directive that ends a line, with the text ending after it",
     written: "T\u2028%%{x}%%",
@@ -5366,10 +5373,46 @@ const radarEndRows = [
     written: "T %%{x}%%\u2029  ",
     printed: "T %%{x}%%\u2029  ",
   },
+  {
+    name: "a radar chart: a U+2028 after the text of a line, with the text ending after it",
+    written: "T\u2028",
+    printed: "T",
+  },
+  {
+    name: "a radar chart: spaces and a U+2028 after the text of a line, with the text ending after it",
+    written: "T  \u2028",
+    printed: "T",
+  },
+  {
+    name: "a radar chart: a U+2029 after the text of a line, with the text ending after it",
+    written: "T\u2029",
+    printed: "T",
+  },
+  {
+    name: "a radar chart: a U+2028 and spaces after the text of a line, with the text ending after it",
+    written: "T\u2028  ",
+    printed: "T",
+  },
+  {
+    name: "a radar chart: a U+2028 before a directive that is the whole title, with the text ending after it",
+    written: "\u2028%%{x}%%",
+    printed: "%%{x}%%",
+    titleOnly: true,
+  },
+  {
+    name: "a radar chart: a U+2029 before a directive that is the whole title, with the text ending after it",
+    written: "\u2029%%{x}%%",
+    printed: "%%{x}%%",
+    titleOnly: true,
+  },
 ]
 
 describe.each(radarLines)("a radar chart with the %s line last", (line) => {
-  it.each(radarEndRows)("$name", async ({ written, printed }) => {
+  it.each(
+    radarEndRows.filter(
+      ({ titleOnly }) => titleOnly !== true || line === "title",
+    ),
+  )("$name", async ({ written, printed }) => {
     const { input, output } = radarLineLast(line, written, printed)
     await expectKept(input, output)
   })

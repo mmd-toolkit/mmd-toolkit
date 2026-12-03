@@ -1947,7 +1947,14 @@ title, in each type] [test: a radar chart: a U+2028 between the text and a
 directive that ends a line, with the text ending after it] [test: a radar chart:
 a U+2028 and spaces after the last directive of a line, with the text ending
 after it] [test: a radar chart: a U+2029 and spaces after the last directive of
-a line, with the text ending after it]
+a line, with the text ending after it] [test: a radar chart: a U+2028 after the
+text of a line, with the text ending after it] [test: a radar chart: spaces and
+a U+2028 after the text of a line, with the text ending after it] [test: a radar
+chart: a U+2029 after the text of a line, with the text ending after it] [test:
+a radar chart: a U+2028 and spaces after the text of a line, with the text
+ending after it] [test: a radar chart: a U+2028 before a directive that is the
+whole title, with the text ending after it] [test: a radar chart: a U+2029
+before a directive that is the whole title, with the text ending after it]
 
 In the Langium types, a `%%` after the text of a title starts a comment, and the
 text of the comment, the runs of whitespace inside it included, stays as written
@@ -2401,7 +2408,12 @@ accessibility line, in each type] [test: a radar chart: a U+2028 between the
 text and a directive that ends a line, with the text ending after it] [test: a
 radar chart: a U+2028 and spaces after the last directive of a line, with the
 text ending after it] [test: a radar chart: a U+2029 and spaces after the last
-directive of a line, with the text ending after it]
+directive of a line, with the text ending after it] [test: a radar chart: a
+U+2028 after the text of a line, with the text ending after it] [test: a radar
+chart: spaces and a U+2028 after the text of a line, with the text ending after
+it] [test: a radar chart: a U+2029 after the text of a line, with the text
+ending after it] [test: a radar chart: a U+2028 and spaces after the text of a
+line, with the text ending after it]
 
 A directive that is not closed in a title takes the text after it as in
 [A line that a directive that is not closed joins](#a-line-that-a-directive-that-is-not-closed-joins):
