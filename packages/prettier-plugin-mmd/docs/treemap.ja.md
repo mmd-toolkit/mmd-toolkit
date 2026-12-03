@@ -283,9 +283,6 @@ treemap
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
 そこでは字下げが許されないためです。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
-selector は描かれます。
-`"One":1:::a` と `"One":1` は、11.8.1、11.17.2、12.0.0、12.3.0 の SVG で、
-葉の `class` 属性が異なるため、selector は取り除かず、綴りも変えません。
 1 文字の selector の識別子は、除くと対象にするどの版でも SVG が変わるので、
 残します。
 キーワードに似た識別子は、除くと対象にするどの版でも図が変わるので残します。
@@ -741,9 +738,15 @@ style のない `classDef` の `;` は、消すと次の行が style になり�
 [fixture: semicolons/terminator]
 [fixture: semicolons/class-terminator-before-row-kept]
 
-同じ行に続くコメントやディレクティブがあるときも残します。
+同じ行にコメントが続くときも残します。
+`;` を消すと、11.8.1、11.17.2、12.0.0、12.3.0 では、
+描く SVG の `<style>` にそのクラスの規則が入りません。
 
 [fixture: semicolons/class-terminator-comment-kept]
+
+同じ行にディレクティブが続くときも残します。
+
+[fixture: semicolons/class-terminator-directive-run-moved]
 
 文の単位である `;` の直前にディレクティブがあるときも残します。
 間に空白があっても同じです。
@@ -752,11 +755,19 @@ style のない `classDef` の `;` は、消すと次の行が style になり�
 
 `classDef zz fill: #f00;` のように、`;` が style の一部であるときも残します。
 `#f00;` が文字参照だからです。
+`;` を消すと、11.8.1、11.17.2、12.0.0、12.3.0 で SVG が変わります。
+`fill: #f00` の `<style>` には、
+`fill: #f00;` の `<style>` にないそのクラスの規則が入ります。
+`classDef zz fill #f00;` の葉の `style` 属性は `&f00;` を持ち、
+`;` を消した `classDef zz fill #f00` では `#f00` を持ちます。
 
 [fixture: semicolons/class-terminator-entity-kept]
 
 別の `;` が隣にあるときも残します。
 間にディレクティブがあってもなくても同じです。
+文字参照の後では、`a:#b; ;` や `a:#b;%%{init: {}}%%;` のように、
+文の単位である `;` を消すと、文字参照の `;` が style の終わりになるので、
+同じ 4 つの版で SVG が変わります。
 
 [fixture: semicolons/class-terminator-beside-semicolon-kept]
 [fixture: semicolons/class-terminator-beside-semicolon-directive-kept]
@@ -1695,7 +1706,11 @@ treemap
 ### Trailing whitespace
 
 全行の末尾を一括で削らず、所有者で決めます。
-名前、style、コメント、ディレクティブの末尾は保ちます。
+名前、コメント、ディレクティブの末尾は保ちます。
+style の末尾の空白は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末の空白を落とすので、
+落とします。
+Prettier は `a = 1;   ` を `a = 1;` と印字します。
 複数行の名前は、行末の空白を保ちます。
 共通の行値は共有の外端除去を使います。
 構造の文字の後の連なりは次行の字下げになりうるので、
@@ -1711,9 +1726,13 @@ fixture の意味のある行末空白は、コードブロックでは正確に
 
 [fixture: treemap/trailing-whitespace/comment-content]
 
+[fixture: treemap/trailing-whitespace/directive-content]
+
 [fixture: treemap/trailing-whitespace/string-content]
 
 [fixture: treemap/trailing-whitespace/style-content]
+
+[fixture: treemap/styles/trailing]
 
 ### Line terminators and unicode
 

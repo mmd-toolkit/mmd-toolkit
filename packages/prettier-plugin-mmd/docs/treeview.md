@@ -1069,7 +1069,11 @@ a node named `}` are given the branch in the same way. A line that holds a `;`
 that the line rule ignores, as in `"a" ## style:#x; %% c`, stays as written with
 the `─` line after it, and so does a line where a directive and a comment end
 the text with no node after them: `├── "a" %%{x}%%` and `%% c` print
-`└── "a" %%{x}%%` and `%% c`.
+`└── "a" %%{x}%%` and `%% c`. Joining the comment to the line, as
+`└── "a" %%{x}%%%% c`, is rejected by 11.17.2, 12.0.0, and 12.3.0 (11.14.0
+rejects the written form too), so the comment stays on a line of its own. The
+node is the last child, so its `├` is redrawn as `└`, as the exception of a
+treeView to [rule 3](./printed-form.md#3-a-spelling) says.
 
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-comment-and-decoration]
@@ -3353,8 +3357,12 @@ carried. A branch-line tail lies outside both the value and the indentation
 carried to the next node, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes it as
 whitespace at the end of the line. Adding a branch that would newly trim an
-owned tail retains the body. This avoids confusing value text with structural
-padding; significant fixture tails are not shown in code blocks.
+owned tail retains the body. A no-break space or a U+3000 at the end of a name
+belongs to the name, so a branch would change the figure: in 11.17.2, 12.0.0,
+and 12.3.0, `├── a` followed by `b` and a no-break space is drawn differently
+from `├── a` followed by `└── b` and a no-break space, and likewise with a
+U+3000 (11.14.0 reads no name without quotes). This avoids confusing value text
+with structural padding; significant fixture tails are not shown in code blocks.
 
 [fixture: treeview/trailing-whitespace/trailing-bare-dropped]
 

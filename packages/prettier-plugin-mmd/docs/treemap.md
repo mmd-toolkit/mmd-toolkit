@@ -271,12 +271,9 @@ class name on lines of their own at column one separates the selector from the
 indented section or leaf it modifies. Join trivia-free marker/name newlines and
 add no spaces around `:::`: indentation there is forbidden. Keep selector
 spelling and presence, including one-character and keyword-like identifiers. A
-selector is drawn: `"One":1:::a` and `"One":1` give the leaf different `class`
-attributes in the SVG of 11.8.1, 11.17.2, 12.0.0 and 12.3.0, so the selector is
-not removed or respelled. A one-character selector identifier stays because
-removing it changes the SVG in every version that counts; a keyword-like
-identifier stays because removing it changes the drawing in every version that
-counts.
+one-character selector identifier stays because removing it changes the SVG in
+every version that counts; a keyword-like identifier stays because removing it
+changes the drawing in every version that counts.
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -724,13 +721,23 @@ statement on the same line.
 [fixture: semicolons/terminator] [fixture:
 semicolons/class-terminator-before-row-kept]
 
-It stays too when a comment or a directive follows it on its line, when a
-directive stands right before the `;` that is a unit of the statement, with or
-without whitespace between, when it is part of the style, as in
+It stays too when a comment follows it on its line: without the `;`, the
+`<style>` of the SVG holds no rule of the class in 11.8.1, 11.17.2, 12.0.0, and
+12.3.0. It stays too when a directive follows it on its line, when a directive
+stands right before the `;` that is a unit of the statement, with or without
+whitespace between, when it is part of the style, as in
 `classDef zz fill: #f00;`, where `#f00;` is an entity, and when another `;` is
-beside it, with a directive between the two or not.
+beside it, with a directive between the two or not. Where it is part of the
+style, as in `classDef zz fill: #f00;`, dropping it changes the SVG in the same
+four versions: the `<style>` of `fill: #f00` holds a rule of the class that the
+`<style>` of `fill: #f00;` does not, and the `style` attribute of the leaf holds
+`#f00` for `classDef zz fill #f00` where it holds `&f00;` for
+`classDef zz fill #f00;`. After an entity, as in `a:#b; ;` and
+`a:#b;%%{init: {}}%%;`, dropping the `;` that is a unit makes the `;` of the
+entity end the style, so that the SVG differs in the same four versions.
 
 [fixture: semicolons/class-terminator-comment-kept] [fixture:
+semicolons/class-terminator-directive-run-moved] [fixture:
 semicolons/class-terminator-directive-kept] [fixture:
 semicolons/class-terminator-entity-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-kept] [fixture:
@@ -1652,10 +1659,13 @@ treemap
 ### Trailing whitespace
 
 Decide by owner rather than trimming every line. Retain tails inside names,
-styles, comments and directives; common line values use their shared exterior
-trimming. A multiline name keeps the whitespace at the ends of its lines.
-Exterior runs after structural text may supply the next row’s indent and move
-there once. Mermaid.js counts this run as the following row’s indentation, so
+comments and directives. The whitespace at the end of a style is dropped, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
+at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`; common line
+values use their shared exterior trimming. A multiline name keeps the whitespace
+at the ends of its lines. Exterior runs after structural text may supply the
+next row’s indent and move there once. Mermaid.js counts this run as the
+following row’s indentation, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints that row one
 level below its parent, as Prettier prints statements inside `if (a) { … }` one
 level in. This keeps authored values and parentage distinct. The fixtures
@@ -1666,9 +1676,13 @@ reliably.
 
 [fixture: treemap/trailing-whitespace/comment-content]
 
+[fixture: treemap/trailing-whitespace/directive-content]
+
 [fixture: treemap/trailing-whitespace/string-content]
 
 [fixture: treemap/trailing-whitespace/style-content]
+
+[fixture: treemap/styles/trailing]
 
 ### Line terminators and unicode
 
