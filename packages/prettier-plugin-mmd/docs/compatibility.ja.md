@@ -340,6 +340,7 @@ ELK の配置のパッケージのどのリリースも、
 | [info](./info.ja.md#description-blocks)                                                                                               | `accDescr`、`%% c`、`{D}` が続く別の行                                                                                                   | `accDescr %% c` の次の行に `{D}`                                          | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、コメントが `accDescr` の行にある形を拒否する                                         | [fixture: info/description-blocks/block-opener-comment]                                                                                                                               |
 | [info](./info.ja.md#hidden-directives)                                                                                                | `title Topic%%{}%%` の末尾に空白 1 つ、次の行に `accTitle: Access`                                                                       | 同じ行の並びから末尾の空白を除く                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、末尾の空白のない形を拒否する                                                         | [fixture: info/hidden-directives/hidden-title-space]                                                                                                                                  |
 | [info](./info.ja.md#hidden-directives)                                                                                                | 形を接した `info %%%{wrap}%%%{! %%{wrap}%% !}%%%{wrap}%%%`                                                                               | 形の間に空白を置いた `info % %%{wrap}%% %{! %%{wrap}%% !}% %%{wrap}%% %`  | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否し、10.9.8 は両方を拒否する                                          | [fixture: info/hidden-directives/hidden-global-cuts]                                                                                                                                  |
+| [info](./info.ja.md#hidden-yaml)                                                                                                      | `info`、`accDescr {D}---`、`x: ignored`、`--- `（行の頭の閉じ）、`title Topic`                                                           | 閉じを 1 段字下げした形                                                   | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                     | [fixture: info/hidden-yaml/yaml-block-space]                                                                                                                                          |
 | [pie](./pie.ja.md#accessibility-lines)                                                                                                | `accTitle: A B`、`A` と `B` の間に空白 3 つ                                                                                              | `accTitle: A B`、間に空白 1 つ                                            | なし                                                  | 10.9.8 が異なるテキストで描く                                                                                            | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept]                                                                                                                        |
 | [gitGraph](./gitgraph.ja.md#hidden-directives)                                                                                        | 次行に `commit` が続く `commit%%{}%% `                                                                                                   | 同じ次行が続く `commit%%{}%%`                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 は末尾の空白のない行を拒否する                                                           | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                                          |
 | [gitGraph](./gitgraph.ja.md#title-and-common-values)                                                                                  | `accDescr {`、`x` と空白 2 つ、改行、`y`、`}`                                                                                            | 行末の空白のない同じ形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が文字を違って描く                                                                                                | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                                                                                                                 |
@@ -1923,10 +1924,8 @@ usecase 図では、U+2028 と U+2029 も同じです。
 
 Gantt、user journey、timeline、sequence、Venn、C4 の図のタイトルでは、
 その文字は書かれたままにします。
-ASCII の空白に置き換えると、
+前の文の図種が印字する形の ASCII の空白に置き換えると、
 対象にするどの版でも mermaid.js がタイトルに描く SVG が変わるためです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-ディレクティブの前に空白 1 つを置く形を与えます。
 
 [corpus fixture: gantt/db-axis-format] [test: a whitespace character that is no
 space or tab before a comment after the text of a title, in each group] [test: a
@@ -3264,10 +3263,9 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 `title   A b  %%{z}%%  ` は `title A b %%{z}%%` と印字します。
 Gantt 図、ユーザージャーニー、タイムライン、シーケンス図、Venn 図、C4 図で、
 C4 図の `accDescription` でも同じです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの隙間の形を与えます。
-Prettier は `return  x;` を `return x;` と印字し、
-コードの後のコメントの前に空白を 1 つ置きます。
-`x=1;  /*x*/  // c\n` は `x = 1; /*x*/ // c\n` と印字します。
+キーワードの後の隙間は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が形を与えます。
+Prettier は `return  x;` を `return x;` と印字します。
 テキストの前にディレクティブがあるときは、
 最後のディレクティブとテキストの間の空白とタブを、すべて、Gantt 図、
 ユーザージャーニー、タイムライン、シーケンス図で除きます。
@@ -3319,8 +3317,6 @@ timeline の event、state の説明、Gantt 図のタスクの名前は、
 最後のディレクティブの後ろの空白とタブは除き、
 その後ろに続くかどうかにかかわらず行は同じに印字しますが（上を参照）、
 行のディレクティブのどれかがこれらを含むときはそうなりません。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-行末のこれらの空白とタブを上のとおり除きます。
 そのときの各テキストの印字は次の表のとおりです。
 `T` はテキストを、`\n` はディレクティブの中の改行を、
 `\u2028` はその中の U+2028 を表します（U+2029 でも印字は同じです）。
@@ -10257,7 +10253,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 `accDescription` の行を終えるコメントの後の隙間は、通常の空行と同じに扱います。
 後に文が続く場合、呼び出し、見出し、境界を開く行、
 境界を閉じる `}` の行のコメントの後では、空白だけの行を保ちます。
-コメントが改行を取るため、その行がないテキストは、
+コメントが改行を取るため、その行を空にしたテキストは、
 対象にするどの版でも mermaid.js が拒否するためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が空白だけの行を空行にするのと同じく、その行を空にします。
@@ -10511,8 +10507,7 @@ usecase は書かれた AST に従います。
 対象にするどの版でもアクセシビリティのテキストが変わります。
 本文の字下げは構造の表示なので `tabWidth: 0` は 0 のままです。
 保護条件付きの YAML は共有の最小幅 1 を保ちます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)に従い、
-本文は設定された幅で字下げします。
+本文は、設定された字下げの単位（`tabWidth` と `useTabs`）で字下げします。
 YAML の字下げを最低 1 つの空白にする理由は、
 [フロントマター](#フロントマター)が述べるとおりです。
 `A --order` は `A --o rder`、`A -- order` は端点全体を保ちます。
@@ -10813,8 +10808,7 @@ cherry-pick の空のタグは既定のタグを抑止することがあり、
 隠れた YAML の閉じの列も残します。
 見出し前に保持する前置部分全体を残し、隠れた YAML の有効化を防ぎます。
 安全な実 YAML は共通の整形処理を使い、`tabWidth` 0 でも正の最小字下げです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)の設定された字下げが 0
-になる所でも、YAML は最低 1 つの空白を使います。
+設定された字下げの単位が 0 になる所でも、YAML は最低 1 つの空白を使います。
 その理由は、[フロントマター](#フロントマター)が述べるとおりです。
 大域的な注釈類、コメント、セミコロンの保護は共通の規則に従い、
 保護された見出しと最初の文は分けません。
@@ -10887,16 +10881,18 @@ info の公開 Db 要約は、title とアクセシビリティの代入があ�
 範囲外の必須 LF と端の空行は [info の空行](./info.ja.md#blank-lines)
 に従います。
 隠れた YAML の閉じは列を保ちます。
-隠れた YAML の閉じを字下げすると、対象にするどの版の mermaid.js も拒否するため、
-書かれた列を保ちます。
+隠れた YAML の閉じを字下げすると、
+対象にする版の一部で mermaid.js が拒否するため、書かれた列を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 ブロック内に 1 段字下げする形を与えます。
 Prettier が `if(a){b();}` の `b();` を字下げする形と同じです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 先頭 LF を取り除くと対象にするどの版でも図が変わるため、
 先頭 LF とコメント列を含む保持する前置部分全体を残します。
 共有整形処理と正の最小字下げを使うのは安全な実 YAML だけです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)の設定された字下げが 0
-になる所でも、YAML は最低 1 つの空白を使います。
+設定された字下げの単位が 0 になる所でも、YAML は最低 1 つの空白を使います。
 その理由は、[フロントマター](#フロントマター)が述べるとおりです。
 
 [fixture: info/hidden-yaml/yaml-block-space]

@@ -319,6 +319,7 @@ The table also names the pinned version where it needs the kept form.
 | [info](./info.md#description-blocks)                                                                                                            | `accDescr`, `%% c`, `{D}` on successive lines                                                                                                                                | `accDescr %% c`, then `{D}` on the next line                                     | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the two-line form                                                                                | [fixture: info/description-blocks/block-opener-comment]                                                                                                                               |
 | [info](./info.md#hidden-directives)                                                                                                             | `title Topic%%{}%%` and a trailing space; next line `accTitle: Access`                                                                                                       | the same lines, without the trailing space                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the form without the trailing space                                                              | [fixture: info/hidden-directives/hidden-title-space]                                                                                                                                  |
 | [info](./info.md#hidden-directives)                                                                                                             | `info %%%{wrap}%%%{! %%{wrap}%% !}%%%{wrap}%%%`, the forms glued                                                                                                             | `info % %%{wrap}%% %{! %%{wrap}%% !}% %%{wrap}%% %`, a space between the forms   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0, 12.3.0 reject the other form; 10.9.8 rejects both                                                                 | [fixture: info/hidden-directives/hidden-global-cuts]                                                                                                                                  |
+| [info](./info.md#hidden-yaml)                                                                                                                   | `info`, `accDescr {D}---`, `x: ignored`, `--- ` (the closing fence at the start of its line), and `title Topic`                                                              | the closing fence indented one level                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                   | [fixture: info/hidden-yaml/yaml-block-space]                                                                                                                                          |
 | [pie](./pie.md#accessibility-lines)                                                                                                             | `accTitle: A B`, with three spaces between `A` and `B`                                                                                                                       | `accTitle: A B`, with one space between them                                     | none                                                                 | 10.9.8 draws different text                                                                                                                | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept]                                                                                                                        |
 | [gitGraph](./gitgraph.md#hidden-directives)                                                                                                     | `commit%%{}%% ` before a following `commit` on the next line                                                                                                                 | `commit%%{}%%` before the same following line                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the line without its final space                                                                 | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                                          |
 | [gitGraph](./gitgraph.md#title-and-common-values)                                                                                               | `accDescr {`, `x` and two spaces, a line break, and `y`, `}`                                                                                                                 | the same without the whitespace at the end of the line                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 draws different text                                                                                                                | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                                                                                                                 |
@@ -1831,10 +1832,9 @@ from the gap: a no-break space looks the same but is a different character.
 
 In the title of a Gantt chart, a user journey, a timeline, a sequence diagram, a
 Venn diagram, and a C4 diagram the character stays as written. The character
-stays as written because replacing it by an ASCII space changes the SVG that
-mermaid.js draws for the title in every version that counts, while
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space
-before the directive.
+stays as written because replacing it by an ASCII space, the form that the
+diagram types above print, changes the SVG that mermaid.js draws for the title
+in every version that counts.
 
 [corpus fixture: gantt/db-axis-format] [test: a whitespace character that is no
 space or tab before a comment after the text of a title, in each group] [test: a
@@ -3162,18 +3162,16 @@ the keyword takes are left out where directives end the text and whitespace
 follows the last of them, as they are where none does: `title   A b  %%{z}%%  `
 is printed `title A b %%{z}%%`, in Gantt, user journey, timeline, sequence,
 Venn, and C4 diagrams, and in the `accDescription` of a C4 diagram.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps:
-Prettier prints `return  x;` as `return x;` and puts one space before a comment
-after code (`x=1;  /*x*/  // c\n` becomes `x = 1; /*x*/ // c\n`). Where
-directives precede the text, all the spaces and tabs between the last of them
-and the text are left out in Gantt, user journey, timeline, and sequence
-diagrams: `title %%{x}%%   A b  %%{z}%%  ` is printed
-`title %%{x}%%A b %%{z}%%`. A Venn diagram and a C4 diagram keep a title that
-directives precede as written, and the `accDescription` of a C4 diagram too:
-`title %%{x}%%   A b  %%{z}%%  ` is printed as it is. In a usecase diagram, the
-directives at the end of an `accTitle:` line are printed the same where
-directives precede the text: `accTitle: %%{x}%% T  %%{y}%%  ` is printed
-`accTitle: %%{x}%% T %%{y}%%`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the gap after
+the keyword: Prettier prints `return  x;` as `return x;`. Where directives
+precede the text, all the spaces and tabs between the last of them and the text
+are left out in Gantt, user journey, timeline, and sequence diagrams:
+`title %%{x}%%   A b  %%{z}%%  ` is printed `title %%{x}%%A b %%{z}%%`. A Venn
+diagram and a C4 diagram keep a title that directives precede as written, and
+the `accDescription` of a C4 diagram too: `title %%{x}%%   A b  %%{z}%%  ` is
+printed as it is. In a usecase diagram, the directives at the end of an
+`accTitle:` line are printed the same where directives precede the text:
+`accTitle: %%{x}%% T  %%{y}%%  ` is printed `accTitle: %%{x}%% T %%{y}%%`.
 
 [fixture:
 gantt/titles-and-sections/title-padding-trailing-directive-blanks-dropped]
@@ -3224,20 +3222,19 @@ A directive that holds a line break, a `;`, a U+2028, or a U+2029 changes what
 is printed of the spaces around the directives of a line. The spaces and tabs
 after the last directive are left out, and the line is printed alike whether or
 not they follow it (see above), unless a directive of the line is one of these.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes these spaces
-and tabs at the end of the line, as above. The table gives what each text prints
-then. `T` stands for the text, `\n` for a line break in the directive, and
-`\u2028` for a U+2028 in it (a U+2029 in its place prints the same). The columns
-are the written forms: the first three have two spaces before the directive and
-nothing after it, the next four have two spaces before it and after it, the next
-three put the directive before the text, the next four have a comment after the
-directive, with two spaces between them and touching, and the last two put the
-directive before the text with no space between them. `as without it` is what
-the same form prints with a directive that holds none of them (`%%{x}%%`), as
-the sections above give; `spaces after it left out` is the written line without
-the spaces and tabs at its end; `rejected` is a text that mermaid.js rejects; a
-dash marks a form that this table does not give. A text that is the directive
-alone has the forms without `T` and the spaces before the directive.
+The table gives what each text prints then. `T` stands for the text, `\n` for a
+line break in the directive, and `\u2028` for a U+2028 in it (a U+2029 in its
+place prints the same). The columns are the written forms: the first three have
+two spaces before the directive and nothing after it, the next four have two
+spaces before it and after it, the next three put the directive before the text,
+the next four have a comment after the directive, with two spaces between them
+and touching, and the last two put the directive before the text with no space
+between them. `as without it` is what the same form prints with a directive that
+holds none of them (`%%{x}%%`), as the sections above give;
+`spaces after it left out` is the written line without the spaces and tabs at
+its end; `rejected` is a text that mermaid.js rejects; a dash marks a form that
+this table does not give. A text that is the directive alone has the forms
+without `T` and the spaces before the directive.
 
 | Texts                                                                                                                                                                                         | `T  %%{init: {\n}}%%` | `T  %%{init: {a;b}}%%` | `T  %%{init: {\u2028}}%%` | `T  %%{init: {\n}}%%  ` | `T  %%{init: {a;b}}%%  ` | `T  %%{init: {a;\nb}}%%  ` | `T  %%{init: {\u2028}}%%  ` | `%%{init: {\n}}%%  T  `  | `%%{init: {a;b}}%%  T  ` | `%%{init: {a;\nb}}%%  T  ` | `T  %%{init: {\n}}%%  %% c  ` | `T  %%{init: {a;b}}%%  %% c  ` | `T  %%{init: {\n}}%%%% c` | `T  %%{init: {a;b}}%%%% c` | `%%{init: {a;b}}%%T  ` | `%%{init: {a;\nb}}%%T  ` |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ---------------------- | ------------------------- | ----------------------- | ------------------------ | -------------------------- | --------------------------- | ------------------------ | ------------------------ | -------------------------- | ----------------------------- | ------------------------------ | ------------------------- | -------------------------- | ---------------------- | ------------------------ |
@@ -10133,9 +10130,9 @@ a `title`, `accTitle:`, `accDescr:`, or `accDescription` line, the gap is the
 ordinary one. Before a following statement, a whitespace-only recovery line
 after a comment on a call, on the header, on the opening line of a boundary, or
 on the `}` that closes a boundary stays: the comment takes the line break,
-mermaid.js rejects the text without that line in every version that counts, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would print the line
-empty, as Prettier prints a whitespace-only line as an empty line. The
+mermaid.js rejects the text with that line empty in every version that counts,
+and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would print the
+line empty, as Prettier prints a whitespace-only line as an empty line. The
 `comment-takes-line-break` divergence is not repaired by moving comments. C4
 keeps every semicolon and Unicode segment boundary. A segment that holds a kept
 `;` is formatted as anywhere else, except where formatting could change which
@@ -10361,11 +10358,10 @@ the drawing in every version that counts. Swapping two `accTitle` lines, two
 `accDescr` lines, or two `accDescr` blocks changes the accessible text in every
 version that counts. Body indentation is structural presentation, so
 `tabWidth: 0` stays zero; guarded YAML retains the shared minimum of one. The
-body follows the configured indentation of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); the YAML keeps at
-least one space of indentation for the reason that [Frontmatter](#frontmatter)
-gives. `A --order` prints `A --o rder`, while `A -- order` keeps its complete
-target. The arrow and its endpoint follow
+body follows the configured unit of indentation (`tabWidth` and `useTabs`); the
+YAML keeps at least one space of indentation for the reason that
+[Frontmatter](#frontmatter) gives. `A --order` prints `A --o rder`, while
+`A -- order` keeps its complete target. The arrow and its endpoint follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 JavaScript `x = a+b;` as `x = a + b;`; mermaid.js reads `--o` as the arrow and
 `rder` as its target in `A --order`. See the [usecase rules](./usecase.md).
@@ -10643,10 +10639,9 @@ follow [gitgraph Blank lines](./gitgraph.md#blank-lines). Hidden YAML closers
 keep their source columns. Preserve the entire retained preheader prefix so
 ignored YAML cannot become effective frontmatter. Safe real YAML uses the shared
 formatter and positive indentation minimum at tabWidth zero. YAML keeps at least
-one space of indentation where the configured indentation of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would be zero, for
-the reason that [Frontmatter](#frontmatter) gives. Global trivia, comments and
-semicolon-protected groups use the shared preservation rules; a protected
+one space of indentation where the configured unit of indentation would be zero,
+for the reason that [Frontmatter](#frontmatter) gives. Global trivia, comments
+and semicolon-protected groups use the shared preservation rules; a protected
 header/first statement stays together.
 
 [corpus fixture: gitgraph/lex-hidden-yaml-before-option-value] [corpus fixture:
@@ -10709,16 +10704,17 @@ closing padding, including at EOF: removing the padding after a hidden directive
 is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. Required exterior LF and
 edge blanks follow [info Blank lines](./info.md#blank-lines). Hidden YAML
 closers retain their columns. A hidden YAML closer stays at the column where it
-was written: mermaid.js rejects an indented closing fence in every version that
-counts, while [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would
-put it one level inside the block, as Prettier indents `b();` inside
-`if(a){b();}`. Keep the complete retained prefix, including leading LF and
-comment columns, since removing the leading LF changes the drawing in every
-version that counts. Only safe real YAML uses the shared formatter and positive
-indentation minimum. YAML keeps at least one space of indentation where the
-configured indentation of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would be zero, for
-the reason that [Frontmatter](#frontmatter) gives.
+was written: mermaid.js rejects an indented closing fence in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
+while [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put it
+one level inside the block, as Prettier indents `b();` inside `if(a){b();}`.
+Keep the complete retained prefix, including leading LF and comment columns,
+since removing the leading LF changes the drawing in every version that counts.
+Only safe real YAML uses the shared formatter and positive indentation minimum.
+YAML keeps at least one space of indentation where the configured unit of
+indentation would be zero, for the reason that [Frontmatter](#frontmatter)
+gives.
 
 [fixture: info/hidden-yaml/yaml-block-space] [fixture:
 info/hidden-yaml/yaml-block-spare] [fixture:
