@@ -1328,8 +1328,9 @@ comment ends at the line feed that ends its line, and mermaid.js removes it with
 that line feed, so a line after it goes on in the same text and is no card:
 `Todo`, U+2028, `%% c`, and a line of two spaces and `A` are one column, whose
 label holds `Todo`, the character, the two spaces, and `A`. That line stays as
-written, with the whitespace at its start, which belongs to the label: another
-indentation changes the label that is drawn, in every version that counts (see
+written, with the whitespace at its start, which belongs to the label: without
+that whitespace the label that is drawn differs in every version that counts,
+and another width of it draws the same (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A directive that holds a `;` after the character stays as written on the line of
 the column or of the card too (see
