@@ -633,10 +633,12 @@ The text of a point keeps its quotes where it holds a closed directive.
 [fixture: quotes/point-with-a-closed-directive]
 
 Any other string and a markdown string are printed as written: their quotes and
-their text, with a run of spaces and tabs inside them printed as one space. A
-string can hold what a text without quotes cannot (`"a: b"` has a colon, which a
-text without quotes is rejected for), so the quotes of such a text stay, and a
-quote is never added.
+their text, with a run of spaces and tabs inside them printed as one space.
+Removing the quotes from a markdown string, as in ``quadrant-1 "`a`" b``,
+changes the drawing in every version that counts, since the text is then no
+markdown string. A string can hold what a text without quotes cannot (`"a: b"`
+has a colon, which a text without quotes is rejected for), so the quotes of such
+a text stay, and a quote is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/plain-texts-without-quotes] [fixture:
