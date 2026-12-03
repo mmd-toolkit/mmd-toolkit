@@ -42,7 +42,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "gunshi": "^0.37.3",
+    "gunshi": "^1.0.0-rc.13",
     "prettier": "^3.9.0",
     "prettier-plugin-mmd": "workspace:^",
     "tinyglobby": "^0.2.17"

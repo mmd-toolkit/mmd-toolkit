@@ -336,8 +336,8 @@ importers:
   packages/mmdfmt:
     dependencies:
       gunshi:
-        specifier: ^0.37.3
-        version: 0.37.3
+        specifier: ^1.0.0-rc.13
+        version: 1.0.0-rc.13
       prettier:
         specifier: ^3.9.0
         version: 3.9.9
@@ -2337,8 +2337,8 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
 
-  gunshi@0.37.3:
-    resolution: {integrity: sha512-uwm23bguqDcleEetknuQnF5okLcgmQPM3iv4aWVHTPDbiSs9shh02F079NCY0mWkrIRjHqNhgmzW6k0FCXhy1g==}
+  gunshi@1.0.0-rc.13:
+    resolution: {integrity: sha512-lwf4PoTV9eCEYOnZuL4YTG3gbmdA109u26TKNWOyRv5s/Db3vODZ7pfuxRPfRakHAzpm/eNYR7K1rUo9LCTCCw==}
     engines: {node: '>= 22'}
 
   hachure-fill@0.5.2:
@@ -5412,7 +5412,7 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
-  gunshi@0.37.3: {}
+  gunshi@1.0.0-rc.13: {}
 
   hachure-fill@0.5.2: {}
 
