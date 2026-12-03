@@ -3500,8 +3500,10 @@ block とディレクティブの中も出力は `endOfLine` に従います。
 LS・PS は値と図種固有のコメントの文字として保ち、
 Unicode の空白は ASCII の字下げへ変えません。
 裸名にある Unicode の空白は、書かれたまま残します。
-裸名の先頭のノーブレークスペースを ASCII の空白に置き換えると、11.17.2、12.0.0、
-12.3.0 で図が変わります。
+ASCII の空白に置き換えると、11.17.2、12.0.0、12.3.0 で図が変わるためです。
+名前の先頭では、ASCII の空白は字下げなので、名前と親が変わります。
+名前の中や末尾でも、絵が変わります。
+ただし、名前の中のノーブレークスペースは、絵が同じで、SVG の文字が変わります。
 先頭の BOM は呼び出し側が除去・復元し、共有のフロントマターの制限に従います。
 
 [corpus fixture: treeview/space-indent-nbsp]
@@ -3513,6 +3515,16 @@ Unicode の空白は ASCII の字下げへ変えません。
 [test: treeview/line-terminators-and-unicode/eol-output-crlf]
 
 [test: treeview/line-terminators-and-unicode/unicode-not-indent]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-start-u3000]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-inside-nbsp]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-inside-u3000]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-end-nbsp]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-end-u3000]
 
 [corpus fixture: treeview/line-crlf]
 

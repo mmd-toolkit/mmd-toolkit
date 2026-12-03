@@ -277,12 +277,8 @@ treemap
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
 印の前に空白を足すと、対象にするどの版でも拒否されるためです。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
-1 文字の selector の識別子は、除くと対象にするどの版でも SVG が変わるので、
-残します。
-キーワードに似た識別子は、除くと対象にするどの版でも図が変わるので残します。
-葉の selector を除いたり別の class に置き換えたりすると、
-class に style があれば対象にするどの版でも図が変わり、
-style がなければ SVG が変わります。
+葉や節の selector を除いたり別の class に置き換えたりすると、
+対象にするどの版でも SVG が変わり、class に style があれば図も変わります。
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -297,6 +293,8 @@ style がなければ SVG が変わります。
 [fixture: treemap/selectors/keyword]
 
 [fixture: treemap/selectors/keyword-prefix]
+
+[fixture: treemap/selectors/styled-class]
 
 入力（エスケープ表記）: `"treemap\n\"Section\"\n:::\nzz"`
 

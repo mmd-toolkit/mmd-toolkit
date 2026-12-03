@@ -3478,9 +3478,12 @@ Use shared host EOL handling: CR and CRLF reach the printer as LF, and output
 follows endOfLine, including in quotes, blocks and directives. Keep LS/PS as
 value or native-comment characters and Unicode spaces as authored text rather
 than ASCII indentation. Unicode spaces in a bare name stay as written because
-replacing the no-break space at the start of a bare name with an ASCII space
-changes the drawing in 11.17.2, 12.0.0, and 12.3.0. The host removes/restores a
-leading BOM with the shared frontmatter limitation.
+replacing one with an ASCII space changes the drawing in 11.17.2, 12.0.0, and
+12.3.0. At the start of a name the ASCII space is indentation, so the name and
+its parent change. Inside a name or at its end the picture changes too, except
+for a no-break space inside a name, which draws the same picture and another
+text in the SVG. The host removes/restores a leading BOM with the shared
+frontmatter limitation.
 
 [corpus fixture: treeview/space-indent-nbsp]
 
@@ -3491,6 +3494,16 @@ leading BOM with the shared frontmatter limitation.
 [test: treeview/line-terminators-and-unicode/eol-output-crlf]
 
 [test: treeview/line-terminators-and-unicode/unicode-not-indent]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-start-u3000]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-inside-nbsp]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-inside-u3000]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-end-nbsp]
+
+[test: treeview/line-terminators-and-unicode/unicode-space-end-u3000]
 
 [corpus fixture: treeview/line-crlf]
 

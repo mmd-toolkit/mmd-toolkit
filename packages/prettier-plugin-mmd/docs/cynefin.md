@@ -1372,10 +1372,8 @@ Keep every domain, item, transition, common assignment and body hidden
 occurrence in source order. Swapping two transition statements, two items in a
 `complex` domain, or two `title` assignments changes the drawing in every
 version that counts. Swapping two `accTitle` lines, two `accDescr` lines, or two
-`accDescr` blocks changes the accessible text in every version that counts.
-Empty common assignments remain resets. Reordering an empty accessibility title
-assignment and its predecessor changes the accessible text in every version that
-counts.
+`accDescr` blocks, an empty one included, changes the accessible text in every
+version that counts. Empty common assignments remain resets.
 
 [fixture: cynefin/source-order/source-interleaving]
 
