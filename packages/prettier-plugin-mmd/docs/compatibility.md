@@ -9366,19 +9366,23 @@ rejects the form without the character, with its default layout and with `dagre`
 in 12.0.0 and 12.3.0. At the end of the value of a `style` of a swimlane
 diagram, the line stays as written because leaving the character out changes the
 drawing in 11.17.2, 12.0.0, and 12.3.0; at the end of the value of a `classDef`
-of a treemap, the line stays as written. At the end of the value of a `style` of
-a class diagram, the line stays as written because leaving the character out
-changes the SVG in every version that counts with its default layout and with
-`dagre` in 12.0.0 and 12.3.0, which then draw without the style. Where
-mermaid.js reads either character as a node of a treeView diagram, the line
-stays as written because leaving it out changes the drawing in 11.17.2, 12.0.0,
-and 12.3.0; after the label in quotes of a relationship of an ER diagram, where
-mermaid.js reads it as an entity, the line stays as written because every
-version that counts rejects the form without it, with its default layout and
-with `dagre` in 12.0.0 and 12.3.0. So does the line where mermaid.js rejects the
-text without it: a title of a treemap that a line of whitespace only follows at
-the end of the text. The value of a `style` of a flowchart keeps it as well,
-since a version that counts draws the style otherwise without it (see
+of a treemap, the line stays as written because the character goes into the
+value and CSS drops the declaration, so that the comment on a line of its own,
+without the character, draws the leaf filled red in 11.8.1, 11.17.2, 12.0.0, and
+12.3.0 where the written form draws it transparent
+(`classDef treemapNode fill: red`, U+2028, and `%% c`). At the end of the value
+of a `style` of a class diagram, the line stays as written because leaving the
+character out changes the SVG in every version that counts with its default
+layout and with `dagre` in 12.0.0 and 12.3.0, which then draw without the style.
+Where mermaid.js reads either character as a node of a treeView diagram, the
+line stays as written because leaving it out changes the drawing in 11.17.2,
+12.0.0, and 12.3.0; after the label in quotes of a relationship of an ER
+diagram, where mermaid.js reads it as an entity, the line stays as written
+because every version that counts rejects the form without it, with its default
+layout and with `dagre` in 12.0.0 and 12.3.0. So does the line where mermaid.js
+rejects the text without it: a title of a treemap that a line of whitespace only
+follows at the end of the text. The value of a `style` of a flowchart keeps it
+as well, since a version that counts draws the style otherwise without it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
@@ -9420,7 +9424,9 @@ U+2028 before a comment line, an empty line, and a statement] [test: a treemap
 classDef that ends with U+2028 before a comment line at the end of the text]
 [test: a treemap classDef that ends with U+2028 before a comment line and a
 directive line at the end of the text] [test: a treemap classDef that ends with
-U+2028 before a comment line, an empty line, and a statement]
+U+2028 before a comment line, an empty line, and a statement] [test: a treemap
+classDef of the node class that ends with U+2028 before two comment lines and a
+directive line]
 
 In an ER diagram, what else the formatter prints on a statement of such a line,
 as the colors of a style, the words of a relationship, and the quotes of a name
@@ -11394,8 +11400,11 @@ line uses one body step, matching other flat diagrams; its later lines keep
 their written columns. Railroad lines containing the literal string `style` or
 `classDef` after global directive removal stay as written, including every
 statement, comment, native hidden form and inner gap. They do not join their
-neighbors. A removed directive forming a word across lines keeps all those
-lines.
+neighbors. In `accDescr { style:#x } r = 2;*4"tail"` followed by a line of a
+`;`, a space before the first `;`, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment after
+something on its line, is rejected in 11.16.1, 11.17.2, 12.0.0, and 12.3.0. A
+removed directive forming a word across lines keeps all those lines.
 
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/ebnf-word-unclosed-directive-lines] [fixture:

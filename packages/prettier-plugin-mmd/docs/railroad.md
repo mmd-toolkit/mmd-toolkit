@@ -1475,10 +1475,14 @@ gives.
 Inside an ordinary IR call, a block comment before an argument moves with that
 argument onto its line. Comments before a comma or the closing parenthesis
 remain after their argument; a line comment keeps the following token on a later
-line. Standalone comment lines keep their order at the argument level, with at
-most one empty line: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts a comment line at the level of the lines around it. Prettier prints at most
-one blank line between two things, so
+line. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both:
+when Prettier breaks a call, it prints `f(/* first */ a, /* next */ b)` with
+`/* first */ a,` and `/* next */ b,` on lines of their own, each comment with
+its argument. Standalone comment lines keep their order at the argument level,
+with at most one empty line:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
+at the level of the lines around it. Prettier prints at most one blank line
+between two things, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives at most one
 empty line between standalone argument comments. A comment between the
 constructor and its opening parenthesis stays between them; a line break there

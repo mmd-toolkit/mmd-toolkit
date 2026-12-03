@@ -1294,10 +1294,12 @@ reads, changing the indentation of a column-one comment-looking line changes the
 drawing in 12.3.0. Its columns in a note stay as written; its columns in an
 `accDescr` block stay as written; its columns in a slash block comment or a
 hidden form stay as written. Boundaries needed for metadata or a required
-`title` take precedence. Slash comments are not moved before the header, where
-detection would reject them. A comment line before the header stands at column
-one. The first column reads better than the written indentation, for the reasons
-that
+`title` take precedence: a space between a slash block comment and a required
+`title`, as in `entity/*anchor*/ title`, is rejected in 11.15.0, 11.17.2,
+12.0.0, and 12.3.0, so `entity/*anchor*/title` keeps the comment touching the
+`title`. Slash comments are not moved before the header, where detection would
+reject them. A comment line before the header stands at column one. The first
+column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

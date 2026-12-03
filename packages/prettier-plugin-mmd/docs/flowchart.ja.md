@@ -3084,13 +3084,19 @@ Mermaid はブロック全体の両端の空白を除いて最初の行の字下
 捨てる文区切りの `;` はそれぞれの規則に従います。
 CRLF と CR は `endOfLine` に従い、値の U+2028 と U+2029 は文字として保ちます。
 データブロックの値の中の U+2028 と U+2029 は、書かれたまま残します。
-値の中で空白の隣にある U+2028 か U+2029 を空白に置き換えると、11.7.0、11.17.2、
-12.0.0、12.3.0 の既定のレイアウトと、
-12.0.0 と 12.3.0 の `dagre` で描画が変わります。
+値の中の U+2028 か U+2029 を空白に置き換えると、SVG の中の node の文字と、
+そのアクセシブルな名前が変わります。
+flowchart では 11.7.0、11.17.2、12.0.0、12.3.0、swimlane 図では 11.16.1、
+11.17.2、12.0.0、12.3.0 の既定のレイアウトと、
+12.0.0 と 12.3.0 の `dagre` で変わります。
+空白の隣にある場合は、描画も変わります。
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028]
 [test: data blocks: flowchart U+2029]
+[test: data blocks: flowchart U+2028 inside a value on one line]
+[test: data blocks: flowchart U+2029 inside a value on one line]
+[test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]
 
 移動できるブロック内の字下げしたコメント行は、ほかの本文行と一緒に動かし、
 書かれた行とテキストを保ちます。

@@ -2954,14 +2954,18 @@ data-blocks/body-line-trailing-whitespace-kept]
 Directives, comments, blank lines, empty description blocks and a discarded
 statement `;` beside the block keep their own rules. CRLF and CR follow
 `endOfLine`; U+2028 and U+2029 inside values remain characters. A U+2028 or
-U+2029 inside a value of a data block stays as written. Replacing U+2028 or
-U+2029 next to a space inside a value with a space changes the drawing in
-11.7.0, 11.17.2, 12.0.0, and 12.3.0, with their default layouts and with `dagre`
-in 12.0.0 and 12.3.0.
+U+2029 inside a value of a data block stays as written. Replacing a U+2028 or
+U+2029 inside a value with a space changes the text of the node in the SVG, and
+its accessible name, in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 for a flowchart and
+in 11.16.1, 11.17.2, 12.0.0, and 12.3.0 for a swimlane diagram, with their
+default layouts and with `dagre` in 12.0.0 and 12.3.0; next to a space it
+changes the drawing too.
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028] [test:
-data blocks: flowchart U+2029]
+data blocks: flowchart U+2029] [test: data blocks: flowchart U+2028 inside a
+value on one line] [test: data blocks: flowchart U+2029 inside a value on one
+line] [test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]
 
 An indented comment line inside an eligible block moves with the other body
 lines, keeping its authored line and text. The whitespace at the start of the
