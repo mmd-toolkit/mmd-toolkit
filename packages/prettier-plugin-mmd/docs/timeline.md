@@ -1307,6 +1307,17 @@ multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept]
 
+The line break after the colon of an event stays where joining the lines changes
+which `;` the line rule ignores. `mystyle :` with `x:#y;#z` on the next line is
+the period `mystyle ` and the event `x:#y;#z`, which mermaid.js draws as
+`x:&y;#z`. On one line, `mystyle : x:#y;#z` holds `style`, then a `:` followed
+by a `#` without whitespace between them, then a `;`, so the line rule ignores
+that `;`, and the event is drawn as `x:#y#z`. The joined line draws different
+text in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
+
 After the colon of an event, removing the event-text whitespace before the
 directive leaves a form rejected in every version that counts, so the event is
 printed on the line of the colon, with that whitespace, and the directive after

@@ -1327,6 +1327,20 @@ title と section、event テキストの続きでは、
 [fixture: multi-line-statements/comment-line-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
 
+event の `:` の後ろの改行は、行をつなぐと、
+行の規則が無視する `;` が変わる所では残します。
+`mystyle :` と次の行の `x:#y;#z` は、period `mystyle ` と event `x:#y;#z` で、
+mermaid.js は `x:&y;#z` と描きます。
+1 行にした `mystyle : x:#y;#z` は、`style` と、その後ろの `:`、
+それに空白なしで続く `#`、その後ろの `;` を持つので、
+行の規則がその `;` を無視し、event を `x:#y#z` と描きます。
+つないだ行は、対象にする版のうちいくつかで、
+別のテキストを描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
+
 event の `:` の後ろで指令の前の event のテキストである空白を除くと、
 対象にするどの版も変更後の形を拒否します。
 そのため event は `:` の行に、その空白と、後ろの指令とともに印字します。
