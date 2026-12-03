@@ -16,10 +16,10 @@ ordinary first statement below it, as
 a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
 line of the header on a line of its own. A header at column one is easier to
-find than an indented one. Only `packet` requires a following boundary; never
-create a glued spelling. Hidden boundaries and protected header/body groups take
-precedence. Keep the authored synonym: some versions that count read
-`packet-beta` only (see
+find than an indented one. Only `packet` requires a following boundary; removing
+it is rejected in 11.17.2, 12.0.0, and 12.3.0, so never create a glued spelling.
+Hidden boundaries and protected header/body groups take precedence. Keep the
+authored synonym: some versions that count read `packet-beta` only (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -77,10 +77,10 @@ Print each ordinary statement on its own line, as a
 line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), which
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-here. A common line value owns apparent later keywords through physical EOL; do
-not split that text. Semicolons are not packet separators. Invalid adjacent
-blocks or block/common forms follow the shared failure path rather than being
-repaired.
+here. Splitting a common line value before an apparent later keyword changes the
+accessible text in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; do not split that text.
+Semicolons are not packet separators. Invalid adjacent blocks or block/common
+forms follow the shared failure path rather than being repaired.
 
 [fixture: packet/statements-one-per-line/inline-title]
 
@@ -310,7 +310,8 @@ packet
 
 Print the written unsigned digits of start/end/count rather than
 NumericLiteral.value. Preserve zero, precision-losing integers and overflow
-digits. Rounded doubles can print rejected exponent/Infinity syntax. Invalid
+digits. Rounded doubles can print rejected exponent/Infinity syntax; the
+exponent spelling is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. Invalid
 leading-zero, decimal, signed or exponent inputs remain corpus failures.
 
 [fixture: packet/numbers/number-zero]
@@ -903,9 +904,10 @@ gives the ordinary blank-line form. The LF consumed by a hidden form is a
 separate grammatical boundary. Keep value, block, directive and hidden
 interiors, common-region joins and retained prefixes: those breaks belong to
 content or source roles. After a hidden form consumes LF, keep one spare LF only
-when a following statement needs it. At the document end use one configured
-final newline; directly after the header remove blank lines, since the header
-needs no EOL before its first statement. By
+when a following statement needs it: removing that LF before the following
+statement is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document
+end use one configured final newline; directly after the header remove blank
+lines, since the header needs no EOL before its first statement. By
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), body-edge blank
 lines are removed and the text ends with one line break, as Prettier prints
 Markdown `\n\nA\n\n\n\nB\n\n\n` as `A\n\nB\n`. Elsewhere apply the ordinary

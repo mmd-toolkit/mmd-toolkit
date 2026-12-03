@@ -929,7 +929,8 @@ example, every version that counts rejects `xychart %% orientation` followed by
 `horizontal` on the next line, so the comment cannot move onto the header. Place
 later parts and standalone trivia lines one continuation level inside their
 statement. Preserve each gap's first line tail, including complete inline
-directives: its whitespace must start before LF for the statement to continue.
+directives: removing the whitespace before an inline directive is rejected in
+every version that counts.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:

@@ -983,8 +983,8 @@ title、ヘッダー、軸、プロット、アクセシビリティの行の文
 `xychart %% orientation` と次の行の `horizontal` を拒否するので、
 コメントをヘッダーの行へ移せません。
 後続の部分と独立した注釈行を、その文より 1 段深くそろえます。
-文を続ける空白は LF より前から始まる必要があるため、各隙間の最初の行の末尾と、
-その中の完全な行内の指令を保ちます。
+行内の指令の前の空白を除くと、対象にするどの版も変更後の形を拒否します。
+そのため、各隙間の最初の行の末尾と、その中の完全な行内の指令を保ちます。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
