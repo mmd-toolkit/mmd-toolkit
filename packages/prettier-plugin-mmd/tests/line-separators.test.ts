@@ -9336,9 +9336,9 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban\n  S\n\n    A\n",
     ],
     [
-      "kanban: bare-trailing-trim",
+      "kanban: bare-trailing-kept",
       "kanban\n S   \n   A\t \n",
-      "kanban\n  S   \n    A\n",
+      "kanban\n  S   \n    A\t \n",
     ],
     [
       "kanban: closed-trailing-trim",
@@ -41586,7 +41586,7 @@ const kanbanCardDirectiveExamples: readonly (readonly [
   [
     "tabs around the directive that ends the bare id of a card",
     "kanban\n  S\n    A\t%%{x}%%\t\n",
-    "kanban\n  S\n    A %%{x}%%\n",
+    "kanban\n  S\n    A\t%%{x}%%\t\n",
   ],
   [
     "U+3000 before the first directive that ends the text of a card, with spaces after the last",
@@ -41708,7 +41708,7 @@ const directiveAndCommentLineExamples: readonly (readonly [
   [
     "an open directive on the line of a card with a bare id and followed by two spaces",
     "kanban\n  S\n    A %%{unfinished  ",
-    "kanban\n  S\n    A %%{unfinished\n",
+    "kanban\n  S\n    A %%{unfinished  \n",
   ],
   [
     "an open directive on the line of a column with a bare id and followed by two spaces",

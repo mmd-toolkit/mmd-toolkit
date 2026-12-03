@@ -290,16 +290,16 @@ shapes/db-shape-cloud] [fixture: shapes/db-shape-cloud-alt] [fixture:
 shapes/db-shape-mismatched] [fixture: shapes/lex-shape-dash-bare] [fixture:
 shapes/lex-shape-dash-string]
 
-The whitespace between the id of a card and its shape is dropped: `A [x]` is
-printed `A[x]`. The Db keeps it as part of the id, but the card is drawn the
-same (see
+The whitespace between the id of a card and its shape stays: `A [x]` has the id
+`A ` with the space, and the `id` of the node of the card in the SVG holds it,
+so `A[x]` is drawn with another `id` in every version that counts (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
-The whitespace between the id of a column and its shape stays: `S [x]` has the
-id `S ` with the space, and mermaid.js tells two columns apart by their ids, so
-`todo [A]` and `todo[B]` are two columns, while `todo[A]` and `todo[B]` would be
-one, drawn differently.
+The whitespace between the id of a column and its shape stays too: `S [x]` has
+the id `S ` with the space, and mermaid.js tells two columns apart by their ids,
+so `todo [A]` and `todo[B]` are two columns, while `todo[A]` and `todo[B]` would
+be one, drawn differently.
 
-[fixture: shapes/id-before-shape] [fixture: shapes/card-id-before-shape-dropped]
+[fixture: shapes/id-before-shape] [fixture: shapes/card-id-before-shape-kept]
 
 Input
 ([shapes/mismatched-input.mmd](../tests/fixtures/kanban/shapes/mismatched-input.mmd)):
@@ -993,12 +993,14 @@ and `A` gets 4, so the last gap is shortened to 2, and nothing stands before the
 first directive. A directive between two units of a line
 (`A  %%{init: {}}%%  B[x]`), between data blocks, inside an id, an icon, a
 class, or a markdown label, a directive that is not closed, and its line joins
-stay exactly as written. A directive that touches the bare id of a card keeps
-touching it: in `card%%{wrap}%%`, a space between the id and the directive
-changes the `id` of the node of the card in the SVG, from `card` to `card `, in
-every version that counts.
+stay exactly as written. The whitespace around a directive on the line of a card
+with a bare id stays as written: in `card%%{wrap}%%`, a space between the id and
+the directive changes the `id` of the node of the card in the SVG, from `card`
+to `card `, and so does a space after the directive, in every version that
+counts.
 
 [fixture: directives/card-directive-touching-kept] [fixture:
+trailing-whitespace/directives-bare-id-kept] [fixture:
 directives/leading-directive-kept] [fixture:
 directives/leading-directive-with-semicolon] [fixture:
 directives/two-leading-directives] [fixture:
@@ -1158,15 +1160,16 @@ Whitespace at the end of a line is dropped where the node is drawn the same
 without it (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)):
 after a shape (`S[x]   `), after an icon (`::icon(z)  `), after a data block
-(`A[y]@{ticket: X}   `), after a closed string (`A["Work"]  `), after the bare
-id of a card (`A   ` is printed `A`), and after a class (`:::c   `). It stays
-where the Db keeps it and the figure depends on it: after the bare id of a
-column (`S   ` is the id `S   `, and so is the space before its shape), in a
-comment, and inside labels, icons, data blocks, directives, and the continuation
-lines of multi-line values. This is the distinction of
-[mindmap](./mindmap.md#node-text), with the data block added, and with the id of
-a column kept. On a kept line the same holds. On the line of a card, the spaces
-and tabs after the last directive are left out, and the run of spaces and tabs
+(`A[y]@{ticket: X}   `), after a closed string (`A["Work"]  `), and after a
+class (`:::c   `). It stays where the Db keeps it and the figure depends on it:
+after the bare id of a card or of a column (`A   ` and `S   ` are ids with their
+spaces, and so is the space before a shape, and the `id` of the node of a card
+in the SVG holds it), in a comment, and inside labels, icons, data blocks,
+directives, and the continuation lines of multi-line values. This is the
+distinction of [mindmap](./mindmap.md#node-text), with the data block added, and
+with the id of a column and the id of a card kept. On a kept line the same
+holds. On the line of a card that has a shape or a data block, the spaces and
+tabs after the last directive are left out, and the run of spaces and tabs
 before each directive is printed as one space, unless a directive of the line
 holds a line break or a `;` (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
@@ -1192,36 +1195,40 @@ version that counts. A no-break space or U+3000 before the first directive stays
 as it is, with the spaces after the last directive left out. Prettier omits
 spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes them
-after the last directive of a card when a no-break space or U+3000 before the
-first directive stays. On the line of a column, the line stays as written where
-it holds a directive: `A[x] %%{y}%%` and two spaces, `A %%{y}%%` and two spaces,
-and the same with a tab are not changed.
+after the last directive of a card that has a shape or a data block when a
+no-break space or U+3000 before the first directive stays. On the line of a
+column, and of a card with a bare id, the line stays as written where it holds a
+directive: `A[x] %%{y}%%` and two spaces, `A %%{y}%%` and two spaces, and the
+same with a tab are not changed, and neither is `A`, two spaces, `%%{y}%%`, and
+two spaces on the line of a card, since the `id` of its node holds the spaces on
+both sides of the directive.
 
-[fixture: trailing-whitespace/directives-end-blanks-dropped] [test: a tab after
-the directive that ends the text of a card] [test: a tab before the directive
-that ends the text of a card] [test: spaces before and after the directive that
-ends the text of a card] [test: a no-break space before the directive that ends
-the text of a card] [test: U+3000 before the directive that ends the text of a
-card] [test: a no-break space after the directive that ends the text of a card]
-[test: U+3000 after the directive that ends the text of a card] [test: tabs
-around the directive that ends the bare id of a card] [test: U+2003 after the
-directive that ends the text of a card] [test: U+2002 after the directive that
-ends the text of a card] [test: U+2028 after the directive that ends the text of
-a card] [test: a comment and spaces after the directive of a card] [test: a tab
-after the directive on the line of a column] [test: U+3000 before the first
-directive that ends the text of a card, with spaces after the last] [test: a
-no-break space between two directives that end the text of a card] [test: U+3000
-between two directives that end the text of a card] [test: U+3000 after the last
-of two directives that end the text of a card] [test: U+3000 and spaces after
-the directive of a card] [test: text after the directive of a bare card, with
-spaces at the end] [test: text between two directives of a bare card, with
-spaces at the end] [test: two spaces before the first directive of a bare card
-whose text follows it] [test: spaces after the directive on the line of a column
-with a shape] [test: spaces after the directive on the line of a column with a
-bare id] [test: a whitespace character that is no space or tab after the
-directive that ends the text of a card] [test: kanban: bare-trailing-trim]
-[test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
-[fixture: trailing-whitespace/class-trailing-trim] [fixture:
+[fixture: trailing-whitespace/directives-end-blanks-dropped] [fixture:
+trailing-whitespace/directives-bare-id-kept] [test: a tab after the directive
+that ends the text of a card] [test: a tab before the directive that ends the
+text of a card] [test: spaces before and after the directive that ends the text
+of a card] [test: a no-break space before the directive that ends the text of a
+card] [test: U+3000 before the directive that ends the text of a card] [test: a
+no-break space after the directive that ends the text of a card] [test: U+3000
+after the directive that ends the text of a card] [test: tabs around the
+directive that ends the bare id of a card] [test: U+2003 after the directive
+that ends the text of a card] [test: U+2002 after the directive that ends the
+text of a card] [test: U+2028 after the directive that ends the text of a card]
+[test: a comment and spaces after the directive of a card] [test: a tab after
+the directive on the line of a column] [test: U+3000 before the first directive
+that ends the text of a card, with spaces after the last] [test: a no-break
+space between two directives that end the text of a card] [test: U+3000 between
+two directives that end the text of a card] [test: U+3000 after the last of two
+directives that end the text of a card] [test: U+3000 and spaces after the
+directive of a card] [test: text after the directive of a bare card, with spaces
+at the end] [test: text between two directives of a bare card, with spaces at
+the end] [test: two spaces before the first directive of a bare card whose text
+follows it] [test: spaces after the directive on the line of a column with a
+shape] [test: spaces after the directive on the line of a column with a bare id]
+[test: a whitespace character that is no space or tab after the directive that
+ends the text of a card] [test: kanban: bare-trailing-kept] [test: kanban:
+closed-trailing-trim] [test: kanban: closed-whitespace-trim] [fixture:
+trailing-whitespace/class-trailing-trim] [fixture:
 trailing-whitespace/lex-after-quoted-spaces] [fixture:
 trailing-whitespace/kept-line-kept]
 

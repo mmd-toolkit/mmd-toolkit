@@ -312,15 +312,17 @@ id のない形（`[S]`）も同じです。
 [fixture: shapes/db-shape-mismatched] [fixture: shapes/lex-shape-dash-bare]
 [fixture: shapes/lex-shape-dash-string]
 
-カードの id と形の間の空白は落とし、`A [x]` は `A[x]` と印字します。
-Db はその空白を id の一部として保ちますが、カードは同じに描かれます（詳しくは、
+カードの id と形の間の空白は残します。
+`A [x]` の id は空白を含む `A ` で、
+SVG の中のカードの node の `id` がそれを持つので、`A[x]` にすると、
+対象にするどの版でも `id` が変わります（詳しくは、
 [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
-列の id と形の間の空白は残します。
+列の id と形の間の空白も残します。
 `S [x]` の id は空白を含む `S ` で、mermaid.js は id で 2 つの列を区別します。
 そのため、`todo [A]` と `todo[B]` は 2 つの列ですが、
 `todo[A]` と `todo[B]` は 1 つの列になり、描かれ方が変わります。
 
-[fixture: shapes/id-before-shape] [fixture: shapes/card-id-before-shape-dropped]
+[fixture: shapes/id-before-shape] [fixture: shapes/card-id-before-shape-kept]
 
 入力
 ([shapes/mismatched-input.mmd](../tests/fixtures/kanban/shapes/mismatched-input.mmd)):
@@ -1078,12 +1080,13 @@ mermaid.js はディレクティブをインデントとテキストを読む前
 行の 2 つの単位の間（`A  %%{init: {}}%%  B[x]`）、データブロックの間、id、
 アイコン、クラス、markdown ラベルの中のディレクティブ、
 閉じていないディレクティブと、それがつなぐ行は、書かれたまま残します。
-カードの裸の id に接するディレクティブは、接したまま残します。
+裸の id のカードの行のディレクティブの前後の空白は、書かれたまま残します。
 `card%%{wrap}%%` で id とディレクティブの間に空白を置くと、
-対象にするどの版でも、
-SVG の中のカードの node の `id` が `card` から `card ` に変わります。
+SVG の中のカードの node の `id` が `card` から `card ` に変わり、
+ディレクティブの後に空白を置いても変わります（対象にするどの版でも）。
 
 [fixture: directives/card-directive-touching-kept]
+[fixture: trailing-whitespace/directives-bare-id-kept]
 [fixture: directives/leading-directive-kept]
 [fixture: directives/leading-directive-with-semicolon]
 [fixture: directives/two-leading-directives]
@@ -1250,16 +1253,17 @@ kanban
 [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
 形の後（`S[x]   `）、アイコンの後（`::icon(z)  `）、
 データブロックの後（`A[y]@{ticket: X}   `）、閉じた文字列の後（`A["Work"]  `）、
-カードの裸の id の後（`A   ` は `A` と印字します）、
 クラスの後（`:::c   `）です。
 Db が保ち、図がその空白に依存する所では残します。
-列の裸の id の後（`S   ` は id `S   ` で、形の前の空白も同じです）、
+カードか列の裸の id の後（`A   ` と `S   ` は空白を含む id で、
+形の前の空白も同じです。SVG の中のカードの node の `id` がそれを持ちます）、
 コメントの中、ラベル、アイコン、データブロック、ディレクティブの中、
 複数行の値の続きの行です。
 これは [mindmap](./mindmap.ja.md#ノードのテキスト) の区別で、
-データブロックを加え、列の id は残します。
+データブロックを加え、列の id とカードの id は残します。
 保つ行でも同じです。
-カードの行では、最後のディレクティブの後の空白とタブを除き、
+形かデータブロックのあるカードの行では、
+最後のディレクティブの後の空白とタブを除き、
 各ディレクティブの前の空白とタブの連なりは空白 1 つにして印字します。
 ただし、行のディレクティブのどれかに改行か `;` があるときを除きます。
 （[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
@@ -1290,11 +1294,15 @@ Prettier は、行末の空白とタブを落とします。
 最初のディレクティブの前の U+00A0 や U+3000 が残るときも、
 カードの最後のディレクティブの後の空白とタブを落とす形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-列の行は、ディレクティブがあれば書かれたまま残ります。
+列の行と、裸の id のカードの行は、ディレクティブがあれば書かれたまま残ります。
 `A[x] %%{y}%%` と空白 2 つ、`A %%{y}%%` と空白 2 つ、タブにした形は、
 変えません。
+カードの行の `A`、空白 2 つ、`%%{y}%%`、空白 2 つも変えません。
+カードの node の `id` が、ディレクティブの両側の空白を持つからです。
 
 [fixture: trailing-whitespace/directives-end-blanks-dropped]
+[fixture: trailing-whitespace/directives-bare-id-kept]
+
 [test: a tab after the directive that ends the text of a card]
 [test: a tab before the directive that ends the text of a card]
 [test: spaces before and after the directive that ends the text of a card]
@@ -1319,7 +1327,7 @@ Prettier は、行末の空白とタブを落とします。
 [test: spaces after the directive on the line of a column with a shape]
 [test: spaces after the directive on the line of a column with a bare id]
 [test: a whitespace character that is no space or tab after the directive that ends the text of a card]
-[test: kanban: bare-trailing-trim] [test: kanban: closed-trailing-trim]
+[test: kanban: bare-trailing-kept] [test: kanban: closed-trailing-trim]
 [test: kanban: closed-whitespace-trim]
 [fixture: trailing-whitespace/class-trailing-trim]
 [fixture: trailing-whitespace/lex-after-quoted-spaces]
