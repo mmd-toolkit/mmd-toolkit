@@ -5463,7 +5463,11 @@ relationship with a directive between its units. The examples write the symbols
 84 times and the words and the other forms 6 times (`only one` once,
 `zero or more` twice, `many(0)` once, `0+` once, and `1` once), and the line as
 `--` 39 times against `to` twice and as `..` 3 times against `optionally to`
-once.
+once. Drawn in Chromium by 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, the last
+two also with the layout `dagre`, `A o|--|o B : x` and `A o{--}o B : y` gave the
+same SVG as `A |o--o| B : x` and `A }o--o{ B : y`, which are printed, and the
+printed forms gave the same SVG as `A o|--o| B : x` and `A o{--o{ B : y`, the
+forms of the other side at both ends, and `A }|--|{ B` as `A |{--|{ B`.
 
 [fixture: er/relationship-spacing/words-to-symbols] [fixture:
 er/relationship-spacing/cardinality-words-case-one-form] [fixture:
