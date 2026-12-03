@@ -112,6 +112,19 @@ The wrong forms of this section are listed in
   Chromium's accessibility tree. Wrong: "leaving out the spaces at the end of a
   line of an `accDescr` block draws another description", where both forms give
   the computed description `x y`.
+- "Every version that counts" holds only where each version that counts for the
+  diagram type rejects the other form or draws it differently. A version that
+  rejects the written form, or both forms, does not need the kept form, so the
+  sentence says "some of the versions that count" and points to a row of the
+  table of forms kept for versions that count. Wrong: "every version that
+  counts" for an info hidden YAML closer that 10.9.8 does not read.
+- The unit of one level of indentation (`useTabs` and `tabWidth`) is no rule: a
+  sentence states it as the setting that the formatter follows, not as a form
+  that rule 1 gives. Wrong: "the configured indentation of rule 1".
+- A reason is stated once in a section. A sentence that names a rule for a form
+  is not added where a sentence of the same section already gives that rule for
+  the same form. Wrong: a rule 1 sentence for the indentation of a requirement
+  body added next to the paragraph that already gave it.
 - A version that rejects both forms, or only the written form, shows no
   difference; a text that draws in neither form gives no reason.
 - A fact about a version outside the versions that count for the diagram type is

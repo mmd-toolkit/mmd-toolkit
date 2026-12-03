@@ -42,6 +42,16 @@ Contents:
   forms in every diagram type and version, so these reasons were taken out. A
   no-break space or a U+3000 there does change the computed description, and a
   run inside an `accTitle` changes the text that the tooltip shows.
+- "Every version that counts" for an info hidden YAML closer that 10.9.8 does
+  not read, and the same for a timeline header form that 10.9.8 rejects. A
+  version that rejects the written form, or both forms, does not need the kept
+  form: the sentence says "some of the versions that count" and points to a row.
+- "The configured indentation of rule 1" (compatibility.md). The unit of one
+  level of indentation is the setting that the formatter follows, not a rule.
+- Rule 1 sentences added for the indentation, the blank lines, the spacing of
+  attributes, and the `;` at the end of a statement in ER and requirement, next
+  to sentences of the same section that already gave that rule for the same
+  form.
 - A flowchart `TB` judged on the default layout of 12.x only. ELK and dagre are
   both drawn for 12.x.
 - A rule 1 reason for a U+2028 or a no-break space at the end of a comment, and
