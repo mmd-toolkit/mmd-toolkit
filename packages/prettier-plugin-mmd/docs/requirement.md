@@ -125,17 +125,16 @@ multi-line-statements/header-directive-continuation]
 
 The `{` of a requirement or an element stands on the line of its keyword, name,
 and classes, after one space; the fields follow on lines of their own, and the
-`}` closes the body on a line of its own. The opening brace and body follow
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing comments
-or directives keeps its line breaks and indents other structural continuations
-one level inside the keyword.
+`}` closes the body on a line of its own. The opening brace follows one space
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier
+prints CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing
+comments or directives keeps its line breaks and indents other structural
+continuations one level inside the keyword.
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-The `{` stands after one space as in an ER attribute block, which is how the
-documentation of mermaid.js writes it; where the name is unquoted a space is
-needed anyway, so the statement has one form.
+The `{` stands after one space also where the name is unquoted, since a space is
+needed there anyway, so the statement has one form.
 
 [fixture: bodies/opening-brace-after-one-space]
 

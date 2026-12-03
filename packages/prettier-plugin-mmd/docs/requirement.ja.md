@@ -125,16 +125,15 @@ requirement と element の `{` は、種類のキーワード、名前、クラ
 空白 1 つの後に置きます。
 フィールドは次の行から 1 行に 1 つ置き、`}` は行に単独で置きます。
 Prettier は、CSS の `a{\ncolor:red;\n}` を、
-`a {\n  color: red;\n}` と印字するので、開始波括弧と本体の形は、
+`a {\n  color: red;\n}` と印字するので、開始波括弧の前の空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 コメントかディレクティブを含むヘッダーは改行を残し、
 構造の続きの行をキーワードより 1 段深く置きます。
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-`{` の前の空白 1 つは、ER の属性ブロックと同じで、
-mermaid.js の文書の書き方でもあります。
-引用符のない名前では空白がどのみち要るので、文の形は 1 つになります。
+`{` の前の空白 1 つは、引用符のない名前でもどのみち要るので、
+文の形は 1 つになります。
 
 [fixture: bodies/opening-brace-after-one-space]
 
