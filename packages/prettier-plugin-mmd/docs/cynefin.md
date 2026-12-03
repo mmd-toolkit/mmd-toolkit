@@ -432,9 +432,9 @@ all confusion items. A later declaration replaces its predecessor; reordering
 repeated domain blocks changes the drawing in every version that counts. For
 each authored item, mermaid.js records an entry in an ordered list, including
 confusion items beyond the displayed subset. Reordering items, removing
-duplicates or truncating confusion items changes the Db, so item order and all
-these occurrences stay. Neither the effective Db order nor a rendering limit
-justifies sorting, deletion or truncation.
+duplicates or truncating confusion items changes the drawing in every version
+that counts, so item order and all these occurrences stay. Neither the effective
+Db order nor a rendering limit justifies sorting, deletion or truncation.
 
 [corpus fixture: cynefin/db-all-fields] [corpus fixture:
 cynefin/gram-item-duplicates]

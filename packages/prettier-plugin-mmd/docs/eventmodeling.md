@@ -1850,9 +1850,9 @@ The printer neither adds nor removes quotes. A name has no form in quotes:
 `tf 01 evt "Alpha"` is rejected in every version that counts. A quote in the
 body of the data of a frame, in braces on the line or in a block of a `data`
 declaration, in a title, and in an accessibility value is a character of the
-text: the Db holds `{"x"}` for the data `{"x"}` and `{x}` for `{x}`, and
-`accTitle: "T"` for the title written so. So no text can be written with or
-without quotes as the same text, and none is changed.
+text. Removing the quotes of the data `{"x"}` or of the body of a `data` block
+changes the drawing in every version that counts, and removing the quotes of
+`accTitle: "T"` changes the accessible text in every version that counts.
 
 [fixture: quotes/quotes-as-written]
 

@@ -276,9 +276,9 @@ treemap
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
 印の前に空白を足すと、対象にするどの版でも拒否されるためです。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
-mermaid.js は selector の識別子を Db の `classSelector` に格納します。
-そのため、1 文字やキーワードに似た識別子もそのまま保ちます。
-置き換えたり除いたりすると、そのフィールドが変わるためです。
+葉の selector を除いたり別の class に置き換えたりすると、
+class に style があれば対象にするどの版でも図が変わり、
+style がなければ SVG が変わります。
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
