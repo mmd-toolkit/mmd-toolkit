@@ -4703,15 +4703,20 @@ notes, the arguments of a call of a C4 diagram (`$bgColor="#FFF"`), the colors
 of the boxes and the rectangles of a sequence diagram (not the commas of a color
 function, see below), and the settings of the frontmatter and of the directives.
 The `classDef` of a treemap is printed so too: the versions that count draw
-`classDef zz color:#ABC` and `classDef zz color:#abc` the same. The `classDef`
-of a class diagram keeps its colors as written, although the examples count it:
-a version that counts has no `classDef` there and draws its words as the text of
-classes, so `classDef k fill:#FFF` and `classDef k fill:#fff` are drawn with
-different text. The `style` of a state diagram keeps its colors too where no
-style after the first holds a `:`: 10.9.8 has no `style` statement there and
-draws `style A fill:#FFF` as the states `style` and `A` and the description
-`#FFF` of the state `fill`, so `#FFF` and `#fff` are drawn with different text;
-a line with a second `:` it rejects, and its colors are printed in lower case.
+`classDef zz color:#ABC` and `classDef zz color:#abc` the same.
+[Rule 3](./printed-form.md#3-a-spelling) gives lowercase hexadecimal colors here
+too, since the documentation examples write 64 colors with lowercase letters and
+none in upper case or in both; `classDef zz color:#ABC` is printed
+`classDef zz color: #abc`, as Prettier prints the CSS value `color:#ABC` as
+`color: #abc`. The `classDef` of a class diagram keeps its colors as written,
+although the examples count it: a version that counts has no `classDef` there
+and draws its words as the text of classes, so `classDef k fill:#FFF` and
+`classDef k fill:#fff` are drawn with different text. The `style` of a state
+diagram keeps its colors too where no style after the first holds a `:`: 10.9.8
+has no `style` statement there and draws `style A fill:#FFF` as the states
+`style` and `A` and the description `#FFF` of the state `fill`, so `#FFF` and
+`#fff` are drawn with different text; a line with a second `:` it rejects, and
+its colors are printed in lower case.
 
 [fixture: state/colors/style-read-as-description-kept] [fixture:
 flowchart/colors/colors-in-lower-case] [fixture:
@@ -6720,11 +6725,15 @@ the first one wrote: `text: "a b"` of a requirement diagram with a tab between
 the letters is printed `text: a b`, and so are `quadrant-2 "c d"` of a quadrant
 chart and `service s(server)["a b"]` of an architecture diagram. A text that
 stays as written, such as one in a diagram that holds `white-space`, is judged
-as it is written, and keeps its quotes when it has a tab.
+as it is written, and keeps its quotes when it has a tab and no pair of marks,
+such as brackets, stands round it (see
+[A spelling](./printed-form.md#3-a-spelling), which gives the reason).
 
 [fixture: requirement/fields/string-values-tabs-collapsed] [fixture:
 requirement/fields/string-values-tabs-kept-with-white-space] [fixture:
 quadrant/quotes/strings-runs-collapsed] [fixture:
+quadrant/quotes/strings-tabs-kept-with-white-space] [fixture:
+flowchart/quotes/subgraph-names-tabs-kept-with-white-space] [fixture:
 architecture/quotes/labels-with-runs-without-quotes]
 
 A string that a `#` or a `%` follows keeps its quotes in every diagram type,
@@ -7350,7 +7359,9 @@ usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
 trivia separates it from the last style. A treemap `classDef` statement with a
 style drops its terminating `;` unit on the same condition, with or without a
-`#`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
+`#`. [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
+`;`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
 changes the drawing in every version that counts.
 
 [fixture: treemap/semicolons/class-terminator-dropped] [fixture:
@@ -9387,19 +9398,23 @@ rejects the form without the character, with its default layout and with `dagre`
 in 12.0.0 and 12.3.0. At the end of the value of a `style` of a swimlane
 diagram, the line stays as written because leaving the character out changes the
 drawing in 11.17.2, 12.0.0, and 12.3.0; at the end of the value of a `classDef`
-of a treemap, the line stays as written. At the end of the value of a `style` of
-a class diagram, the line stays as written because leaving the character out
-changes the SVG in every version that counts with its default layout and with
-`dagre` in 12.0.0 and 12.3.0, which then draw without the style. Where
-mermaid.js reads either character as a node of a treeView diagram, the line
-stays as written because leaving it out changes the drawing in 11.17.2, 12.0.0,
-and 12.3.0; after the label in quotes of a relationship of an ER diagram, where
-mermaid.js reads it as an entity, the line stays as written because every
-version that counts rejects the form without it, with its default layout and
-with `dagre` in 12.0.0 and 12.3.0. So does the line where mermaid.js rejects the
-text without it: a title of a treemap that a line of whitespace only follows at
-the end of the text. The value of a `style` of a flowchart keeps it as well,
-since a version that counts draws the style otherwise without it (see
+of a treemap, the line stays as written because the character goes into the
+value and CSS drops the declaration, so that the comment on a line of its own,
+without the character, draws the leaf filled red in every version that counts
+where the written form draws it transparent (`classDef treemapNode fill: red`,
+U+2028, and `%% c`). At the end of the value of a `style` of a class diagram,
+the line stays as written because leaving the character out changes the SVG in
+every version that counts with its default layout and with `dagre` in 12.0.0 and
+12.3.0, which then draw without the style. Where mermaid.js reads either
+character as a node of a treeView diagram, the line stays as written because
+leaving it out changes the drawing in 11.17.2, 12.0.0, and 12.3.0; after the
+label in quotes of a relationship of an ER diagram, where mermaid.js reads it as
+an entity, the line stays as written because every version that counts rejects
+the form without it, with its default layout and with `dagre` in 12.0.0 and
+12.3.0. So does the line where mermaid.js rejects the text without it: a title
+of a treemap that a line of whitespace only follows at the end of the text. The
+value of a `style` of a flowchart keeps it as well, since a version that counts
+draws the style otherwise without it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
@@ -9441,7 +9456,9 @@ U+2028 before a comment line, an empty line, and a statement] [test: a treemap
 classDef that ends with U+2028 before a comment line at the end of the text]
 [test: a treemap classDef that ends with U+2028 before a comment line and a
 directive line at the end of the text] [test: a treemap classDef that ends with
-U+2028 before a comment line, an empty line, and a statement]
+U+2028 before a comment line, an empty line, and a statement] [test: a treemap
+classDef of the node class that ends with U+2028 before two comment lines and a
+directive line]
 
 In an ER diagram, what else the formatter prints on a statement of such a line,
 as the colors of a style, the words of a relationship, and the quotes of a name
@@ -11417,7 +11434,12 @@ line uses one body step, matching other flat diagrams; its later lines keep
 their written columns. Railroad lines containing the literal string `style` or
 `classDef` after global directive removal stay as written, including every
 statement, comment, native hidden form and inner gap. They do not join their
-neighbors. A removed directive forming a word across lines keeps all those
+neighbors. In `accDescr { style:#x } r = 2;*4"tail"` followed by a line of a
+`;`, the form that the rules give, with the description in the form with a colon
+(see [Description blocks](./railroad.md#description-blocks)) and the statement
+on a line of its own with its `;` at the end (`accDescr: style:#x` and
+`r = 2;*4"tail";`), is rejected in every version that counts, so the lines stay
+as written. A removed directive forming a word across lines keeps all those
 lines.
 
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:

@@ -4650,6 +4650,12 @@ sequence 図の box と rect の色（色関数のコンマは後述）、
 treemap の `classDef` も同じく小文字で印字します。
 対象にする版は、
 `classDef zz color:#ABC` と `classDef zz color:#abc` を同じに描きます。
+[決まり 3](./printed-form.ja.md#3-綴り)は、
+ここでも 16 進数の色を小文字にします。
+文書の例は、小文字の英字を含む色を 64 個書き、
+大文字や混在で書いたものはありません。
+`classDef zz color:#ABC` は `classDef zz color: #abc` と印字します。
+Prettier も、CSS の値 `color:#ABC` を `color: #abc` と印字します。
 class 図の `classDef` は、例が数えていても、色を書かれたまま残します。
 対象にする版に、そこに `classDef` を持たず、
 語をクラスのテキストとして描くものがあり、
@@ -6802,11 +6808,16 @@ treeView のノードの名前は、例では引用符なしが 58 回、引用�
 `text: a b` と印字し、象限チャートの `quadrant-2 "c d"` と、
 architecture 図の `service s(server)["a b"]` も同じように印字します。
 `white-space` を含む図のテキストなど、書かれたまま残すテキストは、
-書かれた形で判定し、タブがあれば引用符を残します。
+書かれた形で判定し、タブがあり、
+角括弧のようにテキストを囲む 1 対の記号がなければ、
+引用符を残します（理由は
+[3. 綴り](./printed-form.ja.md#3-綴り)に書いています）。
 
 [fixture: requirement/fields/string-values-tabs-collapsed]
 [fixture: requirement/fields/string-values-tabs-kept-with-white-space]
 [fixture: quadrant/quotes/strings-runs-collapsed]
+[fixture: quadrant/quotes/strings-tabs-kept-with-white-space]
+[fixture: flowchart/quotes/subgraph-names-tabs-kept-with-white-space]
 [fixture: architecture/quotes/labels-with-runs-without-quotes]
 
 `#` か `%` が後に続く文字列は、どの図種でも引用符を残します。
@@ -7478,6 +7489,8 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 終端の `;` の単位も削除します。
 treemap の `classDef` 文は、style があり同じ条件のとき、
 `#` の有無にかかわらず終端の `;` の単位を削除します。
+[決まり 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+[flowchart](./flowchart.ja.md#セミコロン)が、文末の `;` を削除するためです。
 `fill: #f00;` のように style の中にある `;` は、
 除くと対象にするどの版でも図が変わるため、残します。
 
@@ -9559,7 +9572,11 @@ ER 図のエンティティの名前と関係のラベルの終わりでは、
 その文字がない形を拒否するため、行を書かれたまま残します。
 swimlane 図の `style` の値の終わりでは、除くと 11.17.2、12.0.0、
 12.3.0 で描画が変わるため、行を書かれたまま残します。
-treemap の `classDef` の値の終わりでは、行を書かれたまま残します。
+treemap の `classDef` の値の終わりでは、その文字が値に入り、
+CSS が宣言を落とすので、書かれた形では葉が透明に描かれます。
+その文字を除いてコメントを自分の行に置くと、
+対象にするどの版でも葉が赤く塗られて描画が変わるため、
+行を書かれたまま残します（`classDef treemapNode fill: red`、U+2028、`%% c`）。
 class 図の `style` の値の終わりでは、除くと、
 対象にするどの版も既定のレイアウトと 12.0.0 と 12.3.0 の `dagre` で、
 スタイルを描かなくなり、SVG が変わるため、行を書かれたまま残します。
@@ -9606,6 +9623,7 @@ flowchart の `style` の値も、それを残します。
 [test: a treemap classDef that ends with U+2028 before a comment line at the end of the text]
 [test: a treemap classDef that ends with U+2028 before a comment line and a directive line at the end of the text]
 [test: a treemap classDef that ends with U+2028 before a comment line, an empty line, and a statement]
+[test: a treemap classDef of the node class that ends with U+2028 before two comment lines and a directive line]
 
 ER 図では、そのような行の文について、スタイルの色、関係の語、
 1 語の名前の引用符のように普通の行と別に印字するものを、
@@ -11662,6 +11680,13 @@ LS と PS は図固有の行コメントの内容として保ちます。
 を含む原文の行は、すべての文、コメント、図固有の隠れた形、
 内部の空白を書かれたまま保ちます。
 前後の行とは結合しません。
+`accDescr { style:#x } r = 2;*4"tail"` と `;` だけの行について、
+規則が与える形は、説明をコロンの形にし、
+文を自分の行に置いて `;` をその終わりに付けた形です。
+その形（`accDescr: style:#x` と `r = 2;*4"tail";`）は、
+対象にするどの版でも拒否されるため、行を書かれたまま残します。
+コロンの形については、
+[説明ブロック](./railroad.ja.md#説明ブロック)を参照してください。
 ディレクティブの除去で語が複数の行をまたいでできる場合は、
 その行をすべて保ちます。
 
