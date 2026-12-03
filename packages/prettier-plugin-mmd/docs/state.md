@@ -640,11 +640,10 @@ text; it rejects a line with a second `:` (see
 whitespace-between-tokens/style-description-commas-kept]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
-`fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, since
-removing it changes the SVG in 11.7.0, and the whitespace after that space goes.
-An escaped space at the end of a style name stays, since removing it changes the
-SVG in 11.7.0. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-removes any further whitespace before the key colon.
+`fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, and
+the whitespace after that space goes. An escaped space at the end of a style
+name stays. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
+any further whitespace before the key colon.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 
@@ -728,7 +727,9 @@ Whitespace written before a `,` ends the ids, and what follows is the name of
 the class: `class A ,B c` is the state `A` with the class `,B c`. Those forms
 stay as written, with the whitespace after the `,`; removing the whitespace
 before the `,` of `class A ,B c` changes the drawing in every version that
-counts.
+counts, and adding a space after its `,` changes the SVG in every version that
+counts, since the class attribute of the state `A` then lists the classes `,`
+and `B` in place of `,B`.
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept] [fixture:
 whitespace-between-tokens/comma-kept]
