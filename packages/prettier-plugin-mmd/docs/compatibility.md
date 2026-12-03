@@ -4564,8 +4564,11 @@ are printed without the spaces and tabs at their ends: `a (x)` is printed
 `::: big ` is printed `:::big`. Prettier prints no padding inside brackets or
 parentheses, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 removes the spaces and tabs just inside the brackets of a mindmap shape and the
-parentheses of an icon where those margins draw the same. The whitespace inside
-a text stays, since a node that wraps draws its runs (see
+parentheses of an icon where those margins draw the same.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also gives no
+whitespace before the `(` of a call or the `[` of an index, which is the gap
+between the id of a node and a shape that opens with `(` or `[`. The whitespace
+inside a text stays, since a node that wraps draws its runs (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 11.17.2, 12.0.0, and 12.3.0 draw a long node text with a run otherwise than with
 one space, and 10.9.8 and 11.7.0, which draw the text as SVG text split at its

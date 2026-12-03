@@ -298,9 +298,12 @@ A node text is printed without the spaces and tabs at its end, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
 end of a line, and so is the id before a shape, which takes the space before the
 shape with it: `root` followed by three spaces is printed `root`, and `a (x)` is
-printed `a(x)`. The Db keeps the whitespace as part of the id, but the node is
-drawn the same: the id is not drawn where a shape stands, and the text of a node
-is drawn without the whitespace at its end (see
+printed `a(x)`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+no whitespace before the `(` of a call or the `[` of an index, as Prettier
+prints `f (a)` as `f(a);` and `x [ 0 ];` as `x[0];`, which is the gap between an
+id and a shape that opens with `(` or `[`. The Db keeps the whitespace as part
+of the id, but the node is drawn the same: the id is not drawn where a shape
+stands, and the text of a node is drawn without the whitespace at its end (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
 [fixture: node-text/trailing-whitespace-dropped] [fixture:

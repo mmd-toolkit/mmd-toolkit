@@ -1293,10 +1293,16 @@ Prettier は、行末の空白とタブを落とします。
 カードの最後のディレクティブの後の空白とタブを落とす形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 列の行は、ディレクティブがあれば書かれたまま残ります。
+形のない列の要素の `id` は、カードの `id` と同じく、
+ディレクティブの周りの空白を含むテキストを持つので、それを除くと、
+対象にするどの版でも `id` が変わります。
+`col  %%{init: {}}%%` と空白 2 つの `id` は `col    ` で、
+`col %%{init: {}}%%` の `id` は `col ` です。
 `A[x] %%{y}%%` と空白 2 つ、`A %%{y}%%` と空白 2 つ、タブにした形は、
 変えません。
 
 [fixture: trailing-whitespace/directives-end-blanks-dropped]
+[fixture: trailing-whitespace/column-directive-spaces-kept]
 [test: a tab after the directive that ends the text of a card]
 [test: a tab before the directive that ends the text of a card]
 [test: spaces before and after the directive that ends the text of a card]
