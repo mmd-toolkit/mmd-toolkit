@@ -99,13 +99,14 @@ decides, as [sequence](./sequence.md#indentation) and
 [state](./state.md#indentation) stand the statements of a block one level deeper
 than the line that opens it, and [flowchart](./flowchart.md#indentation) does
 the same for a subgraph inside a subgraph: a clause stands one step deeper than
-its `gwt`. Ordinary structural continuation lines, including a line completing a
-`data` or `note` header, stand one step deeper than their statement, as under
-[Long lines](#long-lines). A safely indented block body uses one further step
-inside that continued header line (see [Data blocks](#data-blocks)). Columns do
-not define parents, so `tabWidth: 0` adds no spaces; `useTabs` adds one tab per
-step even at width zero. The width of one level is what Prettier's `tabWidth`
-and `useTabs` options say: [flowchart](./flowchart.md#indentation),
+its `gwt`, and an item one step deeper than its clause. Ordinary structural
+continuation lines, including a line completing a `data` or `note` header, stand
+one step deeper than their statement, as under [Long lines](#long-lines). A
+safely indented block body uses one further step inside that continued header
+line (see [Data blocks](#data-blocks)). Columns do not define parents, so
+`tabWidth: 0` adds no spaces; `useTabs` adds one tab per step even at width
+zero. The width of one level is what Prettier's `tabWidth` and `useTabs` options
+say: [flowchart](./flowchart.md#indentation),
 [sequence](./sequence.md#indentation), [state](./state.md#indentation),
 [class](./class.md#indentation), and [er](./er.md#indentation) take a level from
 them, and [wardley](./wardley.md#indentation) and
