@@ -10514,7 +10514,11 @@ gitgraph/messages/message-forms] [fixture: gitgraph/quotes/quotes-one-form]
 gitgraph/number-precision] [fixture:
 gitgraph/authored-values/inner-padding-change] [corpus fixture:
 gitgraph/db-cherry-pick-only-empty-tags] [fixture:
-gitgraph/order-and-repetitions/order-reverse-id]
+gitgraph/order-and-repetitions/order-reverse-id] [fixture:
+gitgraph/order-and-repetitions/order-statements] [fixture:
+gitgraph/order-and-repetitions/order-statements-branch] [fixture:
+gitgraph/order-and-repetitions/order-statements-merge] [fixture:
+gitgraph/order-and-repetitions/order-statements-cherry-pick]
 
 GitgraphIgnoredText holds native hidden YAML/DIRECTIVE, separately from real
 frontmatter and global directives. Keep its complete hidden source at its owner

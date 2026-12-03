@@ -10673,6 +10673,10 @@ cherry-pick の空のタグは既定のタグを抑止することがあり、
 [fixture: gitgraph/authored-values/inner-padding-change]
 [corpus fixture: gitgraph/db-cherry-pick-only-empty-tags]
 [fixture: gitgraph/order-and-repetitions/order-reverse-id]
+[fixture: gitgraph/order-and-repetitions/order-statements]
+[fixture: gitgraph/order-and-repetitions/order-statements-branch]
+[fixture: gitgraph/order-and-repetitions/order-statements-merge]
+[fixture: gitgraph/order-and-repetitions/order-statements-cherry-pick]
 
 `GitgraphIgnoredText` は図固有の隠れた YAML/`DIRECTIVE` を保持し、
 実フロントマターと大域的なディレクティブとは別です。

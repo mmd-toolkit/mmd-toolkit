@@ -295,6 +295,9 @@ gitGraph
 [corpus fixture: gitgraph/gram-merge-repeated-options]
 [corpus fixture: gitgraph/db-overwritten-invalid-merge-id]
 [fixture: gitgraph/order-and-repetitions/order-statements]
+[fixture: gitgraph/order-and-repetitions/order-statements-branch]
+[fixture: gitgraph/order-and-repetitions/order-statements-merge]
+[fixture: gitgraph/order-and-repetitions/order-statements-cherry-pick]
 
 入力（エスケープ表記）: `"gitGraph\ncommit tag:\"x\" tag:\"x\"\n"`
 

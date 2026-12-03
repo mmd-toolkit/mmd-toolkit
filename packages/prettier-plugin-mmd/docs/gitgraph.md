@@ -272,7 +272,10 @@ gitgraph/order-and-repetitions/order-reverse-tags] [fixture:
 gitgraph/order-and-repetitions/order-dedup-tags] [corpus fixture:
 gitgraph/gram-merge-repeated-options] [corpus fixture:
 gitgraph/db-overwritten-invalid-merge-id] [fixture:
-gitgraph/order-and-repetitions/order-statements]
+gitgraph/order-and-repetitions/order-statements] [fixture:
+gitgraph/order-and-repetitions/order-statements-branch] [fixture:
+gitgraph/order-and-repetitions/order-statements-merge] [fixture:
+gitgraph/order-and-repetitions/order-statements-cherry-pick]
 
 Input (escaped): `"gitGraph\ncommit tag:\"x\" tag:\"x\"\n"`.
 
