@@ -495,8 +495,8 @@ connector の見出しのときも同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 文を終える `;` の前に空白を置かず、Prettier は `a ;` を `a;` と印字します。
 `accDescr {style:#x} flow F ;;` の `flow F ;;` は、`flow F;;` と印字します。
-`accDescr {style:#x} flow F %%{init: {}}%%;;` は `flow F%%{init: {}}%%;;`
-と印字します。
+`accDescr {style:#x} flow F %%{init: {}}%%;;` の `flow F %%{init: {}}%%;;` は
+`flow F%%{init: {}}%%;;` と印字します。
 
 [fixture: names-and-headings/heading-nonentity-gap-before-kept-semicolons]
 [fixture: names-and-headings/heading-nonentity-gap-before-directive-and-kept-semicolons]
