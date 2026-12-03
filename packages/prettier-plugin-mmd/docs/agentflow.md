@@ -750,8 +750,8 @@ In a `classDef` a `,` after a backslash is part of its style, and a space
 between the backslash and the `,` stays, since taking it away changes the
 drawing in 12.0.0 and 12.3.0; in a `style` and a `linkStyle` the `,` ends a
 style whatever stands before it. A space after a backslash before the `:` stays
-as well, since taking it away would escape the `:`, and the whitespace after
-that space goes, as in [flowchart](./flowchart.md#whitespace-between-tokens).
+as well, and the whitespace after that space goes, as in
+[flowchart](./flowchart.md#whitespace-between-tokens).
 
 [fixture: single-space-gaps/style-escaped-space-before-comma] [fixture:
 single-space-gaps/style-backslash-before-comma] [fixture:
