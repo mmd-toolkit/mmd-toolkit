@@ -50,6 +50,10 @@ subgraph の中でも同じです。
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれた字下げは保ちません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックの構造から字下げを決めます。
+Prettier は `function f(){\nx();\n}` の `x();` を、
+関数の内側に 1 段深く印字します。
 行頭の空白は、mermaid.js にとって何でもないためです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
@@ -431,6 +435,10 @@ erDiagram
 属性は 1 行に印字します。
 型、名前、キー、コメントの間は空白 1 つで、
 2 つの部分の間の空白とタブの連続は空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+これらの値の間に空白 1 つを与えます。
+Prettier が CSS の `margin: 1px    2px;` を、
+`margin: 1px 2px;` と印字するためです。
 
 [fixture: attribute-spacing/parts-collapsed]
 
@@ -723,6 +731,8 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 何も変えない空の説明ブロックは、文が始まる所ならどこでも文で、
 行に単独で印字します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+[flowchart](./flowchart.ja.md#1-行に-1-文)が、各文を行に単独で印字するためです。
 
 [fixture: statements-one-per-line/empty-description-blocks]
 [corpus fixture: er/gram-empty-description-block-between-names]
@@ -1022,6 +1032,12 @@ mermaid.js が行をどう読むかを決めないかぎり通常どおり整形
 
 `end` の後ろにあって、`end` の行に残る実体は、
 その前の隙間だけを書かれたままにし、ブロックはほかの行と同じに印字します。
+隙間を残すのは、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従って、
+実体を単独の行に移すと、対象にする版の 1 つで図が変わるからです。
+詳しくは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: an attribute block over several lines of an entity after the end of an ER subgraph and U+2028]
 [test: an empty attribute block over several lines of an entity after the end of an ER subgraph and U+2028]
@@ -1351,6 +1367,8 @@ erDiagram
 
 関係は、左の実体と関係の間、関係と右の実体の間、役割の `:` の両側に、
 どう書かれていても空白 1 つを置きます。
+この空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `a+b` を `a + b` に、`c?d:e` を `c ? d : e` に印字します。
 このコロンは、関係とその役割の間に立つ記号とも読めるので、コロンの前の空白は、
 mermaid.js の文書の例が、ほかのどの形よりも 2 倍以上の頻度で書く形です。
 例では、コロンの後に空白がある関係の行 40 行のすべてが、コロンの前に空白を持ち、
@@ -1685,6 +1703,10 @@ mermaid.js は、どちらの書き方も同じ subgraph として読みます�
 角括弧の中には何も置きません。
 タイトルの名前は、接して書かれていても空白 1 つで区切ります。
 mermaid.js が空白 1 つで結ぶからです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、角括弧の内側に余白を置かず、
+並んで続く値である名前の間に空白 1 つを置く形を与えます。
+Prettier が `x = [ a ];` を `x = [a];` に、CSS の `content:"a""b"` を、
+`content: "a" "b";` に印字するためです。
 
 [fixture: subgraphs/header-spacing] [fixture: subgraphs/title-touches-name]
 [fixture: subgraphs/title-names-spaced]
@@ -3045,6 +3067,9 @@ U+2028 と U+2029 の前も同じように保護します。
 [test: style semicolons: er before U+2029]
 
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+[flowchart](./flowchart.ja.md#セミコロン)が、文を終える `;` を落とすためです。
+その前にある閉じたディレクティブは、文の中に残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 

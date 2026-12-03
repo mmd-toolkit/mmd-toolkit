@@ -343,12 +343,13 @@ railroad-peg-beta
 
 ### Choices
 
-EBNF bars use `a | b`; ABNF and PEG slashes use `a / b`. One ordinary space on
-each side, as Prettier prints an operator between two things. Keep their order
-and hierarchy; IR choice calls follow Calls. Swapping two EBNF choice
-alternatives, two ABNF choice alternatives, two PEG choice alternatives, or two
-arguments of an IR `choice` call changes the drawing in every version that
-counts.
+EBNF bars use `a | b`; ABNF and PEG slashes use `a / b`. The spaces follow
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
+`a|b` as `a | b` and `a/b` as `a / b`. One ordinary space on each side, as
+Prettier prints an operator between two things. Keep their order and hierarchy;
+IR choice calls follow Calls. Swapping two EBNF choice alternatives, two ABNF
+choice alternatives, two PEG choice alternatives, or two arguments of an IR
+`choice` call changes the drawing in every version that counts.
 
 [fixture: railroad/choices/abnf-slashes]
 
@@ -1639,15 +1640,19 @@ mermaid.js removes them and reads that line with the line of the `;` (see
 Where it is empty, holds only whitespace, or is not there, the printer starts
 the comment lines on lines of their own, and the `;` keeps the spaces and tabs
 written after it: `;`, a space, U+2028, `%% c`, an empty line, and a rule are
-printed with `; ` and `%% c` on two lines. Where no whitespace stood between the
-`;` and the character, one space stands after the `;`, the one space of a
-separated gap above. A bare `;` is punctuation, and every version of mermaid.js
-that counts rejects it where a comment is meant, so a `;` printed without that
-whitespace would give a text that the second formatting cannot read. Where the
-text of the comment holds more than the `;`, as in `; %%{x}%%`, nothing is
-added. This holds also where the comment line ends with a `;` (`%% style:#x;`,
-`%% c;`), and where the comment stands inside a rule, after an atom or on a line
-of its own.
+printed with `; ` and `%% c` on two lines. The space after the `;` stays:
+without it the `;` is a bare `;`, which every version that counts rejects where
+a comment is meant, while
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would drop that space
+at the end of the line, as Prettier prints `a = 1; ` as `a = 1;`. Where no
+whitespace stood between the `;` and the character, one space stands after the
+`;`, the one space of a separated gap above. A bare `;` is punctuation, and
+every version of mermaid.js that counts rejects it where a comment is meant, so
+a `;` printed without that whitespace would give a text that the second
+formatting cannot read. Where the text of the comment holds more than the `;`,
+as in `; %%{x}%%`, nothing is added. This holds also where the comment line ends
+with a `;` (`%% style:#x;`, `%% c;`), and where the comment stands inside a
+rule, after an atom or on a line of its own.
 
 Where a rule, a directive line, or a `;` stands on the line after the comment
 lines, the `;`, the character, and the comment lines stay as written. They stay
@@ -1731,7 +1736,9 @@ railroad/comments/abnf-semicolon-after-ignored-semicolon-ps]
 A comment line that starts with `;` ends at a U+2028 or U+2029, and the text
 after the character is a line of its own. A directive and a comment on that line
 are printed as on a line after a line feed, with one space between them where
-the source has whitespace there.
+the source has whitespace there. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between the directive and the comment where whitespace was written.
 
 [test: railroad: a comment line of a semicolon, U+2028, a directive, two spaces,
 and a comment] [test: railroad: a comment line of a semicolon, U+2028, a
@@ -2892,15 +2899,17 @@ railroad-peg-beta
 ### Blank lines
 
 Collapse ordinary blank runs to at most one and remove blanks at document/body
-edges. Empty ordinary whitespace-only lines and remove harmless ASCII padding at
-headers or completed structures. Prettier prints blank lines empty and removes
-spaces and tabs at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints ordinary
-whitespace-only lines empty and removes harmless ASCII padding after headers and
-completed structures. Values, comment tails, directive/hidden contents,
-necessary closer padding, prefixes and protected segments retain their own
-rules. ABNF space after an apparent terminator is not assumed harmless: its AST
-can instead contain a comment.
+edges. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
+blank lines: Prettier keeps at most one blank line between statements and
+removes blank lines at the edges of a block and of the text. Empty ordinary
+whitespace-only lines and remove harmless ASCII padding at headers or completed
+structures. Prettier prints blank lines empty and removes spaces and tabs at the
+end of a line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+prints ordinary whitespace-only lines empty and removes harmless ASCII padding
+after headers and completed structures. Values, comment tails, directive/hidden
+contents, necessary closer padding, prefixes and protected segments retain their
+own rules. ABNF space after an apparent terminator is not assumed harmless: its
+AST can instead contain a comment.
 
 [fixture: railroad/blank-lines/abnf-collapse]
 

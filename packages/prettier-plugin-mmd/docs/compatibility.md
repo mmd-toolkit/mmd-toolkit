@@ -7345,10 +7345,16 @@ venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
-trivia separates it from the last style. A treemap `classDef` statement with a
-style drops its terminating `;` unit on the same condition, with or without a
-`#`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
-changes the drawing in every version that counts.
+trivia separates it from the last style.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`.
+
+[fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
+
+A treemap `classDef` statement with a style drops its terminating `;` unit on
+the same condition, with or without a `#`. A `;` inside the style, as in
+`fill: #f00;`, stays because removing it changes the drawing in every version
+that counts.
 
 [fixture: treemap/semicolons/class-terminator-dropped] [fixture:
 treemap/semicolons/class-terminator-directive-kept] [fixture:
@@ -8694,7 +8700,9 @@ them as they are written. See [Names](./requirement.md#names),
 
 - An `accTitle`, `accDescr:`, or `accDescr {` statement that holds `direction`
   and a direction on its first printed line keeps the first column, as in an ER
-  diagram.
+  diagram. Indenting it makes the lexer read a direction line, and the title or
+  the description is lost from the SVG (see
+  [ER lines that the place or the whitespace decides](#er-lines-that-the-place-or-the-whitespace-decides)).
 
   [fixture: requirement/accessibility-statements/first-column-kept]
 
