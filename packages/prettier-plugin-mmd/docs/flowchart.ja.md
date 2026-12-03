@@ -852,10 +852,16 @@ flowchart LR
 行の最後の `;` の前の最後の `#` までです。
 `A[style]   -->   B[:#x;y]` の矢印の両側の隙間は、その範囲の外なので、
 ほかの隙間と同じに整えます。
-行の末尾の `;` は、直前のトークンに付けます。
+書かれたまま印字する行（`;` が U+2028 か U+2029 の前にある行など）では、
+その隙間も書かれたまま残します。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+行の末尾でディレクティブの前に残る `;` は、その前に空白が書かれていれば、
+空白 1 つを前に置きます。
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching]
 [fixture: semicolons/ignored-semicolon-before-edge-id-spaced]
+[fixture: semicolons/kept-before-trailing-directive-spaced]
 [test: U+2028 after a `;` before an edge id]
 [test: U+2028 after a `;` and a space before an edge id]
 [test: U+2029 after a `;` before an edge id]
