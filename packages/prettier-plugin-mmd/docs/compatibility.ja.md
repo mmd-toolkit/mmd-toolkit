@@ -1925,6 +1925,7 @@ usecase 図では、U+2028 と U+2029 も同じです。
 改行しない空白は普通の空白と同じに見えますが、別の文字です。
 
 [test: pie title: U+00A0 before the directive]
+[test: a radar chart: a U+2029 between the text and a directive that ends a title]
 
 Gantt、user journey、timeline、sequence、Venn、C4 の図のタイトルでは、
 その文字は書かれたままにします。
@@ -2037,6 +2038,17 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `%%{x}%%  %% c `               | 書かれたまま                    | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | 書かれたまま          |
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | 書かれたまま          |
 | `T  %%{init: {a;b}}%%  `       | 書かれたまま                    | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%` |
+
+[test: Langium types: a U+2028 between the text and a directive that ends a title, in each type]
+[test: a radar chart: a U+2028 between the text and a directive that ends a line, with the text ending after it]
+[test: a radar chart: a U+2028 and spaces after the last directive of a line, with the text ending after it]
+[test: a radar chart: a U+2029 and spaces after the last directive of a line, with the text ending after it]
+[test: a radar chart: a U+2028 after the text of a line, with the text ending after it]
+[test: a radar chart: spaces and a U+2028 after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2029 after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2028 and spaces after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2028 before a directive that is the whole title, with the text ending after it]
+[test: a radar chart: a U+2029 before a directive that is the whole title, with the text ending after it]
 
 Langium の図種では、タイトルのテキストの後の `%%` はコメントを始め、
 そのコメントの本文は、中の空白の連なりも含めて、
@@ -2490,6 +2502,15 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 | `T\u2028  `                                     | `T`                                                        | `T`                                               |
 | `\u2028T`                                       | `T`                                                        | 書かれたまま                                      |
 | `\u2029T`                                       | `T`                                                        | 書かれたまま                                      |
+
+[test: Langium types: a U+2028 between the text and a directive that ends an accessibility line, in each type]
+[test: a radar chart: a U+2028 between the text and a directive that ends a line, with the text ending after it]
+[test: a radar chart: a U+2028 and spaces after the last directive of a line, with the text ending after it]
+[test: a radar chart: a U+2029 and spaces after the last directive of a line, with the text ending after it]
+[test: a radar chart: a U+2028 after the text of a line, with the text ending after it]
+[test: a radar chart: spaces and a U+2028 after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2029 after the text of a line, with the text ending after it]
+[test: a radar chart: a U+2028 and spaces after the text of a line, with the text ending after it]
 
 タイトルの中の閉じていないディレクティブは、
 [閉じていないディレクティブがつなぐ行](#閉じていないディレクティブがつなぐ行)
@@ -9602,6 +9623,12 @@ kanban の section のテキスト `S[x;]` で、U+2028 か U+2029 の後のコ�
 [test: treemap: a title that ends with a `;`, a space, U+2028, a directive, two spaces, a comment, and an empty line]
 [test: treemap: a title that ends with a `;`, a space, U+2029, a directive, two spaces, a comment, and an empty line]
 [test: treemap: an accTitle that ends with a `;`, U+2028, a directive, two spaces, a comment, and an empty line]
+[test: a radar chart: a title, U+2028 or U+2029, a comment, an empty line, and a statement]
+[test: a radar chart: a title, U+2028 or U+2029, a comment, and a statement with no empty line between]
+[test: a radar chart: a title that ends with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line between]
+[test: a radar chart: a title that ends with a `;`, U+2029, a comment, and an empty line]
+[test: a radar chart: a title that ends with a `;`, U+2029, and a comment at the end of the text]
+[test: a radar chart: a U+2028 or U+2029 before a comment at the end of the text, after a title or an accessibility line]
 
 コメント行を自分の行に置くときは、その前の U+2028 か U+2029 を除き、
 コメント行とその後の各行を、普通の行と同じように置きます。
