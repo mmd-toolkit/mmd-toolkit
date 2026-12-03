@@ -390,6 +390,8 @@ U+2028 と U+2029 は、そのまま残します。
 [fixture: whitespace-between-tokens/tabs-collapsed]
 
 クラス名だけの行は何も宣言しませんが、周りの文と同じ段に残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、ヘッダーの後の文は、
+ヘッダーより 1 段深く置きます（[字下げ](#字下げ)を参照してください）。
 
 [fixture: whitespace-between-tokens/collapsed]
 [fixture: whitespace-between-tokens/tabs-collapsed]

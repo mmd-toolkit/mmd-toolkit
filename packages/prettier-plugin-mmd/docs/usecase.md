@@ -771,11 +771,16 @@ usecase-beta
 
 Native metadata is parsed, validated syntax. Format only structural whitespace:
 tight target/`@{`, no gap before a property colon, one after it, comma-space on
-one line and one space inside inline braces, including `@{ }`. Preserve
-integer-looking text, booleans, order, duplicates, separate updates, separators
-and trailing commas; the quotes of a key and of a scalar are printed as
-[Quotes](#quotes) says. Duplicates stay because they can change the final
-geometry or reject conflicts: reordering the repeated `icon` of
+one line and one space inside inline braces, including `@{ }`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the gaps of a
+property that has a value: none before the colon of a key and one space after
+it, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`; one space after a comma
+and none before it, as it prints `f(a,b)` as `f(a, b);`; and one space inside
+braces that hold names with their values, as it prints `x = {a:1}` as
+`x = { a: 1 };`. Preserve integer-looking text, booleans, order, duplicates,
+separate updates, separators and trailing commas; the quotes of a key and of a
+scalar are printed as [Quotes](#quotes) says. Duplicates stay because they can
+change the final geometry or reject conflicts: reordering the repeated `icon` of
 `U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the final icon and so
 the drawing in every version that counts, and `business: "true"` is rejected
 where Mermaid requires a boolean. `@{` stays one touching opener because `@ {`
@@ -783,7 +788,8 @@ is rejected, and no newline is inserted inside a key, colon and value, because a
 physical newline between the colon and the value is rejected in 12.0.0 and
 12.3.0.
 
-[fixture: native-metadata/metadata-key-multiline-directive] [fixture:
+[fixture: native-metadata/metadata-inline] [fixture:
+native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive]
 
 Neither YAML nor opaque flowchart/Agentflow metadata supplies a formatting model
