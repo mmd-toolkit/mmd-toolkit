@@ -346,7 +346,9 @@ railroad-peg-beta
 EBNF bars use `a | b`; ABNF and PEG slashes use `a / b`. One ordinary space on
 each side, as Prettier prints an operator between two things. Keep their order
 and hierarchy; IR choice calls follow Calls. Swapping two EBNF choice
-alternatives changes the drawing in every version that counts.
+alternatives, two ABNF choice alternatives, two PEG choice alternatives, or two
+arguments of an IR `choice` call changes the drawing in every version that
+counts.
 
 [fixture: railroad/choices/abnf-slashes]
 
@@ -489,12 +491,12 @@ railroad-peg-beta
 ### Postfixes
 
 Attach AST postfix `?`, `*` and `+` to their operand in EBNF and PEG. Keep the
-EBNF chain order and the single PEG suffix. Swapping the two postfixes of
-`"chain" * +` changes the drawing in every version that counts and gives another
-Db in the pinned version. EBNF special-sequence priority is already represented
-by the AST: question marks inside its raw leaf are not reinterpreted as
-postfixes. Attached operators stay, without replacing them with calls or groups.
-In EBNF the postfix `?` is printed as written too.
+EBNF chain order and the single PEG suffix. Swapping two successive EBNF postfix
+operators changes the drawing in every version that counts. EBNF
+special-sequence priority is already represented by the AST: question marks
+inside its raw leaf are not reinterpreted as postfixes. Attached operators stay,
+without replacing them with calls or groups. In EBNF the postfix `?` is printed
+as written too.
 
 [fixture: railroad/postfixes/ebnf-chain]
 

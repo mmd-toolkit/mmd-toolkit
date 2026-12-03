@@ -3,12 +3,25 @@
 Japanese version: [agentflow.ja.md](./agentflow.ja.md)
 
 These rules format `agentflow-beta` from its written AST. They keep the
-specified reading, occurrence order and embedded source. Swapping two top-level
-node statements changes the drawing in every version that counts. Shared
-flowchart rules are linked with their reasons; the differences below belong to
-Agentflow. Inputs are shown as escaped JSON strings so missing final newlines
-and padding stay visible. Output blocks copy the fixed fixtures. Unicode/control
-cases use escaped test strings.
+specified reading, occurrence order and embedded source. These swaps change the
+drawing in every version that counts:
+
+- swapping two top-level node statements
+- swapping two top-level link statements
+- swapping two top-level `flow` blocks
+- swapping two top-level `global` blocks
+- swapping two top-level `connector` declarations
+- swapping two top-level `class` assignments
+- swapping two top-level `linkStyle` statements with link numbers
+- swapping two top-level `linkStyle default` statements
+
+Swapping two top-level `style` statements or two top-level `classDef` statements
+changes the SVG in every version that counts. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
+version that counts. Shared flowchart rules are linked with their reasons; the
+differences below belong to Agentflow. Inputs are shown as escaped JSON strings
+so missing final newlines and padding stay visible. Output blocks copy the fixed
+fixtures. Unicode/control cases use escaped test strings.
 
 Formatting is not syntax repair: parser failures report `SyntaxError`, and
 Markdown declines their payload to its host. Accepted divergences follow their
@@ -113,12 +126,27 @@ agentflow-beta TB
 Reuse flowchart [Indentation](./flowchart.md#indentation) and
 [Statements one per line](./flowchart.md#statements-one-per-line): an opening,
 body and closing line, as in the other diagram types. Keep named and unnamed
-flows, globals, empty and mixed nested bodies, and statement order. Swapping two
-node statements inside a named `flow` changes the drawing in every version that
-counts. Globals affect membership despite emitting no container, so they remain
-blocks. Never manufacture a name or data. Agentflow end/global consume only
-ASCII spaces/tabs; they do not absorb LF into a name. A semicolon after end is a
-separate EmptyStatement at the containing depth.
+flows, globals, empty and mixed nested bodies, and statement order. These swaps
+inside one `flow` change the drawing in every version that counts:
+
+- swapping two node statements
+- swapping two link statements
+- swapping two nested `flow` blocks
+- swapping two `global` blocks
+- swapping two `connector` declarations
+- swapping two `class` assignments
+- swapping two `linkStyle` statements with link numbers
+- swapping two `linkStyle default` statements
+- swapping two `direction` statements
+
+Swapping two `style` statements or two `classDef` statements inside one `flow`
+changes the SVG in every version that counts. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks inside one `flow` changes the
+accessible text in every version that counts. Globals affect membership despite
+emitting no container, so they remain blocks. Never manufacture a name or data.
+Agentflow end/global consume only ASCII spaces/tabs; they do not absorb LF into
+a name. A semicolon after end is a separate EmptyStatement at the containing
+depth.
 
 [fixture: containers/containers-empty] [fixture: containers/containers-one-line]
 [fixture: containers/end-name-not-greedy] [fixture:
@@ -655,12 +683,13 @@ before tooltips. The grammar consumes exactly one whitespace character;
 following whitespace is value text, and a second character where a token is
 expected can reject. Tabs used as that character remain tabs. Preserve
 first-style leading whitespace even across directives, empty style-list items,
-escaped classDef commas, order and repetition. Swapping two style declarations
-changes the SVG in every version that counts. The first-style whitespace does
-not collapse as in flowchart. Each style has no whitespace before its first `:`
-and one space after it where the value is not empty. The `,` between styles has
-no whitespace before it and one space after it:
-`style A fill :#f00,stroke:  #333` is printed
+escaped classDef commas, order and repetition. Swapping two styles in a `style`
+list, two styles in a `classDef` list, two styles in a numbered `linkStyle`
+list, or two styles in a `linkStyle default` list changes the SVG in every
+version that counts. The first-style whitespace does not collapse as in
+flowchart. Each style has no whitespace before its first `:` and one space after
+it where the value is not empty. The `,` between styles has no whitespace before
+it and one space after it: `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`.
 
 [fixture: single-space-gaps/style-colon-spaced]
@@ -2021,8 +2050,9 @@ explicit split statements, repetitions and source order, with repeated edges
 kept because every version that counts of this diagram type draws two edges for
 two `A --> B` statements, and deleting either leaves only one. Agentflow
 routing, generated ids and completion-order containers make that order
-observable. Swapping two link statements changes the drawing in every version
-that counts. Domain shapes, numeric/prototype operands, entities, HTML and
+observable. Swapping two link statements, two node declaration or update
+statements, or two `flow` blocks changes the drawing in every version that
+counts. Domain shapes, numeric/prototype operands, entities, HTML and
 diagnostic-related spelling remain authored even when a Db-normalized
 alternative exists.
 

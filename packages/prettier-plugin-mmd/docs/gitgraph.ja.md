@@ -275,11 +275,17 @@ gitGraph
 
 上書きされた id・type・メッセージ、反復や空の tag を含め、
 オプションと文のすべての出現を原順序で印字します。
-`commit` 文 2 つを入れ替えると、対象にするどの版でも図が変わります。
 並べ替えたりスカラーを最終値だけに減らしたりしません。
 スカラーか tag のオプションの順序を変えると、11.7.0、11.17.2、12.0.0、
 12.3.0 で図が変わります。
 文の順序を変えると、対象にするどの版でも図が変わります。
+`cherry-pick` のオプション 2 つを入れ替えると、
+対象にするどの版でも SVG が変わります。
+`accTitle` 行 2 つ、`accDescr` 行 2 つ、
+または `accDescr` ブロック 2 つを入れ替えると、
+対象にするどの版でもアクセシビリティのテキストが変わります。
+`title` の代入 2 つを入れ替えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
 
 [fixture: gitgraph/order-and-repetitions/order-reverse-id]
 [fixture: gitgraph/order-and-repetitions/order-reverse-type]

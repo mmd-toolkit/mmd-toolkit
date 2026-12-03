@@ -70,9 +70,13 @@ accDescr: direction TB
 Reuse [one statement per line](./xychart.md#statements-one-per-line) as the
 other diagram types do, subject to pie EOL and protected source groups. Keep
 sections and common assignments interleaved in written order, including empty
-description blocks. Pie has no separator semicolon: semicolons in labels and
-common values stay text. Invalid adjacent statements are handled by the corpus
-failure path rather than repaired.
+description blocks. Swapping two sections changes the drawing in 11.17.2,
+12.0.0, and 12.3.0. Swapping two `title` lines changes the drawing in every
+version that counts. Swapping two `accTitle` lines, two `accDescr` lines, or two
+`accDescr` blocks changes the accessible text in every version that counts. Pie
+has no separator semicolon: semicolons in labels and common values stay text.
+Invalid adjacent statements are handled by the corpus failure path rather than
+repaired.
 
 [fixture: pie/statements-one-per-line/body-lines] [fixture:
 pie/statements-one-per-line/semicolon-values] [fixture:
@@ -935,7 +939,10 @@ keys keep their order because reordering them changes the drawing in 11.17.2,
 changes the accessible text in every version that counts; empty common
 assignments stay because dropping them changes the accessible text in 11.7.0,
 11.17.2, 12.0.0 and 12.3.0; zero and small slices stay because dropping them
-changes the drawing in every version that counts.
+changes the drawing in every version that counts. Swapping two `title` lines
+changes the drawing in every version that counts. Swapping two `accTitle` lines,
+two `accDescr` lines, or two `accDescr` blocks changes the accessible text in
+every version that counts.
 
 [corpus fixture: pie/db-prototype-labels] [corpus fixture:
 pie/db-numeric-label-order]

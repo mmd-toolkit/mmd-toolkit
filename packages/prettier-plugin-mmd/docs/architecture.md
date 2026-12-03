@@ -176,7 +176,8 @@ gives the space on each side of `in`: it is a mark between two things, as it is
 in JavaScript, where Prettier prints `[G]in p` as `[G] in p` and `a  in   b` as
 `a in b`, with one space on each side as for any other mark between two things.
 Do not move declarations to resolve parents or turn membership into a nested
-body.
+body. Swapping a `group` declaration and its parent `group` declaration is
+rejected in every version that counts.
 
 [fixture: architecture/parent-references/group-parent]
 
@@ -4653,8 +4654,14 @@ architecture-beta
 Keep every statement, reference, alignment member, repeated edge/constraint and
 empty assignment in source order. Do not rebuild the tree from the Db or sort
 declarations into publication order. Swapping two declarations, one `junction`
-and one `service`, changes the drawing in 11.7.0. Deleting an empty assignment
-can change the final value. Numeric-looking IDs remain written text.
+and one `service`, changes the drawing in 11.7.0. Swapping two `group`
+declarations, two `service` declarations, two `junction` declarations, or the
+two endpoint references of an edge changes the SVG in every version that counts.
+Swapping two edges changes the drawing in every version that counts. Swapping
+two alignment members changes the SVG in 11.17.2, 12.0.0, and 12.3.0. Swapping
+two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts. Deleting an empty assignment can
+change the final value. Numeric-looking IDs remain written text.
 
 [fixture: architecture/source-order/authored-order]
 

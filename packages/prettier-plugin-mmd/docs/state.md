@@ -731,7 +731,8 @@ the id after the `,` stands after one space. A line break after a list comma
 occupies the comma's following gap, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints as one space.
 A directive before the comma stays in its written order, so it does not change
-that gap.
+that gap. Swapping two `init` directives before the comma that set the same
+option changes the drawing in every version that counts.
 
 [fixture: whitespace-between-tokens/class-ids-line-break-and-directive]
 

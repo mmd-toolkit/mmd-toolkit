@@ -3597,16 +3597,18 @@ entry changes the drawn value to `6`. Preserve forward references, duplicate
 axes/curves/entries, extra named entries, zero-first matches, prototype-shaped
 names and empty common assignments. Different curves may use different entry
 forms; never convert positional and named lists. Body order stays as written;
-axis, curve and option group order stay because reordering them changes the
-drawing in every version that counts; entry order and forward references stay as
-written, and swapping two names of an `axis` statement, two curves of a `curve`
-statement, or two positional entries of a curve changes the drawing in every
-version that counts; duplicate axes and curves stay because deleting them
-changes the drawing in every version that counts; duplicate named entries and
-extra named entries stay as written; zero-first matches stay because changing
-them changes the SVG in every version that counts; prototype-shaped names and
-empty common assignments stay because deleting them changes the drawing in every
-version that counts.
+axis and curve group order stay because reordering them changes the drawing in
+every version that counts; option group order stays as written; entry order and
+forward references stay as written; duplicate axes and curves stay because
+deleting them changes the drawing in every version that counts; duplicate named
+entries and extra named entries stay as written; zero-first matches stay because
+changing them changes the SVG in every version that counts; prototype-shaped
+names and empty common assignments stay because deleting them changes the
+drawing in every version that counts. Swapping two names of an `axis` statement,
+two curves of a `curve` statement, two positional entries of a curve, or two
+`title` lines changes the drawing in every version that counts. Swapping two
+`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts.
 
 [fixture: radar/source-order/declaration-order-kept]
 

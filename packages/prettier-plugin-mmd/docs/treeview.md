@@ -1175,13 +1175,13 @@ a
 ### Statements one per line
 
 Split ordinary nodes into separate lines in source order in both modes, using
-AST children to read their parents. Swapping two adjacent quoted nodes in
+AST children to read their parents. Swapping two quoted root nodes in
 indentation mode changes the drawing in every version that counts. Swapping two
-quoted nodes on the same physical line in box mode changes the drawing in
-11.17.2, 12.0.0, and 12.3.0. In box mode redraw their branches from that forest,
-including several quoted nodes on one physical line; this makes the visible
-parentage match the reading rather than preserving a misleading shared row.
-Quote-looking text inside a bare name stays name text. Retain the body when
+quoted sibling nodes on the same physical line in box mode changes the drawing
+in 11.17.2, 12.0.0, and 12.3.0. In box mode redraw their branches from that
+forest, including several quoted nodes on one physical line; this makes the
+visible parentage match the reading rather than preserving a misleading shared
+row. Quote-looking text inside a bare name stays name text. Retain the body when
 shared source row boundaries or changed value tabs, tails or newly exposed
 leading Unicode whitespace prevent safe splitting, as described in Branch
 prefixes.
@@ -1526,7 +1526,10 @@ line. A truly separate indentation-only logical line in a box diagram is
 rejected. Joining removes a false child branch: an annotation on its own line
 needs a branch in a box diagram, although it adds no child node; replacing it
 with a vertical guide creates a vertical-bar node. Preserve all repeated
-classes, icons and descriptions.
+classes, icons and descriptions. Swapping two branch-prefixed class annotations
+of one node changes the SVG in 11.17.2, 12.0.0, and 12.3.0. Swapping two
+branch-prefixed description annotations of one node changes the drawing in
+11.17.2, 12.0.0, and 12.3.0.
 
 [test: treeview/annotation-lines/empty-description-after-unrelated-region-ls]
 
@@ -1952,7 +1955,9 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 
 ### Title
 
-Keep common statements in their preamble and source order. Use shared
+Keep common statements in their preamble and source order. Swapping two
+`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks in the preamble
+changes the accessible text in every version that counts. Use shared
 `title value` with trimmed exterior common whitespace, or bare `title` for
 null/whitespace-only values, printing a run of spaces and tabs inside the text
 as one space (see

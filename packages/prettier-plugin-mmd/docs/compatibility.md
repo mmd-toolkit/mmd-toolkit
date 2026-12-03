@@ -10238,11 +10238,26 @@ Usecase follows its written AST: boundary membership, endpoint occurrences,
 arrow/id boundaries, declaration/update roles and source order are not rebuilt
 from the resolved Db, since every version that counts of this diagram type draws
 two associations for two identical `A --> B` statements, and deleting either
-leaves only one. Swapping two use case declarations changes the drawing in every
-version that counts. Body indentation is structural presentation, so
-`tabWidth: 0` stays zero; guarded YAML retains the shared minimum of one.
-`A --order` prints `A --o rder`, while `A -- order` keeps its complete target.
-See the [usecase rules](./usecase.md).
+leaves only one. These swaps change the drawing in every version that counts:
+
+- swapping two top-level use case declarations
+- swapping two top-level `actor` declarations
+- swapping two `systemBoundary` blocks
+- swapping two `actor` declarations inside one `systemBoundary`
+- swapping two use case declarations inside one `systemBoundary`
+- swapping two relationships
+- swapping the two endpoints of a relationship
+- swapping two `note` statements
+- swapping two `json` table declarations
+- swapping two `direction` statements
+- swapping two `class` assignments
+
+Swapping two `style` statements changes the SVG in every version that counts.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text in every version that counts. Body indentation is
+structural presentation, so `tabWidth: 0` stays zero; guarded YAML retains the
+shared minimum of one. `A --order` prints `A --o rder`, while `A -- order` keeps
+its complete target. See the [usecase rules](./usecase.md).
 
 [fixture: usecase/multiline-values-and-order/repeated-order]
 
@@ -10258,10 +10273,11 @@ duplicates retained. Reordering the repeated `icon` of `U@{icon:'x',icon:''}`
 changes the drawing in every version that counts. JSON table data is opaque,
 including its number/escape spelling and property order, but the `{` of its head
 touches the `@`; eligible margins follow
-[JSON tables](./usecase.md#json-tables). Formatting fixtures without supplied
-effects use the shared null Db comparison and written-source check; the corpus
-uses recorded effects where available. The padding of a CSS declaration around
-its first colon follows
+[JSON tables](./usecase.md#json-tables). Swapping two properties of a JSON table
+changes the drawing in every version that counts. Formatting fixtures without
+supplied effects use the shared null Db comparison and written-source check; the
+corpus uses recorded effects where available. The padding of a CSS declaration
+around its first colon follows
 [Styles that are drawn the same](#styles-that-are-drawn-the-same); the runs in a
 declaration are printed as one space as well. A run between the words of a
 usecase CSS declaration becomes one space.
@@ -10475,9 +10491,14 @@ pie/div-preheader-retained-yaml-bare-ls] [test: pie Markdown: rejected]
 
 The [gitgraph rules](./gitgraph.md) keep the header direction, bare/explicit
 messages, reference forms, order digits and every source-ordered
-option/statement occurrence. Swapping two `commit` statements changes the
-drawing in every version that counts. The colon after the header, `switch` for
-`checkout`, and the quotes of a string are printed in one form (see
+option/statement occurrence. Swapping two `commit` statements, two `branch`
+declarations, two `merge` statements, or two `cherry-pick` statements changes
+the drawing in every version that counts. Swapping two options of a
+`cherry-pick` changes the SVG in every version that counts. Swapping two `title`
+assignments changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. Swapping
+two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts. The colon after the header,
+`switch` for `checkout`, and the quotes of a string are printed in one form (see
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same)).
 String/reference padding stays as written; escapes, HTML, and entities stay as
 written because changing them changes the drawing in every version that counts;
@@ -10716,12 +10737,15 @@ frontmatter uses guarded YAML formatting, with the shared positive minimum
 indentation. All authored semicolons remain under shared segment protection;
 removing a selected one can select another and change a label. Source order,
 repeated constraints and empty common assignments remain written. Swapping two
-`service` declarations changes the SVG in every version that counts. In
-architecture diagrams, edges keep their source order because reversing it
-changes the SVG in every version that counts, and alignment constraints keep
-their repetitions as written. Deleting an empty common assignment can change the
-final value, as [Source order](./architecture.md#source-order) describes, so
-such assignments also stay as written.
+`service` declarations, two `group` declarations, or two `junction` declarations
+changes the SVG in every version that counts. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
+version that counts. In architecture diagrams, edges keep their source order
+because reversing it changes the SVG in every version that counts, and alignment
+constraints keep their repetitions as written. Deleting an empty common
+assignment can change the final value, as
+[Source order](./architecture.md#source-order) describes, so such assignments
+also stay as written.
 
 [corpus fixture: architecture/db-duplicate-edges] [corpus fixture:
 architecture/db-align-forward-repeat]
@@ -10756,10 +10780,11 @@ architecture Markdown: rejected]
 
 The [radar rules](./radar.md) retain every axis/curve/options group, entry form,
 optional named-entry colon, repetition and source order. Swapping two `axis`
-groups, or two positional entries of a `curve`, changes the drawing in every
-version that counts. Extra or duplicate named entries stay even when publication
-does not use them; positional and named curves remain distinct. A colon right
-after the header word is removed, with the whitespace before it (see
+groups, two `curve` groups, two axes in one `axis` group, two curves in one
+`curve` group, or two positional entries of a `curve` changes the drawing in
+every version that counts. Extra or duplicate named entries stay even when
+publication does not use them; positional and named curves remain distinct. A
+colon right after the header word is removed, with the whitespace before it (see
 [The colon after a header](#the-colon-after-a-header)). NumericLiteral source
 spans that are plain decimals are printed in the shortest form, and the others
 preserve a zero at the start of the integer part, rounded precision, subnormals,
@@ -10930,10 +10955,13 @@ name between `'` is printed between `"` as under the same section. Class styles
 remain whole authored literals, including internal and trailing padding; they
 are not reformatted as CSS. Retain repeated classes, empty assignments,
 unresolved selectors and source order. Swapping two class definitions changes
-the SVG in every version that counts. Common values and description blocks use
-shared exterior spacing while retaining internal text and trivia. Every
-semicolon stays, and the protected segments of a statement over several lines
-retain their columns without extra indentation inside them.
+the SVG in every version that counts. Swapping two `title` assignments changes
+the drawing in every version that counts. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
+version that counts. Common values and description blocks use shared exterior
+spacing while retaining internal text and trivia. Every semicolon stays, and the
+protected segments of a statement over several lines retain their columns
+without extra indentation inside them.
 
 [fixture: treemap/numbers/underscore] [fixture: treemap/numbers/precision]
 [fixture: treemap/names/quotes] [fixture: treemap/names/physical-columns]
@@ -11075,12 +11103,14 @@ mermaid.js reads it as a child, so the drawing says what mermaid.js reads only
 with the branch at the node, as [rule 3](./printed-form.md#3-a-spelling) says of
 every branch of a box diagram. Prefixed annotations move inline in source order
 only without an earlier description or intervening shared trivia or selected
-semicolon. Indentation-mode annotation lines stay separate. After a joining
-comment region or removed directive, an annotation starting its own physical
-line keeps positive leading spaces at its owner's name column, with a minimum of
-one space. This keeps its marker separate from the preceding name even when
-Mermaid joins the LF. Every name, value, annotation occurrence, arbitrary prefix
-character and shared trivia remains authored text.
+semicolon. Swapping two prefixed class annotations changes the SVG in 11.17.2,
+12.0.0, and 12.3.0. Swapping two prefixed description annotations changes the
+drawing in 11.17.2, 12.0.0, and 12.3.0. Indentation-mode annotation lines stay
+separate. After a joining comment region or removed directive, an annotation
+starting its own physical line keeps positive leading spaces at its owner's name
+column, with a minimum of one space. This keeps its marker separate from the
+preceding name even when Mermaid joins the LF. Every name, value, annotation
+occurrence, arbitrary prefix character and shared trivia remains authored text.
 
 [fixture:
 treeview/decorations/review159-sole-opener-selector-line-rule-semicolon]
@@ -11254,9 +11284,11 @@ as `=` (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Singleton calls and groups remain even where their normalized Dbs are equal.
 Keep every rule, alternative, repeated metadata assignment and empty reset in
-source order. Swapping two IR rules, or two EBNF alternatives, changes the
-drawing in every version that counts. The comparison Db excludes body titles;
-that does not permit dropping their contents.
+source order. Swapping two IR rules, two EBNF alternatives, or two arguments of
+an IR `choice` call changes the drawing in every version that counts. Swapping
+two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts. The comparison Db excludes body
+titles; that does not permit dropping their contents.
 
 [fixture: railroad/assignment/ebnf-spellings] [fixture:
 railroad/ebnf-sequences/mixed] [fixture: railroad/calls/ir-singletons] [fixture:
@@ -11469,11 +11501,26 @@ ir-rejected]
 ## Wardley authored text and required line breaks
 
 The [Wardley rules](./wardley.md) preserve names and strings, numeric spellings,
-source order and every occurrence. Swapping two `component` declarations changes
-the SVG in every version that counts. Bare names exactly `title` keep their
-contact with following components: inserting whitespace can turn a component,
-link, evolve or evolution stage into metadata. Quoted names and longer bare
-names use ordinary spacing.
+source order and every occurrence. These swaps change the SVG in every version
+that counts:
+
+- two `component` declarations
+- two `anchor` declarations
+- two `evolve` statements
+- two `pipeline` statements
+- two `note` statements
+- two numbered `annotation` statements
+- two `accelerator` statements
+- two `deaccelerator` statements
+
+Swapping two links, two `evolution` statements, two `size` statements, or two
+`title` assignments changes the drawing in every version that counts. Swapping
+two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts.
+
+Bare names exactly `title` keep their contact with following components:
+inserting whitespace can turn a component, link, evolve or evolution stage into
+metadata. Quoted names and longer bare names use ordinary spacing.
 
 [fixture: wardley/name-boundaries/component-title-contact] [fixture:
 wardley/name-boundaries/link-title-contact] [fixture:

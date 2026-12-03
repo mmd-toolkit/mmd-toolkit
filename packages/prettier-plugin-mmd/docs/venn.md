@@ -1036,20 +1036,20 @@ venn-beta
 
 Standalone directives align with nearby statements (see
 [Indentation](#indentation)); inline directives retain their containing line,
-order and contents (swapping two inline `init` directives that set the same
-option changes the drawing in every version that counts), and are placed in
-their gaps as under [Directives](./flowchart.md#directives), except in the gaps
-of a color function. After its `(`, before a comma, and before its `)`, where
-the whitespace stays as written (see [Colors](#colors)), the whitespace on both
-sides of a directive stays as written; after a comma, which is printed with one
-space after it, the whitespace after a directive stays as written (see
+order and contents, and are placed in their gaps as under
+[Directives](./flowchart.md#directives), except in the gaps of a color function.
+After its `(`, before a comma, and before its `)`, where the whitespace stays as
+written (see [Colors](#colors)), the whitespace on both sides of a directive
+stays as written; after a comma, which is printed with one space after it, the
+whitespace after a directive stays as written (see
 [Style properties](#style-properties)). In a function that stays as written, in
 capitals (`RGB(`) or over lines, a directive stays as written with the function
 (see [Colors](#colors)). A leading directive retains the positive versus zero
 logical indentation of implicit versus explicit text, choosing exterior
 indentation before the first directive while keeping its internal gap relations.
 Embedded, multiline, semicolon-stopped and EOF directives keep their boundaries;
-no embedded data is reformatted.
+no embedded data is reformatted. Swapping two inline `init` directives that set
+the same option changes the drawing in every version that counts.
 
 [fixture: venn/directives/unclosed-after-doubled-semicolon] [fixture:
 venn/directives/color-function-gaps-kept] [fixture:
@@ -1225,10 +1225,12 @@ and `style` keeps the case in which it is written (see
 declaration, target and property remain in source order, including repeated or
 Db-ineffective entries: two `set A` declarations are kept because every version
 that counts of this diagram type draws a different figure when one is deleted.
-Swapping two `set` declarations changes the drawing in every version that
-counts. The Db also has two subsets with `sets: ["A"]` and `size: 10`. Names,
-keys and colors retain case; the textual semicolon markers have exact case even
-though statement keywords are case-insensitive.
+Swapping two `set` declarations, two `text` declarations, or two `title`
+declarations changes the drawing in every version that counts. Swapping two
+`union` declarations changes the SVG in every version that counts. The Db also
+has two subsets with `sets: ["A"]` and `size: 10`. Names, keys and colors retain
+case; the textual semicolon markers have exact case even though statement
+keywords are case-insensitive.
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form] [fixture:
 venn/keyword-case-and-order/identical-set-occurrences] [fixture:

@@ -1053,9 +1053,11 @@ stays as written: directives in the dash gap, quoted or escaped commas, empty
 string components, functions, order and repetition, except that a run of spaces
 and tabs between its words is printed as one space: `style A --  color:red` is
 printed `style A -- color: red`, and `translate(1  2)` is printed
-`translate(1 2)`. Swapping two declarations of a `style` statement changes the
-SVG in every version that counts. A run inside a string, a comment, or the
-parentheses of `url(`, and the escape after a backslash, stay as written.
+`translate(1 2)`. Swapping two declarations of a `style` statement or two
+declarations of a `classDef` statement changes the SVG in every version that
+counts. Swapping two value components of one declaration changes the drawing in
+every version that counts. A run inside a string, a comment, or the parentheses
+of `url(`, and the escape after a backslash, stay as written.
 
 [fixture: classes-and-styles/css-name-multiline-directive]
 
@@ -1109,10 +1111,10 @@ quotes (see [Quotes](#quotes)). This reuses the source-value reason of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and what it takes (`return  x` is printed `return x;`) and
 between the target and label as values that follow one another (CSS
-`margin: 1px    2px;` is printed `margin: 1px 2px;`). Swapping two notes of one
-target changes the drawing in every version that counts. Forward resolution
-never manufactures an id, position or declaration; inline percent text remains
-label content.
+`margin: 1px    2px;` is printed `margin: 1px 2px;`). Swapping two `note`
+statements for one target changes the drawing in every version that counts.
+Forward resolution never manufactures an id, position or declaration; inline
+percent text remains label content.
 
 [fixture: notes/notes-forms] [fixture: notes/notes-forward] [fixture:
 notes/notes-empty-markdown] [fixture: notes/empty-and-markdown-order]

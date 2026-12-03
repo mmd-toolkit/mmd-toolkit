@@ -177,21 +177,22 @@ note 01 {
 
 ### Statements one per line
 
-Put ordinary top-level AST statements on separate lines in source order
-(swapping two top-level `tf` statements changes the drawing in every version
-that counts), without adding semicolons. The line that a statement stands on is
-no place of rule 1, so
+Put ordinary top-level AST statements on separate lines in source order, without
+adding semicolons. The line that a statement stands on is no place of rule 1, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 decides, as [er](./er.md#statements-one-per-line),
 [gantt](./gantt.md#statements-one-per-line), and
 [journey](./journey.md#statements-one-per-line) print each statement on a line
 of its own, where no other rule keeps it as written (a common successor and
 greedy inline data, below; a line that holds a hidden form or a `;`, see
-[Hidden forms](#hidden-forms) and [Semicolons](#semicolons)). The grammar needs
-no visible EOL between complete units, so this does not change the Db. A common
-successor keeps its connection to the preceding unit.
-`eventmodeling accDescr {}  title Next` stays on one line, since every version
-of mermaid.js that counts rejects `title Next` on a line of its own (see
+[Hidden forms](#hidden-forms) and [Semicolons](#semicolons)). Swapping two
+top-level `tf` statements or two top-level `rf` statements changes the drawing
+in every version that counts. Swapping two `accTitle` lines, two `accDescr`
+lines, or two `accDescr` blocks changes the accessible text in every version
+that counts. The grammar needs no visible EOL between complete units, so this
+does not change the Db. A common successor keeps its connection to the preceding
+unit. `eventmodeling accDescr {}  title Next` stays on one line, since every
+version of mermaid.js that counts rejects `title Next` on a line of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Apparent statements inside greedy inline data remain part of that single value;
 a closed description can instead be followed by an ordinary new statement. In
@@ -589,7 +590,8 @@ Put `gwt 99` at column one, each clause keyword one step deeper, for the reason
 under [Indentation](#indentation), and every item another step deeper. This
 shows the authored clause/item relationship without inventing closing
 punctuation. Keep required given/then, optional when, item order, repetition and
-type words. Ordinary item components use one space, as
+type words. Swapping two clauses of one `gwt` statement is rejected in every
+version that counts. Ordinary item components use one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and what it takes (Prettier prints `return  x` as
 `return x;`). Required `title` boundaries, hidden forms, trivia and protected

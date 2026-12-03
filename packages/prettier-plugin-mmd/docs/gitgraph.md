@@ -256,11 +256,14 @@ gitGraph
 ### Order and repetitions
 
 Print every option and statement occurrence in source order, including
-overwritten ids/types/messages and repeated or empty tags. Swapping two `commit`
-statements changes the drawing in every version that counts. Do not sort or
-reduce scalar options to their final values. Changing scalar or tag option order
+overwritten ids/types/messages and repeated or empty tags. Do not sort or reduce
+scalar options to their final values. Changing scalar or tag option order
 changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; changing statement
-order changes the drawing in every version that counts.
+order changes the drawing in every version that counts. Swapping two
+`cherry-pick` options changes the SVG in every version that counts. Swapping two
+`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts. Swapping two `title` assignments
+changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: gitgraph/order-and-repetitions/order-reverse-id] [fixture:
 gitgraph/order-and-repetitions/order-reverse-type] [fixture:

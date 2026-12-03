@@ -183,14 +183,18 @@ separate lines in source order.
 this form: two statements on one line are printed on lines of their own in a
 [flowchart](./flowchart.md#statements-one-per-line) and in an
 [ER diagram](./er.md#statements-one-per-line), where a statement after the `}`
-of an attribute block also stands on the next line. Keep an empty unterminated
-class name touching its next quoted row, including intervening directives:
-whitespace would consume that row as style. A completed class definition has no
-such contact requirement; semicolon protection still takes precedence, since
-changing only the first leaf's colon to `"style:#red;": 2` in a body that it
-keeps would give the same kind of separator two forms beside `"Following":3` and
-`"Child":4`. Its colon spacing stays consistent with those leaves. Text already
-owned by a title or class style is one value, not a new statement.
+of an attribute block also stands on the next line. Swapping two `title` lines
+after a closed description changes the drawing in every version that counts.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+after a closed description changes the accessible text in every version that
+counts. Keep an empty unterminated class name touching its next quoted row,
+including intervening directives: whitespace would consume that row as style. A
+completed class definition has no such contact requirement; semicolon protection
+still takes precedence, since changing only the first leaf's colon to
+`"style:#red;": 2` in a body that it keeps would give the same kind of separator
+two forms beside `"Following":3` and `"Child":4`. Its colon spacing stays
+consistent with those leaves. Text already owned by a title or class style is
+one value, not a new statement.
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -1724,7 +1728,10 @@ empty/duplicate names and sections, unused/repeated classes, forward or
 unresolved selectors and empty common assignments. Do not sort, merge or remove
 them: class accumulation, resets, order or parentage can change. Swapping two
 `classDef` statements of one class changes the SVG in every version that counts.
-Print authored syntax rather than rebuilding it from the normalized Db.
+Swapping two `title` lines changes the drawing in every version that counts.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text in every version that counts. Print authored syntax
+rather than rebuilding it from the normalized Db.
 
 [fixture: treemap/source-order/repetitions]
 
