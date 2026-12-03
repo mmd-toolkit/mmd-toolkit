@@ -905,8 +905,11 @@ interiors, common-region joins and retained prefixes: those breaks belong to
 content or source roles. After a hidden form consumes LF, keep one spare LF only
 when a following statement needs it. At the document end use one configured
 final newline; directly after the header remove blank lines, since the header
-needs no EOL before its first statement. Elsewhere apply the ordinary blank-line
-rules after the spare LF: collapse a run to one blank line and clear
+needs no EOL before its first statement. By
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), body-edge blank
+lines are removed and the text ends with one line break, as Prettier prints
+Markdown `\n\nA\n\n\n\nB\n\n\n` as `A\n\nB\n`. Elsewhere apply the ordinary
+blank-line rules after the spare LF: collapse a run to one blank line and clear
 whitespace-only lines. The spare LF meets the grammar.
 
 A hidden boundary or semicolon protection can keep a statement on the header's

@@ -441,6 +441,7 @@ The table also names the pinned version where it needs the kept form.
 | [Wardley](./wardley.md#semicolon-labels)                                                                                                        | `Alpha->Beta ;` followed by a space and a tab                                                                                                                                | `Alpha->Beta ;`                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.14.0, 11.17.2, 12.0.0 and 12.3.0 reject it                                                                                              | [fixture: wardley/semicolon-labels/label-whitespace]                                                                                                                                  |
 | [Wardley](./wardley.md#trailing-whitespace)                                                                                                     | Three spaces after `Alpha -> Beta;` at EOF                                                                                                                                   | `Alpha -> Beta;` at EOF                                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.14.0, 11.17.2, 12.0.0 and 12.3.0 reject it                                                                                              | [fixture: wardley/trailing-whitespace/trailing-blank-label-keep]                                                                                                                      |
 | [Wardley](./wardley.md#flows)                                                                                                                   | `Alpha+' F G\n\q '>Beta`                                                                                                                                                     | `Alpha+ ' F G\n\q ' >Beta`                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.14.0 to 12.3.0 reject the other form                                                                                                    | [fixture: wardley/flows/flow-padding-escapes]                                                                                                                                         |
+| [Wardley](./compatibility.md#strings-between-)                                                                                                  | `+'moving'>`                                                                                                                                                                 | `+"moving">`                                                                     | [3](./printed-form.md#3-a-spelling)                                  | 11.14.0, 11.17.2, 12.0.0 and 12.3.0 reject the form with double quotes                                                                     | [fixture: wardley/flows/flow-forward]                                                                                                                                                 |
 | [Wardley](./wardley.md#names-and-quotes)                                                                                                        | `component Alpha  beta` beside `component Alpha beta`                                                                                                                        | the run of the first name as one space                                           | none                                                                 | 11.14.0, 11.17.2, 12.0.0, 12.3.0 draw one component in place of two                                                                        | [fixture: wardley/names-and-quotes/names-differing-by-a-run]                                                                                                                          |
 | [Wardley](./wardley.md#trailing-whitespace)                                                                                                     | a space and a tab at the end of a line inside a quoted note                                                                                                                  | the line without them                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 12.3.0 holds them in the text of the note                                                                                                  | [fixture: wardley/trailing-whitespace/trailing-string]                                                                                                                                |
 | [Wardley](./compatibility.md#the-quotes-of-a-text)                                                                                              | `component "title" [0.3, 0.6]`                                                                                                                                               | `component title [0.3, 0.6]`                                                     | [3](./printed-form.md#3-a-spelling)                                  | 11.14.0, 11.17.2, 12.0.0 and 12.3.0 reject the form without quotes                                                                         | [fixture: wardley/name-boundaries/quoted-title]                                                                                                                                       |
@@ -1189,7 +1190,10 @@ in CSS), and a comma has none before it and one space after it (Prettier prints
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). A run of
 spaces and tabs between the words of a style is printed as one space (see
 below). A run of spaces and tabs between words of a swimlane style is printed as
-one space, with or without a `:`.
+one space, with or without a `:`. This follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): the words of a style
+are values that follow one another, and Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;`.
 
 [fixture: flowchart/whitespace-between-tokens/style-colon-spaced] [fixture:
 flowchart/whitespace-between-tokens/style-colon-empty-value-kept] [fixture:
@@ -5332,7 +5336,10 @@ A string whose text holds a `'`, a `"`, a backslash, a line break, U+2028,
 U+2029, a backquote, `&`, `#`, or `<` stays as written: it would need an escape
 between `"`, or it holds a character that mermaid.js reads in a second way (an
 entity such as `#35;`, HTML, a Markdown string). The label of a Wardley flow
-(`+'moving'>`) stays between `'`.
+(`+'moving'>`) stays between `'`. Every version that counts rejects
+`+"moving">`, the form that [rule 3](./printed-form.md#3-a-spelling) would print
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: cynefin/strings/single-quote-sensitive-kept] [fixture:
 gitgraph/quotes/single-quote-sensitive-kept] [fixture:
@@ -5632,13 +5639,16 @@ flowchart. In a flowchart, the label stays as written, a form decided under
 label must be plain text (letters, digits, spaces, `_`, `,`, `?`, and `!`); a
 label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
 and an empty label stay as written. For a swimlane label containing a directive,
-`A -- text %%{x}%% --> B` is printed as written.
+the label stays between the arrows, and the directive touches the arrow after
+it, as under [Directives](./flowchart.md#directives): `A -- text %%{x}%% --> B`
+is printed `A -- text %%{x}%%--> B`.
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:
 flowchart/link-label-form/swimlane-arrows-to-pipes] [fixture:
 flowchart/link-label-form/flowchart-header-both-forms-kept] [fixture:
-flowchart/link-label-form/kept]
+flowchart/link-label-form/kept] [fixture:
+flowchart/link-label-form/swimlane-label-directive-touches-arrow]
 
 ### A description block on one line
 
