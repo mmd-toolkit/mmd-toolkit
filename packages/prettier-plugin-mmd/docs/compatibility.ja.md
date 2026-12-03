@@ -5763,14 +5763,17 @@ flowchart は最初の形が 14 個、もう一方が 8 個で、2 倍以上で�
 `!` の通常のテキストでなければなりません。
 `|` や `%%` があるラベル、文字列、Markdown のラベル、空白だけのラベル、
 空のラベルは、書かれたまま残します。
-ディレクティブを含む swimlane のラベルでは、
-`A -- text %%{x}%% --> B` は書かれたまま印字します。
+ディレクティブを含む swimlane のラベルでは、ラベルは矢印の間に残し、
+ディレクティブは後ろの矢印に接します。
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりです。
+`A -- text %%{x}%% --> B` は `A -- text %%{x}%%--> B` と印字します。
 
 [fixture: agentflow/edge-labels/pipes-to-arrows]
 [fixture: agentflow/edge-labels/blank-pipe-label-kept]
 [fixture: flowchart/link-label-form/swimlane-arrows-to-pipes]
 [fixture: flowchart/link-label-form/flowchart-header-both-forms-kept]
 [fixture: flowchart/link-label-form/kept]
+[fixture: flowchart/link-label-form/swimlane-label-directive-touches-arrow]
 
 ### 1 行の説明ブロック
 

@@ -448,14 +448,16 @@ kanban
 A decoration line decorates the node line written last before it, whatever its
 indentation, so its indentation is no part of the Db. The printer puts every
 decoration line at the column of the node line it decorates. A decoration line
-is a line inside its section’s block, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts it at the level
-of the node it decorates, as Prettier prints JavaScript `if (a) {\nf();\n}` with
-two spaces before `f();`. In ` S`, `   A`, and `::icon(x)` at the first column,
-the icon decorates `A` and is printed with 4 characters of indentation, those of
-an item; after a node line that is shallower than the first node, which is an
-item too, the icon follows that node (`    S`, `  A`, and ` ::icon(x)` print `A`
-and the icon with 4 characters).
+is a line of the block that the node it decorates stands in: the block of its
+section for an item, the body of the diagram for a section.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the lines of a
+block at one level, as Prettier prints JavaScript `if (a) {\nf();\n}` with two
+spaces before `f();`, so a decoration stands at the level of the node it
+decorates. In ` S`, `   A`, and `::icon(x)` at the first column, the icon
+decorates `A` and is printed with 4 characters of indentation, those of an item;
+after a node line that is shallower than the first node, which is an item too,
+the icon follows that node (`    S`, `  A`, and ` ::icon(x)` print `A` and the
+icon with 4 characters).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level too,
 as said above.
 

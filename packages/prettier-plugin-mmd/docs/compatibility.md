@@ -5695,13 +5695,16 @@ written, a form decided under
 label must be plain text (letters, digits, spaces, `_`, `,`, `?`, and `!`); a
 label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
 and an empty label stay as written. For a swimlane label containing a directive,
-`A -- text %%{x}%% --> B` is printed as written.
+the label stays between the arrows, and the directive touches the arrow after
+it, as under [Directives](./flowchart.md#directives): `A -- text %%{x}%% --> B`
+is printed `A -- text %%{x}%%--> B`.
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:
 flowchart/link-label-form/swimlane-arrows-to-pipes] [fixture:
 flowchart/link-label-form/flowchart-header-both-forms-kept] [fixture:
-flowchart/link-label-form/kept]
+flowchart/link-label-form/kept] [fixture:
+flowchart/link-label-form/swimlane-label-directive-touches-arrow]
 
 ### A description block on one line
 
