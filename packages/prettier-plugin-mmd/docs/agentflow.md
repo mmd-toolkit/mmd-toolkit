@@ -1161,12 +1161,9 @@ metadata-blocks/metadata-multiline]
 
 A block on one line is printed with one space inside each end, and stays as
 written in the cases listed under [Data blocks](./flowchart.md#data-blocks). In
-a block with a directive, `A@{%%{init: {}}%%x:1}` is printed as written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space after
-the colon of a key, as Prettier prints `x = {a:1}` as `x = { a: 1 };`, so the
-form that the rule gives is `A@{%%{init: {}}%%x: 1}`. Where its line is too long
-it prints on lines, one entry on each, under the conditions listed there, a form
-decided under
+a block with a directive, `A@{%%{init: {}}%%x:1}` is printed as written. Where
+its line is too long it prints on lines, one entry on each, under the conditions
+listed there, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
