@@ -821,18 +821,18 @@ follows the ordinary rule of the gap as if it were absent. Where the gap has one
 space, the `;` stands against the token before it and one space follows it,
 whatever whitespace was written around it; where the gap has none, the `;`
 touches both tokens; where the gap has no rule, one space follows where
-whitespace was written anywhere in the gap, and none where it was not. Before an
-edge id the gap has one space, as [Arrow spacing](#arrow-spacing) says, since
-11.7.0, 11.17.2, and 12.0.0 reject the touching form: `A[style:#x];e1@-->B` is
-printed `A[style:#x]; e1@--> B`. The whitespace of a gap that lies inside the
-stretch that the rule reads, of a gap that holds a U+2028 or U+2029, and of the
-gap right after the keyword of the diagram stays as written, because diagram
-detection reads the text before the `;` is removed (`cynefin-beta ;complex` is
-detected, `cynefin-beta; complex` is not). The stretch that the rule reads runs
-from the first `:` after `style` to the last `#` before the last `;` of the
-line, so the gaps around the arrow of `A[style]   -->   B[:#x;y]` stand outside
-it and are printed like any other gap. A `;` at the end of a line stands against
-the token before it.
+whitespace was written anywhere in the gap, and none where it was not. After the
+closing bracket of a shape, the gap before an edge id has one space, as
+[Arrow spacing](#arrow-spacing) says, since 11.7.0, 11.17.2, and 12.0.0 reject
+the touching form: `A[style:#x];e1@-->B` is printed `A[style:#x]; e1@--> B`. The
+whitespace of a gap that lies inside the stretch that the rule reads, of a gap
+that holds a U+2028 or U+2029, and of the gap right after the keyword of the
+diagram stays as written, because diagram detection reads the text before the
+`;` is removed (`cynefin-beta ;complex` is detected, `cynefin-beta; complex` is
+not). The stretch that the rule reads runs from the first `:` after `style` to
+the last `#` before the last `;` of the line, so the gaps around the arrow of
+`A[style]   -->   B[:#x;y]` stand outside it and are printed like any other gap.
+A `;` at the end of a line stands against the token before it.
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching] [fixture:
 semicolons/ignored-semicolon-before-edge-id-spaced] [test: U+2028 after a `;`
