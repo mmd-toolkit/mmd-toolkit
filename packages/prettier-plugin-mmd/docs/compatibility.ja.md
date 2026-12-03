@@ -6781,11 +6781,14 @@ treeView のノードの名前は、例では引用符なしが 58 回、引用�
 `text: a b` と印字し、象限チャートの `quadrant-2 "c d"` と、
 architecture 図の `service s(server)["a b"]` も同じように印字します。
 `white-space` を含む図のテキストなど、書かれたまま残すテキストは、
-書かれた形で判定し、タブがあれば引用符を残します。
+書かれた形で判定し、
+タブがあれば引用符を残します（理由は
+[3. 綴り](./printed-form.ja.md#3-綴り)に書いています）。
 
 [fixture: requirement/fields/string-values-tabs-collapsed]
 [fixture: requirement/fields/string-values-tabs-kept-with-white-space]
 [fixture: quadrant/quotes/strings-runs-collapsed]
+[fixture: quadrant/quotes/strings-tabs-kept-with-white-space]
 [fixture: architecture/quotes/labels-with-runs-without-quotes]
 
 `#` か `%` が後に続く文字列は、どの図種でも引用符を残します。

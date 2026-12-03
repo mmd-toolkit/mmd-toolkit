@@ -551,13 +551,20 @@ text the same without them:
   swimlane diagram (`subgraph "a.b"`, `subgraph ".a"`, `subgraph "a."`). Without
   the quotes, the dot looks like the separator of a path or like a stray mark,
   and the quotes show that it belongs to the name.
+- its text holds a tab in a diagram that holds `white-space`, where the printer
+  keeps the tab: `text: "a b"` of a requirement diagram and `quadrant-2 "c d"`
+  of a quadrant chart, with a tab between the letters. Without the quotes, the
+  tab looks like a gap between two words, and an editor shows a tab as spaces;
+  the quotes show where the text starts and where it ends, so that the tab reads
+  as a part of the text.
 
 This form corrects the form of rule 3, as AGENTS.md (item 4) says of a rule
 whose form reads worse than another form that draws the same. The rules of each
 diagram type name its cases (see [Quotes of C4](./c4.md#quotes),
-[Entities of ER](./er.md#entities), and
+[Entities of ER](./er.md#entities),
 [Quotes of flowchart](./flowchart.md#quotes), which also covers swimlane
-diagrams).
+diagrams, and [The quotes of a text](./compatibility.md#the-quotes-of-a-text)
+for the requirement diagram and the quadrant chart).
 
 ## 4. Where none of these rules gives a form
 
