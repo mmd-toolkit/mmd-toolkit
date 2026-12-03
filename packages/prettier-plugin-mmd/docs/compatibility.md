@@ -572,6 +572,7 @@ whole block. The conditions and their reasons are in
 [Data blocks](./flowchart.md#data-blocks); other blocks keep their columns.
 
 [fixture: flowchart/data-blocks/deep-nested-yaml] [fixture:
+flowchart/data-blocks/closing-after-blank-line] [fixture:
 flowchart/data-blocks/scalar-blank-lines] [fixture:
 sequence/multi-line-values/data-multiple-lines-kept] [fixture:
 usecase/json-tables/tab-statement-space-body]

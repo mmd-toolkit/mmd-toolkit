@@ -601,6 +601,7 @@ sequence では、Mermaid がブロック全体の両端の空白を除くため
 ほかのブロックは桁を保ちます。
 
 [fixture: flowchart/data-blocks/deep-nested-yaml]
+[fixture: flowchart/data-blocks/closing-after-blank-line]
 [fixture: flowchart/data-blocks/scalar-blank-lines]
 [fixture: sequence/multi-line-values/data-multiple-lines-kept]
 [fixture: usecase/json-tables/tab-statement-space-body]

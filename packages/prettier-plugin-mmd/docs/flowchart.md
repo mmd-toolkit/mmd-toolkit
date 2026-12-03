@@ -2715,7 +2715,8 @@ data-blocks/closing-after-folded-text] [fixture:
 data-blocks/closing-after-folded-strip-text] [fixture:
 data-blocks/closing-after-folded-keep-text] [fixture:
 data-blocks/closing-after-strip-text] [fixture:
-data-blocks/closing-after-keep-text]
+data-blocks/closing-after-keep-text] [fixture:
+data-blocks/closing-after-blank-line]
 
 Move a block only when all these conditions hold; otherwise keep its columns as
 written:
