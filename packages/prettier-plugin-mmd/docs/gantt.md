@@ -1881,17 +1881,27 @@ it, and a directive within a printed line is placed as under
 without the directive, and the directive stands after its space and touches the
 unit that follows it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts a standalone directive line inside a block one level deeper than the line
-that opens it, as Prettier prints the lines inside a block. A directive that
-follows the last unit of a line after spaces or tabs is printed with one space
-before it, and the spaces and tabs after the last directive are left out:
+that opens it, as Prettier prints the lines inside a block. On a line other than
+a `section`, a `todayMarker`, or a `tickInterval` line, a directive that follows
+the last unit of the line after spaces or tabs is printed with one space before
+it, and the spaces and tabs after the last directive are left out:
 `weekday monday   %%{x}%%  ` is printed `weekday monday %%{x}%%`. A directive is
 a mark of the kind of a block comment, and Prettier prints a block comment that
 follows something on its line with one space before it and with nothing after
 the last one at the end of the line (`x = 1;   /* c */   ` is printed
 `x = 1; /* c */`), so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives that form.
+gives that form. A `section`, a `todayMarker`, or a `tickInterval` line keeps
+the spaces and tabs before and after its directives as written:
+`section S   %%{x}%%  ` stays, since a section whose name ends with a space is
+drawn apart from a section of the same name without it, `tickInterval 1week`
+with a space after it draws the default ticks, and `todayMarker off` with a
+space after it draws the line of today (see
+[Titles and sections](#titles-and-sections) and [Settings](#settings)).
 
-[fixture: directives/after-statement-blanks-dropped]
+[fixture: directives/after-statement-blanks-dropped] [fixture:
+directives/line-end-section-run-kept] [fixture:
+directives/line-end-tick-interval-run-kept] [fixture:
+directives/line-end-today-marker-run-kept]
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:

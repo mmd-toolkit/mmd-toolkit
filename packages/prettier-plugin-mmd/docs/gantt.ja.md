@@ -1948,8 +1948,9 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、[flowchart](./flowchart.ja.md#ディレクティブ) と同じく、
 隙間をディレクティブがないものとして印字し、
 ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
-行の最後の単位の後に、空白かタブを挟んで続くディレクティブは、
-前に空白 1 つを置いて印字し、最後のディレクティブの後の空白とタブは除きます。
+`section`、`todayMarker`、`tickInterval` の行以外では、行の最後の単位の後に、
+空白かタブを挟んで続くディレクティブは、前に空白 1 つを置いて印字し、
+最後のディレクティブの後の空白とタブは除きます。
 `weekday monday   %%{x}%%  ` は `weekday monday %%{x}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
@@ -1957,8 +1958,19 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
 `x = 1; /* c */` と印字します）。
 そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その形を与えます。
+`section`、`todayMarker`、`tickInterval` の行は、
+ディレクティブの前後の空白とタブを書かれたまま残します。
+`section S   %%{x}%%  ` はそのままです。
+名前が空白で終わるセクションは、空白のない同じ名前のセクションとは別に描かれ、
+空白が付いた `tickInterval 1week` は既定の目盛りを描き、
+空白が付いた `todayMarker off` は今日の線を描くからです。
+詳しくは[タイトルとセクション](#タイトルとセクション)と、
+[設定](#設定)を参照してください。
 
 [fixture: directives/after-statement-blanks-dropped]
+[fixture: directives/line-end-section-run-kept]
+[fixture: directives/line-end-tick-interval-run-kept]
+[fixture: directives/line-end-today-marker-run-kept]
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]
