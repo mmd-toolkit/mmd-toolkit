@@ -1821,8 +1821,10 @@ key with one ASCII space after it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form to
 accepted exterior gaps beside an accessibility colon. Internal NBSP, U+2028 and
 U+2029 stay because replacing them with spaces changes accessibility text in
-mermaid.js's Db, including beside a retained semicolon. U+2028 and U+2029 also
-delimit the text read by the semicolon rule, as
+mermaid.js's Db, including beside a retained semicolon: in 12.0.0 and 12.3.0 the
+title of `accTitle : one`, a no-break space, `;`, U+2028, and `two` is drawn
+with the no-break space, and with a space in its place it is another title.
+U+2028 and U+2029 also delimit the text read by the semicolon rule, as
 [Kept lines](./agentflow.md#kept-lines) describes. These cases use escaped
 tests.
 
