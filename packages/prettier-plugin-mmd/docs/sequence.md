@@ -1077,7 +1077,9 @@ sequenceDiagram
 ### Title
 
 `title` and `title:` are followed by one space, and the rest of the line is kept
-as written, except for the spaces and tabs at its start and at its end:
+as written, except for the spaces and tabs at its start, which join that one
+space, and at its end, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none:
 `title   My diagram  ` is printed `title My diagram`, and a run of spaces and
 tabs inside the text is printed as one space too. The `accDescr` follows, and
 the `accTitle` stays as written: the browser shows it as a tooltip, and a run of

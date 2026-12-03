@@ -8816,8 +8816,10 @@ the empty lines that mermaid.js rejects and this specification accepts. See
 mermaid.js keeps the whitespace in the periods, events, and section names of a
 timeline, and reads a few lines by the place they stand in, so formatting keeps
 them as they are written, except for the spaces and tabs at the ends of a title,
-at the end of the last event of a line, and the space that a colon gets before
-it. See [Periods and events](./timeline.md#periods-and-events),
+at the end of the last event of a line, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
+end of a line, and the space that a colon gets before it. See
+[Periods and events](./timeline.md#periods-and-events),
 [Event statements](./timeline.md#event-statements), and
 [Statements one per line](./timeline.md#statements-one-per-line).
 

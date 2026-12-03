@@ -294,12 +294,13 @@ mindmap
 
 ### Node text
 
-A node text is printed without the spaces and tabs at its end, and so is the id
-before a shape, which takes the space before the shape with it: `root` followed
-by three spaces is printed `root`, and `a (x)` is printed `a(x)`. The Db keeps
-the whitespace as part of the id, but the node is drawn the same: the id is not
-drawn where a shape stands, and the text of a node is drawn without the
-whitespace at its end (see
+A node text is printed without the spaces and tabs at its end, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
+end of a line, and so is the id before a shape, which takes the space before the
+shape with it: `root` followed by three spaces is printed `root`, and `a (x)` is
+printed `a(x)`. The Db keeps the whitespace as part of the id, but the node is
+drawn the same: the id is not drawn where a shape stands, and the text of a node
+is drawn without the whitespace at its end (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
 [fixture: node-text/trailing-whitespace-dropped] [fixture:
@@ -400,15 +401,16 @@ A shape may stand alone, without a node text.
 [fixture: shapes/shape-alone]
 
 The text of a shape is printed without the spaces and tabs at its ends: `a[ x ]`
-is printed `a[x]`. mermaid.js keeps them in the Db and draws the same node. A
-string is a string only right after the opener, so `a[ "x" ]` has the text `"x"`
-with its quotes, and `a["x"]` and `a[x]` have the same text, and a string whose
-text is plain is printed without its quotes (see [Quotes](#quotes)); the padding
-of a text that would start with a quote once it is gone stays. A markdown
-string, a string that is not plain, and a text over lines stay as written (a
-markdown string for the reason that [Quotes](#quotes) gives), and a text of
-nothing but spaces and tabs is printed as one space, since every version that
-counts rejects an empty shape text (`a[]`).
+is printed `a[x]`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives no padding inside brackets. mermaid.js keeps them in the Db and draws the
+same node. A string is a string only right after the opener, so `a[ "x" ]` has
+the text `"x"` with its quotes, and `a["x"]` and `a[x]` have the same text, and
+a string whose text is plain is printed without its quotes (see
+[Quotes](#quotes)); the padding of a text that would start with a quote once it
+is gone stays. A markdown string, a string that is not plain, and a text over
+lines stay as written (a markdown string for the reason that [Quotes](#quotes)
+gives), and a text of nothing but spaces and tabs is printed as one space, since
+every version that counts rejects an empty shape text (`a[]`).
 
 [fixture: shapes/inner-padding-dropped] [fixture: shapes/text-and-string-forms]
 [fixture: shapes/markdown-string] [fixture:

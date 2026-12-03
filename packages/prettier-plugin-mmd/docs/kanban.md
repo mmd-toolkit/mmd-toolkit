@@ -329,8 +329,9 @@ A label is printed bare (`A[x y]`; a plain string `B["x y"]` loses its quotes,
 see [Quotes](#quotes)) or as markdown (`C["`x y`"]`). The whitespace inside a
 label stays as written; whitespace-only labels (`S[ ]`, `A[" "]`) stay because
 removing their space is rejected in every version that counts. The spaces and
-tabs at the ends of a bare label are dropped: `S[  x  ]` is printed `S[x]`,
-since mermaid.js draws the same node without them (see
+tabs at the ends of a bare label are dropped: `S[ x ]` is printed `S[x]`, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no padding
+inside brackets, and mermaid.js draws the same node without them (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A quote is the start of a string only right after the opener, so `D[ "x" ]` has
 the bare text `"x"` with its quotes and the spaces around it, and the printer

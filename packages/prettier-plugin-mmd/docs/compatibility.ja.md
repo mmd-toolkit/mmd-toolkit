@@ -8988,7 +8988,9 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 mermaid.js は、timeline の period、event、section の名前の空白を保ち、
 いくつかの行を、置かれた場所で読みます。
 そのため、整形は、title の両端の空白とタブと、
-行の最後の event の末尾の空白とタブを除き、コロンの前に空白を足し、
+行の最後の event
+の末尾の空白とタブ（[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行末に置かないもの）を除き、コロンの前に空白を足し、
 それらを書かれたまま残します。
 [period と event](./timeline.ja.md#period-と-event)、
 [event の文](./timeline.ja.md#event-の文)、
