@@ -599,12 +599,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-U+2028 のあるスタイルは、書かれたまま残します。
-同じスタイルの U+2028
-を[規則 1](./printed-form.ja.md#1-記号の横の空白)の空白に置き換えた形は、
-対象にするどの版でも違って描かれるからです（`style A fill:#f00`、U+2028、
-`,color:white` と `style A fill: #f00, color: white`）。
-保つ `;` のある行も、書かれたまま残します。
+保つ `;` のある行は、書かれたまま残します。
 `style A fill:#f00;color:white;` を規則 1 の空白にした
 `style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
 
@@ -613,18 +608,21 @@ U+2028 のあるスタイルは、書かれたまま残します。
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
-[test: class: U+2028 inside a style statement]
-
 [fixture: whitespace-between-tokens/style-comma-beside-directive-kept]
 [fixture: whitespace-between-tokens/style-colon-and-comma-spaced]
 
 スタイルの間に U+2028 や U+2029 があれば、文を書かれたままにします。
-mermaid.js がその文字をスタイルに残し、CSS は空白として読まないので、
-除くとどの対象の版も別の図を描くためです。
+mermaid.js がその文字をスタイルに残し、CSS は空白として読まないためです。
+その文字を残したまま規則 1 の空白にすると、
+対象にする版の一部が別の図を描きます。
+書かれた `style A fill:#f00`、U+2028、`,color:white` に対して、
+`style A fill: #f00`、U+2028、`, color: white` の形です。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[test: class: U+2028 inside a style statement]
+[test: class: U+2029 inside a style statement]
 [test: U+2028 before the comma of a class style statement]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、`:` の後に空白を 1 つ置き、

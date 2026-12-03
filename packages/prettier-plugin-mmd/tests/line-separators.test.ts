@@ -46659,6 +46659,13 @@ it("class: U+2028 inside a style statement", async () => {
   )
 })
 
+it("class: U+2029 inside a style statement", async () => {
+  await expectKept(
+    "classDiagram\nclass A\nstyle A fill:#f00\u2029,color:white\n",
+    "classDiagram\n  class A\n  style A fill:#f00\u2029,color:white\n",
+  )
+})
+
 describe("the gaps beside the braces of a description block of a timeline and a journey", () => {
   it.each([
     [

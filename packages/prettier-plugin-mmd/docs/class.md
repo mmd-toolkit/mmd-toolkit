@@ -547,29 +547,30 @@ after the last style is no part of the statement, which is formatted as usual
 versions of mermaid.js that count draw different styles for
 `style A fill: #f00 %%{x}%%, color: white` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A style that holds a U+2028 stays as written, since the same style with the
-spacing of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) in its
-place is drawn differently in every version that counts: `style A fill:#f00`,
-U+2028, and `,color:white` against `style A fill: #f00, color: white`. A line
-that holds a kept `;` stays as written, since `style A fill:#f00;color:white;`
-with the spacing of rule 1, `style A fill: #f00; color: white;`, is rejected in
-every version that counts.
+A line that holds a kept `;` stays as written, since
+`style A fill:#f00;color:white;` with the spacing of rule 1,
+`style A fill: #f00; color: white;`, is rejected in every version that counts.
 
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
-[test: class: U+2028 inside a style statement] [fixture:
+[fixture:
 whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-colon-and-comma-spaced]
 
 A U+2028 or U+2029 among the styles keeps the statement as written: mermaid.js
-keeps the character in the style, CSS does not read it as whitespace, and every
-version that counts draws another figure when it is left out (see
+keeps the character in the style, and CSS does not read it as whitespace.
+Printing the statement with the spacing of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) and the character
+kept (`style A fill: #f00`, U+2028, and `, color: white` for the written
+`style A fill:#f00`, U+2028, and `,color:white`) draws another figure in some of
+the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[test: U+2028 before the comma of a class style statement]
+[test: class: U+2028 inside a style statement] [test: class: U+2029 inside a
+style statement] [test: U+2028 before the comma of a class style statement]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:`, and the runs between its words as one space, as rule 1 gives (see above).
