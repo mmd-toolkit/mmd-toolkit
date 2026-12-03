@@ -1169,16 +1169,15 @@ printed `classDef c fill: a\ , stroke: b`. In a `style` and a `linkStyle` the
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 
-A space after a backslash before the `:` stays as well, since taking it away
-would escape the `:`, and the whitespace after that space goes, as before any
-`:`: `style A fill\   :#f00` is printed `style A fill\ : #f00`. The escaped
-space belongs to the style name; only the further whitespace is a gap before a
-key colon, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-removes. A statement stays as written where a comment or a directive stands
-inside it, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break or its line holds a kept `;`. A comment or a
-directive after the last style is no part of the statement, which is formatted
-as usual (see
+A space after a backslash before the `:` stays as well, and the whitespace after
+that space goes, as before any `:`: `style A fill\   :#f00` is printed
+`style A fill\ : #f00`. The whitespace after the space that follows the
+backslash is a gap before a key colon, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes. A statement
+stays as written where a comment or a directive stands inside it, before the end
+of its last style, where a style is all whitespace, or where a style holds a
+line break or its line holds a kept `;`. A comment or a directive after the last
+style is no part of the statement, which is formatted as usual (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-blank-style-kept] [fixture:

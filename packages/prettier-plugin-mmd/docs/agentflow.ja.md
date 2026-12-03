@@ -1451,7 +1451,6 @@ YAML と Markdown では残します。
 IDがdirectionで終わる場合は、その後の区切りセミコロンを保ちます。
 区切りセミコロンを改行に置き換えると、12.0.0、12.3.0 で図が変わるためです。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
-分けると、12.0.0、12.3.0 で SVG が変わるためです。
 
 [fixture: kept-lines/word-separator-kept]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]

@@ -1402,8 +1402,7 @@ Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
 `direction`: replacing the separating semicolon with a line break changes the
 drawing in 12.0.0 and 12.3.0. Keep a style statement whose final style is empty
-together with following empty description blocks that start on its line;
-splitting them changes the SVG in 12.0.0 and 12.3.0.
+together with following empty description blocks that start on its line.
 
 [fixture: kept-lines/word-separator-kept] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]
