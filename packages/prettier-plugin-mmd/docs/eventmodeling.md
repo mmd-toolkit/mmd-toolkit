@@ -75,9 +75,12 @@ eventmodeling tf 01 evt A %%{{x}}%%
 ### Indentation
 
 Start ordinary top-level statements at column one: frames, model entities,
-`data`, `note` and `gwt`. A `title` after a line break and the `}` of a block
-stand at column one too, since every version that counts rejects them indented
-(see
+`data`, `note` and `gwt`. These statements follow the eventmodeling form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): mermaid.js requires
+block closers at column one, so their opening lines and peer statements stand
+there too, as Prettier aligns `}` with `if` in `if (a) {\n  f();\n}`. A `title`
+after a line break and the `}` of a block stand at column one too, since every
+version that counts rejects them indented (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 Every version of mermaid.js that counts requires `data` and `note` block closers

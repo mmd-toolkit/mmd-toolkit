@@ -478,7 +478,7 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 [fixture: relationship-spacing/directive-continuation-four-spaces]
 [fixture: relationship-spacing/multiline-directive-line-tail]
 
-改行をつなぐと行の規則が無視する `;` が変わりうる場合と、
+改行をつなぐと 11.7.0、11.17.2、12.0.0、12.3.0 で図が変わる場合と、
 最後の行を `;` が終える場合は、その改行を残します。
 物理行を結ぶコメント領域は、元の配置を保ちます。
 
@@ -1338,6 +1338,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 そのため、`accTitle`、`accDescr:`、`accDescr {` の文で、
 印字する最初の行に `direction` と、1 つ以上の空白と、`TB`、`BT`、`RL`、
 `LR` のどれか（大文字小文字は問わない）があるものは、1 桁目を保ちます。
+`accTitle: direction LR` を字下げすると、11.7.0、11.17.2、12.0.0、
+12.3.0 でアクセシビリティのテキストが変わるためです。
 行は、ディレクティブとコメント行を除いて字句解析器が読むとおりに判断します。
 
 [fixture: accessibility-statements/first-column-kept]
@@ -1345,8 +1347,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 後の行に書かれたテキストは `:` の後ろに寄せるので、`accTitle:`、改行、
 `direction LR` は、`accTitle:` が字下げの後に書かれていた場合も、
 1 桁目の `accTitle: direction LR` として印字します。
-書かれた文はタイトルで、
-字下げした `accTitle: direction LR` は方向の行になるためです。
+`accTitle: direction LR` を字下げすると、11.7.0、11.17.2、12.0.0、
+12.3.0 でアクセシビリティのテキストが変わるためです。
 
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
 
@@ -2004,8 +2006,7 @@ Db はスタイルのテキストを書かれたまま持つので、`#ABCDE` �
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
 
-スタイルのテキストの空白は読まないので、色の後ろに空白を挟んで文字が続くと、
-色はより長い語の一部になり、書かれたまま残します。
+色の後ろに空白を挟んで文字が続くと、色は書かれたまま残します。
 `style r fill:#F9F ab` は `style r fill: #F9F ab` と印字します。
 
 [fixture: colors/color-words-as-read]
@@ -2156,7 +2157,7 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 すぐ後に U+2028 か U+2029 が続く文字列は、その文字の後のコメントが、
 行を終える改行を取り除く所では、引用符を保ちます。
 その行は次の行と合わせて読まれるので、書かれたまま印字します。
-引用符がないと、名前がその文字を越えて続き、コメントがテキストになるからです。
+引用符を外すと、対象にするどの版もその形を拒否するからです。
 
 [test: U+2028 and a comment after the target in quotes of a relationship, with a statement after the comment]
 [test: U+2028 and a comment after a value in quotes, with a statement after the comment]
@@ -2166,6 +2167,7 @@ U+2028 か U+2029 の後のコメント行が途中で切る文は、
 終わりまで書かれたまま印字します。
 `style`、`classDef`、`class` の文の後で最後の行にそのコメント行があり、
 その後にテキストが続く文も同じで、スタイルに続く文字列と改行はその場に残ります。
+文字列を独立した行に移した形は、11.7.0、11.17.2、12.0.0、12.3.0 が拒否します。
 コメント行の後に何も続かないとき（テキストの終わりなど）は、
 文とコメント行をほかと同じに印字します。
 切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前は、
