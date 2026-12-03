@@ -106,6 +106,13 @@ The wrong forms of this section are listed in
   arguments, tooltips, accessibility texts) or because a version that counts
   rejects the other form. A difference of the Db alone is no reason. Wrong: "the
   Db of 12.3.0 holds it", given as the reason to keep an agentflow `end;;`.
+- An SVG that differs only in what item 4 of AGENTS.md leaves out of the
+  comparison is drawn the same: generated ids, the whitespace that the drawing
+  ignores, the case of the hexadecimal digits of a color, and the order of
+  declarations that set no property in common. A shorthand sets the properties
+  it stands for, so `border` and `border-color` have a property in common and
+  their order is compared. An SVG whose elements stand in another order is drawn
+  differently: the reading order and what stands on top change.
 - An accessibility text differs only where what reaches a reader differs: the
   accessible name and description that the browser computes for the figure and
   for each of its elements, and the text of the `<title>`, which the browser
@@ -269,8 +276,9 @@ The wrong forms of this section are listed in
 - A sentence that states a fact of every version that counts has a record of a
   run in each of them (a row of the table of kept forms, or a drawing result).
 - "Drawn the same" is backed by drawing both forms in each version and layout
-  with fixed ids, and comparing the SVG with only generated ids, the whitespace
-  of CSS, and the text runs that a kind of exception names normalized. Equal
+  with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
+  leaves out (generated ids, the whitespace of CSS, and CSS that is read the
+  same) and the text runs that a kind of exception names normalized. Equal
   pixels prove nothing alone. Wrong: `subgraph  S` with `click S href`, where
   the pixels were equal and the cluster lost its `clickable` class. A pixel
   count and an SVG verdict that disagree are resolved before either is written.
