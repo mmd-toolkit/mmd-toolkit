@@ -183,7 +183,10 @@ indentation/swimlane-verbatim-direction-description] [fixture:
 indentation/verbatim-direction-description-followed-by-text]
 
 Without the `;`, or with only one, the description and direction still move to
-lines of their own.
+lines of their own. The description and direction go to lines of their own as a
+form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: indentation/style-description-direction-split]
 
@@ -621,7 +624,15 @@ any line: `end ; end` is printed as `end`, `;`, and `end` on three lines. An
 closing that stands between them: `end end ; C` stays as it is. A closing that
 stands after the statement goes to a line of its own where nothing follows it:
 in `subgraph F; subgraph G; A[x;] --> B; end; C; end` only the last `end` does.
-U+2028 and U+2029 between or after the `end` are whitespace as after any `end`.
+Where only closings and a `;` that stands alone follow, the closings and that
+`;` go to lines of their own as a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
+each closing stands at the level of the block it closes under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+the closing braces of `if (a) { if (b) { x(); } }` on separate lines, each at
+the level of the block it closes. U+2028 and U+2029 between or after the `end`
+are whitespace as after any `end`.
 
 [fixture: semicolons/nested-closings-after-kept-line] [fixture:
 semicolons/nested-closings-style-space-after-kept-line] [fixture:
@@ -693,7 +704,9 @@ them, so dropping or writing whitespace there, as around an arrow in
 Where whitespace is there, it is printed as one space, as anywhere else, since
 the rule asks only whether some is there and not how much:
 `A[style: ]-->B[#z;y]` stays, and `C[style:]   -->   D[#z;y]` becomes
-`C[style:] --> D[#z;y]`.
+`C[style:] --> D[#z;y]`. An existing gap beside the link has the one-space width
+of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier
+prints `x = a   +   b;` as `x = a + b;`.
 
 [fixture: semicolons/style-line-space-between-colon-and-hash-kept] [fixture:
 semicolons/style-line-spaces-between-colon-and-hash-become-one]
@@ -875,19 +888,27 @@ the end of the text]
 ### Blank lines
 
 A run of empty lines becomes one empty line, as Prettier does for code.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
+prints `a();`, three empty lines, and `b();` with one empty line between the
+statements.
 
 [fixture: blank-lines/single-kept] [fixture: blank-lines/whitespace-only-lines]
 [fixture: blank-lines/inside-multi-line-statement] [fixture:
 blank-lines/around-comment-lines] [fixture: blank-lines/around-directive-lines]
 
 Empty lines at the start and the end of the text, and at the start and the end
-of a subgraph, are dropped.
+of a subgraph, are dropped. These boundaries follow
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier removes the
+empty lines at the start and the end of a block and leaves one line break at the
+end of the text.
 
 [fixture: blank-lines/after-comment-before-header] [fixture:
 blank-lines/after-frontmatter]
 
 Empty lines inside the text of a value written over lines, such as a label, are
-part of it and are kept.
+part of it and are kept. The figure changes with them: `A["x\n\n\n y"]` is drawn
+differently from `A["x\n\n y"]` in 10.9.8, 11.17.2, 12.0.0 and 12.3.0, and the
+same in 11.7.0.
 
 [fixture: blank-lines/inside-values-kept]
 
@@ -1480,7 +1501,9 @@ flowchart LR
 ### Arrow spacing
 
 A link has one space before it and one after it, as the documentation of
-mermaid.js writes links.
+mermaid.js writes links. A link is a mark between two things, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space on
+each side, as Prettier prints `x = a+b` as `x = a + b;`.
 
 [fixture: arrow-spacing/other-link-kinds] [fixture:
 arrow-spacing/ampersand-spacing-kept] [fixture: arrow-spacing/arrow-length-kept]
@@ -1688,7 +1711,10 @@ flowchart LR
 ### Label inner whitespace
 
 Whitespace at the ends of a label without quotes is dropped, as mermaid.js drops
-it.
+it. The delimiters hold a label, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no padding
+inside them, as Prettier prints `f( "x" )` as `f("x");` and `x = [ "x" ];` as
+`x = ["x"];`.
 
 [fixture: label-inner-whitespace/trimmed-every-shape]
 
@@ -1705,7 +1731,10 @@ label of a link between `|`.
 
 A label in quotes is kept as written, except for the whitespace between its
 closing quote and the closing bracket, which is dropped: `A["x" ]` is printed
-`A["x"]`, and so is `B{"x" }`, `C(("x" ))`, and `D[/"t" /]`.
+`A["x"]`, and so is `B{"x" }`, `C(("x" ))`, and `D[/"t" /]`. The whitespace
+after the closing quote is padding inside the label’s delimiters, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops it, as Prettier
+prints `f( "x" )` as `f("x");`.
 
 [fixture: label-inner-whitespace/quotes-kept] [fixture:
 label-inner-whitespace/string-closing-touches]
@@ -2020,7 +2049,10 @@ flowchart LR
 
 An ordinary accessibility line prints `accTitle: value` or `accDescr: value`:
 the colon touches the keyword, one ASCII space precedes the value, and
-whitespace at both ends of the value is dropped.
+whitespace at both ends of the value is dropped. An accessibility keyword names
+a value, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives its
+colon the spacing of a key, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`,
+and removes spaces and tabs at the end of its line.
 
 [fixture: accessibility-lines/tight-colon] [fixture:
 accessibility-lines/spaced-colon] [fixture:
@@ -2318,7 +2350,9 @@ with its indentation. The formatter keeps a comment line as written: in
 line and `) "t"` stay where they were written. The other gaps of such a
 statement follow the ordinary rules: `click   A "/u" "x` and `y"` on the next
 line is printed `click A "/u" "x` and `y"`, as the statement on one line would
-be.
+be. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
+after `click` and between successive values, as Prettier prints `return  x;` as
+`return x;` and the CSS declaration `margin: 1px    2px;` as `margin: 1px 2px;`.
 
 [fixture: multi-line-statements/click-string-over-lines-collapsed] [fixture:
 multi-line-statements/click-callback-args-over-lines-collapsed] [fixture:
@@ -2437,8 +2471,11 @@ several lines. Only whitespace, line breaks and the `,` between entries change.
 
 A block on one line is printed with one space inside each end:
 `A@{shape: circle}` and `A@{   shape: circle   }` become `A@{ shape: circle }`.
-mermaid.js reads the text of a block on one line as a YAML flow mapping, with
-`{` and a line feed before it and a line feed and `}` after it
+The braces hold names with their values, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+inside each end, as Prettier prints `x = {a:1}` as `x = { a: 1 };`. mermaid.js
+reads the text of a block on one line as a YAML flow mapping, with `{` and a
+line feed before it and a line feed and `}` after it
 ([flowchart](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/flowchart/flowDb.ts#L160-L168),
 [agentflow](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L364-L371),
 [kanban](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L118-L129),
@@ -2498,7 +2535,10 @@ The block stays as written
   flowchart one line with U+2029 inside]
 
 Blocks that do not touch are padded each, also several in one statement, and a
-block of one line next to a block of several lines in the same statement.
+block of one line next to a block of several lines in the same statement. The
+braces of each one-line block hold names with their values, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+inside each end, as Prettier prints `x = {a:1}` as `x = { a: 1 };`.
 
 [fixture: data-blocks/one-line-separate-blocks-padded]
 
@@ -3328,6 +3368,9 @@ class/directives/count-sensitive-unit]
 
 Where the rule has no space, the directive touches the units on both sides:
 `click C call m( %%{x}%%  )` is printed `click C call m(%%{x}%%)`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the directive
+the spacing of a block comment inside empty parentheses, as Prettier prints
+`m( /*x*/  );` as `m(/*x*/);`.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
@@ -3672,7 +3715,10 @@ stands between the `:` and a later `#` decides whether the line rule ignores the
 
 The `[` of the title touches the name of the subgraph: `subgraph S [t]` is
 printed `subgraph S[t]`, whatever the name is: a word, several words, a string,
-or a markdown string.
+or a markdown string. The `[` attaches the title to the name as an index
+attaches to its expression, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no gap, as
+Prettier prints `x [ 0 ];` as `x[0];`.
 
 [fixture: subgraph-header/title-whitespace-before-dropped] [fixture:
 subgraph-header/title-touches-name] [fixture:
