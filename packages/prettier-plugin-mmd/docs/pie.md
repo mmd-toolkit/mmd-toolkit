@@ -473,12 +473,9 @@ description empty or just `D`, respectively (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
 statement. Keep line breaks and interior blank lines, and the whitespace at the
-end of each line of text except the last one. A version that counts draws a
-description with the spaces or tabs at the end of a line of text differently
-from one without them, so they stay as written (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+end of each line of text except the last one. The spaces and tabs at the end of
+a line of text stay as written (see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 They stay also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
 U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
@@ -489,13 +486,12 @@ without them. The formatter keeps other whitespace at the end of a line of text,
 such as a no-break space, as written, and drops it at the end of the last line
 of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 level of these lines, since mermaid.js reads them without their indentation.
-Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
-them in the value and joining two lines changes the description. The formatter
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written. A line of whitespace only becomes an empty line. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. A separate `}` aligns with its statement.
+Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
+run of empty lines and the empty lines at the start and the end of the block as
+written. A line of whitespace only becomes an empty line. The whitespace at the
+end of the last line of text is dropped where the closer stands on a line of its
+own, and is printed as one space where the closer follows it on that line. A
+separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -947,14 +943,16 @@ Insertion order stays because reordering changes the drawing in 11.17.2, 12.0.0
 and 12.3.0; duplicate converted labels stay as written; prototype-looking keys
 stay because dropping them changes the drawing in 11.7.0, 11.17.2, 12.0.0 and
 12.3.0; numeric-looking keys keep their order because reordering them changes
-the drawing in 11.17.2, 12.0.0 and 12.3.0; repeated common assignments stay
-because dropping them changes the accessible text in every version that counts;
-empty common assignments stay because dropping them changes the accessible text
-in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; zero and small slices stay because
-dropping them changes the drawing in every version that counts. Swapping two
-`title` lines changes the drawing in every version that counts. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts.
+the drawing in 11.17.2, 12.0.0 and 12.3.0; the last of repeated common
+assignments stays because dropping it changes the accessible text in every
+version that counts; an empty common assignment that follows a value of its
+keyword stays because dropping it changes the accessible text in every version
+that counts, an empty `accDescr {}` block only in 11.7.0, 11.17.2, 12.0.0 and
+12.3.0; zero and small slices stay because dropping them changes the drawing in
+every version that counts. Swapping two `title` lines changes the drawing in
+every version that counts. Swapping two `accTitle` lines, two `accDescr` lines,
+or two `accDescr` blocks changes the accessible text in every version that
+counts.
 
 [corpus fixture: pie/db-prototype-labels] [corpus fixture:
 pie/db-numeric-label-order]

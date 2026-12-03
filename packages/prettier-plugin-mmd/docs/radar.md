@@ -3500,19 +3500,17 @@ the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. The formatter keeps other whitespace at the end of a line of text,
 such as a no-break space, as written, and drops it at the end of the last line
-of text. Rule 1 keeps the line breaks between the lines of text, since
-mermaid.js keeps them in the value and joining two lines changes the
-description. The formatter keeps a run of empty lines and the empty lines at the
-start and the end of the block as written. The whitespace at the end of the last
-line of text is dropped where the closer stands on a line of its own, and is
-printed as one space where the closer follows it on that line. Align a separate
-opener or closer with the statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level, as Prettier prints the closing line at the level of the line that opens a
-block: the line that holds the `{` is the statement's line or, where a comment
-or a directive stands before the `{`, a later line at the level of the
-statement. Directives and shared removed comment regions keep their complete
-source. The first closing brace still ends the value.
+of text. Rule 1 keeps the line breaks between the lines of text. The formatter
+keeps a run of empty lines and the empty lines at the start and the end of the
+block as written. The whitespace at the end of the last line of text is dropped
+where the closer stands on a line of its own, and is printed as one space where
+the closer follows it on that line. Align a separate opener or closer with the
+statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+closer that level, as Prettier prints the closing line at the level of the line
+that opens a block: the line that holds the `{` is the statement's line or,
+where a comment or a directive stands before the `{`, a later line at the level
+of the statement. Directives and shared removed comment regions keep their
+complete source. The first closing brace still ends the value.
 
 [fixture: radar/description-blocks/blank-lines-at-the-ends-kept] [fixture:
 radar/description-blocks/blank-line-run-kept] [fixture:

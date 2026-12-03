@@ -864,12 +864,13 @@ does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written: changing the whitespace of a value changes the accessible text in every
-version that counts, and moving a line in other places makes every version that
-counts reject the changed form. Joining comment regions keep their original
-layout. In such a region, every version that counts accepts `accDescr`, U+2028,
-`%% c`, a line break, and `{ D }`, but rejects the same text with a space in
-place of U+2028 (see
+written: moving a line makes every version that counts reject the changed form.
+The runs of spaces and tabs inside the value of an `accTitle` stay as written,
+since the browser shows the title as a tooltip and every version that counts
+draws the runs in it. Joining comment regions keep their original layout. In
+such a region, every version that counts accepts `accDescr`, U+2028, `%% c`, a
+line break, and `{ D }`, but rejects the same text with a space in place of
+U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A `;` does not keep a statement over several lines from being joined: no `;`
 separates statements in a journey, and the first line of such a statement holds
@@ -943,11 +944,7 @@ one step inside the statement, as described in
 these lines, since mermaid.js reads them without their indentation, and keeps
 the line breaks between the lines of text, since mermaid.js keeps them in the
 value. Spaces before an internal LF in an `accDescr` block remain in the Db,
-while mermaid.js discards indentation after LF. Removing those spaces entirely
-changes the description beyond the permitted replacement of a run by one space,
-and every version that counts puts another description text in the SVG without
-them, so they stay (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+while mermaid.js discards indentation after LF. Those spaces stay as written.
 
 [corpus fixture: journey/db-acc-descr-block-spaces-before-line-feed] [fixture:
 multi-line-values/description-block-inner-line-trailing-spaces-kept]
@@ -981,9 +978,7 @@ journey
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Every version that counts draws a description with the spaces or tabs at the end
-of a line of text differently from one without them, so they stay as written
-(see
+The spaces and tabs at the end of a line of text stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -992,8 +987,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
 without them. The formatter drops other whitespace at the end of the last line
-of text, such as a no-break space; at the end of another line of text, the
-figure differs as it does for spaces and tabs, so it stays as written.
+of text, such as a no-break space; at the end of another line of text, a
+no-break space and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab] [fixture:

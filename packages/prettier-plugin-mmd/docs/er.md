@@ -2154,15 +2154,14 @@ line breaks and interior blank lines, and the whitespace at the end of each line
 of text except the last one (the Db of the pinned version holds it: `x`, two
 spaces, a line break, and `y` give another accDescr than `x`, a line break, and
 `y`); a line of whitespace only becomes an empty line. Rule 1 keeps the line
-breaks between the lines of text, since mermaid.js keeps them in the value and
-joining two lines changes the description. The formatter keeps a run of empty
-lines and the empty lines at the start and the end of the block as written. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line, since extra spaces before the closer add no information
-and look accidental. Inside a subgraph, mermaid.js also reads the text of such a
-block, without the whitespace at its ends, as a node of the subgraph, with the
-columns of its later lines (see
+breaks between the lines of text. The formatter keeps a run of empty lines and
+the empty lines at the start and the end of the block as written. The whitespace
+at the end of the last line of text is dropped where the closer stands on a line
+of its own, and is printed as one space where the closer follows it on that
+line, since extra spaces before the closer add no information and look
+accidental. Inside a subgraph, mermaid.js also reads the text of such a block,
+without the whitespace at its ends, as a node of the subgraph, with the columns
+of its later lines (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 What the node holds stays as written: the indentation of the later lines of
 text, a line of whitespace only and a run of empty lines among the lines of
@@ -2419,9 +2418,7 @@ accTitle: direction BT
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Every version that counts draws a description with the spaces or tabs at the end
-of a line of text differently from one without them, so they stay as written
-(see
+The spaces and tabs at the end of a line of text stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -2430,8 +2427,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
 without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space; at the end of another line of text, the
-figure differs as it does for spaces and tabs, so it stays as written.
+line of text, such as a no-break space; at the end of another line of text, a
+no-break space and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:
