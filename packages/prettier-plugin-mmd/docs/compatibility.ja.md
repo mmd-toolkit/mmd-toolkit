@@ -3464,13 +3464,15 @@ kanban のカードのテキスト、user journey のタスクの説明、
 [test: a card of a kanban board and a node of a mindmap whose last directive holds a line break, with spaces after it]
 [test: a title whose last directive holds a semicolon, with spaces after it, in each group]
 
-U+2028 か U+2029 がディレクティブの引数の中にあり、
-すぐ後ろに `}%%` が続かないとき、mermaid.js はそこで引数もディレクティブも終え、
-その後ろをテキストとして残します（詳しくは
+U+2028 か U+2029 がディレクティブの引数の中にあるとき、
+mermaid.js はそこで引数を終え、その後ろの空白までで、`}%%` が続かなければ、
+ディレクティブも終えます。
+その後ろはテキストとして残ります（詳しくは
 [ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)
 を参照）。
 `%%{init: {`、U+2028、`}}%%` は、U+2028 までが取り除かれ、
 `}}%%` がテキストになります。
+U+2028 の後ろに続くのは `}%%` でなく `}` だからです。
 そのようなディレクティブの前の空白は、テキストの末尾でなく中にあります。
 mermaid.js は、テキストの末尾の空白を取り除きますが、中の空白は取り除きません。
 そのため、`accTitle: T`、空白 2 つ、そのディレクティブの題は `T`、空白 2 つ、
@@ -3480,15 +3482,14 @@ SVG の `title` 要素にその題が入ります。
 書かれたままに残します（詳しくは
 [同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
 を参照）。
-quadrant、Gantt、user journey、sequence の図では、
-数える版のすべてが 2 つの題を別に描きます。
-use case の図では 12.0.0 と 12.3.0 が、pie と gitGraph の図では 10.9.8 が、
-2 つの題を別に描きます。
-pie と gitGraph のほかの版は、2 つの題を同じに描きます。
-U+2028 の代わりに U+2029 でも同じです。
+2 つの題を別に描く版は、U+2028 でも U+2029 でも、quadrant、Gantt、user journey、
+sequence、use case、pie、gitGraph の図の `accTitle:` の行について、
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+にあります。
 treeView のノードのテキスト、`T`、空白 2 つ、同じディレクティブは、
-ラベル `T  }}%%` として描かれ、11.17.2、12.0.0、12.3.0 は図の幅を 89.6 px にし、
-空白 1 つのときは 84.8 px です（11.14.0 は 2 つのテキストを拒否します）。
+ラベル `T  }}%%` として描かれ、図の幅は、
+ラベル `T }}%%` のときより広くなります。
+版は、その表の treeView の行にあります。
 
 [test: the accTitle: of a pie chart with a directive that holds a line break or a semicolon]
 [test: the accTitle: of a gitGraph with a directive that holds a line break or a semicolon]

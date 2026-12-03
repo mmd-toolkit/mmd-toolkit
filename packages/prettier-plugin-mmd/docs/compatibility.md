@@ -3382,24 +3382,26 @@ of a mindmap whose last directive holds a line break, with spaces after it]
 [test: a title whose last directive holds a semicolon, with spaces after it, in
 each group]
 
-A U+2028 or a U+2029 in the argument of a directive ends the argument, and the
-directive with it, for mermaid.js where no `}%%` follows it at once, and what
-follows stays in the text (see
+A U+2028 or a U+2029 in the argument of a directive ends the argument for
+mermaid.js, and the directive ends after the whitespace that follows it, unless
+a `}%%` comes next; what follows stays in the text (see
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is)):
 `%%{init: {`, a U+2028, and `}}%%` is removed up to the U+2028, and `}}%%` is
-text. The whitespace before such a directive is then inside the text, not at its
-end, where mermaid.js trims it. So `accTitle: T`, two spaces, and that directive
-give the title `T`, two spaces, and `}}%%`, and one space gives `T`, a space,
-and `}}%%`. The `title` element of the SVG holds the title, and the run stays as
-written in it, as the runs inside the value of an `accTitle:` line do (see
+text, since a `}` and not a `}%%` follows the U+2028. The whitespace before such
+a directive is then inside the text, not at its end, where mermaid.js trims it.
+So `accTitle: T`, two spaces, and that directive give the title `T`, two spaces,
+and `}}%%`, and one space gives `T`, a space, and `}}%%`. The `title` element of
+the SVG holds the title, and the run stays as written in it, as the runs inside
+the value of an `accTitle:` line do (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
-Every version that counts draws the two titles differently in a quadrant chart,
-a Gantt chart, a user journey, and a sequence diagram; 12.0.0 and 12.3.0 do in a
-use case diagram, and 10.9.8 does in a pie chart and a gitGraph, where the other
-versions draw them the same. A U+2029 in place of the U+2028 does the same. The
-text of a node of a treeView, `T`, two spaces, and the same directive, is drawn
-as the label `T  }}%%`: 11.17.2, 12.0.0, and 12.3.0 make the figure 89.6 px
-wide, and 84.8 px wide with one space (11.14.0 rejects both texts).
+The versions that draw the two titles differently, for a U+2029 as well as a
+U+2028, are in
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count),
+for the `accTitle:` line of a quadrant chart, a Gantt chart, a user journey, a
+sequence diagram, a use case diagram, a pie chart, and a gitGraph. The text of a
+node of a treeView, `T`, two spaces, and the same directive, is drawn as the
+label `T  }}%%`, and the figure is wider than with the label `T }}%%`; its row
+of that table names the versions.
 
 [test: the accTitle: of a pie chart with a directive that holds a line break or
 a semicolon] [test: the accTitle: of a gitGraph with a directive that holds a
