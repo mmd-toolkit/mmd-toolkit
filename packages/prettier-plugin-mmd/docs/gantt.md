@@ -1691,16 +1691,14 @@ whitespace-before-line-separators-kept]
 
 ### Whitespace between tokens
 
-Where no rule above applies, a run of whitespace between two tokens of a
-statement becomes one space, and tokens that touch keep touching, as the braces
-of a description block. The parentheses of a call with blank arguments touch
-each other: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-whitespace inside parentheses, as Prettier prints `f( )` as `f();`, so `f(    )`
-is printed `f()`, and mermaid.js reads it as the same call. A directive between
-them touches both parentheses, as under [Directives](#directives). The same
-holds for the parentheses with a line break between them, while a comment line
-there stays on its own line. Prettier joins the empty parentheses in `f(\n)`
-into `f()`, while a `//` comment inside the parentheses keeps its line, so
+The parentheses of a call with blank arguments touch each other:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+inside parentheses, as Prettier prints `f( )` as `f();`, so `f(    )` is printed
+`f()`, and mermaid.js reads it as the same call. A directive between them
+touches both parentheses, as under [Directives](#directives). The same holds for
+the parentheses with a line break between them, while a comment line there stays
+on its own line. Prettier joins the empty parentheses in `f(\n)` into `f()`,
+while a `//` comment inside the parentheses keeps its line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these forms.
 
 [fixture: whitespace-between-tokens/blank-arguments] [fixture:
