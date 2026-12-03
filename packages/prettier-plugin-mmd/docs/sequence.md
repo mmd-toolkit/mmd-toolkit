@@ -672,10 +672,9 @@ all in lower case. `box rgb(33,66,99) Team (x)` stays as written, since the
 pattern of mermaid.js reads up to the last `)`, and so do
 `box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`, and a `rect` with more text
 than the function. The whitespace before a comma, immediately after the opening
-`(`, and immediately before the closing `)` stays as written. The whitespace
-immediately after the `(` and before the `)` of a `rect` stays too, since every
-version that counts draws another `fill` attribute for `rect rgb( 1,2,3)` and
-`rect rgb(1,2,3 )`.
+`(`, and immediately before the closing `)` stays as written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
+without it, as Prettier prints `f( a ,b )` as `f(a, b);`.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept] [fixture:

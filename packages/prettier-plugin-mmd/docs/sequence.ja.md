@@ -695,10 +695,8 @@ mermaid.js の正規表現が最後の `)` まで読むので、書かれたま�
 `box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、
 関数のほかにテキストがある `rect` も、書かれたままです。
 コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、書かれたままです。
-
-`rect` の `(` の直後と `)` の直前の空白も残します。
-対象にする版の mermaid.js のすべてが、
-`rect rgb( 1,2,3)` と `rect rgb(1,2,3 )` に別の `fill` 属性を描くためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白のない形を与えます。
+Prettier は `f( a ,b )` を `f(a, b);` と印字します。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept]
