@@ -4087,7 +4087,8 @@ quotes/subgraph-names-that-look-like-keywords] [fixture:
 quotes/subgraph-names-next-to-a-direction-line] [fixture:
 quotes/subgraph-names-with-runs-without-quotes] [fixture:
 quotes/subgraph-names-before-a-comment] [fixture:
-subgraph-header/whitespace-before-block-kept]
+quotes/subgraph-names-with-dots] [fixture: quotes/swimlane-names-with-dots]
+[fixture: subgraph-header/whitespace-before-block-kept]
 
 The label of a shape, the label of a link, and the title of a subgraph in
 brackets are printed without quotes in the same way, as the examples write them:

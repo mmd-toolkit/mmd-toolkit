@@ -4285,6 +4285,8 @@ mermaid.js はどちらの形も同じ名前として読みます。
 [fixture: quotes/subgraph-names-next-to-a-direction-line]
 [fixture: quotes/subgraph-names-with-runs-without-quotes]
 [fixture: quotes/subgraph-names-before-a-comment]
+[fixture: quotes/subgraph-names-with-dots]
+[fixture: quotes/swimlane-names-with-dots]
 [fixture: subgraph-header/whitespace-before-block-kept]
 
 形のラベル、リンクのラベル、角括弧の中の subgraph のタイトルも、
