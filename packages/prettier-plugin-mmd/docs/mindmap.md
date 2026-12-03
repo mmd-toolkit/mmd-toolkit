@@ -18,23 +18,17 @@ organized and checked is described in
 ### Indentation
 
 With spaces, one configured indentation level is at least one character, even
-with `tabWidth: 0`; `useTabs` still supplies a tab. Formatting must not change
-the Db, and one character is the smallest width that keeps the indentation's
-reading. The root uses this configured level; each other node keeps its written
-character difference from the root.
+with `tabWidth: 0`; `useTabs` still supplies a tab. With no character for a
+level, a node stands at the column of the root, and every version that counts
+rejects the text: there can be only one root. The root uses this configured
+level; each other node keeps its written character difference from the root.
 
 [fixture: mindmap/indentation/tab-width-0] [fixture:
 mindmap/indentation/tab-width-0-kept] [fixture:
 mindmap/indentation/tab-width-0-leading-directive] [fixture:
 mindmap/indentation/tab-width-0-use-tabs]
 
-In a mindmap the indentation of a node is its level in the Db: the Db reads the
-level of a node as its indentation minus the indentation of the root, counted in
-characters, so the width of the step between a node and its children is part of
-the diagram (diagrams/mindmap.md, Indentation and parents). A step of 4
-characters and a step of 2 give different Db, and one diagram may use steps of
-different widths. So the printer keeps the width of every step as written, and
-the rules below change only what is not in the Db.
+The printer keeps the width of every step as written.
 
 [fixture: indentation/step-widths-kept] [fixture:
 indentation/tree-from-the-indentation] [fixture:
@@ -159,8 +153,7 @@ mindmap
 The first node, the root, may stand on the line of the header; its indentation
 is the whitespace after the header, which is none for `mindmap((x))`. It is
 printed on a line of its own, one level deeper than the header, and the nodes
-below it keep their steps beyond the root (see [Indentation](#indentation)): the
-Db is the same, and
+below it keep their steps beyond the root (see [Indentation](#indentation));
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 it, as a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
@@ -213,10 +206,8 @@ mindmap
 
 ### Decorations
 
-An icon line and a class line decorate the node written last before them,
-whatever their indentation, so their indentation is no part of the Db. They are
-printed at the column of the node that they decorate, as the documentation of
-mermaid.js writes them.
+Icon and class lines are printed at the column of the node that they decorate,
+as the documentation of mermaid.js writes them.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that column
 too: a decoration line is a line inside the block that holds its node, and every
 line inside a block stands at the level of the lines around it, whatever it
@@ -225,8 +216,8 @@ holds.
 [fixture: decorations/at-the-column-of-the-node] [fixture:
 decorations/before-and-after-children]
 
-A second class line, or a second icon line, replaces the first in the Db, and
-both are kept as written.
+A second class line, or a second icon line, stays along with the first, as
+written.
 
 [fixture: decorations/second-class-kept]
 
@@ -243,8 +234,7 @@ them.
 [fixture: decorations/padding-in-icon-and-class-dropped] [fixture:
 decorations/blank-icon-and-class-one-space]
 
-The whitespace after the closing parenthesis of an icon is not in the Db, and is
-dropped.
+The whitespace after the closing parenthesis of an icon is dropped.
 
 [fixture: decorations/trailing-whitespace-after-icon-dropped]
 
@@ -408,7 +398,7 @@ A shape may stand alone, without a node text.
 The text of a shape is printed without the spaces and tabs at its ends: `a[ x ]`
 is printed `a[x]`. mermaid.js keeps them in the Db and draws the same node. A
 string is a string only right after the opener, so `a[ "x" ]` has the text `"x"`
-with its quotes, and `a["x"]` and `a[x]` have the same text, so a string whose
+with its quotes, and `a["x"]` and `a[x]` have the same text, and a string whose
 text is plain is printed without its quotes (see [Quotes](#quotes)); the padding
 of a text that would start with a quote once it is gone stays. A markdown
 string, a string that is not plain, and a text over lines stay as written, and a
@@ -418,7 +408,7 @@ text of nothing but spaces and tabs is printed as one space.
 [fixture: shapes/markdown-string] [fixture:
 shapes/padding-kept-where-drawn-differently]
 
-The whitespace after a shape is not in the Db, and is dropped.
+The whitespace after a shape is dropped.
 
 [fixture: shapes/trailing-whitespace-dropped]
 
@@ -490,9 +480,7 @@ quotes/labels-that-need-quotes] [fixture:
 quotes/dash-closer-after-a-directive-kept] [fixture:
 quotes/dash-opener-string-unquoted]
 
-The text of a node keeps its quotes where it holds a closed directive, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
-released version does not print.
+The text of a node keeps its quotes where it holds a closed directive.
 
 [fixture: directives/inside-a-text]
 
@@ -583,9 +571,8 @@ mindmap
 
 ### Blank lines
 
-Empty lines, comment lines, and diagram comments change nothing in the Db
-wherever they stand after the header. Runs of empty lines become one empty line,
-and empty lines at the start and the end of the body are dropped.
+Runs of empty lines become one empty line, and empty lines at the start and the
+end of the body are dropped.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
 prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. Prettier drops blank lines at the start of
@@ -699,9 +686,7 @@ A comment line, a line `%%` alone, and a line `%%{ }%%` stand at the level of
 the line after them, and at the end of the body at that of the last line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
 inside a block at the level of the lines around it, as Prettier prints the lines
-inside a block. Their indentation is no part of the Db and does not change what
-mermaid.js accepts, and a `%%{` line needs no particular indentation. Their text
-and mark are kept as written.
+inside a block. Their text and mark are kept as written.
 
 [fixture: comments/lines-at-the-level-of-the-next-line] [fixture:
 comments/at-the-end] [fixture: comments/bare-and-brace-lines] [fixture:
@@ -793,17 +778,23 @@ the end of the line, unless a directive of the line holds a line break or a `;`
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-mermaid.js rejects a directive that holds a U+2028 or a U+2029 everywhere in a
-mindmap but after a character of the text of a shape (`a[t %%{init: {`, a
-U+2028, and `}}%% u]` are not changed) and on a class line, where the line stays
-as written, whatever stands before and after the directive (spaces, a tab, a
-no-break space, a comment, another directive, or text): `:::c`, two spaces,
-`%%{init: {`, a U+2028, `}}%%`, and two spaces are not changed. After a shape or
-an icon, a whitespace character that is no space or tab (U+000B, U+000C, a
-no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F,
-U+3000, or U+FEFF) after the last directive is left out too, and before the
-first directive it is printed as one space (`a[t]`, a no-break space, and
-`%%{x}%%` print `a[t] %%{x}%%`, and so do `::icon(fa)`, a U+2003, and
+A directive is a mark of the kind of a block comment, and Prettier prints a
+block comment that follows something on its line with one space before it and
+with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
+printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive that has spaces or tabs before it, and removes the spaces
+and tabs after the last one. mermaid.js rejects a directive that holds a U+2028
+or a U+2029 everywhere in a mindmap but after a character of the text of a shape
+(`a[t %%{init: {`, a U+2028, and `}}%% u]` are not changed) and on a class line,
+where the line stays as written, whatever stands before and after the directive
+(spaces, a tab, a no-break space, a comment, another directive, or text):
+`:::c`, two spaces, `%%{init: {`, a U+2028, `}}%%`, and two spaces are not
+changed. After a shape or an icon, a whitespace character that is no space or
+tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
+U+202F, U+205F, U+3000, or U+FEFF) after the last directive is left out too, and
+before the first directive it is printed as one space (`a[t]`, a no-break space,
+and `%%{x}%%` print `a[t] %%{x}%%`, and so do `::icon(fa)`, a U+2003, and
 `%%{x}%%`); a no-break space there is printed as a space because it looks like
 one and a reader cannot see that it is another character; after a bare node or
 the root text it stays, since mermaid.js draws other text without it. After a
@@ -811,8 +802,8 @@ bare node, a class, or the root text, such a character after the last directive,
 and text after a directive, keep the line as written, the spaces after the
 directive included: `a`, `%%{x}%%`, U+3000, and two spaces are not changed, and
 neither is `a`, two spaces, `%%{x}%%`, two spaces, `%% c`, and two spaces. After
-a shape, a run before a directive becomes one space. A run before a comment
-after the last directive becomes one space too.
+a shape, a run before a directive becomes one space, for the same reason. A run
+before a comment after the last directive becomes one space too.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is printed
@@ -873,11 +864,9 @@ the free-text argument of a directive that is not closed, before two lines]
 [test: mindmap: U+2029 after the free-text argument of a directive that is not
 closed, before two lines]
 
-The whitespace after a directive that starts a line counts as indentation of the
-node, since the Db reads the indentation in the text without its directives.
-Such a line is printed as written from the directive, and the printer decides
-the whitespace before the directive, so that the node has as many characters of
-indentation as the level of its step requires.
+A line that starts with a directive is printed as written from that directive,
+and the printer decides the whitespace before the directive, so that the node
+has as many characters of indentation as the level of its step requires.
 
 [fixture: directives/before-a-node-on-its-line] [fixture:
 directives/before-a-node-after-spaces] [fixture: directives/before-the-root]
@@ -928,9 +917,8 @@ mindmap
 
 `::icon(` is printed in lower case, as the examples in the documentation of
 mermaid.js write it (see
-[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)):
-mermaid.js reads it in any case and the Db is the same. The header is detected
-in lower case only.
+[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
+The header is detected in lower case only.
 
 [fixture: keyword-case/icon-keyword]
 
@@ -1001,11 +989,11 @@ mindmap
 ### Line separators
 
 A diagram comment of a mindmap ends at a U+2028 or a U+2029, and the text after
-it is a new line whose indentation starts with that character. So the printer
-writes a line break there, and the line after it has the indentation that the Db
-reads, counting the separator as one character. In a node text, a shape text,
-and an icon, they are characters of the text and stay. The examples are written
-as strings, in which `\u2028` is U+2028 and `\n` is a line break.
+it is a new line whose indentation starts with that character. The printer
+writes a line break there, and the line after it is indented with the separator
+counted as one character. In a node text, a shape text, and an icon, they are
+characters of the text and stay. The examples are written as strings, in which
+`\u2028` is U+2028 and `\n` is a line break.
 
 [test: U+2028 after a comment on the header line] [test: U+2028 after a comment
 after a shape] [test: U+2028 after a comment after an icon] [test: U+2028 after

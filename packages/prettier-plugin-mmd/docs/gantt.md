@@ -5,8 +5,8 @@ Japanese version: [gantt.ja.md](./gantt.ja.md)
 How prettier-plugin-mmd formats a Gantt chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. Many values of a Gantt chart keep the
-whitespace at their ends in the Db, so they are printed as written; the rules
-say which whitespace is formatted.
+whitespace at their ends because removing it changes the drawing in every
+version that counts; the rules say which whitespace is formatted.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -341,10 +341,9 @@ gantt
 ### Task data
 
 A task is printed as its description, the colon, and its items. The text of the
-description is printed as written, and the whitespace between it and the colon
-is part of the description, which the Db keeps, so `A task           :a1` and
-`A task :a1` are two descriptions to mermaid.js. It draws the same chart
-whatever that whitespace is (see
+description is printed as written, with the whitespace before its colon
+formatted as described below. Mermaid.js draws the same chart whatever that
+whitespace is (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)),
 so the printer sets it, as the next paragraphs say.
 
@@ -542,17 +541,19 @@ What follows the colon stands after one space, and a `,` touches the item before
 it and is followed by one space where an item follows: whitespace around the
 colon and the commas is not in the Db, and is not kept. The colon follows the
 name of the task, so it takes the space that Prettier prints after a colon that
-follows a name or a key, though most task lines in the documentation of
-mermaid.js write the first item against the colon. The whitespace after the
-colon stays as written within the stretch that the line rule of mermaid.js
-reads, from the first `:` after `style` or `classDef` to the last `#` before the
-last `;` of the line, since a space after such a colon makes the rule ignore
-another `;`: `classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks
-`classDef it` and `#y`, and with a space after the first colon it is three
-tasks. mermaid.js takes the directives out before it applies the rule, so a
-`style` that a directive splits (`sty%%{init: {}}%%le a:x#y;b:1d`) is `style`
-too. A directive between the colon and the first item stands after the space and
-touches the item: `a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
+follows a name or a key.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the commas too:
+no whitespace before a comma and one space after it, as Prettier prints
+`f(a ,b)` as `f(a, b);`. The whitespace after the colon stays as written within
+the stretch that the line rule of mermaid.js reads, from the first `:` after
+`style` or `classDef` to the last `#` before the last `;` of the line, since a
+space after such a colon makes the rule ignore another `;`:
+`classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks `classDef it` and `#y`,
+and with a space after the first colon it is three tasks. mermaid.js takes the
+directives out before it applies the rule, so a `style` that a directive splits
+(`sty%%{init: {}}%%le a:x#y;b:1d`) is `style` too. A directive between the colon
+and the first item stands after the space and touches the item:
+`a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
 
 [fixture: task-data/colon-space-line-rule-kept] [fixture:
 task-data/colon-line-rule-keyword-split-by-directive] [fixture:
@@ -761,11 +762,13 @@ default ones.
 gantt/settings/date-format-directive-after-value-kept] [fixture:
 gantt/settings/date-format-directive-before-value-kept]
 
-The value of `todayMarker` is printed as written, the whitespace at its ends
-included: `todayMarker off` followed by two spaces is another marker, which
-draws the line of today.
+The value `off` of `todayMarker` is printed as written, the whitespace at its
+ends included: `todayMarker off` followed by two spaces is another marker, which
+draws the line of today. A value of `todayMarker` other than `off` is printed as
+written too.
 
-[fixture: settings/trailing-whitespace-by-setting]
+[fixture: settings/trailing-whitespace-by-setting] [fixture:
+settings/today-marker-other-value-trailing-kept]
 
 The value of `todayMarker` holds `#`, and every value holds `%%`, as characters
 of the text; the value of `todayMarker` ends at a `;`, and the value of
@@ -776,7 +779,7 @@ of the text; the value of `todayMarker` ends at a `;`, and the value of
 
 Only the one whitespace character that separates the keyword from its value is
 formatted: one space stands there, whatever it was written, a tab or a line
-feed: the character is not in the Db, and the separator has one form.
+feed.
 
 [fixture: settings/one-space-after-keyword] [fixture:
 settings/value-on-next-line]
@@ -1150,10 +1153,9 @@ prints `a  in   b` as `a in b`).
 click-statements/parts-over-lines-joined]
 
 A `,` between ids touches the ids on both sides, since every version that counts
-rejects a space after the comma, and an empty id stays. Mermaid.js records empty
-items in the id text of a click call in the Db, and an empty id can name a task
-whose id is empty. Removing an empty id changes that recorded text, so empty ids
-stay as written.
+rejects a space after the comma, and an empty id stays. Empty items in the id
+text of a click call stay because removing them changes the drawing in every
+version that counts; an empty id can name a task whose id is empty.
 
 [corpus fixture: gantt/db-click-call-ids-empty-id] [corpus fixture:
 gantt/db-click-empty-id]
@@ -1487,14 +1489,14 @@ quoted strings, call names and arguments remain whole.
 click-statements/trivia-continuation-under-section]
 
 Titles, sections, settings and tasks keep their original multiline trivia
-layout: their value padding is part of the Db. In a statement that formats its
-trivia lines, such as a click statement, a line break stays where joining it,
-with one space or with nothing, could change which `;` the line rule ignores,
-and where a `;` ends the last line; any other line break is joined as usual,
-also in a statement that holds a `;`. In a click statement, such a line break
-keeps the link: `click style`, a line break, and `href "x:#y;#z"` link a task
-`style` to a text in which `#y;` stays encoded, while the statement on one line
-links it to `x:#y#z`, in every version that counts (see
+layout. In a statement that formats its trivia lines, such as a click statement,
+a line break stays where joining it, with one space or with nothing, could
+change which `;` the line rule ignores, and where a `;` ends the last line; any
+other line break is joined as usual, also in a statement that holds a `;`. In a
+click statement, such a line break keeps the link: `click style`, a line break,
+and `href "x:#y;#z"` link a task `style` to a text in which `#y;` stays encoded,
+while the statement on one line links it to `x:#y#z`, in every version that
+counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region or a U+FEFF list separator also keeps the original
@@ -1636,9 +1638,9 @@ gantt
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1646,13 +1648,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops other whitespace at the end of the last line
+of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: multi-line-values/description-line-trailing-spaces-kept] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -1686,8 +1684,7 @@ A U+2028 or U+2029 between them stays where it is.
 between the parentheses of a blank Gantt callback]
 
 Arguments with a comment line or a directive among them are printed as written
-through the `)`: the whitespace before the `)` is part of the arguments in the
-Db, so a comment line before the `)` must not indent it.
+through the `)`.
 
 [fixture: click-statements/callback-args-comment-line-kept]
 
@@ -1727,12 +1724,9 @@ A comment starts with `%%` or `%`, where a unit starts, and runs to the end of
 the line. A comment on a line of its own stands at the level of the statement
 after it, and its text and its mark are kept as written. The whitespace at the
 start of the text of a comment and the runs of whitespace inside it stay as
-written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
-text of a comment as written but for the whitespace at the end of its line, as
-Prettier prints `//    spaced   text` as written. The mark `%` of a comment is
-printed as written, though [rule 3](./printed-form.md#3-a-spelling) gives `%%`,
-which the examples in the documentation of mermaid.js use three times and `%`
-never, and every version that counts draws the same.
+written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them
+as written, as Prettier prints `//    spaced   text` as written. The mark `%` of
+a comment is printed as written.
 
 [fixture: comments/lines-at-statement-level] [fixture:
 comments/directive-before-comment-line] [fixture: comments/text-kept] [fixture:
@@ -1884,7 +1878,29 @@ it, and a directive within a printed line is placed as under
 without the directive, and the directive stands after its space and touches the
 unit that follows it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts a standalone directive line inside a block one level deeper than the line
-that opens it, as Prettier prints the lines inside a block.
+that opens it, as Prettier prints the lines inside a block. On a line other than
+a `section`, a `todayMarker`, or a `tickInterval` line, a directive that follows
+the last unit of the line after spaces or tabs is printed with one space before
+it, and the spaces and tabs after the last directive are left out:
+`weekday monday   %%{x}%%  ` is printed `weekday monday %%{x}%%`. A directive is
+a mark of the kind of a block comment, and Prettier prints a block comment that
+follows something on its line with one space before it and with nothing after
+the last one at the end of the line (`x = 1;   /* c */   ` is printed
+`x = 1; /* c */`), so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives that form. A `section` line, a `tickInterval` line, and a
+`todayMarker off` line keep the spaces and tabs before and after their
+directives as written: `section S   %%{x}%%  ` stays, since a section whose name
+ends with a space is drawn apart from a section of the same name without it,
+`tickInterval 1week` with a space after it draws the default ticks, and
+`todayMarker off` with a space after it draws the line of today (see
+[Titles and sections](#titles-and-sections) and [Settings](#settings)). A
+`todayMarker` line with another value keeps them too.
+
+[fixture: directives/after-statement-blanks-dropped] [fixture:
+directives/line-end-section-run-kept] [fixture:
+directives/line-end-tick-interval-run-kept] [fixture:
+directives/line-end-today-marker-run-kept] [fixture:
+directives/line-end-today-marker-other-value-run-kept]
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
@@ -2085,9 +2101,10 @@ stay. Removing spaces and tabs after a final U+2028 or U+2029 leaves the drawing
 unchanged under
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those spaces
-and tabs at the line end. Mermaid.js records the separator as a character of the
-title or format in the Db. A single space before it is inside the value, so
-removing it changes recorded text outside that end-trimming exception.
+and tabs at the line end. A single space before U+2028 or U+2029 at the end of a
+title stays because removing it changes the drawing in every version that
+counts; in a date format, that space stays as written; in an axis format, it
+stays because removing it changes the drawing in every version that counts.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format]

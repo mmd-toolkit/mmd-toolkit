@@ -5,9 +5,8 @@ Japanese version: [xychart.ja.md](./xychart.ja.md)
 How prettier-plugin-mmd formats an XY chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. An XY chart is a header followed by
-statements, which need no separator and may share a line. Most of the whitespace
-in it is not in the Db, so most rules choose a form; but whether two units of a
-text without quotes touch is in the reading, and the rules say where.
+statements, which need no separator and may share a line. The rules below set
+the whitespace between units of unquoted text.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -242,7 +241,11 @@ A header after the first stands on a line of its own, and none is dropped: a
 later header with an orientation changes the orientation. A later header without
 one changes nothing and is kept too. A header with a comment or directive in its
 gap keeps that line break and aligns its continuation one level inside the
-header (see [Multi-line statements](#multi-line-statements)).
+header (see [Multi-line statements](#multi-line-statements)). A comment takes
+the rest of its line, as a line comment does in Prettier, so `horizontal` after
+a comment line stays on its line: with `horizontal` on the line of the comment
+(`xychart %% c horizontal`), every version that counts that accepts the header
+`xychart` draws another figure, since the comment takes `horizontal`.
 
 [fixture: header-and-orientation/plain-header] [fixture:
 header-and-orientation/beta-header-kept] [fixture:
@@ -319,7 +322,7 @@ xychart horizontal
 A text without quotes (a title, the title of an axis or of a plot, a category)
 is made of units: a run of letters, a run of digits, or one of `-`, `_`, `.`,
 `+`, `=`, `*`, `&`, and `#`. The whitespace between units is not in the Db
-(`title Two   words` and `title Two words` have the title `Twowords`), so a run
+(`title Two   words` and `title Two words` have the title `Twowords`), and a run
 of whitespace becomes one space. Units that touch keep touching, because whether
 they touch is in the reading: a keyword is a keyword only where no character of
 a word follows it, so `x-axis Title1 --> 5` has the title `Title` and the range,
@@ -355,7 +358,7 @@ text-units/directive-inside-a-category-word]
 The spaces and tabs after a text at the end of a line are dropped: Prettier
 removes spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them. The
-whitespace at the other ends of a text is dropped too: it is not in the Db.
+whitespace at the other ends of a text is dropped too.
 
 [fixture: text-units/whitespace-at-the-ends-dropped]
 
@@ -712,9 +715,7 @@ with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this depth when the `{` stands on the `accDescr` line: it puts the closing
 line at the level of the opening line, as Prettier prints the closing line of a
 block. A block that is not closed runs to the end of the text without adding a
-`}`: mermaid.js reads no text for it, and a `}` that the printer wrote would
-make the block a description (`accDescr {` and `abc` at the end of the text have
-an empty description in the Db, and the same with a `}` have `abc`).
+`}` because adding it changes the accessible text in every version that counts.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
@@ -800,9 +801,9 @@ xychart
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that finishes
-reading the block draws a description with the spaces or tabs at the end of a
-line of text differently from one without them, so they stay as written (see
+Every version that finishes reading the block draws a description with the
+spaces or tabs at the end of a line of text differently from one without them,
+so they stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -810,13 +811,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops the other whitespace at the end of the last
+line of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:
@@ -1209,8 +1206,9 @@ xychart
 
 The frontmatter is formatted as YAML by Prettier, as in the other diagrams (see
 [Frontmatter YAML](./flowchart.md#frontmatter-yaml)); a frontmatter that is no
-valid YAML stays as written. The title and the orientation setting of the
-frontmatter are in the Db, and the printer does not touch their values.
+valid YAML stays as written. The title value of the frontmatter stays as
+written; its orientation setting stays because changing it changes the drawing
+in every version that counts.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/orientation-setting] [fixture:

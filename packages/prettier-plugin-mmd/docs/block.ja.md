@@ -8,9 +8,12 @@ prettier-plugin-mmd がブロック図をどう整形するかを説明します
 各規則でその条件を説明します。
 ブロック図は、ヘッダーと、区切りのいらない文でできています。
 改行は空白と同じなので、1 行に何個でも文を書け、文は複数行にわたれます。
-空白の多くは Db に入らないので、多くの規則は形を選ぶものです。
-ブロック矢印、`style`、`class` の空白は Db に入るので、
-その箇所は各規則で説明します。
+普通の空白は、以下の各規則の形に整形します。
+ブロック矢印の方向の空白は、変えると対象にするどの版でも図が変わるので、
+書かれたまま残します。
+`style` の空白は、その規則の形に整形します。
+`class` の id の空白は、変えると対象にするどの版でも図が変わるので、
+書かれたまま残します。
 
 各規則では、整形前のテキストと、プラグインが出力するテキストを、例で示します。
 例はテストが確かめる fixture で、各例の上のリンクはそのファイルへのものです。
@@ -184,15 +187,12 @@ mermaid.js の文書もそう書いているためです（`a b c`、`a["A label
 `Start(("Start")) space:2`）。
 ノードを 1 行ずつに分けると、その行が見えなくなり、
 列の数を `columns` の文から数えなおすことになります。
-[印字する形の決め方](./printed-form.ja.md)の規則は、この形を与えません。
-リリース済みの形は、
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-のとおり、決めるまでそのままです。
+1 行に並んだノードと `space` の連なりは、その行に残します。
 
 [fixture: rows/documentation-row-with-widths] [fixture: rows/space-in-a-row]
 
-そのため、1 行にあるノードの文（幅、形、辺も含む）と `space` の連なりは、
-その行に残し、文の間は空白 1 つにします。
+1 行にあるノードの文（幅、形、辺も含む）と `space` の連なりは、その行に残し、
+文の間は空白 1 つにします。
 連なりの中の 2 つの文の間の改行は、書かれた場所に残し、空行は 1 つにします。
 それ以外の文は自分の行に置きます。
 `columns` の文、composite の見出し、`end`、`classDef`、`class`、`style`、
@@ -400,7 +400,7 @@ block-beta
 
 `columns` の後には、その数か `auto` を、空白 1 つで続けます。
 間に書かれた空白（タブ、改行）はどれも同じです。
-mermaid.js はそこのどの空白も同じに読むので、形は 1 行になります。
+mermaid.js はそこのどの空白も同じに読み、形は 1 行になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードとその後ろのものの間に空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
@@ -502,7 +502,7 @@ mermaid.js は向きの後の空白と、
 `( up)` の向きは ` up`）、そこの空白は Db に入ります。
 `,` がないことも Db に入ります（`(rightdown)` の向きは `right` と `down`
 です）。
-`,` の後の空白はどの向きにも入らないので、空白 1 つにします。
+`,` の後の空白はどの向きにも入らず、空白 1 つにします。
 `(right,down)` と `(right, down)` は `(right, down)` になります。
 規則 1 も、コンマの後ろに空白 1 つを与えます。
 詳しくは [記号の横の空白](./printed-form.ja.md#1-記号の横の空白)
@@ -528,11 +528,12 @@ mermaid.js は向きの後の空白と、
 を拒否するからです。
 最初の方向の前、`,` の前、`)` の前では、コメント行とディレクティブの行は、
 第 1 列か字下げされた、書かれた位置のままで、次の行も字下げしません。
-そこの空白は Db にあるからです（上を参照）。
-`,` の後では、そこの空白はどの方向にも入らないので、
-コメント行やディレクティブの行と次の行を 1 段深く置きます。
+`,` の後では、コメント行やディレクティブの行と次の行を 1 段深く置きます。
 方向の行にあるディレクティブは、`(` の後、`,` の前、`)` の前では、
-そこの空白が Db にあるので、接しているか離れているかを書かれたまま残します。
+周りの空白を保ち、接しているものは接したままにします。
+その空白を除いたり、接したディレクティブを離したりすると、
+対象にするどの版でも図が変わるためです。
+離れたディレクティブは、書かれた隙間を保ちます。
 `(right %%{x}%%, down)` と `(right%%{x}%%, down)` はそのままです。
 `,` の後では、隙間をディレクティブがないものとして印字し、
 ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
@@ -680,14 +681,7 @@ mermaid.js の文書は矢印 `-->` を 9 回、`--` を 1 回書きます。
 詳しくは [矢印の長さ](./compatibility.ja.md#矢印の長さ) を参照してください。
 そのため[規則 3](./printed-form.ja.md#3-綴り)が、
 この種類の線に最短の形を与えます。
-ほかの種類の線（`---`、`-.->`、`==>`、`<-->`、`--x`、`--o`、`~~~`、`-.-`）は、
-どの長さでも書きません。
-そのため[印字する形の決め方](./printed-form.ja.md)の規則は、
-フォーマッタが短くする線（`-----`、`-..->`、`====>`、`<--->`、
-`-..-`）の長さを与えません。
-リリース済みの版が印字する最短の形は、
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-のとおり、決めるまでそのままです。
+線 `-----`、`-..->`、`====>`、`<--->`、`-..-` は、最短の形で印字します。
 `<` で始まる線は、何で終わっても短くします。
 対象にする版が同じに描くからです（`<---x` は `<--x`、`<====` は `<===`）。
 `<` のない、`x` か `o` で終わる矢印は書かれたままにします。
@@ -711,8 +705,7 @@ Db が保つその id のテキストだからです。
 [fixture: edges/edge-with-shapes]
 
 辺の連鎖 `A --> B --> C` は 1 つの文で、1 行に印字します。
-mermaid.js はそれを正しく読まず、Db が最後より前のすべてのノードを落としますが、
-`A --> B` と `B --> C` に分けると別の Db になります。
+`A --> B` と `B --> C` に分けると、対象にするどの版でも図が変わるためです。
 印字は連鎖を mermaid.js より良く読むことはしません。
 それは lint の規則の仕事です。
 
@@ -756,8 +749,7 @@ block-beta
 
 `classDef`、`style`、`class` の後には、空白 1 つ、クラスの名前か id、
 空白 1 つを置きます。
-キーワードの後と最初のスタイルの前の空白は Db に入らないので、
-空白 1 つにします。
+キーワードの後と最初のスタイルの前の空白は Db に入らず、空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードとその後ろのものの間と、続く値の間に空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字し、
@@ -931,7 +923,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [test: a no-break space between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [test: U+2003 between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 
-`class` 文のクラス名は語として読むので、
+`class` 文のクラス名は語として読み、
 中の空白とタブの連なりは空白 1 つにして印字します。
 `class A c   d` は `class A c d` と印字します。
 この節の初めに書いたとおり、Db は変わりますが、
@@ -958,9 +950,9 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
 
 最初のスタイルが空白だけのとき、たとえば `classDef c ,fill:#f00` では、
-Db の最初のスタイルは空で、`,` の前の空白はどのスタイルにも属しません。
-そのためスタイルは最初の `,` から始まるものとして扱い、
-その空白は 1 つの空白にし、`,` とそれ以降は書かれたとおりに出力します。
+空の最初のスタイルを除くと 11.17.2、12.0.0、12.3.0 で SVG が変わるので、
+残します。
+`,` の前の空白は 1 つにし、`,` とそれ以降は書かれたとおりに出力します。
 
 [fixture: styles/styles-with-a-leading-comma]
 [corpus fixture: block/db-class-def-leading-comma]
@@ -1024,9 +1016,8 @@ block-beta
 ```
 
 クラス名が複数ある `class` は、書かれたまま印字します。
-`class A x,y` はそのまま残します。
-`x, y` と書くと、`x, y` という名前の 1 つのクラスになり、
-`x,y` という名前の 1 つのクラスとは別のクラスになるので、Db が変わります。
+`class A x,y` は、コンマの後に空白を入れると対象にするどの版でも図が変わるので、
+そのまま残します。
 詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)
 を参照してください。
 
@@ -1069,7 +1060,8 @@ mermaid.js が最初の `;` を取り除くためです。
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
 `classDef c fill:red;;` と `style A fill:red;` は、
-最後のセミコロンを削除すると Db が変わるので残します。
+最後のセミコロンを削除すると 11.17.2、12.0.0、12.3.0 で SVG が変わるので、
+残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1121,14 +1113,26 @@ composite の見出しの中の改行もそうです。
 改行は空白 1 つに置き換えます。
 ほかの図も同じ規則で文の行をつなぎます（[複数行の文](./xychart.ja.md#複数行の文)
 を参照）。
-node/shape/width と辺の部分、`columns` の文、class/style の先頭、
-composite の見出しなどの構造隙間では、注釈類の改行を保ちます。
+node、shape、width、辺の部分、`columns` の文、class と style の先頭、
+composite の見出しなどの構造隙間では、コメント行の改行を残します。
+コメントは行の終わりまでを取るので、その後ろの部分は次の行に置きます。
+Prettier も、行コメントの後ろのものを次の行に印字します（`x = a +`、行コメント、
+`b;` は、`b` をコメントの次の行に印字します）。
+コメントの行に後ろの部分を続けると、数える版のすべてで、
+`block: %% head G["group"]`、`columns %% count 2`、`A %% shape ["x"]`、
+`A --> %% target B`、`A %% w :2` は別の図を描き、`class %% ids A hot`、
+`style %% styled id A fill:red`、
+`classDef %% class name hot fill:blue` は拒否されます。
 後続の部分と独立した注釈類行は、ノードの行や composite の内側でも、
 その文より 1 段深くそろえます。
-各隙間の最初の行の末尾、指令の内部全体、値の範囲全体を保ちます。
+引用符の中のテキストが複数行にわたるときは、その行のまま残します。
+数える版のすべてで、`["first`、改行、
+` raw"]` は `["first raw"]` と別の図を描くからです。
+各隙間の最初の行の末尾と指令の内部全体を残します。
 block-arrow の方向は、`,` の後の空白を除いて原文のままです。
 
 [fixture: multi-line-statements/structural-trivia-continuations]
+[fixture: multi-line-statements/comment-line-before-width-kept]
 [test: block: a-run-of-spaces-after-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
 [test: block: a-space-before-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
 [test: block: a-run-of-spaces-around-the-colon-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
@@ -1743,9 +1747,8 @@ state と ER は、その行を書かれたまま残します（`b`、U+2028、`
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 が、U+2028 か U+2029 を除いてコメント行を自分の行に置く形を与えます。
 上の表でそれを落とす行の形です。
-それ以外ではこの形を与える決まりはなく、上の条件が述べるリリース済みの形は、
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-のとおり、決めるまでそのままです。
+それ以外では、上の条件のとおり、U+2028 か U+2029 を残すか落とし、
+行を別々に置くか一緒に残します。
 そのような行で、その行でコンマが続く色（空白、タブ、
 フォームフィードを挟んでもです）と、行の規則が無視する `;` が続かない、
 最後の行の最後の色は、小文字にします。

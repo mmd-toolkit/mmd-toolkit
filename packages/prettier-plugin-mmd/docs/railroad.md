@@ -202,12 +202,10 @@ formats on a line of its own (`a(); b()` in JavaScript becomes two lines), as
 examples in the documentation of mermaid.js write one statement on each line (a
 rule may span lines). Rule 1 gives the `;` that ends a rule: its table has the
 row of a `;` that ends a statement, which Prettier prints without whitespace
-before it (`a ;` is printed `a;`). The 14 examples write ` ;` with a space
-before it, which does not change this, since rule 3 decides spellings and rule 1
-decides the whitespace beside a mark. All four dialects require the last
-terminator too. ABNF terminators must be followed immediately by LF or EOF:
-`; note` is a comment and cannot replace a terminator. Keep such a comment and
-the real terminator on their original sides of the line break. Shared semicolon
+before it (`a ;` is printed `a;`). All four dialects require the last terminator
+too. ABNF terminators must be followed immediately by LF or EOF: `; note` is a
+comment and cannot replace a terminator. Keep such a comment and the real
+terminator on their original sides of the line break. Shared semicolon
 protection takes precedence.
 
 [fixture: railroad/statements-one-per-line/abnf-terminator]
@@ -281,8 +279,8 @@ Rule 1 gives the spaces: Prettier prints the `=` that gives a name its value
 with one space on each side (`function f(a=1) {}` is printed
 `function f(a = 1) {}`), and another mark between two things, as the `<-` of
 PEG, in the same way. IR and ABNF keep `=`, EBNF prints `::=` as `=`, and PEG
-keeps `<-`. Both EBNF forms have the same Db, and the examples in the
-documentation of mermaid.js write `=` 35 times and `::=` never (see
+keeps `<-`. The examples in the documentation of mermaid.js write `=` 35 times
+and `::=` never (see
 [Other spellings of a keyword or of a punctuation mark](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Compound delimiters remain whole tokens.
 
@@ -347,7 +345,10 @@ railroad-peg-beta
 
 EBNF bars use `a | b`; ABNF and PEG slashes use `a / b`. One ordinary space on
 each side, as Prettier prints an operator between two things. Keep their order
-and hierarchy; IR choice calls follow Calls.
+and hierarchy; IR choice calls follow Calls. Swapping two EBNF choice
+alternatives, two ABNF choice alternatives, two PEG choice alternatives, or two
+arguments of an IR `choice` call changes the drawing in every version that
+counts.
 
 [fixture: railroad/choices/abnf-slashes]
 
@@ -389,8 +390,7 @@ railroad-peg-beta
 
 Keep the presence of each optional comma at each sequence boundary. A comma has
 no ordinary space before it and one after it; adjacency has one space. Mixed
-comma and adjacency forms stay mixed. Adding or removing commas can keep the Db,
-but the commas are kept as written.
+comma and adjacency forms stay mixed.
 
 [fixture: railroad/ebnf-sequences/adjacency]
 
@@ -449,10 +449,7 @@ railroad-peg-beta
 Compact ordinary gaps inside EBNF `(expr)`, `[expr]` and `{expr}`, ABNF `(expr)`
 and `[expr]`, and PEG `(expr)`. Keep every delimiter, including nested and
 singleton groups. This chooses tight inner edges while preserving the source
-structure even where removing a group would keep the Db. None of the examples in
-the documentation of mermaid.js writes a group that holds a single term that is
-not a choice, or only another group, so [rule 3](./printed-form.md#3-a-spelling)
-gives no form for it and keeps the delimiters as written.
+structure even where removing a group would keep the Db.
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -494,15 +491,12 @@ railroad-peg-beta
 ### Postfixes
 
 Attach AST postfix `?`, `*` and `+` to their operand in EBNF and PEG. Keep the
-EBNF chain order and the single PEG suffix. Swapping the two postfixes of
-`"chain" * +` gives another Db in the pinned version. EBNF special-sequence
-priority is already represented by the AST: question marks inside its raw leaf
-are not reinterpreted as postfixes. Attached operators stay, without replacing
-them with calls or groups. In EBNF the postfix `?` is printed as written too,
-though [rule 3](./printed-form.md#3-a-spelling) gives the optional brackets
-(`[reference]` for `reference ?`), which the examples in the documentation of
-mermaid.js write twice against the postfix once, and which every version that
-counts draws the same.
+EBNF chain order and the single PEG suffix. Swapping two successive EBNF postfix
+operators changes the drawing in every version that counts. EBNF
+special-sequence priority is already represented by the AST: question marks
+inside its raw leaf are not reinterpreted as postfixes. Attached operators stay,
+without replacing them with calls or groups. In EBNF the postfix `?` is printed
+as written too.
 
 [fixture: railroad/postfixes/ebnf-chain]
 
@@ -557,8 +551,7 @@ railroad-peg-beta
 ABNF retains every count and star as written, including leading zeroes, exact
 counts, omitted lower or upper bounds, zero, optional bounds and large integers.
 Compact only the ordinary gap between a complete repeat and its primary. Do not
-fill omitted bounds or replace the repeat with an optional group. Db equality
-does not justify reprinting rounded numbers.
+fill omitted bounds or replace the repeat with an optional group.
 
 [fixture: railroad/repeats/abnf-large]
 
@@ -580,9 +573,9 @@ railroad-abnf-beta
 
 ABNF numeric values remain one source span, including base-letter case, digits,
 leading zeroes, dots and hyphens, even when digits do not fit the stated base.
-The published terminal is raw text, so normalization can change the Db. A
-trailing reference outside the span remains a separate sequence member, as in
-`%x42 Z`.
+Changing the case of the numeric base letter or hexadecimal digits, or changing
+leading zeroes, changes the drawing in every version that counts. A trailing
+reference outside the span remains a separate sequence member, as in `%x42 Z`.
 
 [fixture: railroad/numeric-values/abnf-spellings]
 
@@ -610,8 +603,8 @@ one space after it (`f(a,b)` is printed `f(a, b);`). mermaid.js rejects a space
 before the `(` of a call in a C4 diagram (see
 [Rejected inputs](./c4.md#rejected-inputs)). Call layout follows
 [Long lines](#long-lines). Retain empty quoted arguments, nested calls and
-singleton sequence/choice calls. A singleton call is kept even when collapsing
-it would keep the Db; trailing commas are not added.
+singleton sequence/choice calls. Trailing commas are not added because every
+version that counts rejects the changed form.
 
 [fixture: railroad/calls/ir-all]
 
@@ -654,7 +647,7 @@ railroad-beta
 EBNF exception `-` has one ordinary space on each side. Preserve left
 association and the right primary. A hyphen already inside an Identifier stays
 there. This spacing is necessary because `left-right` names one reference while
-`left - right` is an exception and has a different Db.
+`left - right` is an exception and has a different drawing.
 
 [fixture: railroad/exceptions/ebnf-hyphenated-name]
 
@@ -676,8 +669,6 @@ Keep the entire EBNF special-sequence source span, including both question
 marks, exterior whitespace, quotes, backslashes and physical continuation
 columns, with a run of spaces and tabs inside the text printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-Trimming just its edges may keep the Db, but preserving the authored text avoids
-a second lexical interpretation.
 
 [fixture: railroad/special-sequences/ebnf-content]
 
@@ -701,8 +692,9 @@ string printed as one space, so a string of spaces and tabs only becomes one
 space. The name of a rule holds no whitespace, so a nonterminal whose string
 holds a run refers to no rule, and the string is printed like any other. An
 empty quoted IR argument is a value and mermaid.js rejects an empty call, so the
-empty string stays. Characters that look like hidden forms or comments belong to
-string values in the Db, so removing them changes the Db.
+empty string stays. Characters that look like hidden forms or comments stay in
+string values, because removing them changes the drawing in every version that
+counts.
 
 [corpus fixture: railroad/ir-db-empty-strings] [corpus fixture:
 railroad/ir-error-empty-call] [corpus fixture:
@@ -715,8 +707,8 @@ between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
 backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read; ABNF allows double quotes only and treats
-backslash as ordinary text. Trimming content or using the wrong escape model
-changes the Db.
+backslash as ordinary text. Treating an ABNF backslash as an escape changes the
+drawing in every version that counts.
 
 [fixture: railroad/quotes/ir-single-quote-sensitive-kept] [fixture:
 railroad/quotes/ebnf-single-quote-sensitive-kept] [fixture:
@@ -944,8 +936,9 @@ assignment/choice/sequence/complete-repeat/primary/group; PEG
 assignment/choice/sequence/prefix/suffix/group. Use each gap's ordinary spacing
 rule, with IR calls laid out structurally as in [Long lines](#long-lines). Do
 not split names, compound assignments, repeat components or numeric values.
-Comments, directives, hidden boundaries and semicolon protection keep their
-original breaks, since joining them can change acceptance or the Db.
+Comments keep their original breaks because every version that counts rejects
+the changed form when they are joined; directives, hidden boundaries and
+semicolon protection keep their original breaks.
 
 [fixture: railroad/component-newlines/abnf-components]
 
@@ -1008,10 +1001,9 @@ railroad-peg-beta
 
 Keep physical newlines, internal blank lines and continuation columns inside
 strings and EBNF special sequences. These values are indivisible atoms and gain
-no structural indentation on their later lines. Reflowing or reindenting these
-contents can change the Db, including PEG predicate labels. Description body
-indentation and exterior edges use the shared description rule. A separate `}`
-aligns with its statement.
+no structural indentation on their later lines. PEG predicate labels also stay
+as written. Description body indentation and exterior edges use the shared
+description rule. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -1331,31 +1323,22 @@ gives this level: mermaid.js reads these lines without their indentation, so
 they are lines inside a block, one level deeper than the line that opens it.
 Keep line breaks and interior blank lines, and the whitespace at the end of each
 line of text except the last one; a line of whitespace only becomes an empty
-line. Rule 1 gives the end of a line the form none, and neither the Db of the
-pinned version nor the figure of a version that counts changes without the
-spaces and tabs at the end of a line of text (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the released version keeps
-them as written, which rule 1 does not give. The released version keeps them as
-written also in the places where they meet another rule, which
+line. The formatter keeps the spaces and tabs at the end of a line of text as
+written. The formatter keeps them as written also in the places where they meet
+another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
-them in the value and joining two lines changes the description, and the row
-Blank lines of rule 1 gives the empty lines among them: a run of them becomes
-one, and none stands at the start or the end of the block. The released version
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written, which that row does not give. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. A separate `}`
+without them. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written, and drops it at the end of the last line
+of text. Rule 1 keeps the line breaks between the lines of text, since
+mermaid.js keeps them in the value and joining two lines changes the
+description. The formatter keeps a run of empty lines and the empty lines at the
+start and the end of the block as written. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. A separate `}`
 aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
@@ -3091,15 +3074,14 @@ Follow the shared host policy: read physical CR/CRLF as LF and emit the
 configured LF, CRLF or CR, even inside values, hidden text and frontmatter.
 Leading BOM follows the host removal/restoration limit. LS/PS/NBSP/BOM are not
 ordinary native gap whitespace; retain them where strings, special sequences or
-native line comments own them. The Db that mermaid.js produces includes U+2028,
-U+2029, NBSP and BOM in string values. Replacing them with an ordinary space or
-LF changes those values, outside the exception for runs of spaces and tabs, so
-strings keep these characters. Shared common-value edges still trim Notation
-whitespace. This follows native lexical ownership rather than converting Unicode
-separators into structural newlines. For a nonempty one-line accessibility
-value, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space after the key colon, and removes the spaces and tabs at the end of the
-line, so the value loses its trailing padding.
+native line comments own them. In strings, replacing NBSP with an ordinary space
+changes the SVG in every version that counts, and replacing BOM changes the
+drawing in every version that counts. Shared common-value edges still trim
+Notation whitespace. This follows native lexical ownership rather than
+converting Unicode separators into structural newlines. For a nonempty one-line
+accessibility value, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space after the key colon, and removes the spaces and tabs at the end
+of the line, so the value loses its trailing padding.
 
 [corpus fixture: railroad/ebnf-line-string-values] [corpus fixture:
 railroad/ir-space-string-values]
@@ -3152,9 +3134,9 @@ Output (escaped): `"railroad-ebnf-beta\n  r = ? cr\n continuation ?;\n"`.
 
 Keep source order and every occurrence: rules, alternatives, duplicate names,
 forward/undefined references, repeated metadata and empty resets. Keep calls,
-groups, repeats and complete predicate operands from the AST. Sorting or
-deleting overwritten/empty metadata can change the Db; equal normalized
-singleton forms do not justify rebuilding the source from the Db.
+groups, repeats and complete predicate operands from the AST. Sorting the rules
+changes the drawing in every version that counts; deleting an empty metadata
+reset changes the accessible text in every version that counts.
 
 [fixture: railroad/source-order/abnf-duplicates]
 
