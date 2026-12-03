@@ -155,9 +155,11 @@ A form that the rules of [How the printed form is decided](./printed-form.md)
 would give is not printed where one of the
 [versions that count](#versions-of-mermaidjs-that-count) rejects it, draws it
 differently, or reads it differently, changing the Db in a way that no kind of
-exception allows. This table lists each such form: the form that stays as
-written, the form that the rules would print, the rule that would give it, the
-versions that count for its diagram type and need the kept form, and a fixture.
+exception allows. This table lists each such form that only some of the versions
+that count need: the form that stays as written, the form that the rules would
+print, the rule that would give it, the versions that count for its diagram type
+and need the kept form, and a fixture. A form that every version that counts for
+its diagram type needs has no row: the document of the diagram type says so.
 Where the rules give no other form, the column of the form that the rules would
 print holds the other form that was run instead, and the rule column says none.
 The diagram column links to the rules of the diagram type, which give the reason
@@ -5241,9 +5243,9 @@ drawn by other versions of mermaid.js. So a spelling is also kept as written
 where one of the [versions that count](#versions-of-mermaidjs-that-count)
 rejects the form that would be printed or draws it differently.
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
-lists each such form, and
+lists each such form that only some of those versions need, and
 [Versions of mermaid.js that count](#versions-of-mermaidjs-that-count) lists
-them for each diagram type.
+them for each diagram type. A form that every one of them needs has no row.
 
 Each kind was compared with mermaid.js 12.3.0 before the printer wrote its form.
 For each example that holds the spelling, the example was written again in the
