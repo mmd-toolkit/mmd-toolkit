@@ -3379,15 +3379,15 @@ A directive that holds a U+2028 or a U+2029 and that a `}%%` closes, such as
 that holds none is (see
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is)). In the
 `accTitle:` and `accDescr:` lines of a use case diagram, in the text of an
-ishikawa node, and in the text of a treeView node, it is printed as such a
-directive: one space before it, and the spaces and tabs after it left out, so
-that the second formatting prints what the first did. `accTitle: T`, a tab,
-`%%{x`, a U+2029, `y}%%`, and two spaces is printed `accTitle: T %%{x`, a
-U+2029, and `y}%%`. It is so beside other directives too: after a directive that
-a U+2028 cuts, and before one that holds a `;` or a line break. A directive that
-a U+2028 or a U+2029 cuts leaves the rest of its text, `}}%%` for `%%{init: {`,
-a U+2028, and `}}%%`, in the text of the line: the line keeps the run before it,
-and the spaces and tabs after it are left out.
+ishikawa node, and in the text of a treeView node, it is printed as a directive
+that holds none is: the line is printed as the same line with `%%{x}%%` in its
+place, and the directive stays as written, so that the second formatting prints
+what the first did. `accTitle: T`, a tab, `%%{x`, a U+2029, `y}%%`, and two
+spaces is printed `accTitle: T %%{x`, a U+2029, and `y}%%`, as `accTitle: T`, a
+tab, `%%{x}%%`, and two spaces is printed `accTitle: T %%{x}%%`. A directive
+that a U+2028 or a U+2029 cuts leaves the rest of its text, `}}%%` for
+`%%{init: {`, a U+2028, and `}}%%`, in the text of the line: the line keeps the
+run before it, and the spaces and tabs after it are left out.
 
 [test: usecase accTitle: a tab before a closed directive that holds a U+2029,
 two spaces after it] [test: usecase accTitle: U+00A0 before a closed directive
@@ -3408,8 +3408,13 @@ node: a closed directive that holds a U+2028, a space, a directive that holds a
 semicolon, two spaces after it] [test: treeView node: a closed directive that
 holds a U+2029, a tab, a directive that holds a line break, two spaces after it]
 [test: usecase accDescr: a closed directive that holds a U+2028, a space, a
-directive that holds a semicolon, a tab after it] [test: treeView node: two
-spaces before a directive that a U+2028 cuts, two spaces after it]
+directive that holds a semicolon, a tab after it] [test: usecase accTitle: two
+spaces before a closed directive that holds a U+2028, two spaces, an ordinary
+directive, two spaces after it] [test: ishikawa root node: two spaces before a
+closed directive that holds a U+2028, two spaces, an ordinary directive, two
+spaces after it] [test: treeView node: two spaces before a closed directive that
+holds a U+2029, a tab, an ordinary directive, two spaces after it] [test:
+treeview: a directive that holds U+2028 is no directive over lines]
 
 ## Runs of whitespace in a text that are drawn the same
 

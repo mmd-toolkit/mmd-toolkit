@@ -47056,8 +47056,8 @@ describe("the gaps after the colon of a timeline event whose next text holds a s
 /**
  * A directive that holds a U+2028 or U+2029 and a `}%%` closes is removed whole
  * by mermaid.js, and the lines that the line-end rules read (a usecase
- * accessibility line, an ishikawa node, a treeView node) print it as one that
- * holds none: one space before it and nothing after it, so that the second
+ * accessibility line, an ishikawa node, a treeView node) print the line as the
+ * same line with a directive that holds none in its place, so that the second
  * formatting prints what the first did (docs/compatibility.md, Directives that
  * hold a line break or a semicolon). One that a U+2028 cuts leaves text after
  * it, and the line keeps the run before it.
@@ -47124,6 +47124,21 @@ describe("a closed directive that holds a U+2028 or U+2029 ends a line that the 
       "usecase-beta\naccDescr: T  %%{x\u2028y}%% %%{init: {a;b}}%%\t\nactor a\n",
       "usecase-beta\n  accDescr: T %%{x\u2028y}%% %%{init: {a;b}}%%\n  actor a\n",
     ],
+    [
+      "usecase accTitle: two spaces before a closed directive that holds a U+2028, two spaces, an ordinary directive, two spaces after it",
+      "usecase-beta\naccTitle: T  %%{x\u2028y}%%  %%{x}%%  \nactor a\n",
+      "usecase-beta\n  accTitle: T %%{x\u2028y}%% %%{x}%%\n  actor a\n",
+    ],
+    [
+      "ishikawa root node: two spaces before a closed directive that holds a U+2028, two spaces, an ordinary directive, two spaces after it",
+      "ishikawa\nR  %%{x\u2028y}%%  %%{x}%%  \n  A\n",
+      "ishikawa\n  R %%{x\u2028y}%% %%{x}%%\n    A\n",
+    ],
+    [
+      "treeView node: two spaces before a closed directive that holds a U+2029, a tab, an ordinary directive, two spaces after it",
+      "treeView-beta\nR  %%{x\u2029y}%%\t%%{x}%%  \n  a\n",
+      "treeView-beta\n  R %%{x\u2029y}%% %%{x}%%\n    a\n",
+    ],
   ])(
     "prints %s as a directive that holds none",
     async (_name, input, output) => {
@@ -47141,11 +47156,6 @@ describe("a closed directive that holds a U+2028 or U+2029 ends a line that the 
       "ishikawa root node: two spaces before a directive that a U+2028 cuts, two spaces after it",
       "ishikawa\nR  %%{init: {\u2028}}%%  \n  A\n",
       "ishikawa\n  R  %%{init: {\u2028}}%%\n    A\n",
-    ],
-    [
-      "treeView node: two spaces before a directive that a U+2028 cuts, two spaces after it",
-      "treeView-beta\nR  %%{init: {\u2028}}%%  \n  a\n",
-      "treeView-beta\n  R  %%{init: {\u2028}}%%\n    a\n",
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)

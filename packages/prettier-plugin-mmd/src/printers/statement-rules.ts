@@ -573,11 +573,18 @@ export function trimmedTextEnd(
  * directive does. A directive that one cuts ends before it, so it is not in
  * the range, and what follows is text; one in the range belongs to a directive
  * that a `}%%` closes, which mermaid.js removes whole, as it removes one that
- * holds none. `"ends"`, which the layouts that have released it keep, takes
- * the separator for the end of the text, so that the line stays as written
- * where whitespace follows the directive; `"removed"` takes the directive for
- * an ordinary one, whatever follows it, so that the line is printed the same
- * with and without the whitespace after it.
+ * holds none. `"removed"` takes the directive for an ordinary one: the line is
+ * printed as the same line with `%%{x}%%` in its place, whatever follows it, so
+ * that it is printed the same with and without the whitespace after it.
+ * `"ends"` takes the separator for the end of the text, so that the line stays
+ * as written where whitespace follows the directive. The cards of a kanban
+ * board take it because the element id of a card holds the run before the
+ * directive: with one space in its place, `d-A    ` becomes `d-A ` in 11.7.0
+ * to 12.3.0 with `securityLevel: "loose"`. The title and accessibility lines of
+ * the diagram types of `common-layout.ts` and the nodes and classes of a
+ * mindmap diagram take it too, and are drawn the same with one space in its
+ * place, but for whitespace at the edge of an HTML block that the drawing
+ * ignores; nothing in the drawing keeps them as written.
  */
 export function endsWithDirectives(
   source: Source,
