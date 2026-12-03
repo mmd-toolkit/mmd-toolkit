@@ -38,6 +38,11 @@ Prettier がブロックの中の行をそう印字するためです。
 入れ子は composite の始まりと終わりを見せます。
 `block:` と `end` だけでは、深く入れ子になると始まりと終わりが見えないからです。
 ヘッダーと、その前のコメント行は、前に空白が書かれていても 1 列目に置きます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+コメントを[フローチャート](./flowchart.ja.md#コメント)と同じに 1
+列目に置きます。
+後に続くヘッダーと同じ左端から始めるので、
+何にも属さずに字下げされたようには見えません。
 1 列目のヘッダーは、字下げしたヘッダーより見つけやすくなります。
 
 [fixture: indentation/statements-one-level-deeper]
@@ -199,6 +204,9 @@ mermaid.js の文書もそう書いているためです（`a b c`、`a["A label
 空の説明ブロックです。
 `columns 3` と同じ行にある文は次の行へ移します（`columns 3 a b c` は、
 `columns 3` と、行 `a b c` になります）。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)による形です。
+[フローチャート](./flowchart.ja.md#1-行に-1-文)では、
+各文を自分の行に印字するためです。
 連なりの中の 2 つの文の間に、印字は改行を足さず、取りもしないので、
 もう一度整形しても、同じ行が見つかります。
 何行にもわたる文は例外で、[複数行の文](#複数行の文)に書いた理由で 1 行に印字し、
@@ -1025,11 +1033,17 @@ block-beta
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が無視するときに削除します。
 `:` と後の `#` の間に空白がない形です。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)による形です。
+[フローチャート](./flowchart.ja.md#セミコロン)が文を終える `;`
+を落とすためです。
 この終端を削除しても Db は変わらず、スタイルが複数でも同じです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
 削除する `;` の直前の空白も一緒に削除します。
+空白とタブについては、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+`;` の前に隙間を置きません。
+Prettier が `a ;` を `a;` と印字するためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/space-before-terminator]
 
@@ -1488,6 +1502,9 @@ Db が字下げを持たない、ブロックの中の行だからです。
 ヘッダーの後でも、2 つのノードの間でも、自分の行に置きます。
 文法がブロックを受け入れるのは、文が始まる場所です。
 mermaid.js は、どこにあってもトークンのないものとして読みます。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)による形です。
+[フローチャート](./flowchart.ja.md#1-行に-1-文)では、
+各文を自分の行に印字するためです。
 
 [fixture: empty-description-blocks/whitespace-removed]
 [fixture: empty-description-blocks/braces-touching-kept]

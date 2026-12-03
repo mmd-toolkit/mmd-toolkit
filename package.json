@@ -3,7 +3,7 @@
   "description": "Third-party tooling for the Mermaid diagram syntax (monorepo)",
   "private": true,
   "license": "MIT",
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.26.0",
   "type": "module",
   "repository": {
     "type": "git",
