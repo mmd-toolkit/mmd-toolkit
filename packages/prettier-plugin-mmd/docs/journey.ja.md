@@ -943,11 +943,7 @@ T
 mermaid.js は、これらの行を字下げなしで読み、改行を値に残すからです。
 `accDescr` ブロックでは、内部の LF 前の空白を mermaid.js が Db に保ち、
 LF 後の字下げを除きます。
-LF 前の空白をすべて除くと、連なりを空白 1 つにする範囲を超えて、
-Db の説明が変わり、対象にするどの版も別の説明の文字を SVG に入れるので、
-その空白は残します（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください）。
+その空白は、書かれたまま残します。
 
 [corpus fixture: journey/db-acc-descr-block-spaces-before-line-feed]
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
@@ -981,8 +977,7 @@ journey
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-数えるどの版も、行末に空白やタブのあるテキストの説明を、
-ない説明とは違うものとして描くので、それらは書かれたまま残ります。
+行末の空白とタブは、書かれたまま残します。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
@@ -996,7 +991,8 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 それらがなくても変わりません。
 整形器は、
 テキストの最後の行の行末のほかの空白（たとえば no-break space）を落とします。
-ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+ほかの行の行末では、no-break space と U+3000 は、
+アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab]

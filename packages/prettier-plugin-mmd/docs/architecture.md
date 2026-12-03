@@ -3907,9 +3907,8 @@ closer stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Rule 1 gives the level of the description text and
 comment lines: the Db holds no indentation of them, so they are lines inside a
 block and stand one level inside the statement. Rule 1 keeps the line breaks
-between the lines of text, since mermaid.js keeps them in the value and joining
-two lines changes the description. The formatter keeps a run of empty lines and
-the empty lines at the start and the end of the block as written. Directives and
+between the lines of text. The formatter keeps a run of empty lines and the
+empty lines at the start and the end of the block as written. Directives and
 shared removed comment regions keep their complete source. A separate closer
 aligns with the statement; the first closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that

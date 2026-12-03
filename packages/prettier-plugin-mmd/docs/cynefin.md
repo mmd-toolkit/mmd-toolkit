@@ -639,11 +639,10 @@ of the pinned version and the figure of every version that counts are the same
 without them. The formatter keeps the other whitespace at the end of a line of
 text, such as a no-break space, as written, and drops it at the end of the last
 line of text. A block description's line breaks form part of its value in
-mermaid.js, so joining description lines with spaces changes the accessible
-text. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source. Comments/directives inside empty blocks retain their
+mermaid.js. The whitespace at the end of the last line of text is dropped where
+the closer stands on a line of its own, and is printed as one space where the
+closer follows it on that line. Directives and shared removed comment regions
+keep their complete source. Comments/directives inside empty blocks retain their
 shared layout. Native-looking text inside a value remains value text.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]

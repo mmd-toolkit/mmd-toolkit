@@ -2267,9 +2267,7 @@ flowchart LR
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Every version that counts draws a description with the spaces or tabs at the end
-of a line of text of a flowchart and of a swimlane diagram differently from one
-without them, so they stay as written (see
+The spaces and tabs at the end of a line of text stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -2278,8 +2276,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
 without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space. At the end of another line of text, the
-figure differs as it does for spaces and tabs, so it stays as written.
+line of text, such as a no-break space. At the end of another line of text, a
+no-break space and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: accessibility-lines/block-trailing-whitespace] [fixture:
 accessibility-lines/block-trailing-tab] [fixture:

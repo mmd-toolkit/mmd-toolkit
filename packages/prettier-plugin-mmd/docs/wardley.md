@@ -3716,14 +3716,13 @@ the row The end of a line of
 of the pinned version and the figure of every version that counts are the same
 without them. The formatter keeps the other whitespace at the end of a line of
 text, such as a no-break space, as written, and drops it at the end of the last
-line of text. Rule 1 keeps the line breaks between the lines of text, since
-mermaid.js keeps them in the value and joining two lines changes the
-description. The formatter keeps a run of empty lines and the empty lines at the
-start and the end of the block as written. The whitespace at the end of the last
-line of text is dropped where the closer stands on a line of its own, and is
-printed as one space where the closer follows it on that line. Directives and
-shared removed comment regions keep their complete source, including in a block
-that contains only a directive, and trivia keeps its shared continuation layout.
+line of text. Rule 1 keeps the line breaks between the lines of text. The
+formatter keeps a run of empty lines and the empty lines at the start and the
+end of the block as written. The whitespace at the end of the last line of text
+is dropped where the closer stands on a line of its own, and is printed as one
+space where the closer follows it on that line. Directives and shared removed
+comment regions keep their complete source, including in a block that contains
+only a directive, and trivia keeps its shared continuation layout.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
 lines of a description block one level inside the block, also in a block that
 holds only comment lines, as lines inside a block whose indentation the Db does
