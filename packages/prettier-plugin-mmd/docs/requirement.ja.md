@@ -2013,11 +2013,6 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 `#ABCDE` のように色でない語は、大文字小文字も残します。
-Db はスタイルのテキストを書かれたまま持つので、`#ABCDE` と `#abcde` は別の値で、
-対象にする版のうち後の版の SVG も、そのテキストを書かれたまま持つからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
