@@ -32,9 +32,10 @@ before a colon (see [Directives](./flowchart.md#directives)):
 [fixture: gitgraph/header/header-directive-before-colon-kept]
 
 A colon that a directive that is not closed follows stays too, when a statement
-follows on the next line: the directive takes the line break, so without the
-colon the statement would follow `gitGraph` directly, and the line cannot be
-split. `gitGraph:%%{x y` and `commit` on the next line stay as they are.
+follows on the next line: the form without the colon is rejected in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0. `gitGraph:%%{x y` and `commit` on the next line
+stay as they are, because the form without the colon is rejected in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
@@ -67,8 +68,8 @@ gitgraph/header-hidden-before-colon]
 Hidden gaps and protected header/body groups retain their source boundaries.
 
 A hidden form between `gitGraph` and the direction keeps the gap after it as
-written, because a hidden form consumes an immediately following line feed, and
-moving that gap can reject the input (see
+written, because moving the space after the line feed to before it produces a
+form rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
 [Hidden DIRECTIVE and line endings](../../spec/docs/diagrams/gitgraph.md#hidden-directive-and-line-endings)),
 while the gap before it is an ordinary gap: `gitGraph  %%{}%%  LR:` is printed
 as `gitGraph %%{}%%  LR:`.
@@ -163,7 +164,8 @@ to ordinary blank lines, including those beside comments. Quoted values,
 description blocks, directive/hidden interiors and retained prefixes keep their
 authored blanks because those belong to source values or lexical roles. After a
 hidden form consumes LF, keep one spare LF only when a following statement needs
-it. At the document end use one configured final newline; directly after the
+it: removing it between statements is rejected in 11.7.0, 11.17.2, 12.0.0, and
+12.3.0. At the document end use one configured final newline; directly after the
 header remove blank lines, since the header needs no EOL before its first
 statement. The blank-line and text-end rows of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these edges:
@@ -706,10 +708,11 @@ gitGraph
 
 ### Multiline values
 
-Do not wrap operations/options/values at printWidth: a visible LF can end a
-statement. Keep physical quoted lines, their continuation columns and internal
-blank lines. Description bodies use the shared indentation above; hidden
-consumed-LF gaps follow their own preservation rules.
+Do not wrap operations/options/values at printWidth: wrapping an option onto the
+next line is rejected in every version that counts. Keep physical quoted lines,
+their continuation columns and internal blank lines. Description bodies use the
+shared indentation above; hidden consumed-LF gaps follow their own preservation
+rules.
 
 [fixture: gitgraph/multiline-values/long-kept] [fixture:
 gitgraph/multiline-values/multiline-string] [fixture:

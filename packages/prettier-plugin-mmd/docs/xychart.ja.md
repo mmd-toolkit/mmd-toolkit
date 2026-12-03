@@ -494,6 +494,9 @@ xychart
 
 範囲の矢印は、前後に空白 1 つを置きます（`4000 --> 11000`）。
 接して書かれていても（`4000-->11000`）、空白がいくつあっても同じです。
+矢印は、2 つのものの間の記号の前後に空白 1 つを置く、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `x = 4000+11000` を `x = 4000 + 11000;` と印字します。
 矢印の周りの空白は Db に入りません。
 符号の有無によらず、矢印に接した数が、
 矢印の一部と読まれることもありません（`1-->-2` と `1 --> -2` は同じ範囲です）。
@@ -774,6 +777,9 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 ブロックに続く文の後のコメントは、その文のものです。
 その文は別の行に移るので、このコメントは、
 ブロックを書かれたまま残す理由になりません。
+後ろの文を別の行に置くのは、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)によります。
+[flowchart](./flowchart.ja.md#1-行に-1-文)も、別々の文を別々の行に印字します。
 
 [fixture: accessibility-statements/block-then-statement-and-comment-on-the-closing-line]
 [fixture: accessibility-statements/block-comment-and-empty-lines-kept]
@@ -978,8 +984,8 @@ title、ヘッダー、軸、プロット、アクセシビリティの行の文
 `xychart %% orientation` と次の行の `horizontal` を拒否するので、
 コメントをヘッダーの行へ移せません。
 後続の部分と独立した注釈行を、その文より 1 段深くそろえます。
-文を続ける空白は LF より前から始まる必要があるため、各隙間の最初の行の末尾と、
-その中の完全な行内の指令を保ちます。
+行内の指令の前の空白を除くと、対象にするどの版も変更後の形を拒否します。
+そのため、各隙間の最初の行の末尾と、その中の完全な行内の指令を保ちます。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
@@ -1337,7 +1343,14 @@ mermaid.js は、それをすべての規則で、
 その文字の後ろの文字列は独立した行になります。
 その行のディレクティブとコメントは、改行の後の行と同じに印字し、
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
+ディレクティブと後ろのコメントの間の空白は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は JavaScript の `x = a; /*c*/  /*d*/` を `x = a; /*c*/ /*d*/`
+と印字し、CSS でもコメントの間を同じ空白 1 つにします。
 `;` は、単独の行と同じに削除します。
+単独の `;` は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#セミコロン)も、単独の `;` を落とします。
 
 [test: xychart: a line of a semicolon, U+2029, a directive, two spaces, a comment, and an empty line at the end of the text]
 [test: xychart: a line of a semicolon, U+2028, a directive, two spaces, and a comment]

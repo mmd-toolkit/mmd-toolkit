@@ -19,7 +19,7 @@ the first statement its line, as
 [ER](./er.md#statements-one-per-line) diagrams move a statement written on the
 line of their header. A header at column one is easier to find than an indented
 one. Hidden predecessors of the flag retain their position and consumed breaks;
-moving them would end the flag opportunity.
+moving them below the header is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent] [fixture:
 pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
@@ -834,13 +834,15 @@ keeps at most one ordinary blank line between statements and none at the
 document or body edges, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that grouping
 for ordinary blank lines. Values, directives, ignored interiors, common-region
-joins and complete retained prefixes keep authored blanks: changing these can
-alter source roles or promote YAML. After a hidden form consumes LF, keep one
-spare LF only when a following statement needs it. At the document end use one
-configured final newline; directly after the header remove blank lines, since
-the header needs no EOL before its first statement. Prettier prints
-`a:\n\n\n b: 1\n\n\n` in YAML as `a:\n  b: 1\n`, removing blank lines after the
-opening key and leaving one final newline, so
+joins and complete retained prefixes keep authored blanks: removing the leading
+blank before retained YAML changes the drawing in every version that counts.
+After a hidden form consumes LF, keep one spare LF only when a following
+statement needs it: removing that LF before the following statement is rejected
+in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document end use one configured
+final newline; directly after the header remove blank lines, since the header
+needs no EOL before its first statement. Prettier prints `a:\n\n\n b: 1\n\n\n`
+in YAML as `a:\n  b: 1\n`, removing blank lines after the opening key and
+leaving one final newline, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps.
 Elsewhere apply the ordinary blank-line rules after the spare LF: collapse a run
 to one blank line and clear whitespace-only lines. The spare LF meets the
@@ -933,26 +935,28 @@ a pie chart too. Keep physical label lines, their continuation columns and
 internal blanks; description bodies follow
 [Description blocks](#description-blocks). Line breaks inside a quoted label are
 label content for mermaid.js. Do not reflow long statements at printWidth or
-wrap section components. A visible line break between a slice's quoted label,
-colon and number makes mermaid.js reject the section, so these components stay
-together even when the statement exceeds `printWidth`. Preserve insertion order,
-duplicate converted labels, prototype/numeric-looking keys, repeated/empty
-common assignments and zero/small slices; reconstructing the resolved Map can
-change the first value. Prototype-looking labels name real slices in mermaid.js,
-and numeric-looking labels keep Map insertion order. Insertion order stays
-because reordering changes the drawing in 11.17.2, 12.0.0 and 12.3.0; duplicate
-converted labels stay as written; prototype-looking keys stay because dropping
-them changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; numeric-looking
-keys keep their order because reordering them changes the drawing in 11.17.2,
-12.0.0 and 12.3.0; the last of repeated common assignments stays because
-dropping it changes the accessible text in every version that counts; an empty
-common assignment that follows a value of its keyword stays because dropping it
-changes the accessible text in every version that counts, an empty `accDescr {}`
-block only in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; zero and small slices stay
-because dropping them changes the drawing in every version that counts. Swapping
-two `title` lines changes the drawing in every version that counts. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts.
+wrap section components. A visible line break between a slice's quoted label and
+colon makes mermaid.js reject the section, and a break between the colon and
+number is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, so these components
+stay together even when the statement exceeds `printWidth`. Preserve insertion
+order, duplicate converted labels, prototype/numeric-looking keys,
+repeated/empty common assignments and zero/small slices; reconstructing the
+resolved Map can change the first value. Prototype-looking labels name real
+slices in mermaid.js, and numeric-looking labels keep Map insertion order.
+Insertion order stays because reordering changes the drawing in 11.17.2, 12.0.0
+and 12.3.0; duplicate converted labels stay as written; prototype-looking keys
+stay because dropping them changes the drawing in 11.7.0, 11.17.2, 12.0.0 and
+12.3.0; numeric-looking keys keep their order because reordering them changes
+the drawing in 11.17.2, 12.0.0 and 12.3.0; the last of repeated common
+assignments stays because dropping it changes the accessible text in every
+version that counts; an empty common assignment that follows a value of its
+keyword stays because dropping it changes the accessible text in every version
+that counts, an empty `accDescr {}` block only in 11.7.0, 11.17.2, 12.0.0 and
+12.3.0; zero and small slices stay because dropping them changes the drawing in
+every version that counts. Swapping two `title` lines changes the drawing in
+every version that counts. Swapping two `accTitle` lines, two `accDescr` lines,
+or two `accDescr` blocks changes the accessible text in every version that
+counts.
 
 [corpus fixture: pie/db-prototype-labels] [corpus fixture:
 pie/db-numeric-label-order]

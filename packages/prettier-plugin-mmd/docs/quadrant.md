@@ -97,9 +97,11 @@ directives/directive-after-the-header-then-statement] [fixture:
 directives/directive-between-two-statements-moves-with-the-next]
 
 A `;` inside a title, an accessibility text, or a description block is a
-character of the text, and stays: `title T; quadrant-1 A` is one title. An empty
-description block that stands in a title, as in `title T accDescr {}`, is part
-of the title, and stays with it.
+character of the text, and stays: `title T; quadrant-1 A` is one title; removing
+its `;` changes the drawing in every version that counts. An empty description
+block that stands in a title, as in `title T accDescr {}`, is part of the title,
+and stays with it: moving the block to its own line changes the drawing in every
+version that counts.
 
 [fixture: statements-one-per-line/semicolon-in-a-title-is-text] [fixture:
 statements-one-per-line/semicolon-in-an-accessibility-text-is-text] [fixture:
@@ -370,9 +372,9 @@ no longer arrow.
 axes/markdown-string] [fixture: axes/axis-only-one-text]
 
 An axis with the arrow and no second text, as in `x-axis L -->`, is printed with
-the arrow, after one space: mermaid.js reads it as another axis than `x-axis L`
-(the text of the left end is `L` and the arrow character), so the arrow is not
-dropped.
+the arrow, after one space: removing the arrow changes the drawing in every
+version that counts (the text of the left end is `L` and the arrow character),
+so the arrow is not dropped.
 
 [fixture: axes/arrow-only]
 
@@ -519,10 +521,13 @@ styles/styles-after-one-space] [fixture: styles/comma-after-one-space] [fixture:
 styles/style-text-as-written]
 
 `classDef` is followed by one space, the name of the class, one space, and the
-styles, which are laid out as those of a point. The grammar counts one
-whitespace character after the keyword and one after the name, and one space is
-the only form; the whitespace after the name belongs to the first style in the
-tree, and the Db drops it; more than one space becomes one.
+styles, which are laid out as those of a point. Removing the whitespace after
+`classDef` is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; the name and the
+first style are values that follow one another, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+between them, as Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;`,
+and more than one space is drawn the same in 11.7.0, 11.17.2, 12.0.0, and
+12.3.0.
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs] [fixture:

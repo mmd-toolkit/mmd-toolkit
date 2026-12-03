@@ -463,14 +463,17 @@ xychart
 ### Ranges
 
 The arrow of a range has one space on each side: `4000 --> 11000`, also where it
-was written touching (`4000-->11000`) or with more whitespace. The whitespace
-around the arrow is not in the Db, and a number touching the arrow, with a sign
-or not, is not read as part of it (`1-->-2` and `1 --> -2` have the same range).
-The documentation of mermaid.js writes the arrow with spaces. A title without
-quotes before the range follows [Text units](#text-units): it touches the range
-where it was written touching (`x-axis Title1 --> 5`), and one space apart
-otherwise, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space between values that follow one another.
+was written touching (`4000-->11000`) or with more whitespace. The arrow follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts one space
+on each side of a mark between two things: Prettier prints `x = 4000+11000` as
+`x = 4000 + 11000;`. The whitespace around the arrow is not in the Db, and a
+number touching the arrow, with a sign or not, is not read as part of it
+(`1-->-2` and `1 --> -2` have the same range). The documentation of mermaid.js
+writes the arrow with spaces. A title without quotes before the range follows
+[Text units](#text-units): it touches the range where it was written touching
+(`x-axis Title1 --> 5`), and one space apart otherwise, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between values that follow one another.
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side] [fixture:
@@ -724,6 +727,10 @@ accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
 
 A comment after the statement that follows the block belongs to that statement,
 which goes to a line of its own, and does not keep the block as it is written.
+The following statement stands on its own line under
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[flowchart](./flowchart.md#statements-one-per-line) prints separate statements
+on separate lines.
 
 [fixture:
 accessibility-statements/block-then-statement-and-comment-on-the-closing-line]
@@ -923,7 +930,8 @@ example, every version that counts rejects `xychart %% orientation` followed by
 `horizontal` on the next line, so the comment cannot move onto the header. Place
 later parts and standalone trivia lines one continuation level inside their
 statement. Preserve each gap's first line tail, including complete inline
-directives: its whitespace must start before LF for the statement to continue.
+directives: removing the whitespace before an inline directive is rejected in
+every version that counts.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
@@ -1267,7 +1275,13 @@ end of the text]
 A line of only a `;` ends at a U+2028 or U+2029, and the text after the
 character is a line of its own. A directive and a comment on that line are
 printed as on a line after a line feed, with one space between them where the
-source has whitespace there. The `;` is dropped, as on a line of its own.
+source has whitespace there. The space between the directive and the following
+comment follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints JavaScript `x = a; /*c*/  /*d*/` as `x = a; /*c*/ /*d*/`, and
+CSS uses the same single space between the comments. The `;` is dropped, as on a
+line of its own. A standalone `;` follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+[flowchart](./flowchart.md#semicolons) drops it too.
 
 [test: xychart: a line of a semicolon, U+2029, a directive, two spaces, a
 comment, and an empty line at the end of the text] [test: xychart: a line of a

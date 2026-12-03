@@ -535,7 +535,8 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 
 空白が後ろに続くと文を始める語を名前とするタスクも、
 コロンの前の空白を書かれたまま残し、ほかのタスクもそれにそろえません。
-`title:T` はタスクで、`title :T` は title なので、コロンの前に空白を置きません。
+`title:T` はタスクで、`title :T` は title です。
+コロンの前に空白を加えると対象にするどの版でも図が変わるので、空白を置きません。
 データはほかのタスクと同じように印字します（`title:T` は `title: T`
 になります）。
 語は、`dateFormat`、`axisFormat`、`tickInterval`、`includes`、`excludes`、
@@ -616,7 +617,7 @@ Prettier は、行末の空白とタブを落とすので、タスクのデー�
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags]
 [fixture: task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
-空の項目は、mermaid.js が項目の数を読むので残します。
+空の項目は、そのコンマを除くと対象にするどの版でも SVG が変わるので残します。
 `,` は残り、空の項目は何も印字しないので、`a :,1d` は `a : , 1d` になり、
 `a : 1d,` は `,` を保ちます。
 
@@ -1146,7 +1147,8 @@ mermaid.js はどの大文字小文字でも読み、Db は同じです。
 
 ヘッダーの `gantt` は小文字だけが検出され、タスクのタグは `active`、`done`、
 `crit`、`milestone`、`vert` の大文字小文字のとおりに読まれるので、
-`Done` はタグではなく、変えません。
+`Done` はタグではなく、書かれたまま保ちます。
+`done` に変えると、対象にするどの版でも図が変わるためです。
 
 [fixture: keyword-case/tags-case-kept]
 
@@ -1207,7 +1209,7 @@ click 文は、`click`、ID、部分の間に空白 1 つを置いて 1 行に�
 [fixture: click-statements/parts-over-lines-joined]
 
 ID の間の `,` は両側の ID に接します。
-空白は ID の終わりだからです。
+コンマの後に空白を加えた形は、対象にするどの版も拒否するためです。
 空の ID は残します。
 click 呼び出しの ID のテキストにある空の項目は、
 除くと対象にするどの版でも図が変わるので残します。
