@@ -46631,6 +46631,15 @@ describe("title and composite-head boundaries beside hidden forms", () => {
   })
 })
 
+describe("a comment region between a keyword and its value", () => {
+  it("gantt keeps a comment region between a tickInterval and its value", async () => {
+    await expectKept(
+      "gantt\ndateFormat YYYY-MM-DD\ntickInterval\u2028%% c\n1week\nsection S\nA : a1, 2020-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  tickInterval\u2028%% c\n1week\n  section S\n    A : a1, 2020-01-01, 1d\n",
+    )
+  })
+})
+
 describe("a comment region before a description opener", () => {
   it("gantt keeps a comment region before a description opener", async () => {
     await expectKept(

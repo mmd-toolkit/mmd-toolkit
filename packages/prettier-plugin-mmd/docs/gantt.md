@@ -1548,7 +1548,8 @@ value at the start of that line, and not one level inside as the value of a
 level inside puts before the value turns its ticks into the default ones, in
 every version that counts (see [Settings](#settings)).
 
-[fixture: multi-line-statements/tick-interval-comment-continuation-kept]
+[fixture: multi-line-statements/tick-interval-comment-continuation-kept] [test:
+gantt keeps a comment region between a tickInterval and its value]
 
 A `;` alone does not prevent joining.
 

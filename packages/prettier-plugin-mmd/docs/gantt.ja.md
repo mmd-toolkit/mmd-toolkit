@@ -1596,6 +1596,7 @@ click 文では、この改行がリンク先を保ちます。
 対象にするどの版も目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
+[test: gantt keeps a comment region between a tickInterval and its value]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
