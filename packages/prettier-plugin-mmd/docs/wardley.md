@@ -127,15 +127,17 @@ wardley-beta
 
 ### Statements one per line
 
-Put ordinary statements on separate lines and keep their required EOL.
-mermaid.js rejects a second statement after a space on the line of a statement,
-and after a U+2028 or U+2029, which is no line break, a statement on the line of
-the `{` that opens a pipeline, and a `;` after any statement but a link, a
-title, an `accTitle` line, and an `accDescr` line. A `;` after a link opens its
-label (see [Semicolon labels](#semicolon-labels)), and after one of the other
-three it is part of the text. Add no semicolon: Wardley does not use semicolons
-as statement separators. Apparent statements inside values remain value text;
-the source tree already distinguishes them.
+Put ordinary statements on separate lines and keep their required EOL: replacing
+the LF between an anchor and a component with spaces is rejected in every
+version that counts. mermaid.js rejects a second statement after a space on the
+line of a statement, and after a U+2028 or U+2029, which is no line break, a
+statement on the line of the `{` that opens a pipeline, and a `;` after any
+statement but a link, a title, an `accTitle` line, and an `accDescr` line. A `;`
+after a link opens its label (see [Semicolon labels](#semicolon-labels)), and
+after one of the other three it is part of the text. Add no semicolon: adding
+one after an anchor is rejected in every version that counts, and Wardley does
+not use semicolons as statement separators. Apparent statements inside values
+remain value text; the source tree already distinguishes them.
 
 [fixture: wardley/statements-one-per-line/statement-eol] [corpus fixture:
 wardley/line-ls-gap] [corpus fixture: wardley/line-ps-gap] [corpus fixture:

@@ -240,8 +240,8 @@ between two components is one space.
 where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
 `x = a + b;`. A required identifier exactly `title` keeps its successful
 boundary: an ordinary LF remains a continuation, while padding after a hidden
-form's consumed LF stays exact. Introducing padded `title` there can turn the
-required name into EM_TITLE.
+form's consumed LF stays exact. Adding padding before the required `title` after
+a hidden form's consumed LF is rejected in every version that counts.
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 
@@ -308,7 +308,8 @@ becomes is the form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, as Prettier
 prints `x = a +`, a line break, and `b;` as `x = a + b;`. Preserve hidden forms
 and trivia in their owned gaps, and never qualify a single reference name: a
-reference holds one identifier, and a dot with another segment is rejected.
+reference holds one identifier, and a dot with another segment is rejected in
+every version that counts.
 
 [fixture: eventmodeling/data-references/reference-padded]
 
@@ -638,7 +639,8 @@ Print each inline body from its complete source span, retaining braces or
 quotes, backslashes, padding, empty forms and native-looking text. `singleQuote`
 does not rewrite these terminals. The lexer takes the last matching same-line
 closer: apparent later frames inside that span are data, not statements.
-Trimming, requoting or splitting that text changes the raw terminal in the Db.
+Splitting an apparent later frame out of the inline body changes the drawing in
+every version that counts.
 
 [fixture: eventmodeling/inline-data/inline-braces-unchanged]
 
@@ -1722,7 +1724,8 @@ and [requirement](./requirement.md#whitespace-between-tokens) and
 line. Decide by ownership rather than trimming every physical line. Keep
 metadata values and prefixes, data interiors apart from the permitted margin
 adjustment, comment/directive tails, hidden/data closing boundaries and
-protected stretches; their whitespace can be content or determine acceptance.
+protected stretches; removing the spaces and tabs at the end of the `accTitle`
+value changes the accessible text in every version that counts.
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
@@ -1844,12 +1847,12 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 ### Quotes
 
 The printer neither adds nor removes quotes. A name has no form in quotes:
-`tf 01 evt "Alpha"` is rejected. A quote in the body of the data of a frame, in
-braces on the line or in a block of a `data` declaration, in a title, and in an
-accessibility value is a character of the text: the Db holds `{"x"}` for the
-data `{"x"}` and `{x}` for `{x}`, and `accTitle: "T"` for the title written so.
-So no text can be written with or without quotes as the same text, and none is
-changed.
+`tf 01 evt "Alpha"` is rejected in every version that counts. A quote in the
+body of the data of a frame, in braces on the line or in a block of a `data`
+declaration, in a title, and in an accessibility value is a character of the
+text: the Db holds `{"x"}` for the data `{"x"}` and `{x}` for `{x}`, and
+`accTitle: "T"` for the title written so. So no text can be written with or
+without quotes as the same text, and none is changed.
 
 [fixture: quotes/quotes-as-written]
 

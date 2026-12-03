@@ -101,10 +101,12 @@ venn-beta
 ### Indentation
 
 With spaces, one configured indentation level is at least one character, even
-with `tabWidth: 0`; `useTabs` still supplies a tab. Formatting must not change
-the Db, and one character is the smallest width that keeps the indentation's
-reading. Only implicit text needs that positive marker; the other statements
-stand at the level that `tabWidth` gives them, which is none with `tabWidth: 0`.
+with `tabWidth: 0`; `useTabs` still supplies a tab. Removing the last
+indentation character from implicit text is rejected in every version that
+counts. Only implicit text needs that positive marker: removing the space
+between its leading directives is rejected in every version that counts; the
+other statements stand at the level that `tabWidth` gives them, which is none
+with `tabWidth: 0`.
 
 [fixture: venn/indentation/tab-width-0] [fixture:
 venn/indentation/tab-width-0-leading-directive] [fixture:
@@ -294,13 +296,14 @@ that touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. A swallowed `VennIgnoredText` fragment remains
-touching its comment because detaching it can reject the input. The lexer
-swallows a preceding fragment by position, so adding or removing the gap before
-a comment can change which fragment is swallowed. A required one-character name
-that a comment already swallows is rejected, and no space is added to rescue it.
-Comment contents, including trailing spaces and U+2028/U+2029 through LF or EOF,
-stay whole; percent pairs inside values remain value text. The whitespace at the
-end of the line of a comment, which stays too, is not the form of
+touching its comment because detaching the swallowed `Q` fragment from its
+comment is rejected in every version that counts. The lexer swallows a preceding
+fragment by position, so adding or removing the gap before a comment can change
+which fragment is swallowed. A required one-character name that a comment
+already swallows is rejected, and no space is added to rescue it. Comment
+contents, including trailing spaces and U+2028/U+2029 through LF or EOF, stay
+whole; percent pairs inside values remain value text. The whitespace at the end
+of the line of a comment, which stays too, is not the form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): rule 1 leaves it
 out, as Prettier does at the end of every line. Protected gaps retain comment
 and mode boundaries.
@@ -883,12 +886,15 @@ an unclosed directive stopped by a semicolon retains its stopping boundary.
 
 For example, input `"venn-beta\nset A[style:#x;y]%% c\u2028tail;"` prints
 `"venn-beta\nset A[style:#x;y]%% c\u2028tail;\n"` and keeps the Db label
-`"style:#xy"`: the label's semicolon is last in the first line-rule segment.
-U+2029 gives the same label. With an ASCII space in place of the separator,
-input `"venn-beta\nset A[style:#x;y]%% c tail;"` prints the same text with its
-final newline; the comment's semicolon is last, so the label retains its entity
-(normalized Db text `"style:\ufb02\u00b0x\u00b6\u00dfy"`). Each input keeps its
-own reading; the printer preserves the complete comment in both.
+`"style:#xy"`: replacing U+2028 with an ASCII space changes the drawing in every
+version that counts. U+2029 gives the same label. With an ASCII space in place
+of the separator, input `"venn-beta\nset A[style:#x;y]%% c tail;"` prints the
+same text with its final newline; replacing the ASCII space with U+2028 changes
+the drawing in every version that counts, and the label retains its entity
+(normalized Db text `"style:\ufb02\u00b0x\u00b6\u00dfy"`). In the form with an
+ASCII space, removing the final semicolon from the comment changes the drawing
+in every version that counts; the printer preserves the complete comment in
+both.
 
 [test: venn: ls-comment-competing-semicolon] [test: venn:
 ps-comment-competing-semicolon] [fixture:
@@ -1075,7 +1081,7 @@ venn/directives/function-as-written-directive-kept]
 An internal gap, including between two leading directives, already supplies the
 positive marker. Only where no internal gap supplies it does an implicit line
 gain a configured step before the first directive, on ordinary and kept lines
-alike, because removal joins all those gaps.
+alike, because removing that step is rejected in every version that counts.
 
 On a header or statement line, a directive stays with the preceding text when
 the following statement moves to a new line; its written gap before the

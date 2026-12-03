@@ -263,11 +263,11 @@ treemap
 Print `"section":::class` and `"leaf": value:::class`: putting the marker and
 class name on lines of their own at column one separates the selector from the
 indented section or leaf it modifies. Join trivia-free marker/name newlines and
-add no spaces around `:::`: indentation there is forbidden. Keep selector
-spelling and presence, including one-character and keyword-like identifiers.
-Mermaid.js stores the identifier of a selector in the Db as `classSelector`. A
-one-character or keyword-like identifier is therefore kept: replacing or
-removing it changes that field.
+add no spaces around `:::`: adding a space before the marker is rejected in
+every version that counts. Keep selector spelling and presence, including
+one-character and keyword-like identifiers. Mermaid.js stores the identifier of
+a selector in the Db as `classSelector`. A one-character or keyword-like
+identifier is therefore kept: replacing or removing it changes that field.
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -707,9 +707,9 @@ semicolons/class-terminator-blank-and-comment-lines-dropped] [fixture:
 semicolons/class-terminator-empty-description-block-dropped] [fixture:
 style-gaps/css-comment-terminator-dropped]
 
-The `;` stays where dropping it would change what is read: after a `classDef`
-without a style, where the next line would become the style, and before another
-statement on the same line.
+The `;` stays after a `classDef` without a style, and before another statement
+on the same line. Dropping the semicolon after a styleless `classDef` before a
+leaf on the next line changes the drawing in every version that counts.
 
 [fixture: semicolons/terminator] [fixture:
 semicolons/class-terminator-before-row-kept]
@@ -739,11 +739,11 @@ Dropping the `;` alone draws the same in every version that counts.
 
 The `;` stays too, with the character, where a U+2028 or U+2029 stands before
 it, with whitespace between them if any, and a comment line follows its line,
-directive lines between them included: without the `;` the statement goes on
-after the comment line, which mermaid.js removes, and takes the statement after
-it. Where the end of the text follows the comment line, nothing continues, and
-the `;` stays only where whitespace that is no space or tab stands between the
-character and the `;`: the comment line takes that whitespace with it (see
+directive lines between them included: removing the `;` changes the drawing in
+every version that counts. Where the end of the text follows the comment line,
+nothing continues, and the `;` stays only where whitespace that is no space or
+tab stands between the character and the `;`: the comment line takes that
+whitespace with it (see
 [Semicolons at the end of a style statement](./er.md#semicolons-at-the-end-of-a-style-statement)).
 
 [test: treemap style terminators kept after U+2028 and U+2029 before comments]
@@ -835,9 +835,9 @@ semicolons/no-stretch-formatted] [fixture: semicolons/protected-class-column]
 Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line
 constrains a row boundary, preserve the body as written rather than fixing some
-row indents and normalizing others. This keeps parentage and semicolon selection
-together, including the protected ending; it takes precedence over ordinary line
-and spacing choices.
+row indents and normalizing others. Indenting a section while keeping its
+child's source column changes the drawing in every version that counts, so
+preserving the body takes precedence over ordinary line and spacing choices.
 
 [fixture: treemap/semicolons/terminator]
 
@@ -1158,12 +1158,11 @@ of a line. Trivia retains boundaries and no next-line value is joined. An
 accessibility value ends at a line terminator or at the first `%%`, so a
 statement on the next line is not part of it: mermaid.js reads `accTitle:`
 followed by a leaf line as an empty title and a separate leaf. Joining the leaf
-to the value would make mermaid.js read accessibility text instead of the leaf
-and change the Db, so the line boundary stays. Where only directives follow the
-text of the value, they are printed with one space before each that has spaces
-or tabs before it, and the spaces and tabs after the last one are left out,
-unless a directive of the line holds a line break, a `;`, a U+2028, or a U+2029
-(see
+to the value changes the accessible text in every version that counts, so the
+line boundary stays. Where only directives follow the text of the value, they
+are printed with one space before each that has spaces or tabs before it, and
+the spaces and tabs after the last one are left out, unless a directive of the
+line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -1430,8 +1429,9 @@ gives.
 [fixture: treemap/prefix/comment] [fixture: treemap/comments/only-comments]
 
 Between statements, keep a line of only `%%`, a line starting with `%%{` without
-being a directive, and a standalone directive at column one: mermaid.js rejects
-these lines when indented. Keep this distinction in mixed runs and at EOF.
+being a directive, and a standalone directive at column one: indenting the final
+standalone directive in this mixed run at EOF is rejected in every version that
+counts. Keep this distinction in mixed runs and at EOF.
 
 [fixture: treemap/comments/native-bare] [fixture:
 treemap/comments/native-nonword] [fixture: treemap/comments/unclosed-directive]

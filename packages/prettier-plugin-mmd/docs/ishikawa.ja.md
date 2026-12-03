@@ -49,10 +49,13 @@ Prettier は行末の空白とタブを除きます。
 間にあるのが指令だけの場合も同じで、
 指令は見出しを読む前に取り除かれます（`ishikawa-beta-beta` は、
 見出し `ishikawa-beta` と根 `-beta` です）。
-短い見出しが長い見出しとして読まれないようにするためです。
+その `-beta` の根を短い見出しに直接つなぐと、
+対象にするどの版でも図が変わるためです。
 ノードの字下げを書かれたままにするか、ディレクティブが根に接するか、
 閉じていないディレクティブが次の行をつなぐことで、根が見出しの行に残る場合は、
 見出しも書かれたままにします。
+根の `-beta` が接したまま見出しを短くすると、
+対象にするどの版でも図が変わります。
 `-betax` や `-x` のような根は、この語ではないので、見出しを短くします。
 
 [fixture: ishikawa/header/header-beta-then-beta-root]
@@ -124,7 +127,7 @@ Prettier が YAML の入れ子の対応の行を印字する形です。
 空白の 1 段は `Math.max(1, tabWidth)` 文字です。
 `tabWidth: 0` でも 1 文字以上にします。
 `useTabs` では 1 段にタブを 1 つ使います。
-親子を保つため、段の幅は正である必要があります。
+段の幅を 0 にすると、対象にするどの版でも図が変わります。
 
 [fixture: ishikawa/indentation/indent-four]
 [fixture: ishikawa/indentation/indent-tabs]
@@ -183,9 +186,8 @@ Ishikawa の見出しは、
 共有の行の規則の `style` と `classDef` の契機を加えないためです。
 見出しのコメントとディレクティブの接続は、専用の規則に従います。
 根に含まれる文らしいテキストは分割しません。
-mermaid.js では、根の中のセミコロンは節点を分けないので、
-文らしいテキストをそこで分割すると、節点のテキストが変わるか節点が増え、
-Db が変わります。
+mermaid.js では、根の中のセミコロンは節点を分けません。
+文らしいテキストをそこで分割すると、対象にするどの版でも図が変わります。
 これは、書かれた字下げが入れ子だけで木を示すときです（[字下げ](#indentation)）。
 見出しと根の間の空白より深くない原因があるときは、根は見出しの行に残り、
 原因は書かれた字下げを残します。
@@ -886,7 +888,7 @@ ishikawa
 ### Line rule and kept lines
 
 セミコロンはすべて残します。
-Ishikawa の節点を分けるセミコロンはありません。
+根の `R;A` からセミコロンを落とすと、対象にするどの版でも図が変わります。
 共有の厳密な綴りの `style`、続く `classDef` が無視するものも残します。
 
 [fixture: ishikawa/line-rule-and-kept-lines/semicolon-plain]
@@ -910,7 +912,7 @@ Ishikawa の節点を分けるセミコロンはありません。
 
 コロンとハッシュ記号の隙間、不一致、実体参照、Unicode の区間境界、
 閉じていないディレクティブを止めるセミコロンの違いも保ちます。
-変えると選ばれるセミコロンが変わるためです。
+コロンとハッシュ記号の隙間を除くと、対象にするどの版でも図が変わるためです。
 
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-colon-unsafe]
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-spaced-hash]
@@ -934,7 +936,7 @@ ishikawa
 ### Physical lines
 
 `printWidth` に合わせて節点を折り返したり結合したりしません。
-引用符らしいテキスト内でも、普通の物理改行は節点を分けるためです。
+節点のテキストの空白の所で折り返すと、対象にするどの版でも図が変わるためです。
 
 [fixture: ishikawa/physical-lines/long-no-wrap]
 [fixture: ishikawa/physical-lines/long-wrap-unsafe]

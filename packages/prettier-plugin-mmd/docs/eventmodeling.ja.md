@@ -264,7 +264,8 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 必須の識別子がちょうど `title` のときは成立する境界を保ちます。
 普通の LF は継続行にし、隠れた形が消費する LF の後の空白は原文どおりです。
-前置の空白を加えると、必要な名前が `EM_TITLE` になる場合があります。
+隠れた形が消費する LF の後で必須の `title` の前に空白を加えると、
+対象にするどの版でも拒否されます。
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 
@@ -335,7 +336,8 @@ Prettier は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 所有する隙間の隠れた形形と注釈類は保ち、単一の参照名を修飾付きにしません。
-参照は識別子を 1 つだけ持ち、ドットと別の区間を付けた形は拒否されます。
+参照は識別子を 1 つだけ持ち、ドットと別の区間を付けた形は、
+対象にするどの版でも拒否されます。
 
 [fixture: eventmodeling/data-references/reference-padded]
 
@@ -680,7 +682,8 @@ tf 01 evt End
 `singleQuote` では終端トークンを書き直しません。
 字句解析器は同じ行の最後の対応する閉じまで読むため、
 その範囲の見かけの後続フレームは data であり、文ではありません。
-両端の空白の除去、引用符の変更、分割は Db の原文の終端トークンを変えます。
+行内の本文から見かけの後続フレームを分割すると、
+対象にするどの版でも図が変わります。
 
 [fixture: eventmodeling/inline-data/inline-braces-unchanged]
 
@@ -1766,7 +1769,9 @@ Prettier は、JavaScript、CSS、YAML で、行末に空白を印字しませ�
 物理行ごとの両端の空白の除去ではなく所有ノードで判断します。
 メタデータの値と前置部分、許容した余白変更以外の data 内部、
 コメント・ディレクティブの末尾、隠れた形・data の閉じの境界、保護区間は、
-空白が内容や受理条件になりうるため保ちます。
+書かれたまま保ちます。
+`accTitle` の値の末尾の空白とタブを除くと、
+対象にするどの版でもアクセシビリティのテキストが変わります。
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
@@ -1877,7 +1882,8 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 ### Quotes
 
 印字処理は引用符を付けたり外したりしません。
-名前には引用符で囲む形がなく、`tf 01 evt "Alpha"` は拒否されます。
+名前には引用符で囲む形がなく、`tf 01 evt "Alpha"` は、
+対象にするどの版でも拒否されます。
 フレームのデータの本文（行内の波括弧の中か、`data` 宣言のブロック内）、
 タイトル、アクセシビリティの値にある引用符は、テキストの文字です。
 Db は、データ `{"x"}` には `{"x"}` を、`{x}` には `{x}` を保持し、
