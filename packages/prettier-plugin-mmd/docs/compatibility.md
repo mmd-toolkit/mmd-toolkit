@@ -168,7 +168,9 @@ A row is a rule that
 [How the printed form is decided](./printed-form.md#the-versions-of-mermaidjs-that-count)
 takes out when none of the versions that the row names counts any longer.
 
-The table also names the pinned version where it needs the kept form.
+The table also names the pinned version where it needs the kept form: a form
+that the pinned version itself rejects, reads, or draws differently has a row
+too.
 
 | Diagram                                                                                                                                         | Kept as written                                                                                                                                                              | The rules would print                                                            | Rule                                                                 | Needed by                                                                                                                                  | Fixtures                                                                                                                                                                              |
 | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -5099,7 +5101,7 @@ form. For the whitespace between tokens, the form is the one that
 [How the printed form is decided](./printed-form.md) gives. For a spelling, the
 form is the one that the examples in the documentation of the pinned mermaid.js
 use at least twice as often as any other form. Where no form is used that often,
-or the examples use none, the spelling is kept as written. A line that the
+or the examples use none, the spelling is printed as written. A line that the
 printer prints as written has these spellings in one form too:
 `NOTE OVER A:%%{init: {}}%%  ;ACTOR B` is printed
 `Note over A:%%{init: {}}%%  ;actor B`, the whitespace, the `;`, and the
@@ -5210,7 +5212,8 @@ kind is compared again.
 ### Keywords in one case
 
 The lexers of these diagram types read a keyword in any case. The printer writes
-the keywords below in the case shown, and every other keyword as written.
+the keywords below in the case shown, and every other keyword as the paragraph
+after the list says.
 
 - Gantt chart: `axisFormat`, `dateFormat`, `excludes`, `friday`, `monday`,
   `section`, `tickInterval`, `title`, `weekday`, `weekend`.

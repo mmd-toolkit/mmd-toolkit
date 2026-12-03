@@ -167,6 +167,11 @@ AGENTS.md は、それぞれを 1 行で述べ、守らせる検査の名前を�
   ほかの人やエージェントにそのような文を書かせる指示も出さない。
   changeset と `CHANGELOG.md` の項目は、リリースの記録で、
   スキル `changesets` に従う。
+  例外は、Claude が決めるのを放棄した印字の形の一覧だけである。
+  一覧は `packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md`
+  にある。
+  一覧は作業の一覧で、まだ決めていない形を持つ。
+  形を決める人が先に会話の記録を探すよう、Claude とその記録を名指しする。
 
 ## テストの実行
 

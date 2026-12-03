@@ -195,6 +195,12 @@ Every review has a section on proper form, also when the behavior is right:
 - A behavior that a change keeps on purpose names the caller or the sentence of
   a document that needs it. What only the old code did is a finding, and so is a
   test that fixes it.
+- A form that a printer keeps as written has a reason as section 2 of the skill
+  [prettier-plugin-docs](../prettier-plugin-docs/SKILL.md#2-what-makes-a-reason)
+  says, or is a form of
+  [Forms decided under rule 4](../../../packages/prettier-plugin-mmd/docs/printed-form.md#forms-decided-under-rule-4).
+  A form kept as written with neither is a finding, also where a rules document
+  states it.
 - Does it take the form the repository already uses for the same kind of thing?
 - Is its only reason an earlier decision of its author's own? Then that decision
   is reconsidered first.
