@@ -47052,3 +47052,102 @@ describe("the gaps after the colon of a timeline event whose next text holds a s
     await expectKept(input, output)
   })
 })
+
+/**
+ * A directive that holds a U+2028 or U+2029 and a `}%%` closes is removed whole
+ * by mermaid.js, and the lines that the line-end rules read (a usecase
+ * accessibility line, an ishikawa node, a treeView node) print it as one that
+ * holds none: one space before it and nothing after it, so that the second
+ * formatting prints what the first did (docs/compatibility.md, Directives that
+ * hold a line break or a semicolon). One that a U+2028 cuts leaves text after
+ * it, and the line keeps the run before it.
+ */
+describe("a closed directive that holds a U+2028 or U+2029 ends a line that the line-end rules read", () => {
+  it.each([
+    [
+      "usecase accTitle: a tab before a closed directive that holds a U+2029, two spaces after it",
+      "usecase-beta\naccTitle: T\t%%{x\u2029y}%%  \nactor a\n",
+      "usecase-beta\n  accTitle: T %%{x\u2029y}%%\n  actor a\n",
+    ],
+    [
+      "usecase accTitle: U+00A0 before a closed directive that holds a U+2028, a tab after it",
+      "usecase-beta\naccTitle: T\u00a0%%{x\u2028y}%%\t\nactor a\n",
+      "usecase-beta\n  accTitle: T %%{x\u2028y}%%\n  actor a\n",
+    ],
+    [
+      "usecase accDescr: a tab before a closed directive that holds a U+2029, two spaces after it",
+      "usecase-beta\naccDescr: T\t%%{x\u2029y}%%  \nactor a\n",
+      "usecase-beta\n  accDescr: T %%{x\u2029y}%%\n  actor a\n",
+    ],
+    [
+      "usecase accTitle: two spaces before a closed directive whose closing follows a U+2028, two spaces after it",
+      "usecase-beta\naccTitle: T  %%{init: {\u2028}%%  \nactor a\n",
+      "usecase-beta\n  accTitle: T %%{init: {\u2028}%%\n  actor a\n",
+    ],
+    [
+      "usecase accTitle: two spaces before a closed directive whose name follows a U+2028, two spaces after it",
+      "usecase-beta\naccTitle: T  %%{\u2028x}%%  \nactor a\n",
+      "usecase-beta\n  accTitle: T %%{\u2028x}%%\n  actor a\n",
+    ],
+    [
+      "ishikawa root node: two spaces before a closed directive that holds a U+2028, two spaces after it",
+      "ishikawa\nR  %%{x\u2028y}%%  \n  A\n",
+      "ishikawa\n  R %%{x\u2028y}%%\n    A\n",
+    ],
+    [
+      "ishikawa child node: two spaces before a closed directive that holds a U+2029, a tab after it",
+      "ishikawa\nR\n  A  %%{x\u2029y}%%\t\n",
+      "ishikawa\n  R\n    A %%{x\u2029y}%%\n",
+    ],
+    [
+      "treeView node: two spaces before a closed directive that holds a U+2028, two spaces after it",
+      "treeView-beta\nR  %%{x\u2028y}%%  \n  a\n",
+      "treeView-beta\n  R %%{x\u2028y}%%\n    a\n",
+    ],
+    [
+      "usecase accTitle: a directive that a U+2028 cuts, a tab, a closed directive that holds a U+2029, two spaces after it",
+      "usecase-beta\naccTitle: T  %%{init: {\u2028}}%%\t%%{x\u2029y}%%  \nactor a\n",
+      "usecase-beta\n  accTitle: T  %%{init: {\u2028}}%% %%{x\u2029y}%%\n  actor a\n",
+    ],
+    [
+      "ishikawa root node: a closed directive that holds a U+2028, a space, a directive that holds a semicolon, two spaces after it",
+      "ishikawa\nR  %%{x\u2028y}%% %%{init: {a;b}}%%  \n  A\n",
+      "ishikawa\n  R %%{x\u2028y}%% %%{init: {a;b}}%%\n    A\n",
+    ],
+    [
+      "treeView node: a closed directive that holds a U+2029, a tab, a directive that holds a line break, two spaces after it",
+      "treeView-beta\nR  %%{x\u2029y}%%\t%%{init: {\n}}%%  \n  a\n",
+      "treeView-beta\n  R %%{x\u2029y}%% %%{init: {\n}}%%\n    a\n",
+    ],
+    [
+      "usecase accDescr: a closed directive that holds a U+2028, a space, a directive that holds a semicolon, a tab after it",
+      "usecase-beta\naccDescr: T  %%{x\u2028y}%% %%{init: {a;b}}%%\t\nactor a\n",
+      "usecase-beta\n  accDescr: T %%{x\u2028y}%% %%{init: {a;b}}%%\n  actor a\n",
+    ],
+  ])(
+    "prints %s as a directive that holds none",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+
+  it.each([
+    [
+      "usecase accTitle: two spaces before a directive that a U+2028 cuts, two spaces after it",
+      "usecase-beta\naccTitle: T  %%{init: {\u2028}}%%  \nactor a\n",
+      "usecase-beta\n  accTitle: T  %%{init: {\u2028}}%%\n  actor a\n",
+    ],
+    [
+      "ishikawa root node: two spaces before a directive that a U+2028 cuts, two spaces after it",
+      "ishikawa\nR  %%{init: {\u2028}}%%  \n  A\n",
+      "ishikawa\n  R  %%{init: {\u2028}}%%\n    A\n",
+    ],
+    [
+      "treeView node: two spaces before a directive that a U+2028 cuts, two spaces after it",
+      "treeView-beta\nR  %%{init: {\u2028}}%%  \n  a\n",
+      "treeView-beta\n  R  %%{init: {\u2028}}%%\n    a\n",
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
