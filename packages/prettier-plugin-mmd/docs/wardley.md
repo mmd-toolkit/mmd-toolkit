@@ -456,11 +456,9 @@ Print label [-1, 2]: attach each ordinary minus to its unsigned integer
 magnitude. Keep the sign even for -0 and preserve the magnitude spelling. Spaced
 signs can share the Db, but the sign touches its magnitude, as Prettier prints a
 unary minus. Hidden/global trivia between sign and magnitude retain their
-boundary: in `label[-%%{!gap}%% 1,2]`, a magnitude that touches the hidden form
-(`label[-%%{!gap}%%1,2]`) is rejected in every version that counts.
+boundary.
 
-[fixture: wardley/hidden-forms/hidden-sign] [fixture:
-wardley/label-offsets/offset-sign-gap]
+[fixture: wardley/label-offsets/offset-sign-gap]
 
 [fixture: wardley/label-offsets/offset-negative-zero]
 

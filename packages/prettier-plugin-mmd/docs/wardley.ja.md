@@ -491,10 +491,7 @@ label [-1, 2] とし、普通のマイナスは符号なし整数の大きさに
 符号を離しても Db は同じですが、符号は数に接します。
 Prettier が単項のマイナスを印字する形です。
 符号と数の間の読み飛ばす部分と大域的な注釈の境界は保ちます。
-`label[-%%{!gap}%% 1,2]` で数が隠れた形に接する形（`label[-%%{!gap}%%1,2]`）は、
-対象にするどの版でも拒否されるためです。
 
-[fixture: wardley/hidden-forms/hidden-sign]
 [fixture: wardley/label-offsets/offset-sign-gap]
 
 [fixture: wardley/label-offsets/offset-negative-zero]
