@@ -836,6 +836,10 @@ cynefin-beta
 見出し行の最初の文の後置部分はその文のものとして扱います。
 複数の後置部分と可視 EOL 後の本文形も保ちます。
 
+[fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space-comment-line]
+[fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space-empty-line]
+[fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space-directive-line]
+
 見出し、領域の開き、項目間に同じ行保持の判断を適用し、
 項目末尾の図固有の `DIRECTIVE`・YAML もその判断に含めます。
 その行の開きと子を同じ行に保ちます。

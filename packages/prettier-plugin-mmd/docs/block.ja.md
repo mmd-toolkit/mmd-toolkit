@@ -1112,14 +1112,26 @@ composite の見出しの中の改行もそうです。
 改行は空白 1 つに置き換えます。
 ほかの図も同じ規則で文の行をつなぎます（[複数行の文](./xychart.ja.md#複数行の文)
 を参照）。
-node/shape/width と辺の部分、`columns` の文、class/style の先頭、
-composite の見出しなどの構造隙間では、注釈類の改行を保ちます。
+node、shape、width、辺の部分、`columns` の文、class と style の先頭、
+composite の見出しなどの構造隙間では、コメント行の改行を残します。
+コメントは行の終わりまでを取るので、その後ろの部分は次の行に置きます。
+Prettier も、行コメントの後ろのものを次の行に印字します（`x = a +`、行コメント、
+`b;` は、`b` をコメントの次の行に印字します）。
+コメントの行に後ろの部分を続けると、数える版のすべてで、
+`block: %% head G["group"]`、`columns %% count 2`、`A %% shape ["x"]`、
+`A --> %% target B`、`A %% w :2` は別の図を描き、`class %% ids A hot`、
+`style %% styled id A fill:red`、
+`classDef %% class name hot fill:blue` は拒否されます。
 後続の部分と独立した注釈類行は、ノードの行や composite の内側でも、
 その文より 1 段深くそろえます。
-各隙間の最初の行の末尾、指令の内部全体、値の範囲全体を保ちます。
+引用符の中のテキストが複数行にわたるときは、その行のまま残します。
+数える版のすべてで、`["first`、改行、
+` raw"]` は `["first raw"]` と別の図を描くからです。
+各隙間の最初の行の末尾と指令の内部全体を残します。
 block-arrow の方向は、`,` の後の空白を除いて原文のままです。
 
 [fixture: multi-line-statements/structural-trivia-continuations]
+[fixture: multi-line-statements/comment-line-before-width-kept]
 [test: block: a-run-of-spaces-after-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
 [test: block: a-space-before-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
 [test: block: a-run-of-spaces-around-the-colon-in-a-classdef-that-whitespace-and-a-line-break-join-stays]

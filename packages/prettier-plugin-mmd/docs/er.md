@@ -2113,12 +2113,14 @@ without the whitespace at its ends (for the description, see
 [fixture: accessibility-statements/title-and-description] [corpus fixture:
 er/db-acc-title-trailing-space] [corpus fixture: er/db-acc-title-spaces]
 
-A text written on a later line is printed after the `:` on one line, as
-[requirement](./requirement.md#accessibility-statements) and
-[state](./state.md#multi-line-statements) print it (rule 2), and a comment line
-before it keeps the line breaks of the statement, and the comment and the text
-stand one level deeper. The colon of `accTitle` and `accDescr` is the colon of a
-key (the title and the description of a diagram in
+A text written on a later line is printed after the `:` on one line, as rule 1
+gives below, and a comment line before it keeps the line breaks of the
+statement, and the comment and the text stand one level deeper. A comment takes
+the rest of its line, as a line comment does in Prettier, so the text after it
+stands on the next line: `accTitle: %% a comment line T` has the title
+`%% a comment line T` in the SVG of every version that counts. The colon of
+`accTitle` and `accDescr` is the colon of a key (the title and the description
+of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
 `accTitle: text`: no whitespace before the colon and one space after it, also
@@ -3417,21 +3419,26 @@ as one space too, and so are a vertical tab and a form feed before it. The
 statement keeps a run at the end of a line, a run around the colon of a style, a
 run inside the text of a style, and a wide space (a no-break space, U+1680,
 U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF) or a U+2028 before a comma
-as written, with its color. Its colors are printed as under [Colors](#colors)
-where a comma follows the color, also after whitespace and a line break, and for
-the last color of the statement where no `;` follows it on its line. A color
-that characters follow after whitespace stays as written, as under Colors, and
-so does a color that a `;` touches (`#ABC;`, `#ABC;;`, and `#ABC; ;`) and a
-color that a wide space other than the vertical tab and the form feed, a U+2028,
-or a U+2029 separates from the `;`. A color that a space, a tab, a vertical tab,
-or a form feed separates from the `;` is printed as under Colors where no
-comment region follows it on its line: where one does, the color stays as
-written, since the U+2028 or U+2029 that the text of the style keeps after the
-color makes it a word that the character touches (see
-[Attribute spacing](#attribute-spacing)).
+as written, with its color. The run at the end of the line of `classDef` and of
+`style` stays before a comment line, since 11.7.0, 11.17.2, 12.0.0, and 12.3.0
+reject `classDef c` and `style` followed directly by a line break, and 10.9.8
+reads neither text (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Its colors are printed as under [Colors](#colors) where a comma follows the
+color, also after whitespace and a line break, and for the last color of the
+statement where no `;` follows it on its line. A color that characters follow
+after whitespace stays as written, as under Colors, and so does a color that a
+`;` touches (`#ABC;`, `#ABC;;`, and `#ABC; ;`) and a color that a wide space
+other than the vertical tab and the form feed, a U+2028, or a U+2029 separates
+from the `;`. A color that a space, a tab, a vertical tab, or a form feed
+separates from the `;` is printed as under Colors where no comment region
+follows it on its line: where one does, the color stays as written, since the
+U+2028 or U+2029 that the text of the style keeps after the color makes it a
+word that the character touches (see [Attribute spacing](#attribute-spacing)).
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept] [fixture:
 multi-line-statements/style-comment-continuation] [fixture:
+multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [test: a color before the semicolon
 that the line rule ignores in a class definition that whitespace and a line

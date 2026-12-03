@@ -241,7 +241,11 @@ A header after the first stands on a line of its own, and none is dropped: a
 later header with an orientation changes the orientation. A later header without
 one changes nothing and is kept too. A header with a comment or directive in its
 gap keeps that line break and aligns its continuation one level inside the
-header (see [Multi-line statements](#multi-line-statements)).
+header (see [Multi-line statements](#multi-line-statements)). A comment takes
+the rest of its line, as a line comment does in Prettier, so `horizontal` after
+a comment line stays on its line: with `horizontal` on the line of the comment
+(`xychart %% c horizontal`), every version that counts that accepts the header
+`xychart` draws another figure, since the comment takes `horizontal`.
 
 [fixture: header-and-orientation/plain-header] [fixture:
 header-and-orientation/beta-header-kept] [fixture:

@@ -204,13 +204,16 @@ Put one ordinary space between a group keyword and its first member.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one ordinary
 space between a group keyword and its first member, as Prettier prints
 `return  x` as `return x;`. A comma has no space before it and one after it, in
-axis, curve, options and entry lists. This makes lists consistent with xychart
-and quadrant. Do not insert visible newlines into axis/curve/options groups:
-those grammars reject them. A gap that holds a global directive is printed as
-under [Global directives](#global-directives), and a gap that holds a hidden
-form keeps its written contact (see [Hidden forms](#hidden-forms)): removing the
-two spaces between `%%{!x}%%` and the comma in `axis North %%{!x}%%  , South`
-makes every version that counts draw the chart without the `South` axis.
+axis, curve, options and entry lists.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form, as
+Prettier prints `f(a ,b)` as `f(a, b);`. This makes lists consistent with
+xychart and quadrant. Do not insert visible newlines into axis/curve/options
+groups: those grammars reject them. A gap that holds a global directive is
+printed as under [Global directives](#global-directives), and a gap that holds a
+hidden form keeps its written contact (see [Hidden forms](#hidden-forms)):
+removing the two spaces between `%%{!x}%%` and the comma in
+`axis North %%{!x}%%  , South` makes every version that counts draw the chart
+without the `South` axis.
 
 [fixture: radar/groups-and-commas/axis-comma]
 

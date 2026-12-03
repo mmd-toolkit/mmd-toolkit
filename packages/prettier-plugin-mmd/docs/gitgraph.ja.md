@@ -641,6 +641,9 @@ mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わ�
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 空白だけの内側は、囲む空白を要する本文がないため `{}` と印字します。
 タブ、改行、Unicode の空白も同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が `{}` を与えます。
+Prettier は、何も入っていない波括弧を、
+中に何も置かずに印字します（`x = { }` は `x = {};` と印字します）。
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]

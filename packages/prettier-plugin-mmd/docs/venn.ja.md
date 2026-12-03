@@ -1025,8 +1025,14 @@ U+2028 と U+2029 の前の空白は、
 `title T  %%{x}%%  %%{y}%%  ` は `title T %%{x}%% %%{y}%%` と印字します。
 対象になるタイトルでは、mermaid.js が末尾のディレクティブを除き、
 残る末尾の空白とタブなしで同じタイトルを描きます。
-最後の空白とタブは行末の空白なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、それらを除きます。
+ディレクティブは、ブロックコメントと同じ種類の印です。
+Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
+空白を 1 つ置き、
+行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
+`x = 1; /* c */` と印字します）。
+そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+前に空白かタブがある各ディレクティブの前の空白 1 つと、
+行末にある最後の空白とタブの除去を与えます。
 
 [fixture: venn/title/title-trailing-directive-blanks-dropped]
 [fixture: venn/title/title-two-directives-trailing-blanks-dropped]

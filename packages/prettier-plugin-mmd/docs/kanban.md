@@ -1151,7 +1151,13 @@ holds a line break or a `;` (see
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, and `A[x] %%{y}%%  %%{z}%%  ` is
-printed `A[x] %%{y}%% %%{z}%%`. A whitespace character that is no space or tab
+printed `A[x] %%{y}%% %%{z}%%`. A directive is a mark of the kind of a block
+comment, and Prettier prints a block comment that follows something on its line
+with one space before it and with nothing after the last one at the end of the
+line (`x = 1;   /* c */   ` is printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive of a card that has spaces or tabs before it, and no spaces
+or tabs after the last one. A whitespace character that is no space or tab
 (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
 U+202F, U+205F, U+3000, or U+FEFF) after a directive, text after a directive of
 a card with a bare id, and a comment after the last directive keep the line as

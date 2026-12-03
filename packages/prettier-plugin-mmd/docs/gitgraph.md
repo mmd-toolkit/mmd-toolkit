@@ -594,6 +594,9 @@ printed as one space where the closer follows it on that line. Directives and
 shared removed comment regions keep their complete source. Whitespace-only
 interiors print `{}` because there is no text for interior whitespace to
 surround; tabs, line breaks and Unicode whitespace follow the same rule.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}`:
+Prettier prints braces that hold nothing with nothing inside (`x = { }` is
+printed `x = {};`).
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
