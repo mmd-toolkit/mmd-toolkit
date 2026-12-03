@@ -5455,13 +5455,15 @@ and `one or zero` are `|o` on the left and `o|` on the right; `zero or more`,
 `zero or many`, `many`, `many(0)`, and `0+` are `}o` on the left and `o{` on the
 right; `one or more`, `one or many`, `many(1)`, and `1+` are `}|` on the left
 and `|{` on the right. A symbol written on the other side is printed as the
-symbol of its side: `o|` on the left is `|o`, and `o{` on the left is `}o`. The
-line `to` is `--`, and the lines `optionally to`, `.-`, and `-.` are `..`. The
-cardinality `u` has no symbol and stays as written, and so does a relationship
-with a directive between its units. The examples write the symbols 84 times and
-the words and the other forms 6 times (`only one` once, `zero or more` twice,
-`many(0)` once, `0+` once, and `1` once), and the line as `--` 39 times against
-`to` twice and as `..` 3 times against `optionally to` once.
+symbol of its side: `o|` on the left is `|o`, and `o{` on the left is `}o`, the
+exception to [rule 3](./printed-form.md#3-a-spelling) that it gives for these
+symbols. The line `to` is `--`, and the lines `optionally to`, `.-`, and `-.`
+are `..`. The cardinality `u` has no symbol and stays as written, and so does a
+relationship with a directive between its units. The examples write the symbols
+84 times and the words and the other forms 6 times (`only one` once,
+`zero or more` twice, `many(0)` once, `0+` once, and `1` once), and the line as
+`--` 39 times against `to` twice and as `..` 3 times against `optionally to`
+once.
 
 [fixture: er/relationship-spacing/words-to-symbols] [fixture:
 er/relationship-spacing/cardinality-words-case-one-form] [fixture:

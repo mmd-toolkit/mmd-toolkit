@@ -1453,7 +1453,8 @@ er/lex-relationship-spaces-in-spec]
 
 `u` counts as a symbol and stays as written, and a space inside `many(0)` is
 rejected in every version that counts. A symbol written on the other side is
-printed as the symbol of its side: `o|` on the left is `|o`.
+printed as the symbol of its side: `o|` on the left is `|o`, the exception to
+[rule 3](./printed-form.md#3-a-spelling) that it gives for these symbols.
 
 [fixture: relationship-spacing/symbols-on-the-other-side] [corpus fixture:
 er/lex-many-space-before-parenthesis]
