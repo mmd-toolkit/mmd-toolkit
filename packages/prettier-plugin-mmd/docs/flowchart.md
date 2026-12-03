@@ -821,15 +821,18 @@ follows the ordinary rule of the gap as if it were absent. Where the gap has one
 space, the `;` stands against the token before it and one space follows it,
 whatever whitespace was written around it; where the gap has none, the `;`
 touches both tokens; where the gap has no rule, one space follows where
-whitespace was written anywhere in the gap, and none where it was not. The
-whitespace of a gap that lies inside the stretch that the rule reads, of a gap
-that holds a U+2028 or U+2029, and of the gap right after the keyword of the
-diagram stays as written, because diagram detection reads the text before the
-`;` is removed (`cynefin-beta ;complex` is detected, `cynefin-beta; complex` is
-not). The stretch that the rule reads runs from the first `:` after `style` to
-the last `#` before the last `;` of the line, so the gaps around the arrow of
-`A[style]   -->   B[:#x;y]` stand outside it and are printed like any other gap.
-A `;` at the end of a line stands against the token before it.
+whitespace was written anywhere in the gap, and none where it was not. Before an
+edge id the gap has one space, as [Arrow spacing](#arrow-spacing) says, since
+11.7.0, 11.17.2, and 12.0.0 reject the touching form: `A[style:#x];e1@-->B` is
+printed `A[style:#x]; e1@--> B`. The whitespace of a gap that lies inside the
+stretch that the rule reads, of a gap that holds a U+2028 or U+2029, and of the
+gap right after the keyword of the diagram stays as written, because diagram
+detection reads the text before the `;` is removed (`cynefin-beta ;complex` is
+detected, `cynefin-beta; complex` is not). The stretch that the rule reads runs
+from the first `:` after `style` to the last `#` before the last `;` of the
+line, so the gaps around the arrow of `A[style]   -->   B[:#x;y]` stand outside
+it and are printed like any other gap. A `;` at the end of a line stands against
+the token before it.
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching] [fixture:
 semicolons/ignored-semicolon-before-edge-id-spaced] [test: U+2028 after a `;`
@@ -943,10 +946,13 @@ is rejected, and a rule that wrote a space between touching tokens would need an
 exception for every such place. Where whitespace already separates `&` from both
 vertices, `&` stands between two things;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side.
+each side. A `&` that touches a vertex stays touching, since `A&B` is one vertex
+and `A & B` two, which every version that counts draws differently, with either
+layout.
 
-[fixture: whitespace-between-tokens/compat-empty-description-block-own-line]
-[fixture: whitespace-between-tokens/header-and-tabs-collapsed] [corpus fixture:
+[fixture: arrow-spacing/ampersand-spacing-kept] [fixture:
+whitespace-between-tokens/compat-empty-description-block-own-line] [fixture:
+whitespace-between-tokens/header-and-tabs-collapsed] [corpus fixture:
 flowchart/gram-data-shape-known] [corpus fixture:
 flowchart/gram-data-space-before]
 

@@ -823,6 +823,10 @@ flowchart LR
 空白を置かない隙間では、`;` は両側のトークンに接します。
 規則のない隙間では、隙間のどこかに空白が書かれていれば後ろに空白 1 つを置き、
 なければ接したままにします。
+エッジ id の前の隙間は、
+[矢印の前後の空白](#矢印の前後の空白)のとおり空白 1 つです。
+形の閉じ括弧の後で接する形を、11.7.0、11.17.2、12.0.0 が拒否するためで、
+`A[style:#x];e1@-->B` は `A[style:#x]; e1@--> B` と印字します。
 行の規則が読む範囲の中の隙間と、U+2028 か U+2029 を含む隙間、
 図種のキーワードの直後の隙間は、書かれたままの空白を保ちます。
 図種の検出は、`;` を取り除く前のテキストを読むためです。
@@ -951,7 +955,11 @@ mermaid.js には、接しているときだけ読むトークンがあります
 `&` と両側の頂点の間に空白があるときは、`&` は 2 つの間に立つ印なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 両側に空白 1 つの形を与えます。
+頂点に接する `&` は接したままです。
+`A&B` は頂点 1 つ、`A & B` は 2 つで、対象にするどの版でも、どちらの配置でも、
+違う図を描くためです。
 
+[fixture: arrow-spacing/ampersand-spacing-kept]
 [fixture: whitespace-between-tokens/compat-empty-description-block-own-line]
 [fixture: whitespace-between-tokens/header-and-tabs-collapsed]
 [corpus fixture: flowchart/gram-data-shape-known]
