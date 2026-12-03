@@ -849,10 +849,14 @@ diagram stays as written, because diagram detection reads the text before the
 not). The stretch that the rule reads runs from the first `:` after `style` to
 the last `#` before the last `;` of the line, so the gaps around the arrow of
 `A[style]   -->   B[:#x;y]` stand outside it and are printed like any other gap.
-A `;` at the end of a line stands against the token before it.
+On a line that is printed as written, such as one with an ignored `;` before a
+U+2028 or U+2029, they stay as written too. A `;` that stays at the end of a
+line, before a directive, keeps whether whitespace stands before it, as one
+space.
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching] [fixture:
-semicolons/ignored-semicolon-before-edge-id-spaced] [test: U+2028 after a `;`
+semicolons/ignored-semicolon-before-edge-id-spaced] [fixture:
+semicolons/kept-before-trailing-directive-spaced] [test: U+2028 after a `;`
 before an edge id] [test: U+2028 after a `;` and a space before an edge id]
 [test: U+2029 after a `;` before an edge id] [test: U+2029 after a `;` and a
 space before an edge id]
