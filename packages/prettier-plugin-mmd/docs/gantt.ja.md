@@ -788,10 +788,12 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: gantt/settings/date-format-directive-after-value-kept]
 [fixture: gantt/settings/date-format-directive-before-value-kept]
 
-`todayMarker` の値は、両端の空白も含めて書かれたまま印字します。
+`todayMarker` の値 `off` は、両端の空白も含めて書かれたまま印字します。
 末尾に空白 2 つがある `todayMarker off` は別のマーカーで、今日の線を描きます。
+`off` 以外の `todayMarker` の値も、書かれたまま印字します。
 
 [fixture: settings/trailing-whitespace-by-setting]
+[fixture: settings/today-marker-other-value-trailing-kept]
 
 `todayMarker` の値は `#` を含み、どの値も `%%` をテキストの文字として含みます。
 `todayMarker` の値は `;` で終わり、`dateFormat`、`axisFormat`、
@@ -1958,7 +1960,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
 `x = 1; /* c */` と印字します）。
 そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その形を与えます。
-`section`、`todayMarker`、`tickInterval` の行は、
+`section` の行、`tickInterval` の行、`todayMarker off` の行は、
 ディレクティブの前後の空白とタブを書かれたまま残します。
 `section S   %%{x}%%  ` はそのままです。
 名前が空白で終わるセクションは、空白のない同じ名前のセクションとは別に描かれ、
@@ -1966,11 +1968,13 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 空白が付いた `todayMarker off` は今日の線を描くからです。
 詳しくは[タイトルとセクション](#タイトルとセクション)と、
 [設定](#設定)を参照してください。
+`off` 以外の値の `todayMarker` の行も、同じく書かれたまま残します。
 
 [fixture: directives/after-statement-blanks-dropped]
 [fixture: directives/line-end-section-run-kept]
 [fixture: directives/line-end-tick-interval-run-kept]
 [fixture: directives/line-end-today-marker-run-kept]
+[fixture: directives/line-end-today-marker-other-value-run-kept]
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]

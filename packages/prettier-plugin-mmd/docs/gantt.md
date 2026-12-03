@@ -760,11 +760,13 @@ default ones.
 gantt/settings/date-format-directive-after-value-kept] [fixture:
 gantt/settings/date-format-directive-before-value-kept]
 
-The value of `todayMarker` is printed as written, the whitespace at its ends
-included: `todayMarker off` followed by two spaces is another marker, which
-draws the line of today.
+The value `off` of `todayMarker` is printed as written, the whitespace at its
+ends included: `todayMarker off` followed by two spaces is another marker, which
+draws the line of today. A value of `todayMarker` other than `off` is printed as
+written too.
 
-[fixture: settings/trailing-whitespace-by-setting]
+[fixture: settings/trailing-whitespace-by-setting] [fixture:
+settings/today-marker-other-value-trailing-kept]
 
 The value of `todayMarker` holds `#`, and every value holds `%%`, as characters
 of the text; the value of `todayMarker` ends at a `;`, and the value of
@@ -1890,18 +1892,20 @@ a mark of the kind of a block comment, and Prettier prints a block comment that
 follows something on its line with one space before it and with nothing after
 the last one at the end of the line (`x = 1;   /* c */   ` is printed
 `x = 1; /* c */`), so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives that form. A `section`, a `todayMarker`, or a `tickInterval` line keeps
-the spaces and tabs before and after its directives as written:
-`section S   %%{x}%%  ` stays, since a section whose name ends with a space is
-drawn apart from a section of the same name without it, `tickInterval 1week`
-with a space after it draws the default ticks, and `todayMarker off` with a
-space after it draws the line of today (see
-[Titles and sections](#titles-and-sections) and [Settings](#settings)).
+gives that form. A `section` line, a `tickInterval` line, and a
+`todayMarker off` line keep the spaces and tabs before and after their
+directives as written: `section S   %%{x}%%  ` stays, since a section whose name
+ends with a space is drawn apart from a section of the same name without it,
+`tickInterval 1week` with a space after it draws the default ticks, and
+`todayMarker off` with a space after it draws the line of today (see
+[Titles and sections](#titles-and-sections) and [Settings](#settings)). A
+`todayMarker` line with another value keeps them too.
 
 [fixture: directives/after-statement-blanks-dropped] [fixture:
 directives/line-end-section-run-kept] [fixture:
 directives/line-end-tick-interval-run-kept] [fixture:
-directives/line-end-today-marker-run-kept]
+directives/line-end-today-marker-run-kept] [fixture:
+directives/line-end-today-marker-other-value-run-kept]
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
