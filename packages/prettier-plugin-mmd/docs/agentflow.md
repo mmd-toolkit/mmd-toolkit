@@ -242,7 +242,11 @@ names-and-headings/name-heading-title-gap-run-beside-directive] [test:
 agentflow: a comment and U+2028 between a flow name and its title]
 
 Between a `:` and a `#` of a line that the line rule may read, the gap keeps
-whether it holds whitespace, as in flowchart.
+whether it holds whitespace, as in flowchart. Without the space, the title of
+the flow changes: `flow style: [#x;]` and `flow style:[#x;]` are drawn
+differently in 12.0.0 and 12.3.0, and so are the same two spellings of a
+`connector` that a statement follows (see
+[Semicolons](./flowchart.md#semicolons) for the line rule that reads the `;`).
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
@@ -330,9 +334,11 @@ with what follows it on its line (see [Semicolons](#semicolons)):
 `flow Front fin %%{init: {}}%% ; ;  %% c` is printed
 `flow Front fin%%{init: {}}%%`, and `; %% c` on the next line. At the top level
 the printer drops it, so `connector C fin %%{init: {}}%% ; ;  %% c` is printed
-`connector C fin %%{init: {}}%% %% c`. A name whose last word before the
-directive is `end` or `global` keeps that whitespace, which the keyword takes
-with or without the `;` (see below).
+`connector C fin %%{init: {}}%% %% c`. A top-level empty statement follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have): the
+[Semicolons](./flowchart.md#semicolons) rule of flowchart drops it too. A name
+whose last word before the directive is `end` or `global` keeps that whitespace,
+which the keyword takes with or without the `;` (see below).
 
 [fixture: names-and-headings/directive-name-dropped-semicolon-before-comment]
 [fixture: names-and-headings/directive-name-dropped-semicolon-at-line-end]
@@ -485,8 +491,13 @@ a flow in a flow. The whitespace before the `;` is printed as written, a tab
 included, since removing it is rejected in 12.0.0 and 12.3.0. Where a comment
 follows the `;`, or nothing does, the printer drops the `;` and the whitespace
 before it, as it does after any name: `flow Front#fin ;  %% c` is printed
-`flow Front#fin %% c`. A `#` that no word character follows forms no entity:
-`flow Front# ;  %%{x}%%` is printed `flow Front#; %%{x}%%`.
+`flow Front#fin %% c`. The statement-ending semicolon follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as in
+[flowchart](./flowchart.md#semicolons), and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before the comment, as Prettier prints `x = 1;   // c` as `x = 1; // c`. A `#`
+that no word character follows forms no entity: `flow Front# ;  %%{x}%%` is
+printed `flow Front#; %%{x}%%`.
 
 [fixture:
 names-and-headings/heading-entity-name-end-semicolon-directive-space-kept]
@@ -541,8 +552,12 @@ a directive follows]
 
 The whitespace after the word `flow`, `connector`, or `global` is one space,
 however many spaces or tabs were written: the word takes one whitespace
-character, and mermaid.js trims the rest from the name. `flow   F["T"]` is
-printed `flow F["T"]`, and `global` followed by spaces is printed `global`.
+character, and mermaid.js trims the rest from the name. This is the form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for a keyword before
+what it takes: Prettier prints `return  x;` as `return x;`. `flow   F["T"]` is
+printed `flow F["T"]`, and `global` followed by spaces is printed `global`,
+since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces
+and tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`.
 
 [fixture: names-and-headings/heading-word-gap-collapsed]
 
@@ -696,9 +711,14 @@ same property in a `style` list, in a `classDef` list, in a numbered `linkStyle`
 list, or in a `linkStyle default` list changes the drawing in every version that
 counts. The first-style whitespace does not collapse as in flowchart. Each style
 has no whitespace before its first `:` and one space after it where the value is
-not empty. The `,` between styles has no whitespace before it and one space
-after it: `style A fill :#f00,stroke:  #333` is printed
-`style A fill: #f00, stroke: #333`.
+not empty. The colon gives a style its value, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it no space
+before and one after, as Prettier prints `fill :#f00` in CSS as `fill: #f00;`.
+The `,` between styles has no whitespace before it and one space after it:
+`style A fill :#f00,stroke:  #333` is printed
+`style A fill: #f00, stroke: #333`. This is the form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for a comma: Prettier
+prints `f(a,b)` as `f(a, b);`.
 
 [fixture: single-space-gaps/style-colon-spaced] [fixture:
 single-space-gaps/same-property-style-list] [fixture:
@@ -1381,17 +1401,19 @@ agentflow: U+2029 after `end ;;` of a flow with an ignored `;`]
 Where only the `end` of the `flow` around it follows the `end` of a `flow` on
 its line, the inner `end` goes to a line of its own, as the outer `end` does
 where nothing follows it: `flow F; flow G; A[x;] --> B; end end` is printed with
-each `end` on a line of its own, one level apart, and so are three flows. A `;`
-that stands alone between them is a statement of the `flow` around it, so it is
-printed on a line of its own after the inner `end`, as on any line: `end ; end`
-is printed as `end`, `;`, and `end` on three lines. An `end` that a statement
-follows on its line stays with that statement, and with a closing that stands
-between them: `end end ; C` stays as it is. A closing that stands after the
-statement goes to a line of its own where nothing follows it: in
-`flow F; flow G; A[x;] --> B; end; C; end` only the last `end` does. U+2028 and
-U+2029 between or after the `end` are whitespace, as Agentflow's `end` takes
-only spaces and tabs and no line feed. The formatter drops them on a kept line
-as on any line.
+each `end` on a line of its own, one level apart, and so are three flows. The
+closing lines follow [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the closing braces of `if (a) { if (b) { x(); } }` on separate
+lines, each at the level of the block it closes. A `;` that stands alone between
+them is a statement of the `flow` around it, so it is printed on a line of its
+own after the inner `end`, as on any line: `end ; end` is printed as `end`, `;`,
+and `end` on three lines. An `end` that a statement follows on its line stays
+with that statement, and with a closing that stands between them: `end end ; C`
+stays as it is. A closing that stands after the statement goes to a line of its
+own where nothing follows it: in `flow F; flow G; A[x;] --> B; end; C; end` only
+the last `end` does. U+2028 and U+2029 between or after the `end` are
+whitespace, as Agentflow's `end` takes only spaces and tabs and no line feed.
+The formatter drops them on a kept line as on any line.
 
 [fixture: semicolons/nested-closings-after-kept-line] [fixture:
 semicolons/nested-closings-style-space-after-kept-line] [fixture:
@@ -1476,9 +1498,10 @@ prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. Preserve blanks inside values, metadata and
 directives. An empty line inside a quoted label stays as written because
 removing it changes the drawing in every version that counts, with either
-layout. Agentflow comments leave LF and do not consume following blanks; no
-blank-line-pairing divergence applies. Default size branches override ordinary
-blank layout.
+layout. The empty lines inside a metadata block and inside a directive change
+nothing that is drawn. Agentflow comments leave LF and do not consume following
+blanks; no blank-line-pairing divergence applies. Default size branches override
+ordinary blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
 
@@ -1626,12 +1649,20 @@ removal, counting CRLF as one; a surrogate pair counts as two units.
 
 [fixture: default-size-branches/size-utf16-surrogate]
 
-At or above 50000 retain the complete diagram text and ending.
+At or above 50000 retain the complete diagram text and ending. Ordinary body
+indentation would change how mermaid.js handles the apparent comment inside the
+quoted label of the fixture, which is drawn with other text and geometry in
+12.0.0 and 12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 
 Below it apply ordinary layout only when the planned printed measurement also
 remains strictly below 50000; otherwise retain the complete diagram and ending.
+Where ordinary layout would take a text below 50000 to 50000 or more, the same
+difference appears: the input of the fixture, 49999 units, is drawn differently
+from its ordinary layout of 50001 units in 12.0.0 and 12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: default-size-branches/size-below-planned-crossing]
 
@@ -1762,7 +1793,10 @@ without a following space.
 [fixture: accessibility/accessibility-empty-null] [corpus fixture:
 agentflow/db-acctitle-eof] [corpus fixture: agentflow/db-accdescr-eof]
 
-Ordinary next-line values join, as Mermaid reads them.
+Ordinary next-line values join, as Mermaid reads them. An accessibility keyword
+gives the diagram its title or description, so its colon follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
+`x = {a :\n   1};` as `x = { a: 1 };`, with the value on the key's line.
 
 [fixture: accessibility/next-line-values]
 
@@ -1807,9 +1841,16 @@ priority.
 accessibility/next-line-direction-kept]
 
 Ordinary indentation uses the same positive minimum at `tabWidth: 0` and the
-same `useTabs` step; both options keep the exceptions.
+same `useTabs` step; both options keep the exceptions. Zero indentation would
+change what mermaid.js reads. A line that is a direction statement when it is
+indented, such as `accTitle: direction LR` or `accDescr: direction LR`, is the
+title or the description of the figure at the first column, and
+`style A fill:red direction LR` is rejected there, in 12.0.0 and 12.3.0. So the
+minimum stays whatever `tabWidth` says (see [Direction](#direction)).
 
-[fixture: accessibility/zero-width] [fixture: accessibility/tabs]
+[fixture: accessibility/zero-width] [fixture: accessibility/tabs] [fixture:
+direction/zero-title-indented] [fixture: direction/zero-description-indented]
+[fixture: direction/zero-style-direction]
 
 CR normalization, accepted NBSP/U+2028/U+2029 in exterior gaps, internal Unicode
 value characters and Unicode whitespace beside a kept `;` follow the same
@@ -1819,9 +1860,11 @@ key with one ASCII space after it, so
 accepted exterior gaps beside an accessibility colon. Internal NBSP, U+2028 and
 U+2029 stay because replacing them with spaces changes the accessible text in
 every version that counts, with either layout, including beside a retained
-semicolon. U+2028 and U+2029 also delimit the text read by the semicolon rule,
-as [Kept lines](./agentflow.md#kept-lines) describes. These cases use escaped
-tests.
+semicolon: the title of `accTitle : one`, a no-break space, `;`, U+2028, and
+`two` is drawn with the no-break space, and with a space in its place it is
+another title. U+2028 and U+2029 also delimit the text read by the semicolon
+rule, as [Kept lines](./agentflow.md#kept-lines) describes. These cases use
+escaped tests.
 
 [corpus fixture: agentflow/lex-acctitle-u2028] [corpus fixture:
 agentflow/lex-accdescr-u2029] [corpus fixture:
@@ -2518,9 +2561,14 @@ since a space after the `,` would change the last `;` that the rule ignores (see
 The parentheses of a call with blank arguments touch each other, as in
 [flowchart](./flowchart.md#whitespace-between-tokens): `click A call f( )` is
 printed `click A call f()`, also before a tooltip or an erased prefix, since
-mermaid.js reads both spellings as the same call. `f ()`, with whitespace before
-the `(`, stays, because the name takes that whitespace. The whitespace after the
-`)` stays written, since one more whitespace character there can reject.
+mermaid.js reads both spellings as the same call. The parentheses follow
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which gives them no
+space inside, as Prettier prints `f( )` as `f();`. `f ()`, with whitespace
+before the `(`, stays, because the name takes that whitespace. The space belongs
+to the callback name: a click on `f ()` calls `window["f "]` in 12.0.0 and
+12.3.0, so removing it, as Prettier prints JavaScript `f ()` as `f();`, would
+call another function. The whitespace after the `)` stays written, since one
+more whitespace character there can reject.
 
 [fixture: click-statements/callback-blank-parentheses-touch] [test: agentflow:
 U+2028 between the parentheses of a blank callback] [test: agentflow: U+2029
