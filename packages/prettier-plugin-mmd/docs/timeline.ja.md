@@ -1931,7 +1931,9 @@ Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 行を書かれたまま残します。
 行を分けると図が変わるため、行を書かれたまま残します。
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c`、その後ろのコメント行 2 つを、
-それぞれ自分の行に印字した形は、対象にするどの版でも異なる図になります。
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+のとおり、それぞれ自分の行に印字した形は、
+対象にするどの版でも異なる図になります。
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it]
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, and a comment]

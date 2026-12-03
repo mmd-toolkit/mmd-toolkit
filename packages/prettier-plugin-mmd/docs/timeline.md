@@ -1897,7 +1897,9 @@ between the directive and the comment where whitespace was written. Two comment
 lines on the next lines with no empty line between keep the line as written. The
 line stays as written because splitting it changes the drawing: `# c`, U+2028,
 `%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on lines of their
-own, are drawn differently in every version that counts.
+own as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+gives, are drawn differently in every version that counts.
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a
 comment, and two comment lines after it] [test: timeline: a hash comment line,
