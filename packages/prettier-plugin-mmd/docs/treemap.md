@@ -1370,7 +1370,10 @@ identifiers start at column one because spaces/tabs there reject; leaf
 separator/number continuations align with their statement unless an earlier
 native-comment gap already supplies an indentation run, when no second run is
 added. Standalone trivia marks inside these component gaps start at column one
-except in the class style separator described in [Style gaps](#style-gaps).
+except in the class style separator described in [Style gaps](#style-gaps). A
+directive there stays at column one, because mermaid.js removes a directive but
+not the spaces or tabs before it: an indented one leaves a line of spaces
+between the parts of the component, which every version that counts rejects.
 Comments between statements follow [Comments](#comments).
 
 [corpus fixture: treemap/comment-value-selector-gap]

@@ -1086,14 +1086,16 @@ notes/markdown-unordered-list-kept]
 
 For a note whose body starts after a single-line header, with `end note`
 starting its own line, align every content line of a single paragraph one level
-inside the note. The drawing checks below establish where changing these margins
-preserves the note. Replace leading ASCII spaces with the body indentation; the
-first content line may also have leading tabs, which Mermaid trims. Later lines
-with a tab in their margin fall outside this paragraph rule. Preserve the
-remaining text, line breaks and trailing spaces. Empty and whitespace-only rows
-before or after the paragraph stay exactly as written. Use ASCII spaces even
-with `useTabs`, and no leading spaces at `tabWidth: 0`. Nesting and `tabWidth`
-determine the body level.
+inside the note, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the lines inside a block one level deeper than the line that opens it. The
+drawing checks below establish where changing these margins preserves the note.
+Replace leading ASCII spaces with the body indentation; the first content line
+may also have leading tabs, which Mermaid trims. Later lines with a tab in their
+margin fall outside this paragraph rule. Preserve the remaining text, line
+breaks and trailing spaces. Empty and whitespace-only rows before or after the
+paragraph stay exactly as written. Use ASCII spaces even with `useTabs`, and no
+leading spaces at `tabWidth: 0`. Nesting and `tabWidth` determine the body
+level.
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four] [fixture:
 notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
