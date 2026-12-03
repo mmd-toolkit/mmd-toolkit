@@ -306,6 +306,12 @@ tf 01 evt Alpha
 印の両側に空白 1 個を置いて `x = a + b;` と印字します。
 規則 1 の表が、flowchart の `A-->B` を `A --> B` と印字するのと同じです。
 全参照とその順序、先頭の 0 を保ち、逆転や解決はしません。
+矢印のそばのコメントは、その前後に空白があるかどうかを保ち、
+そこの空白とタブの連なりは空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、2 つのものの間のコメントに、
+両側に空白 1 つを与えます。
+Prettier は `x = a/*c*/+/*d*/b;` を `x = a /*c*/ + /*d*/ b;` と印字します。
+接する形は、対象にするどの版でも同じに描かれます。
 隠れた形の隙間と大域的な注釈類は保護された境界を保ちます。
 
 [fixture: eventmodeling/source-references/arrows-touching]
@@ -313,6 +319,7 @@ tf 01 evt Alpha
 [fixture: eventmodeling/source-references/source-newlines-and-repetitions]
 
 [fixture: eventmodeling/source-references/arrow-comment-contact]
+[fixture: eventmodeling/source-references/arrow-comment-whitespace]
 
 入力（エスケープ表記）: `"eventmodeling tf 01 evt Alpha->>02->>001"`
 
@@ -374,6 +381,10 @@ tf 01 evt Alpha [[D]]
 タグの中のコメントと、タグの直後のコメントは、接していれば接したまま残し、
 その前の空白とタブの連なりは、開始のバッククォートの直後でも、
 空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、2 つのものの間のコメントに、
+両側に空白 1 つを与えます。
+Prettier は `x = f(/*c*/a/*d*/);` を `x = f(/*c*/ a /*d*/);` と印字します。
+接する形は、対象にするどの版でも同じに描かれます。
 タグの中のコメントの後の空白とタブの連なりも空白 1 つにし、次の型の語の前では、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 2 つのものの間のコメントの片側に置く空白としてこの形を与えます。

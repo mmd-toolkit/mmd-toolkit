@@ -279,14 +279,21 @@ Print complete source arrows as `Name ->> 02 ->> 001`, with one ordinary space
 on each side. Rule 1 gives it: the `->>` stands between two things, and Prettier
 prints `x = a+b;` as `x = a + b;`, with one space on each side of the mark, as
 the table of rule 1 prints `A-->B` in a flowchart as `A --> B`. Preserve every
-source, its order and leading zeroes; do not reverse or resolve references.
-Hidden gaps and global trivia keep their protected boundaries.
+source, its order and leading zeroes; do not reverse or resolve references. A
+comment beside an arrow keeps whether whitespace stands before and after it, and
+a run of spaces and tabs there is printed as one space.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
+between two things one space on each side, as Prettier prints
+`x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form is drawn
+the same in every version that counts. Hidden gaps and global trivia keep their
+protected boundaries.
 
 [fixture: eventmodeling/source-references/arrows-touching]
 
 [fixture: eventmodeling/source-references/source-newlines-and-repetitions]
 
-[fixture: eventmodeling/source-references/arrow-comment-contact]
+[fixture: eventmodeling/source-references/arrow-comment-contact] [fixture:
+eventmodeling/source-references/arrow-comment-whitespace]
 
 Input (escaped): `"eventmodeling tf 01 evt Alpha->>02->>001"`.
 
@@ -343,8 +350,12 @@ type words. A tag does not ask the formatter to parse its payload as JSON or
 another language; hidden forms and global trivia retain their boundaries.
 `` `/*a*/json/*b*/`/*c*/{x} `` is printed as written. A comment inside a tag or
 right after it stays touching where it touches, and a run of spaces and tabs
-before it becomes one space, also right after the opening backtick. A run of
-spaces and tabs after a comment inside the tag becomes one space too, which
+before it becomes one space, also right after the opening backtick.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
+between two things one space on each side, as Prettier prints
+`x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the touching form is drawn
+the same in every version that counts. A run of spaces and tabs after a comment
+inside the tag becomes one space too, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before the next
 type word as one side of a comment between two things, while the gaps between
 the parts of the tag itself stay tight, whichever whitespace they hold (spaces,
@@ -427,7 +438,7 @@ Prettier prints a member access written with a space, a line break, a no-break
 space, or U+3000 around the dot as `a.b` in JavaScript (`x = a . b;` is printed
 `x = a.b;`). The dot connects the existing identifier segments rather than
 starting another component. Keep each complete identifier's spelling because
-changing it changes the drawing in every version that counts; A comment or a
+changing it changes the drawing in every version that counts; a comment or a
 hidden form beside the dot keeps whether whitespace stands before it, and a
 comment keeps whether whitespace stands after it: a run of spaces and tabs there
 is printed as one space, and the whitespace after a hidden form stays as
