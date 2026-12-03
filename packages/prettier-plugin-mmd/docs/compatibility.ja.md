@@ -9622,8 +9622,8 @@ U+2028 か U+2029 を除くと対象にするどの版も描画が変わるた�
 mindmap のノードのテキストの終わりでは、
 除くと対象にするどの版も既定のレイアウトと、
 12.0.0 と 12.3.0 の `dagre` で描画が変わるため、行を書かれたまま残します。
-kanban のカードのテキストの終わりでは、除くと 11.7.0、11.17.2、12.0.0、
-12.3.0 で描画が変わるため、行を書かれたまま残します。
+kanban のボードの列とカードのテキストの終わりでは、除くと 11.7.0、11.17.2、
+12.0.0、12.3.0 で描画が変わるため、行を書かれたまま残します。
 ER 図のエンティティの名前と関係のラベルの終わりでは、
 対象にするどの版も既定のレイアウトと 12.0.0 と 12.3.0 の `dagre` で、
 その文字がない形を拒否するため、行を書かれたまま残します。
@@ -9660,6 +9660,7 @@ flowchart の `style` の値も、それを残します。
 [test: a timeline event that ends with U+2028 before a comment line at the end of the text]
 [test: a mindmap node that ends with U+2028 before a comment line at the end of the text]
 [test: a kanban card that ends with U+2028 before a comment line at the end of the text]
+[test: kanban: separator-then-comment-at-end-of-text]
 [test: an ER entity name that ends with U+2028 before a comment line at the end of the text]
 [test: a treeView node, U+2028, and a comment line at the end of the text]
 [test: a timeline period that ends with U+2028 before a comment line at the end of the text]

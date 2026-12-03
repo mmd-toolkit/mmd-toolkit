@@ -1442,20 +1442,34 @@ mermaid.js は、区切りの後ろのコメント行を、
 改行にすると、その文字がテキストから外れ、テキストは `Todo` になります。
 どちらも、描かれるラベルが、数えるどの版でも変わります。
 その文字の後ろに `;` を含むディレクティブがあるときは、
-コメントがあってもなくても、列やカードの行に書かれたまま残します。
+コメントがあってもなくても、列やカードの行に、
+テキストの終わりでも後ろにカードが続くときでも、書かれたまま残します。
 [行の規則と保つ行](#行の規則と保つ行)も参照してください。
 
 [test: kanban: separator-then-comment-at-end-of-text]
 [test: kanban: paragraph-separator-then-comment-at-end-of-text]
-[test: kanban: separator-then-comment-then-card]
 [test: kanban: card-separator-then-comment-at-end-of-text]
 [test: kanban: card-paragraph-separator-then-comment-at-end-of-text]
+[test: kanban: separator-then-comment-then-card]
+[test: kanban: paragraph-separator-then-comment-then-card]
+[test: kanban: card-separator-then-comment-then-card]
+[test: kanban: card-paragraph-separator-then-comment-then-card]
 [test: kanban: separator-then-semicolon-directive-at-end-of-text]
 [test: kanban: paragraph-separator-then-semicolon-directive-at-end-of-text]
 [test: kanban: separator-then-semicolon-directive-and-comment-at-end-of-text]
 [test: kanban: paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text]
-[test: kanban: card-separator-then-semicolon-directive-and-comment]
-[test: kanban: card-paragraph-separator-then-semicolon-directive]
+[test: kanban: card-separator-then-semicolon-directive-at-end-of-text]
+[test: kanban: card-paragraph-separator-then-semicolon-directive-at-end-of-text]
+[test: kanban: card-separator-then-semicolon-directive-and-comment-at-end-of-text]
+[test: kanban: card-paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text]
+[test: kanban: separator-then-semicolon-directive-then-card]
+[test: kanban: paragraph-separator-then-semicolon-directive-then-card]
+[test: kanban: separator-then-semicolon-directive-and-comment-then-card]
+[test: kanban: paragraph-separator-then-semicolon-directive-and-comment-then-card]
+[test: kanban: card-separator-then-semicolon-directive-then-card]
+[test: kanban: card-paragraph-separator-then-semicolon-directive-then-card]
+[test: kanban: card-separator-then-semicolon-directive-and-comment-then-card]
+[test: kanban: card-paragraph-separator-then-semicolon-directive-and-comment-then-card]
 
 ### セミコロン
 

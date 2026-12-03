@@ -9433,31 +9433,31 @@ or U+2029 at the end of the title of a user journey, of a period or an event of
 a timeline, because leaving them out changes the drawing in every version that
 counts; at the end of the text of a mindmap node because leaving them out
 changes the drawing in every version that counts with its default layout and
-with `dagre` in 12.0.0 and 12.3.0; and at the end of the text of a kanban card
-because leaving them out changes the drawing in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0. At the end of the name of an entity or of the label of a relationship of
-an ER diagram, the line stays as written because every version that counts
-rejects the form without the character, with its default layout and with `dagre`
-in 12.0.0 and 12.3.0. At the end of the value of a `style` of a swimlane
-diagram, the line stays as written because leaving the character out changes the
-drawing in 11.17.2, 12.0.0, and 12.3.0; at the end of the value of a `classDef`
-of a treemap, the line stays as written because the character goes into the
-value and CSS drops the declaration, so that the comment on a line of its own,
-without the character, draws the leaf filled red in every version that counts
-where the written form draws it transparent (`classDef treemapNode fill: red`,
-U+2028, and `%% c`). At the end of the value of a `style` of a class diagram,
-the line stays as written because leaving the character out changes the SVG in
-every version that counts with its default layout and with `dagre` in 12.0.0 and
-12.3.0, which then draw without the style. Where mermaid.js reads either
-character as a node of a treeView diagram, the line stays as written because
-leaving it out changes the drawing in 11.17.2, 12.0.0, and 12.3.0; after the
-label in quotes of a relationship of an ER diagram, where mermaid.js reads it as
-an entity, the line stays as written because every version that counts rejects
-the form without it, with its default layout and with `dagre` in 12.0.0 and
-12.3.0. So does the line where mermaid.js rejects the text without it: a title
-of a treemap that a line of whitespace only follows at the end of the text. The
-value of a `style` of a flowchart keeps it as well, since a version that counts
-draws the style otherwise without it (see
+with `dagre` in 12.0.0 and 12.3.0; and at the end of the text of a column or of
+a card of a kanban board because leaving them out changes the drawing in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0. At the end of the name of an entity or of the label
+of a relationship of an ER diagram, the line stays as written because every
+version that counts rejects the form without the character, with its default
+layout and with `dagre` in 12.0.0 and 12.3.0. At the end of the value of a
+`style` of a swimlane diagram, the line stays as written because leaving the
+character out changes the drawing in 11.17.2, 12.0.0, and 12.3.0; at the end of
+the value of a `classDef` of a treemap, the line stays as written because the
+character goes into the value and CSS drops the declaration, so that the comment
+on a line of its own, without the character, draws the leaf filled red in every
+version that counts where the written form draws it transparent
+(`classDef treemapNode fill: red`, U+2028, and `%% c`). At the end of the value
+of a `style` of a class diagram, the line stays as written because leaving the
+character out changes the SVG in every version that counts with its default
+layout and with `dagre` in 12.0.0 and 12.3.0, which then draw without the style.
+Where mermaid.js reads either character as a node of a treeView diagram, the
+line stays as written because leaving it out changes the drawing in 11.17.2,
+12.0.0, and 12.3.0; after the label in quotes of a relationship of an ER
+diagram, where mermaid.js reads it as an entity, the line stays as written
+because every version that counts rejects the form without it, with its default
+layout and with `dagre` in 12.0.0 and 12.3.0. So does the line where mermaid.js
+rejects the text without it: a title of a treemap that a line of whitespace only
+follows at the end of the text. The value of a `style` of a flowchart keeps it
+as well, since a version that counts draws the style otherwise without it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
@@ -9473,35 +9473,36 @@ the text] [test: a user journey title that ends with U+2028 before a comment
 line at the end of the text] [test: a timeline event that ends with U+2028
 before a comment line at the end of the text] [test: a mindmap node that ends
 with U+2028 before a comment line at the end of the text] [test: a kanban card
-that ends with U+2028 before a comment line at the end of the text] [test: an ER
-entity name that ends with U+2028 before a comment line at the end of the text]
-[test: a treeView node, U+2028, and a comment line at the end of the text]
-[test: a timeline period that ends with U+2028 before a comment line at the end
-of the text] [test: an ER relationship label that ends with U+2028 before a
-comment line at the end of the text] [test: an ER relationship label in quotes,
-U+2028, and a comment line at the end of the text] [test: a treemap title,
-U+2028, a comment line, and a line of whitespace only at the end of the text]
-[test: a class style that ends with U+2028 before a comment line at the end of
-the text] [test: a class style that ends with U+2028 before a comment line and a
-directive line at the end of the text] [test: a class style that ends with
+that ends with U+2028 before a comment line at the end of the text] [test:
+kanban: separator-then-comment-at-end-of-text] [test: an ER entity name that
+ends with U+2028 before a comment line at the end of the text] [test: a treeView
+node, U+2028, and a comment line at the end of the text] [test: a timeline
+period that ends with U+2028 before a comment line at the end of the text]
+[test: an ER relationship label that ends with U+2028 before a comment line at
+the end of the text] [test: an ER relationship label in quotes, U+2028, and a
+comment line at the end of the text] [test: a treemap title, U+2028, a comment
+line, and a line of whitespace only at the end of the text] [test: a class style
+that ends with U+2028 before a comment line at the end of the text] [test: a
+class style that ends with U+2028 before a comment line and a directive line at
+the end of the text] [test: a class style that ends with U+2028 before two
+comment lines and a directive line at the end of the text] [test: a class style
+that ends with U+2028 before a comment line, an empty line, and a statement]
+[test: a flowchart style that ends with U+2028 before a comment line and a
+directive line at the end of the text] [test: a flowchart style that ends with
 U+2028 before two comment lines and a directive line at the end of the text]
-[test: a class style that ends with U+2028 before a comment line, an empty line,
-and a statement] [test: a flowchart style that ends with U+2028 before a comment
-line and a directive line at the end of the text] [test: a flowchart style that
-ends with U+2028 before two comment lines and a directive line at the end of the
-text] [test: a flowchart style that ends with U+2028 before a comment line, an
-empty line, and a statement] [test: a swimlane style that ends with U+2028
-before a comment line at the end of the text] [test: a swimlane style that ends
-with U+2028 before a comment line and a directive line at the end of the text]
-[test: a swimlane style that ends with U+2028 before two comment lines and a
-directive line at the end of the text] [test: a swimlane style that ends with
-U+2028 before a comment line, an empty line, and a statement] [test: a treemap
-classDef that ends with U+2028 before a comment line at the end of the text]
-[test: a treemap classDef that ends with U+2028 before a comment line and a
-directive line at the end of the text] [test: a treemap classDef that ends with
-U+2028 before a comment line, an empty line, and a statement] [test: a treemap
-classDef of the node class that ends with U+2028 before two comment lines and a
-directive line]
+[test: a flowchart style that ends with U+2028 before a comment line, an empty
+line, and a statement] [test: a swimlane style that ends with U+2028 before a
+comment line at the end of the text] [test: a swimlane style that ends with
+U+2028 before a comment line and a directive line at the end of the text] [test:
+a swimlane style that ends with U+2028 before two comment lines and a directive
+line at the end of the text] [test: a swimlane style that ends with U+2028
+before a comment line, an empty line, and a statement] [test: a treemap classDef
+that ends with U+2028 before a comment line at the end of the text] [test: a
+treemap classDef that ends with U+2028 before a comment line and a directive
+line at the end of the text] [test: a treemap classDef that ends with U+2028
+before a comment line, an empty line, and a statement] [test: a treemap classDef
+of the node class that ends with U+2028 before two comment lines and a directive
+line]
 
 In an ER diagram, what else the formatter prints on a statement of such a line,
 as the colors of a style, the words of a relationship, and the quotes of a name

@@ -1326,20 +1326,34 @@ which then reads `Todo %% c`, and with a line feed in its place, it takes the
 character out of the text, which then reads `Todo`, so the label that it draws
 differs in every version that counts. A directive that holds a `;` after the
 character, with or without that comment, stays as written on the line of the
-column or of the card too (see
+column or of the card too, at the end of the text and before a card (see
 [Line rule and kept lines](#line-rule-and-kept-lines)).
 
 [test: kanban: separator-then-comment-at-end-of-text] [test: kanban:
 paragraph-separator-then-comment-at-end-of-text] [test: kanban:
-separator-then-comment-then-card] [test: kanban:
 card-separator-then-comment-at-end-of-text] [test: kanban:
 card-paragraph-separator-then-comment-at-end-of-text] [test: kanban:
+separator-then-comment-then-card] [test: kanban:
+paragraph-separator-then-comment-then-card] [test: kanban:
+card-separator-then-comment-then-card] [test: kanban:
+card-paragraph-separator-then-comment-then-card] [test: kanban:
 separator-then-semicolon-directive-at-end-of-text] [test: kanban:
 paragraph-separator-then-semicolon-directive-at-end-of-text] [test: kanban:
 separator-then-semicolon-directive-and-comment-at-end-of-text] [test: kanban:
 paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text] [test:
-kanban: card-separator-then-semicolon-directive-and-comment] [test: kanban:
-card-paragraph-separator-then-semicolon-directive]
+kanban: card-separator-then-semicolon-directive-at-end-of-text] [test: kanban:
+card-paragraph-separator-then-semicolon-directive-at-end-of-text] [test: kanban:
+card-separator-then-semicolon-directive-and-comment-at-end-of-text] [test:
+kanban:
+card-paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text]
+[test: kanban: separator-then-semicolon-directive-then-card] [test: kanban:
+paragraph-separator-then-semicolon-directive-then-card] [test: kanban:
+separator-then-semicolon-directive-and-comment-then-card] [test: kanban:
+paragraph-separator-then-semicolon-directive-and-comment-then-card] [test:
+kanban: card-separator-then-semicolon-directive-then-card] [test: kanban:
+card-paragraph-separator-then-semicolon-directive-then-card] [test: kanban:
+card-separator-then-semicolon-directive-and-comment-then-card] [test: kanban:
+card-paragraph-separator-then-semicolon-directive-and-comment-then-card]
 
 ### Semicolons
 
