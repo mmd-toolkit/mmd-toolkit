@@ -1077,7 +1077,9 @@ sequenceDiagram
 ### Title
 
 `title` and `title:` are followed by one space, and the rest of the line is kept
-as written, except for the spaces and tabs at its start and at its end:
+as written, except for the spaces and tabs at its start, which join that one
+space, and at its end, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none:
 `title   My diagram  ` is printed `title My diagram`, and a run of spaces and
 tabs inside the text is printed as one space too. The `accDescr` follows, and
 the `accTitle` stays as written: the browser shows it as a tooltip, and a run of
@@ -1115,9 +1117,11 @@ shows that the next line is the title: mermaid.js reads it so.
 title/tab-and-colon-line-break] [fixture: title/line-break-indented]
 
 The spaces and tabs at the end of a title are left out, also where a `;` follows
-it. A `;` that the line rule ignores, because a trigger stands in another
-statement of the line, is no text of the title either, with the whitespace after
-it: `accDescr {style:#x} title x;` followed by two spaces is printed
+it, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
+whitespace before a `;` that ends a statement and none at the end of a line. A
+`;` that the line rule ignores, because a trigger stands in another statement of
+the line, is no text of the title either, with the whitespace after it:
+`accDescr {style:#x} title x;` followed by two spaces is printed
 `accDescr: style:#x` and `title x`, as it is without the whitespace. It stays
 where the line holds another `;` of its own, such as the one of an entity
 (`#35;`) or one before it: the statements stay on their line, and without this

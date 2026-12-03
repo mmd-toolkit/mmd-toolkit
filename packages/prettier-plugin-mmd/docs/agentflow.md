@@ -476,7 +476,9 @@ names-and-headings/heading-entity-gap-before-directive-and-space-and-kept-semico
 [fixture:
 names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
-Where removing the whitespace forms no entity, the usual trimming still applies:
+Where removing the whitespace forms no entity, the usual trimming still applies.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+before a `;` that ends a statement, as Prettier prints `a ;` as `a;`, so
 `accDescr {style:#x} flow F ;;` is printed with `flow F;;`, and
 `accDescr {style:#x} flow F %%{init: {}}%%;;` with `flow F%%{init: {}}%%;;`.
 

@@ -285,6 +285,7 @@ The table also names the pinned version where it needs the kept form.
 | [C4](./c4.md#comments)                                                                                                                          | a trailing comment, U+2028, and a comment on the line of a statement                                                                                                         | the first comment on a line of its own                                           | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                           | [test: c4: overlapping-comment-fragments]                                                                                                                                             |
 | [block](./block.md#columns-and-space)                                                                                                           | `space:2`                                                                                                                                                                    | `space: 2`                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 reject `space: 2`                                                                                                         | [fixture: block/columns-and-space/space-width-touching]                                                                                                                               |
 | [block](./block.md#styles)                                                                                                                      | `class A,B c1`                                                                                                                                                               | `class A, B c1`                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different classes; 12.3.0 changes `B`'s `classes` in the Db                                                          | [fixture: block/styles/class-ids-as-written]                                                                                                                                          |
+| [block](./block.md#styles)                                                                                                                      | `style A color :red` on a node that is no block arrow, printed `style A color : red`                                                                                         | `style A color: red`                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 take the label colour and alignment from a style that starts with `color:` or `text-align:`                              | [fixture: block/styles/style-color-plain-node-kept]                                                                                                                                   |
 | [requirement](./requirement.md#colors)                                                                                                          | `style r fill: #ABCDE, stroke: #ABCDEF1`, words that are no color                                                                                                            | `style r fill: #abcde, stroke: #abcdef1`                                         | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0, 11.17.2, 12.0.0, 12.3.0 write another style text in the SVG; 12.3.0 changes the Db                                                 | [fixture: requirement/colors/words-that-are-not-colors-as-written]                                                                                                                    |
 | [requirement](./requirement.md#multi-line-statements)                                                                                           | `a -`, two spaces, a line break, a directive line, and `satisfies -> b`                                                                                                      | `a -` without the spaces                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                           | [fixture: requirement/multi-line-statements/relation-dash-space-kept]                                                                                                                 |
 | [requirement](./requirement.md#styles-and-classes)                                                                                              | `class r`, a line break, and a name that is no `style-word` (`c d`, `c.d`, `c#d`)                                                                                            | `class r c d`                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                   | [fixture: requirement/styles-and-classes/class-over-lines-kept]                                                                                                                       |
@@ -1459,12 +1460,19 @@ same result for `style K color :red` and `style L fill:#ff0,text-align:left` on
 a block arrow with a label of two lines. So in a `style` of a block diagram a
 style that starts with `color:` or `text-align:` keeps whether whitespace stands
 before it, and a name `color` or `text-align` keeps whether whitespace stands
-between it and the `:`, a run of whitespace becoming one space. The other shapes
-of a block diagram make the style of their label again from their styles with
-`styles2String`, which takes the whitespace away, and the pixels of both
-spellings were the same for them and for a `classDef`.
+between it and the `:`, a run of whitespace becoming one space. In 11.17.2 and
+the later versions that count, the other shapes of a block diagram make the
+style of their label again from their styles with `styles2String`, which takes
+the whitespace away, and the pixels of both spellings were the same for them.
+10.9.8 and 11.7.0 take such a style of the other shapes as the style of the
+label too, as every version that counts does for a block arrow, and draw the two
+spellings with different pixels (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+The pixels of both spellings of a `classDef` were the same in every version that
+counts.
 
-[fixture: block/styles/style-label-styles-kept]
+[fixture: block/styles/style-label-styles-kept] [fixture:
+block/styles/style-color-plain-node-kept]
 
 Some of the versions that count read the `style` of a flowchart and of a class
 diagram so too, and the others do not (see
@@ -4696,8 +4704,11 @@ are printed without the spaces and tabs at their ends: `a (x)` is printed
 `::: big ` is printed `:::big`. Prettier prints no padding inside brackets or
 parentheses, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 removes the spaces and tabs just inside the brackets of a mindmap shape and the
-parentheses of an icon where those margins draw the same. The whitespace inside
-a text stays, since a node that wraps draws its runs (see
+parentheses of an icon where those margins draw the same.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also gives no
+whitespace before the `(` of a call or the `[` of an index, which is the gap
+between the id of a node and a shape that opens with `(` or `[`. The whitespace
+inside a text stays, since a node that wraps draws its runs (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 11.17.2, 12.0.0, and 12.3.0 draw a long node text with a run otherwise than with
 one space, and 10.9.8 and 11.7.0, which draw the text as SVG text split at its
@@ -4709,7 +4720,11 @@ text over lines, and a line with a comment or a directive in it or after it stay
 as written, except that the directives that end the text of a node, of a class,
 or of a card are printed as in
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same).
-A text of nothing but spaces and tabs is printed as one space.
+The text of a shape of nothing but spaces and tabs is printed as one space,
+since every version that counts rejects an empty shape text (`a[]`), and so is
+an icon, since `::icon()` draws another SVG than `::icon( )` in every version
+that counts. A class of nothing but spaces and tabs is printed `:::` and one
+space.
 
 [fixture: mindmap/node-text/directives-end-blanks-dropped] [fixture:
 kanban/trailing-whitespace/directives-end-blanks-dropped] [fixture:
@@ -8942,8 +8957,10 @@ the empty lines that mermaid.js rejects and this specification accepts. See
 mermaid.js keeps the whitespace in the periods, events, and section names of a
 timeline, and reads a few lines by the place they stand in, so formatting keeps
 them as they are written, except for the spaces and tabs at the ends of a title,
-at the end of the last event of a line, and the space that a colon gets before
-it. See [Periods and events](./timeline.md#periods-and-events),
+at the end of the last event of a line, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
+end of a line, and the space that a colon gets before it. See
+[Periods and events](./timeline.md#periods-and-events),
 [Event statements](./timeline.md#event-statements), and
 [Statements one per line](./timeline.md#statements-one-per-line).
 

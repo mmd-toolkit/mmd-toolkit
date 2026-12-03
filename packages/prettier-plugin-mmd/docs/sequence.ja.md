@@ -1131,8 +1131,10 @@ sequenceDiagram
 
 ### タイトル
 
-`title` と `title:` の後には空白を 1 つ置き、
-行の残りは先頭と末尾の空白とタブを除いて書かれたまま残します。
+`title` と `title:` の後には空白を 1 つ置き、行の残りは、
+先頭の空白とタブを後の空白 1 つにまとめ、末尾の空白とタブは、
+行末に置かない[規則 1](./printed-form.ja.md#1-記号の横の空白)に従って除いて、
+書かれたまま残します。
 `title   My diagram  ` は `title My diagram` と印字します。
 テキストの中の空白とタブの連なりも、空白 1 つで印字します。
 `accDescr` も同じです。
@@ -1175,6 +1177,8 @@ mermaid.js はそのように読みます。
 [fixture: title/tab-and-colon-line-break] [fixture: title/line-break-indented]
 
 タイトルの末尾の空白とタブは、後ろに `;` がある場合も除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+文を終える `;` の前にも行末にも空白を置かないからです。
 行のほかの文に引き金があるために、行の規則が無視する `;` も、
 その後ろの空白とともに、タイトルのテキストではありません。
 `accDescr {style:#x} title x;` の後に空白が 2 つ続くときは、
