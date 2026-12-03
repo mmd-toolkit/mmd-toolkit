@@ -41,6 +41,8 @@ Prettier がブロックの中の行を印字する形です。
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれたインデントは残しません。
+Prettier は `function f(){\na();\n}` の `a();` を関数より 1 段深く印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、構造が各段を決めます。
 行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
@@ -138,6 +140,9 @@ click 文の後ろには、同じ行に次の文を続けられます。
 その後ろは次の文です。
 `a : 1d#b : 2d` はタスク `a ` と `#b ` です。
 その文は、説明の最初の文字である `#` と一緒に、自分の行に移します。
+[flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+後ろのタスクも自分の行に置き、`#` は説明の一部として残します。
 
 [fixture: statements-one-per-line/setting-then-task-at-hash]
 [fixture: statements-one-per-line/task-data-then-task-at-hash]
@@ -149,6 +154,10 @@ click 文の後ろには、同じ行に次の文を続けられます。
 `gantt-x : 1d` のヘッダーの後のタスク `-x `、
 `inclusiveEndDates{ : 1d` の `{` の後、空の説明ブロックの `}` の後、
 リンクの `"` の後、呼び出しの `)` の後が該当します。
+mermaid.js が 2 つの文を読んだ所では、
+[flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+それぞれに自分の行を与えます。
 
 [fixture: statements-one-per-line/header-glued-task]
 [fixture: statements-one-per-line/inclusive-glued-brace-task]
@@ -158,6 +167,9 @@ click 文の後ろには、同じ行に次の文を続けられます。
 
 空の説明ブロックは、文が始まる所ならどこでも文で、何も変えず、
 自分の行に置きます。
+[flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+文である空の説明ブロックも、このように置きます。
 
 [fixture: statements-one-per-line/empty-description-block-then-task]
 [fixture: statements-one-per-line/empty-description-blocks-adjacent]
@@ -278,6 +290,9 @@ Gantt 図のテキストの先頭にも同じ形を与えます。
 [fixture: blank-lines/before-the-header-dropped]
 
 文の間の空行は、1 つにして残します。
+Prettier は `a();\n\n\nb();` を空行 1 つで印字するように、
+文の間の空行を 1 つ残すので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ここでも同じ間隔を与えます。
 
 [fixture: blank-lines/between-statements-kept-as-one]
 
@@ -289,6 +304,10 @@ Gantt 図のコメント行の周りにも、同じ空行の上限を与えま�
 [fixture: blank-lines/around-comment-lines]
 
 `section` の周りの空行は、1 つにして残し、空白は入れません。
+Prettier は YAML の `root:\n a: 1\n\n\n b: 2` を空の行 1 つで印字するように、
+構造上の項目の間の空行を多くても 1 つにし、中に空白を置かないので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+セクションの周りにも同じ間隔を与えます。
 
 [fixture: blank-lines/around-sections]
 
@@ -942,6 +961,9 @@ gantt
 
 `includes` と `excludes` の項目は、キーワードの後に空白 1 つを置いて続けます。
 空白がいくつ書かれていても同じです。
+Prettier は `return    x` を `return x;` と印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーワードとリストの間に空白 1 つを与えます。
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
@@ -1332,6 +1354,10 @@ gantt
 
 `accTitle` と `accDescr` の `:` はキーワードに接し、後ろに空白 1 つを置きます。
 テキストの両端に空白は置きません。
+Prettier は `x = {a   :   1}` を `x = { a: 1 };` と印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+これらのキーのコロンの前に空白を置かず、後ろに空白 1 つを置く形を与えます。
+行末の形により、末尾の空白とタブを除きます。
 
 [fixture: accessibility-statements/colon-touches-keyword]
 [fixture: accessibility-statements/text-whitespace-dropped]
@@ -1462,6 +1488,9 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
 ヘッダーの後でも、自分の行に置きます。
+[flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+空の説明ブロックも、ヘッダーの後を含めて、そのように置きます。
 
 [fixture: empty-description-blocks/after-header]
 
@@ -1726,6 +1755,9 @@ mermaid.js はどちらも同じ呼び出しとして読みます。
 括弧の間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおり、
 両側の括弧に接します。
 括弧の間に改行があっても同じで、そこにあるコメント行は 1 行のまま残ります。
+Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
+括弧の中の `//` コメントはその行に残すので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの形を与えます。
 
 [fixture: whitespace-between-tokens/blank-arguments]
 [fixture: click-statements/callback-blank-parentheses-touch]
@@ -1860,6 +1892,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: comments/then-statement-on-next-line]
 
 そのような文の次の文は、次の行に置きます。
+[flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
 タイトル、セクション、設定、タスクのデータ、
 アクセシビリティのテキストの中の `%%` は、コメントではなくテキストの文字で、
@@ -2145,6 +2179,10 @@ gantt
 U+2028 と U+2029 は、Gantt 図の単位の間の空白であり、
 テキストの文字でもあります。
 文の間では、どの空白とも同じ改行として扱い、文はそれぞれの行に移ります。
+この文字が文を区切る所では、
+[flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+各文にそれぞれの行を与えます。
 文の中で、これを含む間隔は書かれたまま印字し、説明、タイトル、セクション名、
 アクセシビリティのテキストの中のものも書かれたまま残します。
 例は文字列で書かれていて、`\u2028` は U+2028、`\n` は改行です。
@@ -2181,6 +2219,9 @@ U+2028 と U+2029 は空白やタブではなくテキストの文字なので�
 その行のディレクティブとコメントは、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
+Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブとコメントの間に空白が書かれている所を、空白 1 つにします。
 
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment at the end of the text]
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment]
