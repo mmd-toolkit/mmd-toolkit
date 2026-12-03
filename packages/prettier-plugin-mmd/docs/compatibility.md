@@ -318,7 +318,7 @@ The table also names the pinned version where it needs the kept form.
 | [info](./info.md#description-blocks)                                                                                                            | `accDescr`, `%% c`, `{D}` on successive lines                                                                                                                                | `accDescr %% c`, then `{D}` on the next line                                     | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the two-line form                                                                                | [fixture: info/description-blocks/block-opener-comment]                                                                                                                               |
 | [info](./info.md#hidden-directives)                                                                                                             | `title Topic%%{}%%` and a trailing space; next line `accTitle: Access`                                                                                                       | the same lines, without the trailing space                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the form without the trailing space                                                              | [fixture: info/hidden-directives/hidden-title-space]                                                                                                                                  |
 | [info](./info.md#hidden-directives)                                                                                                             | `info %%%{wrap}%%%{! %%{wrap}%% !}%%%{wrap}%%%`, the forms glued                                                                                                             | `info % %%{wrap}%% %{! %%{wrap}%% !}% %%{wrap}%% %`, a space between the forms   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0, 12.3.0 reject the other form; 10.9.8 rejects both                                                                 | [fixture: info/hidden-directives/hidden-global-cuts]                                                                                                                                  |
-| [pie](./pie.md#accessibility-lines)                                                                                                             | `accTitle: A B`, with three spaces between `A` and `B`                                                                                                                       | `accTitle: A B`, with one space between them                                     | none                                                                 | 10.9.8 draws different text                                                                                                                | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept]                                                                                                                        |
+| [pie, gitGraph](./pie.md#accessibility-lines)                                                                                                   | `accTitle: A B`, with three spaces between `A` and `B`                                                                                                                       | `accTitle: A B`, with one space between them                                     | none                                                                 | 10.9.8 draws different text                                                                                                                | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept] [fixture: gitgraph/title-and-common-values/acc-title-inner-spaces-kept]                                                |
 | [gitGraph](./gitgraph.md#hidden-directives)                                                                                                     | `commit%%{}%% ` before a following `commit` on the next line                                                                                                                 | `commit%%{}%%` before the same following line                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the line without its final space                                                                 | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                                          |
 | [gitGraph](./gitgraph.md#authored-values)                                                                                                       | `commit id:"Alpha  Beta"` beside `commit id:"Alpha Beta"`                                                                                                                    | the run as one space                                                             | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw one commit for the two                                                                     | [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept]                                                                                                                       |
 | [gitGraph](./compatibility.md#the-colon-after-a-header)                                                                                         | `gitGraph:%%{init: {}}%%---` before the lines of a hidden YAML block                                                                                                         | `gitGraph%%{init: {}}%%---`                                                      | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the form without the colon                                                                       | [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]                                                                                                                    |
@@ -1799,15 +1799,20 @@ did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards.
 and tabs after the last directive, as at other line ends. The runs of spaces and
 tabs inside a date format or an axis format stay as written before the
 directives as they do without them; the runs inside the value of an `accTitle:`
-line stay as written. A whitespace character that is no space or tab, such as
-U+00A0 or U+3000, that stands before the last directive that ends the text is
-printed as one space in the title of a pie chart, a radar chart, a packet
-diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a
-Wardley map, a treeView, an info diagram, and a railroad diagram, and in the
-`accTitle:` and `accDescr:` lines of a usecase diagram, where a U+2028 or a
-U+2029 is printed so too: `title T`, U+00A0, `%%{x}%%`, and a space are printed
-`title T %%{x}%%`. The ordinary ASCII space removes a lookalike no-break space
-from the gap: a no-break space looks the same but is a different character.
+line stay as written, since the browser shows the title as a tooltip with the
+runs in it: every version that counts draws them so in a Gantt chart, a user
+journey, a quadrant chart, a sequence diagram, and a use case diagram, and some
+of the versions that count draw them so in a pie chart and a gitGraph (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+A whitespace character that is no space or tab, such as U+00A0 or U+3000, that
+stands before the last directive that ends the text is printed as one space in
+the title of a pie chart, a radar chart, a packet diagram, an architecture
+diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an
+info diagram, and a railroad diagram, and in the `accTitle:` and `accDescr:`
+lines of a usecase diagram, where a U+2028 or a U+2029 is printed so too:
+`title T`, U+00A0, `%%{x}%%`, and a space are printed `title T %%{x}%%`. The
+ordinary ASCII space removes a lookalike no-break space from the gap: a no-break
+space looks the same but is a different character.
 
 [test: pie title: U+00A0 before the directive]
 
@@ -2265,35 +2270,36 @@ title that `accTitle:` sets, and it differs too). In a quadrant chart,
 mermaid.js reads `%%` and what follows as part of an `accTitle:` or `accDescr:`
 value. A U+3000 before `%%` in either value stays as written because replacing
 it with an ASCII space changes the accessible text in every version that counts.
-A tab there in `accTitle:` stays as written. The seven rows `T %%{x}%%\u2028  `,
-`T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`, `T  \u2028`, `T\u2029`, and
-`T\u2028  ` of that table are for a line that a statement follows directly or
-after which the text ends, as the same rows of the first table are. A line of
-directives only is not in the table: the Langium types print it as written,
-mermaid.js rejects it in a Gantt chart, a user journey, and a timeline, and in a
-quadrant chart, a sequence diagram, and a C4 diagram the next line is its value.
-In a C4 diagram, an `accTitle:` line of directives only leaves an empty
-`accTitle` and the next line is the title of the diagram (`accTitle:` sets the
-title of a C4 diagram), and the next line of an `accDescr:` line is the
-`accDescr`; the formatter prints the next line as written, one level deeper. A
-line of a directive and a comment with no text is in the last rows of the table:
-the types of the last column print `%%{x}%%%% c`, and the Langium types keep the
-line as written, the written and the printed forms being drawn the same in every
-version that counts. In a quadrant chart, a Gantt chart, a user journey, a
-timeline, a sequence diagram, and a C4 diagram, the Db of 12.3.0 and the drawing
-are the same with and without a no-break space, U+3000, U+2003, U+2028, or
-U+2029 at the start or at the end of the value of these lines, once the
-directives are removed, whereas the same characters at the ends of the `title`
-of a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4
-diagram change the Db and the drawing (a form feed at the end of the `title` of
-a user journey, a timeline, a sequence diagram, or a C4 diagram changes the Db
-and not the drawing, as above), so the last column leaves them out at the end
-where the title of the same type keeps them. At the start, a quadrant chart, a
-Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram
-leave out every such character but a U+2028 and a U+2029, which stay (`\u2028T`
-and `\u2029T` in the table). The `accTitle:` line of a pie chart and of a
-gitGraph stays as written in the rows with a comment that stands after the text
-or after a directive, after two directives, or after a tab
+A tab there in `accTitle:` stays as written, since the browser shows the title
+as a tooltip and every version that counts draws the tab in it. The seven rows
+`T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`, `T\u2028`,
+`T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line that a
+statement follows directly or after which the text ends, as the same rows of the
+first table are. A line of directives only is not in the table: the Langium
+types print it as written, mermaid.js rejects it in a Gantt chart, a user
+journey, and a timeline, and in a quadrant chart, a sequence diagram, and a C4
+diagram the next line is its value. In a C4 diagram, an `accTitle:` line of
+directives only leaves an empty `accTitle` and the next line is the title of the
+diagram (`accTitle:` sets the title of a C4 diagram), and the next line of an
+`accDescr:` line is the `accDescr`; the formatter prints the next line as
+written, one level deeper. A line of a directive and a comment with no text is
+in the last rows of the table: the types of the last column print `%%{x}%%%% c`,
+and the Langium types keep the line as written, the written and the printed
+forms being drawn the same in every version that counts. In a quadrant chart, a
+Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram,
+the Db of 12.3.0 and the drawing are the same with and without a no-break space,
+U+3000, U+2003, U+2028, or U+2029 at the start or at the end of the value of
+these lines, once the directives are removed, whereas the same characters at the
+ends of the `title` of a Gantt chart, a user journey, a timeline, a sequence
+diagram, and a C4 diagram change the Db and the drawing (a form feed at the end
+of the `title` of a user journey, a timeline, a sequence diagram, or a C4
+diagram changes the Db and not the drawing, as above), so the last column leaves
+them out at the end where the title of the same type keeps them. At the start, a
+quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram,
+and a C4 diagram leave out every such character but a U+2028 and a U+2029, which
+stay (`\u2028T` and `\u2029T` in the table). The `accTitle:` line of a pie chart
+and of a gitGraph stays as written in the rows with a comment that stands after
+the text or after a directive, after two directives, or after a tab
 (`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
 no-break space, `%%{x}%%%% c`, `T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab,
 U+3000, U+2003, a vertical tab, a form feed, or U+FEFF, `%% c`), since 10.9.8
@@ -8992,8 +8998,9 @@ Formatting changes most whitespace of an XY chart. See
 ## Quadrant chart lines that the texts, the quotes, or the lexer decide
 
 Formatting leaves the whitespace inside quadrant labels and titles as written;
-it leaves the whitespace inside accessibility texts as written; it changes the
-whitespace around those texts. See
+it leaves the runs inside the title that `accTitle:` sets as written, since the
+browser shows it as a tooltip and every version that counts draws the runs in
+it; it changes the whitespace around those texts. See
 [Keywords and texts](./quadrant.md#keywords-and-texts) and
 [Quotes](./quadrant.md#quotes).
 

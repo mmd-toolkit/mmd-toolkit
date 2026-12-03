@@ -339,7 +339,7 @@ ELK の配置のパッケージのどのリリースも、
 | [info](./info.ja.md#description-blocks)                                                                                               | `accDescr`、`%% c`、`{D}` が続く別の行                                                                                                   | `accDescr %% c` の次の行に `{D}`                                          | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、コメントが `accDescr` の行にある形を拒否する                                         | [fixture: info/description-blocks/block-opener-comment]                                                                                                                               |
 | [info](./info.ja.md#hidden-directives)                                                                                                | `title Topic%%{}%%` の末尾に空白 1 つ、次の行に `accTitle: Access`                                                                       | 同じ行の並びから末尾の空白を除く                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、末尾の空白のない形を拒否する                                                         | [fixture: info/hidden-directives/hidden-title-space]                                                                                                                                  |
 | [info](./info.ja.md#hidden-directives)                                                                                                | 形を接した `info %%%{wrap}%%%{! %%{wrap}%% !}%%%{wrap}%%%`                                                                               | 形の間に空白を置いた `info % %%{wrap}%% %{! %%{wrap}%% !}% %%{wrap}%% %`  | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否し、10.9.8 は両方を拒否する                                          | [fixture: info/hidden-directives/hidden-global-cuts]                                                                                                                                  |
-| [pie](./pie.ja.md#accessibility-lines)                                                                                                | `accTitle: A B`、`A` と `B` の間に空白 3 つ                                                                                              | `accTitle: A B`、間に空白 1 つ                                            | なし                                                  | 10.9.8 が異なるテキストで描く                                                                                            | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept]                                                                                                                        |
+| [pie、gitGraph](./pie.ja.md#accessibility-lines)                                                                                      | `accTitle: A B`、`A` と `B` の間に空白 3 つ                                                                                              | `accTitle: A B`、間に空白 1 つ                                            | なし                                                  | 10.9.8 が異なるテキストで描く                                                                                            | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept] [fixture: gitgraph/title-and-common-values/acc-title-inner-spaces-kept]                                                |
 | [gitGraph](./gitgraph.ja.md#hidden-directives)                                                                                        | 次行に `commit` が続く `commit%%{}%% `                                                                                                   | 同じ次行が続く `commit%%{}%%`                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 は末尾の空白のない行を拒否する                                                           | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                                          |
 | [gitGraph](./gitgraph.ja.md#authored-values)                                                                                          | `commit id:"Alpha Beta"` と並ぶ `commit id:"Alpha  Beta"`                                                                                | 連なりを空白 1 つ                                                         | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が 2 つを 1 つの commit に描く                                                   | [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept]                                                                                                                       |
 | [gitGraph](./compatibility.ja.md#ヘッダーの後のコロン)                                                                                | 隠れた YAML ブロックの行の前の `gitGraph:%%{init: {}}%%---`                                                                              | `gitGraph%%{init: {}}%%---`                                               | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0、11.17.2、12.0.0、12.3.0 が、コロンのない形を拒否する                                                             | [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]                                                                                                                    |
@@ -1890,6 +1890,12 @@ user journey
 日付書式や軸の書式の中の空白とタブの連続は、ディレクティブの前でも、
 ないときと同じく、書かれたままにします。
 `accTitle:` の値の中の連続は、書かれたままにします。
+ブラウザがタイトルをツールチップとして表示し、Gantt、user journey、quadrant、
+sequence、usecase の図では、対象にするどの版もその連続を描き、
+pie と gitGraph では、対象にする版の一部が描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 テキストを終える最後のディレクティブの前にある、
 空白でもタブでもない空白文字（U+00A0 や U+3000 など）は、pie、radar、packet、
 architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、
@@ -2370,6 +2376,8 @@ quadrant 図では、mermaid.js は `%%` とその後ろを、
 `%%` の前の U+3000 は両方の値で、ASCII の空白に置き換えると、
 対象にするどの版もアクセシビリティのテキストが変わるため、書かれたまま保ちます。
 同じ位置のタブは `accTitle:` の値で、書かれたまま保ちます。
+ブラウザがタイトルをツールチップとして表示し、
+対象にするどの版もそのタブを描くからです。
 その表の 7 つの行（`T %%{x}%%\u2028  `、`T %%{x}%%\u2029  `、`T\u2028%%{x}%%`、
 `T\u2028`、`T  \u2028`、`T\u2029`、`T\u2028  `）は、その行のすぐ後に文が続くか、
 そこでテキストが終わるときについてのもので、最初の表の同じ行と同じです。
@@ -9156,7 +9164,9 @@ mermaid.js は sankey 図を CSV として読みます。
 ## テキスト、引用符、字句解析器で決まる象限チャートの行
 
 整形は、象限チャートのラベルと title の中の空白を書かれたまま残します。
-アクセシビリティのテキストの中の空白は、書かれたまま残します。
+`accTitle:` が設定するタイトルの中の連続は、書かれたまま残します。
+ブラウザがそれをツールチップとして表示し、
+対象にするどの版もその連続を描くからです。
 それらのテキストの周りの空白は変えます。
 
 [キーワードとテキスト](./quadrant.ja.md#キーワードとテキスト)と

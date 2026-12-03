@@ -845,10 +845,12 @@ does the whitespace before it, as
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
 written: moving a line makes every version that counts reject the changed form.
-The runs of spaces and tabs inside the value of an `accTitle` stay as written.
-Joining comment regions keep their original layout. In such a region, every
-version that counts accepts `accDescr`, U+2028, `%% c`, a line break, and
-`{ D }`, but rejects the same text with a space in place of U+2028 (see
+The runs of spaces and tabs inside the value of an `accTitle` stay as written,
+since the browser shows the title as a tooltip and every version that counts
+draws the runs in it. Joining comment regions keep their original layout. In
+such a region, every version that counts accepts `accDescr`, U+2028, `%% c`, a
+line break, and `{ D }`, but rejects the same text with a space in place of
+U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A `;` does not keep a statement over several lines from being joined: no `;`
 separates statements in a journey, and the first line of such a statement holds
