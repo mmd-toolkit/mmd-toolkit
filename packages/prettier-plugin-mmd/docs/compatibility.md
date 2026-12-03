@@ -1139,8 +1139,8 @@ a U+2028, a U+2029, a no-break space, a space, and a tab at the end, before a
 them did the formatted text draw other pixels in a version that reads them.
 Where a comment or a directive follows the character on the line of the style
 (`style A fill:red`, a U+2028, a U+2029, or both, and `%% d`), the SVG, the
-computed styles, and the pixels are the same as without the character in every
-version that reads the text.
+computed styles, and the pixels are the same as with the comment or the
+directive on a line of its own in every version that reads the text.
 
 ## Styles that are drawn the same
 
@@ -4799,17 +4799,14 @@ of the text of a `box` that mermaid.js asks the browser about (the
 `color-candidate` of the specification), in a sequence diagram, and the value of
 a property of a `style` of a Venn diagram. The whitespace before a comma and
 inside the parentheses stays as written, in a `rect`, in a `box`, and in a Venn
-`style`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-form without it, as Prettier prints `f( a ,b )` as `f(a, b);`. The figure is the
-same with and without it in every version that counts: the fill has the same
-color, and only the text of the attribute differs. The text is a color function
-when it is `rgb(`, `rgba(`, `hsl(`, or `hsla(` in lower case, with three
-arguments for `rgb` and `hsl` and four for `rgba` and `hsla`, each of digits and
-at most one dot, with a `%` after it for a percentage, and a `)`; the first
-three arguments of an `rgb` are all numbers or all percentages, and the second
-and the third of an `hsl` are percentages. That is a color in every browser. For
-anything else the printer cannot know that it is one: mermaid.js asks the
-browser, and takes the whole text of a `box` for its title when it is not
+`style`. The text is a color function when it is `rgb(`, `rgba(`, `hsl(`, or
+`hsla(` in lower case, with three arguments for `rgb` and `hsl` and four for
+`rgba` and `hsla`, each of digits and at most one dot, with a `%` after it for a
+percentage, and a `)`; the first three arguments of an `rgb` are all numbers or
+all percentages, and the second and the third of an `hsl` are percentages. That
+is a color in every browser. For anything else the printer cannot know that it
+is one: mermaid.js asks the browser, and takes the whole text of a `box` for its
+title when it is not
 ([`parseBoxData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/sequenceDb.ts#L394-L419)),
 so the spaces would change the title. So `box rgb(33,66,99) Team (x,y)` (the
 pattern of mermaid.js reads up to the last `)`), `box RGB(33,66,99) Team`,
