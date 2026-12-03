@@ -700,7 +700,13 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/class-uppercase-digit-next-line]
 [fixture: styles-and-classes/class-over-lines-quoted-joined]
 
-それ以外のときは改行を残し、続きの行は 1 段深く置きます。
+それ以外のときは改行を残します。
+対象にする版の一部が、
+そのような名前をノード名と同じ行に置いた形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+続きの行は 1 段深く置きます。
 
 [fixture: styles-and-classes/class-over-lines-kept]
 

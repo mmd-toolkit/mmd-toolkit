@@ -2016,7 +2016,9 @@ multi-line-statements/empty-line-inside-joined]
 A next-line `accTitle:` or `accDescr:` value keeps its line break and the usual
 continuation indentation when joining would make a direction statement:
 `direction` and a whitespace run followed by `TB`, `BT`, `RL` or `LR`, compared
-case-insensitively, even after other value text. This preserves the title or
+case-insensitively, even after other value text. Every version that counts reads
+the joined text as a direction statement, draws the diagram in that direction,
+and has no title or description, so the line break preserves the title or
 description instead of changing the diagram's direction. Thus
 `"accTitle:\n direction LR"` prints `"  accTitle:\n    direction LR"`;
 `direction TD` still joins because `TD` is not a state direction, and
