@@ -621,16 +621,17 @@ ER, and a state diagram. mermaid.js reads `..>:include`, `..> :include`,
 [fixture: arrows/semantic-operator-directives] [fixture:
 arrows/arrows-semantic-case-one-form] [fixture: arrows/semantic-colon-gaps]
 
-Never swap endpoints or translate operator families. Direction and marker stay
-as written because changing them changes the drawing in every version that
-counts, with either layout; the dash count stays as written because changing it
-changes the drawing in 12.0.0 and 12.3.0 with the layout `dagre`; the dot count
-stays as written. `A---->B` printed as `A --> B` changes the minimum length, and
-`A<--B` printed as `B --> A` changes the order of source and target. A split
-arrow keeps its dash counts even where the Db length is fixed. The `o` and `x`
-markers stay as written because replacing them with another marker or a
-markerless arrow changes the drawing in every version that counts, with either
-layout.
+Never swap endpoints or translate operator families. Swapping two endpoints of a
+relationship changes the drawing in every version that counts. Direction and
+marker stay as written because changing them changes the drawing in every
+version that counts, with either layout; the dash count stays as written because
+changing it changes the drawing in 12.0.0 and 12.3.0 with the layout `dagre`;
+the dot count stays as written. `A---->B` printed as `A --> B` changes the
+minimum length, and `A<--B` printed as `B --> A` changes the order of source and
+target. A split arrow keeps its dash counts even where the Db length is fixed.
+The `o` and `x` markers stay as written because replacing them with another
+marker or a markerless arrow changes the drawing in every version that counts,
+with either layout.
 
 [corpus fixture: usecase/db-arrows]
 
@@ -771,9 +772,10 @@ tight target/`@{`, no gap before a property colon, one after it, comma-space on
 one line and one space inside inline braces, including `@{ }`. Preserve
 integer-looking text, booleans, order, duplicates, separate updates, separators
 and trailing commas; the quotes of a key and of a scalar are printed as
-[Quotes](#quotes) says. Order and duplicates stay because they can change the
-final geometry or reject conflicts: reordering `U@{icon:'x',icon:''}` to
-`icon: '', icon: 'x'` changes the final icon, and `business: "true"` is rejected
+[Quotes](#quotes) says. Duplicates stay because they can change the final
+geometry or reject conflicts: reordering the repeated `icon` of
+`U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the final icon and so
+the drawing in every version that counts, and `business: "true"` is rejected
 where Mermaid requires a boolean. `@{` stays one touching opener because `@ {`
 is rejected, and no newline is inserted inside a key, colon and value, because a
 newline cannot split one property.
@@ -892,9 +894,10 @@ json-tables/head-beside-directive-kept] [fixture:
 json-tables/json-prefix-id-at-multiline-directive]
 
 Nested objects, duplicates, integer-key order, numbers/escapes and apparent
-comments stay authored. Sorting keys can change `propertyOrder`. Balanced
-malformed contents follow the specified opaque reading, while balancing failures
-remain failures. Db checks follow the shared data-block path: authored
+comments stay authored. Sorting keys can change `propertyOrder`. Swapping two
+properties with integer keys changes the drawing in every version that counts.
+Balanced malformed contents follow the specified opaque reading, while balancing
+failures remain failures. Db checks follow the shared data-block path: authored
 formatting fixtures without supplied effects compare as null and check the
 written embedded strings instead. The corpus uses recorded effects where
 available; the written-string comparison allows only the uniform movement
@@ -1050,8 +1053,9 @@ stays as written: directives in the dash gap, quoted or escaped commas, empty
 string components, functions, order and repetition, except that a run of spaces
 and tabs between its words is printed as one space: `style A --  color:red` is
 printed `style A -- color: red`, and `translate(1  2)` is printed
-`translate(1 2)`. A run inside a string, a comment, or the parentheses of
-`url(`, and the escape after a backslash, stay as written.
+`translate(1 2)`. Swapping two declarations of a `style` statement changes the
+SVG in every version that counts. A run inside a string, a comment, or the
+parentheses of `url(`, and the escape after a backslash, stay as written.
 
 [fixture: classes-and-styles/css-name-multiline-directive]
 
@@ -1105,9 +1109,10 @@ quotes (see [Quotes](#quotes)). This reuses the source-value reason of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and what it takes (`return  x` is printed `return x;`) and
 between the target and label as values that follow one another (CSS
-`margin: 1px    2px;` is printed `margin: 1px 2px;`). Forward resolution never
-manufactures an id, position or declaration; inline percent text remains label
-content.
+`margin: 1px    2px;` is printed `margin: 1px 2px;`). Swapping two notes of one
+target changes the drawing in every version that counts. Forward resolution
+never manufactures an id, position or declaration; inline percent text remains
+label content.
 
 [fixture: notes/notes-forms] [fixture: notes/notes-forward] [fixture:
 notes/notes-empty-markdown] [fixture: notes/empty-and-markdown-order]

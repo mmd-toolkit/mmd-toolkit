@@ -624,12 +624,14 @@ packet
 ### Global directives
 
 Use shared Root directive attachment and preserve opaque content, order,
-component boundaries and value-internal text. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken. Ordinary standalone starts align one body step in; multiline
-interiors and EOF-reaching endings stay written.
+component boundaries and value-internal text. Swapping two `init` directives
+that set the same option changes the drawing in every version that counts.
+Within a printed line, place a directive as under
+[Directives](./flowchart.md#directives). When formatting splits units that were
+on the same line, a directive in their gap moves with the following unit: its
+right boundary stays touching or separated, while its left contact is broken.
+Ordinary standalone starts align one body step in; multiline interiors and
+EOF-reaching endings stay written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Common removal supplies no separator, and deleting init can

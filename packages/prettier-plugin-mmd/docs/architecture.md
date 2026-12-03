@@ -668,7 +668,9 @@ between the direction and the first member.
 between values that follow one another, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`: `a   b` and `a`, a tab, and `b` are
 printed `a b`. Do not align columns, sort members, merge repeated constraints or
-wrap them. The gaps do not change authored order or introduce visible EOL.
+wrap them. Swapping two members of an alignment constraint changes the SVG in
+11.17.2, 12.0.0, and 12.3.0. The gaps do not change authored order or introduce
+visible EOL.
 
 [fixture: architecture/alignment/alignment-row-and-column]
 
@@ -4056,12 +4058,14 @@ architecture-beta
 
 ### Global directives
 
-Keep Root directive content, order and ownership. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken. Ordinary standalone starts align one body step in; multiline
-interiors and EOF-reaching endings stay written.
+Keep Root directive content, order and ownership. Swapping two `init` directives
+that set the same option changes the drawing in every version that counts.
+Within a printed line, place a directive as under
+[Directives](./flowchart.md#directives). When formatting splits units that were
+on the same line, a directive in their gap moves with the following unit: its
+right boundary stays touching or separated, while its left contact is broken.
+Ordinary standalone starts align one body step in; multiline interiors and
+EOF-reaching endings stay written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Common removal joins surrounding text,
@@ -4639,8 +4643,9 @@ architecture-beta
 
 Keep every statement, reference, alignment member, repeated edge/constraint and
 empty assignment in source order. Do not rebuild the tree from the Db or sort
-declarations into publication order. Deleting an empty assignment can change the
-final value. Numeric-looking IDs remain written text.
+declarations into publication order. Swapping two declarations, one `junction`
+and one `service`, changes the drawing in 11.7.0. Deleting an empty assignment
+can change the final value. Numeric-looking IDs remain written text.
 
 [fixture: architecture/source-order/authored-order]
 

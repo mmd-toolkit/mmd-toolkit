@@ -380,10 +380,11 @@ ishikawa
 ### Standalone directives
 
 Standalone directives keep their text and order and align like comments, showing
-their association without interpreting embedded data.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
-inside a block at the level of the lines around it, as it puts a comment line
-(see [Comments](#comments)).
+their association without interpreting embedded data. Swapping two `init`
+directives that set the same option changes the drawing in every version that
+counts. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+directive line inside a block at the level of the lines around it, as it puts a
+comment line (see [Comments](#comments)).
 
 [fixture: ishikawa/standalone-directives/directives-align]
 
@@ -945,10 +946,11 @@ ishikawa
 ### Case and order
 
 Literal case, source/sibling order and repeated nodes remain, including equal
-labels with different children. The header is printed `ishikawa` whatever case
-it was written in (see [Header](#header)); sibling order and repetitions stay as
-written because sorting, deduplication or grouping changes the drawing in every
-version that counts.
+labels with different children. Swapping two sibling cause nodes changes the
+drawing in every version that counts. The header is printed `ishikawa` whatever
+case it was written in (see [Header](#header)); sibling order and repetitions
+stay as written because sorting, deduplication or grouping changes the drawing
+in every version that counts.
 
 [fixture: ishikawa/case-and-order/case-order-kept] [fixture:
 ishikawa/case-and-order/deduplicate-unsafe] [fixture:

@@ -3599,12 +3599,14 @@ names and empty common assignments. Different curves may use different entry
 forms; never convert positional and named lists. Body order stays as written;
 axis, curve and option group order stay because reordering them changes the
 drawing in every version that counts; entry order and forward references stay as
-written; duplicate axes and curves stay because deleting them changes the
-drawing in every version that counts; duplicate named entries and extra named
-entries stay as written; zero-first matches stay because changing them changes
-the SVG in every version that counts; prototype-shaped names and empty common
-assignments stay because deleting them changes the drawing in every version that
-counts.
+written, and swapping two names of an `axis` statement, two curves of a `curve`
+statement, or two positional entries of a curve changes the drawing in every
+version that counts; duplicate axes and curves stay because deleting them
+changes the drawing in every version that counts; duplicate named entries and
+extra named entries stay as written; zero-first matches stay because changing
+them changes the SVG in every version that counts; prototype-shaped names and
+empty common assignments stay because deleting them changes the drawing in every
+version that counts.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -3684,12 +3686,13 @@ radar-beta
 ### Global directives
 
 Keep Root directive content, order and ownership, including
-component/value-internal directives. Within a printed line, place a directive as
-under [Directives](./flowchart.md#directives). When formatting splits units that
-were on the same line, a directive in their gap moves with the following unit:
-its right boundary stays touching or separated, while its left contact is
-broken. Ordinary standalone starts use one body step; multiline interiors and
-EOF-reaching unfinished endings remain written.
+component/value-internal directives. Swapping two `init` directives that set the
+same option changes the drawing in every version that counts. Within a printed
+line, place a directive as under [Directives](./flowchart.md#directives). When
+formatting splits units that were on the same line, a directive in their gap
+moves with the following unit: its right boundary stays touching or separated,
+while its left contact is broken. Ordinary standalone starts use one body step;
+multiline interiors and EOF-reaching unfinished endings remain written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Never format these as JSON or gather them elsewhere: removal

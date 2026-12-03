@@ -256,8 +256,9 @@ gitGraph
 ### Order and repetitions
 
 Print every option and statement occurrence in source order, including
-overwritten ids/types/messages and repeated or empty tags. Do not sort or reduce
-scalar options to their final values. Changing scalar or tag option order
+overwritten ids/types/messages and repeated or empty tags. Swapping two `commit`
+statements changes the drawing in every version that counts. Do not sort or
+reduce scalar options to their final values. Changing scalar or tag option order
 changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; changing statement
 order changes the drawing in every version that counts.
 
@@ -458,7 +459,8 @@ gitGraph
 ### Cherry pick options
 
 Keep all cherry-pick id/parent/tag options in source order and apply the
-ordinary operation/colon spacing. Keep overwritten invalid references, empty
+ordinary operation/colon spacing. Swapping two `cherry-pick` options changes the
+SVG in every version that counts. Keep overwritten invalid references, empty
 parents, repeated tags and empty tags. The id names the source, and deleting an
 empty tag can restore a default tag and change the drawing. Merge-source parent
 requirements belong to acceptance, not to printer reconstruction.
@@ -752,12 +754,13 @@ gitGraph %% header
 
 ### Global directives
 
-Keep global directive content, order and authored gaps. Within a printed line,
-place a directive as under [Directives](./flowchart.md#directives). When
-formatting splits units that were on the same line, a directive in their gap
-moves with the following unit: its right boundary stays touching or separated,
-while its left contact is broken. Ordinary standalone starting indentation
-becomes one body step.
+Keep global directive content, order and authored gaps. Swapping two global
+`init` directives that set the same option changes the drawing in every version
+that counts. Within a printed line, place a directive as under
+[Directives](./flowchart.md#directives). When formatting splits units that were
+on the same line, a directive in their gap moves with the following unit: its
+right boundary stays touching or separated, while its left contact is broken.
+Ordinary standalone starting indentation becomes one body step.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Preserve directives inside strings, word/colon boundaries and

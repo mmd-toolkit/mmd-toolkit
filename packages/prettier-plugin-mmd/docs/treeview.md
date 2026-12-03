@@ -1175,10 +1175,13 @@ a
 ### Statements one per line
 
 Split ordinary nodes into separate lines in source order in both modes, using
-AST children to read their parents. In box mode redraw their branches from that
-forest, including several quoted nodes on one physical line; this makes the
-visible parentage match the reading rather than preserving a misleading shared
-row. Quote-looking text inside a bare name stays name text. Retain the body when
+AST children to read their parents. Swapping two adjacent quoted nodes in
+indentation mode changes the drawing in every version that counts. Swapping two
+quoted nodes on the same physical line in box mode changes the drawing in
+11.17.2, 12.0.0, and 12.3.0. In box mode redraw their branches from that forest,
+including several quoted nodes on one physical line; this makes the visible
+parentage match the reading rather than preserving a misleading shared row.
+Quote-looking text inside a bare name stays name text. Retain the body when
 shared source row boundaries or changed value tabs, tails or newly exposed
 leading Unicode whitespace prevent safe splitting, as described in Branch
 prefixes.
@@ -1284,16 +1287,17 @@ root
     └── c
 ```
 
-Preserve the directive order for a run of multiple directives. The same
-placement applies with or without spaces on either side of the run; breaks
-inside a directive stay inside that directive. On a directive-only line created
-by such a split, remove spaces and tabs between directives: keeping them would
-leave a whitespace-only line after directive removal, which mermaid.js rejects.
-Where the directive touches the unit on each side, mermaid.js puts the unit
-after it at the top level (in `root`, `├── "a"%%{x}%%"b"`, and `└── c`, the node
-`b` is a node of the top level with the child `c`), so the unit after the
-directive stands with no prefix: a prefix before it would put `b` under `root`
-and change the Db and the drawing.
+Preserve the directive order for a run of multiple directives. Swapping two
+`init` directives that set the same option changes the SVG in every version that
+counts. The same placement applies with or without spaces on either side of the
+run; breaks inside a directive stay inside that directive. On a directive-only
+line created by such a split, remove spaces and tabs between directives: keeping
+them would leave a whitespace-only line after directive removal, which
+mermaid.js rejects. Where the directive touches the unit on each side,
+mermaid.js puts the unit after it at the top level (in `root`,
+`├── "a"%%{x}%%"b"`, and `└── c`, the node `b` is a node of the top level with
+the child `c`), so the unit after the directive stands with no prefix: a prefix
+before it would put `b` under `root` and change the Db and the drawing.
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-touching]
 
@@ -2860,10 +2864,12 @@ treeView-beta
 
 ### Directives
 
-Keep directive text and order. mermaid.js removes a directive and reads the text
-on its two sides joined, so a directive that touches a name stays touching
-(`A%%{init: {}}%%B` is the name `AB`, and `A%%{init: {}}%% B` is the name `A B`)
-(see [Directives between tokens](./compatibility.md#directives-between-tokens)).
+Keep directive text and order. Swapping two `init` directives that set the same
+option changes the SVG in every version that counts. mermaid.js removes a
+directive and reads the text on its two sides joined, so a directive that
+touches a name stays touching (`A%%{init: {}}%%B` is the name `AB`, and
+`A%%{init: {}}%% B` is the name `A B`) (see
+[Directives between tokens](./compatibility.md#directives-between-tokens)).
 Within one printed line a directive in the gap of a title, an accessibility
 statement, or the class after `:::` is placed as under
 [Directives](./flowchart.md#directives); in the other gaps it retains contact or

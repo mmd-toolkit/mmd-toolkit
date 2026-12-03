@@ -1365,9 +1365,10 @@ frontmatter status and byte identity are not guaranteed.
 ### Source order
 
 Keep every domain, item, transition, common assignment and body hidden
-occurrence in source order. Empty common assignments remain resets. Sorting or
-rebuilding from effective values can change the reading, including transition
-order and empty resets.
+occurrence in source order. Swapping two transition statements, or two items in
+a `complex` domain, changes the drawing in every version that counts. Empty
+common assignments remain resets. Sorting or rebuilding from effective values
+can change the reading, including transition order and empty resets.
 
 [fixture: cynefin/source-order/source-interleaving]
 

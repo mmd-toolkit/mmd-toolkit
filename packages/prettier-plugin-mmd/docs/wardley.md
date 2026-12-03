@@ -684,9 +684,10 @@ Attach @ on both sides and put one ordinary space around / and each stage arrow
 ->. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
 around `/` and `->`, each a mark between two things, as under [Links](#links):
 Prettier prints `x = a/b` as `x = a / b;`. Preserve optional boundaries, second
-names, empty quoted names and source stage order. The annotation mark is tight
-and the alternatives are separated, without filling missing values; bare title
-retains Name boundaries.
+names, empty quoted names and source stage order. Swapping two stages of an
+`evolution` statement changes the drawing in every version that counts. The
+annotation mark is tight and the alternatives are separated, without filling
+missing values; bare title retains Name boundaries.
 
 [fixture: wardley/evolution/stage-all-gaps]
 
@@ -3942,23 +3943,25 @@ wardley-beta
 
 ### Global directives
 
-Keep Root directive source, order and ownership. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken. `component%%{wrap}%%Glued` is printed
-`component %%{wrap}%%Glued`. Ordinary standalone directives align with their
-body. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth
-of a standalone directive line inside the diagram body, as Prettier prints the
-lines inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts a directive line between two pipeline children of the same depth at their
-level, as Prettier prints a comment line between two lines of the same depth
+Keep Root directive source, order and ownership. Swapping two `init` directives
+that set the same option changes the drawing in every version that counts.
+Within a printed line, place a directive as under
+[Directives](./flowchart.md#directives). When formatting splits units that were
+on the same line, a directive in their gap moves with the following unit: its
+right boundary stays touching or separated, while its left contact is broken.
+`component%%{wrap}%%Glued` is printed `component %%{wrap}%%Glued`. Ordinary
+standalone directives align with their body.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
+standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
-a standalone directive line at the start or the end of a pipeline at the level
-of its children, as Prettier prints the lines inside a block; multiline
-interiors and EOF-reaching unfinished endings remain written. Do not format
-their JSON or reorder them: common removal joins surrounding text and can change
-acceptance or values. Native hidden directives remain separate nodes.
+a directive line between two pipeline children of the same depth at their level,
+as Prettier prints a comment line between two lines of the same depth inside a
+block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line at the start or the end of a pipeline at the level of
+its children, as Prettier prints the lines inside a block; multiline interiors
+and EOF-reaching unfinished endings remain written. Do not format their JSON or
+reorder them: common removal joins surrounding text and can change acceptance or
+values. Native hidden directives remain separate nodes.
 
 [fixture: wardley/global-directives/header-to-body]
 
@@ -4269,7 +4272,8 @@ nested (see [Frontmatter](./compatibility.md#frontmatter) and the rows of
 If textBeforeHeader is present, keep the complete prefix, including leading LF,
 passed trivia, second-scan forms and real/retained order. The shared keepsPrefix
 rule prevents ignored YAML from becoming effective frontmatter and changing
-configuration or title.
+configuration or title. Swapping the real frontmatter block and a retained block
+after it changes the drawing in every version that counts.
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 

@@ -177,8 +177,10 @@ note 01 {
 
 ### Statements one per line
 
-Put ordinary top-level AST statements on separate lines in source order, without
-adding semicolons. The line that a statement stands on is no place of rule 1, so
+Put ordinary top-level AST statements on separate lines in source order
+(swapping two top-level `tf` statements changes the drawing in every version
+that counts), without adding semicolons. The line that a statement stands on is
+no place of rule 1, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 decides, as [er](./er.md#statements-one-per-line),
 [gantt](./gantt.md#statements-one-per-line), and

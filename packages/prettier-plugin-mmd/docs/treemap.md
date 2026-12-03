@@ -1485,18 +1485,19 @@ treemap
 
 ### Directives
 
-Keep Root directive text, order and component/value ownership; standalone
-directives start at column one so removal leaves no extra indentation run,
-except in [Style gaps](#style-gaps). For directives inside a row-leading unit,
-count spaces/tabs on both sides. Use shared leading-gap placement: retain
-following gaps while they fit, shorten excess from the last gap, then supply the
-remaining configured indentation before the first directive. Earlier-line
-carried units move once instead. Keep necessary class keyword/name whitespace
-and never use a directive as its substitute. Mermaid.js requires whitespace
-between `classDef` and its class name after the directives are removed. A
-directive supplies no separating whitespace, so removing both gaps around it
-would leave the rejected form `classDefzz`; at least one whitespace character
-stays.
+Keep Root directive text, order and component/value ownership (swapping two
+`init` directives that set the same option changes the drawing in every version
+that counts); standalone directives start at column one so removal leaves no
+extra indentation run, except in [Style gaps](#style-gaps). For directives
+inside a row-leading unit, count spaces/tabs on both sides. Use shared
+leading-gap placement: retain following gaps while they fit, shorten excess from
+the last gap, then supply the remaining configured indentation before the first
+directive. Earlier-line carried units move once instead. Keep necessary class
+keyword/name whitespace and never use a directive as its substitute. Mermaid.js
+requires whitespace between `classDef` and its class name after the directives
+are removed. A directive supplies no separating whitespace, so removing both
+gaps around it would leave the rejected form `classDefzz`; at least one
+whitespace character stays.
 
 A directive that is not closed takes the whitespace after its argument, line
 breaks included, so the next row goes on its line (see
@@ -1721,8 +1722,9 @@ treemap
 Preserve every body occurrence and ordered sibling/root, including
 empty/duplicate names and sections, unused/repeated classes, forward or
 unresolved selectors and empty common assignments. Do not sort, merge or remove
-them: class accumulation, resets, order or parentage can change. Print authored
-syntax rather than rebuilding it from the normalized Db.
+them: class accumulation, resets, order or parentage can change. Swapping two
+`classDef` statements of one class changes the SVG in every version that counts.
+Print authored syntax rather than rebuilding it from the normalized Db.
 
 [fixture: treemap/source-order/repetitions]
 

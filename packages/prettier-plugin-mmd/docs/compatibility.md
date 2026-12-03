@@ -10238,10 +10238,11 @@ Usecase follows its written AST: boundary membership, endpoint occurrences,
 arrow/id boundaries, declaration/update roles and source order are not rebuilt
 from the resolved Db, since every version that counts of this diagram type draws
 two associations for two identical `A --> B` statements, and deleting either
-leaves only one. Body indentation is structural presentation, so `tabWidth: 0`
-stays zero; guarded YAML retains the shared minimum of one. `A --order` prints
-`A --o rder`, while `A -- order` keeps its complete target. See the
-[usecase rules](./usecase.md).
+leaves only one. Swapping two use case declarations changes the drawing in every
+version that counts. Body indentation is structural presentation, so
+`tabWidth: 0` stays zero; guarded YAML retains the shared minimum of one.
+`A --order` prints `A --o rder`, while `A -- order` keeps its complete target.
+See the [usecase rules](./usecase.md).
 
 [fixture: usecase/multiline-values-and-order/repeated-order]
 
@@ -10253,12 +10254,14 @@ Native `@{...}` metadata is parsed and validated syntax: only structural
 whitespace and the quotes of keys and scalars change, the quotes as
 [Quotes](./usecase.md#quotes) says (`'icon' : 'person'` is printed
 `icon: "person"`), with all written separators, blank lines, order and
-duplicates retained. JSON table data is opaque, including its number/escape
-spelling and property order, but the `{` of its head touches the `@`; eligible
-margins follow [JSON tables](./usecase.md#json-tables). Formatting fixtures
-without supplied effects use the shared null Db comparison and written-source
-check; the corpus uses recorded effects where available. The padding of a CSS
-declaration around its first colon follows
+duplicates retained. Reordering the repeated `icon` of `U@{icon:'x',icon:''}`
+changes the drawing in every version that counts. JSON table data is opaque,
+including its number/escape spelling and property order, but the `{` of its head
+touches the `@`; eligible margins follow
+[JSON tables](./usecase.md#json-tables). Formatting fixtures without supplied
+effects use the shared null Db comparison and written-source check; the corpus
+uses recorded effects where available. The padding of a CSS declaration around
+its first colon follows
 [Styles that are drawn the same](#styles-that-are-drawn-the-same); the runs in a
 declaration are printed as one space as well. A run between the words of a
 usecase CSS declaration becomes one space.
@@ -10472,7 +10475,8 @@ pie/div-preheader-retained-yaml-bare-ls] [test: pie Markdown: rejected]
 
 The [gitgraph rules](./gitgraph.md) keep the header direction, bare/explicit
 messages, reference forms, order digits and every source-ordered
-option/statement occurrence. The colon after the header, `switch` for
+option/statement occurrence. Swapping two `commit` statements changes the
+drawing in every version that counts. The colon after the header, `switch` for
 `checkout`, and the quotes of a string are printed in one form (see
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same)).
 String/reference padding stays as written; escapes, HTML, and entities stay as
@@ -10711,7 +10715,8 @@ prefix so ignored YAML cannot become effective frontmatter. Only safe real
 frontmatter uses guarded YAML formatting, with the shared positive minimum
 indentation. All authored semicolons remain under shared segment protection;
 removing a selected one can select another and change a label. Source order,
-repeated constraints and empty common assignments remain written. In
+repeated constraints and empty common assignments remain written. Swapping two
+`service` declarations changes the SVG in every version that counts. In
 architecture diagrams, edges keep their source order because reversing it
 changes the SVG in every version that counts, and alignment constraints keep
 their repetitions as written. Deleting an empty common assignment can change the
@@ -10750,10 +10755,11 @@ architecture Markdown: rejected]
 ## Radar authored groups and hidden boundaries
 
 The [radar rules](./radar.md) retain every axis/curve/options group, entry form,
-optional named-entry colon, repetition and source order. Extra or duplicate
-named entries stay even when publication does not use them; positional and named
-curves remain distinct. A colon right after the header word is removed, with the
-whitespace before it (see
+optional named-entry colon, repetition and source order. Swapping two `axis`
+groups, or two positional entries of a `curve`, changes the drawing in every
+version that counts. Extra or duplicate named entries stay even when publication
+does not use them; positional and named curves remain distinct. A colon right
+after the header word is removed, with the whitespace before it (see
 [The colon after a header](#the-colon-after-a-header)). NumericLiteral source
 spans that are plain decimals are printed in the shortest form, and the others
 preserve a zero at the start of the integer part, rounded precision, subnormals,
@@ -10923,7 +10929,8 @@ columns, with a run of spaces and tabs inside a name printed as one space; a
 name between `'` is printed between `"` as under the same section. Class styles
 remain whole authored literals, including internal and trailing padding; they
 are not reformatted as CSS. Retain repeated classes, empty assignments,
-unresolved selectors and source order. Common values and description blocks use
+unresolved selectors and source order. Swapping two class definitions changes
+the SVG in every version that counts. Common values and description blocks use
 shared exterior spacing while retaining internal text and trivia. Every
 semicolon stays, and the protected segments of a statement over several lines
 retain their columns without extra indentation inside them.
@@ -10972,7 +10979,8 @@ drawing. Mixed or prefixed roots all receive root branches; otherwise roots and
 first-generation branches start at column one. This deliberately replaces
 misleading source columns, sibling marks, heavy strokes and dash counts with the
 tree Mermaid reads. Nodes sharing a physical line also split in source order and
-receive their branches from that tree.
+receive their branches from that tree. Swapping two quoted nodes on one physical
+line in box mode changes the drawing in 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
@@ -11246,8 +11254,9 @@ as `=` (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Singleton calls and groups remain even where their normalized Dbs are equal.
 Keep every rule, alternative, repeated metadata assignment and empty reset in
-source order. The comparison Db excludes body titles; that does not permit
-dropping their contents.
+source order. Swapping two IR rules, or two EBNF alternatives, changes the
+drawing in every version that counts. The comparison Db excludes body titles;
+that does not permit dropping their contents.
 
 [fixture: railroad/assignment/ebnf-spellings] [fixture:
 railroad/ebnf-sequences/mixed] [fixture: railroad/calls/ir-singletons] [fixture:
@@ -11460,10 +11469,11 @@ ir-rejected]
 ## Wardley authored text and required line breaks
 
 The [Wardley rules](./wardley.md) preserve names and strings, numeric spellings,
-source order and every occurrence. Bare names exactly `title` keep their contact
-with following components: inserting whitespace can turn a component, link,
-evolve or evolution stage into metadata. Quoted names and longer bare names use
-ordinary spacing.
+source order and every occurrence. Swapping two `component` declarations changes
+the SVG in every version that counts. Bare names exactly `title` keep their
+contact with following components: inserting whitespace can turn a component,
+link, evolve or evolution stage into metadata. Quoted names and longer bare
+names use ordinary spacing.
 
 [fixture: wardley/name-boundaries/component-title-contact] [fixture:
 wardley/name-boundaries/link-title-contact] [fixture:
@@ -11592,12 +11602,14 @@ The [Cynefin rules](./cynefin.md) keep the header `cynefin-beta` and remove a
 colon right after the header word (see
 [The colon after a header](#the-colon-after-a-header)), and keep every domain
 redeclaration and empty domain, item order and duplicates, self transitions,
-empty labels and common resets. Domain/item lines express the authored tree;
-columns do not select parents. Repeated domain declarations keep their source
-order and empty domains stay as written because reordering the declarations or
-deleting the final empty domain changes the drawing in every version that
-counts. Strings retain escapes and interior columns, including empty values and
-native-looking text; a string between `'` is printed between `"` as under
+empty labels and common resets. Swapping two items in a `complex` domain changes
+the drawing in every version that counts. Domain/item lines express the authored
+tree; columns do not select parents. Repeated domain declarations keep their
+source order and empty domains stay as written because reordering the
+declarations or deleting the final empty domain changes the drawing in every
+version that counts. Strings retain escapes and interior columns, including
+empty values and native-looking text; a string between `'` is printed between
+`"` as under
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same). In a
 cynefin diagram, an empty string and hidden-looking text inside a string label
 stay as written because removing either changes the drawing in every version

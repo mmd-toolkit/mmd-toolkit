@@ -15,7 +15,9 @@ node written at that indentation is a section, and every other node is an item
 of the section before it, however deep it is written. A deeper item is no child
 of the item before it. The printer reads columns from Diagram.body and cards
 from each column’s children, keeps every line in source order and preserves its
-role, and chooses the indentation (see [Indentation](#indentation)).
+role, and chooses the indentation (see [Indentation](#indentation)). Swapping
+two section nodes, or two cards within one column, changes the drawing in every
+version that counts.
 
 Some words are used in the rules below:
 
@@ -236,6 +238,8 @@ same id stay two sections, items at any depth are printed at the one depth of an
 item, and a last line that is shallower than the first section is printed as an
 item (see [Indentation](#indentation)). Nesting items under other items,
 merging, sorting, or joining would change the board that mermaid.js builds.
+Swapping two sections, or two items of one section, changes the drawing in every
+version that counts.
 
 [fixture: nodes-one-per-line/flat-order] [fixture:
 nodes-one-per-line/deeper-to-regular-items] [fixture:
