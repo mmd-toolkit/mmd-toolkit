@@ -1432,8 +1432,7 @@ mermaid.js は、区切りの後ろのコメント行を、
 
 列やカードのテキストの終わりにある U+2028 か U+2029 は、
 直後にコメントがあるとき、書かれたままにします。
-コメントはその文字に接したままで、テキストの終わりでも、
-後ろにカードが続くときでも同じです（`Todo`、U+2028、`%% c` は、
+コメントはその文字に接したままです（`Todo`、U+2028、`%% c` は、
 そのまま印字します）。
 その文字はテキストの文字で（上に書いたとおり）、
 コメントはその後ろから始まります。
@@ -1441,19 +1440,30 @@ mermaid.js は、区切りの後ろのコメント行を、
 テキストは `Todo %% c` になります。
 改行にすると、その文字がテキストから外れ、テキストは `Todo` になります。
 どちらも、描かれるラベルが、数えるどの版でも変わります。
-その文字の後ろに `;` を含むディレクティブがあるときは、
-コメントがあってもなくても、列やカードの行に、
-テキストの終わりでも後ろにカードが続くときでも、書かれたまま残します。
-[行の規則と保つ行](#行の規則と保つ行)も参照してください。
+コメントは、その行を終える改行までです。
+mermaid.js は、その改行とともにコメントを取り除きます。
+そのため、コメントの後の行は同じテキストに続き、カードにはなりません。
+たとえば `Todo`、U+2028、`%% c`、空白 2 つと `A` の行は、ラベルが `Todo`、
+その文字、空白 2 つ、`A` の、1 つの列です。
+その行は、先頭の空白（ラベルの一部）を含めて、書かれたまま残します。
+ほかの字下げにすると、描かれるラベルが、数えるどの版でも変わります。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+その文字の後ろに `;` を含むディレクティブがあるときも、
+列やカードの行に書かれたまま残します。
+詳しくは、[行の規則と保つ行](#行の規則と保つ行)を参照してください。
+コメントがあるときは、テキストの終わりと、後ろの行がテキストに続くときで、
+コメントがないときは、テキストの終わりと、後ろにカードが続くときです。
 
 [test: kanban: separator-then-comment-at-end-of-text]
 [test: kanban: paragraph-separator-then-comment-at-end-of-text]
 [test: kanban: card-separator-then-comment-at-end-of-text]
 [test: kanban: card-paragraph-separator-then-comment-at-end-of-text]
-[test: kanban: separator-then-comment-then-card]
-[test: kanban: paragraph-separator-then-comment-then-card]
-[test: kanban: card-separator-then-comment-then-card]
-[test: kanban: card-paragraph-separator-then-comment-then-card]
+[test: kanban: separator-then-comment-then-next-line]
+[test: kanban: paragraph-separator-then-comment-then-next-line]
+[test: kanban: card-separator-then-comment-then-next-line]
+[test: kanban: card-paragraph-separator-then-comment-then-next-line]
 [test: kanban: separator-then-semicolon-directive-at-end-of-text]
 [test: kanban: paragraph-separator-then-semicolon-directive-at-end-of-text]
 [test: kanban: separator-then-semicolon-directive-and-comment-at-end-of-text]
@@ -1464,12 +1474,12 @@ mermaid.js は、区切りの後ろのコメント行を、
 [test: kanban: card-paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text]
 [test: kanban: separator-then-semicolon-directive-then-card]
 [test: kanban: paragraph-separator-then-semicolon-directive-then-card]
-[test: kanban: separator-then-semicolon-directive-and-comment-then-card]
-[test: kanban: paragraph-separator-then-semicolon-directive-and-comment-then-card]
+[test: kanban: separator-then-semicolon-directive-and-comment-then-next-line]
+[test: kanban: paragraph-separator-then-semicolon-directive-and-comment-then-next-line]
 [test: kanban: card-separator-then-semicolon-directive-then-card]
 [test: kanban: card-paragraph-separator-then-semicolon-directive-then-card]
-[test: kanban: card-separator-then-semicolon-directive-and-comment-then-card]
-[test: kanban: card-paragraph-separator-then-semicolon-directive-and-comment-then-card]
+[test: kanban: card-separator-then-semicolon-directive-and-comment-then-next-line]
+[test: kanban: card-paragraph-separator-then-semicolon-directive-and-comment-then-next-line]
 
 ### セミコロン
 

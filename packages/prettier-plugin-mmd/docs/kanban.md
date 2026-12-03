@@ -1318,25 +1318,33 @@ comment-line-then-directive-section-tabs] [test: kanban:
 comment-line-then-directive-section-zero]
 
 A U+2028 or U+2029 that ends the text of a column or of a card, with a comment
-right after it, stays as written with the comment touching it, at the end of the
-text and before a card: `Todo`, U+2028, and `%% c` are printed as they stand.
-The character is a character of the text, as above, and the comment starts after
-it. With a space in its place, mermaid.js reads `%% c` as part of the text,
-which then reads `Todo %% c`, and with a line feed in its place, it takes the
-character out of the text, which then reads `Todo`, so the label that it draws
-differs in every version that counts. A directive that holds a `;` after the
-character, with or without that comment, stays as written on the line of the
-column or of the card too, at the end of the text and before a card (see
-[Line rule and kept lines](#line-rule-and-kept-lines)).
+right after it, stays as written with the comment touching it: `Todo`, U+2028,
+and `%% c` are printed as they stand. The character is a character of the text,
+as above, and the comment starts after it. With a space in its place, mermaid.js
+reads `%% c` as part of the text, which then reads `Todo %% c`, and with a line
+feed in its place, it takes the character out of the text, which then reads
+`Todo`, so the label that it draws differs in every version that counts. The
+comment ends at the line feed that ends its line, and mermaid.js removes it with
+that line feed, so a line after it goes on in the same text and is no card:
+`Todo`, U+2028, `%% c`, and a line of two spaces and `A` are one column, whose
+label holds `Todo`, the character, the two spaces, and `A`. That line stays as
+written, with the whitespace at its start, which belongs to the label: another
+indentation changes the label that is drawn, in every version that counts (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A directive that holds a `;` after the character stays as written on the line of
+the column or of the card too (see
+[Line rule and kept lines](#line-rule-and-kept-lines)): with a comment after it,
+at the end of the text and before a line that goes on in the text, and without
+the comment, at the end of the text and before a card.
 
 [test: kanban: separator-then-comment-at-end-of-text] [test: kanban:
 paragraph-separator-then-comment-at-end-of-text] [test: kanban:
 card-separator-then-comment-at-end-of-text] [test: kanban:
 card-paragraph-separator-then-comment-at-end-of-text] [test: kanban:
-separator-then-comment-then-card] [test: kanban:
-paragraph-separator-then-comment-then-card] [test: kanban:
-card-separator-then-comment-then-card] [test: kanban:
-card-paragraph-separator-then-comment-then-card] [test: kanban:
+separator-then-comment-then-next-line] [test: kanban:
+paragraph-separator-then-comment-then-next-line] [test: kanban:
+card-separator-then-comment-then-next-line] [test: kanban:
+card-paragraph-separator-then-comment-then-next-line] [test: kanban:
 separator-then-semicolon-directive-at-end-of-text] [test: kanban:
 paragraph-separator-then-semicolon-directive-at-end-of-text] [test: kanban:
 separator-then-semicolon-directive-and-comment-at-end-of-text] [test: kanban:
@@ -1348,12 +1356,13 @@ kanban:
 card-paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text]
 [test: kanban: separator-then-semicolon-directive-then-card] [test: kanban:
 paragraph-separator-then-semicolon-directive-then-card] [test: kanban:
-separator-then-semicolon-directive-and-comment-then-card] [test: kanban:
-paragraph-separator-then-semicolon-directive-and-comment-then-card] [test:
+separator-then-semicolon-directive-and-comment-then-next-line] [test: kanban:
+paragraph-separator-then-semicolon-directive-and-comment-then-next-line] [test:
 kanban: card-separator-then-semicolon-directive-then-card] [test: kanban:
 card-paragraph-separator-then-semicolon-directive-then-card] [test: kanban:
-card-separator-then-semicolon-directive-and-comment-then-card] [test: kanban:
-card-paragraph-separator-then-semicolon-directive-and-comment-then-card]
+card-separator-then-semicolon-directive-and-comment-then-next-line] [test:
+kanban:
+card-paragraph-separator-then-semicolon-directive-and-comment-then-next-line]
 
 ### Semicolons
 
