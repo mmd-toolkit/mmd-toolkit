@@ -481,7 +481,7 @@ requirement, state, swimlane, usecase, venn, wardley.
 
 ### D19. Whether structural modifiers touch the unit they modify
 
-20 forms in agentflow, architecture, block, class, er, eventmodeling, flowchart,
+19 forms in agentflow, architecture, block, class, er, eventmodeling, flowchart,
 kanban, railroad, requirement, state, swimlane, usecase.
 
 | Diagram             | Rules document                                                                                                                                                                                                                         | Written form                                                                  |
@@ -497,7 +497,6 @@ kanban, railroad, requirement, state, swimlane, usecase.
 | er                  | [Entities (er.md)](./docs/er.md#entities) "The `:::` touches the name before it."                                                                                                                                                      | `erDiagram\nA ::: c1\n`                                                       |
 | eventmodeling       | [Type tags (eventmodeling.md)](./docs/eventmodeling.md#type-tags) "Keep type-tag inner gaps tight, as in `` `json` ``, and use one ordinary space"                                                                                     | `eventmodeling tf 01 evt Alpha ` \tjson \t`{ x }`                             |
 | flowchart           | [Arrow spacing (flowchart.md)](./docs/flowchart.md#arrow-spacing) "A label between \| touches the arrow and its \|, and an edge id touches its @ and the arrow."                                                                       | `flowchart LR\nA e1@ --> B\n`                                                 |
-| flowchart           | [Whitespace between tokens (flowchart.md)](./docs/flowchart.md#whitespace-between-tokens) "Within a line, a run of"                                                                                                                    | `flowchart LR\nA&B-->C\n`                                                     |
 | flowchart, swimlane | [Arrow spacing (flowchart.md)](./docs/flowchart.md#arrow-spacing) "A label in quotes between \| is kept as written, as any"                                                                                                            | `flowchart LR\nA --> \|\"x\" \| B\n`                                          |
 | kanban              | [Kanban indentation, opaque suffixes, and kept lines (compatibility.md)](./docs/compatibility.md#kanban-indentation-opaque-suffixes-and-kept-lines) "A run of whitespace inside a label, an icon, or a class text remains value text," | `kanban\n S\n ::icon(  fa  )\n :::  c  \n`                                    |
 | railroad            | [Postfixes (railroad.md)](./docs/railroad.md#postfixes) "Attach AST postfix `?`, `*` and `+` to their operand in EBNF and PEG."                                                                                                        | `railroad-ebnf-beta\nr=\"chain\" * + [\"optional\"] ?;`                       |
@@ -534,8 +533,8 @@ swimlane, treemap, treeview, usecase, venn.
 
 ### D21. Whether an ignored semicolon inside a statement has no preceding space and one following space
 
-20 forms in architecture, cynefin, flowchart, info, packet, radar, railroad,
-sequence, treemap, treeview, wardley.
+19 forms in architecture, cynefin, info, packet, radar, railroad, sequence,
+treemap, treeview, wardley.
 
 | Diagram                                                                          | Rules document                                                                                                                                                                                        | Written form                                                                        |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -547,7 +546,6 @@ sequence, treemap, treeview, wardley.
 | architecture, radar                                                              | [Accessibility (architecture.md)](./docs/architecture.md#accessibility-lines) (no sentence)                                                                                                           | `architecture-beta\naccTitle: T  %%{x}%%  ;  %%{y}%%\nservice a(server)[A]\n`       |
 | architecture, radar                                                              | [Accessibility (architecture.md)](./docs/architecture.md#accessibility-lines) (no sentence)                                                                                                           | `architecture-beta\naccDescr: %%{x}%%  ;  %%{y}%%\nservice a(server)[A]\n`          |
 | architecture, radar, wardley                                                     | [Title (architecture.md)](./docs/architecture.md#title) "Where a title has text and no directive stands before its text or inside it,"                                                                | `architecture-beta\ntitle %%{x}%%  T;\nservice a(server)[A]\n`                      |
-| flowchart                                                                        | [Semicolons (flowchart.md)](./docs/flowchart.md#semicolons) "A `;` that the line rule ignores, between two tokens of a statement or between"                                                          | `flowchart LR\nA[style:#x];e1@-->B\n`                                               |
 | radar                                                                            | [Title (radar.md)](./docs/radar.md#title) (no sentence)                                                                                                                                               | `radar-beta\ntitle T;  %%{x}%%  %%{y}%%\naxis a, b\ncurve c{1, 2}\n`                |
 | radar                                                                            | [Title (radar.md)](./docs/radar.md#title) (no sentence)                                                                                                                                               | `radar-beta\ntitle T  %%{x}%%;  %%{y}%%\naxis a, b\ncurve c{1, 2}\n`                |
 | sequence                                                                         | [Whitespace between tokens (sequence.md)](./docs/sequence.md#whitespace-between-tokens) "A `;` that the line rule"                                                                                    | `sequenceDiagram\n  participant A@{ \"alias\": \"style:#x\" };Note left ;of A: t\n` |

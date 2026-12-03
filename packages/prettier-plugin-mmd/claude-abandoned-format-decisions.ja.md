@@ -486,7 +486,7 @@ gitgraph、requirement、state、swimlane、usecase、venn、wardleyである。
 
 ### D19. 構造上の修飾を対象に接して印字するか
 
-20件の形があり、図種はagentflow、architecture、block、class、er、eventmodeling、
+19件の形があり、図種はagentflow、architecture、block、class、er、eventmodeling、
 flowchart、kanban、railroad、requirement、state、swimlane、usecaseである。
 
 | 図種                | 規則の文書                                                                                                                                                                                                                   | 書かれた形                                                                    |
@@ -502,7 +502,6 @@ flowchart、kanban、railroad、requirement、state、swimlane、usecaseであ�
 | er                  | [トークンの間の空白（er.ja.md）](./docs/er.ja.md#トークンの間の空白) 「行の中では、2 つのトークンの間の空白とタブの連続は空白 1」                                                                                            | `erDiagram\nA:::c\np[P]\naccDescr{ D }\nA \|\|--u-B : x\n1one to one B : x\n` |
 | er                  | [実体（er.ja.md）](./docs/er.ja.md#実体) 「`:::` は前の名前に接します。」                                                                                                                                                    | `erDiagram\nA ::: c1\n`                                                       |
 | flowchart           | [矢印の前後の空白（flowchart.ja.md）](./docs/flowchart.ja.md#矢印の前後の空白) 「\| で囲んだラベルは矢印とその \| に接し、辺の id はその @ と矢印に接します。」                                                              | `flowchart LR\nA e1@ --> B\n`                                                 |
-| flowchart           | [トークンの間の空白（flowchart.ja.md）](./docs/flowchart.ja.md#トークンの間の空白) 「接しているトークンは、下の規則（矢印の空白）がなければ接したままにします。」                                                            | `flowchart LR\nA&B-->C\n`                                                     |
 | flowchart, swimlane | [矢印の前後の空白（flowchart.ja.md）](./docs/flowchart.ja.md#矢印の前後の空白) 「引用符で囲んだ \| の間のラベルは、ほかの引用符で囲んだラベルと同じく、」                                                                    | `flowchart LR\nA --> \|\"x\" \| B\n`                                          |
 | kanban              | [Kanban の字下げ、不透明な末尾、保持行（compatibility.ja.md）](./docs/compatibility.ja.md#kanban-の字下げ不透明な末尾保持行) 「ラベル、アイコン、class のテキストの中の空白の連なりは値として残します。」                    | `kanban\n S\n ::icon(  fa  )\n :::  c  \n`                                    |
 | railroad            | [後置演算子（railroad.ja.md）](./docs/railroad.ja.md#後置演算子) 「EBNF と PEG の AST 上の後置演算子 `?`」                                                                                                                   | `railroad-ebnf-beta\nr=\"chain\" * + [\"optional\"] ?;`                       |
@@ -539,8 +538,8 @@ mindmap、sankey、swimlane、treemap、treeview、usecase、vennである。
 
 ### D21. 文の中で無視されるセミコロンの前を空けず後ろを1空白にするか
 
-20件の形があり、図種はarchitecture、cynefin、flowchart、info、packet、radar、
-railroad、sequence、treemap、treeview、wardleyである。
+19件の形があり、図種はarchitecture、cynefin、info、packet、radar、railroad、
+sequence、treemap、treeview、wardleyである。
 
 | 図種                                                                             | 規則の文書                                                                                                                                | 書かれた形                                                                          |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -552,7 +551,6 @@ railroad、sequence、treemap、treeview、wardleyである。
 | architecture, radar                                                              | [Accessibility (architecture.ja.md)](./docs/architecture.ja.md#accessibility-lines) (no sentence)                                         | `architecture-beta\naccTitle: T  %%{x}%%  ;  %%{y}%%\nservice a(server)[A]\n`       |
 | architecture, radar                                                              | [Accessibility (architecture.ja.md)](./docs/architecture.ja.md#accessibility-lines) (no sentence)                                         | `architecture-beta\naccDescr: %%{x}%%  ;  %%{y}%%\nservice a(server)[A]\n`          |
 | architecture, radar, wardley                                                     | [Title (architecture.ja.md)](./docs/architecture.ja.md#title) (no sentence)                                                               | `architecture-beta\ntitle %%{x}%%  T;\nservice a(server)[A]\n`                      |
-| flowchart                                                                        | [セミコロン（flowchart.ja.md）](./docs/flowchart.ja.md#セミコロン) 「文の 2 つのトークンの間か同じ行の 2 つの文の間で、」                 | `flowchart LR\nA[style:#x];e1@-->B\n`                                               |
 | radar                                                                            | [Title（radar.ja.md）](./docs/radar.ja.md#title) (no sentence)                                                                            | `radar-beta\ntitle T;  %%{x}%%  %%{y}%%\naxis a, b\ncurve c{1, 2}\n`                |
 | radar                                                                            | [Title（radar.ja.md）](./docs/radar.ja.md#title) (no sentence)                                                                            | `radar-beta\ntitle T  %%{x}%%;  %%{y}%%\naxis a, b\ncurve c{1, 2}\n`                |
 | sequence                                                                         | [トークンの間の空白（sequence.ja.md）](./docs/sequence.ja.md#トークンの間の空白) 「文の 2 つのトークンの間で行の規則が無視する `;` は、」 | `sequenceDiagram\n  participant A@{ \"alias\": \"style:#x\" };Note left ;of A: t\n` |
