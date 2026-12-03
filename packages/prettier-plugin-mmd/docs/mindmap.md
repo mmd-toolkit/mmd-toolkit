@@ -401,8 +401,9 @@ string is a string only right after the opener, so `a[ "x" ]` has the text `"x"`
 with its quotes, and `a["x"]` and `a[x]` have the same text, and a string whose
 text is plain is printed without its quotes (see [Quotes](#quotes)); the padding
 of a text that would start with a quote once it is gone stays. A markdown
-string, a string that is not plain, and a text over lines stay as written, and a
-text of nothing but spaces and tabs is printed as one space.
+string, a string that is not plain, and a text over lines stay as written (a
+markdown string for the reason that [Quotes](#quotes) gives), and a text of
+nothing but spaces and tabs is printed as one space.
 
 [fixture: shapes/inner-padding-dropped] [fixture: shapes/text-and-string-forms]
 [fixture: shapes/markdown-string] [fixture:
@@ -471,9 +472,11 @@ and a `-` before a `)` closes one); a string next to a dash of the dash form
 (`f(-"x"-)`, whose closer `-)` follows a string only); a text with padding or a
 line break; and an empty string. A string after the opener `(-` loses its
 quotes, since mermaid.js reads `f(-x)` as it reads `f(-"x")`. A markdown string
-stays as written. Directives between the string and the dash change nothing,
-since mermaid.js removes them before it reads the text: `f("x"%%{init: {}}%%-)`
-keeps its quotes, and `f(-%%{init: {}}%%"y z")` loses them.
+stays as written: removing the quotes from ``a["`z`"]`` changes the drawing in
+every version that counts, since the text is then no markdown string. Directives
+between the string and the dash change nothing, since mermaid.js removes them
+before it reads the text: `f("x"%%{init: {}}%%-)` keeps its quotes, and
+`f(-%%{init: {}}%%"y z")` loses them.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:

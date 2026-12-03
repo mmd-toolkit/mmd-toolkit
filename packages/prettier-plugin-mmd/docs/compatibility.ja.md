@@ -6648,7 +6648,7 @@ mindmap の `x)` の引用符を外すと、対象にするどの版でも変更
 `("-x")` の引用符を外すと、対象にするどの版でも図が変わります。
 ダッシュの形 `(-"x"-)` の引用符を外しても、対象にするどの版でも図が変わります。
 markdown 文字列は書かれたまま残します。
-mindmap のテキスト ``a["`text`"]`` の引用符を外すと、
+mindmap と kanban のボードのテキスト ``a["`text`"]`` の引用符を外すと、
 markdown 文字列でなくなるため、対象にするどの版でも図が変わります。
 
 [fixture: architecture/quotes/labels-without-quotes]

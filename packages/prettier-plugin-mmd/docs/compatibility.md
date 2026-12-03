@@ -6575,8 +6575,8 @@ line break, does not start with a `-` (removing the quotes from `("-x")` changes
 the drawing in every version that counts), and does not stand next to a dash of
 the dash form (removing the quotes from `(-"x"-)` changes the drawing in every
 version that counts). A markdown string is printed as written: removing the
-quotes from the mindmap text ``a["`text`"]`` changes the drawing in every
-version that counts, since the text is then no markdown string.
+quotes from the text ``a["`text`"]`` of a mindmap or a kanban board changes the
+drawing in every version that counts, since the text is then no markdown string.
 
 [fixture: architecture/quotes/labels-without-quotes] [fixture:
 architecture/quotes/labels-that-need-quotes] [fixture:

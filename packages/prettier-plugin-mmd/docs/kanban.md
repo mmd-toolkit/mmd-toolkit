@@ -401,10 +401,12 @@ padding or a line break. A string after the opener `(-` loses its quotes, since
 mermaid.js reads `card8(-x)` as it reads `card8(-"x")`. A label with a `:` and a
 `;` keeps its quotes by the correction of
 [rule 3](./printed-form.md#3-a-spelling): without them, `A[aStyle:#x;yb]` looks
-like a card that holds a style. A markdown string stays as written. Directives
-between the string and the dash change nothing, since mermaid.js removes them
-before it reads the text: `card7("x"%%{init: {}}%%-)` keeps its quotes, and
-`card9(-%%{init: {}}%%"y z")` loses them.
+like a card that holds a style. A markdown string stays as written: removing the
+quotes from ``C["`x y`"]`` changes the drawing in every version that counts,
+since the label is then no markdown string. Directives between the string and
+the dash change nothing, since mermaid.js removes them before it reads the text:
+`card7("x"%%{init: {}}%%-)` keeps its quotes, and `card9(-%%{init: {}}%%"y z")`
+loses them.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:
