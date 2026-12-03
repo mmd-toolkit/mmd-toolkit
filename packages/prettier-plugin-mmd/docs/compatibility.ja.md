@@ -10668,12 +10668,13 @@ end/globalはLFではなくASCIIの空白とタブを取り、
 フロントマターとディレクティブを除き、正規化したUTF-16で50000単位以上なら、
 図の全文と末尾を保ちます。
 未満でも、印字計画が50000未満に収まるときだけ通常配置を適用します。
+mermaid.js は、50000 単位以下のテキストでは、
+ラベル内のコメントに見える行を残し、それより長いテキストでは取り除くため、
+ラベルの文字と形が変わります。
+ちょうど 50000 単位のテキストは行を残し、1 単位長いと残しません。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
 本文は flowchart と同じく字下げします。
-その字下げが図を 50000 単位の境界の先へ運ぶと、
-mermaid.js は境界の両側でラベル内のコメントに見える行を違って読み、
-ラベルの文字と形が変わるため、境界と、字下げがそこに届く場合は、
-図の全文を書かれたまま保ちます。
+その字下げが図をその上限の先へ運ぶ場合は、図の全文を書かれたまま保ちます。
 字下げ、末尾LF、空白削除、ホストが戻すBOMで、
 Mermaidのコメント保持の分岐を変えないためです。
 フロントマターは共通の保護付きYAML整形を使います。
@@ -10682,6 +10683,8 @@ CR/LFとMarkdownも共通のホスト処理に従います。
 
 [fixture: agentflow/default-size-branches/size-preserving-to-fallback-unsafe]
 [fixture: agentflow/default-size-branches/size-below-planned-crossing]
+[corpus fixture: agentflow/comment-default-size-equal]
+[corpus fixture: agentflow/comment-default-size-above-crlf]
 [test: agentflow Markdown: null style host limitation]
 
 ## Usecase native syntax and authored values

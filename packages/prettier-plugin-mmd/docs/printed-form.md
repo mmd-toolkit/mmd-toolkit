@@ -174,13 +174,19 @@ label written over lines; the later lines of a description block inside a
 `subgraph` of a flowchart, a swimlane diagram, or an ER diagram, or inside a
 `flow` of an agentflow diagram, whose text mermaid.js also reads, without the
 whitespace at its ends, as a node of the subgraph or the flow, with the columns
-of its later lines; and the lines of the arguments of a `click` call written
-over lines outside the quotes, the line of its `)` among them, for which the
-function gets the same arguments. No kind of exception covers a change of them:
+of its later lines; and the lines of the arguments of a `click` call whose
+parentheses hold more than whitespace, written over lines outside the quotes,
+the line of its `)` among them, for which the function gets the same arguments.
+No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
-holds the arguments of a call on one line. These lines are kept as written. A
-line whose indentation does not change what mermaid.js draws is a line inside a
-block of this row, and it stands one level deeper than the line that opens the
+holds the arguments of a call on one line. These lines are kept as written. The
+lines of a call whose parentheses hold only whitespace are not among them: the
+Db gives such a call no arguments, as it gives `f()`.
+
+[corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
+
+A line whose indentation does not change what mermaid.js draws is a line inside
+a block of this row, and it stands one level deeper than the line that opens the
 block, whatever its written indentation, as every line inside a block does.
 Where putting the line there changes the Db, a kind of exception of
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)

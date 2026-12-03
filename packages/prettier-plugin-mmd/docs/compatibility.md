@@ -10512,21 +10512,24 @@ agentflow/db-data-block-invalid-yaml]
 
 At/above 50000 normalized UTF-16 units after frontmatter/directive removal,
 retain the complete diagram text and ending. Below it, ordinary layout is
-applied only if its planned measurement stays strictly below 50000. The body
-indentation of
+applied only if its planned measurement stays strictly below 50000. mermaid.js
+keeps a comment-looking line inside a label in a text of 50000 units or fewer
+and removes it from a longer text, which changes the text and the geometry of
+the label: a text of exactly 50000 units keeps it, and one unit more does not.
+The body indentation of
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), taken
-from the indentation of a flowchart, can carry a diagram across that boundary,
-and mermaid.js reads a comment-looking line inside a label differently on the
-two sides of it, which changes the text and the geometry of the label; so the
-complete diagram stays as written at the boundary and where the indentation
-would reach it. This keeps Mermaid's comment-preservation branch stable despite
+from the indentation of a flowchart, can carry a diagram across that limit, so
+the complete diagram stays as written where the indentation would carry it
+there. This keeps Mermaid's comment-preservation branch stable despite
 indentation, final LF, trimming and the host's restored BOM. Frontmatter keeps
 its shared YAML guards; CR/LF and Markdown retain their shared host handling,
 including final code-block-line trimming that can reject a null style.
 
 [fixture: agentflow/default-size-branches/size-preserving-to-fallback-unsafe]
-[fixture: agentflow/default-size-branches/size-below-planned-crossing] [test:
-agentflow Markdown: null style host limitation]
+[fixture: agentflow/default-size-branches/size-below-planned-crossing] [corpus
+fixture: agentflow/comment-default-size-equal] [corpus fixture:
+agentflow/comment-default-size-above-crlf] [test: agentflow Markdown: null style
+host limitation]
 
 ## Usecase native syntax and authored values
 
