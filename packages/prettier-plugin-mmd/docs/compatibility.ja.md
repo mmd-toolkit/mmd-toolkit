@@ -2955,8 +2955,44 @@ U+00A0、U+3000、改ページなども同じで、
 usecase の図では、U+2028 や U+2029 を含む、
 あらゆる空白だけがあるときに当てはまります。
 `accTitle: T`、U+2028、`%%{x}%%` は `accTitle: T %%{x}%%` と印字します。
+usecase 以外の、ここに挙げた図種では、この連なりの中の U+2028 と U+2029 は、
+行のどのディレクティブも U+2028 や U+2029 に切られていないとき、例外です。
+引数の中の U+2028 か U+2029 でディレクティブが終わり、`%%{init: {`、U+2028、
+`}}%%` の `}}%%` のように、後ろがテキストに残ることを、切られると言います。
+最後のディレクティブの後に空白もタブもなく、
+2 つのディレクティブの間にも空白かタブがないときに限って、空白 1 つに印字し、
+あるときは、行を書かれたままにします。
+`title T`、U+2028、`%%{x}%%` は `title T %%{x}%%` と印字し、
+ディレクティブの後に空白が 2 つ続く同じ行は、そのまま印字します。
+usecase 以外の、ここに挙げた図種では、U+2028 か U+2029 が切るディレクティブは、
+行のどこにあっても、行を書かれたままにします。
+usecase 以外の、ここに挙げた図種では、中に改行か `;` があるディレクティブは、
+行のどのディレクティブも U+2028 や U+2029 に切られていないとき、
+後ろに空白かタブをはさんで別のディレクティブが続くなら、
+行を書かれたままにします。
+続かないときは、最後のディレクティブの後に空白もタブもないときに限って、
+上のとおりに印字し、
+あるときは書かれたままにします（詳しくは
+[改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)
+を参照）。
+`title T`、U+00A0、`%%{init: {a;b}}%%` は `title T %%{init: {a;b}}%%` と印字し、
+ディレクティブの後に空白が 2 つ続く同じ行は、そのまま印字します。
+U+2028 か U+2029 を含み、`}%%` が閉じるディレクティブは、`%%{x`、U+2028、
+`y}%%` のように、それに切られていません。
+usecase 以外の、ここに挙げた図種では、行に切られたディレクティブも、
+改行か `;` を含むディレクティブもないとき、そのディレクティブは、
+切られたものと同じく、行を書かれたままにします。
+ただし、行の最後のディレクティブか、それに接するディレクティブで、
+後ろに空白もタブもないときは、普通のディレクティブです。
+`title T`、空白 2 つ、そのディレクティブは `title T %%{x`、U+2028、
+`y}%%` と印字し、ディレクティブの後に空白が 2 つ続く同じ行は、
+そのまま印字します。
+usecase の図では、最後のディレクティブが U+2028 か U+2029 に切られているとき、
+ディレクティブの前の連なりを書かれたままにし、
+最後のディレクティブの後の空白とタブは除きます。
+`accTitle: T`、U+00A0、`%%{init: {`、U+2028、`}}%%` は、そのまま印字します。
 usecase 以外の、ここに挙げた図種で、
-2 つのディレクティブの間と最後のディレクティブの後に、
+2 つのディレクティブの間か最後のディレクティブの後に、
 空白とタブ以外の空白があるときは、その後の空白とタブも含めて、
 書かれたままにします。
 `title T`、空白、`%%{x}%%`、U+00A0、`%%{y}%%`、空白はそのまま印字し、`title T`、
@@ -2968,6 +3004,13 @@ usecase 以外の、ここに挙げた図種で、
 空白とタブ以外の空白を書かれたままにします。
 U+0085 は mermaid.js にとって空白ではないので、書かれたままです。
 `title T`、U+00A0、`%%{x}%%`、空白、`%%{y}%%` は、そのまま印字します。
+Wardley の図と railroad の図では、ディレクティブの中に `;` があり、
+行のどのディレクティブも U+2028 や U+2029 に切られていないとき、代わりに、行を、
+そのディレクティブが行のどこにあっても、ディレクティブの前と間の連なりが何でも、
+書かれたままにします。
+ただし、U+2028 か U+2029 で終わる、ディレクティブの前の連なりは、
+上で述べたとおりに印字します。
+`title T`、U+00A0、`%%{init: {a;b}}%%` は、そのまま印字します。
 
 ここに挙げた図種は、この段落が印字を変えるものです。
 これらは、mermaid.js が行のテキストの末尾の空白を、どんな空白でも、
@@ -2978,11 +3021,26 @@ U+0085 は mermaid.js にとって空白ではないので、書かれたまま�
 U+FEFF、U+1680、U+202F を置き、pie、radar、treemap、usecase の図では、
 U+2000 から U+200A、U+205F、U+0085、空白と U+00A0 の連なり、
 タブと U+00A0 の連なりも置きました。
-usecase の図では、U+2028、U+2029、
-2 つのディレクティブの間の U+00A0 も置きました。
+どの図種でも U+2028 と U+2029 を置き、usecase の図を除くどの図種でも、
+`;` を含むディレクティブ（`%%{init: {a;b}}%%`）の前にも置きました。
+Wardley の図、railroad の図、usecase の図を除くどの図種の `title` でも、
+`;` か改行を含むディレクティブの前に U+00A0 と U+3000 を置きました。
+Wardley の図と railroad の図の 3 つの行では、
+`;` を含むディレクティブの前に U+00A0 と U+2028 の連なりを置きました。
+usecase の図の 2 つの行では、
+U+2028 が切るディレクティブの前に U+00A0 か空白 2 つを置き、
+後ろに空白 2 つを置きました。
+U+2028 か U+2029 を含み、
+`}%%` が閉じるディレクティブの前に U+00A0 か空白 2 つを置き、
+後ろには何も置かない形を、usecase の図を除くどの図種の `title` と、
+usecase の図の `accTitle:` の行でも描きました。
+pie と radar の図では、そのディレクティブの前か後ろに、
+接する普通のディレクティブを置いた形も描きました。
+usecase の図では、2 つのディレクティブの間の U+00A0 も置きました。
 pie、radar、info、treemap、usecase の図では、
 接する 2 つと 3 つのディレクティブの前に、U+00A0、U+3000、
-タブと U+00A0 の連なり（usecase の図では U+2028 も）を置きました。
+タブと U+00A0 の連なり（usecase の図では U+2028 も）を置き、pie、radar、info、
+treemap の図では U+2028 と U+2029 も置きました。
 テキストを受け入れるすべての版で、Db も SVG も同じでした。
 10.9.8 は、info 図と gitGraph のタイトルの、どちらのテキストも拒否します。
 タイトルの中の U+00A0 は描かれます。
@@ -3089,6 +3147,64 @@ pie と radar の図では、同じ 2 つのテキストが、そこでは違い
 [test: usecase accTitle: U+2028 before two directives that touch each other]
 [test: usecase accDescr: U+00A0 before three directives that touch each other]
 [test: usecase accTitle: a space, a directive, U+00A0, and two directives that touch each other]
+[test: pie title: U+2028 before the directive]
+[test: info title: U+2028 before the directive]
+[test: packet title: U+2028 before the directive]
+[test: gitGraph title: U+2028 before the directive]
+[test: treemap title: U+2028 before the directive]
+[test: treeView title: U+2028 before the directive]
+[test: cynefin title: U+2028 before the directive]
+[test: railroad title: U+2028 before the directive]
+[test: pie title: U+2028 before two directives that touch each other]
+[test: radar title: U+2029 before three directives that touch each other]
+[test: pie title: U+2028 before two directives that touch each other, a tab after the last]
+[test: pie title: a space, U+2028, and a space before the directive]
+[test: pie title: U+00A0 and U+2028 before the directive]
+[test: pie title: a space, U+2028, and a space before the directive, two spaces after it]
+[test: pie title: U+2028 before the first of two directives, a space between them]
+[test: pie title: U+2028 between two directives]
+[test: radar title: a directive that holds a U+2028 after two spaces]
+[test: radar title: a directive that holds a U+2029 after two spaces, with two spaces after it]
+[test: radar title: a directive that holds a line break after U+00A0, with two spaces after it]
+[test: radar title: a directive that holds a semicolon after U+00A0, with two spaces after it]
+[test: radar title: a directive, a space, and a directive that holds a semicolon]
+[test: radar title: a directive that holds a U+2028 and a directive after it, a space between them]
+[test: pie title: a directive that holds a semicolon after U+00A0]
+[test: wardley title: U+2028 and a space before a directive that holds a semicolon]
+[test: wardley title: U+00A0 and U+2028 before a directive that holds a semicolon]
+[test: railroad title: U+00A0 before a directive that holds a semicolon]
+[test: usecase accTitle: U+00A0 before a directive that holds a U+2028]
+[test: usecase accTitle: U+00A0 before a directive that holds a U+2028, two spaces after it]
+[test: U+2028 before the directive that ends a title of a radar chart]
+[test: U+2029 before the directive that ends a title of a radar chart]
+[test: a U+2028 before a directive that spaces follow, in a title of a radar chart]
+[test: a U+2028 before a directive that spaces follow, U+2029 before the first directive, in a title of a radar chart]
+[test: U+2028 before the directive that ends a title of an architecture diagram]
+[test: U+2028 before the directive that ends a title of a Wardley map]
+[test: a line break inside the directive that ends a title, a no-break space before it, of a radar chart]
+[test: a semicolon inside the directive that ends a title, a no-break space before it, of a radar chart]
+[test: a semicolon inside the first of two directives that end a title, a space between them, of a radar chart]
+[test: a semicolon inside the first of two directives that touch in a title, spaces before them, of a radar chart]
+[test: a semicolon inside the only directive that ends a title, spaces before it, of a Wardley map]
+[test: a semicolon inside the directive that ends a title, a no-break space before it, of a Wardley map]
+[test: a semicolon inside the directive that ends a title, U+2028 before it, of a Wardley map]
+[test: a U+2028 before a directive that spaces follow, the first directive holds a `;` inside, in a title of a Wardley map]
+[test: a semicolon inside the last of two directives that end a title, spaces before both, of a Wardley map]
+[test: a semicolon inside the first of two directives that touch in a title, spaces before them, of a Wardley map]
+[test: a U+2028 inside the directive that ends a title, spaces before it, of a radar chart]
+[test: a U+2028 inside the directive that ends a title, spaces after it, of a radar chart]
+[test: a U+2028 inside the first of two directives that spaces separate, in a title of a radar chart]
+[test: a U+2028 inside the first of two directives that touch, spaces before them, in a title of a radar chart]
+[test: pie title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: packet title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: gitGraph title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: cynefin title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: treemap title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: treeView title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: info title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: railroad title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: pie title: a closed directive that holds a U+2028, two spaces before it and nothing after it]
+[test: radar title: a closed directive that holds a U+2029, U+00A0 before it and nothing after it]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、残りを Db に残すので、
 印字したテキストの Db は、書かれたテキストの Db と違いますが、
