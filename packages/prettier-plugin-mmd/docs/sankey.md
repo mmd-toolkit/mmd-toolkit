@@ -91,8 +91,7 @@ fields on both sides, and the whitespace around them is dropped. The rows are
 CSV, in which the spaces beside a comma are part of the field (RFC 4180, section
 2, item 4; the documentation of mermaid.js says that the diagram implements that
 standard), so the comma is not a mark beside which Prettier prints a space, and
-no other diagram type has a row of this kind: the form that was published
-decides (see
+no other diagram type has a row of this kind (see
 [Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
 mermaid.js also rejects a space next to a quote, so a string can have no space
 before it (`a, "b",1` is rejected), and a space after each comma would give one
@@ -423,19 +422,17 @@ sankey/header-directive-after-space-on-header-line]
 [fixture: header/directive-glued-to-the-header]
 
 A comment line or a directive line before the header, and comment lines after
-it, stay where they are, although
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose row The end of
-a line gives no whitespace there, gives a preheader comment line without
-trailing spaces, which the released version does not print. For a directive
-before the header, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives no blank line at the start of the text, as in [Blank lines](#blank-lines).
-For a comment line after the header, its row Lines inside a block puts a comment
-line at the level of the lines around it, at the first column with the records
-(see [Indentation](#indentation)).
+it, stay where they are. For a directive before the header,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no blank line
+at the start of the text, as in [Blank lines](#blank-lines). For a comment line
+after the header, its row Lines inside a block puts a comment line at the level
+of the lines around it, at the first column with the records (see
+[Indentation](#indentation)).
 
 [fixture: header/comment-line-before-the-header] [fixture:
 header/directive-line-before-the-header] [fixture:
-header/comment-lines-after-the-header]
+header/comment-lines-after-the-header] [fixture:
+header/directive-leading-blank-line]
 
 Input
 ([header/leading-whitespace-dropped-input.mmd](../tests/fixtures/sankey/header/leading-whitespace-dropped-input.mmd)):
@@ -478,9 +475,8 @@ reads the text. Its text and mark are kept as written, and it stands at the
 first column, like every other line (see [Indentation](#indentation)). The
 whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written.
 
 [fixture: comments/lines-at-the-first-column] [fixture: comments/text-kept]
 [fixture: comments/comment-line-only-in-the-body]

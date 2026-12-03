@@ -15,7 +15,10 @@ whitespace and line breaks before the flag;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between `info` and its flag, as Prettier prints `return  x` as `return x;`;
 never add or remove the flag. Comments, global directives, hidden forms and
-protected segments keep their boundaries instead of being crossed.
+protected segments keep their boundaries instead of being crossed. A comment
+takes the rest of its line, as a line comment does in Prettier, so `showInfo`
+after a comment line stays on the next line: 10.9.8 rejects
+`info %% c showInfo`, where the comment takes the flag.
 
 [fixture: info/header/header-only]
 
@@ -127,9 +130,13 @@ U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-Prettier removes spaces and tabs at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
-tabs after the last closed directive of a title.
+A directive is a mark of the kind of a block comment, and Prettier prints a
+block comment that follows something on its line with one space before it and
+with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
+printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive that has spaces or tabs before it, and removes the spaces
+and tabs after the last closed directive of a title.
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
 info/title/title-trim]
@@ -188,9 +195,13 @@ line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-Prettier removes spaces and tabs at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
-tabs after the last closed directive of an accessibility value.
+A directive is a mark of the kind of a block comment, and Prettier prints a
+block comment that follows something on its line with one space before it and
+with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
+printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive that has spaces or tabs before it, and removes the spaces
+and tabs after the last closed directive of an accessibility value.
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 info/accessibility-lines/a11y-lines]
@@ -251,34 +262,24 @@ one level inside the statement; LF indentation is absent from the Db.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep line breaks and
 interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. Rule 1 gives the
-end of a line the form none, and neither the Db of the pinned version nor the
-figure of a version that counts changes without the spaces and tabs at the end
-of a line of text (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the released version keeps
-them as written, which rule 1 does not give. The released version keeps them as
-written also in the places where they meet another rule, which
+the last one; a line of whitespace only becomes an empty line. The formatter
+keeps the spaces and tabs as written. The formatter keeps them as written also
+in the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Rule 1 keeps the line breaks between the lines of text, as it keeps each line
-inside a block on a line of its own, and the row Blank lines of rule 1 gives the
-empty lines among them: a run of them becomes one, and none stands at the start
-or the end of the block. The released version keeps a run of empty lines and the
-empty lines at the start and the end of the block as written, which that row
-does not give. The whitespace at the end of the last line of text is dropped
-where the closer stands on a line of its own, and is printed as one space where
-the closer follows it on that line. Directives and shared removed comment
-regions keep their complete source. Quotes and backslashes do not protect the
-first closing brace.
+without them. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written, and drops it at the end of the last line
+of text. Rule 1 keeps the line breaks between the lines of text, as it keeps
+each line inside a block on a line of its own. The formatter keeps a run of
+empty lines and the empty lines at the start and the end of the block as
+written. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Directives and shared removed comment regions keep
+their complete source. Quotes and backslashes do not protect the first closing
+brace.
 
 [fixture: info/description-blocks/blank-lines-at-the-ends-kept] [fixture:
 info/blank-lines/blank-values-kept] [fixture:
@@ -434,10 +435,16 @@ arbitrary/multiline body, global cuts, consumed/spare LF and closing padding; an
 ordinary standalone body opener stands at the surrounding statements' level,
 since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment
 line at the level of the lines around it and applies that level to directive
-lines too. All four common statements retain hidden textAfter forms, including
-space/tab, spare-LF and EOF boundaries. For example, mermaid.js rejects removing
-the trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on
-the next line (see
+lines too. A space between the glued forms of
+`info %%%{wrap}%%%{! %%{wrap}%% !}%%%{wrap}%%%` is rejected:
+`info % %%{wrap}%% %{! %%{wrap}%% !}% %%{wrap}%% %` and the text with one space
+after the first directive are rejected by 11.7.0, 11.17.2, 12.0.0, and 12.3.0,
+and 10.9.8 reads none of the three texts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+All four common statements retain hidden textAfter forms, including space/tab,
+spare-LF and EOF boundaries. For example, mermaid.js rejects removing the
+trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on the
+next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
@@ -785,15 +792,13 @@ Keep the complete prefix whenever textBeforeHeader holds a hidden form,
 including leading LF, comment columns, passed bare-line trivia, second-scan
 forms and real/hidden order: every version that counts that accepts the written
 text rejects removing the leading LF from a hidden YAML block whose body is
-`x: [`, but for a prefix containing only a directive,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), Blank lines, gives
-no blank line at the start of the text, which the released version does not
-print. Real frontmatter supplies YAML properties to mermaid.js and a following
-hidden YAML block does not, so the blocks keep their order. If the hidden block
-contains configuration, swapping the blocks would enable previously ignored
-settings. Passed percent-brace/unclosed lines remain shared Comments without
-duplicate printing. A prefix containing only ordinary passed comments uses the
-shared root path.
+`x: [`, but a prefix containing only a directive is also kept complete. Real
+frontmatter supplies YAML properties to mermaid.js and a following hidden YAML
+block does not, so the blocks keep their order. If the hidden block contains
+configuration, swapping the blocks would enable previously ignored settings.
+Passed percent-brace/unclosed lines remain shared Comments without duplicate
+printing. A prefix containing only ordinary passed comments uses the shared root
+path.
 
 [fixture: info/retained-prefix/prefix-leading-lf-kept]
 
