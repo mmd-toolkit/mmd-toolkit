@@ -88,15 +88,15 @@ given under [Shapes](#shapes).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between `block:` and its node, as Prettier prints `return  x` as `return x;`.
 mermaid.js reads `block: G` and `block:G` alike, and so do all the versions that
-count, so none needs the touching form. They all reject a space before the colon
-(`block : G`), which the keyword `block:` forbids, so the printer never writes
-it. Whitespace may stand after `block:`, line feeds included, and a gap of
-spaces, tabs, or a line break is printed as the one space: `block:`, a line
-break, and `G` become `block: G`. A directive in that gap stands after the space
-and touches the node (see [Directives](#directives)). The first statement after
-the head, and the statement after `end`, go to lines of their own, also where
-the composite was written on one line (`block:G a b end`), so that every
-composite is laid out in the same way and the indentation shows its body:
+count, so none needs the touching form. Every version that counts rejects a
+space before the colon (`block : G`), so the printer never writes it. Whitespace
+may stand after `block:`, line feeds included, and a gap of spaces, tabs, or a
+line break is printed as the one space: `block:`, a line break, and `G` become
+`block: G`. A directive in that gap stands after the space and touches the node
+(see [Directives](#directives)). The first statement after the head, and the
+statement after `end`, go to lines of their own, also where the composite was
+written on one line (`block:G a b end`), so that every composite is laid out in
+the same way and the indentation shows its body:
 [state diagrams](./state.md#composite-states) split a nonempty body written on
 one line too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -356,7 +356,8 @@ block-beta
 ### Keyword case
 
 A block diagram reads its words in lower case only: `COLUMNS`, `SPACE`, `STYLE`,
-and `CLASSDEF` are ids, not keywords, and stay as written. The header is the
+and `CLASSDEF` are ids, not keywords, and stay as written: changing `SPACE` to
+lower case changes the drawing in every version that counts. The header is the
 exception (see [Header](#header)).
 
 [fixture: keyword-case/keywords-kept]
@@ -388,7 +389,7 @@ the colon, and none stands before it either (`a :2` is printed `a:2`) (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A `space` statement and a `columns` statement are never moved to another place:
 the last `columns` statement of a block is its columns, wherever it stands, and
-the order of the blocks is the order of the text.
+moving a `space` statement changes the drawing in every version that counts.
 
 [fixture: columns-and-space/one-space-after-columns] [fixture:
 columns-and-space/tab-after-columns] [fixture:
@@ -758,9 +759,9 @@ before a comment that stands after something on its line, as Prettier prints
 [test: prints a form feed before a comment as one space]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
-`fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, since
-taking it away would escape the `:`, and the whitespace after that space goes,
-since no whitespace stands before the colon of a key (rule 1, as above).
+`fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, and
+the whitespace after that space goes, since no whitespace stands before the
+colon of a key (rule 1, as above).
 
 [fixture: styles/style-backslash-before-comma] [fixture:
 styles/style-colon-escaped-space-kept] [fixture:
@@ -1016,7 +1017,8 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept to preserve the line rule's selection.
+An ignored `;` beside another `;` is kept because removing it changes the
+drawing in every version that counts.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

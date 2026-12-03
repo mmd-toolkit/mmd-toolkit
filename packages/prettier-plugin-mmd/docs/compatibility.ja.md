@@ -200,6 +200,7 @@ ELK の配置のパッケージのどのリリースも、
 | [agentflow](./agentflow.ja.md#vertices-and-lists)                                                                                     | `A&B`                                                                                                                                    | `A & B`                                                                   | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.0.0 と 12.3.0 は頂点の文字が異なり、12.3.0 は Db の `A&B` を `A` と `B` に分ける                                      | [fixture: agentflow/vertices-and-lists/ampersand-id]                                                                                                                                  |
 | [agentflow](./agentflow.ja.md#metadata-blocks)                                                                                        | `A@{%%{init: {}}%%x:1}`                                                                                                                  | `A@{%%{init: {}}%%x: 1}`                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.3.0 はメタデータのキー `x:1` と値 `null` を、キー `x` と値 `1` にする                                                 | [fixture: agentflow/metadata-blocks/block-directive-colon-kept]                                                                                                                       |
 | [agentflow](./agentflow.ja.md#trailing-whitespace)                                                                                    | 50000 UTF-16 単位で `before`、コメント状の行、`after` を含む引用符付き頂点ラベル                                                         | `A` の前に空白 2 つを足した図                                             | [2](./printed-form.ja.md#2-prettier-にない種類の隙間) | 12.0.0 と 12.3.0 は文字と形状が異なり、12.3.0 は Db の頂点の文字も変える                                                 | [fixture: agentflow/default-size-branches/size-preserving-to-fallback-unsafe]                                                                                                         |
+| [agentflow](./agentflow.ja.md#default-size-branches)                                                                                  | 49999 UTF-16 単位で `before`、コメント状の行、`after` を含む引用符付き頂点ラベル                                                         | `A` の前に空白 2 つを足した図（50001 単位）                               | [2](./printed-form.ja.md#2-prettier-にない種類の隙間) | 12.0.0 と 12.3.0 は文字と形状が異なる                                                                                    | [fixture: agentflow/default-size-branches/size-below-planned-crossing]                                                                                                                |
 | [agentflow](./agentflow.ja.md#final-newline)                                                                                          | EOF の `style A` と空白 2 つ                                                                                                             | EOF の `style A`                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.0.0 と 12.3.0 は末尾の空白がない形を拒否する                                                                          | [fixture: agentflow/final-newline/final-empty-style-spaces]                                                                                                                           |
 | [agentflow](./agentflow.ja.md#click-statements)                                                                                       | `click A call ()href click "/u"`。空の呼び出しの `)` に `href` が接する形                                                                | `click A call () href click "/u"`                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.0.0 と 12.3.0 が、空白を入れた形を拒否する                                                                            | [fixture: agentflow/click-statements/blank-call-then-href-kept]                                                                                                                       |
 | [architecture](./architecture.ja.md#hidden-boundaries)                                                                                | `service space_suffix%%{}%%` 後の空白、LF、次の service                                                                                  | 同じ 2 行で末尾空白なし                                                   | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が空白のない形を拒否する                                                                 | [fixture: architecture/hidden-boundaries/suffix-space]                                                                                                                                |
@@ -785,13 +786,14 @@ mermaid.js は、その文字をコメントの一部として読む場所があ
 [corpus fixture: sequence/div-comment-after-one-character-id]
 
 このプラグインは、コメントの印の前に空白が書かれているかどうかを保ちます。
-そのため、mermaid.js は `autonumber 5%% c` を前と同じに読みます。
+`autonumber 5%% c` のコメントの印の前に空白を足すと、
+対象にするどの版でも図が変わるためです。
 
 [fixture: sequence/comments/compat-comment-touching-number-kept]
 [fixture: sequence/comments/compat-comment-after-number-spaced-kept]
 
-`A->>B:%% c` は `A ->> B: %% c` と印字し、
-mermaid.js はそれをこの仕様と同じに読みます。
+`A->>B:%% c` は `A ->> B: %% c` と印字します。
+メッセージのコロンの後の空白を除いた形は、対象にするどの版も拒否します。
 
 [fixture: sequence/comments/compat-comment-after-colon]
 
@@ -898,8 +900,8 @@ mermaid.js は、`accTitle`、`accDescr`、`direction`、`click`、`call`、
 [corpus fixture: flowchart/lex-direction-line-semicolon-before-value]
 [corpus fixture: flowchart/lex-call-keyword-semicolon]
 
-そのような行の最後の `;` を印字が落とすかどうかは、
-印字した行で規則が無視する `;` がどれかを決めます。
+そのような行で `:` と `#` の間に空白を足すと、
+対象にするどの版でも図が変わります。
 そのため、`;` の印字と、`:` と `#` の間の空白（接するか、空白 1 つ）は、
 同じ 1 つの答えで決めます。
 `;` が文を区切る図種（flowchart、sequence 図、象限チャート、XY チャート）では、
@@ -1416,13 +1418,13 @@ flowchart と agentflow の `classDef` では、
 バックスラッシュは `,` をエスケープします。
 `classDef c fill:a\,b` はスタイル `fill:a,b` です。
 そのため、バックスラッシュと `,` の間の空白は残します。
-空白がないと、`,` はスタイルを終えず、その一部になるからです。
+その空白を除くと、11.7.0、11.17.2、12.0.0、12.3.0 で図が変わるからです。
 これらの図種の `style` と `linkStyle`、それにほかの図種では、
 `,` は必ずスタイルを終え、その前のバックスラッシュは、`,` をエスケープしません。
 `style A fill:#f00\,stroke:#00f` は、
 `fill:#f00\` と `stroke:#00f` の 2 つのスタイルを持ちます。
-バックスラッシュの後で `:` の前にある空白は、どの図種でも、
-除くと `:` がエスケープされるので残し、その空白の後ろの空白は除きます。
+バックスラッシュの後で `:` の前にある空白は、どの図種でも残し、
+その空白の後ろの空白は除きます。
 
 [fixture: flowchart/whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 [fixture: flowchart/whitespace-between-tokens/style-escaped-space-before-comma]
@@ -1837,7 +1839,7 @@ timeline の period と、後ろに別のコロンが続く event は、末尾�
 そのコロンの前に空白を 1 つ足します。
 `2004: a: b` は `2004 : a : b` と印字します。
 period が `title` か `section` の語のときは足しません。
-空白を足すと、その行が title や section になるためです。
+空白を足すと、対象にするどの版でも図が変わるためです。
 user journey のタスクの説明は、最初のコロンの前の空白とタブを除きます。
 `Make tea : 5: Me` は `Make tea: 5: Me` と印字します。
 説明をそろえてコロンの桁をそろえた節は、書かれたままにします。
@@ -5305,8 +5307,7 @@ mermaid.js は、正確にこの大文字小文字の `style` か `classDef` が
 [fixture: quadrant/styles/class-definition-keyword-case-kept]
 [fixture: quadrant/styles/class-definition-semicolons-case-kept]
 
-ER のサブグラフの本文で、mermaid.js は `class`、`classDef`、
-`style` の文のキーワードを、サブグラフのノードとして書かれたまま列挙します。
+ER のサブグラフの本文で `CLASS` を `class` にすると、10.9.8 で図が変わります。
 これは、この 3 つのキーワードの大文字小文字を保つ、もう 1 つの理由です。
 
 [fixture: er/subgraphs/statement-keywords-case-kept]
@@ -5860,9 +5861,8 @@ treemap と treeView の図は、
 1 回で置き換わります。
 1 回目はブロックのまま、2 回目にコロンの形になる、ということはありません。
 ブロックが終わる行が文を同じ行に保つ行のとき（`} B["x;y"]`）は、
-対象にする版の mermaid.js はどれも flowchart の行 `accDescr: d B["x;y"]` を、
-説明が `d B["x;y"]` で頂点 `B` がないものとして読み、
-ブロックなら説明が `d` で頂点 `B` があるため、ブロックのままです。
+コロンの形の `accDescr: d B["x;y"]` に変えると、
+対象にするどの版でもアクセシビリティのテキストが変わるため、ブロックのままです。
 文を同じ行に保つ行のブロックは、その行の最後の文で、後ろに空白、コメント、
 ディレクティブだけが続く場合に、コロンの形で印字します。
 `A --> B; accDescr {a;b}` は `A --> B; accDescr: a;b` になり、
@@ -5870,8 +5870,10 @@ C4 図で空のブロックの後にあるブロック `accDescr {}accDescr {D}`
 `accDescr {}accDescr: D` になります。
 ブロックの後に、コメントかディレクティブが続く、行に残る `;` があるときは、
 これに当たりません。
-mermaid.js の行の規則はその `;` を無視せず、コロンの形にすると、
-その `;` をテキストの文字として読むためです。
+mermaid.js の行の規則はその `;` を無視しません。
+コロンの形にすると、アクセシビリティのテキストが、
+quadrant 図と agentflow 図では対象にするどの版でも、XY チャートでは 11.17.2、
+12.0.0、12.3.0 で変わるためです。
 ブロックは残します（quadrant 図の `accDescr {style:#x}; %% #a;`、
 XY チャートの `accDescr {D}; %% c`、
 agentflow 図の `accDescr {style:#x} ; %% #a;`）。
@@ -6068,7 +6070,9 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   `accDescr {}` と印字します。
   flowchart では、mermaid.js は空の `accDescr {}` の後も、前の説明を保ちますが、
   空の `accDescr:` は説明を空にします。
-  そのため、空のブロックはブロックの形を保ちます。
+  空のブロックを空のコロンの形にすると、
+  対象にするどの版でもアクセシビリティのテキストが変わるため、
+  空のブロックはブロックの形を保ちます。
   ディレクティブだけを持つブロックはブロックのままで、
   整形ツールは `accDescr {%%{init: {}}%% }` を `accDescr { %%{init: {}}%%}`
   と印字します。
@@ -6385,22 +6389,24 @@ sankey の字句解析器は、`"` と `,` 以外の ASCII の印字可能文字
 
 ER 図では、ASCII の英字、数字、`_` からなる語で、英字か `_` で始まり、
 各部分の間に 1 つの `-` を置いてもよいもの（`LINE-ITEM`、`a-1`）を、
-その語か最初の `-` の前の部分が、
-字句解析器が独立した単位として読む以下の語のいずれでもない場合に、
+その語か最初の `-` の前の部分が、以下の語のいずれでもない場合に、
 引用符なしで印字します。
 大文字小文字は問いません。
+`end` の引用符を外すと、11.17.2、12.0.0、12.3.0 版は変更後の形を拒否します。
 `erDiagram`、`style`、`classDef`、`class`、`subgraph`、`end`、`one`、`many`、
 `only`、`zero`、`optionally`、`or`、`to`、`accTitle`、`accDescr`、`direction`、
 `TB`、`BT`、`RL`、`LR`、`PK`、`FK`、`UK`、`u`、`o` です。
 `-` はキーワードを終えるので、`end-x` は `end` と `-x` です。
 空白、`.`、ASCII 外の文字など、ほかの文字を含む名前や、
 `-` が先頭か末尾にある名前、2 つ続く名前（`-a`、`a-`、`a--b`）、
-字句解析器が数や多重度として読める数字で始まる名前、
-mermaid.js が名前を空白 1 つで結ぶ subgraph のタイトルは、書かれたまま残します。
+数字で始まる名前（`1a` の引用符を外すと、11.17.2、12.0.0、12.3.0 で図が変わり、
+10.9.8 版は変更後の形を拒否します）、
+`subgraph S ["T U"]` のような subgraph のタイトルは、
+引用符を外した形を 10.9.8 と 11.7.0 が拒否するので、書かれたまま残します。
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 大文字小文字を問わず引用符を残します。
-字句解析器は、`direction`、空白（改行も含みます）、向きの名前を 1 行として読み、
-引用符を外した名前は、前の行か後の行と結ばれるためです。
+`TB` で始まる行の前の `xdirection` の引用符を外すと、11.7.0、11.17.2、12.0.0、
+12.3.0 版は変更後の形を拒否するためです。
 
 [fixture: er/entities/plain-names-without-quotes]
 [fixture: er/entities/hyphenated-names-without-quotes]
@@ -6410,6 +6416,7 @@ mermaid.js が名前を空白 1 つで結ぶ subgraph のタイトルは、書�
 [fixture: er/statements-one-per-line/relationships]
 [fixture: er/statements-one-per-line/role-then-entity]
 [fixture: er/subgraphs/quoted-and-number-ids]
+[fixture: er/subgraphs/title-in-quotes-kept]
 
 requirement 図では、名前、クラス、`style`、`classDef`、`class` の文の名前は、
 ASCII の英字、数字、`_` からなる 1 語で、
@@ -6420,11 +6427,12 @@ id、テキスト、type、docRef は、同じ文字からなる語を空白で�
 最初の語がそれらの語のいずれでもない場合に、引用符なしで印字します。
 `text: "the test text"` は `text: the test text` と印字し、
 `text: "risk high"` は引用符で囲んだまま残します。
-`risk` で始まるテキストは、フィールド `risk` として読まれるためです。
+`risk high` の引用符を外すと、
+対象にするどの版でも変更後の形が拒否されるためです。
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 大文字小文字を問わず引用符を残します。
-字句解析器は、`direction`、空白（改行も含みます）、向きの名前を 1 行として読み、
-引用符を外した名前は、前の行か後の行と結ばれるためです。
+`TB` で始まる行の前の関係の名前 `xdirection` の引用符を外すと、11.7.0、11.17.2、
+12.0.0、12.3.0 で図が変わるためです。
 
 [fixture: requirement/names/plain-names-without-quotes]
 [fixture: requirement/names/names-that-need-quotes]
@@ -6453,12 +6461,14 @@ accelerator と deaccelerator、pipeline の component の名前は、
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 の表にあります。
 矢印のないリンクの 2 つの名前 `"A" "B"` は、
-引用符を外すと 1 つの名前として読まれ、
-名前に隣接する隠れた YAML ブロックの `---` は名前に結合されるので、
+引用符を外すと対象にするどの版でも拒否され、
+隠れた YAML ブロックの `---` に接する名前（`component "A"---`）は、
+引用符を外すと 11.17.2、12.0.0、12.3.0 で拒否されるので、
 これらは引用符を残します。
 
 [fixture: wardley/names-and-quotes/plain-names-without-quotes]
 [fixture: wardley/names-and-quotes/names-that-need-quotes]
+[fixture: wardley/names-and-quotes/name-touching-a-hidden-yaml-block-kept]
 [fixture: wardley/links/link-no-arrow]
 [fixture: wardley/pipeline/pipeline-depth]
 [fixture: wardley/name-boundaries/quoted-title]
@@ -6500,8 +6510,7 @@ mermaid.js はディレクティブを除いてから、ブランチの参照を
 `quadrant` で始まる語でもなく、
 テキストに `x-axis` と `y-axis` を含まない場合に、引用符なしで印字します。
 大文字小文字は問いません。
-字句解析器は `-` を単語の終わりとして読むので、その後の部分は単語を始め、
-`my-x-axis` はキーワード `x-axis` を含みます。
+`my-x-axis` の引用符を外すと、対象にするどの版でも変更後の形が拒否されます。
 字句解析器は、数字や `_` の後の英字を再び単語の始まりとして読むので、`_`、
 単語の途中の数字、先頭か `-` の後の数、先頭か末尾にある `-`、
 2 つ続く `-` を含むテキストは、引用符で囲んだまま残します。
@@ -6602,12 +6611,12 @@ mermaid.js はタイトルの外側の引用符 1 組を除き、
 引用符があったタイトルでだけ `\"` と `\'` を `"` と `'` に戻すためです。
 そのため、`"a\"b"` を `a\"b` と、`"'x'"` を `'x'` と印字すると、
 別のタイトルとして読まれます。
-mindmap と kanban のボードでは、引用符で囲んだ形のテキストを、
-引用符のないテキストを終えるか閉じとして読まれる `)`、`]`、`(`、`}` を含まず、
-余白も改行もなく、`-` で始まらず、ダッシュの形のダッシュに隣接しない場合に、
-引用符なしで印字します。
-`(` と `-` は開き `(-` になり、`)` の前の `-` は閉じ `-)` になるためです。
-ダッシュの形は `(-"x"-)` で、その閉じ `-)` は文字列の後にだけ続きます。
+mindmap と kanban のボードでは、引用符で囲んだ形のテキストを、`)`、`]`、`(`、
+`}` を含まず、余白も改行もなく、`-` で始まらず、
+ダッシュの形のダッシュに隣接しない場合に、引用符なしで印字します。
+mindmap の `x)` の引用符を外すと、対象にするどの版でも変更後の形が拒否されます。
+`("-x")` の引用符を外すと、対象にするどの版でも図が変わります。
+ダッシュの形 `(-"x"-)` の引用符を外しても、対象にするどの版でも図が変わります。
 markdown 文字列は書かれたまま残します。
 
 [fixture: architecture/quotes/labels-without-quotes]
@@ -6657,7 +6666,8 @@ connector の名前が、ASCII の英字、数字、`_` の語を空白 1 つで
 `_parent`、`_self`、`_top`、`call`、`click`、`default`、`direction`、`end`、
 `href`、`interpolate` でなければ、引用符なしで印字します。
 キーワードを終える最初の `-` の前の部分で比較します。
-字句解析器はこれらを独立した単位として読むので、`"end"`、`"click"`、`"end-x"`、
+flowchart の `subgraph "end"` の引用符を外すと、
+対象にするどの版でも変更後の形が拒否されるため、`"end"`、`"click"`、`"end-x"`、
 `"x _self"` は引用符を残します。
 agentflow 図の字句解析器は `end` を名前として読みますが、
 印字はこれも引用符を残します。
@@ -6669,12 +6679,10 @@ agentflow 図の字句解析器は `end` を名前として読みますが、
 詳しくは [対象にする mermaid.js の版](#対象にする-mermaidjs-の版)
 を参照してください。
 同じ行で語が接する名前（`subgraph "S"accDescr {}`）、コメントが続く名前、
-空白 2 文字からなり、subgraph にタイトルがあるため id になる名前は、
-引用符を残します。
+空白 2 文字からなる id の名前は、引用符を残します。
 `direction` で終わる名前も、後に何が続いても引用符を残します。
-字句解析器は、`direction`、空白（改行も含みます）、向きの名前（`TB`、`BT`、
-`RL`、`LR`、`TD`）を 1 行として読みます。
-`subgraph xdirection` と次の行の `TB --> C` が、この 1 行になるためです。
+次の行が `TB --> C` の `subgraph "xdirection"` から引用符を外すと、
+対象にするどの版でも変更後の形が拒否されるためです。
 
 [fixture: flowchart/quotes/subgraph-names-without-quotes]
 [fixture: flowchart/quotes/subgraph-names-with-hyphens]
@@ -6931,6 +6939,7 @@ mermaid.js は指令をヘッダーを読む前に取り除きます。
 根のないヘッダー `ishikawa-beta` として読まれます。
 そのため、根は自分の行に移します。
 根がヘッダーの行に残る場合は、ヘッダーも書かれたまま残します。
+そこでヘッダーを短くすると、対象にするどの版でも図が変わるためです。
 sankey 図で `-beta` が別の大文字小文字のヘッダー（`sankey-BETA`）は、
 書かれたまま残します。
 10.9.8 と 11.7.0 はこれを拒否し、11.17.2、12.0.0、
@@ -7470,7 +7479,7 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 treemap の `classDef` 文は、style があり同じ条件のとき、
 `#` の有無にかかわらず終端の `;` の単位を削除します。
 `fill: #f00;` のように style の中にある `;` は、
-`#f00;` が実体参照なので残します。
+除くと対象にするどの版でも図が変わるため、残します。
 
 [fixture: treemap/semicolons/class-terminator-dropped]
 [fixture: treemap/semicolons/class-terminator-directive-kept]
@@ -7555,8 +7564,9 @@ flowchart 図と swimlane 図を前例として、この形を与えます。
 [fixture: sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]
 
 上のスタイルの終端にも同じ保護が適用されます。
-セミコロンの削除で、閉じていないディレクティブの停止位置を変えたり、
-行の規則が別のセミコロンを取り除く形に変えたりしません。
+セミコロンの削除で、閉じていないディレクティブの停止位置は変えません。
+`style A fill:#f00;;` の最後の `;` を除くと、
+対象にするどの版でも図が変わります。
 
 [fixture: class/semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 [fixture: state/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
@@ -7635,6 +7645,7 @@ class 図と state 図では、その行送りの後の文は、その段の字�
 `%%{x: wB` の引数は `wB` です。
 木ではその空白をディレクティブの外に残しますが、
 印字するときはディレクティブの一部として読み、書かれたまま印字します。
+語の引数の後ろの空白を除くと、対象にするどの版でも図が変わるためです。
 ER 図の `"style:#x" end; %%{x: w B` は、書かれたまま残ります。
 
 [fixture: er/directives/unclosed-directive-argument-then-text-kept]
@@ -7688,6 +7699,8 @@ agentflow はブロックを書かれたまま残します。
 
 自由なテキストの引数の後では、U+2028 か U+2029 を含む空白は、
 ディレクティブがどこにあっても、ディレクティブと一緒に、書かれたまま印字します。
+namespace の中で `class A%%{init: {}` の後の U+2028 を空白にすると、
+対象にするどの版でも変更後の形が拒否されるためです。
 引数の自由なテキストは、その文字の手前で止まります。
 その文字は、自由なテキストにとって空白ではなく、ディレクティブは、
 その後の空白を取ります。
@@ -7754,8 +7767,9 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   値になります。
   `accTitle:` と次の行の `"A":1` は、title `"A":1` です。
   その文は書かれたままにします。
-  本文が title か説明だからです（そうでなければ行のコロンは `"A": 1`
-  と印字されます）。
+  コロンの後に空白を足すと、
+  10.9.8 でアクセシビリティのテキストが変わるためです。
+  （そうでなければ行のコロンは `"A": 1` と印字されます）。
   値の後ろの同じ行の文は、そうした文ではありません。
 - 値の後の `%%` は本文の一部なので、`accTitle` では前の空白を残します。
   `accTitle` の連なりは、ブラウザがツールチップとして表示するので、
@@ -7899,8 +7913,7 @@ direction 行はそれより前へは届きません。
 
 flowchart本文は共有の意味を持つ字下げの下限を使い、
 `tabWidth: 0`でも1段に最低1つの空白を置きます。
-字下げを落として、方向文が1桁目のアクセシビリティやキーワードの優先順位を、
-取り戻さないようにするためです。
+字下げを落とすと、対象にするどの版でもアクセシビリティのテキストが変わります。
 
 [fixture: flowchart/indentation/zero-direction-description-subgraph]
 [fixture: flowchart/indentation/zero-direction-title]
@@ -7997,10 +8010,11 @@ CSS の `margin: 1px`、改行、`2px` は `margin: 1px 2px;` になります。
 [fixture: sequence/multi-line-statements/joined]
 [fixture: sequence/multi-line-statements/more-lines-joined]
 
-コメントかディレクティブを含むものは改行を残し、
+コメントかディレクティブを含むものは、
+1 行にすると対象にするどの版でも拒否されるため、改行を残し、
 構造の続きの行と間のコメントやディレクティブの行を、文より 1 段深く置きます。
 各隙間の最初の改行の前の空白は、
-字句解析が行をつないで読む場合があるため保ちます。
+除くと対象にするどの版でも拒否されるため保ちます。
 
 [fixture: sequence/multi-line-statements/comment-inside-kept]
 
@@ -8209,7 +8223,7 @@ state 図では、`scale`、`classDef`、`class`、`style`、`state`、`note`、
 ## state のノート、別名、名前
 
 state 図では、1 行のノートの id の後を書かれたまま残します。
-mermaid.js はノートの本文を id の直後から読み、最初の 2 文字を除くからです。
+コロンの後に空白を置くと、対象にするどの版でも図が変わるからです。
 
 [fixture: state/notes/kept]
 
@@ -8325,6 +8339,7 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
 
 - 閉じる `end` の後に無視される `;` があるときは、`"style:#x" end;` のように、
   行規則の根拠を持つ行に残します。
+  `end;` を独立した行に移すと、対象にするどの版でも拒否されるためです。
   `class` や `subgraph` の後にある無視される `;` は、
   最初の名前までの隙間全体を残します。
   `class;-A a`、`subgraph;-x`、`subgraph;é` のように、
@@ -8347,7 +8362,8 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   1 桁目ではタイトルか説明で、
   字下げの後では `direction` の前に `accTitle:`
   というテキストがある方向の行になり、タイトルが失われます。
-  文は 1 桁目を保ちます。
+  文を字下げすると、11.7.0、11.17.2、12.0.0、
+  12.3.0 でアクセシビリティのテキストが変わるため、1 桁目を保ちます。
   方向は、空行、コメント行、ディレクティブの後の行にあってもよく、
   字句解析器はそれらを読みません。
 
@@ -8359,17 +8375,17 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
 - 実体 `1` の直後に、文字、数字、`_` で始まる別の文、subgraph の `end`、
   関係の単位が続く場合。
   間にディレクティブがあっても同じです。
-  `1` の後に空白（改行を含む）とそのような文字が続くと、
-  カーディナリティ `only-one` になる（diagrams/er.md、カーディナリティ、
-  規則 11）ので、`1a` は行に残し、`1one to one B : x` は接したままにします。
+  `1` と `a` の間に改行を置くと、11.7.0、11.17.2、12.0.0、
+  12.3.0 は拒否するので、`1a` は行に残し、
+  `1one to one B : x` は接したままにします。
 
   [fixture: er/statements-one-per-line/number-name-then-name-kept]
   [fixture: er/relationship-spacing/number-name-before-unit-kept]
   [corpus fixture: er/lex-name-number-then-letter]
 
 - `one` で始まるカーディナリティの前の実体 `only`。
-  空白がちょうど 1 つの `only one` はカーディナリティ `only one` で、
-  空白 2 つやタブなら `only` は実体なので、空白を書かれたまま残します。
+  `only  one` の空白 2 つを 1 つにすると、対象にするどの版でも拒否されるため、
+  空白を書かれたまま残します。
 
   [fixture: er/relationship-spacing/entity-only-before-one-kept]
   [corpus fixture: er/lex-only-one-two-spaces]
@@ -8481,7 +8497,7 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   キーワードに接する名前（`classé`）は 2 つのうちの最初の名前です。
   どちらの名前の前の空白も、改行以外の空白で始まる場合は、改行を越えて続きます。
   両方の名前までの隙間は、コメント、ディレクティブ、空行を含めて残します。
-  キーワードや最初の名前の直後にある改行は、class の文を終えます。
+  キーワードの後の改行の前の空白を除くと、11.7.0 は拒否します。
 
   [test: er/statements-one-per-line/R45-er-class-LS-d]
   [test: er/statements-one-per-line/R45-er-class-LS-e]
@@ -8573,21 +8589,22 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
 
 最上位にあり、`%` で始まる語（`%`、`%a`）で始まり、同じ行に、
 `%` の語で始まらない後ろの文がある state の文は、行に書かれたまま残します。
+後ろの文を別の行に移すと、10.9.8 と 11.7.0 で図が変わるためです。
 固定した字句解析器は `% not a comment` を状態 `%`、`not`、`a`、
 `comment` として、`%a b` を状態 `%a` と `b` として読みます。
 対象にする版の一部の字句解析器には、
 トークンが始まる所で `%` と行の残りをコメントとして読む規則があるので、
 語を別の行に移すと、それらの版では状態になってしまいます。
 後ろの文が `%` の語で始まる場合は、別の行に置いてもコメントなので、
-`%a %b` は分け、`%a b %c` は残します。
+`%a %b` は分け、`%a b %c` は、`b %c` を別の行に移すと、
+10.9.8 と 11.7.0 で図が変わるため残します。
 語の中の `%`（`a%b c`）、複合状態の波括弧の中、後ろに何もない `%` （`%a`、
 `%a --> b`、`%a : x y`）は、どの版も同じに読みます。
 その規則のある版は、遷移の先の `%` の語（`a --> %b c`）を、
 両方の形で拒否します。
 `:` を含む `click` 文も、同じ行に後ろの文があれば残します。
-最も古い対象の版には `click` 文がなく、`:` を、
-次の `:` か `;` か行の終わりまで続く説明の始まりとして読むので、
-`click A href "a:b"` の後ろの文は文になりません。
+`:` を含む `click` 文の後ろの文を別の行に移すと、
+10.9.8 でアクセシビリティのテキストが変わるためです。
 `:` のない click 文（`click A href "u" accDescr {}`）と、
 `:` がディレクティブの中にしかない click 文は、
 別の行に置いてもどの版も同じに描きます。
@@ -8702,7 +8719,8 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
   [fixture: gantt/click-statements/call-name-kept-arguments-spaced]
 
 - `;` を含む行。
-  mermaid.js の行の規則は行のテキストを読むので、その行の文を行に残します。
+  文を別の行に移すと、対象にするどの版でも拒否されるため、
+  その行の文を行に残します。
 
   [fixture: gantt/statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -8715,8 +8733,8 @@ mermaid.js は、Gantt 図の一部の値の空白を持ち、一部の行を、
   [`percent-brace-after-unit`](../../spec/docs/known-divergences/percent-brace-after-unit.ja.md)）。
   直接に読まれる印が `%` のコメントは後ろの改行を取ります（既知の差異
   [`comment-takes-line-break`](../../spec/docs/known-divergences/comment-takes-line-break.ja.md)）。
-  ディレクティブはテキストを読む前に取り除かれるので、
-  その前のディレクティブだけの行は、間に空行があってもなくても、1 桁目に置き、
+  その前のディレクティブだけの行を字下げすると、
+  対象にするどの版でも拒否されるため、間に空行があってもなくても、1 桁目に置き、
   同じ行のディレクティブの間の空白も `%%{` の前の空白に数えます。
   mermaid.js と仕様が同じに読む入力（`%%{` の行が 1 桁目か、
   空白 1 つかタブ 1 つの後にあるもの）は、整形も、両者が同じに読む形に印字し、
@@ -8769,7 +8787,8 @@ mermaid.js は、journey の一部の値の空白を持ち、一部の行を、
   [fixture: journey/task-data/whitespace-only-data]
 
 - `;` を含む行。
-  mermaid.js の行の規則は行のテキストを読むので、その行の文を行に残します。
+  文を別の行に移すと、対象にするどの版でも拒否されるため、
+  その行の文を行に残します。
 
   [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -8802,7 +8821,7 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [fixture: requirement/class-lists/classes-with-spaces]
 
 - 引用符のない名前や値の後ろの `#` と `%`。
-  テキストの文字なので、`id: 1 #c` の値は `1 #c` で、
+  `id: 1 #c` の `#c` をコメント行に移すと、対象にするどの版でも図が変わるので、
   コメントとして動かしたり変更したりしません。
 
   [fixture: requirement/comments/in-unquoted-text-is-text]
@@ -8814,6 +8833,8 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   文は、各部を 1 行にして自分の行に置きます。
   コメント行かディレクティブを含むとき、`;` を含む行にあるときは、
   前の文の行に残し、その行を書かれたまま印字します。
+  引用符付きの名前から続く文を別の行に移すと、11.7.0、11.17.2、12.0.0、
+  12.3.0 は拒否するためです。
 
   [fixture: requirement/statements-one-per-line/string-continued-after-styles]
   [fixture: requirement/statements-one-per-line/continued-with-comment-line-kept]
@@ -8832,9 +8853,10 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [fixture: requirement/accessibility-statements/first-column-kept]
 
 - `;` を含む行。
-  mermaid.js の行の規則は行のテキストを読むので、その行の文を行に残します。
-  複数行に書かれた文の最後の行に、後ろの文の `;` があるときも、
-  1 行にした行が全体として読まれるので、書かれたまま残します。
+  文を別の行に移すと、11.7.0、11.17.2、12.0.0、12.3.0 で図が変わるため、
+  その行の文を行に残します。
+  複数行に書かれた文の最後の行に、後ろの文の `;` があるときも、1 行にすると、
+  11.7.0、11.17.2、12.0.0、12.3.0 で図が変わるので、書かれたまま残します。
 
   [fixture: requirement/statements-one-per-line/semicolon-line-kept]
   [fixture: requirement/multi-line-statements/relationship-last-line-semicolon-kept]
@@ -8923,7 +8945,7 @@ mermaid.js は、timeline の period、event、section の名前の空白を保�
 
 - 行に `title` か `section` だけがあって period になるものの後ろの、
   指令だけの行。
-  指令の前の空白が title や section のテキストになるので、1 列目に置きます。
+  指令の前に空白を足すと対象にするどの版でも図が変わるので、1 列目に置きます。
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
 
@@ -9022,7 +9044,8 @@ mermaid.js は sankey 図を CSV として読みます。
 - すべての行を 1 列目に置くこと。
   文字列で始まる記録は、引用符の前の空白が拒否されるので字下げできません。
   指令だけの行は、指令を取り除くと空白だけの行になり、それも拒否されます。
-  そのためどの行も字下げせず、`useTabs` と `tabWidth` は効きません。
+  文字列で始まる記録の字下げは対象にするどの版でも拒否されるため、
+  どの行も字下げせず、`useTabs` と `tabWidth` は効きません。
 
   [fixture: sankey/indentation/quoted-first-record-at-the-first-column]
   [fixture: sankey/indentation/use-tabs]
@@ -9035,7 +9058,7 @@ mermaid.js は sankey 図を CSV として読みます。
 
 - `style` か `classDef` を `:` の前に持ち、`#` の後に `;` がある行の、
   `:` とその後の `#` の間に空白があるかどうか。
-  行の規則は、その間に空白がないときだけ行の最後の `;` を無視するので、
+  その間のコンマの周りの空白を取り除くと、対象にするどの版でも図が変わるので、
   間にあるコンマの周りに空白があるかどうかを保ち、
   あるところは空白 1 つにします。
   `;` を落とすと行の終わりが変わる行は、書かれたまま印字します。
@@ -9132,8 +9155,8 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: multi-line-statements/directive-inside-kept]
 
 - コメントが前の単位に接しているかどうか。
-  mermaid.js は、1 文字の単位に接した `%%` を、
-  その文字と一緒に読みます（既知の差異 `comment-takes-character`）。
+  1 文字の単位に接したコメントの前に空白を足すと、
+  対象にするどの版でも図が変わります（既知の差異 `comment-takes-character`）。
   印字はコメントが接しているかどうかを保ちます。
 
   [fixture: comments/comment-glued-to-a-one-character-word-kept]
@@ -9227,8 +9250,8 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: quadrant/multi-line-statements/comment-after-point-colon-kept]
 
 - コメントが前の単位に接しているかどうか。
-  mermaid.js は、1 文字の単位に接した `%%` を、
-  その文字と一緒に読みます（既知の差異 `comment-takes-character`）。
+  1 文字の単位に接したコメントの前に空白を足すと、
+  対象にするどの版でも図が変わります（既知の差異 `comment-takes-character`）。
   印字はコメントが接しているかどうかを保ちます。
 
   [fixture: comments/comment-glued-to-a-one-character-word-kept]
@@ -9285,8 +9308,7 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: styles/class-name-with-a-comma-runs-collapsed]
 
 - `%%` で始まる文。
-  mermaid.js はノードの後の `%%x` を id として読み、
-  `%%x` で始まる行をコメント行として読むので、
+  ノードの後の `%%x` を別の行へ移すと、対象にするどの版でも図が変わるので、
   そのような文がある行は 1 行のまま残します。
 
   [fixture: rows/percent-id-stays-in-its-row]
@@ -9846,8 +9868,8 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
   コメント行の後の行にあるものは、その行の一部です。
   最初の行で領域の前にある文と、最後の行でテキストの後にある文、
   テキストの後の 2 つ目のコメント行も、その行の一部です。
-  タイトルのない `subgraph` 行の名前は、そこにある `;` で終わり、
-  `;` はその場所に残ります。
+  タイトルのない `subgraph` 行のその位置の `;` を取り除くと、
+  対象にするどの版でも図が変わるので、`;` はその場所に残ります。
   そのような行の CRLF の改行は、
   ほかの所と同じく LF で印字します（[行末](#行末)を参照）。
 
@@ -9993,8 +10015,8 @@ Markdown のすべてのコードブロックの最後の行の末尾の空白�
 mermaid.js がその空白を読む箇所では、図が変わります。
 `style A fill:#f00, ` は受理され、`style A fill:#f00,` は拒否されます。
 黙って変わることもあります。
-最後の行のコメント `%% ` は `%%` になってコメントでなくなり、
-mermaid.js はそれを名前 `%%` の頂点として読みます。
+最後の行のコメント `%% ` の末尾の空白を取り除くと、
+対象にするどの版でも図が変わります。
 
 このプラグインが整形するブロックでは、ほかの行の末尾の空白は保ちます。
 整形しないブロックは Prettier に任せ、
@@ -10618,11 +10640,13 @@ pie のアクセシビリティのキーのコロンは、前に空白を置か�
 隠れた YAML と隠れた `DIRECTIVE` は `PieIgnoredText` であり、
 先頭のフロントマターや `Root` のディレクティブとは別です。
 隠れた形の範囲全体を原文の位置に保ちます。
-受理を決める閉じの空白は EOF でも保ちます。
+閉じの空白は EOF でも保ちます。
+隠れた YAML の閉じの後の空白を取り除くと、11.7.0、11.17.2、12.0.0、
+12.3.0 で拒否されます。
 範囲外の必須 LF と端の空行は [pie の空行](./pie.ja.md#blank-lines) に従います。
 隠れた YAML の閉じは先頭列を保ちます。
-検出が飛ばした前置きは先頭 LF とコメントも全体を保ち、
-無視された YAML がフロントマターになるのを防ぎます。
+検出が飛ばした前置きは先頭 LF とコメントも全体を保ちます。
+先頭 LF を取り除くと対象にするどの版でも図が変わるためです。
 保護した YAML 整形は実際のフロントマターだけに適用します。
 
 [fixture: pie/hidden-yaml/yaml-after-space-boundary]
@@ -10773,11 +10797,12 @@ info の公開 Db 要約は、title とアクセシビリティの代入があ�
 `InfoIgnoredText` は実フロントマターや `Root` ディレクティブと別に、
 隠れた YAML/`DIRECTIVE` を元の所有位置に保ちます。
 隠れた形の範囲全体と閉じの余白を EOF でも保ちます。
-これらの境界は受理を左右するためです。
+隠れたディレクティブの後の余白を取り除くと、11.7.0、11.17.2、12.0.0、
+12.3.0 で拒否されるためです。
 範囲外の必須 LF と端の空行は [info の空行](./info.ja.md#blank-lines)
 に従います。
 隠れた YAML の閉じは列を保ちます。
-無視された YAML の実フロントマターへの昇格が設定や受理を変えないよう、
+先頭 LF を取り除くと対象にするどの版でも図が変わるため、
 先頭 LF とコメント列を含む保持する前置部分全体を残します。
 共有整形処理と正の最小字下げを使うのは安全な実 YAML だけです。
 
@@ -11907,6 +11932,7 @@ Markdown では埋め込みを断ります。
 CR/CRLF と先頭 BOM は共有の埋め込み先制限に従います。
 Markdown は最後のコード行の末尾空白を除きます。
 空白だけのラベルを落とすと裸の `;` が残り、受理された本文が拒否されます。
+空白だけのリンクラベルを取り除くと対象にするどの版でも拒否されるため、
 単独ファイルではその余白を保ちます。
 
 [corpus fixture: wardley/directive-arrow-inside]
@@ -12077,11 +12103,13 @@ GWT の節と項目は設定の字下げで入れ子にします。
 共通の EM 終端トークンはキーワード、区切り、前置 ASCII 空白も値に含みます。
 大域的なディレクティブと選ばれたセミコロンを挟む場合も、
 原文全体とその前方区間を保ちます。
+空白だけの description を圧縮すると、
+対象にするどの版でもアクセシビリティのテキストが変わるので、
 通常のアクセシビリティの空白と共有説明ブロックの圧縮は使いません。
 空白だけの description も内部を保ちます。
 共通文は見出し・先行文・消費 LF との元の接続に依存する場合があり、
 普通の本文行へ置くと拒否される場合があります。
-必須の識別子の `title` も、水平空白を足すとメタデータになりうるため、
+必須の識別子の `title` の前に空白を足すと、対象にするどの版でも拒否されるため、
 成立している LF や隠れた形の境界を保ちます。
 
 [fixture: eventmodeling/header/accdescr-on-header-line-kept]

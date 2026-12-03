@@ -263,6 +263,12 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 
 行の規則が読む可能性のある行の `:` と `#` の間の隙間は、flowchart と同じく、
 空白があるかないかを保ちます。
+空白がないと flow のタイトルが変わります。
+12.0.0 と 12.3.0 では、
+`flow style: [#x;]` と `flow style:[#x;]` は異なる図になり、
+後ろに文が続く `connector` の同じ 2 つの書き方も異なる図になります。
+`;` を読む行の規則は、
+[セミコロン](./flowchart.ja.md#セミコロン)を参照してください。
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
@@ -353,6 +359,10 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 そのため、
 `connector C fin %%{init: {}}%% ; ;  %% c` は
 `connector C fin %%{init: {}}%% %% c` に印字します。
+最上位の空の文は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+flowchart の [セミコロン](./flowchart.ja.md#セミコロン)の規則も、
+それを落とします。
 ディレクティブの前の最後の語が `end` か `global` の名前は、その空白を残します。
 `;` があってもなくても、そのキーワードが空白を取るからです（下を参照）。
 
@@ -504,6 +514,11 @@ connector の見出しも、flow の中の flow も同じです。
 `;` の後にコメントが続くとき、または何も続かないときは、ほかの名前の後と同じく、
 `;` とその前の空白を落とします。
 `flow Front#fin ;  %% c` は `flow Front#fin %% c` と印字します。
+文末のセミコロンは、[flowchart](./flowchart.ja.md#セミコロン)と同じく、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+コメントの前の空白 1 つは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は `x = 1;   // c` を `x = 1; // c` と印字します。
 `#` の後に単語文字がなければエンティティになりません。
 `flow Front# ;  %%{x}%%` は `flow Front#; %%{x}%%` と印字します。
 
@@ -539,8 +554,14 @@ connector の見出しも、flow の中の flow も同じです。
 `flow`、`connector`、`global` の後ろの空白は、
 空白やタブがいくつ書かれていても空白 1 つにします。
 キーワードが空白を 1 文字取り、残りは mermaid.js が名前から trim するからです。
+これは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーワードとその後に取るものの間に与える形です。
+Prettier は `return  x;` を `return x;` と印字します。
 `flow   F["T"]` は `flow F["T"]` に、
 空白が続く `global` は `global` になります。
+行末の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が除くからです。
+Prettier は `a = 1;   ` を `a = 1;` と印字します。
 
 [fixture: names-and-headings/heading-word-gap-collapsed]
 
@@ -698,9 +719,15 @@ classDefのエスケープしたコンマ、順序と反復を保ちます。
 最初のstyleの空白は、flowchart と同じには揃えません。
 各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
 後ろに空白を 1 つ置きます。
+コロンはスタイルに値を与えるので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+前を詰めて後ろに空白 1 つを置きます。
+Prettier は CSS の `fill :#f00` を `fill: #f00;` と印字します。
 スタイルの間の `,` の前に空白を置かず、後ろに空白を 1 つ置きます。
 `style A fill :#f00,stroke:  #333` は、
 `style A fill: #f00, stroke: #333` になります。
+これは、[規則 1](./printed-form.ja.md#1-記号の横の空白)がコンマに与える形です。
+Prettier は `f(a,b)` を `f(a, b);` と印字します。
 
 [fixture: single-space-gaps/style-colon-spaced]
 [fixture: single-space-gaps/same-property-style-list]
@@ -1444,6 +1471,9 @@ agentflow-beta TB
 `flow F; flow G; A[x;] --> B; end end` は、各 `end` を自分の行に、
 1 段ずらして置きます。
 `flow` が 3 つのときも同じです。
+閉じの行は、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
+それぞれが閉じるブロックと同じ段の別々の行に印字します。
 その間にそれだけで置かれた `;` は、外側の `flow` の文なので、
 内側の `end` の後ろの自分の行に、ほかの行と同じように印字します。
 `end ; end` は、`end`、`;`、`end` を 3 行に印字します。
@@ -1532,6 +1562,7 @@ Prettier は、空行の連なりを 1 行にし、
 値、データ、ディレクティブの内部の空行を保ちます。
 引用符付きのラベルの内部の空行は、取り除くと対象にするすべての版で、
 どちらの配置でも図が変わるため、書かれたまま残します。
+データブロックとディレクティブの内部の空行は、描かれるものを変えません。
 agentflowのコメントはLFを残し、後続の空行を取りません。
 空行の対応付けの既知の差異は適用しません。
 既定のサイズによる分岐が通常の空行規則に優先します。
@@ -1689,11 +1720,19 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 [fixture: default-size-branches/size-utf16-surrogate]
 
 50000以上なら図の全文と末尾をそのまま保ちます。
+通常の本文の字下げは、fixture の引用符付きラベル内にある、
+コメントらしい文字に対する mermaid.js の扱いを変えます。
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+のとおり、12.0.0 と 12.3.0 では、描かれる文字と形が変わります。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 
 未満でも、印字計画の長さが50000未満に収まるときだけ通常配置を適用し、
 それ以外は全文と末尾を保ちます。
+通常の配置で 50000 未満の文が 50000 以上になる場合も、同じ差が現れます。
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+のとおり、12.0.0 と 12.3.0 では、この fixture の 49999 単位の入力と、
+通常の配置の 50001 単位の文は異なる図になります。
 
 [fixture: default-size-branches/size-below-planned-crossing]
 
@@ -1827,6 +1866,10 @@ Prettier が取り除く行末の空白になるので、
 [corpus fixture: agentflow/db-accdescr-eof]
 
 通常の次行の値はMermaidの読みどおりにつなぎます。
+アクセシビリティのキーワードは図のタイトルか説明を与えるので、
+そのコロンは [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `x = {a :\n   1};` を `x = { a: 1 };` と印字し、
+値をキーと同じ行に置きます。
 
 [fixture: accessibility/next-line-values]
 
@@ -1874,8 +1917,18 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 通常の字下げは`tabWidth: 0`でも同じ正の最小幅を使い、
 `useTabs`も同じタブの1段を使います。
 両方の設定で保持の例外も保ちます。
+字下げを 0 にすると、mermaid.js の読みが変わります。
+`accTitle: direction LR` や `accDescr: direction LR` のように、
+字下げされていれば方向文になる行は、12.0.0 と 12.3.0 では、
+先頭の桁にあると図のタイトルか説明になり、
+`style A fill:red direction LR` はそこで拒否されます。
+そのため、
+`tabWidth` の指定にかかわらず最小幅を保ちます（[Direction](#direction)を参照）。
 
 [fixture: accessibility/zero-width] [fixture: accessibility/tabs]
+[fixture: direction/zero-title-indented]
+[fixture: direction/zero-description-indented]
+[fixture: direction/zero-style-direction]
 
 CRの正規化と、外側の隙間で受理するNBSP・U+2028・U+2029、
 値内部のUnicodeの文字と保持する`;`の脇のUnicode空白も、
@@ -1887,6 +1940,8 @@ Prettier は、キーのコロンをキーに接して印字し、
 アクセシビリティの値の内部にある NBSP・U+2028・U+2029 は、
 保持するセミコロンの脇も含め、空白に置き換えると、対象にするすべての版で、
 どちらの配置でもアクセシブルなテキストが変わるため、書かれたまま残します。
+`accTitle : one`、NBSP、`;`、U+2028、`two` のタイトルは、NBSP を含んで描かれ、
+NBSP を空白に置き換えると別のタイトルになります。
 U+2028 と U+2029 は、[行の保持](./agentflow.ja.md#kept-lines) のとおり、
 セミコロンの規則が読むテキストの境界でもあります。
 これらのケースはエスケープしたテストに置きます。
@@ -2619,7 +2674,14 @@ mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 `click A call f( )` は、
 tooltip や消された前置きが続くときも `click A call f()` になります。
 mermaid.js はどちらの書き方も同じ呼び出しとして読むからです。
+丸括弧は、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従い、
+内側に空白を置きません。
+Prettier は `f( )` を `f();` と印字します。
 `(` の前に空白がある `f ()` は、名前がその空白を取るので変えません。
+空白はコールバック名の一部です。
+12.0.0 と 12.3.0 では、`f ()` のクリックは `window["f "]` を呼ぶので、
+Prettier が JavaScript の `f ()` を `f();` と印字するように空白を除くと、
+別の関数を呼びます。
 `)` の後の空白は、ここで空白がもう 1 文字あると拒否されることがあるので、
 書かれたままです。
 
