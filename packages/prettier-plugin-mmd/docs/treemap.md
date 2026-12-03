@@ -1372,9 +1372,10 @@ native-comment gap already supplies an indentation run, when no second run is
 added. Standalone trivia marks inside these component gaps start at column one
 except in the class style separator described in [Style gaps](#style-gaps). A
 directive there stays at column one, because mermaid.js removes a directive but
-not the spaces or tabs before it: an indented one leaves a line of spaces
-between the parts of the component, which every version that counts rejects.
-Comments between statements follow [Comments](#comments).
+not the spaces or tabs before it: in the printed layout, where the statement and
+its parts are indented, an indented one leaves a line of spaces between them,
+which every version that counts rejects. Comments between statements follow
+[Comments](#comments).
 
 [corpus fixture: treemap/comment-value-selector-gap]
 
