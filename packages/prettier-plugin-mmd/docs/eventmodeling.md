@@ -246,8 +246,8 @@ between two components is one space.
 where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
 `x = a + b;`. A required identifier exactly `title` keeps its successful
 boundary: an ordinary LF remains a continuation, while padding after a hidden
-form's consumed LF stays exact. Introducing padded `title` there can turn the
-required name into EM_TITLE.
+form's consumed LF stays exact. Adding padding before the required `title` after
+a hidden form's consumed LF is rejected in every version that counts.
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 
@@ -321,7 +321,8 @@ becomes is the form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, as Prettier
 prints `x = a +`, a line break, and `b;` as `x = a + b;`. Preserve hidden forms
 and trivia in their owned gaps, and never qualify a single reference name: a
-reference holds one identifier, and a dot with another segment is rejected.
+reference holds one identifier, and a dot with another segment is rejected in
+every version that counts.
 
 [fixture: eventmodeling/data-references/reference-padded]
 
@@ -1075,16 +1076,12 @@ tf 01 evt Alpha
 
 Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
-text. EM_ACC_TITLE and EM_ACC_DESCR include some of these parts in their values:
-`eventmodeling   accDescr: A` and `eventmodeling accDescr: A` have different
-accessible text in every version that counts, so that padding stays as a part of
-the value. The padding between the header and an `accTitle` stays as written.
-The padding after the colon and at the end of an `accTitle` or `accDescr` line
-is part of the value too: the versions that were run draw other accessibility
-text, in the `<title>` or the `<desc>` of the SVG, with and without it, so it
-stays. For the `accTitle` line with a space and a tab before `:`, that gap
-stays, since every version of mermaid.js that counts draws different
-accessibility text when the gap is removed (see
+text. The padding between the header and an `accDescr` stays as written. The
+padding between the header and an `accTitle` stays as written. The padding after
+the colon and at the end of an `accTitle` or `accDescr` line stays as written.
+For the `accTitle` line with a space and a tab before `:`, that gap stays, since
+every version of mermaid.js that counts draws different accessibility text when
+the gap is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An empty payload is still a nonempty terminal; the colon form is not converted
 into a description block. LS/PS inside line values remain content.
@@ -1714,7 +1711,7 @@ and [requirement](./requirement.md#whitespace-between-tokens) and
 line. Decide by ownership rather than trimming every physical line. Keep
 metadata values and prefixes, data interiors apart from the permitted margin
 adjustment, comment/directive tails, hidden/data closing boundaries and
-protected stretches; their whitespace can be content or determine acceptance.
+protected stretches.
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
@@ -1836,11 +1833,12 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 ### Quotes
 
 The printer neither adds nor removes quotes. A name has no form in quotes:
-`tf 01 evt "Alpha"` is rejected. A quote in the body of the data of a frame, in
-braces on the line or in a block of a `data` declaration, stays because removing
-it changes the drawing in every version that counts; quotes in a title stay as
-written, and quotes in an accessibility value stay because removing them changes
-the accessible text in every version that counts.
+`tf 01 evt "Alpha"` is rejected in every version that counts. A quote in the
+body of the data of a frame, in braces on the line or in a block of a `data`
+declaration, stays because removing it changes the drawing in every version that
+counts; quotes in a title stay as written, and quotes in an accessibility value
+stay because removing them changes the accessible text in every version that
+counts.
 
 [fixture: quotes/quotes-as-written]
 

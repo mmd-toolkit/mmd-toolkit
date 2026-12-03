@@ -563,7 +563,6 @@ The table also names the pinned version where it needs the kept form.
 | [Venn](./venn.md#title)                                                                                                                         | `title` with two spaces, a tab and a space                                                                                                                                   | `title` with nothing after it                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.13.0, 11.17.2, 12.0.0, and 12.3.0 reject `title` alone                                                                                  | [fixture: venn/title/title-blank-kept]                                                                                                                                                |
 | [Venn](./venn.md#title)                                                                                                                         | a title with a no-break space or U+3000 at its start or end                                                                                                                  | the title without them                                                           | none                                                                 | 11.13.0 to 12.3.0 draw different text, and different geometry for a no-break space; 12.3.0 changes the end of the title in the Db          | [test: a no-break space and U+3000 at both ends of the title of a Venn diagram]                                                                                                       |
 | [Venn](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)                                                                        | a line after a title with U+2028 and a comment region                                                                                                                        | the same line indented                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                                 | [test: the Db of a diagram changes when the directive and the comment after the U+2028 of a title go to a line of their own, before a statement]                                      |
-| [Venn](./venn.md#indentation)                                                                                                                   | ` text two` after `set A`                                                                                                                                                    | `text two` at column one                                                         | none                                                                 | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                           | [fixture: venn/indentation/tab-width-0] [fixture: venn/indentation/tab-width-0-leading-directive]                                                                                     |
 | [use case](./usecase.md#labels)                                                                                                                 | `A("unquoted words")`, with two spaces between the words                                                                                                                     | `A("unquoted words")`, with one space between them                               | none                                                                 | 12.0.0 and 12.3.0 draw different accessibility text; 12.3.0 changes Db `useCases[0].label`                                                 | [fixture: usecase/labels/label-quote-kinds]                                                                                                                                           |
 | [use case](./usecase.md#labels)                                                                                                                 | `B('a"b')`                                                                                                                                                                   | `B("a"b")`                                                                       | [3](./printed-form.md#3-a-spelling)                                  | 12.0.0 and 12.3.0 reject the other form                                                                                                    | [fixture: usecase/labels/single-quote-sensitive-kept]                                                                                                                                 |
 | [use case](./usecase.md#stereotypes)                                                                                                            | `actor User <<service user>>`, with two spaces between the words of the stereotype                                                                                           | `actor User <<service user>>`, with one space between them                       | none                                                                 | 12.0.0 and 12.3.0 change SVG ARIA attributes; 12.3.0 changes `actors[0].stereotype` in the Db                                              | [fixture: usecase/stereotypes/stereotype-inner-kept]                                                                                                                                  |
@@ -4823,16 +4822,20 @@ notes, the arguments of a call of a C4 diagram (`$bgColor="#FFF"`), the colors
 of the boxes and the rectangles of a sequence diagram (not the commas of a color
 function, see below), and the settings of the frontmatter and of the directives.
 The `classDef` of a treemap is printed so too: the versions that count draw
-`classDef zz color:#ABC` and `classDef zz color:#abc` the same. The `classDef`
-of a class diagram keeps its colors as written, although the examples count it:
-a version that counts has no `classDef` there and draws its words as the text of
-classes, so `classDef k fill:#FFF` and `classDef k fill:#fff` are drawn with
-different text. The `style` of a state diagram keeps its colors too where no
-style after the first holds a `:`: some of the versions that count have no
-`style` statement there and draw `style A fill:#FFF` as the states `style` and
-`A` and the description `#FFF` of the state `fill`, so `#FFF` and `#fff` are
-drawn with different text; a line with a second `:` they reject, and its colors
-are printed in lower case (see
+`classDef zz color:#ABC` and `classDef zz color:#abc` the same.
+[Rule 3](./printed-form.md#3-a-spelling) gives lowercase hexadecimal colors here
+too, since the documentation examples write 64 colors with lowercase letters and
+none in upper case or in both; `classDef zz color:#ABC` is printed
+`classDef zz color: #abc`, as Prettier prints the CSS value `color:#ABC` as
+`color: #abc`. The `classDef` of a class diagram keeps its colors as written,
+although the examples count it: a version that counts has no `classDef` there
+and draws its words as the text of classes, so `classDef k fill:#FFF` and
+`classDef k fill:#fff` are drawn with different text. The `style` of a state
+diagram keeps its colors too where no style after the first holds a `:`: some of
+the versions that count have no `style` statement there and draw
+`style A fill:#FFF` as the states `style` and `A` and the description `#FFF` of
+the state `fill`, so `#FFF` and `#fff` are drawn with different text; a line
+with a second `:` they reject, and its colors are printed in lower case (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: state/colors/style-read-as-description-kept] [fixture:
@@ -6852,11 +6855,15 @@ the first one wrote: `text: "a b"` of a requirement diagram with a tab between
 the letters is printed `text: a b`, and so are `quadrant-2 "c d"` of a quadrant
 chart and `service s(server)["a b"]` of an architecture diagram. A text that
 stays as written, such as one in a diagram that holds `white-space`, is judged
-as it is written, and keeps its quotes when it has a tab.
+as it is written, and keeps its quotes when it has a tab and no pair of marks,
+such as brackets, stands round it (see
+[A spelling](./printed-form.md#3-a-spelling), which gives the reason).
 
 [fixture: requirement/fields/string-values-tabs-collapsed] [fixture:
 requirement/fields/string-values-tabs-kept-with-white-space] [fixture:
 quadrant/quotes/strings-runs-collapsed] [fixture:
+quadrant/quotes/strings-tabs-kept-with-white-space] [fixture:
+flowchart/quotes/subgraph-names-tabs-kept-with-white-space] [fixture:
 architecture/quotes/labels-with-runs-without-quotes]
 
 A string that a `#` or a `%` follows keeps its quotes in every diagram type,
@@ -7485,7 +7492,9 @@ usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
 trivia separates it from the last style. A treemap `classDef` statement with a
 style drops its terminating `;` unit on the same condition, with or without a
-`#`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
+`#`. [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
+`;`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
 changes the drawing in every version that counts.
 
 [fixture: treemap/semicolons/class-terminator-dropped] [fixture:
