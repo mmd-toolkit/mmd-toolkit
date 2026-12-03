@@ -3675,10 +3675,14 @@ Wardley map]
 
 A description block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
+A block of one line of text with a directive after its `}` is printed in the
+form with the colon too, the directive after one space: `accDescr {`, `first` on
+a line, and `} %%{x}%%` are printed `accDescr: first %%{x}%%`.
 
 [fixture: wardley/accessibility/description-tight] [fixture:
 wardley/accessibility/description-edges] [fixture:
-wardley/accessibility/description-opener-newline]
+wardley/accessibility/description-opener-newline] [fixture:
+wardley/accessibility/description-block-directive-after-brace]
 
 In a block that keeps its braces, separate the keyword and `{` by one ordinary
 space even when written touching, compact whitespace-only interiors to `{}`

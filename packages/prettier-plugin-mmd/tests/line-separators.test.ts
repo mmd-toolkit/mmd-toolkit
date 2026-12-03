@@ -9288,6 +9288,11 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n%%{x}%%\n',
   ],
   [
+    "a treemap classDef of the node class that ends with U+2028 before two comment lines and a directive line",
+    'treemap\n"a": 1\nclassDef treemapNode fill: red\u2028%% c\n%% d\n%%{x}%%\n',
+    'treemap\n  "a": 1\n  classDef treemapNode fill: red\u2028%% c\n  %% d\n%%{x}%%\n',
+  ],
+  [
     "a treemap classDef that ends with U+2028 before a comment line, an empty line, and a statement",
     'treemap\n"a": 1:::cc\nclassDef cc fill: red\u2028%% c\n\n"b": 2\n',
     'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n\n  "b": 2\n',
@@ -10843,6 +10848,21 @@ const dataBlockExamples: readonly (readonly [
     "data blocks: flowchart U+2029",
     'flowchart LR\nA@{\nlabel: "Alpha\u2029 Beta"\n}\n',
     'flowchart LR\n  A@{\n    label: "Alpha\u2029 Beta"\n  }\n',
+  ],
+  [
+    "data blocks: flowchart U+2028 inside a value on one line",
+    'flowchart LR\nA@{label: "A\u2028B"}\n',
+    'flowchart LR\n  A@{label: "A\u2028B"}\n',
+  ],
+  [
+    "data blocks: flowchart U+2029 inside a value on one line",
+    'flowchart LR\nA@{label: "A\u2029B"}\n',
+    'flowchart LR\n  A@{label: "A\u2029B"}\n',
+  ],
+  [
+    "data blocks: swimlane U+2028 and U+2029 inside a value on one line",
+    'swimlane-beta TB\nA@{ label: "a\u2028b\u2029c" }\n',
+    'swimlane-beta TB\n  A@{ label: "a\u2028b\u2029c" }\n',
   ],
   [
     "data blocks: flowchart NBSP before the closer",

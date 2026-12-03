@@ -9571,7 +9571,11 @@ ER 図のエンティティの名前と関係のラベルの終わりでは、
 その文字がない形を拒否するため、行を書かれたまま残します。
 swimlane 図の `style` の値の終わりでは、除くと 11.17.2、12.0.0、
 12.3.0 で描画が変わるため、行を書かれたまま残します。
-treemap の `classDef` の値の終わりでは、行を書かれたまま残します。
+treemap の `classDef` の値の終わりでは、その文字が値に入り、
+CSS が宣言を落とすので、書かれた形では葉が透明に描かれます。
+その文字を除いてコメントを自分の行に置くと、
+対象にするどの版でも葉が赤く塗られて描画が変わるため、
+行を書かれたまま残します（`classDef treemapNode fill: red`、U+2028、`%% c`）。
 class 図の `style` の値の終わりでは、除くと、
 対象にするどの版も既定のレイアウトと 12.0.0 と 12.3.0 の `dagre` で、
 スタイルを描かなくなり、SVG が変わるため、行を書かれたまま残します。
@@ -9618,6 +9622,7 @@ flowchart の `style` の値も、それを残します。
 [test: a treemap classDef that ends with U+2028 before a comment line at the end of the text]
 [test: a treemap classDef that ends with U+2028 before a comment line and a directive line at the end of the text]
 [test: a treemap classDef that ends with U+2028 before a comment line, an empty line, and a statement]
+[test: a treemap classDef of the node class that ends with U+2028 before two comment lines and a directive line]
 
 ER 図では、そのような行の文について、スタイルの色、関係の語、
 1 語の名前の引用符のように普通の行と別に印字するものを、
@@ -11674,6 +11679,13 @@ LS と PS は図固有の行コメントの内容として保ちます。
 を含む原文の行は、すべての文、コメント、図固有の隠れた形、
 内部の空白を書かれたまま保ちます。
 前後の行とは結合しません。
+`accDescr { style:#x } r = 2;*4"tail"` と `;` だけの行について、
+規則が与える形は、説明をコロンの形にし、
+文を自分の行に置いて `;` をその終わりに付けた形です。
+その形（`accDescr: style:#x` と `r = 2;*4"tail";`）は、
+対象にするどの版でも拒否されるため、行を書かれたまま残します。
+コロンの形については、
+[説明ブロック](./railroad.ja.md#説明ブロック)を参照してください。
 ディレクティブの除去で語が複数の行をまたいでできる場合は、
 その行をすべて保ちます。
 
