@@ -1474,12 +1474,15 @@ space: the gap after `click` is that of a keyword before what it takes, as
 Prettier prints `return  x;` as `return x;`, and the gaps between the id, the
 callback, and the tooltip are those of values that follow one another, as
 Prettier prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A callback
-and a tooltip that touch stay touching: in the SVG of 10.9.8, 11.7.0, 11.17.2,
-12.0.0, and 12.3.0, `click A cb"tip"` has no `title` attribute and
-`click A cb "tip"` has `title="tip"`.
+and a tooltip that touch stay touching: in every version that counts,
+`click A cb"tip"` is a callback named `cb"tip"` with no tooltip, so a click
+calls the function `cb"tip"` and the SVG has no `title` attribute, where
+`click A cb "tip"` calls `cb` and has `title="tip"`. A no-break space between
+the parts is printed as one space, and a U+2028 or U+2029 stays where it is.
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed] [fixture:
-whitespace-between-tokens/click-without-call-touching-kept]
+whitespace-between-tokens/click-without-call-touching-kept] [fixture:
+whitespace-between-tokens/swimlane-click-without-call-touching-kept]
 
 Input
 ([whitespace-between-tokens/callback-name-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/callback-name-kept-input.mmd)):

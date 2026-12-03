@@ -2516,18 +2516,22 @@ call parentheses belongs to its name. Normalize the harmless first click-keyword
 gap; keep the id/list/value suffix and multiline columns, including href/call
 presence, targets, punctuation/numeric/prototype ids, holes, URL/tooltip
 whitespace and a second call supplying arguments. A tooltip keeps its internal
-runs of whitespace. Agentflow retains each erased click/empty
-description/string/markdown/call in textBeforeUrl/textBeforeTooltip with its
-exact source gaps, including either side of href. It has no prefix field before
-a callback name or target. The single whitespace characters required before
-tooltips and targets stay written; terminal empty descriptions are following
-statements. The erased prefixes are kept; the specification accepts them, and
-flowchart's rule for the reserved word `click`, which rejects such input, does
-not apply to Agentflow.
+runs of whitespace. A callback and a tooltip that touch stay touching: in every
+version that counts, `click A cb"tip"` is a callback named `cb"tip"` with no
+tooltip, so a click calls the function `cb"tip"` and the SVG has no `title`
+attribute, where `click A cb "tip"` calls `cb` and has `title="tip"`. Agentflow
+retains each erased click/empty description/string/markdown/call in
+textBeforeUrl/textBeforeTooltip with its exact source gaps, including either
+side of href. It has no prefix field before a callback name or target. The
+single whitespace characters required before tooltips and targets stay written;
+terminal empty descriptions are following statements. The erased prefixes are
+kept; the specification accepts them, and flowchart's rule for the reserved word
+`click`, which rejects such input, does not apply to Agentflow.
 
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 
 [fixture: click-statements/callback-padding-unsafe] [fixture:
+click-statements/callback-tooltip-touching-kept] [fixture:
 click-statements/tooltip-required-tab] [fixture: click-statements/url-form-kept]
 
 A tab before a fixed link target also stays written, and directives inside a

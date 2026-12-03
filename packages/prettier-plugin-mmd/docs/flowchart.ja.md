@@ -1524,12 +1524,16 @@ Prettier は `return  x;` を `return x;` と印字します。
 id、コールバック、ツールチップの間の隙間は、並んで続く値の隙間で、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 コールバックとツールチップが接しているときは、接したままにします。
-10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 の SVG で、
-`click A cb"tip"` には `title` 属性がなく、
-`click A cb "tip"` には `title="tip"` があります。
+対象にするどの版でも、`click A cb"tip"` は名前が `cb"tip"` のコールバックで、
+ツールチップがありません。
+クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。
+`click A cb "tip"` は `cb` を呼び、`title="tip"` があります。
+各部の間の改行しない空白は空白 1 つにして印字し、
+U+2028 と U+2029 は書かれたまま残します。
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed]
 [fixture: whitespace-between-tokens/click-without-call-touching-kept]
+[fixture: whitespace-between-tokens/swimlane-click-without-call-touching-kept]
 
 入力
 ([whitespace-between-tokens/callback-name-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/callback-name-kept-input.mmd)):

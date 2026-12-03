@@ -2622,6 +2622,11 @@ ID・リスト・値以降と後続行の桁位置を保ちます。
 href/callの有無、target、記号・数値・プロトタイプ名のID、穴、
 URLとtooltipの空白、引数を渡す2つ目のcallも含みます。
 tooltip 内の空白の連続は、書かれたままにします。
+callback と tooltip が接しているときは、接したままにします。
+対象にするどの版でも、`click A cb"tip"` は名前が `cb"tip"` の callback で、
+tooltip がありません。
+クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。
+`click A cb "tip"` は `cb` を呼び、`title="tip"` があります。
 agentflowのtextBeforeUrl/textBeforeTooltipには、消されるclick、
 空の説明・文字列・markdown・callを各節点と元の隙間で保ちます。
 hrefの両側も同じです。
@@ -2634,6 +2639,7 @@ agentflowには当てません。
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 
 [fixture: click-statements/callback-padding-unsafe]
+[fixture: click-statements/callback-tooltip-touching-kept]
 [fixture: click-statements/tooltip-required-tab]
 [fixture: click-statements/url-form-kept]
 
