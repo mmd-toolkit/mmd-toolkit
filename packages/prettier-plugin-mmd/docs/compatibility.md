@@ -6574,14 +6574,16 @@ mindmap text `x)` is rejected in every version that counts), has no padding or
 line break, does not start with a `-` (removing the quotes from `("-x")` changes
 the drawing in every version that counts), and does not stand next to a dash of
 the dash form (removing the quotes from `(-"x"-)` changes the drawing in every
-version that counts). A markdown string is printed as written.
+version that counts). A markdown string is printed as written: removing the
+quotes from the mindmap text ``a["`text`"]`` changes the drawing in every
+version that counts, since the text is then no markdown string.
 
 [fixture: architecture/quotes/labels-without-quotes] [fixture:
 architecture/quotes/labels-that-need-quotes] [fixture:
 mindmap/quotes/labels-without-quotes] [fixture:
 mindmap/quotes/labels-that-need-quotes] [fixture:
-kanban/quotes/labels-without-quotes] [fixture:
-kanban/quotes/labels-that-need-quotes]
+mindmap/shapes/markdown-string] [fixture: kanban/quotes/labels-without-quotes]
+[fixture: kanban/quotes/labels-that-need-quotes]
 
 In a C4 diagram the alias of an element or a boundary, and the two ends of a
 relationship and of `UpdateRelStyle`, are printed without quotes where they are
