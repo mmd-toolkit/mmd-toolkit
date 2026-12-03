@@ -883,11 +883,16 @@ classDiagram
   A : -bar() int
 ```
 
-A label of only whitespace is kept with the whitespace after its `:`:
+A label of only whitespace is kept with the whitespace after its `:`, which
+stands at the end of its line, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would leave none:
+every version that counts rejects `A --> B :` and `A :` with nothing after the
+colon (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `A --> B : ` gives the relation an empty title, which `A --> B` does not have,
-and `A : ` adds the class A, while `A :` is rejected. The whitespace is at the
-end of a line, so the example is written as strings, in which `\n` is a line
-break: `"classDiagram\nA --> B : \nA :  \n"` is printed as
+and `A : ` adds the class A. The whitespace is at the end of a line, so the
+example is written as strings, in which `\n` is a line break:
+`"classDiagram\nA --> B : \nA :  \n"` is printed as
 `"classDiagram\n  A --> B : \n  A :  \n"` (the fixture `blank-kept` is in the
 [folder](../tests/fixtures/class/labels)).
 
