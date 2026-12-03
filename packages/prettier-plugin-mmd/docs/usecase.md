@@ -379,9 +379,11 @@ and none of the words that the lexer reads as a unit of its own: `actor`,
 statement makes a line of an accessibility title or description); `include` and
 `extend` in any case; and `allowmixing`, `newpage`, `package`, `rectangle`, and
 `skinparam`, which the grammar refuses as the name that starts a statement, in
-any case. So `"Alice"`, `"1a"`, `"td"`, and `"Package2"` lose their quotes, and
-`"a b"`, `"a-b"`, `"日本語"`, `"actor"`, `"Extend"`, `"TD"`, `"package"`, and
-`"accTitle"` keep them.
+any case; removing the quotes from `package` at the start of a statement is
+rejected in 12.0.0 and 12.3.0. So `"Alice"`, `"1a"`, `"td"`, and `"Package2"`
+lose their quotes, and `"a b"`, `"a-b"`, `"日本語"`, `"actor"`, `"Extend"`,
+`"TD"`, `"package"`, and `"accTitle"` keep them; removing the quotes from
+`"package"` at the start of a statement is rejected in 12.0.0 and 12.3.0.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 
@@ -390,11 +392,11 @@ boundary that has an id, the label of a split association, and the label of a
 note are printed in quotes: `actor Bob(Display B)` is printed
 `actor Bob("Display B")`, `A -- likes --> B` is printed `A -- "likes" --> B`,
 and `note for A text` is printed `note for A "text"`. A label that starts with a
-backquote stays as it is, since a quote and a backquote start a markdown string.
-A label between square brackets of a use case is printed without quotes where it
-is words of ASCII letters, digits, and `_` with one space between them:
-`Panel["Display"]` is printed `Panel[Display]`, and `Dash["a-b"]` and
-`Num["Costs 19.95"]` stay.
+backquote stays as it is, since adding double quotes around it is rejected in
+12.0.0 and 12.3.0. A label between square brackets of a use case is printed
+without quotes where it is words of ASCII letters, digits, and `_` with one
+space between them: `Panel["Display"]` is printed `Panel[Display]`, and
+`Dash["a-b"]` and `Num["Costs 19.95"]` stay.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-as-written] [fixture:
 quotes/square-bracket-labels]
@@ -404,9 +406,7 @@ are printed without quotes where they are such a word (`"type": "hollow"` is
 printed `type: hollow`), and the scalar of `icon` is printed in quotes where it
 is such a word (`icon: user` is printed `icon: "user"`). A scalar that is not a
 word, such as `"fa:user"`, stays. A scalar such as `"fa:user"` keeps its quotes
-because the native metadata grammar accepts only an id, a plain string or a
-boolean; the colon cannot be part of an unquoted id, and `icon:fa:user` is
-rejected (see
+because removing them is rejected in 12.0.0 and 12.3.0 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: quotes/metadata]
@@ -778,7 +778,8 @@ geometry or reject conflicts: reordering the repeated `icon` of
 the drawing in every version that counts, and `business: "true"` is rejected
 where Mermaid requires a boolean. `@{` stays one touching opener because `@ {`
 is rejected, and no newline is inserted inside a key, colon and value, because a
-newline cannot split one property.
+physical newline between the colon and the value is rejected in 12.0.0 and
+12.3.0.
 
 [fixture: native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive]
@@ -1000,7 +1001,8 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after an unclosed directive stays, preserving its stopping boundary.
+A `;` after an unclosed directive stays, since removing it changes the drawing
+in 12.0.0 and 12.3.0.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
@@ -1415,8 +1417,9 @@ through LS/PS to LF/EOF; bare percent and non-directive brace forms are comments
 here. There is no native trailing statement comment: inline percent text remains
 label/note/CSS/accessibility content where allowed. Common comment regions apply
 earlier in all contexts; preserve their swallowed suffixes, joins and later
-columns so text is not exposed or reindented into another value. No Agentflow
-size branch applies.
+columns because joining a swallowed comment line to its continuation inside a
+markdown label is rejected in 12.0.0 and 12.3.0. No Agentflow size branch
+applies.
 
 [fixture: comments/comments-align] [fixture: comments/comments-bare] [fixture:
 comments/comments-inline-label] [test: usecase: comment-region-join] [corpus
@@ -1507,11 +1510,12 @@ columns are characters, and `printWidth` does not wrap long statements. Keep
 markdown, JSON, directives and common-region continuations; ordinary strings and
 stereotypes gain no physical newline. Usecase is line-oriented, so a structural
 newline can reject a relationship: `A-->` followed by `B` on the next line is
-rejected, and wrapping `LongSource-->LongTarget` at a small `printWidth` turns
-an accepted input into a rejected one. Markdown strings, JSON and description
-blocks can hold real newlines because those are value text. Description-body
-columns follow [Direction and accessibility](#direction-and-accessibility).
-Native metadata structure follows its own rule.
+rejected, and adding a physical newline after the arrow of
+`LongSource-->LongTarget` is rejected in 12.0.0 and 12.3.0. Markdown strings,
+JSON and description blocks can hold real newlines because those are value text.
+Description-body columns follow
+[Direction and accessibility](#direction-and-accessibility). Native metadata
+structure follows its own rule.
 
 [fixture: native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive]
@@ -1638,8 +1642,8 @@ nothing. Comment lines that follow each other count as one comment line, and the
 line after the last of them decides. The statement stays as written where a
 statement or a `;` stands on the line after the comment line, with or without a
 directive before it, and where whitespace stands there: whitespace before a
-directive, after it, between directives, or alone on the line belongs to the
-text of the statement.
+directive, after it, between directives, or alone on the line stays; replacing
+the kept U+2028 with LF changes the accessible text in 12.0.0 and 12.3.0.
 
 [test: usecase: U+2028, a comment, and an empty line after the text of an
 accTitle line] [test: usecase: U+2028, a directive, a comment, and an empty line

@@ -6706,11 +6706,15 @@ the first one wrote: `text: "a b"` of a requirement diagram with a tab between
 the letters is printed `text: a b`, and so are `quadrant-2 "c d"` of a quadrant
 chart and `service s(server)["a b"]` of an architecture diagram. A text that
 stays as written, such as one in a diagram that holds `white-space`, is judged
-as it is written, and keeps its quotes when it has a tab.
+as it is written, and keeps its quotes when it has a tab and no pair of marks,
+such as brackets, stands round it (see
+[A spelling](./printed-form.md#3-a-spelling), which gives the reason).
 
 [fixture: requirement/fields/string-values-tabs-collapsed] [fixture:
 requirement/fields/string-values-tabs-kept-with-white-space] [fixture:
 quadrant/quotes/strings-runs-collapsed] [fixture:
+quadrant/quotes/strings-tabs-kept-with-white-space] [fixture:
+flowchart/quotes/subgraph-names-tabs-kept-with-white-space] [fixture:
 architecture/quotes/labels-with-runs-without-quotes]
 
 A string that a `#` or a `%` follows keeps its quotes in every diagram type,

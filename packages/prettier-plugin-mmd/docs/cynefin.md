@@ -432,12 +432,12 @@ cynefin-beta
 ### Redeclarations
 
 Keep every domain block and item in source order, including duplicate items and
-all confusion items. A later declaration replaces its predecessor; merging
-blocks changes that reading. For each authored item, mermaid.js records an entry
-in an ordered list, including confusion items beyond the displayed subset.
-Reordering items, removing duplicates or truncating confusion items changes the
-drawing in every version that counts, so item order and all these occurrences
-stay.
+all confusion items. A later declaration replaces its predecessor; reordering
+repeated domain blocks changes the drawing in every version that counts. For
+each authored item, mermaid.js records an entry in an ordered list, including
+confusion items beyond the displayed subset. Reordering items, removing
+duplicates or truncating confusion items changes the drawing in every version
+that counts, so item order and all these occurrences stay.
 
 [corpus fixture: cynefin/db-all-fields] [corpus fixture:
 cynefin/gram-item-duplicates]
@@ -1371,9 +1371,8 @@ Keep every domain, item, transition, common assignment and body hidden
 occurrence in source order. Swapping two transition statements, two items in a
 `complex` domain, or two `title` assignments changes the drawing in every
 version that counts. Swapping two `accTitle` lines, two `accDescr` lines, or two
-`accDescr` blocks changes the accessible text in every version that counts.
-Empty common assignments remain resets. Sorting or rebuilding from effective
-values can change the reading, including transition order and empty resets.
+`accDescr` blocks, an empty one included, changes the accessible text in every
+version that counts. Empty common assignments remain resets.
 
 [fixture: cynefin/source-order/source-interleaving]
 

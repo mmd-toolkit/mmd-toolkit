@@ -205,8 +205,9 @@ row of a `;` that ends a statement, which Prettier prints without whitespace
 before it (`a ;` is printed `a;`). All four dialects require the last terminator
 too. ABNF terminators must be followed immediately by LF or EOF: `; note` is a
 comment and cannot replace a terminator. Keep such a comment and the real
-terminator on their original sides of the line break. Shared semicolon
-protection takes precedence.
+terminator on their original sides of the line break: joining the comment to the
+real terminator on one line is rejected in every version that counts. Shared
+semicolon protection takes precedence.
 
 [fixture: railroad/statements-one-per-line/abnf-terminator]
 
@@ -646,8 +647,9 @@ railroad-beta
 
 EBNF exception `-` has one ordinary space on each side. Preserve left
 association and the right primary. A hyphen already inside an Identifier stays
-there. This spacing is necessary because `left-right` names one reference while
-`left - right` is an exception and has a different drawing.
+there: adding spaces around it changes the drawing in every version that counts.
+Removing the spaces around the exception hyphen changes the drawing in every
+version that counts.
 
 [fixture: railroad/exceptions/ebnf-hyphenated-name]
 
@@ -1365,9 +1367,10 @@ railroad whitespace-before-line-separators-kept]
 
 A block that a comment of the diagram type's own kind follows on its line stays
 a block (`accDescr { d } ; c` in an ABNF diagram, `(* c *)` or `/* c */` in an
-EBNF diagram, `# c` in a PEG diagram, `/* c */` in a railroad diagram): the form
-with the colon would take the comment as part of its text. A comment that starts
-with a `%%` ends the text, and the block becomes `accDescr: d %% c`.
+EBNF diagram, `# c` in a PEG diagram, `/* c */` in a railroad diagram): changing
+the block to the form with the colon changes the accessible text in every
+version that counts. A comment that starts with a `%%` ends the text, and the
+block becomes `accDescr: d %% c`.
 
 [fixture: railroad/description-blocks/abnf-comment-after-block-kept] [fixture:
 railroad/description-blocks/ebnf-iso-comment-after-block-kept] [fixture:
@@ -2168,9 +2171,10 @@ railroad/semicolons/peg-word-unclosed-directive-lines]
 
 Here a line is the complete range that mermaid.js reads as one line. A comment
 line after U+2028 or U+2029 can join text before or after the line containing
-the word, or on both sides: keep all the connected source lines too. The first
-source line uses one body indentation step; the contents and the columns of
-later source lines remain written.
+the word, or on both sides: keep all the connected source lines too: joining a
+comment line after U+2028 to the following source line is rejected in every
+version that counts. The first source line uses one body indentation step; the
+contents and the columns of later source lines remain written.
 
 [test: railroad/semicolons/ir-style-comment-before-ls] [test:
 railroad/semicolons/ir-style-comment-after-ls] [test:
