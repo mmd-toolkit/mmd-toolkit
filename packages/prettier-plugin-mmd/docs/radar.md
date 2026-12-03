@@ -3816,16 +3816,22 @@ radar-beta
 Use shared hidden-gap protection for consumed LF outside a node range and
 padding after its closer. Closing space/tab can leave EOL visible; a common
 suffix without it needs a spare LF before another statement, while EOF itself
-ends the statement. Keep authored boundaries for axis/curve/options too, even
-though they need no EOL. Only the header's own hidden forms use the header-edge
-exception; a statement kept on its line still has a body boundary. Group-final
-member suffixes enter that same shared path. Preserve multiple suffixes, forms
-after visible EOL and closer padding even at EOF; excess exterior blanks use the
+ends the statement. Some of the versions that count reject `accTitle: T%%{!s}%%`
+followed by a line break and a statement when the space after the hidden form is
+taken away (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep authored boundaries for axis/curve/options too, even though they need no
+EOL. Only the header's own hidden forms use the header-edge exception; a
+statement kept on its line still has a body boundary. Group-final member
+suffixes enter that same shared path. Preserve multiple suffixes, forms after
+visible EOL and closer padding even at EOF; excess exterior blanks use the
 shared blank-line rule.
 
 [fixture: radar/hidden-boundaries/hidden-axis-no-spare-needed]
 
 [fixture: radar/hidden-boundaries/hidden-title-space]
+
+[fixture: radar/hidden-boundaries/hidden-acctitle-space]
 
 [fixture: radar/hidden-boundaries/hidden-acctitle-tab]
 
@@ -4215,10 +4221,12 @@ repaired output.
 Apply the same rules to dedented payloads through the shared Markdown route. The
 host supplies fence/list/quote indentation and EOL; it trims final payload-line
 padding, including final hidden padding. Interior common-suffix padding remains
-necessary before another statement: the versions of mermaid.js that were run
-reject `accTitle: T%%{!s}%%` followed by a line break and a statement when the
-space after the hidden form is taken away. This is one of the places where
-mermaid.js decides against the whitespace of rule 1 (see
+necessary before another statement: some of the versions that count reject
+`accTitle: T%%{!s}%%` followed by a line break and a statement when the space
+after the hidden form is taken away (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+This is one of the places where mermaid.js decides against the whitespace of
+rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 This keeps one payload rule while testing host output/idempotence separately
 from payload Db and written text.

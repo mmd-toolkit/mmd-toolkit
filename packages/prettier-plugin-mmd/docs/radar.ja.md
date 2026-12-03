@@ -2998,6 +2998,11 @@ radar-beta
 閉じ記号後の空白・タブは EOL を可視に保てます。
 それがない共通文の後置部分は次の文の前に予備 LF が必要です。
 EOF 自身も文を終えます。
+対象にする版の一部は、`accTitle: T%%{!s}%%` の後に改行と文が続くとき、
+隠れた形の後の空白を除くと、そのテキストを拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 EOL が不要な axis・curve・options でも、書かれた境界を保ちます。
 見出し端の例外は見出し自身の隠れた形だけに適用します。
 その行に残る文も本文の境界を持ちます。
@@ -3008,6 +3013,8 @@ EOL が不要な axis・curve・options でも、書かれた境界を保ちま�
 [fixture: radar/hidden-boundaries/hidden-axis-no-spare-needed]
 
 [fixture: radar/hidden-boundaries/hidden-title-space]
+
+[fixture: radar/hidden-boundaries/hidden-acctitle-space]
 
 [fixture: radar/hidden-boundaries/hidden-acctitle-tab]
 
@@ -3408,8 +3415,11 @@ Markdown は埋め込みを辞退します。
 囲み記号・リスト・引用の字下げと EOL は埋め込み先が担当します。
 最後の隠れた形の余白を含め、内容の最終行の空白は埋め込み先が削ります。
 途中の共通文後置部分の後で次の文に必要な空白は残します。
-走らせた版の mermaid.js は、`accTitle: T%%{!s}%%` の後に改行と文が続くとき、
+対象にする版の一部は、`accTitle: T%%{!s}%%` の後に改行と文が続くとき、
 隠れた形の後の空白を除くと、そのテキストを拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 これは、mermaid.js が規則 1 の空白を許さない所の 1 つです。
 詳しくは
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
