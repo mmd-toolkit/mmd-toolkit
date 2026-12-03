@@ -124,10 +124,10 @@ as written.
 [fixture: packet/block-forms-and-order/equal-range-single]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
-Never merge or reconstruct statements from the Db: deleting empty assignments
-can change the final value. The mermaid.js Db records separate packet blocks for
-repeated labels at different positions; merging or deleting an occurrence
-changes those blocks.
+Never merge or reconstruct statements: deleting empty assignments changes the
+drawing in every version that counts. Repeated labels at different positions
+stay because merging or deleting an occurrence changes the drawing in every
+version that counts.
 
 [corpus fixture: packet/db-same-label]
 
@@ -283,8 +283,9 @@ Keep label padding, escapes, HTML, entities and hidden-looking text as the
 complete source range, including internal common trivia. A run of spaces and
 tabs inside the label is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-Decoding this text can change the Db. Physical line endings alone follow the
-shared host policy.
+Decoding entity text in a label changes the SVG in 11.17.2, 12.0.0 and 12.3.0;
+decoding HTML entity text changes the drawing in 11.17.2, 12.0.0 and 12.3.0.
+Physical line endings alone follow the shared host policy.
 
 [fixture: packet/label-content/label-padding]
 
@@ -347,9 +348,10 @@ gives one space between `title` and its value, as Prettier prints `return  x` as
 `return x;`, while keeping interior text, quotes and escapes, apart from a run
 of spaces and tabs inside the value, which is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-Quotes and backslashes are literal title text in the mermaid.js Db, so they
-remain as written. Removing quotes or decoding an escape changes the title. With
-no title text, spaces and tabs after `title` stand at the end of the line, where
+Quotes in title text stay because removing them changes the drawing in every
+version that counts; backslashes stay because every version that counts rejects
+decoding them. With no title text, spaces and tabs after `title` stand at the
+end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them. Never
 take a value from the next physical line, even across blank/comment/directive
 gaps. Keep empty final assignments and frontmatter fallback; protected
@@ -467,32 +469,22 @@ gives this level: mermaid.js reads these lines without their indentation, so
 they are lines inside a block, one level deeper than the line that opens it.
 Keep line breaks and interior blank lines, and the whitespace at the end of each
 line of text except the last one: mermaid.js keeps the line breaks in the
-description, and a line of whitespace only becomes an empty line. Rule 1 gives
-the end of a line the form none, and neither the Db of the pinned version nor
-the figure of a version that counts changes without the spaces and tabs at the
-end of a line of text (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the released version keeps
-them as written, which rule 1 does not give. The released version keeps them as
-written also in the places where they meet another rule, which
+description, and a line of whitespace only becomes an empty line. The formatter
+keeps the spaces and tabs at the end of a line of text as written. The formatter
+keeps them as written also in the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
-them in the value and joining two lines changes the description, and the row
-Blank lines of rule 1 gives the empty lines among them: a run of them becomes
-one, and none stands at the start or the end of the block. The released version
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written, which that row does not give. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. A separate `}`
+without them. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written, and drops it at the end of the last line
+of text. Rule 1 keeps the line breaks between the lines of text, since
+mermaid.js keeps them in the value and joining two lines changes the
+description. The formatter keeps a run of empty lines and the empty lines at the
+start and the end of the block as written. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. A separate `}`
 aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
@@ -565,11 +557,11 @@ packet
 
 ### Multiline values
 
-Do not wrap components or values at printWidth: visible LF between block
-components rejects, and changing label line breaks changes its Db. Keep existing
-physical label lines, their continuation columns and internal blanks.
-Description bodies use the shared indentation above; hidden consumed LFs use
-their boundary rules.
+Do not wrap components or values at printWidth: every version that counts
+rejects a visible LF inserted between block components, and existing label line
+breaks stay as written. Keep existing physical label lines, their continuation
+columns and internal blanks. Description bodies use the shared indentation
+above; hidden consumed LFs use their boundary rules.
 
 [fixture: packet/multiline-values/long-no-wrap]
 
@@ -632,15 +624,17 @@ packet
 ### Global directives
 
 Use shared Root directive attachment and preserve opaque content, order,
-component boundaries and value-internal text. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken; where the written directive touches the header, leaving it
-there, as in `packet%%{wrap}%%`, joins its marker directly to the header word.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+component boundaries and value-internal text. Swapping two `init` directives
+that set the same option changes the drawing in every version that counts.
+Within a printed line, place a directive as under
+[Directives](./flowchart.md#directives). When formatting splits units that were
+on the same line, a directive in their gap moves with the following unit: its
+right boundary stays touching or separated, while its left contact is broken;
+where the written directive touches the header, leaving it there, as in
+`packet%%{wrap}%%`, joins its marker directly to the header word. Where a space
+separates the directive from the preceding header word, or the directive follows
+a `}`, the directive moves with the following unit, keeping its right-side
+contact or separation and breaking its left contact.
 
 [fixture: packet/global-directives/header-to-body]
 
@@ -864,7 +858,8 @@ semicolons/no-stretch-formatted]
 Keep protected header/first-statement groups together. Both style/classDef
 passes, case, colon/hash whitespace, repetitions, Unicode segment bounds and
 directive-rejoined triggers keep their reading. Removing one selected semicolon
-can select another and change the Db; atomic cuts remain failures.
+can select another and change the drawing in 11.17.2, 12.0.0 and 12.3.0; atomic
+cuts remain failures.
 
 [fixture: packet/semicolons/native-field-value]
 

@@ -74,6 +74,21 @@ Contents:
   does not decide that alone", in the printed-form document.
 - "The released version keeps it as written" as the printed form of a rules
   document; it is false once a later release prints otherwise.
+- "Is printed as written, though rule N gives X", and a rule of this skill that
+  asked for such a sentence of two facts, in the rules documents. A rules
+  document states the printed form and its reason only; the form that a rule
+  gives and the formatter does not print is held by the rows of To fix by the
+  rule.
+- A clause that names the form that a rule gives, taken out together with the
+  condition of the printed form ("unless a kind of exception covers the
+  change"), so that "the layout is kept as written" stands beside a sentence
+  that says a run of empty lines becomes one.
+- A sentence taken out of a paragraph and the next one left to start with a
+  lower-case letter after a period (". the later lines of an eligible paragraph
+  stand one level deeper").
+- A sentence that says a form is decided under rule 4, taken out with the links
+  to section 4 of the printed-form document as if it said that no rule gives the
+  form.
 - A reason for the directives at the start of a text that left most of the cells
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to
@@ -160,6 +175,31 @@ Contents:
   accepts `click A`, a line feed, `cb`.
 - "No document states when the reference input is not compared"; the parser's
   `docs/testing.md` states it.
+- A drawing pair that tests another input than the example the sentence names:
+  `A\u2028B` against `A B` is drawn the same, and a pair `Alpha\u2028 Beta`
+  against `Alpha  Beta` that is drawn differently stood for it.
+- A drawing pair for the first place that a sentence names, taken for the whole
+  sentence: the mindmap indentation of the root, where the children are the
+  cause that every version that counts rejects a text with no indentation.
+- A clause that says a version rejects the other form, removed with the clause
+  that gives the Db as the reason. Rejection is a reason and stays when the
+  other form is run.
+- A difference of the SVG with equal pixels written as a difference of the
+  drawing; write "the SVG", and for a difference of the `<title>` or `<desc>`,
+  "the accessible text".
+- A form feed said to be drawn the same at the start or at the end of a title,
+  an axis format, and an `accDescription`, where it is drawn the same only at
+  the end of the title of a user journey, a timeline, a sequence diagram, and a
+  C4 diagram.
+- A drawing of 12.0.0 and 12.3.0 taken for the layout `dagre`: the default
+  layout of those versions is ELK, and `layout: dagre` is the other layout. The
+  agentflow arrow `A---->B` against `A --> B` draws the same with ELK and
+  differently with `dagre`; the same holds for every diagram type that has a
+  choice of layout (flowchart, state, class, ER, requirement, mindmap, use case,
+  agentflow).
+- A sentence that names several places, characters, or kinds drawn for the first
+  one only; the places that were not drawn differ (a form feed at the end of the
+  title of a Gantt chart against that of a user journey).
 
 ## 4. Reviewing a change of these documents
 
@@ -212,3 +252,9 @@ Contents:
   `ディレクティブ`, and the document check rejects the link.
 - One sentence per observed form of a title or an `accDescr:` line with a
   U+2028, a directive, a comment, and a statement after an empty line.
+- A row with `(no sentence)` where a sentence that states the printed form stays
+  in the document. `(no sentence)` is for a row whose form no sentence of the
+  documents states.
+- A row for which rule 1 or rule 3 gives another form, moved to the section of
+  the forms still to be decided. A form that a rule gives and the formatter does
+  not print is held by To fix by the rule.

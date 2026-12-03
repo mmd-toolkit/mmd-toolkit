@@ -6,8 +6,8 @@ How prettier-plugin-mmd formats a quadrant chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. A quadrant chart is a header followed
 by statements. Unlike in an XY chart, the whitespace between the words of a text
-without quotes is in the Db, and the figure is the same without a run of it, so
-a run is printed as one space (see
+without quotes is in the Db, and the figure is the same without a run of it; a
+run is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and the rules choose the form of what lies around the texts: the indentation,
 the keywords, the arrow, the brackets, and the commas.
@@ -301,9 +301,8 @@ quadrant keyword and its text] [test: U+2028 after a title keyword]
 The whitespace inside a text is in the Db, and a run of spaces and tabs in it is
 printed as one space: `quadrant-1 a    b` has the text `a    b` and is printed
 `quadrant-1 a b`, and a tab between two words is a space; a form feed is no
-space or tab, and stays. The whitespace at the ends of a text is dropped, since
-the Db drops it. The Db drops the spaces and tabs at the end of a text,
-permitting their removal. Where they stand at the end of a line,
+space or tab, and stays. The whitespace at the ends of a text is dropped. Where
+spaces and tabs stand at the end of a line,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them, as
 Prettier does. A string and the words after it keep the whitespace between them,
 as `"a" b` is the text `a b` and `"a"b` the text `ab`.
@@ -421,14 +420,14 @@ comma has no space before it and one after it. The brackets and comma follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
 JavaScript `x = [ 1 ,2 ];` as `x = [1, 2];`. A class name after `:::` touches
 the name and the `:` touches the class name (`A:::c1: [0.3, 0.6]`), whatever
-whitespace was written around them. None of this whitespace is in the Db; the
-name before the `:` and the coordinates are texts, which are kept as written
-(`0.30` is not `0.3`), but the whitespace at their ends is dropped, as the Db
-drops it. Each line adds a point, so the colon is not the colon of a key, and
-the examples in the documentation of mermaid.js decide the whitespace before it
-(step 3 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of
-the examples that write a space after the colon, 9 write no space before it and
-none writes one (counted as under
+whitespace was written around them. The name before the `:` and the coordinates
+are kept as written (`0.30` stays `0.30`), apart from the whitespace at their
+ends, which is dropped. Each line adds a point, so the colon is not the colon of
+a key, and the examples in the documentation of mermaid.js decide the whitespace
+before it (step 3 of
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of the
+examples that write a space after the colon, 9 write no space before it and none
+writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)),
 as in `Campaign A: [0.3, 0.6]` and `Campaign B:::class1: [0.8, 0.1]`.
 
@@ -521,9 +520,9 @@ styles/style-text-as-written]
 
 `classDef` is followed by one space, the name of the class, one space, and the
 styles, which are laid out as those of a point. The grammar counts one
-whitespace character after the keyword and one after the name, so one space is
+whitespace character after the keyword and one after the name, and one space is
 the only form; the whitespace after the name belongs to the first style in the
-tree, and the Db drops it, so more than one space becomes one.
+tree, and the Db drops it; more than one space becomes one.
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs] [fixture:
@@ -624,20 +623,15 @@ is printed `quadrant-1 A`.
 
 [fixture: quotes/texts-before-a-semicolon]
 
-The text of a point keeps its quotes where it holds a closed directive, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
-released version does not print.
+The text of a point keeps its quotes where it holds a closed directive.
 
 [fixture: quotes/point-with-a-closed-directive]
 
 Any other string and a markdown string are printed as written: their quotes and
-their text, with a run of spaces and tabs inside them printed as one space,
-though [rule 3](./printed-form.md#3-a-spelling) gives a markdown string, and a
-string that holds no character that a text without quotes cannot hold, without
-quotes, which the released version does not print. mermaid.js reads `"L"` and
-`L`, and `"a b"` and `a b`, as the same text, but a string can hold what a text
-without quotes cannot (`"a: b"` has a colon, which a text without quotes is
-rejected for), so the quotes of such a text stay, and a quote is never added.
+their text, with a run of spaces and tabs inside them printed as one space. A
+string can hold what a text without quotes cannot (`"a: b"` has a colon, which a
+text without quotes is rejected for), so the quotes of such a text stay, and a
+quote is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/plain-texts-without-quotes] [fixture:
@@ -1007,9 +1001,9 @@ quadrantChart
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1017,13 +1011,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops other whitespace at the end of the last line
+of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab] [fixture:
@@ -1223,8 +1213,8 @@ quadrantChart
 
 The frontmatter is formatted as YAML by Prettier, as Prettier does for YAML
 anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); a
-frontmatter that is no valid YAML stays as written. The title of the frontmatter
-is in the Db, and the printer does not touch its value.
+frontmatter that is no valid YAML stays as written. The title value of the
+frontmatter stays as written.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/title-and-statement] [fixture:
@@ -1262,22 +1252,17 @@ quadrantChart
 
 U+2028 and U+2029 are characters of a word in this diagram type, and so is
 U+00A0: they stand inside a text, a name, a title, an accessibility text, and
-the name of a class. A text and a name keep them at their ends too, where the Db
-trims them; a title, an accessibility text, and the text of a description block
-leave them out at their ends, as their values do, and the printer drops them
-there, but for a U+2028 or a U+2029 at the start of a title or of an
-accessibility text that text follows, which stays with the gap that holds it
-(`title`, a space, U+2028, and `T` is not changed), and which a title of
-directives only loses where the U+2028 or U+2029 touches the directive and
-nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is printed
-`title %%{x}%%` where a statement follows the title directly or the text ends
-after it). Dropping it there removes an invisible line-separator character
-before a directive with no title text for it to separate. A gap that holds one
-is printed as written, and so is the text that holds one. The Db keeps the
-whitespace inside a text. A text containing U+2028 or U+2029 is outside the
-exception in
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-so its internal spaces and tabs stay as written.
+the name of a class. A text and a name keep them at their ends too; a title, an
+accessibility text, and the text of a description block drop them at their ends,
+but for a U+2028 or a U+2029 at the start of a title or of an accessibility text
+that text follows, which stays with the gap that holds it (`title`, a space,
+U+2028, and `T` is not changed), and which a title of directives only loses
+where the U+2028 or U+2029 touches the directive and nothing follows it
+(`title`, a space, U+2028, and `%%{x}%%` is printed `title %%{x}%%` where a
+statement follows the title directly or the text ends after it). Dropping it
+there removes an invisible line-separator character before a directive with no
+title text for it to separate. A gap that holds one is printed as written, and
+so is the text that holds one.
 
 [test: U+2028 between the words of a text] [test: U+2029 between the words of a
 text] [test: U+2028 at the end of a text] [test: U+2028 between a statement and

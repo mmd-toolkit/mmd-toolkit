@@ -667,16 +667,11 @@ all in lower case. `box rgb(33,66,99) Team (x)` stays as written, since the
 pattern of mermaid.js reads up to the last `)`, and so do
 `box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`, and a `rect` with more text
 than the function. The whitespace before a comma, immediately after the opening
-`(`, and immediately before the closing `)` stays as written. In a `rect`,
-`rgb(191 ,223 ,255)` keeps the spaces before the commas, since some of the
-versions of mermaid.js that count read `rgb(191, 223, 255)` as a different
-message value in the Db (see
+`(`, and immediately before the closing `)` stays as written. The whitespace
+immediately after the `(` and before the `)` of a `rect` stays too, since every
+version that counts draws another `fill` attribute for `rect rgb( 1,2,3)` and
+`rect rgb(1,2,3 )` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The whitespace immediately after the `(` and before the `)` of a `rect` stays
-too, since every version that counts draws another `fill` attribute for
-`rect rgb( 1,2,3)` and `rect rgb(1,2,3 )` (see the same table). In a `box` they
-stay for the same reasons, and so does the whitespace before a comma, which
-changes `boxes[0].fill` in the Db with the same drawing.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept] [fixture:
@@ -1170,11 +1165,11 @@ sequenceDiagram
 ```
 
 A title with a comment line between its keyword and text keeps its complete
-source, including the text's indentation: that whitespace is part of the Db
-title (see [Multi-line statements](#multi-line-statements)). The comment line is
-removed before mermaid.js reads the text, so the line after it is the title;
-printed after the one space, the comment would stand on the line of the keyword,
-and the next line would be read as a statement, which is rejected (see
+source, including the text's indentation (see
+[Multi-line statements](#multi-line-statements)). The comment line is removed
+before mermaid.js reads the text, so the line after it is the title; printed
+after the one space, the comment would stand on the line of the keyword, and the
+next line would be read as a statement, which is rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
@@ -1684,11 +1679,8 @@ characters as escapes too (see
   last event of a line, keep U+2028 and U+2029 as characters of the text and
   leave out the spaces after one. The whitespace after the last of them is
   dropped. A block header other than a box, `loop x`, U+2028, and ` ;` for one,
-  is trimmed by mermaid.js. No rule gives the character a form at the end of a
-  line: Prettier reads it as a line break in JavaScript and keeps it in YAML and
-  Markdown. The released version drops it with the whitespace at the end of its
-  text (see
-  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+  is trimmed by mermaid.js. The formatter drops the character with the
+  whitespace at the end of its text.
 
   [test: U+2028 at the end of the text of a box] [test: whitespace around U+2028
   at the end of the text of a box] [test: U+2029 at the end of the text of a
@@ -1728,8 +1720,9 @@ characters as escapes too (see
   - `accTitle` and a line of `accDescr`: the `#` and what follows are part of
     the value.
   - A `title`, and a `box` that has a text: the text holds the character. The
-    title of the Db ends with it, and the fill of a box whose text holds it is
-    `transparent` in that Db.
+    character at the end of a title stays as written; in the color text of a box
+    it stays as written because replacing it with a space changes the drawing in
+    every version that counts.
 
   [test: a `#` comment after U+2028, which joins no lines] [test: a `%%` comment
   line after U+2028, which joins the next line] [test: a `%%` comment line after
@@ -1777,8 +1770,7 @@ characters as escapes too (see
   a space or a line break, the free text would reach the rest of the text. After
   a word argument, as in `%%{wrap foo`, the character is whitespace to the
   directive, as a space and a line break are, and the next line goes on the line
-  of the directive; there, rule 1 drops the character at the end of a line, and
-  the released version keeps it as written, which rule 1 does not give (see
+  of the directive; the formatter keeps the character as written (see
   [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
   This holds in every diagram type.
 
@@ -1802,10 +1794,8 @@ characters as escapes too (see
   [test: U+2028 and spaces at the end of a title]
 
 - After the `end` of a block, which is not kept: mermaid.js reads the character
-  there as whitespace. No rule gives it a form: Prettier reads it as a line
-  break in JavaScript and keeps it in YAML and Markdown. The released version
-  drops it: `end`, U+2028, and a line break is printed as `end` (see
-  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+  there as whitespace. The formatter drops it: `end`, U+2028, and a line break
+  is printed as `end`.
 
   [test: U+2028 after the `end` of a block of a sequence diagram] [test: U+2029
   and whitespace around it after the last `end` of a sequence diagram]
@@ -1814,12 +1804,9 @@ characters as escapes too (see
   `option`), where the `end` or the divider goes to a line of its own, also
   where its comment ends in `#;`: `accDescr {style: x}`, U+2029, and `end #;` is
   printed as `accDescr: style: x` and `end #;` on lines of their own, with the
-  character dropped. mermaid.js reads the character there as whitespace. No rule
-  gives it a form: Prettier reads it as a line break in JavaScript and keeps it
-  in YAML and Markdown. The released version drops it, as it does in the item
-  After the `end` of a block and before an `end` that has no comment or a `%%`
-  comment (see
-  [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+  character dropped. mermaid.js reads the character there as whitespace. The
+  formatter drops it, as it does in the item After the `end` of a block and
+  before an `end` that has no comment or a `%%` comment.
 
   [test: U+2029 between an accDescr block and an end whose comment ends in `#;`,
   which goes to a line of its own] [test: U+2028 between an accDescr block and
@@ -1879,10 +1866,7 @@ characters as escapes too (see
 A line that dropping a `;` would change the end of, or the `;` that the line
 rule ignores in, is printed as written: a `;` after a directive that is not
 closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), although
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and what it takes (`participant B`), and the released version
-does not print that spacing inside the protected line.
+(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-06349fee] [corpus
 fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
@@ -2159,9 +2143,8 @@ and its body lines stand one level inside the statement as in a closed block; no
 `}` is added. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 this level: mermaid.js reads these lines without their indentation, so they are
 lines inside a block, one level deeper than the line that opens it. An
-unfinished description block sets an empty description in the mermaid.js Db even
-when its body contains text; closing it would set the description from that
-text, so no `}` is added.
+unfinished description block receives no `}` because closing it changes the
+accessible text in every version that counts, even when its body contains text.
 
 [corpus fixture: sequence/db-acc-descr-block-unclosed] [corpus fixture:
 sequence/db-acc-descr-block-after-message]
@@ -2280,9 +2263,9 @@ sequenceDiagram
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -2290,13 +2273,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops other whitespace at the end of the last line
+of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -2323,10 +2302,7 @@ because changing it would change the diagram or the input would be rejected:
 - a statement protected by a semicolon line or a joining comment region
   (statements that a `;` joins on the line of a participant with a data block
   are rejected when split; see
-  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-  although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-  space between a keyword and what it takes (`participant B`), and the released
-  version does not print that spacing inside the protected line;
+  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 
   [fixture: statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 
@@ -2335,10 +2311,10 @@ because changing it would change the diagram or the input would be rejected:
   a U+2028 or U+2029 between a comment and a comment line after it;
 - the arrows.
 
-Some text is kept as written by choice, because the Db is the same either way:
-the case of the keywords that the table under
+The case of the keywords that the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
-does not list. The space before a comment is given by
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as described in
-[Comments](#comments). A comment that touches stays touching. After
-`autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.
+does not list stays as written; changing the case of the header keyword
+`sequenceDiagram` is rejected in every version that counts. The space before a
+comment is given by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+as described in [Comments](#comments). A comment that touches stays touching.
+After `autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.

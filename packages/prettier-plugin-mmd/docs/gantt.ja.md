@@ -6,7 +6,8 @@ prettier-plugin-mmd が Gantt 図をどう整形するかを説明します。
 以下の各規則は、mermaid.js が図から読むものを保ちます。
 整形によって図の解釈が変わる箇所は、入力をそのまま残します。
 各項目でその条件を説明します。
-Gantt 図の多くの値は、両端の空白を Db に持つので、書かれたまま印字します。
+Gantt 図の多くの値では、両端の空白を除くと対象にするどの版でも図が変わるので、
+その空白を保ちます。
 どの空白を整形するかは各規則に書きます。
 
 各規則では、整形前のテキストと、プラグインが出力するテキストを、例で示します。
@@ -342,9 +343,7 @@ gantt
 ### タスクのデータ
 
 タスクは、説明、コロン、項目の順に印字します。
-説明のテキストは書かれたまま印字し、テキストとコロンの間の空白は説明の一部で、
-Db が持つので、`A task           :a1` と `A task :a1` は、
-mermaid.js にとって 2 つの説明です。
+説明のテキストは書かれたまま印字し、コロンの前の空白は以下のとおりに整形します。
 その空白がどう書かれていても同じ図を描くので、次の段落のとおり、
 その空白を整えます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
@@ -563,8 +562,9 @@ Prettier は行の前にあるものの幅を引かずに `printWidth` をその
 コロンと `,` の周りの空白は Db に入らないので、残しません。
 コロンはタスクの名前に続くので、
 Prettier が名前やキーに続くコロンの後ろに印字する空白 1 つを置きます。
-mermaid.js の文書のタスク行は、最初の項目をコロンに接して書くものが多く、
-この規則はそれに従いません。
+`,` も[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
+前に空白を置かず、後ろに空白 1 つを置きます。
+Prettier は `f(a ,b)` を `f(a, b);` と印字します。
 mermaid.js の行の規則が読む範囲では、コロンの後ろの空白を書かれたまま残します。
 規則は、`style` か `classDef` の後の最初の `:` から、
 行の最後の `;` の前の最後の `#` までを読み、
@@ -788,10 +788,12 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: gantt/settings/date-format-directive-after-value-kept]
 [fixture: gantt/settings/date-format-directive-before-value-kept]
 
-`todayMarker` の値は、両端の空白も含めて書かれたまま印字します。
+`todayMarker` の値 `off` は、両端の空白も含めて書かれたまま印字します。
 末尾に空白 2 つがある `todayMarker off` は別のマーカーで、今日の線を描きます。
+`off` 以外の `todayMarker` の値も、書かれたまま印字します。
 
 [fixture: settings/trailing-whitespace-by-setting]
+[fixture: settings/today-marker-other-value-trailing-kept]
 
 `todayMarker` の値は `#` を含み、どの値も `%%` をテキストの文字として含みます。
 `todayMarker` の値は `;` で終わり、`dateFormat`、`axisFormat`、
@@ -802,7 +804,6 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 
 整形するのは、キーワードと値を区切る空白 1 文字だけです。
 そこには、タブや改行で書かれていても、空白 1 つを置きます。
-その 1 文字は Db に入らないので、区切りの形を 1 つにします。
 
 [fixture: settings/one-space-after-keyword]
 [fixture: settings/value-on-next-line]
@@ -1186,10 +1187,9 @@ click 文は、`click`、ID、部分の間に空白 1 つを置いて 1 行に�
 ID の間の `,` は両側の ID に接します。
 空白は ID の終わりだからです。
 空の ID は残します。
-mermaid.js は、click 呼び出しの ID のテキストを、
-空の項目も含めて Db に記録します。
-空の ID は、ID が空のタスクを指すこともあり、
-除くと記録されたテキストが変わるので、そのまま残します。
+click 呼び出しの ID のテキストにある空の項目は、
+除くと対象にするどの版でも図が変わるので残します。
+空の ID は、ID が空のタスクを指すこともあります。
 
 [corpus fixture: gantt/db-click-call-ids-empty-id]
 [corpus fixture: gantt/db-click-empty-id]
@@ -1529,8 +1529,7 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: click-statements/trivia-continuation-under-section]
 
-title、section、設定、タスクでは、値の空白が Db の一部なので、
-複数行の注釈類を含む配置を元のまま保ちます。
+title、section、設定、タスクでは、複数行の注釈類を含む配置を元のまま保ちます。
 click 文などの注釈類行を整形する文では、改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
@@ -1686,9 +1685,8 @@ gantt
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-規則 1 は行末にあたる所に空白を与えませんが、数えるどの版も、
-行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
-それらは書かれたまま残ります。
+数えるどの版も、行末に空白やタブのあるテキストの説明を、
+ない説明とは違うものとして描くので、それらは書かれたまま残ります。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
@@ -1700,14 +1698,8 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
 それらがなくても変わりません。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-どの規則も形を与えません。
-Prettier は、それを JavaScript では行末から取り除き、
-YAML と Markdown では残します。
-リリース済みの版はそれを落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
+整形器は、
+テキストの最後の行の行末のほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
 
 [fixture: multi-line-values/description-line-trailing-spaces-kept]
@@ -1745,8 +1737,6 @@ mermaid.js はどちらも同じ呼び出しとして読みます。
 [test: U+2029 between the parentheses of a blank Gantt callback]
 
 コメント行やディレクティブを含む引数は、`)` まで書かれたまま印字します。
-`)` の前の空白は Db では引数の一部なので、`)` の前にコメント行があっても、
-字下げしてはいけないからです。
 
 [fixture: click-statements/callback-args-comment-line-kept]
 
@@ -1788,13 +1778,10 @@ gantt
 コメントは、単位が始まる所の `%%` か `%` で始まり、行末まで続きます。
 単独の行のコメントは次の文と同じ段に置き、テキストと印は書かれたまま残します。
 コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
-コメントの本文を書かれたまま保つからです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それらを書かれたまま保つからです。
 Prettier は `//    spaced   text` を書かれたまま印字します。
-コメントの印 `%` は書かれたまま印字しますが、
-[規則 3](./printed-form.ja.md#3-綴り)が与えるのは `%%` です。
-mermaid.js の文書の例は、`%%` を 3 回、`%` を 1 回も使わず、
-数える版のすべてが同じに描きます。
+コメントの印 `%` は書かれたまま印字します。
 
 [fixture: comments/lines-at-statement-level]
 [fixture: comments/directive-before-comment-line] [fixture: comments/text-kept]
@@ -1948,6 +1935,31 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、[flowchart](./flowchart.ja.md#ディレクティブ) と同じく、
 隙間をディレクティブがないものとして印字し、
 ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+`section`、`todayMarker`、`tickInterval` の行以外では、行の最後の単位の後に、
+空白かタブを挟んで続くディレクティブは、前に空白 1 つを置いて印字し、
+最後のディレクティブの後の空白とタブは除きます。
+`weekday monday   %%{x}%%  ` は `weekday monday %%{x}%%` と印字します。
+ディレクティブは、ブロックコメントと同じ種類の印です。
+Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
+空白を 1 つ置き、
+行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
+`x = 1; /* c */` と印字します）。
+そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その形を与えます。
+`section` の行、`tickInterval` の行、`todayMarker off` の行は、
+ディレクティブの前後の空白とタブを書かれたまま残します。
+`section S   %%{x}%%  ` はそのままです。
+名前が空白で終わるセクションは、空白のない同じ名前のセクションとは別に描かれ、
+空白が付いた `tickInterval 1week` は既定の目盛りを描き、
+空白が付いた `todayMarker off` は今日の線を描くからです。
+詳しくは[タイトルとセクション](#タイトルとセクション)と、
+[設定](#設定)を参照してください。
+`off` 以外の値の `todayMarker` の行も、同じく書かれたまま残します。
+
+[fixture: directives/after-statement-blanks-dropped]
+[fixture: directives/line-end-section-run-kept]
+[fixture: directives/line-end-tick-interval-run-kept]
+[fixture: directives/line-end-today-marker-run-kept]
+[fixture: directives/line-end-today-marker-other-value-run-kept]
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]
@@ -2156,9 +2168,10 @@ U+2028 と U+2029 は空白やタブではなくテキストの文字なので�
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 に従って除いても、図が変わらないので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、行末から落とす形を与えます。
-mermaid.js は、区切り文字を、タイトルや書式の Db に文字として記録します。
-区切り文字の前の空白 1 つを消すと、値の中のテキストが変わり、
-末尾の空白を除く例外には収まりません。
+タイトルの末尾の U+2028 や U+2029 の前の空白 1 つは、
+除くと対象にするすべての版で図が変わるので残します。
+日付書式では、その空白は書かれたまま残します。
+軸の書式では、除くと対象にするすべての版で図が変わるので残します。
 
 [test: U+2028 and spaces at the end of a title]
 [test: U+2029 and spaces at the end of a date format]

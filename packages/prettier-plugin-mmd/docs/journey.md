@@ -4,9 +4,10 @@ Japanese version: [journey.ja.md](./journey.ja.md)
 
 How prettier-plugin-mmd formats a user journey. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
-kept as written, and the rule says where. Many values of a user journey keep the
-whitespace at their ends in the Db, so they are printed as written; the rules
-say which whitespace is formatted.
+kept as written, and the rule says where. Many values of a user journey are
+printed with the whitespace at their ends as written because changing it changes
+the drawing in every version that counts; the rules say which whitespace is
+formatted.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -355,9 +356,8 @@ A description may hold quotes, tags, `%`, and keywords inside it.
 task-data/keywords-inside]
 
 A score or a person stands after one space, after a colon and after a comma
-alike; a colon and a comma touch what is before them. Whitespace around them is
-not in the Db, and is not kept. Prettier prints a comma with no space before it
-and one space after it, so
+alike; a colon and a comma touch what is before them. Prettier prints a comma
+with no space before it and one space after it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
 spacing between people's names. The space is written only before a value, and a
 colon after the score touches it: of the colons that the examples in the
@@ -376,13 +376,12 @@ empty people stay, since mermaid.js reads each as a name.
 [fixture: task-data/empty-score] [fixture: task-data/empty-people] [fixture:
 task-data/no-people-no-score]
 
-The score and the people are printed as written: the whitespace inside a person
-is part of it in the Db. Two people whose names differ only by a run of spaces
-are two people, and with the run printed as one space they would be one: every
-version that counts draws one person fewer in the legend (see
+The score is printed as written; whitespace inside a person's name stays because
+changing it changes the drawing in every version that counts. Two people whose
+names differ only by a run of spaces are two people, and with the run printed as
+one space they would be one: every version that counts draws one person fewer in
+the legend (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The spelling of a score is kept as written, although mermaid.js reads it as a
-number and `05` and `5` give the same Db.
 
 [fixture: task-data/people-inner-whitespace-kept] [fixture:
 task-data/people-differing-by-a-run-kept] [fixture: task-data/score-forms-kept]
@@ -636,7 +635,6 @@ journey
 The keywords `section` and `title` are printed in lower case, as the examples in
 the documentation of mermaid.js write them (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-mermaid.js reads them in any case and the Db is the same.
 
 [fixture: keyword-case/keywords-one-form]
 
@@ -846,13 +844,12 @@ does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written (where moving a line changes what mermaid.js draws, where it makes
-mermaid.js reject the text, and the like). Where mermaid.js draws the same and
-only the Db holds the text with its whitespace, the layout is kept as written
-unless a kind of exception covers the change. Joining comment regions keep their
-original layout. In such a region, every version that counts accepts `accDescr`,
-U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text with a
-space in place of U+2028 (see
+written: changing the whitespace of a value changes the accessible text in every
+version that counts, and moving a line in other places makes every version that
+counts reject the changed form. Joining comment regions keep their original
+layout. In such a region, every version that counts accepts `accDescr`, U+2028,
+`%% c`, a line break, and `{ D }`, but rejects the same text with a space in
+place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A `;` does not keep a statement over several lines from being joined: no `;`
 separates statements in a journey, and the first line of such a statement holds
@@ -863,8 +860,7 @@ ignores.
 multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
 comment region before a description opener]
 
-Titles and sections keep their original multiline trivia layout, because their
-value padding belongs to the Db.
+Titles and sections keep their original multiline trivia layout.
 
 [fixture: multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept]
@@ -965,9 +961,9 @@ journey
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -975,13 +971,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops other whitespace at the end of the last line
+of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab] [fixture:
@@ -1041,9 +1033,8 @@ before a `section` stands at its level, and one before a task at the level of
 the task; at the end of the text it stands at the level of the last statement.
 The whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.
@@ -1067,15 +1058,11 @@ A comment after a statement, or after the header, stays on the line. A comment
 that touches stays touching.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Moving it to a line of its own would change
-the Db after a `section`, where the whitespace before the comment is part of the
-value; after a `title` that whitespace is left out like the other spaces and
-tabs at the end of a title (see [Titles and sections](#titles-and-sections)).
-One rule keeps the comment on its line in both, as in a Gantt chart. A one-line
-block followed by a hash comment stays a block: in the colon form of `accDescr`,
-mermaid.js reads the `#` and its comment after the colon as part of the
-accessible description, which changes the Db and the description in the SVG of
-every version that counts (see
+`x = 1;   // c` as `x = 1; // c`. One rule keeps the comment on its line, as in
+a Gantt chart. A one-line block followed by a hash comment stays a block: in the
+colon form of `accDescr`, mermaid.js reads the `#` and its comment after the
+colon as part of the accessible description, which changes the Db and the
+description in the SVG of every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
@@ -1318,10 +1305,7 @@ accTitle]
 
 At the end of a title, U+2028 and U+2029 are characters of the text and no
 spaces or tabs: the spaces after one are left out with the other whitespace at
-the end of the title, and the spaces before it stay. A space before U+2028 or
-U+2029 belongs to the title text in the Db; the permitted
-[changes at its ends](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
-do not cover removing it, so it stays.
+the end of the title, and the spaces before it stay.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
 tabs after the separator at the end of the line.
 
@@ -1346,12 +1330,10 @@ U+00A0 and U+FEFF are whitespace to the lexer between units, and characters of a
 text. Where the lexer reads one whitespace character, such as the separator
 after a keyword, a space stands for it; around the score and the people of a
 task they are dropped like spaces; and before the colon of a task, the
-description keeps them. U+00A0 and U+FEFF before the first colon of a task
-belong to its description in the Db. The
-[drawing exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
-covers only spaces and tabs there, so these characters stay as written. The
-examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
-U+FEFF.
+description keeps them. U+00A0 before the first colon of a task stays because
+removing it changes the drawing in every version that counts; U+FEFF there also
+stays as written. The examples are written as strings, in which `\u00a0` is
+U+00A0 and `\ufeff` is U+FEFF.
 
 [corpus fixture: journey/lex-task-text-nbsp]
 

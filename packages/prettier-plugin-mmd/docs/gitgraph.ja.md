@@ -10,8 +10,8 @@ English version: [gitgraph.md](./gitgraph.md)
 
 ### Header
 
-正確な `gitGraph` と書かれた方向を保持します。
-方向は Db に影響します。
+正確な `gitGraph` は、変えると対象にするどの版も拒否するので保持し、
+書かれた方向は、変えると対象にするどの版でも図が変わるので保持します。
 通常の隙間は `gitGraph LR:` または `gitGraph` とし、
 キーワードと取るものの間の空白 1
 つは[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます（Prettier は
@@ -276,7 +276,18 @@ gitGraph
 上書きされた id・type・メッセージ、反復や空の tag を含め、
 オプションと文のすべての出現を原順序で印字します。
 並べ替えたりスカラーを最終値だけに減らしたりしません。
-スカラー・tag・文の順序は Db に影響します。
+スカラーか tag のオプションの順序を変えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
+`commit`、`branch`、`merge`、`cherry-pick` の文 2 つを入れ替えると、
+対象にするどの版でも図が変わります。
+`cherry-pick` の `tag` オプション 2 つ、
+または `id` オプション 2 つを入れ替えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
+`accTitle` 行 2 つ、`accDescr` 行 2 つ、
+または `accDescr` ブロック 2 つを入れ替えると、
+対象にするどの版でもアクセシビリティのテキストが変わります。
+`title` の代入 2 つを入れ替えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
 
 [fixture: gitgraph/order-and-repetitions/order-reverse-id]
 [fixture: gitgraph/order-and-repetitions/order-reverse-type]
@@ -285,6 +296,11 @@ gitGraph
 [corpus fixture: gitgraph/gram-merge-repeated-options]
 [corpus fixture: gitgraph/db-overwritten-invalid-merge-id]
 [fixture: gitgraph/order-and-repetitions/order-statements]
+[fixture: gitgraph/order-and-repetitions/order-statements-branch]
+[fixture: gitgraph/order-and-repetitions/order-statements-merge]
+[fixture: gitgraph/order-and-repetitions/order-statements-cherry-pick]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-tags]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 入力（エスケープ表記）: `"gitGraph\ncommit tag:\"x\" tag:\"x\"\n"`
 
@@ -301,7 +317,6 @@ gitGraph
 導入語のない引用メッセージと明示した `msg:` の形を保持します。
 空値や反復も保持します。
 導入の形は書かれたまま保持します。
-Db の要約にメッセージ本文がなくても、一致を理由に変更や削除はしません。
 
 [fixture: gitgraph/messages/message-forms]
 [fixture: gitgraph/messages/message-empty]
@@ -399,7 +414,11 @@ id が空白の連なりだけ違う 2 つの commit は 2 つで、連なりを
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-変換後の Db から再構築せず、エスケープを JavaScript として解釈しません。
+commit の id の U+FEFF は、書かれたまま残します。
+commit の id の U+2028、U+2029、NBSP は、
+変えると対象にするどの版でも図が変わるので残します。
+文字列や参照の値は変換後の Db から再構築せず、
+エスケープを JavaScript として解釈しません。
 物理 CR の変換は別途埋め込み先が行います。
 
 [fixture: gitgraph/authored-values/inner-padding-change]
@@ -489,8 +508,11 @@ gitGraph
 
 cherry-pick の id・parent・tag を原順序で残し、
 通常の操作語とコロンの空白規則を適用します。
+`cherry-pick` の `tag` オプション 2 つ、
+または `id` オプション 2 つを入れ替えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
 上書き前の不正参照、空 parent、反復や空の tag も残します。
-`id` は元コミットを指し、空 tag の削除は既定 tag を復活させ Db を変えます。
+`id` は元コミットを指し、空 tag の削除は既定 tag を復活させ描画を変えます。
 マージ元のコミットの `parent` の条件は受理側の責務です。
 
 [fixture: gitgraph/cherry-pick-options/cherry-spacing]
@@ -500,6 +522,8 @@ cherry-pick の id・parent・tag を原順序で残し、
 [corpus fixture: gitgraph/gram-cherry-pick-tags]
 [corpus fixture: gitgraph/db-overwritten-invalid-source]
 [corpus fixture: gitgraph/db-cherry-pick-only-empty-tags]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-tags]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 入力（エスケープ表記）:
 `"gitGraph\ncommit id:\"A\"\nbranch b\ncommit id:\"B\"\ncheckout main\ncherry-pick tag:\"x\"id:\"B\"parent:\"A\"tag:\"\"\n"`
@@ -592,9 +616,8 @@ Db で LF 後の字下げが取り除かれるためです。
 改行と内部の空行は保ちます。
 行末の空白は、テキストの最後の行のものを除いて保ちます。
 空白だけの行は空行にします。
-規則 1 は行末にあたる所に空白を与えませんが、数える版のうちの 1 つは、
-行末に空白やタブのあるテキストの説明を、ない説明とは違うものとして描くので、
-それらは書かれたまま残ります。
+数える版のうちの 1 つは、行末に空白やタブのあるテキストの説明を、
+ない説明とは違うものとして描くので、それらは書かれたまま残ります。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白) と、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -607,26 +630,20 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
 それらがなくても変わりません。
-ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
-どの規則も形を与えません。
-Prettier は、それを JavaScript では行末から取り除き、
-YAML と Markdown では残します。
-リリース済みの版はそれを書かれたまま残し、最後の行の行末では落とします。
-詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照してください。
+整形器は、
+テキストの行末のほかの空白（たとえば no-break space）を書かれたまま残し、
+最後の行の行末では落とします。
 規則 1 は、テキストの行の間の改行を残します。
 mermaid.js がそれを値に残し、2 つの行をつなぐと説明が変わるからです。
-その間の空行は、規則 1 の「空行」の行が与えます。
-空行の連なりは 1 つにし、ブロックの頭と終わりには空行を置きません。
-リリース済みの版は、空行の連なりと、
-ブロックの頭と終わりの空行を書かれたまま残し、
-これはその行が与える形ではありません。
+整形器は、空行の連なりと、ブロックの頭と終わりの空行を書かれたまま残します。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 空白だけの内側は、囲む空白を要する本文がないため `{}` と印字します。
 タブ、改行、Unicode の空白も同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が `{}` を与えます。
+Prettier は、何も入っていない波括弧を、
+中に何も置かずに印字します（`x = { }` は `x = {};` と印字します）。
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
@@ -761,12 +778,10 @@ Prettier がブロックの中の行をそう印字するためです。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 mark・本文・末尾空白を保持します。
 コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、行の終わりの空白を除いて、
-コメントの本文を書かれたまま保つからです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それらを書かれたまま保つからです。
 Prettier は `//    spaced   text` を書かれたまま印字します。
-その行の終わりの空白も残りますが、
-これは[規則 1](./printed-form.ja.md#1-記号の横の空白)の形ではありません。
-規則 1 は、Prettier がどの行の終わりでもそうするように、それを外します。
+その行の終わりの空白も書かれたまま残します。
 図固有のコメントの LS/PS は内容です。
 文字列とブロックはパーセント記号 2 つで始まるテキストを自身の内容として持ち、
 行値はその前で終わります。
@@ -800,6 +815,8 @@ gitGraph %% header
 ### Global directives
 
 大域的なディレクティブの内容・順序・単位の間の位置を保持します。
+同じ設定を指定する大域的な `init` ディレクティブ 2 つを入れ替えると、
+対象にするどの版でも図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 元は同じ行にあった単位を別の行へ分けるときは、
@@ -1014,7 +1031,7 @@ gitGraph
 保護された見出しと最初の文を分けません。
 style・classDef の走査、コロンとハッシュ記号の空白、大小文字、反復、
 ディレクティブが再結合する条件を満たす語と LS/PS の境界を残します。
-選ばれたセミコロンの削除は別の選択を起こして Db を変えます。
+選ばれたセミコロンの削除は別の選択を起こして描画を変えます。
 単位の途中での分断は拒否します。
 
 [fixture: gitgraph/semicolons/native-commit-value]
@@ -1069,12 +1086,6 @@ gitGraph
 物理 CR/CRLF を LF にして `endOfLine` で出力します。
 値・ブロック・隠れた形の内部も同じです。
 内容の LS/PS/NBSP/BOM は保持し、共通の行値の外端からだけ共通空白を除きます。
-その文字は mermaid.js が Db に持つ値の一部で、U+FEFF を持つ id は、
-持たない id とは別の commit を指します。
-それを変えることは、整形が Db に起こしてよい変化のどの種類にも当たりません。
-詳しくは
-[確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
-を参照してください。
 通常のブロック開始記号の空白は結合できます。
 構造上の非 ASCII 区切りは拒否を保ちます。
 先頭 BOM は埋め込み先の Prettierの扱いに従い、バイト同一は保証しません。
