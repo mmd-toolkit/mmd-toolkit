@@ -3816,9 +3816,8 @@ the id `subGraph0`, and the id `S` without it. Removing whitespace before the
 first block, between two blocks, or between the last block and a `;` changes the
 SVG in every version that counts, with each version's default layout, with
 `dagre` in 12.0.0 and 12.3.0, and with the bundled ELK layout in 10.9.8. That
-the whitespace is there is kept; how wide it is, only before the first block,
-where it follows the name as written, and a run between two blocks or before a
-`;` becomes one space.
+the whitespace is there is kept, and a run of it before the first block, between
+two blocks, or before a `;` becomes one space, the least that keeps it.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
