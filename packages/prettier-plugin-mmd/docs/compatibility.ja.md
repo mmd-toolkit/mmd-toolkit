@@ -388,6 +388,7 @@ ELK の配置のパッケージのどのリリースも、
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr {alpha} Phase : done` と `accDescr {%%{init: {}}%%alpha}`、ヘッダーの行で始まる説明ブロック                        | `accDescr: alpha`、`Phase : done` は単独の行                              | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が、その行を period のテキストとして読む                                                                | [fixture: timeline/header-and-direction/description-block-then-period-on-the-header-line-kept]                                                                                        |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr{x}`、ヘッダーの行で `{` に接する説明ブロック                                                                       | `timeline TD accDescr {x}`                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、別の図を描く                                                                                        | [fixture: timeline/header-and-direction/description-block-touching-on-the-header-line-kept]                                                                                           |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | ヘッダーの行にある、空白とタブでない空白文字（U+00A0、U+2003 など）                                                                      | 空白 1 つ                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、その文字のまま描く                                                                                  | [test: U+00A0 between the direction and a text on the header line]                                                                                                                    |
+| [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr {alpha} %% c` と次の行の `Phase : done`、ヘッダーの行の説明ブロックとコメント                                      | `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を各行に            | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が別の図を描く                                                                                          | [fixture: timeline/header-and-direction/description-block-then-comment-on-the-header-line-formatted]                                                                                  |
 | [timeline](./timeline.ja.md#title-と-section)                                                                                         | `title`、空白 2 つか、改行と字下げ、`# c`                                                                                                | `title # c`                                                               | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、空白だけの title とコメントとして読む                                                                         | [fixture: timeline/titles-and-sections/title-hash-on-next-line-kept]                                                                                                                  |
 | [timeline](./timeline.ja.md#title-と-section)                                                                                         | `title` の後に空白 2 つ、タブ、空白 1 つ                                                                                                 | `title` の後に何もない形                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が他方の形を違って描く                                                                                | [fixture: timeline/titles-and-sections/title-blank-kept]                                                                                                                              |
 | [timeline](./timeline.ja.md#コメント)                                                                                                 | `accDescr {a} %% c`                                                                                                                      | `accDescr: a %% c`                                                        | なし                                                  | 12.3.0 が Db の `accDescr` を `a` でなく `a %% c` と読む                                                                 | [fixture: timeline/comments/block-then-percent-comment-kept]                                                                                                                          |
@@ -1844,6 +1845,10 @@ user journey のタスクの説明は、最初のコロンの前の空白とタ�
 説明をそろえてコロンの桁をそろえた節は、書かれたままにします。
 空白でもタブでもない文字がその中にあるときも、書かれたままにします（`Make tea`、
 改行しない空白、`: 5: Me`）。
+最初のコロンは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の手順 3 に従います。
+mermaid.js の例で数えたタスクのコロンは 10 個すべて前のテキストに接し、
+Prettier の `x = { a: 1 };` でキーのコロンが `a` に接する形と同じです。
 タイトルのテキストと、同じ行のその後のコメントの間に空白かタブがあれば、
 空白 1 つにし、コメントがテキストに接していれば接したままにします。
 空白でもタブでもなく、U+2028 でも U+2029 でもない空白文字（改行しない空白、
@@ -9025,6 +9030,10 @@ timeline で対象にする最も古い版は、`#` で始まるタイトルも�
   `timeline 2004 : a`）は、
   ヘッダーの行にあるテキストと自分の行にあるテキストを、
   timeline で対象にする版すべてが同じに描くので、テキストは自分の行に移します。
+  自分の行に移す形は、
+  [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
+  [sequence](./sequence.ja.md#1-行に-1-文) と [ER](./er.ja.md#1-行に-1-文)
+  の図が、ヘッダーと同じ行に書かれた文を移す形と同じです。
 
   [fixture: timeline/header-and-direction/second-word-stays-on-the-header-line]
   [fixture: timeline/header-and-direction/direction-then-period-stays]
