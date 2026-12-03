@@ -4701,15 +4701,20 @@ notes, the arguments of a call of a C4 diagram (`$bgColor="#FFF"`), the colors
 of the boxes and the rectangles of a sequence diagram (not the commas of a color
 function, see below), and the settings of the frontmatter and of the directives.
 The `classDef` of a treemap is printed so too: the versions that count draw
-`classDef zz color:#ABC` and `classDef zz color:#abc` the same. The `classDef`
-of a class diagram keeps its colors as written, although the examples count it:
-a version that counts has no `classDef` there and draws its words as the text of
-classes, so `classDef k fill:#FFF` and `classDef k fill:#fff` are drawn with
-different text. The `style` of a state diagram keeps its colors too where no
-style after the first holds a `:`: 10.9.8 has no `style` statement there and
-draws `style A fill:#FFF` as the states `style` and `A` and the description
-`#FFF` of the state `fill`, so `#FFF` and `#fff` are drawn with different text;
-a line with a second `:` it rejects, and its colors are printed in lower case.
+`classDef zz color:#ABC` and `classDef zz color:#abc` the same.
+[Rule 3](./printed-form.md#3-a-spelling) gives lowercase hexadecimal colors here
+too, since the documentation examples write 64 colors with lowercase letters and
+none in upper case or in both; `classDef zz color:#ABC` is printed
+`classDef zz color: #abc`, as Prettier prints the CSS value `color:#ABC` as
+`color: #abc`. The `classDef` of a class diagram keeps its colors as written,
+although the examples count it: a version that counts has no `classDef` there
+and draws its words as the text of classes, so `classDef k fill:#FFF` and
+`classDef k fill:#fff` are drawn with different text. The `style` of a state
+diagram keeps its colors too where no style after the first holds a `:`: 10.9.8
+has no `style` statement there and draws `style A fill:#FFF` as the states
+`style` and `A` and the description `#FFF` of the state `fill`, so `#FFF` and
+`#fff` are drawn with different text; a line with a second `:` it rejects, and
+its colors are printed in lower case.
 
 [fixture: state/colors/style-read-as-description-kept] [fixture:
 flowchart/colors/colors-in-lower-case] [fixture:
@@ -7351,7 +7356,9 @@ usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
 trivia separates it from the last style. A treemap `classDef` statement with a
 style drops its terminating `;` unit on the same condition, with or without a
-`#`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
+`#`. [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
+`;`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
 changes the drawing in every version that counts.
 
 [fixture: treemap/semicolons/class-terminator-dropped] [fixture:

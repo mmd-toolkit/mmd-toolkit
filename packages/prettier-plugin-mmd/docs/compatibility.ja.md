@@ -4649,6 +4649,12 @@ sequence 図の box と rect の色（色関数のコンマは後述）、
 treemap の `classDef` も同じく小文字で印字します。
 対象にする版は、
 `classDef zz color:#ABC` と `classDef zz color:#abc` を同じに描きます。
+[決まり 3](./printed-form.ja.md#3-綴り)は、
+ここでも 16 進数の色を小文字にします。
+文書の例は、小文字の英字を含む色を 64 個書き、
+大文字や混在で書いたものはありません。
+`classDef zz color:#ABC` は `classDef zz color: #abc` と印字します。
+Prettier も、CSS の値 `color:#ABC` を `color: #abc` と印字します。
 class 図の `classDef` は、例が数えていても、色を書かれたまま残します。
 対象にする版に、そこに `classDef` を持たず、
 語をクラスのテキストとして描くものがあり、
@@ -7482,6 +7488,8 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 終端の `;` の単位も削除します。
 treemap の `classDef` 文は、style があり同じ条件のとき、
 `#` の有無にかかわらず終端の `;` の単位を削除します。
+[決まり 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+[flowchart](./flowchart.ja.md#セミコロン)が、文末の `;` を削除するためです。
 `fill: #f00;` のように style の中にある `;` は、
 除くと対象にするどの版でも図が変わるため、残します。
 
