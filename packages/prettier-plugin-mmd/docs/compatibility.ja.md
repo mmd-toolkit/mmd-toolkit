@@ -389,6 +389,7 @@ ELK の配置のパッケージのどのリリースも、
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr {alpha} Phase : done` と `accDescr {%%{init: {}}%%alpha}`、ヘッダーの行で始まる説明ブロック                        | `accDescr: alpha`、`Phase : done` は単独の行                              | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が、その行を period のテキストとして読む                                                                | [fixture: timeline/header-and-direction/description-block-then-period-on-the-header-line-kept]                                                                                        |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr{x}`、ヘッダーの行で `{` に接する説明ブロック                                                                       | `timeline TD accDescr {x}`                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、別の図を描く                                                                                        | [fixture: timeline/header-and-direction/description-block-touching-on-the-header-line-kept]                                                                                           |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | ヘッダーの行にある、空白とタブでない空白文字（U+00A0、U+2003 など）                                                                      | 空白 1 つ                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、その文字のまま描く                                                                                  | [test: U+00A0 between the direction and a text on the header line]                                                                                                                    |
+| [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr {alpha}; %% c` と次の行の `Phase : done`、ヘッダーの行の説明ブロックと `;` とコメント                              | `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を各行に            | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0、11.17.2、12.0.0、12.3.0 が別の図を描く                                                                           | [fixture: timeline/header-and-direction/description-block-then-semicolon-on-the-header-line-kept]                                                                                     |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr {alpha} %% c` と次の行の `Phase : done`、ヘッダーの行の説明ブロックとコメント                                      | `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を各行に            | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が別の図を描く                                                                                          | [fixture: timeline/header-and-direction/description-block-then-comment-on-the-header-line-formatted]                                                                                  |
 | [timeline](./timeline.ja.md#title-と-section)                                                                                         | `title`、空白 2 つか、改行と字下げ、`# c`                                                                                                | `title # c`                                                               | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、空白だけの title とコメントとして読む                                                                         | [fixture: timeline/titles-and-sections/title-hash-on-next-line-kept]                                                                                                                  |
 | [timeline](./timeline.ja.md#title-と-section)                                                                                         | `title` の後に空白 2 つ、タブ、空白 1 つ                                                                                                 | `title` の後に何もない形                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が他方の形を違って描く                                                                                | [fixture: timeline/titles-and-sections/title-blank-kept]                                                                                                                              |
@@ -1477,9 +1478,8 @@ mermaid.js がスタイルを使う前に両端の空白を取り除くからで
 両方の書き方の画素は同じでした。
 class 図の `classDef` も、適用先のクラスより前に書かれていれば、
 両端の空白が取り除かれ、画素は同じでした。
-ただし、2 つの扱いは文の順序だけで決まるので、
-フォーマッターはどちらの順序でもその空白を保ちますが、
-それ以外は [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ただし、フォーマッターはその空白を保ちます。
+その空白以外は [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーのコロンとコンマの前を空けず、後ろに空白を 1 つ置く形を与え、
 `classDef c fill:abc\ ,stroke:green` はクラスより前でも
 `classDef c fill: abc\ , stroke: green` と印字されます。
@@ -3270,6 +3270,11 @@ C4 図の `accDescription` も同じです。
 usecase 図では、`accTitle:` の行の末尾のディレクティブは、
 テキストの前にディレクティブがあっても同じに印字します。
 `accTitle: %%{x}%% T  %%{y}%%  ` は `accTitle: %%{x}%% T %%{y}%%` と印字します。
+末尾のディレクティブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
+末尾の各コメントの前に空白 1 つを置き、
+最後のコメントの後には空白もタブも残しません。
 
 [fixture: gantt/titles-and-sections/title-padding-trailing-directive-blanks-dropped]
 [fixture: gantt/titles-and-sections/title-two-directives-padding-trailing-directive-blanks-dropped]
@@ -7492,6 +7497,9 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 
 文に `#` がない ER では、最後のスタイルとの間に注釈類がない場合に、
 終端の `;` の単位も削除します。
+
+[fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
+
 treemap の `classDef` 文は、style があり同じ条件のとき、
 `#` の有無にかかわらず終端の `;` の単位を削除します。
 [決まり 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -8867,8 +8875,14 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 
 - 印字する最初の行に `direction` と方向を含む `accTitle`、`accDescr:`、
   `accDescr {` の文は、ER 図と同じく 1 桁目を保ちます。
+  字下げすると、対象にする版の一部では字句解析器が方向の行として読み、
+  SVG からタイトルや説明が失われます。
 
   [fixture: requirement/accessibility-statements/first-column-kept]
+
+  詳しくは、
+  [置かれた場所や空白で読みが決まる ER の行](#置かれた場所や空白で読みが決まる-er-の行)
+  を参照してください。
 
 - `;` を含む行。
   文を別の行に移すと、11.7.0、11.17.2、12.0.0、12.3.0 で図が変わるため、
