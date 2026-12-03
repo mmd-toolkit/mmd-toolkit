@@ -56,13 +56,15 @@ step. This chooses consistent depths from equivalent widths.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts ordinary roots,
 common statements, and class definitions one configured step below the header,
 as Prettier prints the lines inside a block. A child stands deeper, since
-indentation determines parentage, one step below its parent. Use at least one
-character per step at tabWidth zero because indentation determines parentage. A
-title or an accessibility statement that was not written indented is the
-exception and is printed at the start of its line (see [Title](#title)). A
-styleless, unterminated class definition touching a row keeps that contact; in
-such a diagram every root uses baseline zero, so later roots cannot become
-children accidentally.
+indentation determines parentage, one step below its parent.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a child one
+level below its parent, as Prettier prints the lines of a nested YAML mapping
+one level below their key. Use at least one character per step at tabWidth zero
+because indentation determines parentage. A title or an accessibility statement
+that was not written indented is the exception and is printed at the start of
+its line (see [Title](#title)). A styleless, unterminated class definition
+touching a row keeps that contact; in such a diagram every root uses baseline
+zero, so later roots cannot become children accidentally.
 
 [fixture: treemap/indentation/irregular]
 

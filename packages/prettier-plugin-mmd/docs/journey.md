@@ -795,6 +795,9 @@ empty-description-blocks/blank-lines-inside]
 A block with a directive or a comment line keeps its contents and line breaks,
 with body indentation under
 [Accessibility statements](#accessibility-statements).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
+directive line in a description block one level deeper than the line that opens
+it, as Prettier prints the lines inside a block.
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 

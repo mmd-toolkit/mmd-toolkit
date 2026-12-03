@@ -1958,12 +1958,15 @@ Keep unclosed block contents and EOF ending as written, without adding a brace
 or newline. An unclosed description block stays open because adding `}` changes
 the accessible text in every version that counts, with either layout. Unlike
 flowchart, comment-looking description lines are real values; their indentation
-follows the same block-context rule. Closed empty descriptions stay separate
-statements where the grammar places them; Name/click placements stay
-IgnoredText, and style statements with a final empty style stay with following
-empty description blocks under Kept lines. An erased empty string, empty
-markdown string or empty call where a statement starts is not a statement: it is
-rejected as `tokenless-empty-forms`.
+follows the same block-context rule. In a closed top-level description block,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these text lines
+one level deeper than the line that opens it, as Prettier prints the lines
+inside a block. Closed empty descriptions stay separate statements where the
+grammar places them; Name/click placements stay IgnoredText, and style
+statements with a final empty style stay with following empty description blocks
+under Kept lines. An erased empty string, empty markdown string or empty call
+where a statement starts is not a statement: it is rejected as
+`tokenless-empty-forms`.
 
 [corpus fixture: agentflow/db-accessibility-unclosed-block] [corpus fixture:
 agentflow/db-accessibility-block]
