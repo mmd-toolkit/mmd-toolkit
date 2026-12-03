@@ -27,7 +27,12 @@ statement of a [flowchart](./flowchart.md#statements-one-per-line) stands on a
 line of its own;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 treeView the same body layout. Empty bodies stay empty; attached directives
-retain their boundary.
+retain their boundary. A directive that touches the header stays touching it,
+because every version that counts rejects a space before it (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
+
+[fixture: directives/header-touching-kept] [fixture:
+directives/header-only-touching-kept]
 
 [fixture: treeview/header/header-leading]
 
@@ -244,6 +249,9 @@ treeview/description-blocks/box-redraw-opener-prefix-with-directive-gap]
 
 Read parents from AST children, including file parents, and compress authored
 depth jumps. Draw `├── ` for a node with a following sibling and `└── ` for the
+last sibling. The branches follow the treeView exception to
+[rule 3](./printed-form.md#3-a-spelling): they are redrawn from the tree that
+mermaid.js reads, with `├` showing that a sibling follows and `└` marking the
 last sibling. Each ancestor with a later sibling contributes `│   `; other
 ancestor cells are four spaces. Common statements, annotations, comments and
 decorations do not count as siblings. With no prefixed root, roots and
@@ -323,9 +331,12 @@ written with `├── `, and `├── ` when one does, as the first, a middl
 last of its siblings and at any depth: `├── a`, the character, `%% c` and
 `└── z` print as `└── a`, the character, `%% c` and `└── z`, which is one node,
 while with a `├── b` row between the comment and `└── z` the node keeps `├── `,
-since `└── z` follows it. A directive without a comment, a blank row after the
-comment and the end of the text do not carry the name, so the nodes keep the
-branches that their siblings give them.
+since `└── z` follows it. The treeView exception to
+[rule 3](./printed-form.md#3-a-spelling) has each branch redrawn from the tree
+that mermaid.js reads, so a prefix inside a continued name does not count as a
+sibling. A directive without a comment, a blank row after the comment and the
+end of the text do not carry the name, so the nodes keep the branches that their
+siblings give them.
 
 [test: treeview/branch-prefixes/continued-name-line-separator-comment] [test:
 treeview/branch-prefixes/continued-name-paragraph-separator-comment] [test:
@@ -1041,9 +1052,14 @@ and where a blank line, one comment line or more, an indented comment line, or a
 directive line lies between. A comment after the `─` line leaves the line in its
 place and gives the branch to it: the `└──` stands before the `─` and not before
 `"b"`: `"a" %% c`, `─ %% n`, and `"b"` print `"a"%% c`, `└── ─ %% n`, and `"b"`.
-The space before a directive on a line with a branch stays where no comment
-follows it on the line: `├── "a" %%{x}%%`, `─`, and `"b"` print
-`├── "a" %%{x}%%`, `│`, and `└── "b"`. Where a comment follows, the spaces
+The branch follows the treeView exception to
+[rule 3](./printed-form.md#3-a-spelling): it is redrawn from the tree that
+mermaid.js reads, on the row of the node that it marks. The space before a
+directive on a line with a branch stays where no comment follows it on the line:
+`├── "a" %%{x}%%`, `─`, and `"b"` print `├── "a" %%{x}%%`, `│`, and `└── "b"`.
+The space before the directive follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+`x = 1;  /* c */` as `x = 1; /* c */`. Where a comment follows, the spaces
 before the directives and between them go too, since mermaid.js removes the
 directives and those spaces join the run after the quote, and the form that
 keeps them is rejected: `├── "a" %%{x}%% %% c`, `─`, and `"b"` print
@@ -1417,7 +1433,10 @@ the `%%` after it, while on a line of its own the whitespace belongs to a
 comment line, which takes it with the whitespace and line breaks before its
 `%%`, and no node is drawn. At the end of its line before a directive, or with
 no comment after it, the node is split from the node before it like any other
-node.
+node. [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives these nodes separate lines, as
+[flowchart](./flowchart.md#statements-one-per-line) prints each statement on a
+line of its own.
 
 [test: treeview/statements-one-per-line/separator-node-before-comment-ls]
 
@@ -2681,7 +2700,10 @@ treeview whitespace-before-line-separators-kept]
 In indentation mode, align standalone comment lines with the next statement, or
 the last statement at EOF, to show their association. A comment may move deeper
 or shallower, including before a dedent; successive comments share the target
-column even across blank lines.
+column even across blank lines. This follows the row Lines inside a block of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier gives
+comments and statements the same indentation inside `if (a) { … }`, including
+across a blank line.
 
 [fixture: treeview/comments/comment-standalone-aligned] [fixture:
 treeview/comments/aligned-depths] [fixture: treeview/comments/aligned-final]
@@ -2694,7 +2716,12 @@ spaces, and `%% {x}`.
 treeview/comments/comment-mark-spliced-directive]
 
 Use the statement's configured indentation, including tabs and the positive
-minimum step at tabWidth zero.
+minimum step at tabWidth zero. Comments follow the statement indentation of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier indents
+`// before child` and `b();` alike inside `if (a) { … }`. The positive minimum
+step keeps a child below its parent: `R` and `C` written without indentation are
+two roots, in 11.17.2, 12.0.0 and 12.3.0 drawn apart from the tree of `R` with
+its child `C`.
 
 [fixture: treeview/comments/aligned-tabs] [fixture:
 treeview/comments/aligned-zero]
@@ -2736,7 +2763,10 @@ treeview/comments/mixed-directives] [fixture: treeview/comments/native-final]
 [fixture: treeview/comments/standalone-directive-column-one]
 
 Comment lines around an empty description block or a semicolon-protected title
-still align with the following statement.
+still align with the following statement. These comments follow the row Lines
+inside a block of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier indents a comment and the statement beside it alike, as with
+`// before child` and `b();` inside `if (a) { … }`.
 
 [fixture: treeview/comments/aligned-empty-description] [fixture:
 treeview/comments/aligned-protected-title]
@@ -3268,14 +3298,17 @@ any other: it may stand last, or touch the directives after it, with spaces and
 tabs after the last of them. `R  %%{init: {a;b}}%%` with a space and a tab after
 it is printed `R %%{init: {a;b}}%%`, as it is without them, since mermaid.js
 removes a directive before it reads the value, and the form with branch
-characters prints the same. A space or a tab that separates such a directive
-from a directive after it makes it part of the name or the description, whose
-spaces and tabs stay as written: `R  %%{init: {`, a line break, `}}%%`, a space,
-and `%%{x}%%` is printed with its two spaces, without the spaces and tabs after
-the last directive. A no-break space or a line separator after such a directive
-is a character of the text and stays as written, and a directive that holds a
-U+2028 or U+2029 holds no line break: the line stays as written, apart from the
-spaces and tabs at its end.
+characters prints the same. The gap before the directive and the removal of
+spaces and tabs after it follow
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+`x = 1;  /* c */`, followed by a space and a tab, as `x = 1; /* c */`. A space
+or a tab that separates such a directive from a directive after it makes it part
+of the name or the description, whose spaces and tabs stay as written:
+`R  %%{init: {`, a line break, `}}%%`, a space, and `%%{x}%%` is printed with
+its two spaces, without the spaces and tabs after the last directive. A no-break
+space or a line separator after such a directive is a character of the text and
+stays as written, and a directive that holds a U+2028 or U+2029 holds no line
+break: the line stays as written, apart from the spaces and tabs at its end.
 
 [fixture: trailing-whitespace/directive-semicolon-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-unclosed-end-runs-collapsed] [fixture:
@@ -3425,10 +3458,13 @@ anywhere, with `key: value` for the colon of a key
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), as under
 [flowchart](./flowchart.md#frontmatter-yaml). Retain indented fences, closer
 padding, malformed YAML, HTML quote hazards and fence-producing bodies. Nested
-values and scalars use at least one space at tabWidth zero. Ordinary pre-header
-trivia uses root placement; a second-scan Comment and its inner Root directive
-print once. Body `---` stays a name, and rejected retained YAML is never
-promoted or repaired.
+values and scalars use at least one space at tabWidth zero. The reason is the
+one of [Frontmatter](./compatibility.md#frontmatter): every version that counts
+rejects a block scalar whose text line is not indented, as in `---`, `title: |`,
+`First`, `Second`, `---`, and `treeView-beta`. Ordinary pre-header trivia uses
+root placement; a second-scan Comment and its inner Root directive print once.
+Body `---` stays a name, and rejected retained YAML is never promoted or
+repaired.
 
 [fixture: treeview/frontmatter-yaml/frontmatter-safe] [fixture:
 treeview/frontmatter-yaml/frontmatter-colon-spacing]
