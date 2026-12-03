@@ -5467,7 +5467,7 @@ once. Drawn in Chromium by 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, the last
 two also with the layout `dagre`, `A o|--|o B : x` and `A o{--}o B : y` gave the
 same SVG as `A |o--o| B : x` and `A }o--o{ B : y`, which are printed, and the
 printed forms gave the same SVG as `A o|--o| B : x` and `A o{--o{ B : y`, the
-forms of the other side at both ends, and `A }|--|{ B` as `A |{--|{ B`.
+forms of the other side at both ends, and `A }|--|{ B : x` as `A |{--|{ B : x`.
 
 [fixture: er/relationship-spacing/words-to-symbols] [fixture:
 er/relationship-spacing/cardinality-words-case-one-form] [fixture:

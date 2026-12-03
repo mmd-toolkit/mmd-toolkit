@@ -5491,7 +5491,7 @@ mermaid.js が同じに読む記号で印字し、各カーディナリティは
 印字する `A |o--o| B : x` と `A }o--o{ B : y` と同じ SVG になりました。
 印字する形は、
 両端を反対の側の記号にした `A o|--o| B : x` と `A o{--o{ B : y` とも、
-`A }|--|{ B` は `A |{--|{ B` とも、同じ SVG になりました。
+`A }|--|{ B : x` は `A |{--|{ B : x` とも、同じ SVG になりました。
 
 [fixture: er/relationship-spacing/words-to-symbols]
 [fixture: er/relationship-spacing/cardinality-words-case-one-form]
