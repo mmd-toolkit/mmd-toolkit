@@ -424,10 +424,12 @@ Prettier prints a member access written with a space, a line break, a no-break
 space, or U+3000 around the dot as `a.b` in JavaScript (`x = a . b;` is printed
 `x = a.b;`). The dot connects the existing identifier segments rather than
 starting another component. Keep each complete identifier's spelling because
-changing it changes the drawing in every version that counts; keep every owned
-hidden gap and every owned comment gap as written. After a hidden consumed LF, a
-`title` segment gains no new padding, since every version that counts rejects
-the padded form.
+changing it changes the drawing in every version that counts; A comment or a
+hidden form beside the dot keeps whether whitespace stands before it, and a
+comment keeps whether whitespace stands after it: a run of spaces and tabs there
+is printed as one space, and the whitespace after a hidden form stays as
+written. After a hidden consumed LF, a `title` segment gains no new padding,
+since every version that counts rejects the padded form.
 
 [test: eventmodeling/qualified-names/qualified-padded]
 
@@ -438,6 +440,8 @@ the padded form.
 [fixture: eventmodeling/qualified-names/dot-title-padded-unsafe]
 
 [fixture: eventmodeling/qualified-names/dot-native-comment]
+
+[fixture: eventmodeling/qualified-names/gaps-beside-comment-and-hidden-form]
 
 [fixture: eventmodeling/qualified-names/custom-header-identifier]
 
@@ -1469,10 +1473,11 @@ default-size-branches/size-below-planned-crossing-indented-comment] [fixture:
 default-size-branches/size-below-planned-fits-indented-comment]
 
 This keeps indentation or the final line break from moving the text across the
-limit, which changes the drawing in 12.3.0. At 50000 units, and at 49999, one of
-the versions that count draws different text, structure and geometry when the
-first line of a data body whose later lines, a comment line included, stand at
-least one space in is indented (see
+limit; where a data body that a frame reads has a comment line, moving the text
+across the limit changes the drawing in 12.3.0. At 50000 units, and at 49999,
+one of the versions that count draws different text, structure and geometry when
+the first line of a data body whose later lines, a comment line included, stand
+at least one space in is indented (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The boundary itself is covered by the corpus, also with CRLF, an inline
 directive and frontmatter.

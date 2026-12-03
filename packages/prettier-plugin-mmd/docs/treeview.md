@@ -3557,16 +3557,17 @@ with standalone directives at column one: for `treeView-beta`, a comment line,
 `%%{x}%%`, and `R` on successive lines, every version that counts that accepts
 the written text rejects the text when the directive is indented two spaces with
 the comment and the node. See [Comments](#comments) for the column-one rule.
-Repeated names stay in source order because dropping a duplicate changes the
-drawing in 11.17.2, 12.0.0, and 12.3.0. An empty final common assignment
-suppresses the earlier value, so it stays even though its value is empty. A line
-containing only `│` does not select box mode: mermaid.js reads it as a node in
-indentation mode, so the line stays because dropping it changes the drawing in
-11.17.2, 12.0.0, and 12.3.0. Redraw only structural box forms and relocate
-eligible prefixed annotations and their decoration as described above. Preserve
-arbitrary prefix text and value-owned box spellings. Structural weight, dash
-count, sibling marks and ordinary outer decoration are deliberately reselected
-to show the read forest.
+Repeated names stay in source order and a duplicate stays, because swapping two
+sibling names changes the drawing in every version that counts, and dropping a
+duplicate changes the drawing in 11.17.2, 12.0.0, and 12.3.0. An empty final
+common assignment suppresses the earlier value, so it stays even though its
+value is empty. A line containing only `│` does not select box mode: mermaid.js
+reads it as a node in indentation mode, so the line stays because dropping it
+changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Redraw only structural box
+forms and relocate eligible prefixed annotations and their decoration as
+described above. Preserve arbitrary prefix text and value-owned box spellings.
+Structural weight, dash count, sibling marks and ordinary outer decoration are
+deliberately reselected to show the read forest.
 
 [corpus fixture: treeview/db-duplicate-names] [corpus fixture:
 treeview/common-repeat-empty]

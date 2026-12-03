@@ -452,7 +452,10 @@ U+3000 を書いたメンバーアクセスも、
 JavaScript では `a.b` と印字します（`x = a . b;` は `x = a.b;` になります）。
 ドットは既存の識別子区間を接続する記号だからです。
 完全な識別子の綴りは、変えると対象にするどの版でも図が変わるので保ちます。
-所有する隠れた形の隙間と、所有するコメントの隙間は、書かれたまま保ちます。
+ドットのそばのコメントと隠れた形は、その前に空白があるかどうかを保ち、
+コメントは後ろに空白があるかどうかも保ちます。
+そこにある空白とタブの連なりは空白 1 つに印字し、
+隠れた形の後ろの空白は書かれたままです。
 隠れた形が消費する LF の後の `title` 区間に空白を足しません。
 空白を足した形を、対象にするどの版も拒否するからです。
 
@@ -465,6 +468,7 @@ JavaScript では `a.b` と印字します（`x = a . b;` は `x = a.b;` にな�
 [fixture: eventmodeling/qualified-names/dot-title-padded-unsafe]
 
 [fixture: eventmodeling/qualified-names/dot-native-comment]
+[fixture: eventmodeling/qualified-names/gaps-beside-comment-and-hidden-form]
 
 [fixture: eventmodeling/qualified-names/custom-header-identifier]
 
@@ -1506,7 +1510,9 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 [fixture: default-size-branches/size-below-planned-crossing-indented-comment]
 [fixture: default-size-branches/size-below-planned-fits-indented-comment]
 
-字下げや末尾の改行で上限を越えると、12.3.0 で図が変わるので、それを防ぎます。
+字下げや末尾の改行で上限を越えることを防ぎます。
+フレームが読む data の本文にコメント行があるときは、
+上限を越えると 12.3.0 で図が変わります。
 50000 単位でも 49999 単位でも、
 後ろの行（コメント行を含む）が 1 つ以上の空白の内側にある data
 本文の最初の行を字下げすると、対象にする版の 1 つが別のテキスト、構造、
