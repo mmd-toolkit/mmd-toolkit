@@ -10252,14 +10252,16 @@ leaves only one. These swaps change the drawing in every version that counts:
 - swapping two `direction` statements
 - swapping two `class` assignments
 
-Swapping two `style` statements changes the SVG in every version that counts.
-Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
-changes the accessible text in every version that counts. Body indentation is
-structural presentation, so `tabWidth: 0` stays zero; guarded YAML retains the
-shared minimum of one. `A --order` prints `A --o rder`, while `A -- order` keeps
-its complete target. See the [usecase rules](./usecase.md).
+Swapping two `style` statements that set the same property of one node changes
+the drawing in every version that counts. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
+version that counts. Body indentation is structural presentation, so
+`tabWidth: 0` stays zero; guarded YAML retains the shared minimum of one.
+`A --order` prints `A --o rder`, while `A -- order` keeps its complete target.
+See the [usecase rules](./usecase.md).
 
-[fixture: usecase/multiline-values-and-order/repeated-order]
+[fixture: usecase/multiline-values-and-order/repeated-order] [fixture:
+usecase/classes-and-styles/same-property-style-statements]
 
 [fixture: usecase/arrow-id-boundaries/circle-prefix-suffixes] [fixture:
 usecase/indentation/indent-zero] [fixture:
@@ -10493,12 +10495,13 @@ The [gitgraph rules](./gitgraph.md) keep the header direction, bare/explicit
 messages, reference forms, order digits and every source-ordered
 option/statement occurrence. Swapping two `commit` statements, two `branch`
 declarations, two `merge` statements, or two `cherry-pick` statements changes
-the drawing in every version that counts. Swapping two options of a
-`cherry-pick` changes the SVG in every version that counts. Swapping two `title`
-assignments changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. Swapping
-two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts. The colon after the header,
-`switch` for `checkout`, and the quotes of a string are printed in one form (see
+the drawing in every version that counts. Swapping two `tag` options or two `id`
+options of a `cherry-pick` changes the drawing in 11.7.0, 11.17.2, 12.0.0, and
+12.3.0. Swapping two `title` assignments changes the drawing in 11.7.0, 11.17.2,
+12.0.0, and 12.3.0. Swapping two `accTitle` lines, two `accDescr` lines, or two
+`accDescr` blocks changes the accessible text in every version that counts. The
+colon after the header, `switch` for `checkout`, and the quotes of a string are
+printed in one form (see
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same)).
 String/reference padding stays as written; escapes, HTML, and entities stay as
 written because changing them changes the drawing in every version that counts;
@@ -10518,7 +10521,9 @@ gitgraph/order-and-repetitions/order-reverse-id] [fixture:
 gitgraph/order-and-repetitions/order-statements] [fixture:
 gitgraph/order-and-repetitions/order-statements-branch] [fixture:
 gitgraph/order-and-repetitions/order-statements-merge] [fixture:
-gitgraph/order-and-repetitions/order-statements-cherry-pick]
+gitgraph/order-and-repetitions/order-statements-cherry-pick] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-tags] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 GitgraphIgnoredText holds native hidden YAML/DIRECTIVE, separately from real
 frontmatter and global directives. Keep its complete hidden source at its owner
@@ -10958,19 +10963,21 @@ columns, with a run of spaces and tabs inside a name printed as one space; a
 name between `'` is printed between `"` as under the same section. Class styles
 remain whole authored literals, including internal and trailing padding; they
 are not reformatted as CSS. Retain repeated classes, empty assignments,
-unresolved selectors and source order. Swapping two class definitions changes
-the SVG in every version that counts. Swapping two `title` assignments changes
-the drawing in every version that counts. Swapping two `accTitle` lines, two
-`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
-version that counts. Common values and description blocks use shared exterior
-spacing while retaining internal text and trivia. Every semicolon stays, and the
-protected segments of a statement over several lines retain their columns
-without extra indentation inside them.
+unresolved selectors and source order. Swapping two class definitions of one
+class changes the drawing in 11.8.1. Swapping two class definitions of one class
+that set the same property changes the drawing in every version that counts.
+Swapping two `title` assignments changes the drawing in every version that
+counts. Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr`
+blocks changes the accessible text in every version that counts. Common values
+and description blocks use shared exterior spacing while retaining internal text
+and trivia. Every semicolon stays, and the protected segments of a statement
+over several lines retain their columns without extra indentation inside them.
 
 [fixture: treemap/numbers/underscore] [fixture: treemap/numbers/precision]
 [fixture: treemap/names/quotes] [fixture: treemap/names/physical-columns]
 [fixture: treemap/styles/written] [fixture: treemap/styles/trailing] [fixture:
 treemap/source-order/repetitions] [fixture:
+treemap/source-order/same-property-class-definitions] [fixture:
 treemap/accessibility-lines/title-padding] [fixture:
 treemap/description-blocks/continuation] [fixture:
 treemap/semicolons/protected-class-column]

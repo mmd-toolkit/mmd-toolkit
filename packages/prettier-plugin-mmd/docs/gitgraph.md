@@ -260,11 +260,11 @@ overwritten ids/types/messages and repeated or empty tags. Do not sort or reduce
 scalar options to their final values. Changing scalar or tag option order
 changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; changing the order of
 two `commit`, `branch`, `merge`, or `cherry-pick` statements changes the drawing
-in every version that counts. Swapping two `cherry-pick` options changes the SVG
-in every version that counts. Swapping two `accTitle` lines, two `accDescr`
-lines, or two `accDescr` blocks changes the accessible text in every version
-that counts. Swapping two `title` assignments changes the drawing in 11.7.0,
-11.17.2, 12.0.0, and 12.3.0.
+in every version that counts. Swapping two `tag` options or two `id` options of
+a `cherry-pick` changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text in every version that counts. Swapping two `title`
+assignments changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: gitgraph/order-and-repetitions/order-reverse-id] [fixture:
 gitgraph/order-and-repetitions/order-reverse-type] [fixture:
@@ -275,7 +275,9 @@ gitgraph/db-overwritten-invalid-merge-id] [fixture:
 gitgraph/order-and-repetitions/order-statements] [fixture:
 gitgraph/order-and-repetitions/order-statements-branch] [fixture:
 gitgraph/order-and-repetitions/order-statements-merge] [fixture:
-gitgraph/order-and-repetitions/order-statements-cherry-pick]
+gitgraph/order-and-repetitions/order-statements-cherry-pick] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-tags] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 Input (escaped): `"gitGraph\ncommit tag:\"x\" tag:\"x\"\n"`.
 
@@ -466,11 +468,12 @@ gitGraph
 ### Cherry pick options
 
 Keep all cherry-pick id/parent/tag options in source order and apply the
-ordinary operation/colon spacing. Swapping two `cherry-pick` options changes the
-SVG in every version that counts. Keep overwritten invalid references, empty
-parents, repeated tags and empty tags. The id names the source, and deleting an
-empty tag can restore a default tag and change the drawing. Merge-source parent
-requirements belong to acceptance, not to printer reconstruction.
+ordinary operation/colon spacing. Swapping two `tag` options or two `id` options
+of a `cherry-pick` changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+Keep overwritten invalid references, empty parents, repeated tags and empty
+tags. The id names the source, and deleting an empty tag can restore a default
+tag and change the drawing. Merge-source parent requirements belong to
+acceptance, not to printer reconstruction.
 
 [fixture: gitgraph/cherry-pick-options/cherry-spacing] [corpus fixture:
 gitgraph/gram-cherry-pick-repeated-options] [corpus fixture:
@@ -478,7 +481,9 @@ gitgraph/gram-cherry-pick-merge-parent] [corpus fixture:
 gitgraph/gram-cherry-pick-empty-parent] [corpus fixture:
 gitgraph/gram-cherry-pick-tags] [corpus fixture:
 gitgraph/db-overwritten-invalid-source] [corpus fixture:
-gitgraph/db-cherry-pick-only-empty-tags]
+gitgraph/db-cherry-pick-only-empty-tags] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-tags] [fixture:
+gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 Input (escaped):
 `"gitGraph\ncommit id:\"A\"\nbranch b\ncommit id:\"B\"\ncheckout main\ncherry-pick tag:\"x\"id:\"B\"parent:\"A\"tag:\"\"\n"`.

@@ -1727,13 +1727,17 @@ Preserve every body occurrence and ordered sibling/root, including
 empty/duplicate names and sections, unused/repeated classes, forward or
 unresolved selectors and empty common assignments. Do not sort, merge or remove
 them: class accumulation, resets, order or parentage can change. Swapping two
-`classDef` statements of one class changes the SVG in every version that counts.
-Swapping two `title` lines changes the drawing in every version that counts.
-Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
-changes the accessible text in every version that counts. Print authored syntax
-rather than rebuilding it from the normalized Db.
+`classDef` statements of one class changes the drawing in 11.8.1. Swapping two
+`classDef` statements of one class that set the same property changes the
+drawing in every version that counts. Swapping two `title` lines changes the
+drawing in every version that counts. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
+version that counts. Print authored syntax rather than rebuilding it from the
+normalized Db.
 
 [fixture: treemap/source-order/repetitions]
+
+[fixture: treemap/source-order/same-property-class-definitions]
 
 [fixture: treemap/source-order/names-and-selectors]
 

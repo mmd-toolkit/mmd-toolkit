@@ -280,8 +280,9 @@ gitGraph
 12.3.0 で図が変わります。
 `commit`、`branch`、`merge`、`cherry-pick` の文 2 つを入れ替えると、
 対象にするどの版でも図が変わります。
-`cherry-pick` のオプション 2 つを入れ替えると、
-対象にするどの版でも SVG が変わります。
+`cherry-pick` の `tag` オプション 2 つ、
+または `id` オプション 2 つを入れ替えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
 `accTitle` 行 2 つ、`accDescr` 行 2 つ、
 または `accDescr` ブロック 2 つを入れ替えると、
 対象にするどの版でもアクセシビリティのテキストが変わります。
@@ -298,6 +299,8 @@ gitGraph
 [fixture: gitgraph/order-and-repetitions/order-statements-branch]
 [fixture: gitgraph/order-and-repetitions/order-statements-merge]
 [fixture: gitgraph/order-and-repetitions/order-statements-cherry-pick]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-tags]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 入力（エスケープ表記）: `"gitGraph\ncommit tag:\"x\" tag:\"x\"\n"`
 
@@ -505,8 +508,9 @@ gitGraph
 
 cherry-pick の id・parent・tag を原順序で残し、
 通常の操作語とコロンの空白規則を適用します。
-`cherry-pick` のオプション 2 つを入れ替えると、
-対象にするどの版でも SVG が変わります。
+`cherry-pick` の `tag` オプション 2 つ、
+または `id` オプション 2 つを入れ替えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
 上書き前の不正参照、空 parent、反復や空の tag も残します。
 `id` は元コミットを指し、空 tag の削除は既定 tag を復活させ描画を変えます。
 マージ元のコミットの `parent` の条件は受理側の責務です。
@@ -518,6 +522,8 @@ cherry-pick の id・parent・tag を原順序で残し、
 [corpus fixture: gitgraph/gram-cherry-pick-tags]
 [corpus fixture: gitgraph/db-overwritten-invalid-source]
 [corpus fixture: gitgraph/db-cherry-pick-only-empty-tags]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-tags]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 入力（エスケープ表記）:
 `"gitGraph\ncommit id:\"A\"\nbranch b\ncommit id:\"B\"\ncheckout main\ncherry-pick tag:\"x\"id:\"B\"parent:\"A\"tag:\"\"\n"`

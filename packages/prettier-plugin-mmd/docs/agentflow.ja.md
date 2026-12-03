@@ -15,8 +15,10 @@ English version: [agentflow.md](./agentflow.md)
 - 最上位のリンク番号を指定した 2 つの `linkStyle` 文
 - 最上位の 2 つの `linkStyle default` 文
 
-最上位の 2 つの `style` 文、または最上位の 2 つの `classDef` 文を入れ替えると、
-対象にするどの版でも SVG が変わります。
+同じノードの同じ性質を指定する、最上位の 2 つの `style` 文、
+または同じ class の同じ性質を指定する、
+最上位の 2 つの `classDef` 文を入れ替えると、
+対象にするどの版でも図が変わります。
 2 つの `accTitle` 行、2 つの `accDescr` 行、
 または 2 つの `accDescr` ブロックを入れ替えると、
 対象にするどの版でもアクセシビリティのテキストが変わります。
@@ -24,6 +26,9 @@ English version: [agentflow.md](./agentflow.md)
 入力は末尾改行の有無と空白が見えるよう、エスケープしたJSON文字列で示します。
 出力のコードブロックは固定fixtureの内容です。
 Unicodeと制御文字のケースはテストのエスケープした文字列に置きます。
+
+[fixture: single-space-gaps/same-property-style-statements]
+[fixture: single-space-gaps/same-property-classdef-statements]
 
 整形は構文修復ではありません。
 解析失敗はSyntaxErrorとし、Markdownではホストへ処理を返します。
@@ -152,9 +157,9 @@ flowchartの [字下げ](./flowchart.ja.md#字下げ) と
 - 2 つの `linkStyle default` 文
 - 2 つの `direction` 文
 
-1 つの `flow` 内の 2 つの `style` 文、
-または 2 つの `classDef` 文を入れ替えると、
-対象にするどの版でも SVG が変わります。
+1 つの `flow` 内の、同じノードの同じ性質を指定する 2 つの `style` 文、
+または同じ class の同じ性質を指定する 2 つの `classDef` 文を入れ替えると、
+対象にするどの版でも図が変わります。
 1 つの `flow` 内の 2 つの `accTitle` 行、2 つの `accDescr` 行、
 または 2 つの `accDescr` ブロックを入れ替えると、
 対象にするどの版でもアクセシビリティのテキストが変わります。
@@ -166,6 +171,8 @@ LFを名前へ取り込まず、endの後のセミコロンは親の本文の独
 [fixture: containers/containers-empty] [fixture: containers/containers-one-line]
 [fixture: containers/end-name-not-greedy]
 [fixture: containers/global-flatten-unsafe]
+[fixture: containers/same-property-style-statements-in-flow]
+[fixture: containers/same-property-classdef-statements-in-flow]
 
 flow のタイトルの中の空白とタブの連なりは、空白 1 つにして印字します。
 ただし、Markdown 文字列、データブロックがある flow（`F@{ view: "collapsed" }`。
@@ -683,10 +690,10 @@ tooltipの前の必須の空白1文字の隙間は決して揃えません。
 この1文字として使うタブも保ちます。
 ディレクティブを挟む最初のstyleの先頭空白、空のstyleリスト項目、
 classDefのエスケープしたコンマ、順序と反復を保ちます。
-`style` のリスト内の 2 つのスタイル、`classDef` のリスト内の 2 つのスタイル、
-番号付き `linkStyle` のリスト内の 2 つのスタイル、
-または `linkStyle default` のリスト内の 2 つのスタイルを入れ替えると、
-対象にするどの版でも SVG が変わります。
+`style` のリスト、`classDef` のリスト、番号付き `linkStyle` のリスト、
+または `linkStyle default` のリストの中で、
+同じ性質を指定する 2 つのスタイルを入れ替えると、
+対象にするどの版でも図が変わります。
 最初のstyleの空白は、flowchart と同じには揃えません。
 各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
 後ろに空白を 1 つ置きます。
@@ -695,6 +702,10 @@ classDefのエスケープしたコンマ、順序と反復を保ちます。
 `style A fill: #f00, stroke: #333` になります。
 
 [fixture: single-space-gaps/style-colon-spaced]
+[fixture: single-space-gaps/same-property-style-list]
+[fixture: single-space-gaps/same-property-classdef-list]
+[fixture: single-space-gaps/same-property-link-style-list]
+[fixture: single-space-gaps/same-property-link-style-default-list]
 
 スタイルの語と語の間の空白とタブの連続は、空白 1 つで印字し、
 語と語の間に空白があるかどうかは、書かれたまま残します。

@@ -1053,13 +1053,15 @@ stays as written: directives in the dash gap, quoted or escaped commas, empty
 string components, functions, order and repetition, except that a run of spaces
 and tabs between its words is printed as one space: `style A --  color:red` is
 printed `style A -- color: red`, and `translate(1  2)` is printed
-`translate(1 2)`. Swapping two declarations of a `style` statement or two
-declarations of a `classDef` statement changes the SVG in every version that
-counts. Swapping two value components of one declaration changes the drawing in
-every version that counts. A run inside a string, a comment, or the parentheses
-of `url(`, and the escape after a backslash, stay as written.
+`translate(1 2)`. Swapping two declarations that set the same property in a
+`style` statement or in a `classDef` statement changes the drawing in every
+version that counts. Swapping two value components of one declaration changes
+the drawing in every version that counts. A run inside a string, a comment, or
+the parentheses of `url(`, and the escape after a backslash, stay as written.
 
-[fixture: classes-and-styles/css-name-multiline-directive]
+[fixture: classes-and-styles/css-name-multiline-directive] [fixture:
+classes-and-styles/declaration-order-and-repetition] [fixture:
+classes-and-styles/same-property-classdef-declarations]
 
 Only exterior HWS after the last component can disappear; prefixes with kept
 semicolons, a comment or a directive inside the statement, before the end of its

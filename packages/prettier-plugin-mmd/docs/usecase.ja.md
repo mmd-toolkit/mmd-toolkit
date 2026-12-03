@@ -1155,14 +1155,16 @@ mermaid.js は `stroke:` だけでその矢印の先端を着色するため、
 （[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)）。
 `style A --  color:red` は `style A -- color: red` と印字し、
 `translate(1  2)` は `translate(1 2)` と印字します。
-一つの `style` 文の 2 つの宣言、
-または一つの `classDef` 文の 2 つの宣言を入れ替えると、
-対象にするどの版でも SVG が変わります。
+一つの `style` 文、または一つの `classDef` 文の中で、
+同じ性質を指定する 2 つの宣言を入れ替えると、
+対象にするどの版でも図が変わります。
 一つの宣言の 2 つの値の成分を入れ替えると、対象にするどの版でも図が変わります。
 文字列、コメント、`url(` の括弧の中の連続と、
 バックスラッシュの後ろのエスケープは、書かれたまま残します。
 
 [fixture: classes-and-styles/css-name-multiline-directive]
+[fixture: classes-and-styles/declaration-order-and-repetition]
+[fixture: classes-and-styles/same-property-classdef-declarations]
 
 最後の成分の後ろの外側の水平空白だけが消えることがあります。
 保持するセミコロンを含む接頭部、

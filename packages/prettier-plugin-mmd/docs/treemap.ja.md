@@ -1774,8 +1774,9 @@ treemap
 空や重複した名と section、未使用や再定義された class、前方や未解決の selector、
 共通の空代入も残します。
 class の蓄積、リセット、順序、親子を変えうるため、sort、統合、削除はしません。
-同じ class の 2 つの `classDef` を入れ替えると、
-対象にするどの版でも SVG が変わります。
+同じ class の 2 つの `classDef` を入れ替えると、11.8.1 で図が変わります。
+同じ class の同じ性質を指定する 2 つの `classDef` を入れ替えると、
+対象にするどの版でも図が変わります。
 2 つの `title` 行を入れ替えると、対象にするどの版でも図が変わります。
 2 つの `accTitle` 行、2 つの `accDescr` 行、
 または 2 つの `accDescr` ブロックを入れ替えると、
@@ -1783,6 +1784,8 @@ class の蓄積、リセット、順序、親子を変えうるため、sort、�
 正規化した Db から再構築せず、作者の構文を印字します。
 
 [fixture: treemap/source-order/repetitions]
+
+[fixture: treemap/source-order/same-property-class-definitions]
 
 [fixture: treemap/source-order/names-and-selectors]
 

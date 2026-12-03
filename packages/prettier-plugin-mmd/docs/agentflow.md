@@ -15,13 +15,18 @@ drawing in every version that counts:
 - swapping two top-level `linkStyle` statements with link numbers
 - swapping two top-level `linkStyle default` statements
 
-Swapping two top-level `style` statements or two top-level `classDef` statements
-changes the SVG in every version that counts. Swapping two `accTitle` lines, two
-`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
-version that counts. Shared flowchart rules are linked with their reasons; the
-differences below belong to Agentflow. Inputs are shown as escaped JSON strings
-so missing final newlines and padding stay visible. Output blocks copy the fixed
-fixtures. Unicode/control cases use escaped test strings.
+Swapping two top-level `style` statements that set the same property of one
+node, or two top-level `classDef` statements of one class that set the same
+property, changes the drawing in every version that counts. Swapping two
+`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts. Shared flowchart rules are linked
+with their reasons; the differences below belong to Agentflow. Inputs are shown
+as escaped JSON strings so missing final newlines and padding stay visible.
+Output blocks copy the fixed fixtures. Unicode/control cases use escaped test
+strings.
+
+[fixture: single-space-gaps/same-property-style-statements] [fixture:
+single-space-gaps/same-property-classdef-statements]
 
 Formatting is not syntax repair: parser failures report `SyntaxError`, and
 Markdown declines their payload to its host. Accepted divergences follow their
@@ -139,9 +144,10 @@ inside one `flow` change the drawing in every version that counts:
 - swapping two `linkStyle default` statements
 - swapping two `direction` statements
 
-Swapping two `style` statements or two `classDef` statements inside one `flow`
-changes the SVG in every version that counts. Swapping two `accTitle` lines, two
-`accDescr` lines, or two `accDescr` blocks inside one `flow` changes the
+Swapping two `style` statements that set the same property of one node, or two
+`classDef` statements of one class that set the same property, inside one `flow`
+changes the drawing in every version that counts. Swapping two `accTitle` lines,
+two `accDescr` lines, or two `accDescr` blocks inside one `flow` changes the
 accessible text in every version that counts. Globals affect membership despite
 emitting no container, so they remain blocks. Never manufacture a name or data.
 Agentflow end/global consume only ASCII spaces/tabs; they do not absorb LF into
@@ -150,7 +156,9 @@ depth.
 
 [fixture: containers/containers-empty] [fixture: containers/containers-one-line]
 [fixture: containers/end-name-not-greedy] [fixture:
-containers/global-flatten-unsafe]
+containers/global-flatten-unsafe] [fixture:
+containers/same-property-style-statements-in-flow] [fixture:
+containers/same-property-classdef-statements-in-flow]
 
 A run of spaces and tabs in the title of a flow is printed as one space, except
 in a markdown string, in a flow with a data block (`F@{ view: "collapsed" }`;
@@ -683,16 +691,20 @@ before tooltips. The grammar consumes exactly one whitespace character;
 following whitespace is value text, and a second character where a token is
 expected can reject. Tabs used as that character remain tabs. Preserve
 first-style leading whitespace even across directives, empty style-list items,
-escaped classDef commas, order and repetition. Swapping two styles in a `style`
-list, two styles in a `classDef` list, two styles in a numbered `linkStyle`
-list, or two styles in a `linkStyle default` list changes the SVG in every
-version that counts. The first-style whitespace does not collapse as in
-flowchart. Each style has no whitespace before its first `:` and one space after
-it where the value is not empty. The `,` between styles has no whitespace before
-it and one space after it: `style A fill :#f00,stroke:  #333` is printed
+escaped classDef commas, order and repetition. Swapping two styles that set the
+same property in a `style` list, in a `classDef` list, in a numbered `linkStyle`
+list, or in a `linkStyle default` list changes the drawing in every version that
+counts. The first-style whitespace does not collapse as in flowchart. Each style
+has no whitespace before its first `:` and one space after it where the value is
+not empty. The `,` between styles has no whitespace before it and one space
+after it: `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`.
 
-[fixture: single-space-gaps/style-colon-spaced]
+[fixture: single-space-gaps/style-colon-spaced] [fixture:
+single-space-gaps/same-property-style-list] [fixture:
+single-space-gaps/same-property-classdef-list] [fixture:
+single-space-gaps/same-property-link-style-list] [fixture:
+single-space-gaps/same-property-link-style-default-list]
 
 A run of spaces and tabs between the words of a style is printed as one space,
 and whether whitespace stands between two words stays as written: a run inside a

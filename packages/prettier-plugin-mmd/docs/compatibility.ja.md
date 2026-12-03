@@ -10391,7 +10391,8 @@ usecase は書かれた AST に従います。
 - 2 つの `direction` 文
 - 2 つの `class` 代入
 
-2 つの `style` 文を入れ替えると、対象にするどの版でも SVG が変わります。
+同じノードの同じ性質を指定する 2 つの `style` 文を入れ替えると、
+対象にするどの版でも図が変わります。
 2 つの `accTitle` 行、2 つの `accDescr` 行、
 または 2 つの `accDescr` ブロックを入れ替えると、
 対象にするどの版でもアクセシビリティのテキストが変わります。
@@ -10401,6 +10402,7 @@ usecase は書かれた AST に従います。
 [usecase の規則](./usecase.ja.md)を参照してください。
 
 [fixture: usecase/multiline-values-and-order/repeated-order]
+[fixture: usecase/classes-and-styles/same-property-style-statements]
 
 [fixture: usecase/arrow-id-boundaries/circle-prefix-suffixes]
 [fixture: usecase/indentation/indent-zero]
@@ -10645,8 +10647,9 @@ pie のコーパスは、受理と Db の読みを仕様が定める、印付き
 2 つの `commit` 文、2 つの `branch` 宣言、2 つの `merge` 文、
 または 2 つの `cherry-pick` 文を入れ替えると、
 対象にするどの版でも図が変わります。
-`cherry-pick` の 2 つのオプションを入れ替えると、
-対象にするどの版でも SVG が変わります。
+`cherry-pick` の 2 つの `tag` オプション、
+または 2 つの `id` オプションを入れ替えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
 2 つの `title` 代入を入れ替えると、11.7.0、11.17.2、12.0.0、
 12.3.0 で図が変わります。
 2 つの `accTitle` 行、2 つの `accDescr` 行、
@@ -10677,6 +10680,8 @@ cherry-pick の空のタグは既定のタグを抑止することがあり、
 [fixture: gitgraph/order-and-repetitions/order-statements-branch]
 [fixture: gitgraph/order-and-repetitions/order-statements-merge]
 [fixture: gitgraph/order-and-repetitions/order-statements-cherry-pick]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-tags]
+[fixture: gitgraph/order-and-repetitions/order-cherry-pick-ids]
 
 `GitgraphIgnoredText` は図固有の隠れた YAML/`DIRECTIVE` を保持し、
 実フロントマターと大域的なディレクティブとは別です。
@@ -11180,7 +11185,9 @@ treemap で対象にする版で同じに描かれました。
 class style は内部と末尾の余白を含め、作者の値全体として保ちます。
 CSS としては整形しません。
 class の再定義、空代入、未解決の selector、元順を保ちます。
-2 つのクラス定義を入れ替えると、対象にするどの版でも SVG が変わります。
+同じ class の 2 つのクラス定義を入れ替えると、11.8.1 で図が変わります。
+同じ class の同じ性質を指定する 2 つのクラス定義を入れ替えると、
+対象にするどの版でも図が変わります。
 2 つの `title` 代入を入れ替えると、対象にするどの版でも図が変わります。
 2 つの `accTitle` 行、2 つの `accDescr` 行、
 または 2 つの `accDescr` ブロックを入れ替えると、
@@ -11193,6 +11200,7 @@ class の再定義、空代入、未解決の selector、元順を保ちます�
 [fixture: treemap/names/quotes] [fixture: treemap/names/physical-columns]
 [fixture: treemap/styles/written] [fixture: treemap/styles/trailing]
 [fixture: treemap/source-order/repetitions]
+[fixture: treemap/source-order/same-property-class-definitions]
 [fixture: treemap/accessibility-lines/title-padding]
 [fixture: treemap/description-blocks/continuation]
 [fixture: treemap/semicolons/protected-class-column]
