@@ -1073,16 +1073,12 @@ tf 01 evt Alpha
 
 Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
-text. EM_ACC_TITLE and EM_ACC_DESCR include some of these parts in their values:
-`eventmodeling   accDescr: A` and `eventmodeling accDescr: A` have different
-accessible text in every version that counts, so that padding stays as a part of
-the value. The padding between the header and an `accTitle` stays as written.
-The padding after the colon and at the end of an `accTitle` or `accDescr` line
-is part of the value too: the versions that were run draw other accessibility
-text, in the `<title>` or the `<desc>` of the SVG, with and without it, so it
-stays. For the `accTitle` line with a space and a tab before `:`, that gap
-stays, since every version of mermaid.js that counts draws different
-accessibility text when the gap is removed (see
+text. The padding between the header and an `accDescr` stays as written. The
+padding between the header and an `accTitle` stays as written. The padding after
+the colon and at the end of an `accTitle` or `accDescr` line stays as written.
+For the `accTitle` line with a space and a tab before `:`, that gap stays, since
+every version of mermaid.js that counts draws different accessibility text when
+the gap is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An empty payload is still a nonempty terminal; the colon form is not converted
 into a description block. LS/PS inside line values remain content.
@@ -1710,8 +1706,7 @@ and [requirement](./requirement.md#whitespace-between-tokens) and
 line. Decide by ownership rather than trimming every physical line. Keep
 metadata values and prefixes, data interiors apart from the permitted margin
 adjustment, comment/directive tails, hidden/data closing boundaries and
-protected stretches; removing the spaces and tabs at the end of the `accTitle`
-value changes the accessible text in every version that counts.
+protected stretches.
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 

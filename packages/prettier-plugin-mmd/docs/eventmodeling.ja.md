@@ -1110,15 +1110,9 @@ tf 01 evt Alpha
 
 アクセシビリティの行形式は前置空白、キーワードとコロンの間、
 コロン後と末尾の空白、空本文、引用符、波括弧風のテキストを保ちます。
-`EM_ACC_TITLE` と `EM_ACC_DESCR` は、これらの一部を値に含みます。
-`eventmodeling   accDescr: A` と `eventmodeling accDescr: A` では、
-対象にするすべての版でアクセシビリティのテキストが違うので、
-その空白は値の一部として残します。
+見出しと `accDescr` の間の空白は、書かれたまま残します。
 見出しと `accTitle` の間の空白は、書かれたまま残します。
-コロンの後と、`accTitle` や `accDescr` の行末の空白も、値の一部です。
-走らせた版は、
-その有無で SVG の `<title>` や `<desc>`
-のアクセシビリティのテキストを違って描くので、残します。
+コロンの後と、`accTitle` や `accDescr` の行末の空白は、書かれたまま残します。
 `accTitle` と `:` の間が空白 1 個とタブ 1 個のときは、その隙間を保ちます。
 対象にする版の mermaid.js のすべてが、
 隙間をなくすとアクセシビリティのテキストを違って描くためです。
@@ -1753,8 +1747,6 @@ Prettier は、JavaScript、CSS、YAML で、行末に空白を印字しませ�
 メタデータの値と前置部分、許容した余白変更以外の data 内部、
 コメント・ディレクティブの末尾、隠れた形・data の閉じの境界、保護区間は、
 書かれたまま保ちます。
-`accTitle` の値の末尾の空白とタブを除くと、
-対象にするどの版でもアクセシビリティのテキストが変わります。
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
