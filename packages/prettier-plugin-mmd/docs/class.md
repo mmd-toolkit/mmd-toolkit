@@ -127,11 +127,9 @@ same members.
 
 An empty body, with nothing but whitespace between its braces, is printed as
 `{ }` on the line of the class, however it is written: `{}`, `{   }`, and braces
-on two lines all declare the class without members. Rule 1 would print `{}`, as
-Prettier prints `x = { }` as `x = {}`
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), but some of the
-versions of mermaid.js that count reject `class A {}`, and every one of them
-accepts `class A { }`, so the printed form is `{ }` (see
+on two lines all declare the class without members. Some of the versions of
+mermaid.js that count reject `class A {}`, and every one of them accepts
+`class A { }`, so the printed form is `{ }` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: member-bodies/empty-unified] [fixture:
@@ -349,9 +347,10 @@ A directive in the gap is placed as under [Directives](#directives).
 
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
-The annotation line in a body is not an annotation of this kind: its text is
-part of the Db, and it stays as written (see [Member lines](#member-lines)). A
-U+2028 or U+2029 stays where it is.
+The annotation line in a body is not an annotation of this kind: it stays as
+written because removing its inner margins changes the drawing in every version
+that counts, also with the layout `dagre` in 12.0.0 and 12.3.0 (see
+[Member lines](#member-lines)). A U+2028 or U+2029 stays where it is.
 
 [test: U+2028 before the `<<` of a class annotation]
 
@@ -565,11 +564,8 @@ A style that starts with the `:` is printed as any other: one space after the
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 
 U+2028 and U+2029 after the `}` that closes a class body or a namespace are
-whitespace to mermaid.js. No rule gives them a form at the end of a line:
-Prettier reads them as a line break in JavaScript and keeps them in YAML and
-Markdown. The released version drops them with the whitespace at the end of the
-line (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+whitespace to mermaid.js. The formatter drops them with the whitespace at the
+end of the line.
 
 [test: U+2029 after the `}` of a class body] [test: U+2028 after the `}` of a
 namespace]
@@ -646,11 +642,10 @@ A U+2028 or U+2029 between them stays where it is.
 between the parentheses of a blank class callback]
 
 Arguments with a comment line or a directive among them are printed as written
-through the `)`: the whitespace before the `)` is part of the arguments in the
-Db, so a comment line before the `)` must not indent it.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written: the arguments are a value that spreads over several lines, whose text
-stays as written, as the text inside a template literal of JavaScript does.
+through the `)`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+keeps them as written: the arguments are a value that spreads over several
+lines, whose text stays as written, as the text inside a template literal of
+JavaScript does.
 
 [fixture: whitespace-between-tokens/callback-args-comment-line-kept] [fixture:
 whitespace-between-tokens/callback-name-kept] [fixture:
@@ -883,11 +878,16 @@ classDiagram
   A : -bar() int
 ```
 
-A label of only whitespace is kept with the whitespace after its `:`:
+A label of only whitespace is kept with the whitespace after its `:`, which
+stands at the end of its line, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would leave none:
+every version that counts rejects `A --> B :` and `A :` with nothing after the
+colon (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `A --> B : ` gives the relation an empty title, which `A --> B` does not have,
-and `A : ` adds the class A, while `A :` is rejected. The whitespace is at the
-end of a line, so the example is written as strings, in which `\n` is a line
-break: `"classDiagram\nA --> B : \nA :  \n"` is printed as
+and `A : ` adds the class A. The whitespace is at the end of a line, so the
+example is written as strings, in which `\n` is a line break:
+`"classDiagram\nA --> B : \nA :  \n"` is printed as
 `"classDiagram\n  A --> B : \n  A :  \n"` (the fixture `blank-kept` is in the
 [folder](../tests/fixtures/class/labels)).
 
@@ -1012,9 +1012,9 @@ classDiagram
 
 ### Generic types
 
-A generic type is kept as written, from its first `~` to its second: the
-whitespace between them is part of the type in the Db, so `List~ T ~` has the
-type `" T "`, written as a string, with a space on each side of the `T`.
+A generic type is kept as written, from its first `~` to its second: removing
+the spaces around `T` in `List~ T ~` changes the drawing in every version that
+counts, also with the layout `dagre` in 12.0.0 and 12.3.0.
 
 [fixture: generic-types/kept] [fixture: generic-types/class-with-body-kept]
 [fixture: generic-types/in-member-and-note-kept] [fixture:
@@ -1059,9 +1059,8 @@ A comment on a line of its own stands at the level of the statements around it,
 or of the member lines in a body, and its text is kept as written. The
 whitespace at the start of the text of a comment and the runs of whitespace
 inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.
@@ -1300,8 +1299,8 @@ value of a style; it is never shortened, and a text that is no color stays as
 written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 The exception for hexadecimal colors changes only their case. Shortening a color
-or changing text that is not a color changes the style text in mermaid.js's Db
-outside that exception, so those characters stay as written.
+or changing text that is not a color changes the SVG in every version that
+counts, so those characters stay as written.
 
 [corpus fixture: class/db-style-spaces]
 
@@ -1386,10 +1385,7 @@ a U+2028 or U+2029, which the printer puts on a line of its own
 comment on the next line), and so does the text of a body after its `{`, which
 the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
 `class Alpha {` and `Word %% c` on the next lines, while a name inside the body
-keeps its backquotes on a line with a comment, although
-[rule 3](./printed-form.md#3-a-spelling) gives a name on a line that holds a
-comment or a directive without backquotes, which the released version does not
-print.
+keeps its backquotes on a line with a comment.
 
 [fixture: quotes/name-before-a-body-with-a-comment-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-as-written]
@@ -1534,12 +1530,13 @@ only comments and directives can stand on the header line
 2, as if the statement stood on a line of its own, which is one level deeper
 than the 2 and 0 that rule 1 gives for a block that opens on the header line.
 Mermaid discards this indentation from the description. In an `accDescr` body,
-mermaid.js keeps spaces and tabs after text and before an interior line break in
-the description's Db text, so they stay as written. A string, a backquoted name,
+spaces and tabs after text and before an interior line break stay as written
+because removing them changes the accessible text in every version that counts,
+also with the layout `dagre` in 12.0.0 and 12.3.0. A string, a backquoted name,
 and a generic type written over several lines are kept as written too. Line
-feeds and indentation inside a note string or a backquoted class name are part
-of the note text or class name in mermaid.js's Db. Joining or reindenting those
-lines changes that text, so they stay as written.
+feeds inside a note string stay as written because joining the lines changes the
+drawing in every version that counts, also with the layout `dagre` in 12.0.0 and
+12.3.0; indentation inside a backquoted class name stays as written.
 
 [corpus fixture: class/lex-string-multi-line]
 
@@ -1547,6 +1544,7 @@ lines changes that text, so they stay as written.
 
 [fixture: multi-line-values/kept] [fixture:
 multi-line-values/block-on-header-line-directive-indented] [fixture:
+multi-line-values/block-on-header-line-comment-indented] [fixture:
 multi-line-values/block-text-on-opening-line-spaced] [fixture:
 multi-line-values/block-comment-line-kept] [fixture:
 multi-line-values/block-empty-line-kept] [fixture:
@@ -1590,9 +1588,9 @@ classDiagram
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1600,13 +1598,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops the other whitespace at the end of the last
+line of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -1731,15 +1725,12 @@ continuations and intervening trivia stand one level deeper.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 
-Whitespace inside values remains unchanged: a run of spaces inside the text of a
-note is part of the note in the Db (`note "a %%{init: {}}%% b"` has the text
-`a`, two spaces, and `b`), and a change of it is no kind of change of the Db
-that formatting may make (see
-[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-The whitespace before the first line break of each gap is retained; joining
-regions keep the whole statement as written. A `;` does not keep a statement
-over several lines from being joined: no `;` separates statements in a class
-diagram, and the first line of such a statement holds only its keyword, so
+Whitespace inside values remains unchanged, including a run of spaces inside the
+text of a note (`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and
+`b`). The whitespace before the first line break of each gap is retained;
+joining regions keep the whole statement as written. A `;` does not keep a
+statement over several lines from being joined: no `;` separates statements in a
+class diagram, and the first line of such a statement holds only its keyword, so
 joining its lines cannot change which `;` the line rule ignores. The colon after
 `accTitle` or `accDescr` gives a key its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary
