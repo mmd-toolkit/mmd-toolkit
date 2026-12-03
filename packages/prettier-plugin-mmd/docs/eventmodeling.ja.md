@@ -274,7 +274,8 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 必須の識別子がちょうど `title` のときは成立する境界を保ちます。
 普通の LF は継続行にし、隠れた形が消費する LF の後の空白は原文どおりです。
-前置の空白を加えると、必要な名前が `EM_TITLE` になる場合があります。
+隠れた形が消費する LF の後で必須の `title` の前に空白を加えると、
+対象にするどの版でも拒否されます。
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 
@@ -352,7 +353,8 @@ Prettier は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 所有する隙間の隠れた形形と注釈類は保ち、単一の参照名を修飾付きにしません。
-参照は識別子を 1 つだけ持ち、ドットと別の区間を付けた形は拒否されます。
+参照は識別子を 1 つだけ持ち、ドットと別の区間を付けた形は、
+対象にするどの版でも拒否されます。
 
 [fixture: eventmodeling/data-references/reference-padded]
 
@@ -1111,7 +1113,6 @@ tf 01 evt Alpha
 
 アクセシビリティの行形式は前置空白、キーワードとコロンの間、
 コロン後と末尾の空白、空本文、引用符、波括弧風のテキストを保ちます。
-`EM_ACC_TITLE` と `EM_ACC_DESCR` は、これらの一部を値に含みます。
 見出しと `accTitle` や `accDescr` の間の空白は、書かれたまま残します。
 コロンの後と、`accDescr` の行末の空白も、書かれたまま残します。
 `accTitle` の行末の空白は値の一部です。
@@ -1750,7 +1751,7 @@ Prettier は、JavaScript、CSS、YAML で、行末に空白を印字しませ�
 物理行ごとの両端の空白の除去ではなく所有ノードで判断します。
 メタデータの値と前置部分、許容した余白変更以外の data 内部、
 コメント・ディレクティブの末尾、隠れた形・data の閉じの境界、保護区間は、
-空白が内容や受理条件になりうるため保ちます。
+書かれたまま保ちます。
 
 [fixture: eventmodeling/trailing-whitespace/harmless-trailing-structure]
 
@@ -1861,7 +1862,8 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 ### Quotes
 
 印字処理は引用符を付けたり外したりしません。
-名前には引用符で囲む形がなく、`tf 01 evt "Alpha"` は拒否されます。
+名前には引用符で囲む形がなく、`tf 01 evt "Alpha"` は、
+対象にするどの版でも拒否されます。
 フレームのデータの本文（行内の波括弧の中か、
 `data` 宣言のブロック内）の引用符は、
 除くと対象にするどの版でも図が変わるので残します。

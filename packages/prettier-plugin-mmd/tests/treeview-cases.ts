@@ -609,6 +609,36 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
+    name: "treeview/line-terminators-and-unicode/unicode-space-start-u3000",
+    input: "treeView-beta\nR\n\u3000C\n",
+    output: "treeView-beta\n  R\n  \u3000C\n",
+    options: {},
+  },
+  {
+    name: "treeview/line-terminators-and-unicode/unicode-space-inside-nbsp",
+    input: "treeView-beta\nR\n  a\u00a0b\n",
+    output: "treeView-beta\n  R\n    a\u00a0b\n",
+    options: {},
+  },
+  {
+    name: "treeview/line-terminators-and-unicode/unicode-space-inside-u3000",
+    input: "treeView-beta\nR\n  a\u3000b\n",
+    output: "treeView-beta\n  R\n    a\u3000b\n",
+    options: {},
+  },
+  {
+    name: "treeview/line-terminators-and-unicode/unicode-space-end-nbsp",
+    input: "treeView-beta\nR\n  a\u00a0\n",
+    output: "treeView-beta\n  R\n    a\u00a0\n",
+    options: {},
+  },
+  {
+    name: "treeview/line-terminators-and-unicode/unicode-space-end-u3000",
+    input: "treeView-beta\nR\n  a\u3000\n",
+    output: "treeView-beta\n  R\n    a\u3000\n",
+    options: {},
+  },
+  {
     name: "treeview/line-terminators-and-unicode/eol-block-and-directive",
     input: "treeView-beta\r\naccDescr{A\r\n B}\r\nR%%{init: {\r\n}}%%\r\n",
     output: "treeView-beta\n  accDescr {A\n    B}\n  R%%{init: {\n}}%%\n",

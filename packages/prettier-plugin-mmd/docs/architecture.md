@@ -4218,10 +4218,11 @@ body}%%
 
 Reuse the shared consumed-LF and closing-padding rules: these boundaries decide
 whether the following statement has visible EOL. A statement suffix without
-closing padding needs one spare LF before its successor; EOF also ends a
-statement. Before `service following`, the space after
-`service space_suffix%%{}%%` stays, since every version of mermaid.js that
-counts rejects the same lines without that space (see
+closing padding needs one spare LF before its successor: removing that spare LF
+is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; EOF also ends a statement.
+Before `service following`, the space after `service space_suffix%%{}%%` stays,
+since every version of mermaid.js that counts rejects the same lines without
+that space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
