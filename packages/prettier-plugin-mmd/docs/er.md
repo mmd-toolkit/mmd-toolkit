@@ -1987,9 +1987,9 @@ next line goes on in the style: `classDef a fill:red `, a line break, and `A`
 define the style `fill:redA` and no entity A. So such a statement is kept as
 written, with the whitespace and the line that it takes, and the line stays at
 the column written: the form that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, with no
-whitespace at the end of the line, makes `A` an entity, which some of the
-versions that count draw (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, with no spaces
+or tabs at the end of the line, makes `A` an entity, which some of the versions
+that count draw (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Joining the two lines (`classDef a fill:red A`) would give the same Db and would
 show how mermaid.js reads them, but the printer does not interpret the
