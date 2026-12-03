@@ -35,6 +35,26 @@ Contents:
   difference.
 - A gitGraph `"commit-x"` and a block `<---x` kept for versions outside those
   that count.
+- "Leaving out the spaces and tabs at the end of a line of a description block
+  draws another description in every version that counts", in 16 places of the
+  rules documents of the diagram types and in compatibility.md. The text of the
+  `<desc>` differs, but the description that Chromium computes is `x y` in both
+  forms in every diagram type and version, so these reasons were taken out. A
+  no-break space or a U+3000 there does change the computed description, and a
+  run inside an `accTitle` changes the text that the tooltip shows in gantt,
+  journey, quadrant, sequence and use case, and in 10.9.8 in pie and gitGraph.
+- "Every version that counts" for an info hidden YAML closer that 10.9.8 does
+  not read, and the same for a timeline header form that 10.9.8 rejects. A
+  version that rejects the written form, or both forms, does not need the kept
+  form: the sentence says "some of the versions that count" and points to a row.
+- "The configured indentation of rule 1" (compatibility.md). The unit of one
+  level of indentation is the setting that the formatter follows, not a rule.
+- Sentences that name a rule, added in ER and requirement next to sentences of
+  the same section that already gave that rule for the same form: rule 1 for the
+  indentation, the body of a block, the blank lines, the comment lines, the
+  spacing of attributes, and, in the Japanese document of requirement, the comma
+  of a list of names and classes; rule 2 for an empty description block and for
+  the `;` at the end of a statement.
 - A flowchart `TB` judged on the default layout of 12.x only. ELK and dagre are
   both drawn for 12.x.
 - A rule 1 reason for a U+2028 or a no-break space at the end of a comment, and
