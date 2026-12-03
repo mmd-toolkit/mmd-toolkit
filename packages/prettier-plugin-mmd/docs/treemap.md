@@ -266,9 +266,7 @@ class name on lines of their own at column one separates the selector from the
 indented section or leaf it modifies. Join trivia-free marker/name newlines and
 add no spaces around `:::`: adding a space before the marker is rejected in
 every version that counts. Keep selector spelling and presence, including
-one-character and keyword-like identifiers. Removing the selector of a leaf or
-of a section, or replacing it with another class, changes the SVG in every
-version that counts, and changes the drawing too where the class has a style.
+one-character and keyword-like identifiers.
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -283,8 +281,6 @@ version that counts, and changes the drawing too where the class has a style.
 [fixture: treemap/selectors/keyword]
 
 [fixture: treemap/selectors/keyword-prefix]
-
-[fixture: treemap/selectors/styled-class]
 
 Input (escaped): `"treemap\n\"Section\"\n:::\nzz"`.
 
