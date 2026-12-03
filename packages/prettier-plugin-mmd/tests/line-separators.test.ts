@@ -40512,11 +40512,11 @@ describe("a text that ends with a directive after whitespace other than spaces a
  * Each example is a title of a diagram type of the table above other than
  * usecase, with a U+2028 or a U+2029 in the run before the last directive: it
  * is one space where no space or tab follows the last directive, and the line
- * stays as written where one does. A radar chart holds the cases (each
- * character, with and without the spaces after the directive), each of the
- * other types one example, and the last examples are the places around the
- * directive where another rule meets it (docs/compatibility.md, Texts after a
- * keyword that are drawn the same).
+ * stays as written where one does. Each type that the tests of the radar chart,
+ * the architecture diagram, and the Wardley map do not hold has one example,
+ * and the last examples are the places around the directive where another rule
+ * meets it (docs/compatibility.md, Texts after a keyword that are drawn the
+ * same).
  */
 const separatorBeforeDirectiveExamples: readonly (readonly [
   string,
@@ -40524,39 +40524,9 @@ const separatorBeforeDirectiveExamples: readonly (readonly [
   string,
 ])[] = [
   [
-    "radar title: U+2028 before the directive",
-    "radar-beta\ntitle T\u2028%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar title: U+2029 before the directive",
-    "radar-beta\ntitle T\u2029%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar title: U+2028 before the directive, two spaces after it",
-    "radar-beta\ntitle T\u2028%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2028%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar title: U+2029 before the directive, two spaces after it",
-    "radar-beta\ntitle T\u2029%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2029%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
     "pie title: U+2028 before the directive",
     'pie\ntitle T\u2028%%{x}%%\n"A": 1\n',
     'pie\n  title T %%{x}%%\n  "A": 1\n',
-  ],
-  [
-    "architecture title: U+2028 before the directive",
-    "architecture-beta\ntitle T\u2028%%{x}%%\nservice a(server)[A]\n",
-    "architecture-beta\n  title T %%{x}%%\n  service a(server)[A]\n",
-  ],
-  [
-    "wardley title: U+2028 before the directive",
-    "wardley-beta\ntitle T\u2028%%{x}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T %%{x}%%\n  component A [0.5, 0.5]\n",
   ],
   [
     "info title: U+2028 before the directive",
@@ -40667,34 +40637,14 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
       "radar-beta\n  title T  %%{init: {\u2029}}%%  \n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
-      "radar title: a directive that holds a line break after U+00A0",
-      "radar-beta\ntitle T\u00a0%%{init: {\n}}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {\n}}%%\n  axis a, b\n  curve c{1, 2}\n",
-    ],
-    [
       "radar title: a directive that holds a line break after U+00A0, with two spaces after it",
       "radar-beta\ntitle T\u00a0%%{init: {\n}}%%  \naxis a, b\ncurve c{1, 2}\n",
       "radar-beta\n  title T\u00a0%%{init: {\n}}%%  \n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
-      "radar title: a directive that holds a semicolon after U+00A0",
-      "radar-beta\ntitle T\u00a0%%{init: {a;b}}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {a;b}}%%\n  axis a, b\n  curve c{1, 2}\n",
-    ],
-    [
       "radar title: a directive that holds a semicolon after U+00A0, with two spaces after it",
       "radar-beta\ntitle T\u00a0%%{init: {a;b}}%%  \naxis a, b\ncurve c{1, 2}\n",
       "radar-beta\n  title T\u00a0%%{init: {a;b}}%%  \n  axis a, b\n  curve c{1, 2}\n",
-    ],
-    [
-      "radar title: a directive that holds a semicolon and a directive after it, a space between them",
-      "radar-beta\ntitle T  %%{init: {a;b}}%% %%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T  %%{init: {a;b}}%% %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
-    ],
-    [
-      "radar title: a directive that holds a semicolon and a directive that touches it",
-      "radar-beta\ntitle T  %%{init: {a;b}}%%%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{init: {a;b}}%%%%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
       "radar title: a directive, a space, and a directive that holds a semicolon",
@@ -40736,26 +40686,6 @@ const wardleyRailroadSemicolonExamples: readonly (readonly [
   string,
 ])[] = [
   [
-    "wardley title: two spaces before a directive that holds a semicolon",
-    "wardley-beta\ntitle T  %%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T  %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
-  ],
-  [
-    "wardley title: U+00A0 before a directive that holds a semicolon",
-    "wardley-beta\ntitle T\u00a0%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T\u00a0%%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
-  ],
-  [
-    "wardley title: U+2028 before a directive that holds a semicolon",
-    "wardley-beta\ntitle T\u2028%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
-  ],
-  [
-    "wardley title: U+2028 before a directive that holds a semicolon, with two spaces after it",
-    "wardley-beta\ntitle T\u2028%%{init: {a;b}}%%  \ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T\u2028%%{init: {a;b}}%%  \n  component A [0.5, 0.5]\n",
-  ],
-  [
     "wardley title: U+2028 and a space before a directive that holds a semicolon",
     "wardley-beta\ntitle T\u2028 %%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  title T\u2028 %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
@@ -40764,16 +40694,6 @@ const wardleyRailroadSemicolonExamples: readonly (readonly [
     "wardley title: U+00A0 and U+2028 before a directive that holds a semicolon",
     "wardley-beta\ntitle T\u00a0\u2028%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  title T %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
-  ],
-  [
-    "wardley title: a directive and a directive that holds a semicolon after it, a space between them",
-    "wardley-beta\ntitle T  %%{x}%%  %%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T  %%{x}%%  %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
-  ],
-  [
-    "wardley title: a directive that holds a semicolon and a directive that touches it",
-    "wardley-beta\ntitle T  %%{init: {a;b}}%%%%{x}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T  %%{init: {a;b}}%%%%{x}%%\n  component A [0.5, 0.5]\n",
   ],
   [
     "railroad title: U+00A0 before a directive that holds a semicolon",
@@ -47363,4 +47283,85 @@ describe("the gaps after the colon of a timeline event whose next text holds a s
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
+})
+
+/**
+ * Each example is a title of a diagram type of the table above, with a
+ * directive that holds a U+2028 or a U+2029 and that a `}%%` closes (the
+ * separator does not cut it): the line stays as written where spaces follow
+ * the directive, and the directive is an ordinary one where it is the last of
+ * the line, or touches the last, and nothing follows it. A radar chart,
+ * an architecture diagram, and a Wardley map hold the cases in the tests of
+ * their own types (docs/compatibility.md, Texts after a keyword that are drawn
+ * the same).
+ */
+const closedSeparatorDirectiveExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "pie title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'pie\ntitle T  %%{x\u2028y}%%  \n"A": 1\n',
+    'pie\n  title T  %%{x\u2028y}%%  \n  "A": 1\n',
+  ],
+  [
+    "packet title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'packet-beta\ntitle T  %%{x\u2028y}%%  \n0-7: "x"\n',
+    'packet-beta\n  title T  %%{x\u2028y}%%  \n  0-7: "x"\n',
+  ],
+  [
+    "gitGraph title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    "gitGraph\ntitle T  %%{x\u2028y}%%  \ncommit\n",
+    "gitGraph\n  title T  %%{x\u2028y}%%  \n  commit\n",
+  ],
+  [
+    "cynefin title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    "cynefin-beta\ntitle T  %%{x\u2028y}%%  \n",
+    "cynefin-beta\n  title T  %%{x\u2028y}%%  \n",
+  ],
+  [
+    "treemap title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'treemap\ntitle T  %%{x\u2028y}%%  \n"A": 1\n',
+    'treemap\ntitle T  %%{x\u2028y}%%  \n  "A": 1\n',
+  ],
+  [
+    "treeView title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'treeView-beta\ntitle T  %%{x\u2028y}%%  \n"R"\n',
+    'treeView-beta\n  title T  %%{x\u2028y}%%  \n  "R"\n',
+  ],
+  [
+    "info title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    "info\ntitle T  %%{x\u2028y}%%  \n",
+    "info\n  title T  %%{x\u2028y}%%  \n",
+  ],
+  [
+    "railroad title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'railroad-abnf-beta\ntitle T  %%{x\u2028y}%%  \nr = "a";\n',
+    'railroad-abnf-beta\n  title T  %%{x\u2028y}%%  \n  r = "a";\n',
+  ],
+  [
+    "pie title: a closed directive that holds a U+2028, two spaces before it and nothing after it",
+    'pie\ntitle T  %%{x\u2028y}%%\n"A": 1\n',
+    'pie\n  title T %%{x\u2028y}%%\n  "A": 1\n',
+  ],
+  [
+    "radar title: a closed directive that holds a U+2029, U+00A0 before it and nothing after it",
+    "radar-beta\ntitle T\u00a0%%{x\u2029y}%%\naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  title T %%{x\u2029y}%%\n  axis a, b\n  curve c{1, 2}\n",
+  ],
+  [
+    "radar title: a closed directive that holds a U+2028 and a directive that touches it, two spaces before them and nothing after them",
+    "radar-beta\ntitle T  %%{x\u2028y}%%%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  title T %%{x\u2028y}%%%%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
+  ],
+]
+
+describe("a directive that holds a U+2028 or U+2029 and that a closing follows ends a title", () => {
+  it.each(closedSeparatorDirectiveExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
 })

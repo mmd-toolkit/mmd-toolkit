@@ -2842,27 +2842,35 @@ and after the last of them, and in a usecase diagram where only whitespace
 stands there, a U+2028 or U+2029 included: `accTitle: T`, U+2028, and `%%{x}%%`
 is printed `accTitle: T %%{x}%%`. In the diagram types named here other than
 usecase, a U+2028 or a U+2029 in that run is the exception where no directive of
-the line has one inside it: it is printed as one space only where no space or
-tab follows the last directive and none separates two directives, and the line
-stays as written where one does. `title T`, U+2028, and `%%{x}%%` is printed
+the line is cut by one, as `%%{init: {`, a U+2028, and `}}%%` is cut, which
+leaves `}}%%` in the text: it is printed as one space only where no space or tab
+follows the last directive and none separates two directives, and the line stays
+as written where one does. `title T`, U+2028, and `%%{x}%%` is printed
 `title T %%{x}%%`, and the same line with two spaces after the directive is
 printed as it is. In the diagram types named here other than usecase, a
-directive that has a U+2028 or a U+2029 inside it keeps the line as written,
-wherever it stands in the line, and a directive that has a line break or a `;`
-inside it, when no directive of the line has a U+2028 or a U+2029 inside it,
-keeps the line as written where another directive follows it after a space or a
-tab; where none does, it leaves the line as printed above only where no space or
-tab follows the last directive, and keeps it as written where one does (see
+directive that a U+2028 or a U+2029 cuts keeps the line as written, wherever it
+stands in the line, and a directive that has a line break or a `;` inside it,
+when no directive of the line is cut by one, keeps the line as written where
+another directive follows it after a space or a tab; where none does, it leaves
+the line as printed above only where no space or tab follows the last directive,
+and keeps it as written where one does (see
 [Directives that hold a line break or a semicolon](#directives-that-hold-a-line-break-or-a-semicolon)):
 `title T`, U+00A0, and `%%{init: {a;b}}%%` is printed
 `title T %%{init: {a;b}}%%`, and the same line with two spaces after the
-directive is printed as it is. In a usecase diagram, where the last directive
-has a U+2028 or a U+2029 inside it, the run before the directives stays as
-written and the spaces and tabs after the last directive are left out:
-`accTitle: T`, U+00A0, `%%{init: {`, a U+2028, and `}}%%` is printed as it is.
-In the diagram types named here other than usecase, whitespace other than a
-space or a tab between two directives or after the last directive stays as
-written, with the spaces and tabs after it: `title T`, a space, `%%{x}%%`,
+directive is printed as it is. A directive that holds a U+2028 or a U+2029 and
+that a `}%%` closes, such as `%%{x`, a U+2028, and `y}%%`, is not cut by it. In
+the diagram types named here other than usecase, where no directive of the line
+is cut or holds a line break or a `;`, it keeps the line as written, as a cut
+one does, unless it is the last directive of the line, or touches it, and no
+space or tab follows: it is then an ordinary directive. `title T`, two spaces,
+and that directive is printed `title T %%{x`, a U+2028, and `y}%%`, and the same
+line with two spaces after the directive is printed as it is. In a usecase
+diagram, where a U+2028 or a U+2029 cuts the last directive, the run before the
+directives stays as written and the spaces and tabs after the last directive are
+left out: `accTitle: T`, U+00A0, `%%{init: {`, a U+2028, and `}}%%` is printed
+as it is. In the diagram types named here other than usecase, whitespace other
+than a space or a tab between two directives or after the last directive stays
+as written, with the spaces and tabs after it: `title T`, a space, `%%{x}%%`,
 U+00A0, `%%{y}%%`, and a space is printed as it is, and so is `title T`, a
 space, `%%{x}%%`, U+00A0, and a space. Directives that touch each other count as
 one directive: `title T`, U+00A0, `%%{x}%%`, and `%%{y}%%` is printed
@@ -2871,12 +2879,12 @@ run before a directive that another directive follows after a space or a tab
 keeps whitespace other than spaces and tabs as written, and so does U+0085,
 which is no whitespace to mermaid.js: `title T`, U+00A0, `%%{x}%%`, a space, and
 `%%{y}%%` is printed as it is. In a Wardley map and a railroad diagram, a
-directive that has a `;` inside it, when no directive of the line has a U+2028
-or a U+2029 inside it, instead keeps the line as written, wherever it stands in
-the line and whatever stands before and between the directives, but for a run
-before the directives that ends with a U+2028 or a U+2029, which is printed as
-said above for such a run: `title T`, U+00A0, and `%%{init: {a;b}}%%` is printed
-as it is.
+directive that has a `;` inside it, when no directive of the line is cut by a
+U+2028 or a U+2029, instead keeps the line as written, wherever it stands in the
+line and whatever stands before and between the directives, but for a run before
+the directives that ends with a U+2028 or a U+2029, which is printed as said
+above for such a run: `title T`, U+00A0, and `%%{init: {a;b}}%%` is printed as
+it is.
 
 The diagram types named here are those that this paragraph changes. mermaid.js
 draws the text of their lines the same with whitespace at its end as without it,
@@ -2892,16 +2900,20 @@ but a usecase diagram; with U+00A0 and U+3000 before a directive that holds a
 `;` or a line break, in the `title` of each type but a Wardley map, a railroad
 diagram, and a usecase diagram; with a U+00A0 and a U+2028 in one run before a
 directive that holds a `;` in the three lines of a Wardley map and a railroad
-diagram; with a U+00A0 or two spaces before a directive that holds a U+2028, and
-two spaces after it, in the two lines of a usecase diagram; with a U+00A0
-between two directives in a usecase diagram; and with two and three directives
-that touch each other, after a U+00A0, a U+3000, a tab and a U+00A0, or a U+2028
-(a usecase diagram only), in a pie chart, a radar chart, an info diagram, a
-treemap, and a usecase diagram, and after a U+2028 or a U+2029 in a pie chart, a
-radar chart, an info diagram, and a treemap. The Db and the SVG were the same,
-in all versions that accept the text; 10.9.8 rejects both texts of an info
-diagram and of the title of a gitGraph. A U+00A0 inside a title is drawn: the
-same texts differ there, in a pie chart and a radar chart.
+diagram; with a U+00A0 or two spaces before a directive that a U+2028 cuts, and
+two spaces after it, in the two lines of a usecase diagram; with U+00A0 or two
+spaces before a directive that holds a U+2028 or a U+2029 and that a `}%%`
+closes, nothing after it, in the `title` of each type but a usecase diagram, and
+in the `accTitle:` line of a usecase diagram, and the same directive before or
+after a directive that touches it, in a pie chart and a radar chart; with a
+U+00A0 between two directives in a usecase diagram; and with two and three
+directives that touch each other, after a U+00A0, a U+3000, a tab and a U+00A0,
+or a U+2028 (a usecase diagram only), in a pie chart, a radar chart, an info
+diagram, a treemap, and a usecase diagram, and after a U+2028 or a U+2029 in a
+pie chart, a radar chart, an info diagram, and a treemap. The Db and the SVG
+were the same, in all versions that accept the text; 10.9.8 rejects both texts
+of an info diagram and of the title of a gitGraph. A U+00A0 inside a title is
+drawn: the same texts differ there, in a pie chart and a radar chart.
 
 [test: radar title: U+00A0 before the directive] [test: architecture title:
 U+00A0 before the directive] [test: wardley title: U+00A0 before the directive]
@@ -2986,48 +2998,72 @@ usecase accTitle: U+00A0 before two directives that touch each other] [test:
 usecase accTitle: U+2028 before two directives that touch each other] [test:
 usecase accDescr: U+00A0 before three directives that touch each other] [test:
 usecase accTitle: a space, a directive, U+00A0, and two directives that touch
-each other] [test: radar title: U+2028 before the directive] [test: radar title:
-U+2029 before the directive] [test: radar title: U+2028 before the directive,
-two spaces after it] [test: radar title: U+2029 before the directive, two spaces
-after it] [test: pie title: U+2028 before the directive] [test: architecture
-title: U+2028 before the directive] [test: wardley title: U+2028 before the
-directive] [test: info title: U+2028 before the directive] [test: packet title:
-U+2028 before the directive] [test: gitGraph title: U+2028 before the directive]
-[test: treemap title: U+2028 before the directive] [test: treeView title: U+2028
-before the directive] [test: cynefin title: U+2028 before the directive] [test:
-railroad title: U+2028 before the directive] [test: pie title: U+2028 before two
-directives that touch each other] [test: radar title: U+2029 before three
-directives that touch each other] [test: pie title: U+2028 before two directives
-that touch each other, a tab after the last] [test: pie title: a space, U+2028,
-and a space before the directive] [test: pie title: U+00A0 and U+2028 before the
-directive] [test: pie title: a space, U+2028, and a space before the directive,
-two spaces after it] [test: pie title: U+2028 before the first of two
-directives, a space between them] [test: pie title: U+2028 between two
-directives] [test: radar title: a directive that holds a U+2028 after two
-spaces] [test: radar title: a directive that holds a U+2029 after two spaces,
-with two spaces after it] [test: radar title: a directive that holds a line
-break after U+00A0] [test: radar title: a directive that holds a line break
-after U+00A0, with two spaces after it] [test: radar title: a directive that
-holds a semicolon after U+00A0] [test: radar title: a directive that holds a
-semicolon after U+00A0, with two spaces after it] [test: radar title: a
-directive that holds a semicolon and a directive after it, a space between them]
-[test: radar title: a directive that holds a semicolon and a directive that
-touches it] [test: radar title: a directive, a space, and a directive that holds
-a semicolon] [test: radar title: a directive that holds a U+2028 and a directive
-after it, a space between them] [test: pie title: a directive that holds a
-semicolon after U+00A0] [test: wardley title: two spaces before a directive that
-holds a semicolon] [test: wardley title: U+00A0 before a directive that holds a
-semicolon] [test: wardley title: U+2028 before a directive that holds a
-semicolon] [test: wardley title: U+2028 before a directive that holds a
-semicolon, with two spaces after it] [test: wardley title: U+2028 and a space
-before a directive that holds a semicolon] [test: wardley title: U+00A0 and
-U+2028 before a directive that holds a semicolon] [test: wardley title: a
-directive and a directive that holds a semicolon after it, a space between them]
-[test: wardley title: a directive that holds a semicolon and a directive that
-touches it] [test: railroad title: U+00A0 before a directive that holds a
-semicolon] [test: usecase accTitle: U+00A0 before a directive that holds a
-U+2028] [test: usecase accTitle: U+00A0 before a directive that holds a U+2028,
-two spaces after it]
+each other] [test: pie title: U+2028 before the directive] [test: info title:
+U+2028 before the directive] [test: packet title: U+2028 before the directive]
+[test: gitGraph title: U+2028 before the directive] [test: treemap title: U+2028
+before the directive] [test: treeView title: U+2028 before the directive] [test:
+cynefin title: U+2028 before the directive] [test: railroad title: U+2028 before
+the directive] [test: pie title: U+2028 before two directives that touch each
+other] [test: radar title: U+2029 before three directives that touch each other]
+[test: pie title: U+2028 before two directives that touch each other, a tab
+after the last] [test: pie title: a space, U+2028, and a space before the
+directive] [test: pie title: U+00A0 and U+2028 before the directive] [test: pie
+title: a space, U+2028, and a space before the directive, two spaces after it]
+[test: pie title: U+2028 before the first of two directives, a space between
+them] [test: pie title: U+2028 between two directives] [test: radar title: a
+directive that holds a U+2028 after two spaces] [test: radar title: a directive
+that holds a U+2029 after two spaces, with two spaces after it] [test: radar
+title: a directive that holds a line break after U+00A0, with two spaces after
+it] [test: radar title: a directive that holds a semicolon after U+00A0, with
+two spaces after it] [test: radar title: a directive, a space, and a directive
+that holds a semicolon] [test: radar title: a directive that holds a U+2028 and
+a directive after it, a space between them] [test: pie title: a directive that
+holds a semicolon after U+00A0] [test: wardley title: U+2028 and a space before
+a directive that holds a semicolon] [test: wardley title: U+00A0 and U+2028
+before a directive that holds a semicolon] [test: railroad title: U+00A0 before
+a directive that holds a semicolon] [test: usecase accTitle: U+00A0 before a
+directive that holds a U+2028] [test: usecase accTitle: U+00A0 before a
+directive that holds a U+2028, two spaces after it] [test: U+2028 before the
+directive that ends a title of a radar chart] [test: U+2029 before the directive
+that ends a title of a radar chart] [test: a U+2028 before a directive that
+spaces follow, in a title of a radar chart] [test: a U+2028 before a directive
+that spaces follow, U+2029 before the first directive, in a title of a radar
+chart] [test: U+2028 before the directive that ends a title of an architecture
+diagram] [test: U+2028 before the directive that ends a title of a Wardley map]
+[test: a line break inside the directive that ends a title, a no-break space
+before it, of a radar chart] [test: a semicolon inside the directive that ends a
+title, a no-break space before it, of a radar chart] [test: a semicolon inside
+the first of two directives that end a title, a space between them, of a radar
+chart] [test: a semicolon inside the first of two directives that touch in a
+title, spaces before them, of a radar chart] [test: a semicolon inside the only
+directive that ends a title, spaces before it, of a Wardley map] [test: a
+semicolon inside the directive that ends a title, a no-break space before it, of
+a Wardley map] [test: a semicolon inside the directive that ends a title, U+2028
+before it, of a Wardley map] [test: a U+2028 before a directive that spaces
+follow, the first directive holds a `;` inside, in a title of a Wardley map]
+[test: a semicolon inside the last of two directives that end a title, spaces
+before both, of a Wardley map] [test: a semicolon inside the first of two
+directives that touch in a title, spaces before them, of a Wardley map] [test: a
+U+2028 inside the directive that ends a title, spaces before it, of a radar
+chart] [test: a U+2028 inside the directive that ends a title, spaces after it,
+of a radar chart] [test: a U+2028 inside the first of two directives that spaces
+separate, in a title of a radar chart] [test: a U+2028 inside the first of two
+directives that touch, spaces before them, in a title of a radar chart] [test:
+pie title: a closed directive that holds a U+2028, two spaces before it and two
+spaces after it] [test: packet title: a closed directive that holds a U+2028,
+two spaces before it and two spaces after it] [test: gitGraph title: a closed
+directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: cynefin title: a closed directive that holds a U+2028, two spaces before
+it and two spaces after it] [test: treemap title: a closed directive that holds
+a U+2028, two spaces before it and two spaces after it] [test: treeView title: a
+closed directive that holds a U+2028, two spaces before it and two spaces after
+it] [test: info title: a closed directive that holds a U+2028, two spaces before
+it and two spaces after it] [test: railroad title: a closed directive that holds
+a U+2028, two spaces before it and two spaces after it] [test: pie title: a
+closed directive that holds a U+2028, two spaces before it and nothing after it]
+[test: radar title: a closed directive that holds a U+2029, U+00A0 before it and
+nothing after it] [test: radar title: a closed directive that holds a U+2028 and
+a directive that touches it, two spaces before them and nothing after them]
 
 mermaid.js reads one whitespace character after the keyword and keeps the rest
 in the Db, so the Db of the printed text differs from the Db of the written
