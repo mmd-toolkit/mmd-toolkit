@@ -36,12 +36,13 @@ Contents:
 - A gitGraph `"commit-x"` and a block `<---x` kept for versions outside those
   that count.
 - "Leaving out the spaces and tabs at the end of a line of a description block
-  draws another description in every version that counts", in the rules
-  documents of 25 diagram types and in compatibility.md. The text of the
+  draws another description in every version that counts", in 16 places of the
+  rules documents of the diagram types and in compatibility.md. The text of the
   `<desc>` differs, but the description that Chromium computes is `x y` in both
   forms in every diagram type and version, so these reasons were taken out. A
   no-break space or a U+3000 there does change the computed description, and a
-  run inside an `accTitle` changes the text that the tooltip shows.
+  run inside an `accTitle` changes the text that the tooltip shows in gantt,
+  journey, quadrant, sequence and use case, and in 10.9.8 in pie and gitGraph.
 - "Every version that counts" for an info hidden YAML closer that 10.9.8 does
   not read, and the same for a timeline header form that 10.9.8 rejects. A
   version that rejects the written form, or both forms, does not need the kept
