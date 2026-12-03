@@ -4048,11 +4048,16 @@ markdown string stay as written.
 
 The names `"-a"` and `"direction"` in a flowchart, and `"-S"` and `"direction"`
 in a swimlane diagram, keep their quotes by the correction of
-[rule 3](./printed-form.md#3-a-spelling).
+[rule 3](./printed-form.md#3-a-spelling). So does a name with a `.` (`"a.b"`,
+`"a.b.c"`, `".a"`, `"a."`, `"Group a.b"`), in both: without the quotes, the dot
+looks like the separator of a path or like a stray mark, and the quotes show
+that it belongs to the name. mermaid.js reads both forms as the same name. A
+name with a `.` that is written without quotes stays without them.
 
 [fixture: quotes/subgraph-names-that-need-quotes] [fixture:
 quotes/swimlane-name-starting-with-dash] [fixture:
-quotes/swimlane-name-direction]
+quotes/swimlane-name-direction] [fixture: quotes/subgraph-names-with-dots]
+[fixture: quotes/swimlane-names-with-dots]
 
 A name that ends with `direction`, such as `"xdirection"` or `"my xdirection"`,
 stays in quotes whatever follows it: the lexer reads `direction`, white space (a

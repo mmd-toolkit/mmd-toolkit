@@ -4239,10 +4239,18 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 flowchart の名前 `"-a"` と `"direction"`、
 swimlane 図の名前 `"-S"` と `"direction"` は、
 [規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を残します。
+`.` を含む名前（`"a.b"`、`"a.b.c"`、`".a"`、`"a."`、`"Group a.b"`）も、
+flowchart と swimlane 図のどちらでも、同じ修正により引用符を残します。
+引用符がないと、点が経路の区切りか余計な記号に見え、引用符は、
+点が名前に属することを示すためです。
+mermaid.js はどちらの形も同じ名前として読みます。
+引用符なしで書かれた `.` を含む名前は、引用符なしのままです。
 
 [fixture: quotes/subgraph-names-that-need-quotes]
 [fixture: quotes/swimlane-name-starting-with-dash]
 [fixture: quotes/swimlane-name-direction]
+[fixture: quotes/subgraph-names-with-dots]
+[fixture: quotes/swimlane-names-with-dots]
 
 `direction` で終わる名前（`"xdirection"`、`"my xdirection"`）は、
 後に何が続いても引用符を残します。
