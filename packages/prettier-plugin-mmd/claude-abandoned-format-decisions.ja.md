@@ -459,7 +459,7 @@ venn、wardley、xychartである。
 
 ### D18. 通常の構造単位の間を ASCII の空白1つで区切るか
 
-20件の形があり、図種はagentflow、c4、class、cynefin、eventmodeling、flowchart、
+19件の形があり、図種はagentflow、c4、class、cynefin、eventmodeling、flowchart、
 gitgraph、requirement、state、swimlane、usecase、venn、wardleyである。
 
 | 図種                | 規則の文書                                                                                                                                                  | 書かれた形                                                                                         |
@@ -479,7 +479,6 @@ gitgraph、requirement、state、swimlane、usecase、venn、wardleyである。
 | usecase             | [JSON tables（usecase.ja.md）](./docs/usecase.ja.md#json-tables) 「外側の json と id の隙間、および class 」                                                | `usecase-beta\njson A @ {\"a\":1}\njson B @\t{ \"b\": 2 }:::data\njson C @   {\n\"c\": 3\n}\n`     |
 | usecase             | [Stereotypes（usecase.ja.md）](./docs/usecase.ja.md#stereotypes) 「`<<` の前に空白を 1 つ置き、区切りの内側には何も置きません。」                           | `usecase-beta\nA[a]<<R>>\n`                                                                        |
 | venn                | [Statements one per line（venn.ja.md）](./docs/venn.ja.md#statements-one-per-line) 「同じ行に残る文の間に空白があるときは、空白 1 つです。」                | `venn-beta\n  set A   style A fill : red\n text item`                                              |
-| wardley             | [セミコロンのラベル（wardley.ja.md）](./docs/wardley.ja.md#セミコロンのラベル) 「文法上のラベル開始 ; は前の部品に付け、 後ろは物理行」                     | `wardley-beta\nAlpha+' F  G\n\q '>Beta`                                                            |
 | wardley             | [装飾（wardley.ja.md）](./docs/wardley.ja.md#装飾) 「装飾の外側は空白 1 つ、括弧の内側は詰めます。」                                                        | `wardley-beta\ncomponent C [0.4, 0.5](build)\n`                                                    |
 | wardley             | [装飾（wardley.ja.md）](./docs/wardley.ja.md#装飾) 「装飾の外側は空白 1 つ、括弧の内側は詰めます。」                                                        | `wardley-beta\ncomponent C [0.4, 0.5](inertia)\n`                                                  |
 | wardley             | [セミコロンのラベル（wardley.ja.md）](./docs/wardley.ja.md#セミコロンのラベル) 「余白を足したり両端の空白を除いたりしません。」                             | `wardley-beta\nAlpha->Beta;label`                                                                  |

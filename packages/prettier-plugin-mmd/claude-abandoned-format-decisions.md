@@ -454,7 +454,7 @@ wardley, xychart.
 
 ### D18. Whether ordinary structural units use one separating ASCII space
 
-20 forms in agentflow, c4, class, cynefin, eventmodeling, flowchart, gitgraph,
+19 forms in agentflow, c4, class, cynefin, eventmodeling, flowchart, gitgraph,
 requirement, state, swimlane, usecase, venn, wardley.
 
 | Diagram             | Rules document                                                                                                                                                                           | Written form                                                                                       |
@@ -474,7 +474,6 @@ requirement, state, swimlane, usecase, venn, wardley.
 | usecase             | [JSON tables (usecase.md)](./docs/usecase.md#json-tables) "Format exterior json/id gaps and class suffixes; one ordinary gap precedes"                                                   | `usecase-beta\njson A @ {\"a\":1}\njson B @\t{ \"b\": 2 }:::data\njson C @   {\n\"c\": 3\n}\n`     |
 | usecase             | [Stereotypes (usecase.md)](./docs/usecase.md#stereotypes) "One space stands before the `<<`, and nothing stands inside the delimiters."                                                  | `usecase-beta\nA[a]<<R>>\n`                                                                        |
 | venn                | [Statements one per line (venn.md)](./docs/venn.md#statements-one-per-line) "Where whitespace stands between statements that stay together on a line, it is one space."                  | `venn-beta\n  set A   style A fill : red\n text item`                                              |
-| wardley             | [Semicolon labels (wardley.md)](./docs/wardley.md#semicolon-labels) "Attach the grammatical label-opening `;` to its preceding component and print"                                      | `wardley-beta\nAlpha+' F  G\n\q '>Beta`                                                            |
 | wardley             | [Semicolon labels (wardley.md)](./docs/wardley.md#semicolon-labels) "Do not add padding or trim it: ; followed by space is accepted with a"                                              | `wardley-beta\nAlpha->Beta;label`                                                                  |
 | wardley             | [Evolution (wardley.md)](./docs/wardley.md#evolution) "Attach @ on both sides and put one ordinary space around / and each stage arrow"                                                  | `wardley-beta\n  evolution A @ 0.2 -> B\n`                                                         |
 | wardley             | [Decorations (wardley.md)](./docs/wardley.md#decorations) "Separate decorations by one space and compact parenthesized interiors"                                                        | `wardley-beta\ncomponent C [0.4, 0.5](build)\n`                                                    |
