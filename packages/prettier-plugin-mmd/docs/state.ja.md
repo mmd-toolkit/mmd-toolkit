@@ -778,6 +778,7 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept]
 [fixture: whitespace-between-tokens/comma-kept]
+[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-kept]
 
 `,` の後ろの改行は結ぶので、
 `class A,` と次の行の `B c` は `class A, B c` になります。

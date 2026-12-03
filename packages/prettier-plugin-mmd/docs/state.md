@@ -732,7 +732,8 @@ counts, since the class attribute of the state `A` then lists the classes `,`
 and `B` in place of `,B`.
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept] [fixture:
-whitespace-between-tokens/comma-kept]
+whitespace-between-tokens/comma-kept] [fixture:
+whitespace-between-tokens/class-ids-spaces-after-comma-kept]
 
 A line break after the `,` is joined, so `class A,` and `B c` on the next line
 are printed `class A, B c`, and a directive before the `,` does not change that:
