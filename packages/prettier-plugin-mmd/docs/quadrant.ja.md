@@ -99,9 +99,11 @@ mermaid.js は、`;` で区切らない限り、1 行の 2 つの文を拒否し
 
 title、アクセシビリティのテキスト、説明ブロックの中の `;` は、
 テキストの文字なので残ります。
-`title T; quadrant-1 A` は 1 つの title です。
+`title T; quadrant-1 A` は 1 つの title で、その `;` を除くと、
+対象にするどの版でも図が変わります。
 `title T accDescr {}` のように title の中にある空の説明ブロックは、
-title の一部なので、title と一緒に残ります。
+title の一部で、title と一緒に残ります。
+そのブロックを独立した行へ移すと、対象にするどの版でも図が変わります。
 
 [fixture: statements-one-per-line/semicolon-in-a-title-is-text]
 [fixture: statements-one-per-line/semicolon-in-an-accessibility-text-is-text]
@@ -389,7 +391,7 @@ mermaid.js の文書は `-->` を 6 回書き、それより長い矢印はあ�
 
 矢印だけで、後ろにテキストのない軸（`x-axis L -->`）は、矢印を残し、
 前に空白 1 つを置きます。
-mermaid.js は `x-axis L` と別の軸として読むからです（左端のテキストは `L` と、
+矢印を除くと、対象にするどの版でも図が変わるからです（左端のテキストは `L` と、
 矢印の文字になります）。
 
 [fixture: axes/arrow-only]
@@ -544,9 +546,12 @@ Prettier がキーに続くコロンに印字する形にそろえます。
 
 `classDef` の後ろには、空白 1 つ、クラスの名前、空白 1 つ、スタイルを置き、
 スタイルは点のスタイルと同じに整えます。
-文法は、キーワードの後と名前の後の空白を 1 文字と数え、空白 1 つが唯一の形です。
-名前の後の空白は、木では最初のスタイルに属し、Db が落とします。
-2 つ以上あれば 1 つにします。
+11.7.0、11.17.2、12.0.0、12.3.0 版は、
+`classDef` の後ろの空白を除いた形を拒否します。
+名前と最初のスタイルは続く値なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が間に空白 1 つを置きます。
+Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
+空白が 2 つ以上あっても、11.7.0、11.17.2、12.0.0、12.3.0 は同じ図を描きます。
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs]

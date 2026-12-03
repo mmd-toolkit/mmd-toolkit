@@ -130,6 +130,7 @@ mermaid.js は引用符の隣の空白を拒否するので、文字列はコン
 空の欄は拒否されるので、空白 1 つにして印字します。
 空白の数は Db に入らず、1 つが欄を保つ最小だからです。
 空白だけの値が別の記録の前にあるときは、その空白で行が終わります。
+対象にするどの版も、その空白を除いた形を拒否します。
 
 [fixture: commas/spaces-only-field-is-one-space]
 [fixture: commas/spaces-only-value-before-another-record]
@@ -240,6 +241,7 @@ mermaid.js の文書の例では、始点と値はすべて引用符なしで、
 テキストが平易でない欄は、引用符を残します。
 引用符のない欄には書けないコンマや二重の引用符がある欄、改行、`;`、`#`、`%%`、
 その他の文字を含む欄、中に指令がある文字列です。
+対象にするどの版も、コンマを含む欄の引用符を除いた形を拒否します。
 
 [fixture: quotes/plain-text-without-quotes]
 [fixture: quotes/symbols-without-quotes]
