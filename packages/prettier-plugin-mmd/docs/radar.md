@@ -43,23 +43,15 @@ is printed `radar-beta%%{x}%%%%{y}%%:`. With no colon the spaces stay:
 are printed as under [Directives](./flowchart.md#directives): mermaid.js removes
 a directive before it reads the text, so a gap is printed as its ordinary rule
 prints it without the directive, and the directive stands after the space of
-that rule. The kind of the colon after a header is not plain from the steps of
-rule 1 (see [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)):
-it gives the header word no value, and in the printed form no text of its line
-follows it. So no kind is assumed for it, no rule gives the whitespace before
-it, and the forms above, which print nothing between the header word, a
-directive and the colon, stay as released until they are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Two directives in one gap touch each other in a flowchart, and the gap keeps
-whether it holds whitespace at the end of a line (`A %%{x}%% %%{y}%%` stays as
-written), but in it these are a question of the list of undecided forms (D50),
-so no rule gives the contact of two directives, and the released form stays
-until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-The colon stays before an unclosed directive too: `radar-beta:%%{x y`, a line
-break, and `axis North` stay as written, since mermaid.js takes the directive
-out with the line break after it and would read the header and `axis` as one
-word, and every version of mermaid.js that counts rejects that text (see
+that rule. For the kind of the colon after a header, see
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is). Nothing is
+printed between the header word, a directive and the colon. Two directives touch
+each other before a colon, and with no colon keep whether whitespace separates
+them, a run becoming one space. The colon stays before an unclosed directive
+too: `radar-beta:%%{x y`, a line break, and `axis North` stay as written, since
+mermaid.js takes the directive out with the line break after it and would read
+the header and `axis` as one word, and every version of mermaid.js that counts
+rejects that text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Hidden forms, global trivia and protected semicolon segments keep their source
 boundaries instead. Empty bodies remain empty.
@@ -597,13 +589,12 @@ one makes it ignore another (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Where a title
 has text and no directive stands before its text or inside it, and no U+2028 or
 U+2029 stands inside the text, the directives that end it are printed as
-follows, by what stands before them and after them, except for the undecided
-lines. A line with directives is undecided when, besides its directives, it
-holds a `;` outside a comment (also inside a directive), when it holds a `;`
-inside a comment and a U+2028 or U+2029, when a U+2028 or U+2029 stands inside
-or after its first directive, when a directive holds a line break, or when a
-line between it and the next statement holds a `;` inside a comment or a
-directive. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to
+follows, by what stands before them and after them, except for a line with
+directives in any of these cases: it holds a `;` outside a comment (also inside
+a directive); it holds a `;` inside a comment and a U+2028 or U+2029; a U+2028
+or U+2029 stands inside or after its first directive; a directive holds a line
+break; or a line between it and the next statement holds a `;` inside a comment
+or a directive. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to
 U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where item 6 splits a line, none of
 the other items applies to it:
 
@@ -655,9 +646,10 @@ the other items applies to it:
   directive inside its text stays as written too.
 
 Where a comment follows the last directive, no U+2028 or U+2029 stands between
-the text and the comment, the line is not undecided, and neither of items 7 and
-8 applies, a run of spaces and tabs before each directive and before the comment
-is printed as one space, also where the comment holds a `;` (see
+the text and the comment, none of the excluded cases above applies to the line,
+and neither of items 7 and 8 applies, a run of spaces and tabs before each
+directive and before the comment is printed as one space, also where the comment
+holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
@@ -665,47 +657,31 @@ before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
-at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items say what the released version prints for the gaps and the characters
-that the rules do not decide, and a form that the other diagram types print
-differently stays as it is until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+at the end of the line (item 1), as Prettier ends no line with whitespace.
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
-only, and the line is not undecided, the line stays as written if spaces or tabs
-follow the last directive, whether the end of the line or a comment comes after
-them, or if spaces or tabs stand between two directives, and item 3 does not
-apply to it; otherwise the other items print it as they print a line of any
-other text, so each run of spaces and tabs before a directive, the one after the
-keyword included, is one space.
+only, and none of the excluded cases above applies to the line, the line stays
+as written if spaces or tabs follow the last directive, whether the end of the
+line or a comment comes after them, or if spaces or tabs stand between two
+directives, and item 3 does not apply to it; otherwise the other items print it
+as they print a line of any other text, so each run of spaces and tabs before a
+directive, the one after the keyword included, is one space.
 
-The undecided lines are not stated: the output there depends on each character
-on each side of the `;` and of the U+2028 or U+2029, rule 1 names no mark for
-these gaps, and the diagram types do not print them alike. The forms that the
-released version prints there stay until they are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
-difference to it, so a line that holds one only there is not undecided, unless a
-line between it and the next statement holds a `;` inside a comment or a
-directive. The lines that make the formatter throw there are not stated.
+difference to it, so a line that holds one only there is printed under the items
+above, unless a line between it and the next statement holds a `;` inside a
+comment or a directive.
 
 Where the text of a title starts with a directive, or with directives that touch
 one another, after the one space or tab that follows the keyword, and the rest
 of the line holds no directive, comment, `;`, wide space, U+2028, or U+2029, and
-the line is not undecided, the spaces and tabs between the directives and the
-rest of the text are left out, with the spaces and tabs at the end of the line:
-`title %%{x}%%  T  ` is printed `title %%{x}%%T`, and
-`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%%%%{y}%%T`. mermaid.js
-removes the directives before it reads the text, and it draws the title without
-the whitespace at its start (see
+none of the excluded cases above applies to the line, the spaces and tabs
+between the directives and the rest of the text are left out, with the spaces
+and tabs at the end of the line: `title %%{x}%%  T  ` is printed
+`title %%{x}%%T`, and `title %%{x}%%%%{y}%%  T  ` is printed
+`title %%{x}%%%%{y}%%T`. mermaid.js removes the directives before it reads the
+text, and it draws the title without the whitespace at its start (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The other titles that hold a directive before their text are not stated: a
-directive that touches the keyword, a second whitespace character before the
-first directive, whitespace between two directives, and a directive, a comment,
-a `;`, a wide space, a U+2028, or a U+2029 elsewhere in the line, and the
-`accTitle:` and `accDescr:` lines whose text starts with a directive. The
-released version prints them as it prints them until they are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
 title/title-directives-end-tabs-dropped] [fixture:
@@ -2361,14 +2337,14 @@ removing one makes it ignore another (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Where a value
 has text and no directive stands before its text or inside it, and no U+2028 or
 U+2029 stands inside the text, the directives that end it are printed as
-follows, by what stands before them and after them, except for the undecided
-lines that the [title list](#title) states. A wide space is one of U+000B,
-U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF.
-Where a U+2028 or U+2029 stands before the directives and a comment follows the
-last one, a line that is not undecided is printed as under item 6 of the title
-list, and where item 6 of the title list splits it, none of the items below
-applies to it. The colon touches the keyword, so a gap before it is printed as
-no gap even where the line stays as written:
+follows, by what stands before them and after them, except for the cases that
+the [title list](#title) excludes. A wide space is one of U+000B, U+000C,
+U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where a
+U+2028 or U+2029 stands before the directives and a comment follows the last
+one, a line outside the cases excluded from the title list is printed as under
+item 6 of the title list, and where item 6 of the title list splits it, none of
+the items below applies to it. The colon touches the keyword, so a gap before it
+is printed as no gap even where the line stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
   stands in the text before them or inside one of them, no directive holds a
@@ -2394,9 +2370,10 @@ no gap even where the line stays as written:
   directive inside its text stays as written too.
 
 Where a comment follows the last directive, no U+2028 or U+2029 stands between
-the text and the comment, the line is not undecided, and neither of items 5 and
-6 applies, a run of spaces and tabs before each directive and before the comment
-is printed as one space, also where the comment holds a `;` (see
+the text and the comment, none of the cases excluded from the title list applies
+to the line, and neither of items 5 and 6 applies, a run of spaces and tabs
+before each directive and before the comment is printed as one space, also where
+the comment holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
@@ -2404,29 +2381,20 @@ before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
-at the end of the line (item 1), as Prettier ends no line with whitespace. The
-other items say what the released version prints for the gaps and the characters
-that the rules do not decide, and a form that the other diagram types print
-differently stays as it is until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+at the end of the line (item 1), as Prettier ends no line with whitespace.
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
-only, and the line is not undecided, the line stays as written if spaces or tabs
-follow the last directive, whether the end of the line or a comment comes after
-them, or if spaces or tabs stand between two directives, and item 3 does not
-apply to it; otherwise the other items print it as they print a line of any
-other text, so each run of spaces and tabs before a directive, the one after the
-keyword included, is one space.
+only, and none of the cases excluded from the title list applies to the line,
+the line stays as written if spaces or tabs follow the last directive, whether
+the end of the line or a comment comes after them, or if spaces or tabs stand
+between two directives, and item 3 does not apply to it; otherwise the other
+items print it as they print a line of any other text, so each run of spaces and
+tabs before a directive, the one after the keyword included, is one space.
 
-The undecided lines are not stated: the output there depends on each character
-on each side of the `;` and of the U+2028 or U+2029, rule 1 names no mark for
-these gaps, and the diagram types do not print them alike. The forms that the
-released version prints there stay until they are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Where no U+2028 or U+2029 stands in the line, a `;` inside its comment makes no
-difference to it, so a line that holds one only there is not undecided, unless a
-line between it and the next statement holds a `;` inside a comment or a
-directive. The lines that make the formatter throw there are not stated.
+difference to it, so a line that holds one only there is printed under the items
+above, unless a line between it and the next statement holds a `;` inside a
+comment or a directive.
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 accessibility-lines/acc-directives-end-tabs-dropped] [fixture:
@@ -3501,10 +3469,10 @@ surrounding space. Rule 1 gives it: Prettier prints braces that hold nothing
 without whitespace inside (`x = { }` is printed `x = {};`, in the table of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where the interior
 holds a directive and whitespace, as in `accDescr {%%{init: {}}%% }`, the
-released version prints whitespace inside the braces. Plain opener whitespace
-joins; real trivia keeps its break. Rule 1 gives the joining: a line break
-between a keyword and the `{` that opens a block becomes one space, as Prettier
-prints `class A`, a line break, and `{}` as `class A {}`. A block on one line is
+formatter prints whitespace inside the braces. Plain opener whitespace joins;
+real trivia keeps its break. Rule 1 gives the joining: a line break between a
+keyword and the `{` that opens a block becomes one space, as Prettier prints
+`class A`, a line break, and `{}` as `class A {}`. A block on one line is
 printed in the form with the colon: the formatter, run on a flowchart, prints
 `accDescr`, an empty line, and `{ Words }` as `accDescr: Words`, which
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)
@@ -3513,47 +3481,30 @@ after a directive that stands between them. Preserve comment/directive-only
 interiors. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
 comment lines of a description block one level inside the block, also in a block
 that holds only comment lines, as lines inside a block whose indentation the Db
-does not hold. A separate `}` stands at the level of the `accDescr`. No rule
-gives the interior of a block that holds a directive:
-[flowchart](./flowchart.md#multi-line-values),
-[xychart](./xychart.md#empty-description-blocks), and
-[quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
-breaks, but their documents give that form no reason, and it is a question of
-the list of undecided forms (D34), so their printing is no decided form, and the
-released form stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+does not hold. A separate `}` stands at the level of the `accDescr`. The
+contents and line breaks of a block that holds a directive are kept as written.
 Ordinary description body and standalone comment lines align one level inside
 the statement: the Db removes indentation after LF, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that level, as
 it gives the lines inside a block whose indentation the Db does not hold. Keep
 line breaks and interior blank lines, and the whitespace at the end of each line
 of text except the last one; a line of whitespace only becomes an empty line.
-Rule 1 gives the end of a line the form none, and neither the Db of the pinned
-version nor the figure of a version that counts changes without the spaces and
-tabs at the end of a line of text (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
-so the form of rule 1 is the one without them, and the released version keeps
-them as written, which rule 1 does not give. The released version keeps them as
+The formatter keeps the spaces and tabs as written. The formatter keeps them as
 written also in the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of a line of text,
-such as a no-break space, a form: Prettier removes it from the end of a line in
-JavaScript and keeps it in YAML and Markdown. The released version keeps it as
-written, and drops it at the end of the last line of text (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Rule 1 keeps the line breaks between the lines of text, since mermaid.js keeps
-them in the value and joining two lines changes the description, and the row
-Blank lines of rule 1 gives the empty lines among them: a run of them becomes
-one, and none stands at the start or the end of the block. The released version
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written, which that row does not give. The whitespace at the end of the
-last line of text is dropped where the closer stands on a line of its own, and
-is printed as one space where the closer follows it on that line. Align a
-separate opener or closer with the statement.
+without them. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written, and drops it at the end of the last line
+of text. Rule 1 keeps the line breaks between the lines of text, since
+mermaid.js keeps them in the value and joining two lines changes the
+description. The formatter keeps a run of empty lines and the empty lines at the
+start and the end of the block as written. The whitespace at the end of the last
+line of text is dropped where the closer stands on a line of its own, and is
+printed as one space where the closer follows it on that line. Align a separate
+opener or closer with the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -3613,10 +3564,10 @@ radar-beta
 
 ### Multiline values
 
-Do not wrap at printWidth. New visible line breaks can reject group components,
-and reflowing values can change the Db. Keep physical label continuation lines,
-columns and internal blank lines. Description bodies use the shared indentation
-above. Long axis groups and entry lists stay unwrapped.
+Do not wrap at printWidth. Keep physical label continuation lines, columns and
+internal blank lines. Description bodies use the shared indentation above. Long
+axis groups stay unwrapped because every version that counts rejects a line
+break after the comma of an axis group; entry lists also stay unwrapped.
 
 [fixture: radar/multiline-values/long-axis-no-wrap]
 
@@ -3648,8 +3599,19 @@ diagram type draws the value `4` on each `North` axis, and deleting the earlier
 entry changes the drawn value to `6`. Preserve forward references, duplicate
 axes/curves/entries, extra named entries, zero-first matches, prototype-shaped
 names and empty common assignments. Different curves may use different entry
-forms; never convert positional and named lists. Sorting or deleting these
-occurrences can change the Db's reading.
+forms; never convert positional and named lists. Body order stays as written;
+axis and curve group order stay because reordering them changes the drawing in
+every version that counts; option group order stays as written; entry order and
+forward references stay as written; duplicate axes and curves stay because
+deleting them changes the drawing in every version that counts; duplicate named
+entries and extra named entries stay as written; zero-first matches stay because
+changing them changes the SVG in every version that counts; prototype-shaped
+names and empty common assignments stay because deleting them changes the
+drawing in every version that counts. Swapping two names of an `axis` statement,
+two curves of a `curve` statement, two positional entries of a curve, or two
+`title` lines changes the drawing in every version that counts. Swapping two
+`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -3729,12 +3691,13 @@ radar-beta
 ### Global directives
 
 Keep Root directive content, order and ownership, including
-component/value-internal directives. Within a printed line, place a directive as
-under [Directives](./flowchart.md#directives). When formatting splits units that
-were on the same line, a directive in their gap moves with the following unit:
-its right boundary stays touching or separated, while its left contact is
-broken. Ordinary standalone starts use one body step; multiline interiors and
-EOF-reaching unfinished endings remain written.
+component/value-internal directives. Swapping two `init` directives that set the
+same option changes the drawing in every version that counts. Within a printed
+line, place a directive as under [Directives](./flowchart.md#directives). When
+formatting splits units that were on the same line, a directive in their gap
+moves with the following unit: its right boundary stays touching or separated,
+while its left contact is broken. Ordinary standalone starts use one body step;
+multiline interiors and EOF-reaching unfinished endings remain written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Never format these as JSON or gather them elsewhere: removal
@@ -3966,18 +3929,11 @@ formatted like one on a single line.
 semicolons/no-stretch-formatted] [fixture:
 multi-line-statements/protected-semicolon-written-indentation]
 
-A title or an accessibility line to which the line rule applies is not stated,
-but in one case (the line rule is in
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Its form
-depends on the text after the `;` that the rule ignores, on a second `;`, on a
-directive, on a comment, on a U+2028 or U+2029, and on the gap after the
-keyword, and no rule of [How the printed form is decided](./printed-form.md)
-gives these forms; the released version prints them as it prints them until they
-are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-The ordinary rules decide the one case: a line that holds one `;`, which ends it
-(spaces and tabs may follow it), and no directive, comment, U+2028, or U+2029
-(`title a   b   style:#x;` is printed `title a b style:#x;`).
+Where the line rule applies (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), a title or an
+accessibility line that holds one `;`, which ends it (spaces and tabs may follow
+it), and no directive, comment, U+2028, or U+2029 is printed under the ordinary
+rules (`title a   b   style:#x;` is printed `title a b style:#x;`).
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before
 it, of a radar chart] [test: a run inside the stretch of the line rule, nothing
@@ -4077,9 +4033,7 @@ whitespace at the end of a line in JavaScript, CSS, or YAML. Shared common-line
 trimming handles value edges. Keep comment tails, physical value continuations,
 directive/hidden interiors, protected segments and retained prefixes. Hidden
 closer padding remains before another statement, where it can decide acceptance.
-At the end of the text the versions that were run accept the text with and
-without it and draw them alike, so there it stays as written without a reason,
-and its row stays in the list (D39).
+At the end of the text it stays as written.
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 
@@ -4154,9 +4108,8 @@ Use shared Prettier host line endings: read physical CR/CRLF as LF and print the
 configured LF/CRLF/CR, including inside labels, common values, hidden forms and
 frontmatter. LS/PS/NBSP/BOM keep their lexical roles instead of becoming general
 gaps; only common-value edge trimming and plain description-opener whitespace
-normalize them. Converting a label's LS/PS to LF changes its Db. The host
-removes/restores a leading BOM and does not guarantee original bytes or
-frontmatter status.
+normalize them. The host removes/restores a leading BOM and does not guarantee
+original bytes or frontmatter status.
 
 [corpus fixture: radar/line-ls-between]
 
