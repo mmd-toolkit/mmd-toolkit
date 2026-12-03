@@ -3402,6 +3402,7 @@ U+2029 が色を `;` から離すときも、書かれたまま残します。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [fixture: multi-line-statements/style-comment-continuation]
+[fixture: multi-line-statements/classdef-tail-before-comment-line-kept]
 [fixture: multi-line-statements/comment-line-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
 [test: a color before the semicolon that the line rule ignores in a class definition that whitespace and a line break join]
