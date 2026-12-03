@@ -179,13 +179,12 @@ ishikawa/root-on-header-line/header-root-directive-irregular-kept]
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form, as a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
-line of the header on a line of its own, and the Db stays the same. A root that
-contains semicolons moves whole as well: the Ishikawa header adds no `style` or
-`classDef` trigger to the shared line rule. Header comments and directive
-attachment follow their narrower rules; apparent statements inside the root are
-never split. Semicolons inside a root do not separate Ishikawa nodes in
-mermaid.js, so splitting apparent statements there changes the drawing in every
-version that counts.
+line of the header on a line of its own. A root that contains semicolons moves
+whole as well: the Ishikawa header adds no `style` or `classDef` trigger to the
+shared line rule. Header comments and directive attachment follow their narrower
+rules; apparent statements inside the root are never split. Semicolons inside a
+root do not separate Ishikawa nodes in mermaid.js, so apparent statements there
+stay together: splitting them changes the drawing in every version that counts.
 
 [fixture: ishikawa/root-on-header-line/header-root] [fixture:
 ishikawa/root-on-header-line/header-root-kept] [fixture:
@@ -214,9 +213,8 @@ ishikawa
 An ordinary root stands one configured positive step below the header where the
 written indentation shows the tree by nesting alone, as when it is shallower
 than all causes or has none. A root deeper than its causes keeps the whitespace
-written before it, and so do the causes (see [Indentation](#indentation)). Root
-indentation chooses no parent, so column one would be Db-equal;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the step: the
+written before it, and so do the causes (see [Indentation](#indentation)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the step: the
 header opens a block with no closing line, and the root, a line inside it,
 stands one level deeper, as Prettier prints the lines inside a block.
 
@@ -226,14 +224,8 @@ ishikawa/root-indentation/root-column-one] [fixture:
 ishikawa/root-indentation/root-zero-alternative]
 
 Descendants use their AST depth independently, and a retained header/directive
-group stays attached, though
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this gap the form of a header-line statement in a
-[flowchart](./flowchart.md#statements-one-per-line) and an
-[ER diagram](./er.md#statements-one-per-line), putting the directive and root of
-`ishikawa %%{init: {}}%%R` on their own depth-one line below the header; the
-released version does not print that form. Comments and directives in a rootless
-body use the same body level.
+group stays attached. Comments and directives in a rootless body use the same
+body level.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 
@@ -390,10 +382,11 @@ ishikawa
 ### Standalone directives
 
 Standalone directives keep their text and order and align like comments, showing
-their association without interpreting embedded data.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
-inside a block at the level of the lines around it, as it puts a comment line
-(see [Comments](#comments)).
+their association without interpreting embedded data. Swapping two `init`
+directives that set the same option changes the drawing in every version that
+counts. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+directive line inside a block at the level of the lines around it, as it puts a
+comment line (see [Comments](#comments)).
 
 [fixture: ishikawa/standalone-directives/directives-align]
 
@@ -446,13 +439,7 @@ does in flowchart and ER diagrams (see
 [fixture:
 ishikawa/standalone-directives/header-touching-prefix-spaced-directive]
 
-A directive touching root text retains the whole written header group, though
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this gap the form of a header-line statement in a
-[flowchart](./flowchart.md#statements-one-per-line) and an
-[ER diagram](./er.md#statements-one-per-line), putting the directive and root of
-`ishikawa %%{init: {}}%%R` on their own depth-one line below the header; the
-released version does not print that form.
+A directive touching root text retains the whole written header group.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root] [fixture:
 ishikawa/standalone-directives/header-directive-touching-root] [fixture:
@@ -826,12 +813,12 @@ ishikawa/node-text/values-quote-unsafe] [fixture:
 ishikawa/node-text/unquoted-root] [fixture:
 ishikawa/node-text/values-html-entities]
 
-No foreign token-spacing or value conversion applies. This preserves
-configuration-sensitive reading rather than reconstructing labels from the Db.
-Punctuation, quotes and number-like spellings are literal node text in
-mermaid.js. Apart from the stated changes to spaces and tabs, applying another
-syntax's token-spacing or value conversions would change the text stored in the
-Db.
+No foreign token-spacing or value conversion applies. Labels are not
+reconstructed as values because doing so changes the drawing in every version
+that counts. Punctuation, quotes and number-like spellings are literal node text
+in mermaid.js. Apart from the stated changes to spaces and tabs, applying
+another syntax's token-spacing or value conversions changes the drawing in every
+version that counts.
 
 [corpus fixture: ishikawa/lex-text-punctuation]
 
@@ -963,9 +950,9 @@ ishikawa
 
 Literal case, source/sibling order and repeated nodes remain, including equal
 labels with different children. The header is printed `ishikawa` whatever case
-it was written in (see [Header](#header)); sibling order and repetitions are
-part of the ordered Db tree, so sorting, deduplication or grouping would change
-it.
+it was written in (see [Header](#header)); sibling order and repetitions stay as
+written because sorting, deduplication or grouping changes the drawing in every
+version that counts.
 
 [fixture: ishikawa/case-and-order/case-order-kept] [fixture:
 ishikawa/case-and-order/deduplicate-unsafe] [fixture:
@@ -1036,12 +1023,13 @@ ishikawa/div-header-ps-line-node]
 
 An actual diagram-comment ending keeps its separator, counting it once toward
 the next node's chosen depth and supplying only the remaining characters.
-Mermaid counts that separator as one character of the next node's indentation,
-so the printed total must be the node's chosen depth indentation: a shallower
-total makes the node a sibling of the previous cause instead of its child, which
-changes the Db. The separator is kept rather than replaced with a line feed,
-which keeps the tree too. An LF comment ending instead starts a new line without
-contributing an indentation character.
+Mermaid counts U+2028 or U+2029 ending a diagram comment as one character of the
+next node's indentation, so the printed total must be the node's chosen depth
+indentation: a shallower total makes the node a sibling of the previous cause
+instead of its child, which changes the drawing in every version that counts.
+The separator is kept rather than replaced with a line feed, which keeps the
+tree too. An LF comment ending instead starts a new line without contributing an
+indentation character.
 
 [fixture: ishikawa/line-separators/lf-comment-boundary] [test: ishikawa:
 ls-comment-boundary] [test: ishikawa: kept-comment-ls-before] [test: ishikawa:
@@ -1095,7 +1083,7 @@ input character once, including tabs, VT/FF, NBSP, BOM and ideographic space;
 visual tab expansion is never a parenting rule: Mermaid counts each indentation
 character once, so expanding a tab to visual columns would make a later line
 deeper than Mermaid reads it, and the following lines become children of `A` and
-change the Db.
+change the drawing in every version that counts.
 
 [corpus fixture: ishikawa/lex-space-positions] [corpus fixture:
 ishikawa/lex-tab-positions] [fixture:
