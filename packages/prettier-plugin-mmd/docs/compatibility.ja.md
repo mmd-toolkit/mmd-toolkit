@@ -5366,11 +5366,19 @@ Venn のラベルの 2 対も、空白やタブの連なりで Db が異なり�
 （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
 use case 図の 3 対と agentflow 図の 2 対は、スタイルの空白で Db が異なります。
 C4 図の 2 対は、テキスト中の空白やタブの連なりで Db が異なります。
-印字は、隠れた YAML ブロックに隣接する packet 図の範囲、
-`;` や隠れた YAML ブロックの `---` が接するコロン、
+印字は、両端の間に隠れた YAML ブロックがある packet 図の範囲、
+`;` や隠れた YAML ブロックの `---` が接する、
+cynefin 図と radar 図の見出しのコロン、
 `%%` を含むリンクのラベルを書き換えません。
+両端が同じに書かれた範囲で、その間に隠れた YAML ブロックがないものは、
+隠れた YAML ブロックが後ろに続くときも、位置だけの形で印字します。
 固定している mermaid.js の版を上げるときは、例を数え直し、
 それぞれの種類を比べ直します。
+
+[fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
+[fixture: packet/block-forms-and-order/equal-range-yaml-after-single]
+[fixture: cynefin/header/colon-semicolon-kept]
+[fixture: radar/header/colon-yaml-kept]
 
 ### 大文字小文字をそろえるキーワード
 
@@ -5726,10 +5734,16 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 例は、どちらの図もコロンのないヘッダーを 3 回書き、コロンつきは書かないので、
 コロンを除き、その行で後に続くものは、コロンのないヘッダーの後と同じく、
 次の行に移します。
-`;`、隠れた YAML ブロックの `---`、
-閉じていないディレクティブが接するコロンは残します。
+`;` や隠れた YAML ブロックの `---` が接するコロンは残します。
+閉じていないディレクティブが接するコロンも、
+後ろの行に文かコメントがあるときは残します。
 閉じたディレクティブがキーワードとコロンの間にあるときも残し、
 `cynefin-beta%%{x}%%:` と `radar-beta%%{x}%%:` は変えません。
+閉じていないディレクティブの後が空行だけのとき、またはテキストが終わるときは、
+コロンを除き、`radar-beta:%%{x y` は `radar-beta%%{x y` と印字します。
+コロンを除くと、閉じていないディレクティブの次の行の文は、
+対象にする版に拒否されます（`radar-beta:%%{x y` と行 `axis North`、
+`cynefin-beta:%%{x y` と行 `complex "A"`）。
 コロンのない `radar-beta` の直後には、`%%`、仕様の空白、
 テキストの終わりのいずれかが必要です。
 接する隠れた YAML ブロックの前のコロンを除くと、`---` がそのヘッダーに接し、
@@ -5761,6 +5775,12 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 [fixture: radar/header/colon-removed] [fixture: radar/header/colon-yaml-kept]
 [fixture: cynefin/header/colon-unclosed-directive-kept]
 [fixture: radar/header/colon-unclosed-directive-kept]
+[fixture: radar/header/colon-unclosed-directive-end-removed]
+[fixture: cynefin/header/colon-unclosed-directive-end-removed]
+[fixture: radar/header/colon-unclosed-directive-blank-lines-removed]
+[fixture: cynefin/header/colon-unclosed-directive-blank-lines-removed]
+[fixture: radar/header/colon-unclosed-directive-comment-kept]
+[fixture: cynefin/header/colon-unclosed-directive-comment-kept]
 [fixture: radar/header/colon-spaces-before-removed]
 [fixture: radar/header/colon-after-directive-kept]
 [fixture: cynefin/header/colon-after-directive-kept]

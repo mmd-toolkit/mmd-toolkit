@@ -125,9 +125,12 @@ mermaid.js は両方を同じに読み、文書の例は位置だけを 7 回使
 両端が等しい範囲は使わないためです。
 （[同じに描かれる綴り](./compatibility.ja.md#キーワードや記号の別の綴り)
 を参照）。
-両端の間に空白と `-` 以外がある範囲は、書かれたままにします。
+両端の間に空白と `-` 以外（たとえば隠れた YAML ブロック）がある範囲は、
+書かれたままにします。
 
 [fixture: packet/block-forms-and-order/equal-range-single]
+[fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
+[fixture: packet/block-forms-and-order/equal-range-yaml-after-single]
 
 同じラベルと空の共通代入を含め、全出現を順に残します。
 文を再構成したり併合したりしません。

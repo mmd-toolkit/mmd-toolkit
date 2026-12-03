@@ -5366,10 +5366,17 @@ a venn label whose Db differs in a run of spaces or tabs (see
 3 pairs of a use case diagram and 2 pairs of an agentflow diagram whose Db
 differs in the whitespace of a style, and 2 pairs of a C4 diagram whose Db
 differs in a run of spaces or tabs in a text. The printer does not rewrite a
-range of a packet diagram next to a hidden YAML block, a colon that a `;` or the
-`---` of a hidden YAML block touches, or the label of a link with a `%%` in it.
-When the pinned mermaid.js is updated, the examples are counted again and each
-kind is compared again.
+range of a packet diagram that has a hidden YAML block between its ends, the
+colon of a cynefin or radar header that a `;` or the `---` of a hidden YAML
+block touches, or the label of a link with a `%%` in it. A range whose ends are
+written the same and that has no hidden YAML block between them is printed as
+the position alone, also where a hidden YAML block follows it. When the pinned
+mermaid.js is updated, the examples are counted again and each kind is compared
+again.
+
+[fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
+[fixture: packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
+cynefin/header/colon-semicolon-kept] [fixture: radar/header/colon-yaml-kept]
 
 ### Keywords in one case
 
@@ -5695,13 +5702,18 @@ A cynefin or a radar diagram reads `cynefin-beta:` and `radar-beta:` as the
 header without the colon. The examples write the header without the colon 3
 times in each, and with it never, so the colon is removed, and what follows it
 on the line goes to the next line as it does after a header without the colon.
-The colon stays where a `;`, the `---` of a hidden YAML block, or a directive
-that is not closed touches it, and where a directive that is closed stands
-between the keyword and the colon: `cynefin-beta%%{x}%%:` and
-`radar-beta%%{x}%%:` are not changed. A bare `radar-beta` header must end before
-`%%`, specification whitespace, or the end of the text. Removing the colon
-before a touching hidden YAML block would put `---` against that bare header,
-which the versions that count reject (see
+The colon stays where a `;` or the `---` of a hidden YAML block touches it,
+where a directive that is not closed touches it and a line with a statement or a
+comment follows, and where a directive that is closed stands between the keyword
+and the colon: `cynefin-beta%%{x}%%:` and `radar-beta%%{x}%%:` are not changed.
+Where nothing but blank lines follows a directive that is not closed, or the
+text ends, the colon is removed: `radar-beta:%%{x y` is printed
+`radar-beta%%{x y`. Without the colon, a statement on the line after a directive
+that is not closed is rejected by the versions that count (`radar-beta:%%{x y`
+and a line `axis North`, `cynefin-beta:%%{x y` and a line `complex "A"`). A bare
+`radar-beta` header must end before `%%`, specification whitespace, or the end
+of the text. Removing the colon before a touching hidden YAML block would put
+`---` against that bare header, which the versions that count reject (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 so the colon stays. A radar header with spaces or tabs before that directive,
 before the colon, or on both sides is printed without them:
@@ -5724,6 +5736,12 @@ cynefin/header/colon-semicolon-kept] [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-yaml-kept] [fixture:
 cynefin/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
+radar/header/colon-unclosed-directive-end-removed] [fixture:
+cynefin/header/colon-unclosed-directive-end-removed] [fixture:
+radar/header/colon-unclosed-directive-blank-lines-removed] [fixture:
+cynefin/header/colon-unclosed-directive-blank-lines-removed] [fixture:
+radar/header/colon-unclosed-directive-comment-kept] [fixture:
+cynefin/header/colon-unclosed-directive-comment-kept] [fixture:
 radar/header/colon-spaces-before-removed] [fixture:
 radar/header/colon-after-directive-kept] [fixture:
 cynefin/header/colon-after-directive-kept] [fixture:
