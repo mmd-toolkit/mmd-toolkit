@@ -40509,6 +40509,494 @@ describe("a text that ends with a directive after whitespace other than spaces a
 })
 
 /**
+ * Each example is a title, an `accTitle:` line or an `accDescr:` line that
+ * ends with a directive, in a diagram type of the table above other than
+ * usecase, with a U+2028 or a U+2029 before the directive: it is one space
+ * where no space or tab follows the last directive, and the line stays as
+ * written where one does. The last six examples hold a `;` inside the
+ * directive, which a Wardley map and a railroad diagram print as written
+ * (docs/compatibility.md, Texts after a keyword that are drawn the same).
+ */
+const separatorBeforeDirectiveExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "radar title: U+2028 before the directive",
+    "radar-beta\ntitle T\u2028%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+  ],
+  [
+    "radar accTitle: U+2029 before the directive",
+    "radar-beta\naccTitle: T\u2029%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  accTitle: T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+  ],
+  [
+    "radar accDescr: U+2028 before the directive",
+    "radar-beta\naccDescr: T\u2028%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  accDescr: T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+  ],
+  [
+    "radar title: U+2029 before the directive, two spaces after it",
+    "radar-beta\ntitle T\u2029%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  title T\u2029%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
+  ],
+  [
+    "radar accTitle: U+2028 before the directive, two spaces after it",
+    "radar-beta\naccTitle: T\u2028%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  accTitle: T\u2028%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
+  ],
+  [
+    "radar accDescr: U+2029 before the directive, two spaces after it",
+    "radar-beta\naccDescr: T\u2029%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  accDescr: T\u2029%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
+  ],
+  [
+    "architecture title: U+2028 before the directive",
+    "architecture-beta\ntitle T\u2028%%{x}%%\nservice a(server)[A]\n",
+    "architecture-beta\n  title T %%{x}%%\n  service a(server)[A]\n",
+  ],
+  [
+    "architecture accTitle: U+2029 before the directive",
+    "architecture-beta\naccTitle: T\u2029%%{x}%%\nservice a(server)[A]\n",
+    "architecture-beta\n  accTitle: T %%{x}%%\n  service a(server)[A]\n",
+  ],
+  [
+    "architecture accDescr: U+2028 before the directive",
+    "architecture-beta\naccDescr: T\u2028%%{x}%%\nservice a(server)[A]\n",
+    "architecture-beta\n  accDescr: T %%{x}%%\n  service a(server)[A]\n",
+  ],
+  [
+    "architecture title: U+2029 before the directive, two spaces after it",
+    "architecture-beta\ntitle T\u2029%%{x}%%  \nservice a(server)[A]\n",
+    "architecture-beta\n  title T\u2029%%{x}%%  \n  service a(server)[A]\n",
+  ],
+  [
+    "architecture accTitle: U+2028 before the directive, two spaces after it",
+    "architecture-beta\naccTitle: T\u2028%%{x}%%  \nservice a(server)[A]\n",
+    "architecture-beta\n  accTitle: T\u2028%%{x}%%  \n  service a(server)[A]\n",
+  ],
+  [
+    "architecture accDescr: U+2029 before the directive, two spaces after it",
+    "architecture-beta\naccDescr: T\u2029%%{x}%%  \nservice a(server)[A]\n",
+    "architecture-beta\n  accDescr: T\u2029%%{x}%%  \n  service a(server)[A]\n",
+  ],
+  [
+    "wardley title: U+2028 before the directive",
+    "wardley-beta\ntitle T\u2028%%{x}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T %%{x}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "wardley accTitle: U+2029 before the directive",
+    "wardley-beta\naccTitle: T\u2029%%{x}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  accTitle: T %%{x}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "wardley accDescr: U+2028 before the directive",
+    "wardley-beta\naccDescr: T\u2028%%{x}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  accDescr: T %%{x}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "wardley title: U+2029 before the directive, two spaces after it",
+    "wardley-beta\ntitle T\u2029%%{x}%%  \ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T\u2029%%{x}%%  \n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "wardley accTitle: U+2028 before the directive, two spaces after it",
+    "wardley-beta\naccTitle: T\u2028%%{x}%%  \ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  accTitle: T\u2028%%{x}%%  \n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "wardley accDescr: U+2029 before the directive, two spaces after it",
+    "wardley-beta\naccDescr: T\u2029%%{x}%%  \ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  accDescr: T\u2029%%{x}%%  \n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "pie title: U+2028 before the directive",
+    'pie\ntitle T\u2028%%{x}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "pie accTitle: U+2029 before the directive",
+    'pie\naccTitle: T\u2029%%{x}%%\n"A": 1\n',
+    'pie\n  accTitle: T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "pie accDescr: U+2028 before the directive",
+    'pie\naccDescr: T\u2028%%{x}%%\n"A": 1\n',
+    'pie\n  accDescr: T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "pie title: U+2029 before the directive, two spaces after it",
+    'pie\ntitle T\u2029%%{x}%%  \n"A": 1\n',
+    'pie\n  title T\u2029%%{x}%%  \n  "A": 1\n',
+  ],
+  [
+    "pie accTitle: U+2028 before the directive, two spaces after it",
+    'pie\naccTitle: T\u2028%%{x}%%  \n"A": 1\n',
+    'pie\n  accTitle: T\u2028%%{x}%%  \n  "A": 1\n',
+  ],
+  [
+    "pie accDescr: U+2029 before the directive, two spaces after it",
+    'pie\naccDescr: T\u2029%%{x}%%  \n"A": 1\n',
+    'pie\n  accDescr: T\u2029%%{x}%%  \n  "A": 1\n',
+  ],
+  [
+    "info title: U+2028 before the directive",
+    "info\ntitle T\u2028%%{x}%%\n",
+    "info\n  title T %%{x}%%\n",
+  ],
+  [
+    "info accTitle: U+2029 before the directive",
+    "info\naccTitle: T\u2029%%{x}%%\n",
+    "info\n  accTitle: T %%{x}%%\n",
+  ],
+  [
+    "info accDescr: U+2028 before the directive",
+    "info\naccDescr: T\u2028%%{x}%%\n",
+    "info\n  accDescr: T %%{x}%%\n",
+  ],
+  [
+    "info title: U+2029 before the directive, two spaces after it",
+    "info\ntitle T\u2029%%{x}%%  \n",
+    "info\n  title T\u2029%%{x}%%  \n",
+  ],
+  [
+    "info accTitle: U+2028 before the directive, two spaces after it",
+    "info\naccTitle: T\u2028%%{x}%%  \n",
+    "info\n  accTitle: T\u2028%%{x}%%  \n",
+  ],
+  [
+    "info accDescr: U+2029 before the directive, two spaces after it",
+    "info\naccDescr: T\u2029%%{x}%%  \n",
+    "info\n  accDescr: T\u2029%%{x}%%  \n",
+  ],
+  [
+    "packet title: U+2028 before the directive",
+    'packet-beta\ntitle T\u2028%%{x}%%\n0-7: "x"\n',
+    'packet-beta\n  title T %%{x}%%\n  0-7: "x"\n',
+  ],
+  [
+    "packet accTitle: U+2029 before the directive",
+    'packet-beta\naccTitle: T\u2029%%{x}%%\n0-7: "x"\n',
+    'packet-beta\n  accTitle: T %%{x}%%\n  0-7: "x"\n',
+  ],
+  [
+    "packet accDescr: U+2028 before the directive",
+    'packet-beta\naccDescr: T\u2028%%{x}%%\n0-7: "x"\n',
+    'packet-beta\n  accDescr: T %%{x}%%\n  0-7: "x"\n',
+  ],
+  [
+    "packet title: U+2029 before the directive, two spaces after it",
+    'packet-beta\ntitle T\u2029%%{x}%%  \n0-7: "x"\n',
+    'packet-beta\n  title T\u2029%%{x}%%  \n  0-7: "x"\n',
+  ],
+  [
+    "packet accTitle: U+2028 before the directive, two spaces after it",
+    'packet-beta\naccTitle: T\u2028%%{x}%%  \n0-7: "x"\n',
+    'packet-beta\n  accTitle: T\u2028%%{x}%%  \n  0-7: "x"\n',
+  ],
+  [
+    "packet accDescr: U+2029 before the directive, two spaces after it",
+    'packet-beta\naccDescr: T\u2029%%{x}%%  \n0-7: "x"\n',
+    'packet-beta\n  accDescr: T\u2029%%{x}%%  \n  0-7: "x"\n',
+  ],
+  [
+    "gitGraph title: U+2028 before the directive",
+    "gitGraph\ntitle T\u2028%%{x}%%\ncommit\n",
+    "gitGraph\n  title T %%{x}%%\n  commit\n",
+  ],
+  [
+    "gitGraph accTitle: U+2029 before the directive",
+    "gitGraph\naccTitle: T\u2029%%{x}%%\ncommit\n",
+    "gitGraph\n  accTitle: T %%{x}%%\n  commit\n",
+  ],
+  [
+    "gitGraph accDescr: U+2028 before the directive",
+    "gitGraph\naccDescr: T\u2028%%{x}%%\ncommit\n",
+    "gitGraph\n  accDescr: T %%{x}%%\n  commit\n",
+  ],
+  [
+    "gitGraph title: U+2029 before the directive, two spaces after it",
+    "gitGraph\ntitle T\u2029%%{x}%%  \ncommit\n",
+    "gitGraph\n  title T\u2029%%{x}%%  \n  commit\n",
+  ],
+  [
+    "gitGraph accTitle: U+2028 before the directive, two spaces after it",
+    "gitGraph\naccTitle: T\u2028%%{x}%%  \ncommit\n",
+    "gitGraph\n  accTitle: T\u2028%%{x}%%  \n  commit\n",
+  ],
+  [
+    "gitGraph accDescr: U+2029 before the directive, two spaces after it",
+    "gitGraph\naccDescr: T\u2029%%{x}%%  \ncommit\n",
+    "gitGraph\n  accDescr: T\u2029%%{x}%%  \n  commit\n",
+  ],
+  [
+    "treemap title: U+2028 before the directive",
+    'treemap\ntitle T\u2028%%{x}%%\n"A": 1\n',
+    'treemap\ntitle T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "treemap accTitle: U+2029 before the directive",
+    'treemap\naccTitle: T\u2029%%{x}%%\n"A": 1\n',
+    'treemap\naccTitle: T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "treemap accDescr: U+2028 before the directive",
+    'treemap\naccDescr: T\u2028%%{x}%%\n"A": 1\n',
+    'treemap\naccDescr: T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "treemap title: U+2029 before the directive, two spaces after it",
+    'treemap\ntitle T\u2029%%{x}%%  \n"A": 1\n',
+    'treemap\ntitle T\u2029%%{x}%%  \n  "A": 1\n',
+  ],
+  [
+    "treemap accTitle: U+2028 before the directive, two spaces after it",
+    'treemap\naccTitle: T\u2028%%{x}%%  \n"A": 1\n',
+    'treemap\naccTitle: T\u2028%%{x}%%  \n  "A": 1\n',
+  ],
+  [
+    "treemap accDescr: U+2029 before the directive, two spaces after it",
+    'treemap\naccDescr: T\u2029%%{x}%%  \n"A": 1\n',
+    'treemap\naccDescr: T\u2029%%{x}%%  \n  "A": 1\n',
+  ],
+  [
+    "treeView title: U+2028 before the directive",
+    'treeView-beta\ntitle T\u2028%%{x}%%\n"R"\n',
+    'treeView-beta\n  title T %%{x}%%\n  "R"\n',
+  ],
+  [
+    "treeView accTitle: U+2029 before the directive",
+    'treeView-beta\naccTitle: T\u2029%%{x}%%\n"R"\n',
+    'treeView-beta\n  accTitle: T %%{x}%%\n  "R"\n',
+  ],
+  [
+    "treeView accDescr: U+2028 before the directive",
+    'treeView-beta\naccDescr: T\u2028%%{x}%%\n"R"\n',
+    'treeView-beta\n  accDescr: T %%{x}%%\n  "R"\n',
+  ],
+  [
+    "treeView title: U+2029 before the directive, two spaces after it",
+    'treeView-beta\ntitle T\u2029%%{x}%%  \n"R"\n',
+    'treeView-beta\n  title T\u2029%%{x}%%  \n  "R"\n',
+  ],
+  [
+    "treeView accTitle: U+2028 before the directive, two spaces after it",
+    'treeView-beta\naccTitle: T\u2028%%{x}%%  \n"R"\n',
+    'treeView-beta\n  accTitle: T\u2028%%{x}%%  \n  "R"\n',
+  ],
+  [
+    "treeView accDescr: U+2029 before the directive, two spaces after it",
+    'treeView-beta\naccDescr: T\u2029%%{x}%%  \n"R"\n',
+    'treeView-beta\n  accDescr: T\u2029%%{x}%%  \n  "R"\n',
+  ],
+  [
+    "cynefin title: U+2028 before the directive",
+    "cynefin-beta\ntitle T\u2028%%{x}%%\n",
+    "cynefin-beta\n  title T %%{x}%%\n",
+  ],
+  [
+    "cynefin accTitle: U+2029 before the directive",
+    "cynefin-beta\naccTitle: T\u2029%%{x}%%\n",
+    "cynefin-beta\n  accTitle: T %%{x}%%\n",
+  ],
+  [
+    "cynefin accDescr: U+2028 before the directive",
+    "cynefin-beta\naccDescr: T\u2028%%{x}%%\n",
+    "cynefin-beta\n  accDescr: T %%{x}%%\n",
+  ],
+  [
+    "cynefin title: U+2029 before the directive, two spaces after it",
+    "cynefin-beta\ntitle T\u2029%%{x}%%  \n",
+    "cynefin-beta\n  title T\u2029%%{x}%%  \n",
+  ],
+  [
+    "cynefin accTitle: U+2028 before the directive, two spaces after it",
+    "cynefin-beta\naccTitle: T\u2028%%{x}%%  \n",
+    "cynefin-beta\n  accTitle: T\u2028%%{x}%%  \n",
+  ],
+  [
+    "cynefin accDescr: U+2029 before the directive, two spaces after it",
+    "cynefin-beta\naccDescr: T\u2029%%{x}%%  \n",
+    "cynefin-beta\n  accDescr: T\u2029%%{x}%%  \n",
+  ],
+  [
+    "railroad title: U+2028 before the directive",
+    'railroad-abnf-beta\ntitle T\u2028%%{x}%%\nr = "a";\n',
+    'railroad-abnf-beta\n  title T %%{x}%%\n  r = "a";\n',
+  ],
+  [
+    "railroad accTitle: U+2029 before the directive",
+    'railroad-abnf-beta\naccTitle: T\u2029%%{x}%%\nr = "a";\n',
+    'railroad-abnf-beta\n  accTitle: T %%{x}%%\n  r = "a";\n',
+  ],
+  [
+    "railroad accDescr: U+2028 before the directive",
+    'railroad-abnf-beta\naccDescr: T\u2028%%{x}%%\nr = "a";\n',
+    'railroad-abnf-beta\n  accDescr: T %%{x}%%\n  r = "a";\n',
+  ],
+  [
+    "railroad title: U+2029 before the directive, two spaces after it",
+    'railroad-abnf-beta\ntitle T\u2029%%{x}%%  \nr = "a";\n',
+    'railroad-abnf-beta\n  title T\u2029%%{x}%%  \n  r = "a";\n',
+  ],
+  [
+    "railroad accTitle: U+2028 before the directive, two spaces after it",
+    'railroad-abnf-beta\naccTitle: T\u2028%%{x}%%  \nr = "a";\n',
+    'railroad-abnf-beta\n  accTitle: T\u2028%%{x}%%  \n  r = "a";\n',
+  ],
+  [
+    "railroad accDescr: U+2029 before the directive, two spaces after it",
+    'railroad-abnf-beta\naccDescr: T\u2029%%{x}%%  \nr = "a";\n',
+    'railroad-abnf-beta\n  accDescr: T\u2029%%{x}%%  \n  r = "a";\n',
+  ],
+  [
+    "pie title: U+2028 before two directives that touch each other",
+    'pie\ntitle T\u2028%%{x}%%%%{y}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%%%{y}%%\n  "A": 1\n',
+  ],
+  [
+    "radar title: U+2029 before three directives that touch each other",
+    "radar-beta\ntitle T\u2029%%{x}%%%%{y}%%%%{z}%%\naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%%%{y}%%%%{z}%%\n  axis a, b\n  curve c{1, 2}\n",
+  ],
+  [
+    "pie title: U+2028 before two directives that touch each other, a tab after the last",
+    'pie\ntitle T\u2028%%{x}%%%%{y}%%\t\n"A": 1\n',
+    'pie\n  title T\u2028%%{x}%%%%{y}%%\t\n  "A": 1\n',
+  ],
+  [
+    "pie title: a space, U+2028, and a space before the directive",
+    'pie\ntitle T \u2028 %%{x}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "pie title: U+00A0 and U+2028 before the directive",
+    'pie\ntitle T\u00a0\u2028%%{x}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "pie title: a space, U+2028, and a space before the directive, two spaces after it",
+    'pie\ntitle T \u2028 %%{x}%%  \n"A": 1\n',
+    'pie\n  title T \u2028 %%{x}%%  \n  "A": 1\n',
+  ],
+  [
+    "pie title: U+2028 before the first of two directives, a space between them",
+    'pie\ntitle T\u2028%%{x}%% %%{y}%%\n"A": 1\n',
+    'pie\n  title T\u2028%%{x}%% %%{y}%%\n  "A": 1\n',
+  ],
+  [
+    "pie title: U+2028 between two directives",
+    'pie\ntitle T %%{x}%%\u2028%%{y}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%\u2028%%{y}%%\n  "A": 1\n',
+  ],
+  [
+    "pie title: U+00A0 before a directive that holds a semicolon",
+    'pie\ntitle T\u00a0%%{init: {a;b}}%%\n"A": 1\n',
+    'pie\n  title T %%{init: {a;b}}%%\n  "A": 1\n',
+  ],
+  [
+    "pie title: U+2028 before a directive that holds a semicolon",
+    'pie\ntitle T\u2028%%{init: {a;b}}%%\n"A": 1\n',
+    'pie\n  title T %%{init: {a;b}}%%\n  "A": 1\n',
+  ],
+  [
+    "wardley title: U+00A0 before a directive that holds a semicolon",
+    "wardley-beta\ntitle T\u00a0%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T\u00a0%%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "wardley accTitle: U+3000 before a directive that holds a semicolon",
+    "wardley-beta\naccTitle: T\u3000%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  accTitle: T\u3000%%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "wardley accDescr: U+00A0 before a directive that holds a semicolon",
+    "wardley-beta\naccDescr: T\u00a0%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  accDescr: T\u00a0%%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "railroad title: U+00A0 before a directive that holds a semicolon",
+    'railroad-abnf-beta\ntitle T\u00a0%%{init: {a;b}}%%\nr = "a";\n',
+    'railroad-abnf-beta\n  title T\u00a0%%{init: {a;b}}%%\n  r = "a";\n',
+  ],
+  [
+    "railroad accTitle: U+3000 before a directive that holds a semicolon",
+    'railroad-abnf-beta\naccTitle: T\u3000%%{init: {a;b}}%%\nr = "a";\n',
+    'railroad-abnf-beta\n  accTitle: T\u3000%%{init: {a;b}}%%\n  r = "a";\n',
+  ],
+  [
+    "railroad accDescr: U+00A0 before a directive that holds a semicolon",
+    'railroad-abnf-beta\naccDescr: T\u00a0%%{init: {a;b}}%%\nr = "a";\n',
+    'railroad-abnf-beta\n  accDescr: T\u00a0%%{init: {a;b}}%%\n  r = "a";\n',
+  ],
+]
+
+describe("a text that ends with a directive after a U+2028 or U+2029 that no fixture file holds", () => {
+  it.each(separatorBeforeDirectiveExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
+ * Each example is a title that ends with a directive which holds a line break,
+ * a `;`, a U+2028, or a U+2029, with two spaces after the directive: the line
+ * stays as written, with the spaces, where the same line with a directive that
+ * holds none of them loses the spaces (docs/compatibility.md, Texts after a
+ * keyword that are drawn the same).
+ */
+const specialDirectiveBlanksExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "pie title: a directive that holds a semicolon, two spaces after it",
+    'pie\ntitle T %%{init: {a;b}}%%  \n"A": 1\n',
+    'pie\n  title T %%{init: {a;b}}%%  \n  "A": 1\n',
+  ],
+  [
+    "pie title: a directive that holds a line break, two spaces after it",
+    'pie\ntitle T %%{init: {\n}}%%  \n"A": 1\n',
+    'pie\n  title T %%{init: {\n}}%%  \n  "A": 1\n',
+  ],
+  [
+    "pie title: a directive that holds a U+2028, two spaces after it",
+    'pie\ntitle T %%{init: {\u2028}}%%  \n"A": 1\n',
+    'pie\n  title T %%{init: {\u2028}}%%  \n  "A": 1\n',
+  ],
+  [
+    "pie title: a directive that holds a U+2029, two spaces after it",
+    'pie\ntitle T %%{init: {\u2029}}%%  \n"A": 1\n',
+    'pie\n  title T %%{init: {\u2029}}%%  \n  "A": 1\n',
+  ],
+  [
+    "wardley title: a directive that holds a semicolon, two spaces after it",
+    "wardley-beta\ntitle T %%{init: {a;b}}%%  \ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T %%{init: {a;b}}%%  \n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "railroad title: a directive that holds a semicolon, two spaces after it",
+    'railroad-abnf-beta\ntitle T %%{init: {a;b}}%%  \nr = "a";\n',
+    'railroad-abnf-beta\n  title T %%{init: {a;b}}%%  \n  r = "a";\n',
+  ],
+]
+
+describe("a text that ends with a directive that holds a line break, a semicolon, or a U+2028 or U+2029 and is followed by spaces", () => {
+  it.each(specialDirectiveBlanksExamples)(
+    "keeps %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
  * A whitespace character that is no space or tab between the text of a value
  * and a comment: the oldest version that counts reads it as a part of the text
  * of the title of a pie chart and of an accDescr line of a pie chart and a

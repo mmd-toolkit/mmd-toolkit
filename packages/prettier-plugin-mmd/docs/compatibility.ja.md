@@ -2924,6 +2924,10 @@ usecase の図の `accTitle:`、`accDescr:` の行は、
 どんな空白を含んでいても空白 1 つに印字します。
 U+00A0、U+3000、改ページなども同じで、
 そのディレクティブの後に空白とタブがあってもなくても同じです。
+ただし、行のディレクティブのどれかに改行、`;`、U+2028、
+U+2029 があるときを除きます（詳しくは
+[改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)
+を参照）。
 `title T`、U+00A0、`%%{x}%%` は `title T %%{x}%%` と印字し、
 ディレクティブの後に空白が 2 つ続く同じ行も同じ形になります。
 これは、ディレクティブの間と最後のディレクティブの後に、
@@ -2931,6 +2935,12 @@ U+00A0、U+3000、改ページなども同じで、
 usecase の図では、U+2028 や U+2029 を含む、
 あらゆる空白だけがあるときに当てはまります。
 `accTitle: T`、U+2028、`%%{x}%%` は `accTitle: T %%{x}%%` と印字します。
+usecase 以外の、ここに挙げた図種では、
+この連なりの中の U+2028 と U+2029 は例外です。
+最後のディレクティブの後に空白もタブもないときに限って、空白 1 つに印字し、
+後に空白かタブがあるときは、行を書かれたままにします。
+`title T`、U+2028、`%%{x}%%` は `title T %%{x}%%` と印字し、
+ディレクティブの後に空白が 2 つ続く同じ行は、そのまま印字します。
 usecase 以外の、ここに挙げた図種で、
 2 つのディレクティブの間と最後のディレクティブの後に、
 空白とタブ以外の空白があるときは、その後の空白とタブも含めて、
@@ -2944,6 +2954,12 @@ usecase 以外の、ここに挙げた図種で、
 空白とタブ以外の空白を書かれたままにします。
 U+0085 は mermaid.js にとって空白ではないので、書かれたままです。
 `title T`、U+00A0、`%%{x}%%`、空白、`%%{y}%%` は、そのまま印字します。
+Wardley の図と railroad の図では、ディレクティブが `;` を含む行を、
+この段落は扱いません。
+そのようなディレクティブの前に空白が 2 つあるときの印字については、
+別の節で述べます（詳しくは
+[改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)
+を参照）。
 
 ここに挙げた図種は、この段落が印字を変えるものです。
 これらは、mermaid.js が行のテキストの末尾の空白を、どんな空白でも、
@@ -2954,11 +2970,14 @@ U+0085 は mermaid.js にとって空白ではないので、書かれたまま�
 U+FEFF、U+1680、U+202F を置き、pie、radar、treemap、usecase の図では、
 U+2000 から U+200A、U+205F、U+0085、空白と U+00A0 の連なり、
 タブと U+00A0 の連なりも置きました。
-usecase の図では、U+2028、U+2029、
-2 つのディレクティブの間の U+00A0 も置きました。
+どの図種でも U+2028 と U+2029 を置き、Wardley の図、railroad の図、
+usecase の図を除くどの図種でも、
+`;` を含むディレクティブ（`%%{init: {a;b}}%%`）の前にも置きました。
+usecase の図では、2 つのディレクティブの間の U+00A0 も置きました。
 pie、radar、info、treemap、usecase の図では、
 接する 2 つと 3 つのディレクティブの前に、U+00A0、U+3000、
-タブと U+00A0 の連なり（usecase の図では U+2028 も）を置きました。
+タブと U+00A0 の連なり（usecase の図では U+2028 も）を置き、pie、radar、info、
+treemap の図では U+2028 と U+2029 も置きました。
 テキストを受け入れるすべての版で、Db も SVG も同じでした。
 10.9.8 は、info 図と gitGraph のタイトルの、どちらのテキストも拒否します。
 タイトルの中の U+00A0 は描かれます。
@@ -3065,6 +3084,94 @@ pie と radar の図では、同じ 2 つのテキストが、そこでは違い
 [test: usecase accTitle: U+2028 before two directives that touch each other]
 [test: usecase accDescr: U+00A0 before three directives that touch each other]
 [test: usecase accTitle: a space, a directive, U+00A0, and two directives that touch each other]
+[test: radar title: U+2028 before the directive]
+[test: radar accTitle: U+2029 before the directive]
+[test: radar accDescr: U+2028 before the directive]
+[test: radar title: U+2029 before the directive, two spaces after it]
+[test: radar accTitle: U+2028 before the directive, two spaces after it]
+[test: radar accDescr: U+2029 before the directive, two spaces after it]
+[test: architecture title: U+2028 before the directive]
+[test: architecture accTitle: U+2029 before the directive]
+[test: architecture accDescr: U+2028 before the directive]
+[test: architecture title: U+2029 before the directive, two spaces after it]
+[test: architecture accTitle: U+2028 before the directive, two spaces after it]
+[test: architecture accDescr: U+2029 before the directive, two spaces after it]
+[test: wardley title: U+2028 before the directive]
+[test: wardley accTitle: U+2029 before the directive]
+[test: wardley accDescr: U+2028 before the directive]
+[test: wardley title: U+2029 before the directive, two spaces after it]
+[test: wardley accTitle: U+2028 before the directive, two spaces after it]
+[test: wardley accDescr: U+2029 before the directive, two spaces after it]
+[test: pie title: U+2028 before the directive]
+[test: pie accTitle: U+2029 before the directive]
+[test: pie accDescr: U+2028 before the directive]
+[test: pie title: U+2029 before the directive, two spaces after it]
+[test: pie accTitle: U+2028 before the directive, two spaces after it]
+[test: pie accDescr: U+2029 before the directive, two spaces after it]
+[test: info title: U+2028 before the directive]
+[test: info accTitle: U+2029 before the directive]
+[test: info accDescr: U+2028 before the directive]
+[test: info title: U+2029 before the directive, two spaces after it]
+[test: info accTitle: U+2028 before the directive, two spaces after it]
+[test: info accDescr: U+2029 before the directive, two spaces after it]
+[test: packet title: U+2028 before the directive]
+[test: packet accTitle: U+2029 before the directive]
+[test: packet accDescr: U+2028 before the directive]
+[test: packet title: U+2029 before the directive, two spaces after it]
+[test: packet accTitle: U+2028 before the directive, two spaces after it]
+[test: packet accDescr: U+2029 before the directive, two spaces after it]
+[test: gitGraph title: U+2028 before the directive]
+[test: gitGraph accTitle: U+2029 before the directive]
+[test: gitGraph accDescr: U+2028 before the directive]
+[test: gitGraph title: U+2029 before the directive, two spaces after it]
+[test: gitGraph accTitle: U+2028 before the directive, two spaces after it]
+[test: gitGraph accDescr: U+2029 before the directive, two spaces after it]
+[test: treemap title: U+2028 before the directive]
+[test: treemap accTitle: U+2029 before the directive]
+[test: treemap accDescr: U+2028 before the directive]
+[test: treemap title: U+2029 before the directive, two spaces after it]
+[test: treemap accTitle: U+2028 before the directive, two spaces after it]
+[test: treemap accDescr: U+2029 before the directive, two spaces after it]
+[test: treeView title: U+2028 before the directive]
+[test: treeView accTitle: U+2029 before the directive]
+[test: treeView accDescr: U+2028 before the directive]
+[test: treeView title: U+2029 before the directive, two spaces after it]
+[test: treeView accTitle: U+2028 before the directive, two spaces after it]
+[test: treeView accDescr: U+2029 before the directive, two spaces after it]
+[test: cynefin title: U+2028 before the directive]
+[test: cynefin accTitle: U+2029 before the directive]
+[test: cynefin accDescr: U+2028 before the directive]
+[test: cynefin title: U+2029 before the directive, two spaces after it]
+[test: cynefin accTitle: U+2028 before the directive, two spaces after it]
+[test: cynefin accDescr: U+2029 before the directive, two spaces after it]
+[test: railroad title: U+2028 before the directive]
+[test: railroad accTitle: U+2029 before the directive]
+[test: railroad accDescr: U+2028 before the directive]
+[test: railroad title: U+2029 before the directive, two spaces after it]
+[test: railroad accTitle: U+2028 before the directive, two spaces after it]
+[test: railroad accDescr: U+2029 before the directive, two spaces after it]
+[test: pie title: U+2028 before two directives that touch each other]
+[test: radar title: U+2029 before three directives that touch each other]
+[test: pie title: U+2028 before two directives that touch each other, a tab after the last]
+[test: pie title: a space, U+2028, and a space before the directive]
+[test: pie title: U+00A0 and U+2028 before the directive]
+[test: pie title: a space, U+2028, and a space before the directive, two spaces after it]
+[test: pie title: U+2028 before the first of two directives, a space between them]
+[test: pie title: U+2028 between two directives]
+[test: pie title: U+00A0 before a directive that holds a semicolon]
+[test: pie title: U+2028 before a directive that holds a semicolon]
+[test: wardley title: U+00A0 before a directive that holds a semicolon]
+[test: wardley accTitle: U+3000 before a directive that holds a semicolon]
+[test: wardley accDescr: U+00A0 before a directive that holds a semicolon]
+[test: railroad title: U+00A0 before a directive that holds a semicolon]
+[test: railroad accTitle: U+3000 before a directive that holds a semicolon]
+[test: railroad accDescr: U+00A0 before a directive that holds a semicolon]
+[test: pie title: a directive that holds a semicolon, two spaces after it]
+[test: pie title: a directive that holds a line break, two spaces after it]
+[test: pie title: a directive that holds a U+2028, two spaces after it]
+[test: pie title: a directive that holds a U+2029, two spaces after it]
+[test: wardley title: a directive that holds a semicolon, two spaces after it]
+[test: railroad title: a directive that holds a semicolon, two spaces after it]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、残りを Db に残すので、
 印字したテキストの Db は、書かれたテキストの Db と違いますが、
