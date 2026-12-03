@@ -629,15 +629,24 @@ that set the same option changes the drawing in every version that counts.
 Within a printed line, place a directive as under
 [Directives](./flowchart.md#directives). When formatting splits units that were
 on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken.
+right boundary stays touching or separated, while its left contact is broken;
+where the written directive touches the header, leaving it there, as in
+`packet%%{wrap}%%`, joins its marker directly to the header word. Where a space
+separates the directive from the preceding header word, or the directive follows
+a `}`, the directive moves with the following unit, keeping its right-side
+contact or separation and breaking its left contact.
+
+[fixture: packet/global-directives/header-to-body]
+
+[fixture: packet/global-directives/header-to-empty-description] [fixture:
+packet/global-directives/split-with-unclosed-word-directive]
+
 Ordinary standalone starts align one body step in; multiline interiors and
 EOF-reaching endings stay written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Common removal supplies no separator, and deleting init can
 change row configuration. Native hidden DIRECTIVE stays a separate owned node.
-
-[fixture: packet/global-directives/header-to-body]
 
 [fixture: packet/global-directives/global-positions]
 

@@ -4063,7 +4063,20 @@ that set the same option changes the drawing in every version that counts.
 Within a printed line, place a directive as under
 [Directives](./flowchart.md#directives). When formatting splits units that were
 on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken.
+right boundary stays touching or separated, while its left contact is broken;
+where the written directive touches `architecture-beta` on the header line,
+leaving it there makes it look like part of that keyword. Where a space
+separates the directive from the preceding header word, or the directive follows
+a `}`, the directive moves with the following unit, keeping its right-side
+contact or separation and breaking its left contact.
+
+[fixture: architecture/global-directives/header-to-body]
+
+[fixture: architecture/global-directives/split-before-empty-description]
+[fixture: architecture/global-directives/split-with-unclosed-word-directive]
+[fixture: architecture/global-directives/header-split-both-separated] [fixture:
+architecture/global-directives/header-split-left-separated-right-touching]
+
 Ordinary standalone starts align one body step in; multiline interiors and
 EOF-reaching endings stay written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
@@ -4072,10 +4085,6 @@ Prettier prints the lines inside a block. Common removal joins surrounding text,
 so deleting component-boundary whitespace can reject a declaration. Preserve
 component/value-internal directives rather than treating their opaque text as
 JSON.
-
-[fixture: architecture/global-directives/header-to-body] [fixture:
-architecture/global-directives/header-split-both-separated] [fixture:
-architecture/global-directives/header-split-left-separated-right-touching]
 
 [fixture: architecture/global-directives/composite-boundaries]
 

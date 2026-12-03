@@ -2984,6 +2984,18 @@ architecture-beta
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+書かれたディレクティブが見出し行の `architecture-beta` に接している場合は、
+接したまま残すと、そのキーワードの一部に見えるためです。
+ディレクティブが前の見出しの語と空白で離れている場合と、`}` の後にある場合は、
+ディレクティブを次の単位へ付け、右側の接触・分離は保ち、左側の接触は切ります。
+
+[fixture: architecture/global-directives/header-to-body]
+
+[fixture: architecture/global-directives/split-before-empty-description]
+[fixture: architecture/global-directives/split-with-unclosed-word-directive]
+[fixture: architecture/global-directives/header-split-both-separated]
+[fixture: architecture/global-directives/header-split-left-separated-right-touching]
+
 通常の独立開始だけ本文の1段に揃え、複数行の内部と EOF までの末尾は保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、
@@ -2992,10 +3004,6 @@ Prettier がブロックの中の行をそう印字するためです。
 共通処理の除去は両側を結合するため、
 部品の境界の空白を消すと宣言が拒否され得ます。
 部品間・値内部のディレクティブを保ち、不透明な内容を JSON として扱いません。
-
-[fixture: architecture/global-directives/header-to-body]
-[fixture: architecture/global-directives/header-split-both-separated]
-[fixture: architecture/global-directives/header-split-left-separated-right-touching]
 
 [fixture: architecture/global-directives/composite-boundaries]
 

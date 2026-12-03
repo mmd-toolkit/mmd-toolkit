@@ -671,6 +671,17 @@ packet
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+書かれたディレクティブが見出しの語に接している場合は、
+`packet%%{wrap}%%` のように接したまま残すと、
+その記号が見出しの語に直結するためです。
+ディレクティブが前の見出しの語と空白で離れている場合と、`}` の後にある場合は、
+ディレクティブを次の単位へ付け、右側の接触・分離は保ち、左側の接触は切ります。
+
+[fixture: packet/global-directives/header-to-body]
+
+[fixture: packet/global-directives/header-to-empty-description]
+[fixture: packet/global-directives/split-with-unclosed-word-directive]
+
 通常の独立した開始だけ本文1段に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -678,8 +689,6 @@ Prettier がブロックの中の行をそう印字するためです。
 複数行の内部と EOF に達する末尾は原形を保ちます。
 共通の削除は区切りを補わず、`init` の削除は行設定を変えるためです。
 図固有の隠れた `DIRECTIVE` は別の所有ノードのままです。
-
-[fixture: packet/global-directives/header-to-body]
 
 [fixture: packet/global-directives/global-positions]
 

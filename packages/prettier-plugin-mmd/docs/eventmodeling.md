@@ -1502,9 +1502,22 @@ eventmodeling/frontmatter-extra-whitespace-line-boundary]
 Use the shared directive placement: on the same printed line place a directive
 as under [Directives](./flowchart.md#directives). When statements, clauses or
 items split into lines, attach an intervening directive to the following unit,
-retaining its right-side contact or separation. Keep content, order, multiline
-interiors, positions inside values and unfinished EOF endings. Standalone starts
-align with the owning body.
+retaining its right-side contact or separation; where the written directive
+touches the preceding name, leaving it there makes it look like part of that
+name. Where a space separates the directive from the preceding name, or the
+directive follows a `}`, the directive moves with the following unit, retaining
+its right-side contact or separation.
+
+[fixture:
+eventmodeling/global-directives/directive-follows-split-next-statement]
+
+[fixture: eventmodeling/global-directives/split-with-unclosed-word-directive]
+[fixture: eventmodeling/global-directives/directive-follows-split-next-gwt-item]
+[fixture: eventmodeling/global-directives/directive-follows-split-clause]
+[fixture: eventmodeling/global-directives/split-after-empty-description]
+
+Keep content, order, multiline interiors, positions inside values and unfinished
+EOF endings. Standalone starts align with the owning body.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
 at the level of the lines around it, as Prettier prints every line inside a
 block at one level, whatever it holds. Before a clause of a GWT, since the
@@ -1528,13 +1541,6 @@ break, and ` tf 23 evt End` stay as they are, with the whitespace before `tf`.
 [fixture:
 eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
 [fixture: eventmodeling/global-directives/directive-same-line-contacts]
-
-[fixture:
-eventmodeling/global-directives/directive-follows-split-next-statement]
-
-[fixture: eventmodeling/global-directives/directive-follows-split-next-gwt-item]
-
-[fixture: eventmodeling/global-directives/directive-follows-split-clause]
 
 [fixture: eventmodeling/global-directives/directive-in-value-exact]
 
