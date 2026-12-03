@@ -569,9 +569,8 @@ comment, and the parentheses of `url(` stay.
 
 The style stays as written where printing it could change more than the
 whitespace around the names and the values. An empty style between two commas,
-or after the last one, stays because removing it changes the SVG in every
-version that counts. A style that holds a `;`, or that has a directive on its
-line, stays too (a comment after the last style does not keep it: it is
+or after the last one, stays. A style that holds a `;`, or that has a directive
+on its line, stays too (a comment after the last style does not keep it: it is
 formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 a `;` there may be ignored by the line rule of mermaid.js, which reads the
