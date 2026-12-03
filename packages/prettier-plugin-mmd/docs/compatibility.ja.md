@@ -2038,6 +2038,10 @@ pie 図と gitGraph の `accDescr:` が対象外です。
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | 書かれたまま          |
 | `T  %%{init: {a;b}}%%  `       | 書かれたまま                    | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%` |
 
+[test: Langium types: a U+2028 or U+2029 between the text and a directive that ends a title or an accessibility line]
+[test: Langium types: a U+2028 or U+2029 between the text and a directive that holds a semicolon, in a title or an accessibility line]
+[test: Langium types: a U+2028 or U+2029 and spaces after the last directive of a title or an accessibility line]
+
 Langium の図種では、タイトルのテキストの後の `%%` はコメントを始め、
 そのコメントの本文は、中の空白の連なりも含めて、
 書かれたまま保ちます（`title T %% c  %%{x}%%` は `c` の後の空白 2
@@ -2490,6 +2494,10 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 | `T\u2028  `                                     | `T`                                                        | `T`                                               |
 | `\u2028T`                                       | `T`                                                        | 書かれたまま                                      |
 | `\u2029T`                                       | `T`                                                        | 書かれたまま                                      |
+
+[test: Langium types: a U+2028 or U+2029 between the text and a directive that ends a title or an accessibility line]
+[test: Langium types: a U+2028 or U+2029 between the text and a directive that holds a semicolon, in a title or an accessibility line]
+[test: Langium types: a U+2028 or U+2029 and spaces after the last directive of a title or an accessibility line]
 
 タイトルの中の閉じていないディレクティブは、
 [閉じていないディレクティブがつなぐ行](#閉じていないディレクティブがつなぐ行)
@@ -9602,6 +9610,7 @@ kanban の section のテキスト `S[x;]` で、U+2028 か U+2029 の後のコ�
 [test: treemap: a title that ends with a `;`, a space, U+2028, a directive, two spaces, a comment, and an empty line]
 [test: treemap: a title that ends with a `;`, a space, U+2029, a directive, two spaces, a comment, and an empty line]
 [test: treemap: an accTitle that ends with a `;`, U+2028, a directive, two spaces, a comment, and an empty line]
+[test: Langium types: a U+2028 or U+2029 before a comment at the end of the text, after a title or an accessibility line]
 
 コメント行を自分の行に置くときは、その前の U+2028 か U+2029 を除き、
 コメント行とその後の各行を、普通の行と同じように置きます。
