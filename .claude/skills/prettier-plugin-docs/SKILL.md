@@ -35,9 +35,11 @@ marks, and the diagram types that the text is about.
 Each time a wrong form of this work is found, by a review, a check, or a reader,
 the change that corrects it adds the form to that file, in the section that
 corresponds to the rule it breaks: the form and what is wrong with it, as facts,
-with no pull request, round of review, or date. Where no rule of this skill
-would have caught it, the same change adds the rule to the section it belongs
-to, or corrects the rule that let it through.
+with no pull request, round of review, or date. The facts are taken from the
+sentences that hold the form, opened in the documents, not from the summary of a
+review or the heading of a section. Where no rule of this skill would have
+caught it, the same change adds the rule to the section it belongs to, or
+corrects the rule that let it through.
 
 ## 1. The documents and their form
 
