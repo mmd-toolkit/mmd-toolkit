@@ -975,9 +975,8 @@ A `;` that ends the line stays where it is, and so does a comment after the
 block. The block and the `;` stay on the header line because splitting them
 draws another figure: `timeline TD accDescr {alpha}; %% c` with `Phase : done`
 on the next line is drawn differently from `timeline TD`,
-`accDescr: alpha %% c`, and `Phase : done` in every version that counts that
-reads the first form. Without the `;`, the split form is drawn differently in
-some of the versions that count (see
+`accDescr: alpha %% c`, and `Phase : done` in some of the versions that count,
+and so is the split form without the `;` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A period after the block has its later events at the ordinary continuation
 indentation, as one right after the header does.
@@ -1306,6 +1305,22 @@ trivia layout.
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept]
+
+The gap after the colon of an event stays as written where joining the lines
+changes which `;` the line rule ignores, whether the gap holds a line break, a
+U+2028, or a comment line. `mystyle :` with `x:#y;#z` on the next line is the
+period `mystyle ` and the event `x:#y;#z`, which mermaid.js draws as `x:&y;#z`,
+also with a U+2028 or a comment line between them. On one line,
+`mystyle : x:#y;#z` holds `style`, then a `:` followed by a `#` without
+whitespace between them, then a `;`, so the line rule ignores that `;`, and the
+event is drawn as `x:#y#z`. The joined line draws different text in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: multi-line-statements/line-rule-first-hash-after-colon-kept] [test:
+timeline: U+2028 between the colon of an event and its text that holds a
+semicolon] [test: timeline: a comment line between the colon of an event and its
+text that holds a semicolon]
 
 After the colon of an event, removing the event-text whitespace before the
 directive leaves a form rejected in every version that counts, so the event is

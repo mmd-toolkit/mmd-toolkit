@@ -606,6 +606,9 @@ mermaid.js が括弧内の両端の空白を除くからです。
 改行しない空白は取り除かないので残ります。
 `systemBoundary S[ x ]` は `systemBoundary S["x"]` に、
 `S("x" )` は `S("x")` になります。
+区切りの内側の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `f( a );` を `f(a);`、`x = [ a ];` を `x = [a];` と印字します。
 
 [fixture: system-boundaries/boundary-title-padding-dropped]
 [fixture: system-boundaries/boundary-title-opener-touches-id]
@@ -1563,6 +1566,9 @@ usecase-beta
 の後ろの文字列は、独立した行になります。
 その行のディレクティブとコメントは、改行の後の行と同じに印字し、
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
+Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+ディレクティブとコメントの間に空白が書かれていれば空白 1 つにします。
 
 [test: usecase: an accTitle line, U+2028, a directive, two spaces, and a comment]
 [test: usecase: an accTitle line, U+2028 right after the text, a directive, two spaces, and a comment]
@@ -1901,6 +1907,9 @@ usecase-beta
 
 アクセシビリティ行の外側の空白は、単独ファイルと Markdown の両方で除きます。
 例えば `accTitle:  Title  ` は、どちらでも `accTitle: Title` になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+キーのコロンの後ろには空白 1 つを置き、行末の空白とタブを除きます。
+Prettier は YAML の `accTitle:  Title  ` を `accTitle: Title` と印字します。
 拒否したコードブロックには、ホストの空白と改行の処理だけを適用します。
 
 [fixture: markdown-fences/markdown-top-payload]
