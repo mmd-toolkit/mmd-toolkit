@@ -1979,8 +1979,7 @@ the SVG of the later versions that count holds the text as written (see
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
-A color that characters follow after a space stays as written, since lowercasing
-it changes the SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0:
+A color that characters follow after a space stays as written:
 `style r fill:#F9F ab` is printed `style r fill: #F9F ab`.
 
 [fixture: colors/color-words-as-read]

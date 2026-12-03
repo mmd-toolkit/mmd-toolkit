@@ -1655,12 +1655,10 @@ the `classDef` statement follows the color rule above.
 colors/style-read-as-description-kept-v1]
 
 A hexadecimal color immediately followed by a `;` that the line rule does not
-ignore keeps its case, since lowercasing it changes the SVG in 11.7.0, 11.17.2,
-12.0.0, and 12.3.0: `classDef k fill: #F9F;` and `classDef k fill:#F9F;;` keep
-`#F9F`. The `;` may stand before a directive and a later `;` that the line rule
-ignores, whether nothing, a space, or a form feed follows that later `;`:
-`classDef k fill:#F9F;%%{init: {}}%%;` keeps `#F9F`, since lowercasing it
-changes the SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+ignore keeps its case: `classDef k fill: #F9F;` and `classDef k fill:#F9F;;`
+keep `#F9F`. The `;` may stand before a directive and a later `;` that the line
+rule ignores, whether nothing, a space, or a form feed follows that later `;`:
+`classDef k fill:#F9F;%%{init: {}}%%;` keeps `#F9F`.
 
 [fixture: colors/kept-entity-classdef] [fixture:
 colors/kept-entity-classdef-multiple] [fixture: colors/kept-entity-style]

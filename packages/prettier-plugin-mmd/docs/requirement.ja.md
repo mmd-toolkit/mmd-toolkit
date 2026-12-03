@@ -2015,7 +2015,6 @@ Db はスタイルのテキストを書かれたまま持つので、`#ABCDE` �
 [fixture: colors/words-that-are-not-colors-as-written]
 
 色の後ろに空白を挟んで文字が続くと、色は書かれたまま残します。
-小文字にすると、11.7.0、11.17.2、12.0.0、12.3.0 で SVG が変わるためです。
 `style r fill:#F9F ab` は `style r fill: #F9F ab` と印字します。
 
 [fixture: colors/color-words-as-read]

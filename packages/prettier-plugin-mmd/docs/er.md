@@ -2890,8 +2890,7 @@ prints the same).
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
-A color that characters follow after whitespace stays as written, since changing
-its case changes the SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0:
+A color that characters follow after whitespace stays as written:
 `style A fill:#F9F ab` is printed `style A fill: #F9F ab`, and
 `style A fill:#F9F ;`, a line break, and `ab` (the unit goes on over the `;`
 that the line rule ignores) stays as written.

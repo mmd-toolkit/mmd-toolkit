@@ -1757,13 +1757,11 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/style-read-as-description-kept]
 [fixture: colors/style-read-as-description-kept-v1]
 
-16 進数の色の直後に行規則が無視しない `;` がある場合、小文字にすると 11.7.0、
-11.17.2、12.0.0、12.3.0 で SVG が変わるので、大文字と小文字を保ちます。
+16 進数の色の直後に行規則が無視しない `;` がある場合、大文字と小文字を保ちます。
 `classDef k fill: #F9F;` と `classDef k fill:#F9F;;` は `#F9F` を保ちます。
 その `;` の後に指令と行規則が無視する別の `;` が続き、
 後の `;` の後に何もない場合も、スペースや改ページが続く場合も同じです。
 `classDef k fill:#F9F;%%{init: {}}%%;` は `#F9F` を保ちます。
-小文字にすると 11.7.0、11.17.2、12.0.0、12.3.0 で SVG が変わるためです。
 
 [fixture: colors/kept-entity-classdef]
 [fixture: colors/kept-entity-classdef-multiple]

@@ -2837,8 +2837,6 @@ ER 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/words-that-are-not-colors-as-written]
 
 色の後ろに空白を挟んで文字が続く場合は、書かれたまま残します。
-大文字小文字を変えると、11.7.0、11.17.2、12.0.0、
-12.3.0 で SVG が変わるからです。
 `style A fill:#F9F ab` は `style A fill: #F9F ab` と印字します。
 `style A fill:#F9F ;`、改行、`ab` も、
 行の規則が無視する `;` の次の行まで文が続くので、書かれたまま残します。
