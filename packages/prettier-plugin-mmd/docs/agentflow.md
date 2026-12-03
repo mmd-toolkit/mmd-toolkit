@@ -1675,12 +1675,22 @@ from its ordinary layout of 50001 units in 12.0.0 and 12.3.0 (see
 The complete text and ending stay as written with a restored host BOM. They also
 stay as written when indentation would grow the text, because that changes the
 drawing in every version that counts, with either layout. They stay as written
-when a final LF would grow the text or trimming would shrink it. Never remove
-authored comments to meet the limit. Frontmatter remains eligible for guarded
-YAML formatting; configured CR/LF conversion remains shared. An escaped test
-string covers the restored BOM; the corpus covers CRLF at the size boundary.
+when a final LF would grow the text or trimming would shrink it. A text of 50000
+units that lacks its final LF is the first case: the LF makes it 50001 units,
+and mermaid.js keeps the comment-looking text of the label at 50000 units and
+drops it at 50001. The other is a text of 50003 units that ends with three
+spaces: without them it has 50000 units, and the label keeps its comment-looking
+text where the written text drops it. 12.0.0 and 12.3.0 draw other text and
+geometry in both (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Never remove authored comments to meet the limit. Frontmatter remains eligible
+for guarded YAML formatting; configured CR/LF conversion remains shared. An
+escaped test string covers the restored BOM; the corpus covers CRLF at the size
+boundary.
 
-[test: agentflow: size-bom-grow-unsafe] [corpus fixture:
+[fixture: default-size-branches/size-final-line-feed-crossing] [fixture:
+default-size-branches/size-trailing-spaces-crossing] [test: agentflow:
+size-bom-grow-unsafe] [corpus fixture:
 agentflow/comment-default-size-above-crlf]
 
 The layout plan measures recorded spans without output parsing or site-config
@@ -2552,6 +2562,16 @@ form with a space between them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: click-statements/blank-call-then-href-kept]
+
+An erased empty description block, empty markdown string, or empty string stays
+touching the word or the string that follows it: `click A accDescr {}href "/u"`,
+`click A "``"href "/u"`, and `click A href """/u"` are not changed, since 12.0.0
+and 12.3.0 reject the form with a space between them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: click-statements/empty-description-then-href-kept] [fixture:
+click-statements/empty-markdown-then-href-kept] [fixture:
+click-statements/empty-string-then-url-kept]
 
 The arguments of a call have no whitespace at their ends or before a `,`, and
 one space after it, as in [flowchart](./flowchart.md#whitespace-between-tokens):
