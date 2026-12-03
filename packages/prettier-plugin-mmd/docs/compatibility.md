@@ -1755,22 +1755,25 @@ The description of a task of a user journey loses the spaces and tabs before its
 first colon (`Make tea : 5: Me` is printed `Make tea: 5: Me`), except in a
 section whose descriptions are padded to line the colons up, and stays as
 written where a character that is no space or tab stands among them (`Make tea`,
-a no-break space, `: 5: Me`). Where spaces or tabs stand between the text of a
-title and a comment that follows it on its line, they are printed as one space,
-and a comment that touches the text stays touching. A whitespace character that
-is no space or tab and no U+2028 or U+2029, among them a no-break space, U+3000,
-and U+2003, is printed as one space by the Langium types but a pie chart
-(`T\u3000%% c` is printed `T %% c` in a radar chart), and stays as written in a
-quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a
-Venn diagram, and a C4 diagram. The Db of 12.3.0 and the drawing of every
-version that counts are the same with the one space of the Langium types, since
-these types end the title before the comment and lose the whitespace at its end
-(a radar chart has the title `T` for `T`, a form feed, and `%% c`, and for
-`T %% c`). A pie chart stays as written, since 10.9.8 reads the `%%` and what
-follows as part of the title and draws other text with one space. The other
-seven types read the `%%` and what follows as part of the title, so the
-character is in the Db (the title is `T`, a form feed, and `%% c`), no kind of
-exception covers a character that is no space or tab, and the form with one
+a no-break space, `: 5: Me`). The first colon follows step 3 of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): all ten counted task
+colons in the examples of mermaid.js touch the text before them, as the key
+colon touches `a` in Prettier's `x = { a: 1 };`. Where spaces or tabs stand
+between the text of a title and a comment that follows it on its line, they are
+printed as one space, and a comment that touches the text stays touching. A
+whitespace character that is no space or tab and no U+2028 or U+2029, among them
+a no-break space, U+3000, and U+2003, is printed as one space by the Langium
+types but a pie chart (`T\u3000%% c` is printed `T %% c` in a radar chart), and
+stays as written in a quadrant chart, a Gantt chart, a user journey, a timeline,
+a sequence diagram, a Venn diagram, and a C4 diagram. The Db of 12.3.0 and the
+drawing of every version that counts are the same with the one space of the
+Langium types, since these types end the title before the comment and lose the
+whitespace at its end (a radar chart has the title `T` for `T`, a form feed, and
+`%% c`, and for `T %% c`). A pie chart stays as written, since 10.9.8 reads the
+`%%` and what follows as part of the title and draws other text with one space.
+The other seven types read the `%%` and what follows as part of the title, so
+the character is in the Db (the title is `T`, a form feed, and `%% c`), no kind
+of exception covers a character that is no space or tab, and the form with one
 space draws other text or other geometry in every version that counts in each of
 these seven types, a form feed included. Where only directives follow the text,
 each keeps whether spaces or tabs precede it, a run becoming one space, and the
@@ -8823,7 +8826,11 @@ See [Header and direction](./timeline.md#header-and-direction) and
   direction (`timeline History`, `timeline title T`, `timeline 2004 : a`) the
   text on the line of the header and on a line of its own were drawn the same by
   every version that counts for timeline, and the text goes to a line of its
-  own.
+  own. The separate line follows
+  [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+  [sequence](./sequence.md#statements-one-per-line) and
+  [ER](./er.md#statements-one-per-line) diagrams move a statement written on the
+  line of their header.
 
   [fixture: timeline/header-and-direction/second-word-stays-on-the-header-line]
   [fixture: timeline/header-and-direction/direction-then-period-stays] [fixture:

@@ -39,11 +39,14 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with, and a period that is indented more than the one before it is
-another period (diagrams/timeline.md, Lexical structure).
+The indentation written in the input is not kept. The Lines inside a block row
+of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) determines these
+levels, as Prettier indents `x();` two spaces between `if (a) {` and `}`.
+Whitespace at the start of a line is nothing to mermaid.js, so the printer
+chooses the indentation from the structure alone, and one rule per level prints
+the same text whatever the input was indented with, and a period that is
+indented more than the one before it is another period (diagrams/timeline.md,
+Lexical structure).
 
 [fixture: indentation/written-indentation-dropped]
 
@@ -117,11 +120,17 @@ timeline
 
 ### Statements one per line
 
-Each statement stands on a line of its own. Nothing separates statements in a
-timeline (diagrams/timeline.md, Diagram and statements), and the header and an
-`accDescr` block are followed on their line by the next statement: the statement
-after either of them goes to a line of its own. The direction of the header
-stays on its line, and so does the text after it (see
+Each statement stands on a line of its own.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
+on a line of its own. Nothing separates statements in a timeline
+(diagrams/timeline.md, Diagram and statements), and the header and an `accDescr`
+block are followed on their line by the next statement: the statement after
+either of them goes to a line of its own. The statement after the block follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[ER](./er.md#statements-one-per-line) diagrams move a statement written after a
+closing brace to a line of its own. The direction of the header stays on its
+line, and so does the text after it (see
 [Header and direction](#header-and-direction)).
 
 [fixture: statements-one-per-line/header-then-title] [fixture:
@@ -287,7 +296,10 @@ form before the `timeline` header.
 
 [fixture: blank-lines/collapsed] [fixture: blank-lines/body-edges-dropped]
 
-The empty lines around comment lines are handled in the same way.
+The empty lines around comment lines are handled in the same way. This follows
+the Blank lines row of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier reduces
+two blank lines after `// c` between JavaScript statements to one.
 
 [fixture: blank-lines/around-comment-lines]
 
@@ -489,7 +501,10 @@ that indentation too. Other rules keep the layout as written where moving a line
 changes what mermaid.js draws, where it makes mermaid.js reject the text, and
 the like. Where mermaid.js draws the same and only the Db holds the text with
 its whitespace, the layout is kept as written unless a kind of exception covers
-the change. A run of empty lines inside the statement becomes one.
+the change. A run of empty lines inside the statement becomes one. The blank gap
+follows the Blank lines row of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier reduces
+consecutive blank lines between JavaScript statements to one.
 
 [fixture: periods-and-events/comment-lines-inside] [fixture:
 periods-and-events/empty-lines-inside] [fixture:
@@ -863,9 +878,10 @@ timeline
 
 The header may carry a direction, `LR` or `TD` in any case, after whitespace on
 its line. It is printed on the line of the header after one space, in the case
-in which it was written; the Db reads it in upper case. The space is the one of
-the whitespace between tokens (see
-[Whitespace between tokens](#whitespace-between-tokens)).
+in which it was written; the Db reads it in upper case. The space follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which gives one
+space between a keyword and what it takes: Prettier prints `return    x` as
+`return x;`.
 
 [fixture: header-and-direction/direction-kept] [fixture:
 header-and-direction/direction-case-kept] [fixture:
@@ -947,9 +963,19 @@ closing brace of a description block over lines on the header line]
 A directive beside the braces does not turn the block into the form with the
 colon, as it does elsewhere (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
-A `;` that ends the line stays where it is, and so does a comment after the
-block. A period after the block has its later events at the ordinary
-continuation indentation, as one right after the header does.
+The versions that read the header-line material as period text draw another
+figure for the form with the colon:
+`timeline TD accDescr {%%{init: {}}%%alpha} Phase : done` and its form with the
+colon and separate lines are drawn differently in 10.9.8 and 11.7.0, and the
+same in 11.17.2, 12.0.0, and 12.3.0. A `;` that ends the line stays where it is,
+and so does a comment after the block. The block and the `;` stay on the header
+line because splitting them draws another figure:
+`timeline TD accDescr {alpha}; %% c` with `Phase : done` on the next line is
+drawn differently from `timeline TD`, `accDescr: alpha %% c`, and `Phase : done`
+in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (10.9.8 rejects the first). Without the
+`;`, the split form is drawn differently in 10.9.8 and 11.7.0. A period after
+the block has its later events at the ordinary continuation indentation, as one
+right after the header does.
 
 [fixture: header-and-direction/description-block-glued-on-the-header-line-kept]
 [fixture:
@@ -1182,6 +1208,10 @@ lines indented as described in [Multi-line values](#multi-line-values).
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
 It stands on a line of its own, also after the header.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this placement, as [sequence](./sequence.md#statements-one-per-line) and
+[ER](./er.md#statements-one-per-line) diagrams move a statement written on the
+line of their header to a line of its own.
 
 [fixture: empty-description-blocks/after-header]
 
@@ -1463,9 +1493,7 @@ timeline
 
 ### Whitespace between tokens
 
-Where no rule above applies, a run of whitespace between two tokens of a
-statement becomes one space, and tokens that touch keep touching. A description
-block on one line follows
+A description block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 
 [fixture: whitespace-between-tokens/description-block-braces]
@@ -1851,8 +1879,14 @@ it]
 A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
 text after the character is a line of its own. A directive and a comment on that
 line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. Two comment
-lines on the next lines with no empty line between keep the line as written.
+where the source has whitespace there, and none where it has none. Prettier
+prints `/*x*/  // c` as `/*x*/ // c`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between the directive and the comment where whitespace was written. Two comment
+lines on the next lines with no empty line between keep the line as written. The
+line stays as written because splitting it changes the drawing: `# c`, U+2028,
+`%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on lines of their
+own, are drawn differently in 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a
 comment, and two comment lines after it] [test: timeline: a hash comment line,

@@ -39,8 +39,11 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
+The indentation written in the input is not kept. The depth follows the Lines
+inside a block row of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier indents
+`x();` two spaces between `if (a) {` and `}`. Whitespace at the start of a line
+is nothing to mermaid.js, so the printer chooses the indentation from the
 structure alone, and one rule per level prints the same text whatever the input
 was indented with.
 
@@ -137,13 +140,20 @@ statements-one-per-line/second-task-is-data]
 
 A statement that touches the one before it goes to a line of its own as well,
 since mermaid.js reads both the same: the task `-x` after the header in
-`journey-x: 1`, and a task after the `}` of an empty description block.
+`journey-x: 1`, and a task after the `}` of an empty description block. Its
+placement follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[flowchart](./flowchart.md#statements-one-per-line) prints each statement on a
+line of its own.
 
 [fixture: statements-one-per-line/header-glued-task] [fixture:
 statements-one-per-line/empty-description-block-glued-task]
 
 An empty description block is a statement that changes nothing, wherever a
-statement starts, and stands on a line of its own too.
+statement starts, and stands on a line of its own too. Its placement follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[flowchart](./flowchart.md#statements-one-per-line) prints each statement on a
+line of its own.
 
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
@@ -245,7 +255,10 @@ blank lines before the header.
 
 [fixture: blank-lines/collapsed] [fixture: blank-lines/body-edges-dropped]
 
-The empty lines around comment lines are handled in the same way.
+The empty lines around comment lines are handled in the same way. This follows
+the Blank lines row of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier reduces
+two blank lines after `// c` between JavaScript statements to one.
 
 [fixture: blank-lines/around-comment-lines]
 
@@ -386,7 +399,10 @@ the legend (see
 [fixture: task-data/people-inner-whitespace-kept] [fixture:
 task-data/people-differing-by-a-run-kept] [fixture: task-data/score-forms-kept]
 
-The whitespace at the end of the data is dropped.
+The whitespace at the end of the data is dropped. Spaces and tabs at the end of
+the data are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier removes
+them from the end of `a = 1;`.
 
 [fixture: task-data/trailing-whitespace-dropped]
 
@@ -782,7 +798,11 @@ with body indentation under
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
-It stands on a line of its own, also after the header.
+It stands on a line of its own, also after the header. This follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[sequence](./sequence.md#statements-one-per-line) and
+[ER](./er.md#statements-one-per-line) diagrams move a statement written on the
+line of their header.
 
 [fixture: empty-description-blocks/after-header]
 
@@ -987,9 +1007,7 @@ journey whitespace-before-line-separators-kept]
 
 ### Whitespace between tokens
 
-Where no rule above applies, a run of whitespace between two tokens of a
-statement becomes one space, and tokens that touch keep touching. A description
-block on one line follows
+A description block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 
 [fixture: whitespace-between-tokens/description-block-braces]
@@ -1123,10 +1141,12 @@ journey # c
 A directive on a line of its own stands at the level of the statement after it,
 and a directive within a printed line is placed as in a flowchart: the gap is
 printed as without the directive, and the directive stands after its space and
-touches the unit that follows it.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block.
+touches the unit that follows it. Within a line,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+follows [flowchart directives](./flowchart.md#directives), which use the
+ordinary gap once. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a standalone directive line inside a block one level deeper than the line
+that opens it, as Prettier prints the lines inside a block.
 
 [fixture: directives/kept] [fixture: directives/levels-around-sections]
 [fixture: directives/before-header] [fixture:
@@ -1314,7 +1334,10 @@ tabs after the separator at the end of the line.
 A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
 text after the character is a line of its own. A directive and a comment on that
 line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none.
+where the source has whitespace there, and none where it has none. Prettier
+prints `/*x*/  // c` as `/*x*/ // c`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between the directive and the comment where whitespace was written.
 
 [test: journey: a hash comment line, U+2028, a directive, two spaces, a comment,
 and a line of whitespace only after it] [test: journey: a hash comment line,

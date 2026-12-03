@@ -1838,6 +1838,10 @@ user journey のタスクの説明は、最初のコロンの前の空白とタ�
 説明をそろえてコロンの桁をそろえた節は、書かれたままにします。
 空白でもタブでもない文字がその中にあるときも、書かれたままにします（`Make tea`、
 改行しない空白、`: 5: Me`）。
+最初のコロンは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の手順 3 に従います。
+mermaid.js の例で数えたタスクのコロンは 10 個すべて前のテキストに接し、
+Prettier の `x = { a: 1 };` でキーのコロンが `a` に接する形と同じです。
 タイトルのテキストと、同じ行のその後のコメントの間に空白かタブがあれば、
 空白 1 つにし、コメントがテキストに接していれば接したままにします。
 空白でもタブでもなく、U+2028 でも U+2029 でもない空白文字（改行しない空白、
@@ -8978,6 +8982,10 @@ timeline で対象にする最も古い版は、`#` で始まるタイトルも�
   `timeline 2004 : a`）は、
   ヘッダーの行にあるテキストと自分の行にあるテキストを、
   timeline で対象にする版すべてが同じに描くので、テキストは自分の行に移します。
+  自分の行に移す形は、
+  [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
+  [sequence](./sequence.ja.md#1-行に-1-文) と [ER](./er.ja.md#1-行に-1-文)
+  の図が、ヘッダーと同じ行に書かれた文を移す形と同じです。
 
   [fixture: timeline/header-and-direction/second-word-stays-on-the-header-line]
   [fixture: timeline/header-and-direction/direction-then-period-stays]

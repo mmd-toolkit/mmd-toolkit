@@ -34,9 +34,16 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 [fixture: indentation/use-tabs] [fixture: indentation/tab-width-4]
 
 入力に書かれた字下げは保ちません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+各行の段をブロックの深さから決めます。
+Prettier が `if (a) { ... }` の中の `x();` を、
+書かれた字下げによらず字下げするのと同じです。
 文の行頭の空白は、Mermaid による図の解釈に影響しないためです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+各行の段をブロックの深さから決めるので、同じ状態の構造は同じ字下げになります。
+Prettier が `if (a) { ... }` の中の `x();` を字下げするのと同じです。
 
 [fixture: indentation/written-tabs-dropped]
 
@@ -670,6 +677,9 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 
 ここではバックスラッシュは `,` をエスケープしません。
 `fill:a\,b ,stroke:c` は `fill: a\, b, stroke: c` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+このコンマを Prettier が CSS のコンマに置く空白と同じにします。
+`font-family:a\,b ,c` は `font-family: a\, b, c;` と印字します。
 バックスラッシュの後で `:` の前にある空白は、
 除くと `:` がエスケープされるので残します。
 その空白の後ろの空白は除きます。
@@ -682,6 +692,10 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 ここでは、スタイルの末尾のバックスラッシュの後の空白は読まれません。
 `style S1 stroke-width:3px\ ,stroke:#0f0` は、
 `style S1 stroke-width: 3px\, stroke: #0f0` と印字し、画素は同じでした。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、コンマの前の空白をなくし、
+後ろに空白 1 つを置きます。
+Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
+と印字する形です。
 
 [fixture: whitespace-between-tokens/style-backslash-space-dropped]
 [fixture: whitespace-between-tokens/style-colon-escaped-space-kept]
@@ -909,6 +923,11 @@ stateDiagram-v2
 [fixture: arrow-spacing/label-after-keyword-id-spaced]
 
 その id の後の説明も、`:` を id に接したまま残します。
+説明は [規則 3](./printed-form.ja.md#3-綴り)に従います。
+固定した mermaid.js の文書の例は、コロンの前を詰める形が 4 件、
+空白を置く形が 1 件です。
+後ろの空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier が CSS の `color:red` を `color: red;` と印字する形です。
 
 入力
 ([arrow-spacing/touching-before-keyword-kept-input.mmd](../tests/fixtures/state/arrow-spacing/touching-before-keyword-kept-input.mmd)):
@@ -1006,6 +1025,12 @@ stateDiagram-v2
 `"stateDiagram-v2\n  A: x: \n  A --> B : y:  \n"` と印字します（fixture は、
 [フォルダー](../tests/fixtures/state/descriptions-and-labels)の `blank-kept` と
 `ending-colon-kept` です）。
+空白を残すのは、対象にするすべての版が、
+直接 `:` で終わる説明や遷移のラベルを拒否するためです。
+空白を除いた同じテキストは、11.17.2、12.0.0、
+12.3.0 が拒否します（10.9.8 と 11.7.0 は両方の形を拒否します）。
+`A :` だけの形は 5 つの版すべてが拒否しますが、
+コロンの後に空白がある `A :` は拒否しません。
 
 入力
 ([descriptions-and-labels/spaced-input.mmd](../tests/fixtures/state/descriptions-and-labels/spaced-input.mmd)):
@@ -1184,6 +1209,10 @@ Marked が段落の文字どおりの続きとして読む記号の行も、対�
 
 この段落の規則に当てはまらない本文では、最初の物理行が空でなく、
 字下げが ASCII 空白とタブだけなら、その行だけをそろえます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+余白が除かれる先頭行を `note` より 1 段深く置きます。
+Prettier が `if (a) { ... }` の中の `x();` を字下げするのと同じで、
+後続の値の行は、描画に影響する余白を保ちます。
 Mermaid は先頭行の余白を除きますが、後続行の余白は描画に影響する場合があります。
 整列できる段落と同じく、設定された本文の段を使います。
 保護する後続行から別の字下げを推測しません。
@@ -1230,6 +1259,9 @@ fixture が参照先の状態を宣言していない場合は、その状態を
 各 fixture の両方のテキストを描き直してから、例外を残します。
 
 たとえば、次のノートの先頭行には、設定された空白4個を使います。
+余白が除かれる先頭行は、ブロックの中の行として、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier が `if (a) {` と `}` の間の `x();` を空白 2 つで字下げする形です。
 空行で分かれた後続の段落は空白2個を保ちます。
 後続行を空白4個へ動かすと、Mermaid の読み取りと描画が変わるためです。
 3行すべてを空白2個にしても描画は変わりませんが、この先頭行には、
@@ -1521,6 +1553,10 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: aliases/second-description-semicolon-kept]
 
 `:` の前の空白は空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+このコロンを 2 つのものの間に立つ記号として、前に空白 1 つを置きます。
+Prettier が `y=c?d:e` を `y = c ? d : e;` と印字する形で、
+後ろのテキストは説明です。
 
 入力
 ([aliases/second-description-kept-input.mmd](../tests/fixtures/state/aliases/second-description-kept-input.mmd)):
@@ -2056,6 +2092,12 @@ U+2028 と U+2029 の前も同じように保護します。
 [test: style semicolons: state before U+2029]
 
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
+[flowchart のセミコロン](./flowchart.ja.md#セミコロン)と同じく、
+この終端を削除します。
+前のディレクティブには、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントと同じ空白を置きます。
+Prettier が `x=a; /*c*/` を `x = a; /*c*/` と印字する形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
@@ -2307,6 +2349,9 @@ mermaid.js は波括弧の前に 2 つの語を読み、状態名を拒否しま
 
 入れ子になった composite の文も、2 つの閉じる行がどうであっても、
 同じように印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は入れ子の各ブロックに適用し、
+本文をそれぞれの開始行より 1 段深く置きます。
+Prettier が `if (a) { ... }` の中の `x();` を字下げする形です。
 
 [test: U+2028 on the closing lines of a composite statement and of one in its body]
 [test: U+2028 on the closing lines of three nested composite statements]
