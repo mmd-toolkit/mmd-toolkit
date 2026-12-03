@@ -391,18 +391,12 @@ A label between parentheses of an actor or of a use case, the title of a system
 boundary that has an id, the label of a split association, and the label of a
 note are printed in quotes: `actor Bob(Display B)` is printed
 `actor Bob("Display B")`, `A -- likes --> B` is printed `A -- "likes" --> B`,
-and `note for A text` is printed `note for A "text"`. These labels follow
-[rule 3](./printed-form.md#3-a-spelling): the documentation of mermaid.js writes
-actor labels in quotes 12 times against one without, usecase labels 27 against
-one, boundary titles two against none, split-association labels three against
-one, and note labels one against none. A label that starts with a backquote
-stays as it is, since adding double quotes around it is rejected in 12.0.0 and
-12.3.0. A label between square brackets of a use case is printed without quotes
-where it is words of ASCII letters, digits, and `_` with one space between them:
-`Panel["Display"]` is printed `Panel[Display]`, and `Dash["a-b"]` and
-`Num["Costs 19.95"]` stay. These labels follow
-[rule 3](./printed-form.md#3-a-spelling): the documentation of mermaid.js writes
-six labels between square brackets without quotes and none in quotes.
+and `note for A text` is printed `note for A "text"`. A label that starts with a
+backquote stays as it is, since adding double quotes around it is rejected in
+12.0.0 and 12.3.0. A label between square brackets of a use case is printed
+without quotes where it is words of ASCII letters, digits, and `_` with one
+space between them: `Panel["Display"]` is printed `Panel[Display]`, and
+`Dash["a-b"]` and `Num["Costs 19.95"]` stay.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-as-written] [fixture:
 quotes/square-bracket-labels]
@@ -410,13 +404,9 @@ quotes/square-bracket-labels]
 In the native metadata, a key in quotes and the scalar of a property but `icon`
 are printed without quotes where they are such a word (`"type": "hollow"` is
 printed `type: hollow`), and the scalar of `icon` is printed in quotes where it
-is such a word (`icon: user` is printed `icon: "user"`). The quotes follow
-[rule 3](./printed-form.md#3-a-spelling): the documentation of mermaid.js writes
-16 metadata keys, seven type values, and two animation values without quotes and
-none in quotes, and writes two icon values in quotes and none without them. A
-scalar that is not a word, such as `"fa:user"`, stays. A scalar such as
-`"fa:user"` keeps its quotes because removing them is rejected in 12.0.0 and
-12.3.0 (see
+is such a word (`icon: user` is printed `icon: "user"`). A scalar that is not a
+word, such as `"fa:user"`, stays. A scalar such as `"fa:user"` keeps its quotes
+because removing them is rejected in 12.0.0 and 12.3.0 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: quotes/metadata]
@@ -553,28 +543,23 @@ printed `systemBoundary S["t"]` and `systemBoundary S (t)` is printed
 as the same boundary. The spaces and tabs inside the brackets or the parentheses
 are dropped, since mermaid.js trims them (it keeps a no-break space, which
 stays): `systemBoundary S[ x ]` is printed `systemBoundary S["x"]`, and
-`S("x" )` is printed `S("x")`. The spaces and tabs next to the delimiters follow
+`S("x" )` is printed `S("x")`. The spaces and tabs inside the delimiters follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-`f( a );` as `f(a);` and `x [ 0 ];` as `x[0];`.
+`f( a );` as `f(a);` and `x = [ a ];` as `x = [a];`.
 
 [fixture: system-boundaries/boundary-title-padding-dropped] [fixture:
 system-boundaries/boundary-title-opener-touches-id]
 
 A directive at an edge of the title touches the bracket and the title, as the
-gap has no space (`S[ %%{x}%% T ]` is printed `S[%%{x}%%"T"]`).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no padding
-inside the brackets, as Prettier prints `x = [ a ];` as `x = [a];`;
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) places
-the directive as [flowchart's Directives](./flowchart.md#directives) does,
-touching both units where the gap has no space. The padding is dropped on a line
-with a kept `;` too, apart from the stretch read by the line rule (see
-[Statements and semicolons](#statements-and-semicolons)): dropping it outside
-that stretch moves no `;`, so the line rule selects the same one. `S[ a;b ]` is
-printed `S[a;b]`, and `S[ a; ]` is printed `S[a;]`. One space stays where the
-padding lies between a `:` and a `#` of a line that the line rule may read, as
-in architecture and venn. A usecase id cannot hold a `:`, and a `:` inside a
-directive is not read by the line rule, so no `:` stands before the title for
-the rule: `systemBoundary mystyle%%{init:{}}%%[ #x; ]` is printed
+gap has no space (`S[ %%{x}%% T ]` is printed `S[%%{x}%%"T"]`). The padding is
+dropped on a line with a kept `;` too, apart from the stretch read by the line
+rule (see [Statements and semicolons](#statements-and-semicolons)): dropping it
+outside that stretch moves no `;`, so the line rule selects the same one.
+`S[ a;b ]` is printed `S[a;b]`, and `S[ a; ]` is printed `S[a;]`. One space
+stays where the padding lies between a `:` and a `#` of a line that the line
+rule may read, as in architecture and venn. A usecase id cannot hold a `:`, and
+a `:` inside a directive is not read by the line rule, so no `:` stands before
+the title for the rule: `systemBoundary mystyle%%{init:{}}%%[ #x; ]` is printed
 `systemBoundary mystyle%%{init:{}}%%[#x;]`. A padding with a U+2028 or U+2029 in
 it stays: removing the separator changes the title of the boundary that the Db
 holds, and the drawing of the boundary changes with it (see

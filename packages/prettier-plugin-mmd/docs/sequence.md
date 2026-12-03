@@ -36,12 +36,10 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) derives indentation
-from the block structure, as Prettier prints the CSS `a{\ncolor:red;\n}` as
-`a {\n  color: red;\n}`. Whitespace at the start of a line is nothing to
-mermaid.js, so the printer chooses the indentation from the structure alone, and
-one rule per level prints the same text whatever the input was indented with.
+The indentation written in the input is not kept. Whitespace at the start of a
+line is nothing to mermaid.js, so the printer chooses the indentation from the
+structure alone, and one rule per level prints the same text whatever the input
+was indented with.
 
 [fixture: indentation/sections]
 
@@ -125,11 +123,8 @@ sequenceDiagram
 
 ### Statements one per line
 
-Each statement stands on a line of its own.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
-on a line of its own. The `;` that separate statements are dropped: mermaid.js
-reads a `;` as it reads a line break.
+Each statement stands on a line of its own. The `;` that separate statements are
+dropped: mermaid.js reads a `;` as it reads a line break.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this removal, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
 `;`.
@@ -369,10 +364,8 @@ its text]
 
 The `,` between the ids of a note over two participants touches the id before it
 and has one space after it, as in `Note over A, B`: `note over A , B` is printed
-`Note over A, B`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives no space before the comma and one space after it, as Prettier prints
-`f(a,b)` as `f(a, b);`. Every spelling that mermaid.js accepts gives the same
-Db, so nothing forces the form. The five notes over two participants in the
+`Note over A, B`. Every spelling that mermaid.js accepts gives the same Db, so
+nothing forces the form. The five notes over two participants in the
 documentation of mermaid.js are all written `A,B`, which does not decide the
 form: the whitespace that Prettier prints beside a comma, none before it and one
 space after it, comes before the form of the documentation
@@ -921,10 +914,9 @@ sequenceDiagram
 
 A message whose source is an id that whitespace after it would make another unit
 keeps its arrow touching on both sides, unless a `()` follows the id:
-`1() ->> B` and `title() ->> B` are spaced, since the `()` ends the id. Prettier
-puts one space on each side of an infix operator, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the arrow those
-gaps when `()` ends the source id.
+`1() ->> B` and `title() ->> B` are spaced, since the `()` ends the id, and the
+arrow has the gaps that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives every arrow.
 
 [fixture: arrow-spacing/central-connection-after-number-or-title]
 
@@ -1358,13 +1350,10 @@ statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statemen
 
 Where the reading does not change on a line of its own, the line is split, with
 or without whitespace after the `;`, and the message is printed as it is printed
-on a line of its own, so that a second formatting prints it again.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this separation, as [flowchart](./flowchart.md#statements-one-per-line) prints
-each statement on a line of its own. That is so where the comment ends in `#;`,
-`# a;`, or another form that is no entity, where the `;` follows a `style:#x` of
-the comment itself, and where the comment starts with `%%`, whose `#a;` is a
-character of the comment.
+on a line of its own, so that a second formatting prints it again. That is so
+where the comment ends in `#;`, `# a;`, or another form that is no entity, where
+the `;` follows a `style:#x` of the comment itself, and where the comment starts
+with `%%`, whose `#a;` is a character of the comment.
 
 [fixture:
 statements-one-per-line/message-comment-empty-entity-trigger-in-other-statement]
@@ -1383,11 +1372,8 @@ a `#` comment leaves no entity, the statements take separate lines, as in
 [flowchart](./flowchart.md#statements-one-per-line) and
 [XY chart](./xychart.md#statements-one-per-line) diagrams;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this separation. The comment and its directive stay with the message. The
-comment stays on the message’s line under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-`x = a;   /*c*/` as `x = a; /*c*/`; its directive remains with it. The line of a
-divider of a block (`else`, `and`, `option`) and the line of the `end` that
+this separation. The comment and its directive stay with the message. The line
+of a divider of a block (`else`, `and`, `option`) and the line of the `end` that
 closes a block are decided in the same way: where the comment is read the same
 on a line of its own,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -1507,12 +1493,9 @@ statements-one-per-line/box-end-comment-in-style-rule-stretch-trigger-in-other-s
 The `end` stays on that line for this reason only where nothing but spaces and
 tabs follow the `;` of its comment. Where a comment or a directive follows it
 (`end #;  %% c`), the `end` and its comment go to a line of their own, and the
-`#` of the comment is no more on the line of the text before the `end`.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this separate closing line, as
-[flowchart](./flowchart.md#statements-one-per-line) prints each statement on a
-line of its own. The stretch of the line rule then ends earlier, so that text is
-printed as anywhere else in the first formatting:
+`#` of the comment is no more on the line of the text before the `end`. The
+stretch of the line rule then ends earlier, so that text is printed as anywhere
+else in the first formatting:
 `loop style:#x;; loop x; A->>B: body; end #;  %% c` is printed
 `loop style:#x;; loop x; A ->> B: body;` and `end #;  %% c`. This holds with one
 space, no whitespace, or a tab between the `;` and the comment, with a directive
@@ -1903,11 +1886,9 @@ statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 A comment line that starts with `#` or `%`, and a line of only a `;`, end at a
 U+2028 or U+2029, and the text after the character is a line of its own. A
 directive and a comment on that line are printed as on a line after a line feed,
-with one space between them where the source has whitespace there. Prettier
-prints `/*x*/  // c` as `/*x*/ // c`, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where whitespace was written. The `;` is
-dropped, as on a line of its own.
+with one space between them where the source has whitespace there. The one space
+follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
+[Comments](#comments). The `;` is dropped, as on a line of its own.
 
 [test: sequence: a line of a semicolon, U+2028, and a directive at the end of
 the text] [test: sequence: a percent comment line, U+2028, a directive, two

@@ -10378,10 +10378,7 @@ usecase/gram-metadata-property-comma-two-newlines] [corpus fixture:
 usecase/gram-metadata-property-comma-three-newlines]
 
 Accessibility lines reuse class/C4 spacing: one space precedes the trimmed
-value. An accessibility line gives one value to its key, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the colon
-against the key and one space before a nonempty value, as Prettier prints the
-YAML `accTitle:  Title  ` as `accTitle: Title`. Description bodies follow
+value. Description bodies follow
 [Description block indentation](#description-block-indentation), retaining
 contents and line breaks while aligning ordinary body prefixes and a separate
 closing brace. Comment-only bodies use the same body and closer alignment. A
