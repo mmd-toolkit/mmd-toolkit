@@ -277,8 +277,7 @@ The wrong forms of this section are listed in
   run in each of them (a row of the table of kept forms, or a drawing result).
 - "Drawn the same" is backed by drawing both forms in each version and layout
   with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
-  leaves out (generated ids, the whitespace of CSS, and CSS that is read the
-  same) and the text runs that a kind of exception names normalized. Equal
+  leaves out and the text runs that a kind of exception names normalized. Equal
   pixels prove nothing alone. Wrong: `subgraph  S` with `click S href`, where
   the pixels were equal and the cluster lost its `clickable` class. A pixel
   count and an SVG verdict that disagree are resolved before either is written.
