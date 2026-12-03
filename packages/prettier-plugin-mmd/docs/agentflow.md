@@ -443,7 +443,12 @@ directive, and without it the text is rejected by mermaid.js, whether one
 directive, directives that touch each other, or three semicolons stand there,
 and in a connector heading as well. Where whitespace follows the directive, no
 entity forms with or without the space before it, and that space stays as
-written: `flow F%% style:#x %%{init: {}}%% %%{a}%%;;` and
+written; one space is the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives beside a
+directive between two units, since a directive is the same kind of mark as a
+block comment (the row A comment between two things, as Prettier prints
+`x = a/*c*/+b;` as `x = a /*c*/ + b;`):
+`flow F%% style:#x %%{init: {}}%% %%{a}%%;;` and
 `flow F%% style:#x %%{init: {}}%% ;;` are unchanged, as is
 `accDescr {style:#x} flow F %%{init: {}}%% %%{a}%%;;`.
 

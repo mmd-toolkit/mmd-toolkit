@@ -365,7 +365,10 @@ whitespace-between-tokens/words-collapsed] [fixture:
 whitespace-between-tokens/tabs-collapsed]
 
 A line that holds only a class name, which declares nothing, is kept at the
-level of the statements around it.
+level of the statements around it, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: the statements
+after the header stand one level deeper than the header (see
+[Indentation](#indentation)).
 
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/tabs-collapsed]
