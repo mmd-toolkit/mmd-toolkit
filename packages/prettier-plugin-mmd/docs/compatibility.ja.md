@@ -5651,13 +5651,21 @@ mermaid.js が同じに読む記号で印字し、各カーディナリティは
 左では `}o`、右では `o{`、`one or more`、`one or many`、`many(1)`、`1+` は、
 左では `}|`、右では `|{` です。
 逆の側に書かれた記号は、その側の記号として印字します。
-左の `o|` は `|o`、左の `o{` は `}o` です。
+左の `o|` は `|o`、左の `o{` は `}o` で、
+[規則 3](./printed-form.ja.md#3-綴り)がこれらの記号について与える例外です。
 線の `to` は `--`、`optionally to`、`.-`、`-.` は `..` です。
 カーディナリティ `u` には記号がなく、書かれたまま残し、
 単位の間にディレクティブがある関係も残します。
 例は記号を 84 回、語とほかの形を 6 回（`only one` が 1 回、
 `zero or more` が 2 回、`many(0)`、`0+`、`1` がそれぞれ 1 回）書きます。
 線は `--` が 39 回、`to` が 2 回、`..` が 3 回、`optionally to` が 1 回です。
+10.9.8、11.7.0、11.17.2、12.0.0、
+12.3.0（後の 2 つは配置 `dagre` でも）で Chromium に描くと、
+`A o|--|o B : x` と `A o{--}o B : y` は、
+印字する `A |o--o| B : x` と `A }o--o{ B : y` と同じ SVG になりました。
+印字する形は、
+両端を反対の側の記号にした `A o|--o| B : x` と `A o{--o{ B : y` とも、
+`A }|--|{ B : x` は `A |{--|{ B : x` とも、同じ SVG になりました。
 
 [fixture: er/relationship-spacing/words-to-symbols]
 [fixture: er/relationship-spacing/cardinality-words-case-one-form]
