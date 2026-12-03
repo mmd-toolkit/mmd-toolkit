@@ -230,10 +230,7 @@ The whitespace inside the text stays. An icon of nothing but spaces and tabs is
 printed as one space, which is the least that keeps it, since `::icon()` draws
 another SVG than `::icon( )` in every version that counts, and mermaid.js reads
 the same text for any number of spaces and tabs. A class of nothing but spaces
-and tabs is printed `:::` and one space, where
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `:::`, with no
-space at the end of the line, and `:::` is drawn the same in every version that
-counts.
+and tabs is printed `:::` and one space.
 
 [fixture: decorations/padding-in-icon-and-class-dropped] [fixture:
 decorations/blank-icon-and-class-one-space]

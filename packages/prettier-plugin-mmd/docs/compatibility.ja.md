@@ -4534,9 +4534,6 @@ Prettier は、角括弧と丸括弧の内側に余白を置きません。
 `::icon()` が対象にするどの版でも `::icon( )` と違う SVG を描くので、
 空白 1 つで印字します。
 空白とタブだけの class は、`:::` と空白 1 つで印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-行の末尾に空白を置かない `:::` を与え、
-`:::` は対象にするどの版でも同じに描かれます。
 
 [fixture: mindmap/node-text/directives-end-blanks-dropped]
 [fixture: kanban/trailing-whitespace/directives-end-blanks-dropped]

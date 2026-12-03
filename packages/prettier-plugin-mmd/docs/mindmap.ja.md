@@ -229,9 +229,6 @@ mermaid.js はその空白を Db に残しますが、同じノードを描き�
 `::icon()` は、対象にするどの版でも `::icon( )` と違う SVG を描き、
 mermaid.js は空白とタブの数によらず、同じテキストを読むからです。
 空白とタブだけの class は、`:::` と空白 1 つで印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-行の末尾に空白を置かない `:::` を与え、
-`:::` は対象にするどの版でも同じに描かれます。
 
 [fixture: decorations/padding-in-icon-and-class-dropped]
 [fixture: decorations/blank-icon-and-class-one-space]
