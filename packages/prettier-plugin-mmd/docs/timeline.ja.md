@@ -1007,9 +1007,10 @@ timeline について対象にする版は、どちらの形も同じに描き�
 ブロックと `;` をヘッダーの行に残すのは、行を分けると別の図になるからです。
 `timeline TD accDescr {alpha}; %% c` の次の行に `Phase : done` を書いた形と、
 `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を別々の行に書いた形は、
-11.7.0、11.17.2、12.0.0、12.3.0 で異なる図になります。
-10.9.8 は前者を拒否します。
-`;` がない場合は、行を分けた形は 10.9.8 と 11.7.0 で異なる図になります。
+異なる図になります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+`;` がない場合も、行を分けた形は異なる図になります。
 ブロックの後ろの period は、ヘッダーのすぐ後ろの period と同じく、
 後ろの event を通常の続きの字下げに置きます。
 
@@ -1523,6 +1524,14 @@ timeline
 
 [fixture: whitespace-between-tokens/description-block-braces]
 
+複数行の説明ブロックの `{` とその行のテキストの間と、
+`}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
+書かれていなければテキストを波括弧に接したままにします。
+`accDescr {   a` と `b   }` は `accDescr { a` と `b }` と印字し、
+`accDescr {a` と `b}` はそのままです。
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
 ヘッダーの行末の空白は落とします。
 Prettier は、行末に空白を置かずに印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -1921,8 +1930,10 @@ Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 行を書かれたまま残します。
 行を分けると図が変わるため、行を書かれたまま残します。
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c`、その後ろのコメント行 2 つを、
-それぞれ自分の行に印字した形は、10.9.8、11.7.0、11.17.2、12.0.0、
-12.3.0 で異なる図になります。
+それぞれ自分の行に印字した形は、
+異なる図になります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it]
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, and a comment]

@@ -931,7 +931,9 @@ stateDiagram-v2
 [fixture: arrow-spacing/label-after-keyword-id-spaced]
 
 その id の後の説明も、`:` を id に接したまま残します。
-説明は [規則 3](./printed-form.ja.md#3-綴り)に従います。
+説明は、
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+の手順 3 に従います。
 固定した mermaid.js の文書の例は、コロンの前を詰める形が 4 件、
 空白を置く形が 1 件です。
 後ろの空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。

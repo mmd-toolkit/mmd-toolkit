@@ -1012,6 +1012,14 @@ A description block on one line follows
 
 [fixture: whitespace-between-tokens/description-block-braces]
 
+Where whitespace was written between the `{` of a description block over lines
+and the text on its line, or between the text on the line of its `}` and the
+`}`, one space is printed there; where none was written, the text touches the
+brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
+`accDescr {a` and `b}` stay as they are.
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
 The whitespace at the end of the header's line is dropped. Prettier prints no
 whitespace at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace

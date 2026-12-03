@@ -874,10 +874,12 @@ arrow-spacing/other-keyword-ids-touching-kept] [fixture:
 arrow-spacing/label-after-keyword-id-spaced]
 
 A description after such an id keeps its `:` touching the id. The description
-follows [rule 3](./printed-form.md#3-a-spelling): the examples in the
-documentation of the pinned mermaid.js write four touching colons against one
-spaced colon, while [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the following space, as Prettier prints CSS `color:red` as `color: red;`.
+follows step 3 of
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is): the examples
+in the documentation of the pinned mermaid.js write four touching colons against
+one spaced colon, while
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the following
+space, as Prettier prints CSS `color:red` as `color: red;`.
 
 Input
 ([arrow-spacing/touching-before-keyword-kept-input.mmd](../tests/fixtures/state/arrow-spacing/touching-before-keyword-kept-input.mmd)):

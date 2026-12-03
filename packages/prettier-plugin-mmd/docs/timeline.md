@@ -974,9 +974,10 @@ and so does a comment after the block. The block and the `;` stay on the header
 line because splitting them draws another figure:
 `timeline TD accDescr {alpha}; %% c` with `Phase : done` on the next line is
 drawn differently from `timeline TD`, `accDescr: alpha %% c`, and `Phase : done`
-in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (10.9.8 rejects the first). Without the
-`;`, the split form is drawn differently in 10.9.8 and 11.7.0. A period after
-the block has its later events at the ordinary continuation indentation, as one
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Without the `;`, the split form is drawn differently too. A period after the
+block has its later events at the ordinary continuation indentation, as one
 right after the header does.
 
 [fixture: header-and-direction/description-block-glued-on-the-header-line-kept]
@@ -1500,6 +1501,14 @@ A description block on one line follows
 
 [fixture: whitespace-between-tokens/description-block-braces]
 
+Where whitespace was written between the `{` of a description block over lines
+and the text on its line, or between the text on the line of its `}` and the
+`}`, one space is printed there; where none was written, the text touches the
+brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
+`accDescr {a` and `b}` stay as they are.
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
 The whitespace at the end of the header's line is dropped. Prettier prints no
 whitespace at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
@@ -1888,7 +1897,8 @@ between the directive and the comment where whitespace was written. Two comment
 lines on the next lines with no empty line between keep the line as written. The
 line stays as written because splitting it changes the drawing: `# c`, U+2028,
 `%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on lines of their
-own, are drawn differently in 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+own, are drawn differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a
 comment, and two comment lines after it] [test: timeline: a hash comment line,
