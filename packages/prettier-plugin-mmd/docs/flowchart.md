@@ -36,10 +36,11 @@ decide subgraph membership.
 
 Each body step uses the shared significant indentation width: at least one space
 even with `tabWidth: 0`; `useTabs` still supplies one tab per level. Removing
-all indentation can turn a direction statement into accessibility text or
-rejected syntax, changing what Mermaid reads. This minimum protects actual
-direction statements, while non-direction lines whose columns affect their
-reading keep their written indentation as described below.
+all indentation from a direction statement after an accessibility keyword
+changes the accessible text in every version that counts. Removing this minimum
+before a direction statement with a style prefix is rejected in every version
+that counts, while non-direction lines whose columns affect their reading keep
+their written indentation as described below.
 
 [fixture: indentation/zero-direction-description-subgraph] [fixture:
 indentation/zero-direction-title] [fixture:
@@ -149,15 +150,13 @@ accDescr: d ; direction LR
 A line that the printer keeps together, that starts at the first column with a
 description block that has a text, and that holds a direction statement after
 the block in the same segment of the line, is kept at its written indentation
-too. At the first column the lexer reads `accDescr {D;}` as the block and then
-the direction line; after an indentation the first whitespace character starts a
-direction line that takes the block with it, and the description is empty. The
-statements of the line are printed by their ordinary rules, and the line stays
-on one line. A block without a text reads the same empty description with and
-without the indentation, a line that the printer splits has its statements on
-lines of their own, and what a line feed, a U+2028, or a U+2029 ends is another
-segment, which the direction line does not reach back over: none of these is
-kept at its column by this rule.
+too. Indenting the line with `accDescr {D;}` and the direction statement changes
+the accessible text in every version that counts. The statements of the line are
+printed by their ordinary rules, and the line stays on one line. A block without
+a text reads the same empty description with and without the indentation, a line
+that the printer splits has its statements on lines of their own, and what a
+line feed, a U+2028, or a U+2029 ends is another segment, which the direction
+line does not reach back over: none of these is kept at its column by this rule.
 
 [fixture: indentation/joined-direction-column-zero] [fixture:
 indentation/joined-direction-end-of-text] [fixture:
@@ -355,8 +354,9 @@ A style, class definition, or link style statement that is followed on its line
 by empty description blocks and a `;` stays on its line with the blocks and the
 `;`, on every line they lie on. The blocks read no token, so the whitespace
 before them ends the last unit of the statement, and the whitespace after them
-is a last style that is all whitespace. Without the blocks that style is gone,
-and mermaid.js rejects what is left, as it rejects `style A`, `classDef c`, and
+is a last style that is all whitespace. Moving the empty description block and
+the `;` after `classDef c` to a separate line is rejected in every version that
+counts; mermaid.js also rejects `style A`, `classDef c`, and
 `linkStyle 0 interpolate basis`, each followed by a space and a line break.
 
 Input
@@ -401,7 +401,8 @@ In a name, `end` takes the whitespace after it, line feeds included, so
 `subgraph Front end` followed by a line break and `A` has the name `Front end`,
 a line feed, and `A`, and no members, while `subgraph Front end ;` has the
 member A. The `;` stays where it is when it stands on a later line, with the
-whitespace before it as written, as part of the `subgraph` line.
+whitespace before it as written, as part of the `subgraph` line, since removing
+the `;` changes the drawing in every version that counts.
 
 [corpus fixture: flowchart/semicolon-after-end-name-2a3a795c] [fixture:
 statements-one-per-line/name-semicolon-after-directive-line]
@@ -484,8 +485,9 @@ flowchart LR
 A `%%` that follows a `;` or the `}` of a description block on the same line, as
 in `A;%%x`, `A; %%x`, and `accDescr {y}%%z`, starts no comment in mermaid.js,
 with or without whitespace before it: it is the start of a text, a vertex `%%x`.
-On a line of its own it would be a comment, so the line keeps its tokens as
-written, and the statement does not move to a line of its own.
+Moving it to a line of its own changes the drawing in every version that counts,
+so the line keeps its tokens as written, and the statement does not move to a
+line of its own.
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept] [fixture:
 statements-one-per-line/percent-token-after-whitespace-kept] [fixture:
@@ -683,7 +685,8 @@ The whitespace between a `:` and a later `#` of a line that holds `style` or
 `classDef` before the `:` and a `;` after the `#` keeps whether it is there: the
 line rule ignores the last `;` of a line only when no whitespace lies between
 them, so dropping or writing whitespace there, as around an arrow in
-`A[style:]-->B[# z;y]`, would change the label.
+`A[style:]-->B[# z;y]`, changes the drawing in 10.9.8, 11.17.2, 12.0.0, and
+12.3.0.
 
 [fixture: semicolons/style-line-gap-between-colon-and-hash-kept]
 
@@ -1005,8 +1008,8 @@ that gap one space, the ordinary width after a comma.
 whitespace-between-tokens/link-style-fill-opacity-after-comma-kept]
 
 A `linkStyle`, with link numbers or `default`, keeps it for a style that starts
-with `stroke:` too, which mermaid.js reads at the start where the look is
-`handDrawn`.
+with `stroke:` too, since adding whitespace before `stroke:` changes the SVG in
+11.7.0, 11.17.2, 12.0.0, and 12.3.0 where the look is `handDrawn`.
 
 [fixture: whitespace-between-tokens/link-style-stroke-after-comma-kept]
 
@@ -1061,8 +1064,8 @@ whitespace-between-tokens/style-label-name-colon-gap-after-comma-spaced]
 whitespace-between-tokens/style-label-name-colon-gap-after-space-spaced]
 
 A `linkStyle` keeps the same whitespace for a style that starts with `color:` or
-`text-align:`, which a version that counts puts in the style of the label of a
-link. The one-space width after a comma follows
+`text-align:`, since adding whitespace before `color:` changes the drawing in
+10.9.8. The one-space width after a comma follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts no
 whitespace before a comma and one space after it.
 
@@ -1163,23 +1166,22 @@ would escape the `;`: `linkStyle 0 stroke-width:4px\ ,stroke:#0f0` is printed
 [fixture: whitespace-between-tokens/link-style-backslash-space-kept]
 
 In a `classDef` a `,` after a backslash is part of its style, and a space
-between the backslash and the `,` stays, since taking it away would make the `,`
-part of the style: `classDef c fill:a\ ,stroke:b` is printed
-`classDef c fill: a\ , stroke: b`. In a `style` and a `linkStyle` the `,` ends a
-style whatever stands before it.
+between the backslash and the `,` stays, since removing it changes the drawing
+in 11.7.0, 11.17.2, 12.0.0, and 12.3.0: `classDef c fill:a\ ,stroke:b` is
+printed `classDef c fill: a\ , stroke: b`. In a `style` and a `linkStyle` the
+`,` ends a style whatever stands before it.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 
-A space after a backslash before the `:` stays as well, since taking it away
-would escape the `:`, and the whitespace after that space goes, as before any
-`:`: `style A fill\   :#f00` is printed `style A fill\ : #f00`. The escaped
-space belongs to the style name; only the further whitespace is a gap before a
-key colon, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-removes. A statement stays as written where a comment or a directive stands
-inside it, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break or its line holds a kept `;`. A comment or a
-directive after the last style is no part of the statement, which is formatted
-as usual (see
+A space after a backslash before the `:` stays as well, and the whitespace after
+that space goes, as before any `:`: `style A fill\   :#f00` is printed
+`style A fill\ : #f00`. The whitespace after the space that follows the
+backslash is a gap before a key colon, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes. A statement
+stays as written where a comment or a directive stands inside it, before the end
+of its last style, where a style is all whitespace, or where a style holds a
+line break or its line holds a kept `;`. A comment or a directive after the last
+style is no part of the statement, which is formatted as usual (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-blank-style-kept] [fixture:
@@ -1731,9 +1733,9 @@ U+2029, between the quote and the `|` stays.
 between the closing quote and the `|` of a flowchart edge label]
 
 The whitespace at the start of a label is kept, as one space, when the label
-would be read differently without it, or not read at all: when the label starts
-with `/`, `\`, `-`, or `"`, and when its first word, up to whitespace or a `"`,
-has a `@`.
+starts with `/`, `\`, `-`, or `"`, and when its first word, up to whitespace or
+a `"`, has a `@`. Removing the leading space before a first word that has a `@`
+is rejected in 11.7.0, 11.17.2, and 12.0.0.
 
 [fixture: label-inner-whitespace/compat-leading-backslash-kept] [fixture:
 label-inner-whitespace/leading-whitespace-trimmed-without-trigger] [fixture:
@@ -3772,8 +3774,9 @@ break, and does not count.
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
 
 The blocks stay on the line of the header, as written, with the `;` and the
-directives after them: on a line of their own, the whitespace would be read
-otherwise, and a `;` after a block and a directive would be read as a vertex.
+directives after them: moving them, with the following directives and `;`, to a
+line of their own changes the SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 and is
+rejected in 10.9.8.
 
 The whitespace before a name of one word, written without a title, stays as
 written when more than one whitespace character stands between `subgraph` and
