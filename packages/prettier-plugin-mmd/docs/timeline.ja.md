@@ -1007,10 +1007,11 @@ timeline について対象にする版は、どちらの形も同じに描き�
 ブロックと `;` をヘッダーの行に残すのは、行を分けると別の図になるからです。
 `timeline TD accDescr {alpha}; %% c` の次の行に `Phase : done` を書いた形と、
 `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を別々の行に書いた形は、
-異なる図になります（詳しくは
+最初の形を読む対象にするどの版でも、異なる図になります。
+`;` がない場合は、行を分けた形が、
+対象にする版の一部で異なる図になります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-`;` がない場合も、行を分けた形は異なる図になります。
 ブロックの後ろの period は、ヘッダーのすぐ後ろの period と同じく、
 後ろの event を通常の続きの字下げに置きます。
 
@@ -1930,10 +1931,7 @@ Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 行を書かれたまま残します。
 行を分けると図が変わるため、行を書かれたまま残します。
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c`、その後ろのコメント行 2 つを、
-それぞれ自分の行に印字した形は、
-異なる図になります（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+それぞれ自分の行に印字した形は、対象にするどの版でも異なる図になります。
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it]
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, and a comment]

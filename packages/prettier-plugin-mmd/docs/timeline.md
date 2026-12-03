@@ -974,11 +974,11 @@ and so does a comment after the block. The block and the `;` stay on the header
 line because splitting them draws another figure:
 `timeline TD accDescr {alpha}; %% c` with `Phase : done` on the next line is
 drawn differently from `timeline TD`, `accDescr: alpha %% c`, and `Phase : done`
-(see
+in every version that counts that reads the first form. Without the `;`, the
+split form is drawn differently in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Without the `;`, the split form is drawn differently too. A period after the
-block has its later events at the ordinary continuation indentation, as one
-right after the header does.
+A period after the block has its later events at the ordinary continuation
+indentation, as one right after the header does.
 
 [fixture: header-and-direction/description-block-glued-on-the-header-line-kept]
 [fixture:
@@ -1897,8 +1897,7 @@ between the directive and the comment where whitespace was written. Two comment
 lines on the next lines with no empty line between keep the line as written. The
 line stays as written because splitting it changes the drawing: `# c`, U+2028,
 `%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on lines of their
-own, are drawn differently (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+own, are drawn differently in every version that counts.
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a
 comment, and two comment lines after it] [test: timeline: a hash comment line,
