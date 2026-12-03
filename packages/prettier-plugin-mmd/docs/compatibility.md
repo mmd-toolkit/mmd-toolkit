@@ -5538,13 +5538,18 @@ A cynefin or a radar diagram reads `cynefin-beta:` and `radar-beta:` as the
 header without the colon. The examples write the header without the colon 3
 times in each, and with it never, so the colon is removed, and what follows it
 on the line goes to the next line as it does after a header without the colon.
-The colon stays where a `;`, the `---` of a hidden YAML block, or a directive
-that is not closed touches it, and where a directive that is closed stands
-between the keyword and the colon: `cynefin-beta%%{x}%%:` and
-`radar-beta%%{x}%%:` are not changed. A bare `radar-beta` header must end before
-`%%`, specification whitespace, or the end of the text. Removing the colon
-before a touching hidden YAML block would put `---` against that bare header,
-which the versions that count reject (see
+The colon stays where a `;` or the `---` of a hidden YAML block touches it,
+where a directive that is not closed touches it and a line with a statement or a
+comment follows, and where a directive that is closed stands between the keyword
+and the colon: `cynefin-beta%%{x}%%:` and `radar-beta%%{x}%%:` are not changed.
+Where nothing but blank lines follows a directive that is not closed, or the
+text ends, the colon is removed: `radar-beta:%%{x y` is printed
+`radar-beta%%{x y`. Without the colon, a statement after a directive that is not
+closed is rejected by the versions that count (`radar-beta:%%{x y` and a line
+`axis North`, `cynefin-beta:%%{x y` and a line `complex "A"`). A bare
+`radar-beta` header must end before `%%`, specification whitespace, or the end
+of the text. Removing the colon before a touching hidden YAML block would put
+`---` against that bare header, which the versions that count reject (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 so the colon stays. A radar header with spaces or tabs before that directive,
 before the colon, or on both sides is printed without them:
@@ -5567,6 +5572,10 @@ cynefin/header/colon-semicolon-kept] [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-yaml-kept] [fixture:
 cynefin/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
+radar/header/colon-unclosed-directive-end-removed] [fixture:
+cynefin/header/colon-unclosed-directive-end-removed] [fixture:
+radar/header/colon-unclosed-directive-comment-kept] [fixture:
+cynefin/header/colon-unclosed-directive-comment-kept] [fixture:
 radar/header/colon-spaces-before-removed] [fixture:
 radar/header/colon-after-directive-kept] [fixture:
 cynefin/header/colon-after-directive-kept] [fixture:

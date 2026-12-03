@@ -5568,10 +5568,16 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 例は、どちらの図もコロンのないヘッダーを 3 回書き、コロンつきは書かないので、
 コロンを除き、その行で後に続くものは、コロンのないヘッダーの後と同じく、
 次の行に移します。
-`;`、隠れた YAML ブロックの `---`、
-閉じていないディレクティブが接するコロンは残します。
+`;` や隠れた YAML ブロックの `---` が接するコロンは残します。
+閉じていないディレクティブが接するコロンも、
+後ろの行に文かコメントがあるときは残します。
 閉じたディレクティブがキーワードとコロンの間にあるときも残し、
 `cynefin-beta%%{x}%%:` と `radar-beta%%{x}%%:` は変えません。
+閉じていないディレクティブの後が空行だけのとき、またはテキストが終わるときは、
+コロンを除き、`radar-beta:%%{x y` は `radar-beta%%{x y` と印字します。
+コロンを除くと、閉じていないディレクティブの後の文は、
+対象にする版に拒否されます（`radar-beta:%%{x y` と行 `axis North`、
+`cynefin-beta:%%{x y` と行 `complex "A"`）。
 コロンのない `radar-beta` の直後には、`%%`、仕様の空白、
 テキストの終わりのいずれかが必要です。
 接する隠れた YAML ブロックの前のコロンを除くと、`---` がそのヘッダーに接し、
@@ -5603,6 +5609,10 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 [fixture: radar/header/colon-removed] [fixture: radar/header/colon-yaml-kept]
 [fixture: cynefin/header/colon-unclosed-directive-kept]
 [fixture: radar/header/colon-unclosed-directive-kept]
+[fixture: radar/header/colon-unclosed-directive-end-removed]
+[fixture: cynefin/header/colon-unclosed-directive-end-removed]
+[fixture: radar/header/colon-unclosed-directive-comment-kept]
+[fixture: cynefin/header/colon-unclosed-directive-comment-kept]
 [fixture: radar/header/colon-spaces-before-removed]
 [fixture: radar/header/colon-after-directive-kept]
 [fixture: cynefin/header/colon-after-directive-kept]
