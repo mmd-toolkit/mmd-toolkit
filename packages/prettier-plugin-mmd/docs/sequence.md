@@ -1617,13 +1617,14 @@ statements-one-per-line/else-touching-description-block-with-trigger-entity]
 [fixture: statements-one-per-line/end-touching-semicolon-comment-not-entity]
 [fixture: statements-one-per-line/end-touching-semicolon-comment-entity]
 
-The line of every statement is decided by how mermaid.js reads the comment, not
-by what the statement draws. `details A: https://example.com #a;`,
-`links A: {…} #a;`, and `properties A: {…} #a;` stay on one line with the
-trigger in the same way as a message does, although the entity shows in no
-figure, and so does a `participant` with a data block and `as`, whose drawing
-changes in 11.17.2, 12.0.0, and 12.3.0 when it moves to a line of its own
+`links A: {…} #a;` stays on one line with the trigger in the same way as a
+message does: moving it to a line of its own changes the SVG in every version
+that counts, since the popup menu with the link of the participant is no longer
+drawn. So does a `participant` with a data block and `as`, whose drawing changes
+in 11.17.2, 12.0.0, and 12.3.0 when it moves to a line of its own
 (`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`).
+`details A: https://example.com #a;` and `properties A: {…} #a;` also stay on
+one line with the trigger, as a message does.
 
 [fixture:
 statements-one-per-line/details-comment-entity-split-by-directive-trigger-in-other-statement]

@@ -521,9 +521,12 @@ styles/style-text-as-written]
 
 `classDef` is followed by one space, the name of the class, one space, and the
 styles, which are laid out as those of a point. Removing the whitespace after
-`classDef` is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; the whitespace
-after the name belongs to the first style in the tree, and the Db drops it, so
-more than one space becomes one.
+`classDef` is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; the name and the
+first style are values that follow one another, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+between them, as Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;`,
+and more than one space is drawn the same in 11.7.0, 11.17.2, 12.0.0, and
+12.3.0.
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs] [fixture:

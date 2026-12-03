@@ -1630,16 +1630,16 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/end-touching-semicolon-comment-not-entity]
 [fixture: statements-one-per-line/end-touching-semicolon-comment-entity]
 
-どの文の行も、文が何を描くかではなく、
-mermaid.js がコメントをどう読むかで決めます。
-`details A: https://example.com #a;`、`links A: {…} #a;`、
-`properties A: {…} #a;` は、文字参照がどの図にも現れませんが、
-メッセージと同じに、引き金とともに 1 行に残します。
+`links A: {…} #a;` は、メッセージと同じに、引き金とともに 1 行に残します。
+自分の行に移すと、参加者のリンクを持つポップアップメニューが描かれなくなるので、
+対象にするどの版でも SVG が変わります。
 データブロックと `as` を持つ `participant` も同じです。
 この `participant` を自分の行に移すと、11.17.2、12.0.0、
 12.3.0 で図が変わります。
 `participant C@{ "type": "boundary" } as x #a;` の `#a;`
 をディレクティブが分けた形（`#a%%{init: {}}%%;`）も、1 行に残します。
+`details A: https://example.com #a;` と `properties A: {…} #a;` も、
+メッセージと同じに、引き金とともに 1 行に残します。
 
 [fixture: statements-one-per-line/details-comment-entity-split-by-directive-trigger-in-other-statement]
 [fixture: statements-one-per-line/links-comment-entity-trigger-in-other-statement]

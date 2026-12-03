@@ -549,8 +549,10 @@ Prettier がキーに続くコロンに印字する形にそろえます。
 スタイルは点のスタイルと同じに整えます。
 11.7.0、11.17.2、12.0.0、12.3.0 版は、
 `classDef` の後ろの空白を除いた形を拒否します。
-名前の後の空白は、木では最初のスタイルに属し、Db が落とすので、
-2 つ以上あれば 1 つにします。
+名前と最初のスタイルは続く値なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が間に空白 1 つを置きます。
+Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
+空白が 2 つ以上あっても、11.7.0、11.17.2、12.0.0、12.3.0 は同じ図を描きます。
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs]

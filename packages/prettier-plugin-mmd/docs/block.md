@@ -762,9 +762,9 @@ before a comment that stands after something on its line, as Prettier prints
 [test: prints a form feed before a comment as one space]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
-`fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, since
-taking it away would escape the `:`, and the whitespace after that space goes,
-since no whitespace stands before the colon of a key (rule 1, as above).
+`fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, and
+the whitespace after that space goes, since no whitespace stands before the
+colon of a key (rule 1, as above).
 
 [fixture: styles/style-backslash-before-comma] [fixture:
 styles/style-colon-escaped-space-kept] [fixture:
