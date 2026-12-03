@@ -608,8 +608,8 @@ requirementDiagram
 名前とクラスのリストでは、
 前の名前に接して後ろに空白を 1 つ置く comma を使います。
 Prettier のコンマの印字と同じ形で、mermaid.js が一覧を同じに読むからです。
-Prettier は `f(a,b)` を `f(a, b);` と印字するので、
-このコンマの形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+この形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与え、
+Prettier は `f(a,b)` を `f(a, b);` と印字します。
 `class` の 2 つのリストは、空白 1 つで区切ります。
 2 つのリストは続けて並ぶ値なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が形を与えます。

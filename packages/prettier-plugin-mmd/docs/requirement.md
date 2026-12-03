@@ -596,10 +596,9 @@ requirementDiagram
 
 Name and class lists use a comma that touches the name before it and has one
 space after it, as Prettier prints a comma where mermaid.js reads the list the
-same. These commas follow
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-`f(a,b)` as `f(a, b);`. The two lists of a `class` statement remain separated by
-one space. The two lists follow
+same: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+form, as Prettier prints `f(a,b)` as `f(a, b);`. The two lists of a `class`
+statement remain separated by one space. The two lists follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) as values that follow
 one another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`.
 Statement-ending whitespace is dropped where the style context ends at LF. Under
