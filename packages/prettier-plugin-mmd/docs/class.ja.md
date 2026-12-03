@@ -1628,9 +1628,13 @@ classDiagram
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 独立した行の `}` は文と同じ段に置きます。
-`{` が `accDescr` の行にあるときは、
+文が自分の行にあり、`{` が `accDescr` の行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+コメントとディレクティブだけを持つブロックは、
+見出しの行に書けます（`classDiagram accDescr {`）。
+その本文行は 4 桁、`}` は 2 桁に印字し、文が自分の行にあるときと同じ段です。
+見出しの行で開くブロックに規則 1 が与える 2 桁と 0 桁より、1 段深くなります。
 Mermaid が説明からこの字下げを除くためです。
 `accDescr` の本文の途中の改行前では、テキストに続く空白とタブも、
 除くと対象にするどの版でも、12.0.0 と 12.3.0 のレイアウト `dagre` でも、
@@ -1647,6 +1651,8 @@ Mermaid が説明からこの字下げを除くためです。
 [corpus fixture: class/db-acc-descr-block-collapse]
 
 [fixture: multi-line-values/kept]
+[fixture: multi-line-values/block-on-header-line-directive-indented]
+[fixture: multi-line-values/block-on-header-line-comment-indented]
 [fixture: multi-line-values/block-text-on-opening-line-spaced]
 [fixture: multi-line-values/block-comment-line-kept]
 [fixture: multi-line-values/block-empty-line-kept]
