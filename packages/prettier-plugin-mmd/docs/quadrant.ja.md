@@ -546,12 +546,14 @@ Prettier がキーに続くコロンに印字する形にそろえます。
 
 `classDef` の後ろには、空白 1 つ、クラスの名前、空白 1 つ、スタイルを置き、
 スタイルは点のスタイルと同じに整えます。
-11.7.0、11.17.2、12.0.0、12.3.0 版は、
-`classDef` の後ろの空白を除いた形を拒否します。
+対象にする版の一部は、`classDef` の後ろの空白を除いた形を拒否します。
 名前と最初のスタイルは続く値なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が間に空白 1 つを置きます。
 Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-空白が 2 つ以上あっても、11.7.0、11.17.2、12.0.0、12.3.0 は同じ図を描きます。
+空白が 2 つ以上あっても、それらの版は同じ図を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs]

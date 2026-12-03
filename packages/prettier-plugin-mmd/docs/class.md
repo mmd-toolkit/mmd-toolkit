@@ -530,9 +530,10 @@ A `classDef` keeps it too: where it stands after the class it is put on,
 mermaid.js adds its styles to those of the class as they are, and where it
 stands before, it takes the whitespace away, with the same pixels; removing the
 space after the backslash in `fill: abc\ , stroke: green` in the former order
-changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, so the printer keeps
-it as written either way: `classDef c fill:abc\  ,stroke:green` is printed
-`classDef c fill: abc\ , stroke: green`.
+changes the drawing in some of the versions that count, so the printer keeps it
+as written either way: `classDef c fill:abc\  ,stroke:green` is printed
+`classDef c fill: abc\ , stroke: green` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/class-def-backslash-space-kept] [fixture:
 whitespace-between-tokens/class-def-backslash-at-end-kept]
@@ -2003,11 +2004,13 @@ classDiagram
 A backquoted name that is not closed runs to the end of the text, and mermaid.js
 reads the whitespace and the line breaks at the end of the text as part of it.
 The name is printed as written to the end of the text, and no line break is
-added after it because adding one changes the drawing in 10.9.8. What it is
-about is at the ends of lines, so the example is written as strings, in which
-`\n` is a line break: ``"classDiagram\nclass A\nclass `x y  \n\n"`` is printed
-as ``"classDiagram\n  class A\n  class `x y  \n\n"``, the two spaces and the
-line breaks after `y` kept (the fixture `kept` is in the
+added after it because adding one changes the drawing in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+What it is about is at the ends of lines, so the example is written as strings,
+in which `\n` is a line break: ``"classDiagram\nclass A\nclass `x y  \n\n"`` is
+printed as ``"classDiagram\n  class A\n  class `x y  \n\n"``, the two spaces and
+the line breaks after `y` kept (the fixture `kept` is in the
 [folder](../tests/fixtures/class/unclosed-backquoted-names)).
 
 [fixture: unclosed-backquoted-names/kept] [fixture:

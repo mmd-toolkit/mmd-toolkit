@@ -673,8 +673,9 @@ between values that follow one another, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`: `a   b` and `a`, a tab, and `b` are
 printed `a b`. Do not align columns, sort members, merge repeated constraints or
 wrap them. Swapping two members of an alignment constraint changes the SVG in
-11.17.2, 12.0.0, and 12.3.0. The gaps do not change authored order or introduce
-visible EOL.
+some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The gaps do not change authored order or introduce visible EOL.
 
 [fixture: architecture/alignment/alignment-row-and-column]
 
@@ -3979,11 +3980,12 @@ architecture-beta
 ### Multiline values
 
 Do not wrap at printWidth. Visible LF between ordinary components is rejected in
-11.7.0, 11.17.2, 12.0.0 and 12.3.0; physical lines inside text icons stay as
-written, while joining physical lines inside labels changes the drawing in
-11.17.2, 12.0.0 and 12.3.0. Keep authored physical label and text-icon lines,
-continuation columns and internal blanks. Description bodies use the shared
-indentation above.
+every version that counts; physical lines inside text icons stay as written,
+while joining physical lines inside labels changes the drawing in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep authored physical label and text-icon lines, continuation columns and
+internal blanks. Description bodies use the shared indentation above.
 
 [fixture: architecture/multiline-values/continuation-columns]
 
@@ -4496,9 +4498,12 @@ that the line rule ignores in a title, of an architecture diagram]
 
 Protected header/first-statement groups stay together. Keep selected semicolons,
 both passes, style/classDef triggers, nontriggers and entities: deleting a
-selected semicolon or moving a trigger changes the drawing in 11.17.2, 12.0.0
-and 12.3.0. Physical value lines stay as written; global-rejoined triggers stay
-because moving them changes the drawing in 11.17.2, 12.0.0 and 12.3.0.
+selected semicolon or moving a trigger changes the drawing in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Physical value lines stay as written; global-rejoined triggers stay because
+moving them changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/semicolons/native-service-value]
 
@@ -4657,14 +4662,17 @@ architecture-beta
 Keep every statement, reference, alignment member, repeated edge/constraint and
 empty assignment in source order. Do not rebuild the tree from the Db or sort
 declarations into publication order. Swapping two declarations, one `junction`
-and one `service`, changes the drawing in 11.7.0. Swapping two `group`
-declarations, two `service` declarations, two `junction` declarations, or the
-two endpoint references of an edge changes the SVG in every version that counts.
-Swapping two edges changes the drawing in every version that counts. Swapping
-two alignment members changes the SVG in 11.17.2, 12.0.0, and 12.3.0. Swapping
-two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts. Deleting an empty assignment can
-change the final value. Numeric-looking IDs remain written text.
+and one `service`, changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Swapping two `group` declarations, two `service` declarations, two `junction`
+declarations, or the two endpoint references of an edge changes the SVG in every
+version that counts. Swapping two edges changes the drawing in every version
+that counts. Swapping two alignment members changes the SVG in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text in every version that counts. Deleting an empty
+assignment can change the final value. Numeric-looking IDs remain written text.
 
 [fixture: architecture/source-order/authored-order]
 

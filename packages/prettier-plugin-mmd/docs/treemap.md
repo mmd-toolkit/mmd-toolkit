@@ -305,8 +305,9 @@ separators stay because reprinting them changes the SVG in every version that
 counts; underscores, a second dot, a zero at the start of the integer part, and
 more than 15 digits stay. Do not reprint its numeric value. Mermaid reads
 `1_000` as 1; other spellings can round, become NaN, overflow or underflow. A
-spelling whose value is NaN or overflows stays because 11.17.2, 12.0.0, and
-12.3.0 reject the reprinted value; an underflowing spelling stays as written.
+spelling whose value is NaN or overflows stays because some of the versions that
+count reject the reprinted value; an underflowing spelling stays as written (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
 [fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
@@ -1322,10 +1323,13 @@ treemap whitespace-before-line-separators-kept]
 
 ### Long lines
 
-Do not wrap names at printWidth; do not wrap numbers because 11.17.2, 12.0.0,
-and 12.3.0 reject the inserted line break. Styles stay unwrapped, and common
-values stay unwrapped because 11.17.2, 12.0.0, and 12.3.0 reject the inserted
-line break. Keep authored value line breaks rather than treating them as layout
+Do not wrap names at printWidth; do not wrap numbers because some of the
+versions that count reject the inserted line break (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Styles stay unwrapped, and common values stay unwrapped because some of the
+versions that count reject the inserted line break (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep authored value line breaks rather than treating them as layout
 opportunities.
 
 [fixture: treemap/long-lines/name-and-number]
@@ -1727,13 +1731,15 @@ Preserve every body occurrence and ordered sibling/root, including
 empty/duplicate names and sections, unused/repeated classes, forward or
 unresolved selectors and empty common assignments. Do not sort, merge or remove
 them: class accumulation, resets, order or parentage can change. Swapping two
-`classDef` statements of one class changes the drawing in 11.8.1. Swapping two
-`classDef` statements of one class that set the same property changes the
-drawing in every version that counts. Swapping two `title` lines changes the
-drawing in every version that counts. Swapping two `accTitle` lines, two
-`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
-version that counts. Print authored syntax rather than rebuilding it from the
-normalized Db.
+`classDef` statements of one class changes the drawing in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Swapping two `classDef` statements of one class that set the same property
+changes the drawing in every version that counts. Swapping two `title` lines
+changes the drawing in every version that counts. Swapping two `accTitle` lines,
+two `accDescr` lines, or two `accDescr` blocks changes the accessible text in
+every version that counts. Print authored syntax rather than rebuilding it from
+the normalized Db.
 
 [fixture: treemap/source-order/repetitions]
 

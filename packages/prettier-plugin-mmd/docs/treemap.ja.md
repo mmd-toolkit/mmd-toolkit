@@ -319,9 +319,12 @@ treemap
 数値フィールドから印字し直しません。
 Mermaid は `1_000` を 1 と読みます。
 ほかの綴りも丸め、NaN、桁あふれ、小さすぎる値の丸めになりえます。
-値が NaN になる綴りと桁あふれする綴りは、印字し直した値を 11.17.2、12.0.0、
-12.3.0 が拒否するので残します。
+値が NaN になる綴りと桁あふれする綴りは、
+印字し直した値を対象にする版の一部が拒否するので残します。
 小さすぎる値に丸められる綴りは書かれたままです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
 [fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
@@ -1343,9 +1346,15 @@ accDescr {
 ### Long lines
 
 `printWidth` によって名前を折り返しません。
-数も、改行を足すと 11.17.2、12.0.0、12.3.0 が拒否するので折り返しません。
+数も、改行を足すと対象にする版の一部が拒否するので折り返しません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 style は折り返しません。
-共通値も、改行を足すと 11.17.2、12.0.0、12.3.0 が拒否するので折り返しません。
+共通値も、改行を足すと対象にする版の一部が拒否するので折り返しません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 作者が値に書いた改行も、整形の折返しとはみなさず保ちます。
 
 [fixture: treemap/long-lines/name-and-number]
@@ -1774,7 +1783,11 @@ treemap
 空や重複した名と section、未使用や再定義された class、前方や未解決の selector、
 共通の空代入も残します。
 class の蓄積、リセット、順序、親子を変えうるため、sort、統合、削除はしません。
-同じ class の 2 つの `classDef` を入れ替えると、11.8.1 で図が変わります。
+同じ class の 2 つの `classDef` を入れ替えると、
+対象にする版の一部で図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 同じ class の同じ性質を指定する 2 つの `classDef` を入れ替えると、
 対象にするどの版でも図が変わります。
 2 つの `title` 行を入れ替えると、対象にするどの版でも図が変わります。

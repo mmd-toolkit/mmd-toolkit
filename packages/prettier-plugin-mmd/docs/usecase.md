@@ -1593,12 +1593,12 @@ inside metadata, JSON, markdown, accessibility, CSS and directives. LS/PS remain
 contextual characters in labels, stereotype text, notes, quoted native/CSS
 values, accessibility and comments; accessibility and stereotype exterior
 whitespace follows their normalization rules. Interior U+2028 and U+2029 in
-stereotype text stay as written, and 12.0.0 and 12.3.0, including with the
-layout `dagre`, reject replacing them with LF. In accessibility text, replacing
-them with a space changes the accessible text in every version that counts; note
-labels and quoted native metadata and CSS values keep them as written. Native
-comments continue through these characters; replacing one with LF can expose
-text that mermaid.js reads as part of the comment.
+stereotype text stay as written, and every version that counts, including with
+the layout `dagre`, rejects replacing them with LF. In accessibility text,
+replacing them with a space changes the accessible text in every version that
+counts; note labels and quoted native metadata and CSS values keep them as
+written. Native comments continue through these characters; replacing one with
+LF can expose text that mermaid.js reads as part of the comment.
 
 [corpus fixture: usecase/gram-stereotype-u2028] [corpus fixture:
 usecase/lex-native-label-separators] [corpus fixture:

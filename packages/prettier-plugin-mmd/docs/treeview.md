@@ -12,8 +12,9 @@ the Markdown host in fences. See [compatibility](./compatibility.md).
 
 11.14.0, the first version with the treeView diagram, reads a name in quotes
 only. It rejects both forms of a text with a bare name, so it shows no
-difference for such a text, and a sentence that names versions for a bare name
-names 11.17.2, 12.0.0, and 12.3.0.
+difference for such a text. The other versions that a form with a bare name is
+kept for are named in
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count).
 
 ## Rules
 
@@ -306,8 +307,9 @@ treeview/statements-one-per-line/review159-box-quoted-unprefixed-leading-ps]
 A branch whose name is a `;` alone is a node: nothing follows its prefix, and
 the prefix is drawn like any other. The treeview specification reads the `;`
 after a branch prefix as the node's bare name. Removing its only branch prefix
-would move that node to the top level and change the drawing in 11.17.2, 12.0.0,
-and 12.3.0, so the prefix remains.
+would move that node to the top level and change the drawing in some of the
+versions that count, so the prefix remains (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treeview/branch-prefixes/branch-semicolon-name]
 
@@ -1178,13 +1180,14 @@ Split ordinary nodes into separate lines in source order in both modes, using
 AST children to read their parents. Swapping two quoted root nodes in
 indentation mode changes the drawing in every version that counts. Swapping two
 quoted sibling nodes on the same physical line in box mode changes the drawing
-in 11.17.2, 12.0.0, and 12.3.0. In box mode redraw their branches from that
-forest, including several quoted nodes on one physical line; this makes the
-visible parentage match the reading rather than preserving a misleading shared
-row. Quote-looking text inside a bare name stays name text. Retain the body when
-shared source row boundaries or changed value tabs, tails or newly exposed
-leading Unicode whitespace prevent safe splitting, as described in Branch
-prefixes.
+in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+In box mode redraw their branches from that forest, including several quoted
+nodes on one physical line; this makes the visible parentage match the reading
+rather than preserving a misleading shared row. Quote-looking text inside a bare
+name stays name text. Retain the body when shared source row boundaries or
+changed value tabs, tails or newly exposed leading Unicode whitespace prevent
+safe splitting, as described in Branch prefixes.
 
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
@@ -1476,8 +1479,9 @@ treeView-beta
 
 Keep every class, icon and description occurrence in order, including
 overwritten assignments and empty resets. Moving a later class, icon or
-description annotation into a description changes the drawing in 11.17.2,
-12.0.0, and 12.3.0.
+description annotation into a description changes the drawing in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treeview/repeated-annotations/repeat-class]
 
@@ -1527,9 +1531,11 @@ rejected. Joining removes a false child branch: an annotation on its own line
 needs a branch in a box diagram, although it adds no child node; replacing it
 with a vertical guide creates a vertical-bar node. Preserve all repeated
 classes, icons and descriptions. Swapping two branch-prefixed class annotations
-of one node changes the SVG in 11.17.2, 12.0.0, and 12.3.0. Swapping two
-branch-prefixed description annotations of one node changes the drawing in
-11.17.2, 12.0.0, and 12.3.0.
+of one node changes the SVG in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Swapping two branch-prefixed description annotations of one node changes the
+drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: treeview/annotation-lines/empty-description-after-unrelated-region-ls]
 
@@ -1776,9 +1782,10 @@ trimmed by mermaid.js without changing the figure, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects a line
 without that tail. Percent text and annotation-looking text after `##` stay in
 the description because treating them as separate comments or annotations
-changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Null stays null. Internal
-whitespace changes can change the description. The gap before `##` follows
-Annotation gaps.
+changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Null stays null. Internal whitespace changes can change the description. The gap
+before `##` follows Annotation gaps.
 
 [corpus fixture: treeview/tail-description-comment] [corpus fixture:
 treeview/db-description-absorbs-annotations]
@@ -1821,13 +1828,14 @@ name at the end of a line go (see [Trailing whitespace](#trailing-whitespace)).
 Empty quoted names, literal backslashes, HTML and entity spellings remain in
 node names because removing or rewriting them changes the drawing in every
 version that counts, and whitespace inside quotes remains because removing it
-changes the drawing in 11.17.2, 12.0.0, and 12.3.0. A bare name's final slash
-selects a directory, so dropping it selects a file. Under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
-the end of a bare name's line are removed, where mermaid.js already trims them
-without changing the figure. For a bare name, `A   B` stays instead of `A B`,
-since some of the versions of mermaid.js that count give the two forms different
-names in the Db and draw them differently (see
+changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A bare name's final slash selects a directory, so dropping it selects a file.
+Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and
+tabs at the end of a bare name's line are removed, where mermaid.js already
+trims them without changing the figure. For a bare name, `A   B` stays instead
+of `A B`, since some of the versions of mermaid.js that count give the two forms
+different names in the Db and draw them differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
@@ -2333,11 +2341,13 @@ but not that of an `accTitle`, which the browser shows as a tooltip, and retain
 brace-looking line values and trivia boundaries. The common converter permits
 these equivalent outer gaps. An `accDescr` run of spaces and tabs becomes one
 space. Braces after `accDescr:` stay as description characters because reading
-them as block delimiters changes the accessible text in 11.17.2, 12.0.0, and
-12.3.0. Never borrow text from the next line. Where only directives follow the
-text of an `accTitle:` or `accDescr:` line, they are printed as after the text
-of a title, unless a directive of the line holds a line break, a `;`, a U+2028,
-or a U+2029 (see
+them as block delimiters changes the accessible text in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Never borrow text from the next line. Where only directives follow the text of
+an `accTitle:` or `accDescr:` line, they are printed as after the text of a
+title, unless a directive of the line holds a line break, a `;`, a U+2028, or a
+U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
@@ -3304,9 +3314,11 @@ lines]
 At the end of a name or a description, U+2028 and U+2029 are characters of the
 text and no spaces or tabs: the spaces after one are left out, and the spaces
 before it stay. A name retains U+2028 and U+2029 and the spaces before them
-because removing them changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), only the spaces and
-tabs after the separator at the end of the line are removed.
+because removing them changes the drawing in some of the versions that count
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), only the
+spaces and tabs after the separator at the end of the line are removed.
 
 [corpus fixture: treeview/boundary-bare-ls] [corpus fixture:
 treeview/boundary-bare-ps] [corpus fixture: treeview/db-bare-internal-space]
@@ -3475,10 +3487,12 @@ Use shared host EOL handling: CR and CRLF reach the printer as LF, and output
 follows endOfLine, including in quotes, blocks and directives. Keep LS/PS as
 value or native-comment characters and Unicode spaces as authored text rather
 than ASCII indentation. Unicode spaces in a bare name stay as written because
-replacing them with ASCII indentation changes the drawing in 11.17.2, 12.0.0,
-and 12.3.0. Replacing them with ASCII indentation changes the name and can
-change the parent. The host removes/restores a leading BOM with the shared
-frontmatter limitation.
+replacing them with ASCII indentation changes the drawing in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Replacing them with ASCII indentation changes the name and can change the
+parent. The host removes/restores a leading BOM with the shared frontmatter
+limitation.
 
 [corpus fixture: treeview/space-indent-nbsp]
 
@@ -3570,15 +3584,17 @@ the written text rejects the text when the directive is indented two spaces with
 the comment and the node. See [Comments](#comments) for the column-one rule.
 Repeated names stay in source order and a duplicate stays, because swapping two
 sibling names changes the drawing in every version that counts, and dropping a
-duplicate changes the drawing in 11.17.2, 12.0.0, and 12.3.0. An empty final
-common assignment suppresses the earlier value, so it stays even though its
-value is empty. A line containing only `│` does not select box mode: mermaid.js
-reads it as a node in indentation mode, so the line stays because dropping it
-changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Redraw only structural box
-forms and relocate eligible prefixed annotations and their decoration as
-described above. Preserve arbitrary prefix text and value-owned box spellings.
-Structural weight, dash count, sibling marks and ordinary outer decoration are
-deliberately reselected to show the read forest.
+duplicate changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+An empty final common assignment suppresses the earlier value, so it stays even
+though its value is empty. A line containing only `│` does not select box mode:
+mermaid.js reads it as a node in indentation mode, so the line stays because
+dropping it changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Redraw only structural box forms and relocate eligible prefixed annotations and
+their decoration as described above. Preserve arbitrary prefix text and
+value-owned box spellings. Structural weight, dash count, sibling marks and
+ordinary outer decoration are deliberately reselected to show the read forest.
 
 [corpus fixture: treeview/db-duplicate-names] [corpus fixture:
 treeview/common-repeat-empty]

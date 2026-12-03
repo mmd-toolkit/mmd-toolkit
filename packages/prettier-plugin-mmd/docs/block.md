@@ -893,9 +893,10 @@ between `style` and its ID, as Prettier prints `return  x` as `return x;`.
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
 
 When the first style is only whitespace, as in `classDef c ,fill:#f00`, the
-empty first style stays because removing it changes the SVG in 11.17.2, 12.0.0,
-and 12.3.0; the whitespace before the `,` becomes one space, and the `,` and
-what follows are printed as written.
+empty first style stays because removing it changes the SVG in some of the
+versions that count; the whitespace before the `,` becomes one space, and the
+`,` and what follows are printed as written (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: styles/styles-with-a-leading-comma] [corpus fixture:
 block/db-class-def-leading-comma]
@@ -1004,7 +1005,8 @@ this form.
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
 Keep `classDef c fill:red;;` and `style A fill:red;`: removing the last
-semicolon changes the SVG in 11.17.2, 12.0.0 and 12.3.0.
+semicolon changes the SVG in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 

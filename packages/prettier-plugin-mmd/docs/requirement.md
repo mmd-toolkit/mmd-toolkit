@@ -471,9 +471,11 @@ relationship-spacing/comment-continuation-with-multiline-names] [fixture:
 relationship-spacing/directive-continuation-four-spaces] [fixture:
 relationship-spacing/multiline-directive-line-tail]
 
-A line break stays where joining it changes the drawing in 11.7.0, 11.17.2,
-12.0.0, and 12.3.0, and where a `;` ends the last line; comment regions that
-join physical lines keep their original layout.
+A line break stays where joining it changes the drawing in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and where a `;` ends the last line; comment regions that join physical lines
+keep their original layout.
 
 [fixture: multi-line-statements/relationship-last-line-semicolon-kept] [test:
 requirement/relationship-spacing/comment-region-continuation-kept]
@@ -644,8 +646,9 @@ styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
 A `;` at the end of a style that the line rule does not ignore is a character of
-the style; it stays because removing it changes the SVG in 11.7.0 and 11.17.2,
-and in 12.0.0 and 12.3.0 with either ELK or `dagre`.
+the style; it stays because removing it changes the SVG in some of the versions
+that count, including in 12.0.0 and 12.3.0 with either ELK or `dagre` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1315,16 +1318,19 @@ the text `accTitle:` before `direction`. So an `accTitle`, `accDescr:`, or
 `accDescr {` statement whose first printed line holds `direction`, one or more
 whitespace characters, and one of `TB`, `BT`, `RL`, and `LR`, in any case, keeps
 the first column, since indenting `accTitle: direction LR` changes the
-accessible text in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. The line is judged as
-the lexer reads it, without the directives and the comment lines.
+accessible text in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The line is judged as the lexer reads it, without the directives and the comment
+lines.
 
 [fixture: accessibility-statements/first-column-kept]
 
 A text written on a later line is brought to the `:`, so `accTitle:`, a line
 break, and `direction LR` are printed `accTitle: direction LR` at the first
 column, also where `accTitle:` was written after an indentation: indenting
-`accTitle: direction LR` changes the accessible text in 11.7.0, 11.17.2, 12.0.0,
-and 12.3.0.
+`accTitle: direction LR` changes the accessible text in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
@@ -1469,7 +1475,9 @@ is dropped.
 
 A semicolon that the line rule does not ignore is a style character and stays in
 `classDef c fill:red;` and `style r fill:red;`, because removing it changes the
-SVG in 11.7.0 and 11.17.2, and in 12.0.0 and 12.3.0 with either ELK or `dagre`.
+SVG in some of the versions that count, including in 12.0.0 and 12.3.0 with
+either ELK or `dagre` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -2131,16 +2139,18 @@ A statement that a comment line after U+2028 or U+2029 cuts is printed as
 written, to its end, and so is a statement whose last line holds such a comment
 line after a `style`, `classDef`, or `class` statement, where text follows the
 comment line: the string and the line break that follow the style stay where
-they are, since moving the string to a line of its own is rejected in 11.7.0,
-11.17.2, 12.0.0, and 12.3.0. Where nothing follows it, as at the end of the
-text, the statement and the comment line are printed as any are. In a statement
-that is cut, a name in quotes that ends its line, with the rest of the statement
-on a later line, keeps its quotes: without them the name would go on over the
-line break, and mermaid.js rejects the text. Any other name in quotes is printed
-as it is everywhere else: `"e" {` is printed `e {`, `"e" :::c {` is printed
-`e :::c {`, and the name that ends a relationship is printed without its quotes.
-A statement that follows the comment line, and is no part of that line, is
-printed as any statement is.
+they are, since moving the string to a line of its own is rejected in some of
+the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where nothing follows it, as at the end of the text, the statement and the
+comment line are printed as any are. In a statement that is cut, a name in
+quotes that ends its line, with the rest of the statement on a later line, keeps
+its quotes: without them the name would go on over the line break, and
+mermaid.js rejects the text. Any other name in quotes is printed as it is
+everywhere else: `"e" {` is printed `e {`, `"e" :::c {` is printed `e :::c {`,
+and the name that ends a relationship is printed without its quotes. A statement
+that follows the comment line, and is no part of that line, is printed as any
+statement is.
 
 [test: requirement: U+2028, a directive, a comment, and an empty line inside the
 line of an element, with its name in quotes on a later line] [test: requirement:

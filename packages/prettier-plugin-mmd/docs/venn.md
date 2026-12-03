@@ -101,9 +101,10 @@ venn-beta
 
 With spaces, one configured indentation level is at least one character, even
 with `tabWidth: 0`; `useTabs` still supplies a tab. Without that character of
-indentation, 11.17.2, 12.0.0, and 12.3.0 reject implicit text. Only implicit
-text needs that positive marker; the other statements stand at the level that
-`tabWidth` gives them, which is none with `tabWidth: 0`.
+indentation, some of the versions that count reject implicit text (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Only implicit text needs that positive marker; the other statements stand at the
+level that `tabWidth` gives them, which is none with `tabWidth: 0`.
 
 [fixture: venn/indentation/tab-width-0] [fixture:
 venn/indentation/tab-width-0-leading-directive] [fixture:

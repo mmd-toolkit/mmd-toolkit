@@ -1616,8 +1616,9 @@ statements-one-per-line/else-touching-description-block-with-trigger-entity]
 message does: moving it to a line of its own changes the SVG in every version
 that counts, since the popup menu with the link of the participant is no longer
 drawn. So does a `participant` with a data block and `as`, whose drawing changes
-in 11.17.2, 12.0.0, and 12.3.0 when it moves to a line of its own
-(`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`).
+in some of the versions that count when it moves to a line of its own
+(`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`) (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `details A: https://example.com #a;` and `properties A: {…} #a;` also stay on
 one line with the trigger, as a message does.
 

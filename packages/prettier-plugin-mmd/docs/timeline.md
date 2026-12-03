@@ -188,13 +188,13 @@ statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 A line that holds a `;` keeps its statements together: the line rule of
 mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
-and a `#` after that, and moving a statement to a line of its own changes the
-drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 and is rejected in 10.9.8. After
+and a `#` after that, and, in every version that counts, moving a statement to a
+line of its own changes the drawing or is rejected. After
 `accDescr { style:#x }`, `a;b : e` is the period `ab `, while `a;b : e` on a
-line of its own is the period `a;b `. Moving the statements of such a line to
-lines of their own changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0
-and is rejected in 10.9.8, so they stay on their line, with the whitespace
-between them formatted as anywhere else, and the `;` stays as written.
+line of its own is the period `a;b `. In every version that counts, moving the
+statements of such a line to lines of their own changes the drawing or is
+rejected, so they stay on their line, with the whitespace between them formatted
+as anywhere else, and the `;` stays as written.
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 

@@ -17,8 +17,9 @@ between `info` and its flag, as Prettier prints `return  x` as `return x;`;
 never add or remove the flag. Comments, global directives, hidden forms and
 protected segments keep their boundaries instead of being crossed. A comment
 takes the rest of its line, as a line comment does in Prettier, so `showInfo`
-after a comment line stays on the next line: 10.9.8 rejects
-`info %% c showInfo`, where the comment takes the flag.
+after a comment line stays on the next line: some of the versions that count
+reject `info %% c showInfo`, where the comment takes the flag (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: info/header/header-only]
 
@@ -440,8 +441,8 @@ line at the level of the lines around it and applies that level to directive
 lines too. A space between the glued forms of
 `info %%%{wrap}%%%{! %%{wrap}%% !}%%%{wrap}%%%` is rejected:
 `info % %%{wrap}%% %{! %%{wrap}%% !}% %%{wrap}%% %` and the text with one space
-after the first directive are rejected by 11.7.0, 11.17.2, 12.0.0, and 12.3.0,
-and 10.9.8 reads none of the three texts (see
+after the first directive are rejected by some of the versions that count, and
+the others read none of the three texts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 All four common statements retain hidden textAfter forms, including space/tab,
 spare-LF and EOF boundaries. For example, mermaid.js rejects removing the
@@ -681,15 +682,16 @@ blank lines the same limits. Apply this around comments too. Values, directives,
 hidden interiors, common-region joins and retained prefixes keep their breaks,
 since these can affect source roles. After a hidden form consumes LF, keep one
 spare LF only when a following statement needs it: removing it between
-statements is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document
-end use one configured final newline; directly after the header remove blank
-lines, since the header needs no EOL before its first statement. Prettier
-removes blank lines at the start of a block and ends the text with one line
-break, as it prints `function f(){\n\nx();\n\n}\n\n` without those blank lines,
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
-form here. Elsewhere apply the ordinary blank-line rules after the spare LF:
-collapse a run to one blank line and clear whitespace-only lines. The spare LF
-meets the grammar.
+statements is rejected in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+At the document end use one configured final newline; directly after the header
+remove blank lines, since the header needs no EOL before its first statement.
+Prettier removes blank lines at the start of a block and ends the text with one
+line break, as it prints `function f(){\n\nx();\n\n}\n\n` without those blank
+lines, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+same form here. Elsewhere apply the ordinary blank-line rules after the spare
+LF: collapse a run to one blank line and clear whitespace-only lines. The spare
+LF meets the grammar.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between

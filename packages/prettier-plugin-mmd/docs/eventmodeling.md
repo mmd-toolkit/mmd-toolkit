@@ -1291,13 +1291,14 @@ an `accDescr` block, a slash block comment or a hidden form is part of that
 text. Its columns in a `data` block stay written except for the block-body
 margin adjustment in [Data blocks](#data-blocks): in a `data` block that a frame
 reads, changing the indentation of a column-one comment-looking line changes the
-drawing in 12.3.0. Its columns in a note stay as written; its columns in an
-`accDescr` block stay as written; its columns in a slash block comment or a
-hidden form stay as written. Boundaries needed for metadata or a required
-`title` take precedence. Slash comments are not moved before the header, where
-detection would reject them. A comment line before the header stands at column
-one. The first column reads better than the written indentation, for the reasons
-that
+drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Its columns in a note stay as written; its columns in an `accDescr` block stay
+as written; its columns in a slash block comment or a hidden form stay as
+written. Boundaries needed for metadata or a required `title` take precedence.
+Slash comments are not moved before the header, where detection would reject
+them. A comment line before the header stands at column one. The first column
+reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1492,10 +1493,11 @@ default-size-branches/size-below-planned-fits-indented-comment]
 
 This keeps indentation or the final line break from moving the text across the
 limit; where a data body that a frame reads has a comment line, moving the text
-across the limit changes the drawing in 12.3.0. At 50000 units, and at 49999,
-one of the versions that count draws different text, structure and geometry when
-the first line of a data body whose later lines, a comment line included, stand
-at least one space in is indented (see
+across the limit changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+At 50000 units, and at 49999, one of the versions that count draws different
+text, structure and geometry when the first line of a data body whose later
+lines, a comment line included, stand at least one space in is indented (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The boundary itself is covered by the corpus, also with CRLF, an inline
 directive and frontmatter.

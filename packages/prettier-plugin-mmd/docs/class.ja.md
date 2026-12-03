@@ -578,10 +578,13 @@ mermaid.js がクラスのスタイルを書かれたまま `;` でつなぎ、
 mermaid.js はスタイルをクラスのスタイルへ書かれたまま足します。
 前に書かれていると空白を取り除き、画素は同じです。
 後に書かれているとき、例の `fill: abc\ , stroke: green` から、
-バックスラッシュの後の空白を取り除くと、11.7.0、11.17.2、12.0.0、
-12.3.0 で図が変わるため、プリンターはどちらの順序でも書かれたまま保ちます。
+バックスラッシュの後の空白を取り除くと、対象にする版の一部で図が変わるため、
+プリンターはどちらの順序でも書かれたまま保ちます。
 `classDef c fill:abc\  ,stroke:green` は、
 `classDef c fill: abc\ , stroke: green` と印字します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/class-def-backslash-space-kept]
 [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]
@@ -2109,7 +2112,10 @@ classDiagram
 閉じていないバッククォートの名前はテキストの終わりまで続き、
 mermaid.js はテキストの終わりの空白と改行もその一部として読みます。
 その名前はテキストの終わりまで書かれたまま印字し、
-後に改行を足すと 10.9.8 で図が変わるため、改行を足しません。
+後に改行を足すと対象にする版の一部で図が変わるため、改行を足しません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 要点は行末にあるものなので、例は、`\n` を改行とする文字列で書きます。
 ``"classDiagram\nclass A\nclass `x y  \n\n"`` は
 ``"classDiagram\n  class A\n  class `x y  \n\n"`` と印字し、

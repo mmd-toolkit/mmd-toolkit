@@ -32,10 +32,12 @@ before a colon (see [Directives](./flowchart.md#directives)):
 [fixture: gitgraph/header/header-directive-before-colon-kept]
 
 A colon that a directive that is not closed follows stays too, when a statement
-follows on the next line: the form without the colon is rejected in 11.7.0,
-11.17.2, 12.0.0, and 12.3.0. `gitGraph:%%{x y` and `commit` on the next line
-stay as they are, because the form without the colon is rejected in 11.7.0,
-11.17.2, 12.0.0, and 12.3.0.
+follows on the next line: the form without the colon is rejected in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`gitGraph:%%{x y` and `commit` on the next line stay as they are, because the
+form without the colon is rejected in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
@@ -69,8 +71,10 @@ Hidden gaps and protected header/body groups retain their source boundaries.
 
 A hidden form between `gitGraph` and the direction keeps the gap after it as
 written, because moving the space after the line feed to before it produces a
-form rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
-[Hidden DIRECTIVE and line endings](../../spec/docs/diagrams/gitgraph.md#hidden-directive-and-line-endings)),
+form rejected in some of the versions that count (see
+[Hidden DIRECTIVE and line endings](../../spec/docs/diagrams/gitgraph.md#hidden-directive-and-line-endings)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 while the gap before it is an ordinary gap: `gitGraph  %%{}%%  LR:` is printed
 as `gitGraph %%{}%%  LR:`.
 
@@ -164,10 +168,12 @@ to ordinary blank lines, including those beside comments. Quoted values,
 description blocks, directive/hidden interiors and retained prefixes keep their
 authored blanks because those belong to source values or lexical roles. After a
 hidden form consumes LF, keep one spare LF only when a following statement needs
-it: removing it between statements is rejected in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0. At the document end use one configured final newline; directly after the
-header remove blank lines, since the header needs no EOL before its first
-statement. The blank-line and text-end rows of
+it: removing it between statements is rejected in some of the versions that
+count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+At the document end use one configured final newline; directly after the header
+remove blank lines, since the header needs no EOL before its first statement.
+The blank-line and text-end rows of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these edges:
 Prettier drops the empty lines at the start and the end of a block and ends the
 text with one line break. Elsewhere apply the ordinary blank-line rules after
@@ -265,13 +271,17 @@ gitGraph
 Print every option and statement occurrence in source order, including
 overwritten ids/types/messages and repeated or empty tags. Do not sort or reduce
 scalar options to their final values. Changing scalar or tag option order
-changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; changing the order of
-two `commit`, `branch`, `merge`, or `cherry-pick` statements changes the drawing
-in every version that counts. Swapping two `tag` options or two `id` options of
-a `cherry-pick` changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+changing the order of two `commit`, `branch`, `merge`, or `cherry-pick`
+statements changes the drawing in every version that counts. Swapping two `tag`
+options or two `id` options of a `cherry-pick` changes the drawing in some of
+the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
 changes the accessible text in every version that counts. Swapping two `title`
-assignments changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+assignments changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: gitgraph/order-and-repetitions/order-reverse-id] [fixture:
 gitgraph/order-and-repetitions/order-reverse-type] [fixture:
@@ -476,7 +486,8 @@ gitGraph
 
 Keep all cherry-pick id/parent/tag options in source order and apply the
 ordinary operation/colon spacing. Swapping two `tag` options or two `id` options
-of a `cherry-pick` changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+of a `cherry-pick` changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep overwritten invalid references, empty parents, repeated tags and empty
 tags. The id names the source, and deleting an empty tag can restore a default
 tag and change the drawing. Merge-source parent requirements belong to

@@ -950,9 +950,11 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
 
 最初のスタイルが空白だけのとき、たとえば `classDef c ,fill:#f00` では、
-空の最初のスタイルを除くと 11.17.2、12.0.0、12.3.0 で SVG が変わるので、
-残します。
+空の最初のスタイルを除くと対象にする版の一部で SVG が変わるので、残します。
 `,` の前の空白は 1 つにし、`,` とそれ以降は書かれたとおりに出力します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: styles/styles-with-a-leading-comma]
 [corpus fixture: block/db-class-def-leading-comma]
@@ -1060,8 +1062,10 @@ mermaid.js が最初の `;` を取り除くためです。
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
 `classDef c fill:red;;` と `style A fill:red;` は、
-最後のセミコロンを削除すると 11.17.2、12.0.0、12.3.0 で SVG が変わるので、
-残します。
+最後のセミコロンを削除すると対象にする版の一部で SVG が変わるので、残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 

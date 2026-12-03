@@ -870,13 +870,16 @@ separator: er/statements-one-per-line/R74-er-LS-g-directive]
 A statement that starts with such a character also stays with its following
 statements when some versions that count read the text from the end of the
 whitespace as a `class` statement or as a direction line: splitting it after the
-first name is rejected in 11.7.0. `class A a` goes on over the line there, with
-two names after the keyword. The whitespace before either name can continue
-across line feeds when it starts with another whitespace character. In that
-case, both gaps stay as written, including comment lines, directives and blank
-lines, through the second name: removing the space before the line feed is
-rejected in 11.7.0. A line feed directly after the keyword or first name does
-not continue the class statement.
+first name is rejected by some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`class A a` goes on over the line there, with two names after the keyword. The
+whitespace before either name can continue across line feeds when it starts with
+another whitespace character. In that case, both gaps stay as written, including
+comment lines, directives and blank lines, through the second name: removing the
+space before the line feed is rejected by some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A line feed directly after the keyword or first name does not continue the class
+statement.
 
 [test: er/statements-one-per-line/R45-er-class-LS-d] [test:
 er/statements-one-per-line/R45-er-class-LS-e] [test:
@@ -1014,9 +1017,11 @@ no space or tab (a U+2028, a U+2029, a U+00A0, a U+3000, a U+FEFF, and the
 others; one or several of them), after another statement on its line, and that
 goes on after the name with an attribute block, an alias, a CSS class, or a
 relationship, stays on its line too (`"Alpha"`, the character, and `{ int x }`):
-moving the statement to a line of its own is rejected in 10.9.8 and 11.7.0. A
-second name after the character is split from it, as is a name of the character
-and other characters (`LR`), which starts a line.
+moving the statement to a line of its own is rejected by some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A second name after the character is split from it, as is a name of the
+character and other characters (`LR`), which starts a line.
 
 [test: U+2028 and an attribute block after a name in quotes] [test: U+2028 and
 an attribute block touching it after a name in quotes] [test: U+2028, a
@@ -1046,9 +1051,11 @@ after a name in quotes] [test: U+00A0 and a second name after a name in quotes]
 
 A line of several attributes is printed as written when an attribute on it that
 comes after another holds a pair of `~`, as in `int a List~int~ b`: splitting
-the attributes changes the drawing in 10.9.8. A line whose only `~` is in a
-string or in a directive, which mermaid.js removes before it reads the text, and
-an attribute whose own type holds the pair, are split.
+the attributes changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A line whose only `~` is in a string or in a directive, which mermaid.js removes
+before it reads the text, and an attribute whose own type holds the pair, are
+split.
 
 [fixture: attribute-spacing/attributes-with-tilde-on-one-line-kept] [fixture:
 attribute-spacing/attributes-with-generic-type-later-on-one-line-kept] [fixture:
@@ -1296,13 +1303,15 @@ and tokens that touch keep touching, unless a rule below says otherwise.
 whitespace-between-tokens/touching-kept]
 
 `SUBGRAPH` and `END` keep their written case because lowercasing them changes
-the drawing in 10.9.8 and 11.7.0; `DIRECTION` keeps its written case because
-lowercasing it changes the drawing in 10.9.8; `CLASS`, `CLASSDEF` and `STYLE`
-keep their written case (see
+the drawing in some of the versions that count; `DIRECTION` keeps its written
+case because lowercasing it changes the drawing in some of the versions that
+count; `CLASS`, `CLASSDEF` and `STYLE` keep their written case (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)); the keys of an
 attribute keep their written case because changing it changes the drawing in
 every version that counts, including with the layout `dagre` in 12.0.0 and
-12.3.0. The words of a relationship are printed as symbols (see
+12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The words of a relationship are printed as symbols (see
 [Relationship spacing](#relationship-spacing)).
 
 [fixture: whitespace-between-tokens/keyword-case-kept] [fixture:
@@ -1459,15 +1468,19 @@ written.
 
 Three cases need care, since another whitespace or spelling would make
 mermaid.js read other units. A right cardinality `u` touches the right entity,
-since adding a space between them is rejected in 11.17.2, 12.0.0, and 12.3.0.
+since adding a space between them is rejected by some of the versions that count
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: relationship-spacing/md-parent] [corpus fixture:
 er/lex-md-parent-right-glued-name]
 
 The entity `1` touches a cardinality that is printed starting with a letter, a
 digit, or `_`, since inserting whitespace between the entity and that
-cardinality is rejected in 11.17.2, 12.0.0, and 12.3.0; a word that is printed
-as a symbol has a space before it: `1one to one B` is printed `1 ||--|| B`.
+cardinality is rejected by some of the versions that count; a word that is
+printed as a symbol has a space before it: `1one to one B` is printed
+`1 ||--|| B` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: relationship-spacing/number-name-before-unit-kept] [corpus fixture:
 er/lex-one-space-letter]
@@ -2252,25 +2265,29 @@ the text `accTitle:` before `direction`. So an `accTitle`, `accDescr:` or
 `accDescr {` statement whose first printed line holds `direction`, one or more
 whitespace characters, line feeds included, and one of `TB`, `BT`, `RL`, and
 `LR`, in any case, keeps the first column, also in a subgraph, because indenting
-`accTitle: direction LR` changes the accessible text in 11.7.0, 11.17.2, 12.0.0,
-and 12.3.0. The line is judged as the lexer reads it, without the directives,
-which mermaid.js removes before the lexer reads the text:
-`dir%%{init: {}}%%ection LR` is `direction LR`, and a directive between
-`direction` and the value is no whitespace, so `direction%%{init: {}}%%LR` is
-`directionLR` and not a direction line. The value needs no word boundary after
-it, and may stand on a later line, which the statement does not hold. The first
-printed line is the one that counts: a text written on a later line is brought
-to the `:` (see [Multi-line statements](#multi-line-statements)), so
-`accTitle:`, a line break, and `direction LR` are printed
-`accTitle: direction LR` at the first column, also where `accTitle:` was written
-after an indentation: indenting `accTitle: direction LR` changes the accessible
-text in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. The comment lines and the
-directives between `direction` and the value are skipped, as the lexer reads the
-text without them (diagrams/er.md, Trivia between units), and so are empty
-lines. Where no direction follows, the statement is indented as any other. The
-line counts as a whole: where other statements follow on it
-(`accDescr {x}; accDescr {direction RL}`), the `direction` in them counts too,
-as the lexer reads the whole line from its start.
+`accTitle: direction LR` changes the accessible text in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The line is judged as the lexer reads it, without the directives, which
+mermaid.js removes before the lexer reads the text: `dir%%{init: {}}%%ection LR`
+is `direction LR`, and a directive between `direction` and the value is no
+whitespace, so `direction%%{init: {}}%%LR` is `directionLR` and not a direction
+line. The value needs no word boundary after it, and may stand on a later line,
+which the statement does not hold. The first printed line is the one that
+counts: a text written on a later line is brought to the `:` (see
+[Multi-line statements](#multi-line-statements)), so `accTitle:`, a line break,
+and `direction LR` are printed `accTitle: direction LR` at the first column,
+also where `accTitle:` was written after an indentation: indenting
+`accTitle: direction LR` changes the accessible text in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The comment lines and the directives between `direction` and the value are
+skipped, as the lexer reads the text without them (diagrams/er.md, Trivia
+between units), and so are empty lines. Where no direction follows, the
+statement is indented as any other. The line counts as a whole: where other
+statements follow on it (`accDescr {x}; accDescr {direction RL}`), the
+`direction` in them counts too, as the lexer reads the whole line from its
+start.
 
 [fixture:
 accessibility-statements/semicolon-line-with-direction-text-first-column]
@@ -3104,7 +3121,8 @@ color (see
 er/tokens-closed-directive-end-of-classdef-line]
 
 An ignored `;` beside another `;` is kept, since removing it changes the drawing
-in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -3414,9 +3432,9 @@ statement keeps a run at the end of a line, a run around the colon of a style, a
 run inside the text of a style, and a wide space (a no-break space, U+1680,
 U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF) or a U+2028 before a comma
 as written, with its color. The run at the end of the line of `classDef` and of
-`style` stays before a comment line, since 11.7.0, 11.17.2, 12.0.0, and 12.3.0
-reject `classDef c` and `style` followed directly by a line break, and 10.9.8
-reads neither text (see
+`style` stays before a comment line, since some of the versions that count
+reject `classDef c` and `style` followed directly by a line break, and the
+others read neither text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Its colors are printed as under [Colors](#colors) where a comma follows the
 color, also after whitespace and a line break, and for the last color of the

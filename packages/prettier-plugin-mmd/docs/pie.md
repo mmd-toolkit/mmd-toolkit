@@ -19,7 +19,8 @@ the first statement its line, as
 [ER](./er.md#statements-one-per-line) diagrams move a statement written on the
 line of their header. A header at column one is easier to find than an indented
 one. Hidden predecessors of the flag retain their position and consumed breaks;
-moving them below the header is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+moving them below the header is rejected in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent] [fixture:
 pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
@@ -77,12 +78,13 @@ other diagram types do, subject to pie EOL and protected source groups.
 this placement: [flowchart](./flowchart.md#statements-one-per-line) diagrams
 print each statement on a line of its own. Keep sections and common assignments
 interleaved in written order, including empty description blocks. Swapping two
-sections changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Swapping two
-`title` lines changes the drawing in every version that counts. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts. Pie has no separator semicolon:
-semicolons in labels and common values stay text. Invalid adjacent statements
-are handled by the corpus failure path rather than repaired.
+sections changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Swapping two `title` lines changes the drawing in every version that counts.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text in every version that counts. Pie has no separator
+semicolon: semicolons in labels and common values stay text. Invalid adjacent
+statements are handled by the corpus failure path rather than repaired.
 
 [fixture: pie/statements-one-per-line/body-lines] [fixture:
 pie/statements-one-per-line/semicolon-values] [fixture:
@@ -838,11 +840,12 @@ joins and complete retained prefixes keep authored blanks: removing the leading
 blank before retained YAML changes the drawing in every version that counts.
 After a hidden form consumes LF, keep one spare LF only when a following
 statement needs it: removing that LF before the following statement is rejected
-in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document end use one configured
-final newline; directly after the header remove blank lines, since the header
-needs no EOL before its first statement. Prettier prints `a:\n\n\n b: 1\n\n\n`
-in YAML as `a:\n  b: 1\n`, removing blank lines after the opening key and
-leaving one final newline, so
+in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+At the document end use one configured final newline; directly after the header
+remove blank lines, since the header needs no EOL before its first statement.
+Prettier prints `a:\n\n\n b: 1\n\n\n` in YAML as `a:\n  b: 1\n`, removing blank
+lines after the opening key and leaving one final newline, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps.
 Elsewhere apply the ordinary blank-line rules after the spare LF: collapse a run
 to one blank line and clear whitespace-only lines. The spare LF meets the
@@ -937,24 +940,27 @@ internal blanks; description bodies follow
 label content for mermaid.js. Do not reflow long statements at printWidth or
 wrap section components. A visible line break between a slice's quoted label and
 colon makes mermaid.js reject the section, and a break between the colon and
-number is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, so these components
-stay together even when the statement exceeds `printWidth`. Preserve insertion
-order, duplicate converted labels, prototype/numeric-looking keys,
-repeated/empty common assignments and zero/small slices; reconstructing the
-resolved Map can change the first value. Prototype-looking labels name real
+number is rejected in some of the versions that count, so these components stay
+together even when the statement exceeds `printWidth` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Preserve insertion order, duplicate converted labels, prototype/numeric-looking
+keys, repeated/empty common assignments and zero/small slices; reconstructing
+the resolved Map can change the first value. Prototype-looking labels name real
 slices in mermaid.js, and numeric-looking labels keep Map insertion order.
-Insertion order stays because reordering changes the drawing in 11.17.2, 12.0.0
-and 12.3.0; duplicate converted labels stay as written; prototype-looking keys
-stay because dropping them changes the drawing in 11.7.0, 11.17.2, 12.0.0 and
-12.3.0; numeric-looking keys keep their order because reordering them changes
-the drawing in 11.17.2, 12.0.0 and 12.3.0; repeated common assignments stay
-because dropping them changes the accessible text in every version that counts;
-empty common assignments stay because dropping them changes the accessible text
-in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; zero and small slices stay because
-dropping them changes the drawing in every version that counts. Swapping two
-`title` lines changes the drawing in every version that counts. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts.
+Insertion order stays because reordering changes the drawing in some of the
+versions that count; duplicate converted labels stay as written;
+prototype-looking keys stay because dropping them changes the drawing in some of
+the versions that count; numeric-looking keys keep their order because
+reordering them changes the drawing in some of the versions that count; repeated
+common assignments stay because dropping them changes the accessible text in
+every version that counts; empty common assignments stay because dropping them
+changes the accessible text in some of the versions that count; zero and small
+slices stay because dropping them changes the drawing in every version that
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Swapping two `title` lines changes the drawing in every version that counts.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text in every version that counts.
 
 [corpus fixture: pie/db-prototype-labels] [corpus fixture:
 pie/db-numeric-label-order]
