@@ -831,18 +831,26 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: styles/style-colon-escaped-space-run-dropped]
 
 最後のスタイルがバックスラッシュで終わる `style` は、
-その後に空白があるかないかを保ち、空白の連続は最初の 1 文字にします。
-文末でも同じです。
+その後の `,` の前に空白があるかないかを保ち、空白の連続は最初の 1 文字にします。
 block arrow と group の形が、スタイルを書かれたまま `;` でつないで、
 `style` 属性へ入れ、バックスラッシュが `;` をエスケープするからです。
-（[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)）。
+block arrow と group では、対象にするどの版も、
+`style A stroke-width:3px\ ,stroke:#0f0` と
+`style A stroke-width:3px\,stroke:#0f0` で別の図を描き、それ以外のノードでは、
+対象にする版の一部が別の図を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
 `style A stroke-width:3px\ ,stroke:#0f0` は、
 `style A stroke-width: 3px\ , stroke: #0f0` と印字します。
 連なりの最初の 1 文字はバックスラッシュがエスケープする文字で、
-残りは `,` の前か文末にあり、そこには空白を印字しません（規則 1 と、
-下の文末の規則）。
+残りは `,` の前にあり、
+そこには空白を印字しません（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+文末では、バックスラッシュの後の空白は書かれたまま残します。
 
 [fixture: styles/style-backslash-space-kept]
+[fixture: styles/style-backslash-space-plain-node-kept]
 [fixture: styles/style-backslash-at-end-kept]
 
 `classDef` は先に空白を取り除くので、1 つの形で印字します。
