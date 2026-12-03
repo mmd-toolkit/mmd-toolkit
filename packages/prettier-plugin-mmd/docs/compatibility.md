@@ -7633,15 +7633,10 @@ flowchart, swimlane, agentflow, sequence, state, and xychart read it as a block
 with an empty description, treeView reads `accDescr {` as the name of a node,
 and the other diagram types reject it. Where the `}` goes on the line of the
 directive, the formatter keeps every line of the block after the opening line as
-written, which corrects the form of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as AGENTS.md
-(item 4) says of a rule whose form reads worse than another form that draws the
-same: rule 1 would put the line `a` and the line `%%{x` one level deeper and
-leave the line `b` and the line `}`, which go on the line of the directive,
-where they are, so that the lines of one block would stand at two levels and the
-line `b` would look like a line after the end of the block. Where the directive
-takes the `}`, it prints the line of the directive at the level of the
-statement, and agentflow keeps the block as written.
+written, for the reason that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for this form.
+Where the directive takes the `}`, it prints the line of the directive at the
+level of the statement, and agentflow keeps the block as written.
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]

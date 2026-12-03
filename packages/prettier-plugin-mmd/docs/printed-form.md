@@ -219,6 +219,19 @@ whitespace only, and the directive lines at the start and the end of the block,
 are no part of the node. The closing `}` of a description block stands at the
 level of the line that opens it.
 
+In a description block, a directive that is not closed and has a word as its
+argument goes on over the lines after it: with a line `a`, a line `%%{x`, a line
+`b`, and a line `}`, the argument is `b`, and the `}` goes on the line of the
+directive (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
+Every line of the block after the opening line stays as written. This row would
+put the line `a` and the line `%%{x` one level deeper and leave the line `b` and
+the `}`, which go on the line of the directive, where they are, so that the
+lines of one block would stand at two levels, and the line `b` would look like a
+line after the end of the block. This form corrects the form of this row, as
+AGENTS.md (item 4) says of a rule whose form reads worse than another form that
+draws the same.
+
 The statements of an eventmodeling diagram stand at column one, and not one
 level deeper than its header. Every version of mermaid.js that counts rejects
 the `}` that closes a `data` or a `note` block indented, so that `}` stands at
