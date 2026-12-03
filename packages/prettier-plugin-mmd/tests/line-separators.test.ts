@@ -46759,3 +46759,20 @@ describe("the gaps beside the braces of a description block of a timeline and a 
     await expectKept(input, output)
   })
 })
+
+describe("the gaps after the colon of a timeline event whose next text holds a semicolon", () => {
+  it.each([
+    [
+      "timeline: U+2028 between the colon of an event and its text that holds a semicolon",
+      "timeline\nmystyle :\u2028x:#y;#z\n",
+      "timeline\n  mystyle :\u2028x:#y;#z\n",
+    ],
+    [
+      "timeline: a comment line between the colon of an event and its text that holds a semicolon",
+      "timeline\nmystyle :\n%% c\nx:#y;#z\n",
+      "timeline\n  mystyle :\n%% c\nx:#y;#z\n",
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
