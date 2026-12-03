@@ -1797,6 +1797,10 @@ state/lex-acc-descr-block-unclosed]
 
 The lines of an unclosed block are aligned as those of a closed one, up to the
 end of the text, and no `}` is added.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the lines of an
+unclosed description block one level deeper than its opening line, as Prettier
+prints the lines of a nested YAML mapping one level deeper than its key, with no
+closing line.
 
 [fixture: multi-line-values/unclosed-block-aligned]
 

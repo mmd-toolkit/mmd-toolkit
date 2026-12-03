@@ -10130,9 +10130,12 @@ c4/boundary-bodies/empty-beforebody-comment-columns]
 Colon accessibility forms keep trivia line breaks while ordinary exterior tokens
 and standalone trivia use continuation indentation; they stand one level deeper
 than the statement. Own-line directives in description blocks align with the
-body, keeping directive contents and contact unchanged. Native `title` and
-`accDescription` value prefixes, direction-text lines, semicolon protections and
-joining comment regions retain their separate preservation rules.
+body, keeping directive contents and contact unchanged. Own-line directives
+stand one level deeper than the line that opens the description block under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+every line inside a block at that level. Native `title` and `accDescription`
+value prefixes, direction-text lines, semicolon protections and joining comment
+regions retain their separate preservation rules.
 
 [fixture: c4/accessibility-lines/colon-trivia-continuations] [fixture:
 c4/description-blocks/block-directive-lines] [fixture:

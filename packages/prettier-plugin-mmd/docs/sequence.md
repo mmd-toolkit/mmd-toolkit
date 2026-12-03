@@ -2106,7 +2106,10 @@ printed `class A {}`).
 [fixture: multi-line-values/empty-whitespace-interiors] [test: sequence Unicode
 and tab interiors]
 
-Blocks with comments or directives keep their contents and line breaks.
+Blocks with comments or directives keep their contents and line breaks. Under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a comment line
+inside the block aligns with the description text, as Prettier prints a comment
+line at the level of the lines around it.
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -2135,11 +2138,13 @@ multi-line-values/accdescr-block-blank-and-comment-lines-kept] [fixture:
 multi-line-values/data-block-in-block-indented]
 
 A block without text, whose lines are only comment lines, holds no value: its
-comment lines stand one level deeper than the `accDescr`. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
-block.
+comment lines stand one level deeper than the `accDescr`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
+lines one level deeper than the line that opens the block, as Prettier prints
+comment lines inside a block. A separate `}` aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
+the `{` stands on the `accDescr` line: it puts the closing line at the level of
+the opening line, as Prettier prints the closing line of a block.
 
 [fixture: multi-line-values/accdescr-block-comment-only] [fixture:
 multi-line-values/accdescr-block-without-text-kept]

@@ -10266,6 +10266,10 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 説明ブロックの独立したディレクティブは本文にそろえ、内容と接触は変えません。
 図固有の `title` と `accDescription` の値の前置空白、方向の文字を含む行、
 セミコロンの保護、コメントで結合される領域は、それぞれの保持規則に従います。
+説明ブロックの独立したディレクティブ行は、
+ブロックを開く行より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+Prettier がブロック内の各行をその深さに置くためです。
 
 [fixture: c4/accessibility-lines/colon-trivia-continuations]
 [fixture: c4/description-blocks/block-directive-lines]

@@ -1912,6 +1912,10 @@ agentflow、usecase に合わせます。
 
 閉じられていないブロックの行も、テキストの終わりまで、
 閉じたブロックと同じようにそろえ、`}` は加えません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+閉じていない説明ブロックの行を、開始行より 1 段深く置きます。
+Prettier が YAML の入れ子のマッピングの行を、閉じる行を設けず、
+そのキーより 1 段深く印字する形です。
 
 [fixture: multi-line-values/unclosed-block-aligned]
 

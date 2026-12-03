@@ -1744,8 +1744,11 @@ their spacing rules, while trivia continuations retain structural depth. A line
 break next to a comment or a directive stays. The later lines of a statement and
 the comment or directive lines between them stand one level deeper than the
 statement, and the `}` that closes a block whose `{` stands on a later line
-stands at the level of the statement. A later line that another rule keeps as
-written does not move:
+stands at the level of the statement. The eventmodeling form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts this closing `}`
+at column one, at the level of its statement, since every version of mermaid.js
+that counts rejects an indented `data` or `note` closer. A later line that
+another rule keeps as written does not move:
 
 - a line inside a value or a hidden form, whose contents stay as said below;
 - the line after a hidden form, whose gap stays as written (see
