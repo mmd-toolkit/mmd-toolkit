@@ -1359,8 +1359,7 @@ and the `,` therefore stays: removing it changes the drawing in 11.7.0, 11.17.2,
 in the other diagram types, the `,` always ends a style, and a backslash before
 it does not escape it: `style A fill:#f00\,stroke:#00f` has the two styles
 `fill:#f00\` and `stroke:#00f`. A space after a backslash before the `:` stays
-in all of them, since taking it away would escape the `:`, and the whitespace
-after that space goes.
+in all of them, and the whitespace after that space goes.
 
 [fixture:
 flowchart/whitespace-between-tokens/style-colon-escaped-space-run-dropped]
@@ -6424,10 +6423,11 @@ and `-x`. A name of other characters, such as a space, a `.`, or a letter
 outside ASCII, a name with a `-` at its start or its end or two together (`-a`,
 `a-`, `a--b`), a name that starts with a digit, as in `1a`, whose unquoted form
 changes the drawing in 11.17.2, 12.0.0, and 12.3.0 and is rejected in 10.9.8,
-and a title of a subgraph, whose names mermaid.js joins with one space, stay as
-written. So does a name that ends with `direction` or starts with `TB`, `BT`,
-`RL`, or `LR`, in any case, since removing the quotes from `xdirection` before a
-line that starts with `TB` is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+and a title of a subgraph, as in `subgraph S ["T U"]`, whose form without quotes
+is rejected in 10.9.8 and 11.7.0, stay as written. So does a name that ends with
+`direction` or starts with `TB`, `BT`, `RL`, or `LR`, in any case, since
+removing the quotes from `xdirection` before a line that starts with `TB` is
+rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: er/entities/plain-names-without-quotes] [fixture:
 er/entities/hyphenated-names-without-quotes] [fixture:
@@ -6435,7 +6435,7 @@ er/entities/names-that-need-quotes] [fixture:
 er/entities/names-next-to-a-direction-line] [fixture: er/entities/alias-tight]
 [fixture: er/statements-one-per-line/relationships] [fixture:
 er/statements-one-per-line/role-then-entity] [fixture:
-er/subgraphs/quoted-and-number-ids]
+er/subgraphs/quoted-and-number-ids] [fixture: er/subgraphs/title-in-quotes-kept]
 
 In a requirement diagram a name, a class, and the names of a `style`,
 `classDef`, or `class` statement are printed without quotes where they are one
@@ -6473,11 +6473,13 @@ a `-` stays as written, since the first release with the diagram type rejects it
 without quotes (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 Two names of a link without an arrow, `"A" "B"`, are rejected without quotes in
-every version that counts, and the `---` of a hidden YAML block next to a name
-would join the name, so these keep their quotes.
+every version that counts, and a name that touches the `---` of a hidden YAML
+block (`component "A"---`) is rejected without quotes in 11.17.2, 12.0.0, and
+12.3.0, so these keep their quotes.
 
 [fixture: wardley/names-and-quotes/plain-names-without-quotes] [fixture:
 wardley/names-and-quotes/names-that-need-quotes] [fixture:
+wardley/names-and-quotes/name-touching-a-hidden-yaml-block-kept] [fixture:
 wardley/links/link-no-arrow] [fixture: wardley/pipeline/pipeline-depth]
 [fixture: wardley/name-boundaries/quoted-title]
 
@@ -6604,12 +6606,12 @@ title that had them (`"a\"b"` printed `a\"b`, and `"'x'"` printed `'x'`). In a
 mindmap and a kanban board the text of a shape in quotes is printed without them
 where it holds none of `)`, `]`, `(`, and `}`(removing the quotes from the
 mindmap text `x)` is rejected in every version that counts), has no padding or
-line break, does not start with a `-` (`(` and a `-` make the opener `(-`, and a
-`-` before a `)` makes the closer `-)`), and does not stand next to a dash of
-the dash form (`(-"x"-)`, whose closer `-)` follows only a string). A markdown
-string stays, though [rule 3](./printed-form.md#3-a-spelling) gives its text
-without the quotes of the markdown string, which the released version does not
-print.
+line break, does not start with a `-` (removing the quotes from `("-x")` changes
+the drawing in every version that counts), and does not stand next to a dash of
+the dash form (removing the quotes from `(-"x"-)` changes the drawing in every
+version that counts). A markdown string stays, though
+[rule 3](./printed-form.md#3-a-spelling) gives its text without the quotes of
+the markdown string, which the released version does not print.
 
 [fixture: architecture/quotes/labels-without-quotes] [fixture:
 architecture/quotes/labels-that-need-quotes] [fixture:
@@ -6665,10 +6667,10 @@ quotes: the versions that count draw `x-end`, `x_end`, `x1click`, `x_self`, and
 `a b_top` the same with and without quotes (see
 [Versions of mermaid.js that count](#versions-of-mermaidjs-that-count)). A name
 that a word touches on its line (`subgraph "S"accDescr {}`), a name that a
-comment follows, and a name of two spaces that is an id, since the subgraph has
-a title, keep their quotes, and so does a name that ends with `direction`,
-whatever follows it: removing the quotes from `subgraph "xdirection"` before
-`TB --> C` is rejected in every version that counts.
+comment follows, and a name of two spaces that is an id keep their quotes, and
+so does a name that ends with `direction`, whatever follows it: removing the
+quotes from `subgraph "xdirection"` before `TB --> C` is rejected in every
+version that counts.
 
 [fixture: flowchart/quotes/subgraph-names-without-quotes] [fixture:
 flowchart/quotes/subgraph-names-with-hyphens] [fixture:
@@ -8324,8 +8326,8 @@ comment line]
   er/lex-name-number-then-letter]
 
 - The entity `only` before a cardinality that starts with `one`. The whitespace
-  stays as written because changing the two spaces in `only one` to one space is
-  rejected in every version that counts.
+  stays as written because changing the two spaces in `only  one` to one space
+  is rejected in every version that counts.
 
   [fixture: er/relationship-spacing/entity-only-before-one-kept] [corpus
   fixture: er/lex-only-one-two-spaces]

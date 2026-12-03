@@ -1418,8 +1418,8 @@ flowchart と agentflow の `classDef` では、
 `,` は必ずスタイルを終え、その前のバックスラッシュは、`,` をエスケープしません。
 `style A fill:#f00\,stroke:#00f` は、
 `fill:#f00\` と `stroke:#00f` の 2 つのスタイルを持ちます。
-バックスラッシュの後で `:` の前にある空白は、どの図種でも、
-除くと `:` がエスケープされるので残し、その空白の後ろの空白は除きます。
+バックスラッシュの後で `:` の前にある空白は、どの図種でも残し、
+その空白の後ろの空白は除きます。
 
 [fixture: flowchart/whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 [fixture: flowchart/whitespace-between-tokens/style-escaped-space-before-comma]
@@ -6491,10 +6491,10 @@ ER 図では、ASCII の英字、数字、`_` からなる語で、英字か `_`
 `-` が先頭か末尾にある名前、2 つ続く名前（`-a`、`a-`、`a--b`）、
 数字で始まる名前（`1a` の引用符を外すと、11.17.2、12.0.0、12.3.0 で図が変わり、
 10.9.8 版は変更後の形を拒否します）、
-mermaid.js が名前を空白 1 つで結ぶ subgraph のタイトルは、書かれたまま残します。
+`subgraph S ["T U"]` のような subgraph のタイトルは、
+引用符を外した形を 10.9.8 と 11.7.0 が拒否するので、書かれたまま残します。
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 大文字小文字を問わず引用符を残します。
-字句解析器は、`direction`、空白（改行も含みます）、向きの名前を 1 行として読み、
 `TB` で始まる行の前の `xdirection` の引用符を外すと、11.7.0、11.17.2、12.0.0、
 12.3.0 版は変更後の形を拒否するためです。
 
@@ -6506,6 +6506,7 @@ mermaid.js が名前を空白 1 つで結ぶ subgraph のタイトルは、書�
 [fixture: er/statements-one-per-line/relationships]
 [fixture: er/statements-one-per-line/role-then-entity]
 [fixture: er/subgraphs/quoted-and-number-ids]
+[fixture: er/subgraphs/title-in-quotes-kept]
 
 requirement 図では、名前、クラス、`style`、`classDef`、`class` の文の名前は、
 ASCII の英字、数字、`_` からなる 1 語で、
@@ -6551,11 +6552,13 @@ accelerator と deaccelerator、pipeline の component の名前は、
 の表にあります。
 矢印のないリンクの 2 つの名前 `"A" "B"` は、
 引用符を外すと対象にするどの版でも拒否され、
-名前に隣接する隠れた YAML ブロックの `---` は名前に結合されるので、
+隠れた YAML ブロックの `---` に接する名前（`component "A"---`）は、
+引用符を外すと 11.17.2、12.0.0、12.3.0 で拒否されるので、
 これらは引用符を残します。
 
 [fixture: wardley/names-and-quotes/plain-names-without-quotes]
 [fixture: wardley/names-and-quotes/names-that-need-quotes]
+[fixture: wardley/names-and-quotes/name-touching-a-hidden-yaml-block-kept]
 [fixture: wardley/links/link-no-arrow]
 [fixture: wardley/pipeline/pipeline-depth]
 [fixture: wardley/name-boundaries/quoted-title]
@@ -6704,8 +6707,8 @@ mindmap と kanban のボードでは、引用符で囲んだ形のテキスト�
 `}` を含まず、余白も改行もなく、`-` で始まらず、
 ダッシュの形のダッシュに隣接しない場合に、引用符なしで印字します。
 mindmap の `x)` の引用符を外すと、対象にするどの版でも変更後の形が拒否されます。
-`(` と `-` は開き `(-` になり、`)` の前の `-` は閉じ `-)` になるためです。
-ダッシュの形は `(-"x"-)` で、その閉じ `-)` は文字列の後にだけ続きます。
+`("-x")` の引用符を外すと、対象にするどの版でも図が変わります。
+ダッシュの形 `(-"x"-)` の引用符を外しても、対象にするどの版でも図が変わります。
 markdown 文字列は残しますが、
 [規則 3](./printed-form.ja.md#3-綴り)がそのテキストに与える、
 引用符を外した形は、リリース済みの版が印字しません。
@@ -6770,8 +6773,7 @@ agentflow 図の字句解析器は `end` を名前として読みますが、
 詳しくは [対象にする mermaid.js の版](#対象にする-mermaidjs-の版)
 を参照してください。
 同じ行で語が接する名前（`subgraph "S"accDescr {}`）、コメントが続く名前、
-空白 2 文字からなり、subgraph にタイトルがあるため id になる名前は、
-引用符を残します。
+空白 2 文字からなる id の名前は、引用符を残します。
 `direction` で終わる名前も、後に何が続いても引用符を残します。
 次の行が `TB --> C` の `subgraph "xdirection"` から引用符を外すと、
 対象にするどの版でも変更後の形が拒否されるためです。
