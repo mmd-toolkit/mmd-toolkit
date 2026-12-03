@@ -893,12 +893,11 @@ as under [Statements one per line](#statements-one-per-line). LS/PS lookahead
 remains outside the terminal rather than becoming LF, for the same reason: an LF
 there would be consumed by the block. Before a common successor, retain the
 first LF or its absence, the complete leading run and its connection to the
-prior unit, even at width zero. Replacing a tab before a same-line common
-successor with a space changes the accessible text in every version that counts;
-adding a spare LF, removing the leading indentation, or removing that tab is
-rejected by every version that counts. Closing padding before the first LF stays
-as written. EOF's logical LF may become one explicit final LF: mermaid.js
-appends a LF to the text before it reads it (see
+prior unit, even at width zero. Adding a spare LF, removing the leading
+indentation, or removing the tab before a same-line common successor is rejected
+by every version that counts. Closing padding before the first LF stays as
+written. EOF's logical LF may become one explicit final LF: mermaid.js appends a
+LF to the text before it reads it (see
 [End of text](../../spec/docs/common.md#end-of-text)), so the explicit LF is a
 character that it already reads, and Prettier ends a file with one line break
 (see [Final newline](#final-newline)).
@@ -1076,12 +1075,16 @@ tf 01 evt Alpha
 
 Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
-text. The padding between the header and an `accDescr` stays as written. The
-padding between the header and an `accTitle` stays as written. The padding after
-the colon and at the end of an `accTitle` or `accDescr` line stays as written.
-For the `accTitle` line with a space and a tab before `:`, that gap stays, since
-every version of mermaid.js that counts draws different accessibility text when
-the gap is removed (see
+text. The padding between the header and an `accTitle` or an `accDescr` stays as
+written. The padding after the colon of an `accTitle` stays as written, since
+the browser shows the title as a tooltip with the padding in it and every
+version that counts draws it so. The padding after the colon of an `accDescr`,
+and at the end of an `accDescr` line, stays as written. The padding at the end
+of an `accTitle` line is part of the value: the accessible name differs with and
+without it in every version that counts, so it stays. For the `accTitle` line
+with a space and a tab before `:`, that gap stays, since every version of
+mermaid.js that counts draws different accessibility text when the gap is
+removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An empty payload is still a nonempty terminal; the colon form is not converted
 into a description block. LS/PS inside line values remain content.
@@ -1114,14 +1117,15 @@ tf 01 evt Alpha accTitle:
 Keep the complete description block and its leading run, including opener
 newlines, whitespace-only interiors and closing columns. Empty, whitespace-only
 and removal-only interiors remain distinct authored forms. The whitespace-only
-interior and the opener newline stay because changing either changes the
-accessible text in every version that counts. This is the single selection point
-that bypasses shared `layoutDescriptionBlock`: its ordinary `{}` compaction and
-closer alignment would rewrite an EM_ACC_DESCR value. No diagram-local
-empty-block normalization replaces it. For `accDescr {` followed by a space, a
-tab, LF and `  }`, that whitespace stays, since every version of mermaid.js that
-counts draws different accessibility text for `accDescr {}`, the compact form
-used for whitespace-only descriptions in flowchart and class diagrams (see
+interior stays because changing it changes the accessible text in every version
+that counts. The opener newline stays as written. This is the single selection
+point that bypasses shared `layoutDescriptionBlock`: its ordinary `{}`
+compaction and closer alignment would rewrite an EM_ACC_DESCR value. No
+diagram-local empty-block normalization replaces it. For `accDescr {` followed
+by a space, a tab, LF and `  }`, that whitespace stays, since every version of
+mermaid.js that counts draws different accessibility text for `accDescr {}`, the
+compact form used for whitespace-only descriptions in flowchart and class
+diagrams (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:

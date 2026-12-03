@@ -1432,8 +1432,7 @@ multi-line-values/description-zero-width]
 
 Keep line breaks and interior blank lines, and the whitespace at the end of each
 line of text except the last one; a line of whitespace only becomes an empty
-line. They stay as written, as they do in the other diagram types, where
-mermaid.js draws them (see
+line. They stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1444,12 +1443,11 @@ of the pinned version and the figure of every version that counts are the same
 without them. The formatter drops the other whitespace at the end of the last
 line of text, such as a no-break space; at the end of another line of text, it
 stays as written, as the spaces and tabs do. Rule 1 keeps the line breaks
-between the lines of text, since mermaid.js keeps them in the value and joining
-two lines changes the description. The formatter keeps a run of empty lines and
-the empty lines at the start and the end of the block as written. The whitespace
-at the end of the last line of text is dropped where the closer stands on a line
-of its own, and is printed as one space where the closer follows it on that
-line. Text on the opening line stays there, and empty lines inside the text stay
+between the lines of text. The formatter keeps a run of empty lines and the
+empty lines at the start and the end of the block as written. The whitespace at
+the end of the last line of text is dropped where the closer stands on a line of
+its own, and is printed as one space where the closer follows it on that line.
+Text on the opening line stays there, and empty lines inside the text stay
 empty.
 
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-kept] [fixture:
