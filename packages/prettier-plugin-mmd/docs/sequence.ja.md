@@ -127,6 +127,9 @@ sequenceDiagram
 各文は 1 行に 1 つ置きます。
 文を区切る `;` は取り除きます。
 mermaid.js は `;` を改行と同じに読むからです。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)
+がこの削除を与えます。
+[flowchart](./flowchart.ja.md#セミコロン) が文末の `;` を落とすためです。
 
 [fixture: statements-one-per-line/semicolons-dropped]
 
@@ -549,6 +552,10 @@ mermaid.js は名前を読む前にディレクティブを除きます。
 `participant B@{x}   %%{init: {}}%%   %% c` がその例です。
 コメントがなく、行がディレクティブで終わる場合は通常の隙間で、
 `participant E@{z} %%{init: {}}%%` と印字します。
+行の最後の単位の後のディレクティブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) により、
+その前を空白 1 つにします。
+Prettier が `x = a;   /*c*/` を `x = a; /*c*/` と印字する形です。
 これらの文字か改行を含むブロックは、上のとおりに印字します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -805,6 +812,9 @@ sequenceDiagram
 
 メッセージの矢印の前後には、flowchart の辺と同じく、空白を 1 つずつ置きます。
 `Alice->>Bob: hi` は `Alice ->> Bob: hi` になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+矢印の前後に空白を 1 つずつ置きます。
+Prettier が `x = a+b` を `x = a + b;` と印字する形です。
 
 [fixture: arrow-spacing/spaced]
 
@@ -942,9 +952,9 @@ sequenceDiagram
 ただし id の後に `()` が続くときは別で、
 `1() ->> B` と `title() ->> B` には空白を置きます。
 `()` が id を終わらせるためです。
-Prettier は二項演算子の両側に、空白を 1 つずつ置きます。
-送り元の id が `()` で終わる場合の矢印も、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
+このときの矢印には、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える空白を、
+どの矢印とも同じに置きます。
 
 [fixture: arrow-spacing/central-connection-after-number-or-title]
 
@@ -1916,6 +1926,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 その文字の後ろの文字列は独立した行になります。
 その行のディレクティブとコメントは、改行の後の行と同じに印字し、
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
+この空白 1 つは、[コメント](#コメント)と同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 `;` は、単独の行と同じに削除します。
 
 [test: sequence: a line of a semicolon, U+2028, and a directive at the end of the text]

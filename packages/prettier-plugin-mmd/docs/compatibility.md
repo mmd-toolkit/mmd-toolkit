@@ -3164,7 +3164,10 @@ directives precede as written, and the `accDescription` of a C4 diagram too:
 `title %%{x}%%   A b  %%{z}%%  ` is printed as it is. In a usecase diagram, the
 directives at the end of an `accTitle:` line are printed the same where
 directives precede the text: `accTitle: %%{x}%% T  %%{y}%%  ` is printed
-`accTitle: %%{x}%% T %%{y}%%`.
+`accTitle: %%{x}%% T %%{y}%%`. The trailing directive follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
+`x = a;   /*x*/   /*y*/  ` as `x = a; /*x*/ /*y*/`, with one space before each
+trailing comment and no spaces or tabs after the last.
 
 [fixture:
 gantt/titles-and-sections/title-padding-trailing-directive-blanks-dropped]

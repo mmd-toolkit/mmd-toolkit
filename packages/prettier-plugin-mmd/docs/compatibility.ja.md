@@ -3268,6 +3268,11 @@ C4 図の `accDescription` も同じです。
 usecase 図では、`accTitle:` の行の末尾のディレクティブは、
 テキストの前にディレクティブがあっても同じに印字します。
 `accTitle: %%{x}%% T  %%{y}%%  ` は `accTitle: %%{x}%% T %%{y}%%` と印字します。
+末尾のディレクティブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
+末尾の各コメントの前に空白 1 つを置き、
+最後のコメントの後には空白もタブも残しません。
 
 [fixture: gantt/titles-and-sections/title-padding-trailing-directive-blanks-dropped]
 [fixture: gantt/titles-and-sections/title-two-directives-padding-trailing-directive-blanks-dropped]
