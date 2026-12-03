@@ -57,6 +57,7 @@ namespace が 1 行に書かれていても同じです。
 そのため、
 幅 0 では `"class Zero {\n  [*]\n}"` を `" class Zero {\n  [*]\n }"`
 と印字します。
+メンバー行の字下げをなくすと、対象にするどの版でも拒否されます。
 `useTabs` は 1 段にタブ 1 つを使います。
 
 [fixture: indentation/member-edge-state-zero-width]
@@ -182,7 +183,9 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 [corpus fixture: class/lex-member-percent]
 
 メンバーの先頭は、行の規則が無視する `;` を取り除いた後に読みます。
-`%;% c` と書かれたメンバーも `%%` で始まるので、`{` の行に残します。
+`%;% c` と書かれたメンバーも `%%` で始まります。
+これを `{` の次の行へ移すと、対象にするどの版でも図が変わるため、
+`{` の行に残します。
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
@@ -573,8 +576,10 @@ mermaid.js がクラスのスタイルを書かれたまま `;` でつなぎ、
 その後の空白の有無を保ちます。
 適用先のクラスより後に書かれていると、
 mermaid.js はスタイルをクラスのスタイルへ書かれたまま足します。
-前に書かれていると空白を取り除き、画素は同じですが、文の順序で決まるので、
-プリンターはどちらの順序でも書かれたまま保ちます。
+前に書かれていると空白を取り除き、画素は同じです。
+後に書かれているとき、例の `fill: abc\ , stroke: green` から、
+バックスラッシュの後の空白を取り除くと、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わるため、プリンターはどちらの順序でも書かれたまま保ちます。
 `classDef c fill:abc\  ,stroke:green` は、
 `classDef c fill: abc\ , stroke: green` と印字します。
 
@@ -1775,7 +1780,8 @@ mermaid.js は値の文字として読むか、拒否します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-無視される `;` が別の `;` の隣にある場合は、行の規則の選択を保つために残します。
+無視される `;` が別の `;` の隣にある場合は、
+取り除くと対象にするどの版でも図が変わるため残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -1908,6 +1914,7 @@ classDiagram
 ```
 
 `accTitle:`と`accDescr:`の次行の値は、結合で貪欲な方向行の規則が現れる場合、
+結合すると対象にするどの版でもアクセシビリティのテキストが変わるため、
 改行を保ちます。
 小文字の`direction`、空白、大文字のTB・BT・LR・RLの並びで、
 長い文字列の一部でも同じです。
@@ -1978,8 +1985,8 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 
 `directionLR` のように `direction` で始まり値に接している語は、
 方向の行ではなくクラスの名前です。
-mermaid.js が `direction` をキーワードとして読むのは、
-後ろに空白がある場合だけなので、書かれたまま残します。
+`direction` の後ろに空白を挿入すると、対象にするどの版でも図が変わるので、
+書かれたまま残します。
 
 [fixture: direction-lines/no-whitespace-is-a-class-kept]
 
@@ -2111,7 +2118,8 @@ classDiagram
 
 閉じていないバッククォートの名前はテキストの終わりまで続き、
 mermaid.js はテキストの終わりの空白と改行もその一部として読みます。
-その名前はテキストの終わりまで書かれたまま印字し、後に改行を足しません。
+その名前はテキストの終わりまで書かれたまま印字し、
+後に改行を足すと 10.9.8 で図が変わるため、改行を足しません。
 要点は行末にあるものなので、例は、`\n` を改行とする文字列で書きます。
 ``"classDiagram\nclass A\nclass `x y  \n\n"`` は
 ``"classDiagram\n  class A\n  class `x y  \n\n"`` と印字し、

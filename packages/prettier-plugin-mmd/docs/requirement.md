@@ -474,9 +474,9 @@ relationship-spacing/comment-continuation-with-multiline-names] [fixture:
 relationship-spacing/directive-continuation-four-spaces] [fixture:
 relationship-spacing/multiline-directive-line-tail]
 
-A line break stays where joining it could change which `;` the line rule
-ignores, and where a `;` ends the last line; comment regions that join physical
-lines keep their original layout.
+A line break stays where joining it changes the drawing in 11.7.0, 11.17.2,
+12.0.0, and 12.3.0, and where a `;` ends the last line; comment regions that
+join physical lines keep their original layout.
 
 [fixture: multi-line-statements/relationship-last-line-semicolon-kept] [test:
 requirement/relationship-spacing/comment-region-continuation-kept]
@@ -1315,16 +1315,17 @@ first column is a title, and after an indentation it is a direction line with
 the text `accTitle:` before `direction`. So an `accTitle`, `accDescr:`, or
 `accDescr {` statement whose first printed line holds `direction`, one or more
 whitespace characters, and one of `TB`, `BT`, `RL`, and `LR`, in any case, keeps
-the first column. The line is judged as the lexer reads it, without the
-directives and the comment lines.
+the first column, since indenting `accTitle: direction LR` changes the
+accessible text in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. The line is judged as
+the lexer reads it, without the directives and the comment lines.
 
 [fixture: accessibility-statements/first-column-kept]
 
 A text written on a later line is brought to the `:`, so `accTitle:`, a line
 break, and `direction LR` are printed `accTitle: direction LR` at the first
-column, also where `accTitle:` was written after an indentation: the written
-statement is a title, and an indented `accTitle: direction LR` would be a
-direction line.
+column, also where `accTitle:` was written after an indentation: indenting
+`accTitle: direction LR` changes the accessible text in 11.7.0, 11.17.2, 12.0.0,
+and 12.3.0.
 
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
@@ -1978,8 +1979,8 @@ the SVG of the later versions that count holds the text as written (see
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
-The spaces of the text of a style are not read, so a color that characters
-follow after a space is part of a longer word and stays as written:
+A color that characters follow after a space stays as written, since lowercasing
+it changes the SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0:
 `style r fill:#F9F ab` is printed `style r fill: #F9F ab`.
 
 [fixture: colors/color-words-as-read]
@@ -2132,8 +2133,8 @@ the colon of accTitle] [test: U+2028 inside an accessibility text]
 
 A string that a U+2028 or U+2029 follows right away keeps its quotes where a
 comment after the character removes the line feed that ends the line, so that
-the line is read with the next one and printed as written: a name without quotes
-goes on over the character, and the comment would be text.
+the line is read with the next one and printed as written: removing the quotes
+is rejected in every version that counts.
 
 [test: U+2028 and a comment after the target in quotes of a relationship, with a
 statement after the comment] [test: U+2028 and a comment after a value in
@@ -2144,15 +2145,16 @@ A statement that a comment line after U+2028 or U+2029 cuts is printed as
 written, to its end, and so is a statement whose last line holds such a comment
 line after a `style`, `classDef`, or `class` statement, where text follows the
 comment line: the string and the line break that follow the style stay where
-they are. Where nothing follows it, as at the end of the text, the statement and
-the comment line are printed as any are. In a statement that is cut, a name in
-quotes that ends its line, with the rest of the statement on a later line, keeps
-its quotes: without them the name would go on over the line break, and
-mermaid.js rejects the text. Any other name in quotes is printed as it is
-everywhere else: `"e" {` is printed `e {`, `"e" :::c {` is printed `e :::c {`,
-and the name that ends a relationship is printed without its quotes. A statement
-that follows the comment line, and is no part of that line, is printed as any
-statement is.
+they are, since moving the string to a line of its own is rejected in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0. Where nothing follows it, as at the end of the
+text, the statement and the comment line are printed as any are. In a statement
+that is cut, a name in quotes that ends its line, with the rest of the statement
+on a later line, keeps its quotes: without them the name would go on over the
+line break, and mermaid.js rejects the text. Any other name in quotes is printed
+as it is everywhere else: `"e" {` is printed `e {`, `"e" :::c {` is printed
+`e :::c {`, and the name that ends a relationship is printed without its quotes.
+A statement that follows the comment line, and is no part of that line, is
+printed as any statement is.
 
 [test: requirement: U+2028, a directive, a comment, and an empty line inside the
 line of an element, with its name in quotes on a later line] [test: requirement:

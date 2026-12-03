@@ -51,8 +51,9 @@ The indentation written in the input is replaced by the indentation of the
 structure. Body indentation has a minimum width of one character even with
 `tabWidth: 0`: an indented member line such as `[*]` is an attribute, but at
 column zero mermaid.js and the parser reject it. Thus `"class Zero {\n  [*]\n}"`
-prints as `" class Zero {\n  [*]\n }"` at width zero; `useTabs` uses a tab per
-level.
+prints as `" class Zero {\n  [*]\n }"` at width zero, since every version that
+counts rejects the form without the member's indentation; `useTabs` uses a tab
+per level.
 
 [fixture: indentation/member-edge-state-zero-width] [fixture:
 indentation/member-edge-state-zero-width-tabs] [corpus fixture:
@@ -169,7 +170,8 @@ member-bodies/percent-member-kept] [corpus fixture: class/lex-member-percent]
 
 The start of the member is read after the `;` that the line rule ignores is
 removed: a member written as `%;% c` still starts with `%%`, and stays on the
-line of the `{`.
+line of the `{`, since moving it to the next line changes the drawing in every
+version that counts.
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
@@ -527,9 +529,10 @@ whitespace-between-tokens/style-backslash-at-end-kept]
 
 A `classDef` keeps it too: where it stands after the class it is put on,
 mermaid.js adds its styles to those of the class as they are, and where it
-stands before, it takes the whitespace away, with the same pixels, so the order
-of the statements decides and the printer keeps it as written either way:
-`classDef c fill:abc\  ,stroke:green` is printed
+stands before, it takes the whitespace away, with the same pixels; removing the
+space after the backslash in `fill: abc\ , stroke: green` in the former order
+changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, so the printer keeps
+it as written either way: `classDef c fill:abc\  ,stroke:green` is printed
 `classDef c fill: abc\ , stroke: green`.
 
 [fixture: whitespace-between-tokens/class-def-backslash-space-kept] [fixture:
@@ -1672,7 +1675,8 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept to preserve the line rule's selection.
+An ignored `;` beside another `;` is kept because removing it changes the
+drawing in every version that counts.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -1800,8 +1804,9 @@ classDiagram
     LR
 ```
 
-Next-line `accTitle:` and `accDescr:` values keep their line break when joining
-would expose the greedy direction-line rule: lowercase `direction` followed by
+Next-line `accTitle:` and `accDescr:` values keep their line break because
+joining them changes the accessible text in every version that counts when it
+exposes the greedy direction-line rule: lowercase `direction` followed by
 whitespace and uppercase TB, BT, LR or RL, even within longer text. Continuation
 values use the previous multiline layout, one level deeper than the keyword, so
 the accessibility value is not consumed as a direction statement.
@@ -1867,9 +1872,9 @@ class/lex-direction-in-namespace] [corpus fixture:
 class/lex-direction-in-member-body]
 
 A word that starts with `direction` and touches its value, such as
-`directionLR`, is the name of a class and not a direction line, since mermaid.js
-reads `direction` as a keyword only when whitespace follows it, so it stays as
-written.
+`directionLR`, is the name of a class and not a direction line, and stays as
+written because inserting whitespace after `direction` changes the drawing in
+every version that counts.
 
 [fixture: direction-lines/no-whitespace-is-a-class-kept]
 
@@ -2001,11 +2006,11 @@ classDiagram
 A backquoted name that is not closed runs to the end of the text, and mermaid.js
 reads the whitespace and the line breaks at the end of the text as part of it.
 The name is printed as written to the end of the text, and no line break is
-added after it. What it is about is at the ends of lines, so the example is
-written as strings, in which `\n` is a line break:
-``"classDiagram\nclass A\nclass `x y  \n\n"`` is printed as
-``"classDiagram\n  class A\n  class `x y  \n\n"``, the two spaces and the line
-breaks after `y` kept (the fixture `kept` is in the
+added after it because adding one changes the drawing in 10.9.8. What it is
+about is at the ends of lines, so the example is written as strings, in which
+`\n` is a line break: ``"classDiagram\nclass A\nclass `x y  \n\n"`` is printed
+as ``"classDiagram\n  class A\n  class `x y  \n\n"``, the two spaces and the
+line breaks after `y` kept (the fixture `kept` is in the
 [folder](../tests/fixtures/class/unclosed-backquoted-names)).
 
 [fixture: unclosed-backquoted-names/kept] [fixture:
