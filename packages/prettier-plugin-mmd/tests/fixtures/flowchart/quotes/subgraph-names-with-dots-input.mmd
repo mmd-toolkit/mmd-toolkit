@@ -1,0 +1,31 @@
+flowchart TD
+subgraph "a.b"
+A --> B
+end
+subgraph "a.b.c"
+C --> D
+end
+subgraph ".a"
+E --> F
+end
+subgraph "a."
+G --> H
+end
+subgraph "Group a.b"
+I --> J
+end
+subgraph x.y
+K --> L
+end
+subgraph "d.e" %% note
+M --> N
+end
+subgraph "f.g"%%{init: {}}%%
+O --> P
+end
+subgraph "h.i";
+Q --> R
+end
+subgraph "j.k" [Title]
+S --> T
+end

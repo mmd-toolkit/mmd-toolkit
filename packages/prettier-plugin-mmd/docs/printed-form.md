@@ -93,8 +93,7 @@ or the place prints it alike (JavaScript, CSS, HTML, YAML, and Markdown, for
 example), each of them that has it. A language in which the character is no
 whitespace, because it stays a character of a value or of a text or the language
 rejects it, counts as printing it otherwise. Where they differ, no rule gives a
-form, and the form that the released version prints stays until it is decided
-(see
+form (see
 [Where none of these rules gives a form](#4-where-none-of-these-rules-gives-a-form)).
 A form feed after a keyword is one space in JavaScript (`return\u000cx` is
 printed `return x`) and in CSS (`@media\u000cscreen` is printed `@media screen`)
@@ -148,9 +147,10 @@ line into the block: `x = { /*c*/`, a line break, `a: 1,`, a line break, and
 `};` is printed `x = {`, then `/*c*/` and `a: 1,` one level in on lines of their
 own, and `};`, and so are `if (a) { /*c*/` and `a {   /*c*/` of CSS. Where
 mermaid.js reads the whitespace on the two sides of a directive as one gap of an
-exact width, where it reads the text before a directive at the end of a line as
-a value up to the end of the line, and where it rejects a text without the
-whitespace after a hidden form at the end of a line, it decides instead (see
+exact width, where a space before a directive at the end of a line changes what
+it draws or a version that counts rejects it, and where it rejects a text
+without the whitespace after a hidden form at the end of a line, it decides
+instead (see
 [Where mermaid.js decides against the whitespace](#where-mermaidjs-decides-against-the-whitespace)).
 The text inside a template literal of JavaScript stays as written, and so does a
 line of a value that spreads over several lines where mermaid.js draws the
@@ -167,57 +167,48 @@ them, as the rules of [Notes](./state.md#notes) and of
 [Data blocks](./eventmodeling.md#data-blocks) do, the Db changes and the drawing
 does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
-allows. The alignment is not the form that this row gives. Which form such lines
-get is not decided where the aligned form, or the form that keeps the nesting of
-the lines and moves them together, may read better than the written one: that
-question is on the list of undecided forms (D35), and the released alignment
-stays until it is decided (see
-[Where none of these rules gives a form](#4-where-none-of-these-rules-gives-a-form)).
-Three kinds of lines hold their indentation in the Db, and every version that
-counts and accepts them draws them the same whatever it is: the later lines of a
-string of a flowchart label written over lines; the later lines of a description
-block inside a `subgraph` of a flowchart, a swimlane diagram, or an ER diagram,
-or inside a `flow` of an agentflow diagram, whose text mermaid.js also reads,
-without the whitespace at its ends, as a node of the subgraph or the flow, with
-the columns of its later lines; and the lines of the arguments of a `click` call
-written over lines outside the quotes, the line of its `)` among them, for which
-the function gets the same arguments. No kind of exception covers a change of
-them:
+allows. The alignment is not the form that this row gives. Three kinds of lines
+hold their indentation in the Db, and every version that counts and accepts them
+draws them the same whatever it is: the later lines of a string of a flowchart
+label written over lines; the later lines of a description block inside a
+`subgraph` of a flowchart, a swimlane diagram, or an ER diagram, or inside a
+`flow` of an agentflow diagram, whose text mermaid.js also reads, without the
+whitespace at its ends, as a node of the subgraph or the flow, with the columns
+of its later lines; and the lines of the arguments of a `click` call written
+over lines outside the quotes, the line of its `)` among them, for which the
+function gets the same arguments. No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
-holds the arguments of a call on one line. The released version keeps these
-lines as written, which no rule gives, and that question is on the list of
-undecided forms (D35) too. A line whose indentation does not change what
-mermaid.js draws is a line inside a block of this row, and it stands one level
-deeper than the line that opens the block, whatever its written indentation, as
-every line inside a block does. Where putting the line there changes the Db, a
-kind of exception of
+holds the arguments of a call on one line. These lines are kept as written. A
+line whose indentation does not change what mermaid.js draws is a line inside a
+block of this row, and it stands one level deeper than the line that opens the
+block, whatever its written indentation, as every line inside a block does.
+Where putting the line there changes the Db, a kind of exception of
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 must allow the change; where none does, as for the three kinds of lines above,
-no rule gives the form of the line, and the released version keeps it as
-written. So do the lines between the `{` and the `}` of a description block: its
-text lines, which mermaid.js reads without their indentation but for the later
-lines inside such a `subgraph` or `flow`, the second of the three kinds above;
-its comment lines, which it removes with their indentation (in an agentflow
-diagram, a line there that starts with `%%` is a line of text); and its
-directive lines, which it removes, but for those between two lines of text
-inside such a `subgraph` or `flow`, whose indentation stays in the node, as
-lines of the second kind. So do the lines of a description block in the `global`
-body of an agentflow diagram, whose text decides the members of a later flow but
-whose whitespace does not; the first line of the body of a note of a state
-diagram, which mermaid.js reads without its indentation; the lines of the body
-of an eventmodeling note and of a `data` block that no frame reads, which no
-field of the Db holds; and a comment line among the arguments of a `click` call
-written over lines, which mermaid.js removes with its indentation. The line
-breaks between the lines of text of a description block stay, since mermaid.js
-keeps them in the value, and the empty lines among its lines follow the row
-Blank lines: a run of them becomes one, and none stands at the start or the end
-of the block, as Prettier prints the statements of a function body. Inside such
-a `subgraph` or `flow`, a run of empty lines and a line of whitespace only
-between two lines of text stay as written, as lines of the second kind, while
-the indentation of its first line of text, and the empty lines, the lines of
-whitespace only, and the directive lines at the start and the end of the block,
-are no part of the node. The closing `}` of a description block stands at the
-level of the line that opens it.
+the line is kept as written. So do the lines between the `{` and the `}` of a
+description block: its text lines, which mermaid.js reads without their
+indentation but for the later lines inside such a `subgraph` or `flow`, the
+second of the three kinds above; its comment lines, which it removes with their
+indentation (in an agentflow diagram, a line there that starts with `%%` is a
+line of text); and its directive lines, which it removes, but for those between
+two lines of text inside such a `subgraph` or `flow`, whose indentation stays in
+the node, as lines of the second kind. So do the lines of a description block in
+the `global` body of an agentflow diagram, whose text decides the members of a
+later flow but whose whitespace does not; the first line of the body of a note
+of a state diagram, which mermaid.js reads without its indentation; the lines of
+the body of an eventmodeling note and of a `data` block that no frame reads,
+which no field of the Db holds; and a comment line among the arguments of a
+`click` call written over lines, which mermaid.js removes with its indentation.
+The line breaks between the lines of text of a description block stay, since
+mermaid.js keeps them in the value, and the empty lines among its lines follow
+the row Blank lines: a run of them becomes one, and none stands at the start or
+the end of the block, as Prettier prints the statements of a function body.
+Inside such a `subgraph` or `flow`, a run of empty lines and a line of
+whitespace only between two lines of text stay as written, as lines of the
+second kind, while the indentation of its first line of text, and the empty
+lines, the lines of whitespace only, and the directive lines at the start and
+the end of the block, are no part of the node. The closing `}` of a description
+block stands at the level of the line that opens it.
 
 The statements of an eventmodeling diagram stand at column one, and not one
 level deeper than its header. Every version of mermaid.js that counts rejects
@@ -430,15 +421,24 @@ class diagram reads exactly one whitespace character, and mermaid.js rejects
 `note %%{init: {}}%%for A "t"` (see [Directives](./flowchart.md#directives)).
 
 Where mermaid.js reads the text before a directive at the end of a line as a
-value up to the end of the line, a space before the directive would end the
-value with it, so the directive stays touching the last unit of the line, and so
-it does where mermaid.js rejects a space there, and after the `{` that opens the
-body of an eventmodeling `data` block that a frame reads, whose value holds what
-follows the `{`, so that a directive moved into the block or after a space
-changes it: `title T%%{wrap}%%` of a timeline keeps its directive touching `T`,
-since mermaid.js reads the title `T ` from `title T %%{wrap}%%`.
+value up to the end of the line, a space before the directive ends the value
+with it. The directive stays touching the last unit of the line where that
+changes what mermaid.js draws: the name of a section of a Gantt chart, a
+journey, or a timeline, or of a column of a kanban board, is another name with
+the space, and the section or column is drawn apart from one of the same name
+without it (`section S %%{wrap}%%` before `section S`); the value of
+`tickInterval` with the space draws the default ticks
+(`tickInterval 1week %%{wrap}%%`); and `todayMarker off %%{wrap}%%` draws the
+line of today, which `todayMarker off%%{wrap}%%` does not. It stays touching too
+where mermaid.js rejects a space there, as after `autonumber 10` of a sequence
+diagram, after a statement of a gitGraph diagram in 10.9.8, and after the `{`
+that opens the body of an eventmodeling `data` block that a frame reads. Where
+the space is read into the value and mermaid.js draws the same figure with it,
+as with `title T %%{wrap}%%` of a timeline, which gives the title `T ` and draws
+the same figure as the title `T`, only the Db differs, and
+[rule 1](#1-the-whitespace-beside-a-mark) gives one space before the directive.
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
-names these places.
+names the places where the directive stays touching.
 
 Where a hidden form (`%%{!x}%%`) ends a statement and another statement follows
 on the next line, the whitespace after the hidden form stays in the diagram
@@ -491,8 +491,7 @@ documentation of the pinned mermaid.js use at least twice as often as any other:
 `"CUSTOMER" ||--o{ "ORDER" : places` in an ER diagram is printed
 `CUSTOMER ||--o{ ORDER : places`. Where no form is used that often, or the
 examples use none, rule 3 gives no form, and the spelling is kept as written
-until a form is decided under
-[rule 4](#4-where-none-of-these-rules-gives-a-form).
+(see [rule 4](#4-where-none-of-these-rules-gives-a-form)).
 
 The name of a header with and without `-beta` is an exception. Where every
 version that counts and has the diagram type reads both names and draws them the
@@ -548,6 +547,10 @@ text the same without them:
 - its text is the word `direction` where the name of a subgraph stands in a
   flowchart or a swimlane diagram (`subgraph "direction"`). Without the quotes,
   it looks like the direction of the subgraph.
+- its text holds a `.` where the name of a subgraph stands in a flowchart or a
+  swimlane diagram (`subgraph "a.b"`, `subgraph ".a"`, `subgraph "a."`). Without
+  the quotes, the dot looks like the separator of a path or like a stray mark,
+  and the quotes show that it belongs to the name.
 
 This form corrects the form of rule 3, as AGENTS.md (item 4) says of a rule
 whose form reads worse than another form that draws the same. The rules of each
