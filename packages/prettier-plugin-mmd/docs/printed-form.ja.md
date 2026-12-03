@@ -604,13 +604,24 @@ mermaid.js の文書の木の図 13 件のうち、10 件は字下げで書か�
   `subgraph "a."`）。
   引用符がないと、点が経路の区切りか余計な記号に見え、引用符は、
   点が名前に属することを示す。
+- `white-space` を持つ図で、テキストがタブを持ち、印字がそのタブを保ち、
+  テキストを囲む 1 対の記号がないとき。
+  requirement 図の `text: "a b"`、象限チャートの `quadrant-2 "c d"`、
+  flowchart の `subgraph "a b"` である（いずれも文字の間にタブがある）。
+  引用符がないと、タブは 2 つの語の間の隙間に見える。
+  引用符は、テキストの始まりと終わりを示すので、タブがテキストの一部と読める。
+  architecture 図の `service s(server)["a b"]` のラベルのように、
+  角括弧の間にあるテキストはこれに当たらない。
+  角括弧がテキストの始まりと終わりを示すためである。
 
 この形は、AGENTS.md の 4 が、
 同じに描かれるほかの形より読みにくい形を与える規則として、
 直すものと述べる規則 3 の形を直したものである。
 それぞれの図種の決まりは、その場合を挙げる。
 （C4 の [Quotes](./c4.ja.md#quotes)、ER の [実体](./er.ja.md#実体)、
-swimlane 図も扱う flowchart の [Quotes](./flowchart.ja.md#quotes) を参照）。
+swimlane 図も扱う flowchart の [Quotes](./flowchart.ja.md#quotes)、
+requirement 図と象限チャートの
+[テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照）。
 
 ## 4. どの決まりも形を決めない所
 
