@@ -189,11 +189,13 @@ statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 A line that holds a `;` keeps its statements together: the line rule of
 mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
-and a `#` after that, and moving a statement to a line of its own makes the rule
-stop ignoring a `;`, or ignore another. After `accDescr { style:#x }`, `a;b : e`
-is the period `ab `, while `a;b : e` on a line of its own is the period `a;b `.
-So the statements of such a line stay on it, with the whitespace between them
-formatted as anywhere else, and the `;` stays as written.
+and a `#` after that, and moving a statement to a line of its own changes the
+drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 and is rejected in 10.9.8. After
+`accDescr { style:#x }`, `a;b : e` is the period `ab `, while `a;b : e` on a
+line of its own is the period `a;b `. Moving the statements of such a line to
+lines of their own changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0
+and is rejected in 10.9.8, so they stay on their line, with the whitespace
+between them formatted as anywhere else, and the `;` stays as written.
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -1271,12 +1273,12 @@ multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept]
 
-After the colon of an event, an indented line of only a directive is the
-whitespace that starts the event, so the event is printed on the line of the
-colon, with that whitespace, and the directive after it. The indentation of a
-directive-only event line is event text beyond the colon's separator. Removing
-it leaves no event text after mermaid.js removes the directive, and mermaid.js
-rejects that form, so the whitespace stays.
+After the colon of an event, removing the event-text whitespace before the
+directive leaves a form rejected in every version that counts, so the event is
+printed on the line of the colon, with that whitespace, and the directive after
+it. The indentation of a directive-only event line is event text beyond the
+colon's separator. Removing it leaves no event text after mermaid.js removes the
+directive, and mermaid.js rejects that form, so the whitespace stays.
 
 [corpus fixture: timeline/lex-event-line-feed-directive-line] [corpus fixture:
 timeline/lex-event-line-feed-directive-line-unindented]

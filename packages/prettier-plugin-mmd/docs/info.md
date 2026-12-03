@@ -671,11 +671,12 @@ statements and none at the start or end of a text or block, so
 blank lines the same limits. Apply this around comments too. Values, directives,
 hidden interiors, common-region joins and retained prefixes keep their breaks,
 since these can affect source roles. After a hidden form consumes LF, keep one
-spare LF only when a following statement needs it. At the document end use one
-configured final newline; directly after the header remove blank lines, since
-the header needs no EOL before its first statement. Elsewhere apply the ordinary
-blank-line rules after the spare LF: collapse a run to one blank line and clear
-whitespace-only lines. The spare LF meets the grammar.
+spare LF only when a following statement needs it: removing it between
+statements is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document
+end use one configured final newline; directly after the header remove blank
+lines, since the header needs no EOL before its first statement. Elsewhere apply
+the ordinary blank-line rules after the spare LF: collapse a run to one blank
+line and clear whitespace-only lines. The spare LF meets the grammar.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between

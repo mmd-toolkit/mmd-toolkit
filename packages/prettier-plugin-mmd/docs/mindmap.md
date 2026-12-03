@@ -602,8 +602,8 @@ reads a diagram comment together with the whitespace before it (known divergence
 `blank-line-after-header-or-comments`): an empty line after the header, and an
 empty line after a diagram comment in the places that the divergence lists. The
 printer does not repair the second kind. The empty lines after the header are
-dropped, like the whitespace at the end of the header line, so the output is
-accepted by mermaid.js.
+dropped, like the whitespace at the end of the header line, because keeping an
+empty line directly after the header is rejected in every version that counts.
 
 [fixture: blank-lines/after-the-header-dropped] [fixture:
 blank-lines/header-trailing-whitespace-dropped] [fixture:

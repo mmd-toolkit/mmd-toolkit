@@ -14,8 +14,8 @@ An exact lower-case `pie` starts at column one;
 between `pie` and a written `showData`, as Prettier prints `return  x` as
 `return x;`. An ordinary inline first statement moves below it. A header at
 column one is easier to find than an indented one. Hidden predecessors of the
-flag retain their position and consumed breaks; moving them would end the flag
-opportunity.
+flag retain their position and consumed breaks; moving them below the header is
+rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent] [fixture:
 pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
@@ -838,12 +838,14 @@ keeps at most one ordinary blank line between statements and none at the
 document or body edges, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that grouping
 for ordinary blank lines. Values, directives, ignored interiors, common-region
-joins and complete retained prefixes keep authored blanks: changing these can
-alter source roles or promote YAML. After a hidden form consumes LF, keep one
-spare LF only when a following statement needs it. At the document end use one
-configured final newline; directly after the header remove blank lines, since
-the header needs no EOL before its first statement. Elsewhere apply the ordinary
-blank-line rules after the spare LF: collapse a run to one blank line and clear
+joins and complete retained prefixes keep authored blanks: removing the leading
+blank before retained YAML changes the drawing in every version that counts.
+After a hidden form consumes LF, keep one spare LF only when a following
+statement needs it: removing that LF before the following statement is rejected
+in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document end use one configured
+final newline; directly after the header remove blank lines, since the header
+needs no EOL before its first statement. Elsewhere apply the ordinary blank-line
+rules after the spare LF: collapse a run to one blank line and clear
 whitespace-only lines. The spare LF meets the grammar. Prettier treats a line
 containing only spaces and tabs as a blank line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) clears those spaces
@@ -936,9 +938,10 @@ internal blanks; description bodies follow
 label content for mermaid.js. Keeping physical label lines and internal blank
 lines preserves that content in the Db; removing an internal blank line would
 change the label. Do not reflow long statements at printWidth or wrap section
-components. A visible line break between a slice's quoted label, colon and
-number makes mermaid.js reject the section, so these components stay together
-even when the statement exceeds `printWidth`. Preserve insertion order,
+components. A visible line break between a slice's quoted label and colon makes
+mermaid.js reject the section, and a break between the colon and number is
+rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, so these components stay
+together even when the statement exceeds `printWidth`. Preserve insertion order,
 duplicate converted labels, prototype/numeric-looking keys, repeated/empty
 common assignments and zero/small slices; reconstructing the resolved Map can
 change the first value. Prototype-looking labels name real slices in mermaid.js,

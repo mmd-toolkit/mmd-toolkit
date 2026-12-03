@@ -92,7 +92,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 mermaid.js は `block: G` と `block:G` を同じに読み、
 対象にする版もすべて同じなので、接する形が要る版はありません。
 対象にする版はどれも、コロンの前の空白（`block : G`）を拒否します。
-キーワード `block:` が許さないので、この形は印字しません。
+そのため、この形は印字しません。
 `block:` の後には、改行を含む空白を置けます。
 空白、タブ、改行の隙間は、空白 1 つに印字します。
 `block:`、改行、`G` は `block: G` になります。
@@ -376,8 +376,9 @@ block-beta
 ### Keyword case
 
 block 図が語をキーワードとして読むのは、小文字のときだけです。
-`COLUMNS`、`SPACE`、`STYLE`、`CLASSDEF` はキーワードではなく id なので、
+`COLUMNS`、`SPACE`、`STYLE`、`CLASSDEF` はキーワードではなく id で、
 書かれたまま残します。
+`SPACE` を小文字にすると、対象にするどの版でも図が変わります。
 ヘッダーは例外です（[ヘッダー](#ヘッダー)を参照）。
 
 [fixture: keyword-case/keywords-kept]
@@ -414,7 +415,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 を参照してください。
 `space` の文と `columns` の文は、ほかの場所へ動かしません。
 ブロックの最後の `columns` の文が、どこにあってもそのブロックの列数で、
-ブロックの順はテキストの順だからです。
+`space` の文を動かすと対象にするどの版でも図が変わるためです。
 
 [fixture: columns-and-space/one-space-after-columns]
 [fixture: columns-and-space/tab-after-columns]
@@ -1082,7 +1083,8 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-無視される `;` が別の `;` の隣にある場合は、行の規則の選択を保つために残します。
+無視される `;` が別の `;` の隣にある場合は、
+削除すると対象にするどの版でも図が変わるため残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

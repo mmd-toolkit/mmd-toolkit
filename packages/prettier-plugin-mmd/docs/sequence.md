@@ -1338,7 +1338,8 @@ Where the trigger of the line rule stands in another statement of the line, as
 while the statements stand on one line: on a line of its own, the message has no
 trigger, and mermaid.js reads `#a;` as an entity of its text. So the line stays
 together, with the `;`, whether or not whitespace follows it, and the same holds
-for a `loop` header.
+for a `loop` header, since moving the header to a line of its own changes the
+drawing in every version that counts.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
@@ -1620,8 +1621,9 @@ The line of every statement is decided by how mermaid.js reads the comment, not
 by what the statement draws. `details A: https://example.com #a;`,
 `links A: {…} #a;`, and `properties A: {…} #a;` stay on one line with the
 trigger in the same way as a message does, although the entity shows in no
-figure, and so does a `participant` with a data block and `as`, whose name the
-entity changes (`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`).
+figure, and so does a `participant` with a data block and `as`, whose drawing
+changes in 11.17.2, 12.0.0, and 12.3.0 when it moves to a line of its own
+(`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`).
 
 [fixture:
 statements-one-per-line/details-comment-entity-split-by-directive-trigger-in-other-statement]

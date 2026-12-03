@@ -503,8 +503,9 @@ task-data/colon-touching-name-ending-with-directive-kept]
 
 A task named by a word that starts a statement once whitespace follows it keeps
 the whitespace before its colon too, and the others are not aligned with it:
-`title:T` is a task, and `title :T` is a title, so no whitespace is set before
-its colon, and its data is printed as any other (`title:T` becomes `title: T`).
+`title:T` is a task, and `title :T` is a title. Adding whitespace before that
+colon changes the drawing in every version that counts, so no whitespace is set
+before it, and its data is printed as any other (`title:T` becomes `title: T`).
 The words are `dateFormat`, `axisFormat`, `tickInterval`, `includes`,
 `excludes`, `todayMarker`, `title`, `accDescription`, `section`, `click`, and
 `call`, in any case, and with the directives in the name taken out, as
@@ -573,9 +574,9 @@ and `Done` is no tag.
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags] [fixture:
 task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
-An empty item is kept, since the number of the items is read by mermaid.js: the
-commas stay, and an empty item prints nothing, so `a :,1d` is printed `a : , 1d`
-and `a : 1d,` keeps its comma.
+An empty item is kept, since removing the comma of an empty item changes the SVG
+in every version that counts: the commas stay, and an empty item prints nothing,
+so `a :,1d` is printed `a : , 1d` and `a : 1d,` keeps its comma.
 
 [fixture: task-data/empty-items]
 
@@ -1088,7 +1089,8 @@ keyword-case/click-keywords-kept]
 
 The header `gantt` is detected in lower case only, and the tags of a task are
 read in exactly the case of `active`, `done`, `crit`, `milestone`, and `vert`,
-so `Done` is no tag and is not changed.
+so `Done` is no tag; it stays as written because changing it to `done` changes
+the drawing in every version that counts.
 
 [fixture: keyword-case/tags-case-kept]
 
@@ -1147,10 +1149,11 @@ prints `a  in   b` as `a in b`).
 [fixture: click-statements/one-space-between-parts] [fixture:
 click-statements/parts-over-lines-joined]
 
-A `,` between ids touches the ids on both sides, since a space ends the id text,
-and an empty id stays. Mermaid.js records empty items in the id text of a click
-call in the Db, and an empty id can name a task whose id is empty. Removing an
-empty id changes that recorded text, so empty ids stay as written.
+A `,` between ids touches the ids on both sides, since every version that counts
+rejects a space after the comma, and an empty id stays. Mermaid.js records empty
+items in the id text of a click call in the Db, and an empty id can name a task
+whose id is empty. Removing an empty id changes that recorded text, so empty ids
+stay as written.
 
 [corpus fixture: gantt/db-click-call-ids-empty-id] [corpus fixture:
 gantt/db-click-empty-id]

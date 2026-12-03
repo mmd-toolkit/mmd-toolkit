@@ -122,7 +122,8 @@ whitespace of that field, is dropped.
 A field of spaces only is a field with an empty text, and an empty field is
 rejected, so it is printed as one space: the number of the spaces is not in the
 Db, and one is the least that keeps the field. A value of spaces only before
-another record ends its line with that space.
+another record ends its line with that space: removing it is rejected in every
+version that counts.
 
 [fixture: commas/spaces-only-field-is-one-space] [fixture:
 commas/spaces-only-value-before-another-record] [fixture:
@@ -225,7 +226,8 @@ and the target of a link without quotes 83 times against 4 in quotes (see
 is printed `a,b,1`, `"a b"` is `a b`, and `" a "` is `a`. A field with a text
 that is not plain stays in quotes: a comma or a doubled quote, which a field
 without quotes cannot hold, a line break, a `;`, a `#`, a `%%`, or any other
-character, and a string with a directive in it.
+character, and a string with a directive in it. Removing the quotes from a field
+containing a comma is rejected in every version that counts.
 
 [fixture: quotes/plain-text-without-quotes] [fixture:
 quotes/symbols-without-quotes] [fixture:
