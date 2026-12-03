@@ -346,8 +346,8 @@ railroad-peg-beta
 
 EBNF bars use `a | b`; ABNF and PEG slashes use `a / b`. One ordinary space on
 each side under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
-Prettier prints an operator between two things: `a|b` as `a | b` and `a/b` as
-`a / b`. Keep their order and hierarchy; IR choice calls follow Calls. Swapping
+Prettier prints an operator between two things: `a|b;` as `a | b;` and `a/b;` as
+`a / b;`. Keep their order and hierarchy; IR choice calls follow Calls. Swapping
 two EBNF choice alternatives, two ABNF choice alternatives, two PEG choice
 alternatives, or two arguments of an IR `choice` call changes the drawing in
 every version that counts.
@@ -1742,9 +1742,7 @@ railroad/comments/abnf-semicolon-after-ignored-semicolon-ps]
 A comment line that starts with `;` ends at a U+2028 or U+2029, and the text
 after the character is a line of its own. A directive and a comment on that line
 are printed as on a line after a line feed, with one space between them where
-the source has whitespace there. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where whitespace was written.
+the source has whitespace there.
 
 [test: railroad: a comment line of a semicolon, U+2028, a directive, two spaces,
 and a comment] [test: railroad: a comment line of a semicolon, U+2028, a

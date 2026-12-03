@@ -34,12 +34,10 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) chooses each line's
-level from its block, as Prettier prints `function f(){\nx();\n}` with `x();`
-one level inside the function. Whitespace at the start of a line is nothing to
-mermaid.js, so the printer chooses the indentation from the structure alone, and
-one rule per level prints the same text whatever the input was indented with.
+The indentation written in the input is not kept. Whitespace at the start of a
+line is nothing to mermaid.js, so the printer chooses the indentation from the
+structure alone, and one rule per level prints the same text whatever the input
+was indented with.
 
 [fixture: indentation/written-indentation-dropped]
 
@@ -137,9 +135,7 @@ one level inside the keyword.
 
 The `{` stands after one space as in an ER attribute block, which is how the
 documentation of mermaid.js writes it; where the name is unquoted a space is
-needed anyway, so the statement has one form. The opening brace follows one
-space under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
-Prettier prints `a{` in CSS as `a {`.
+needed anyway, so the statement has one form.
 
 [fixture: bodies/opening-brace-after-one-space]
 
@@ -598,10 +594,8 @@ Name and class lists use a comma that touches the name before it and has one
 space after it, as Prettier prints a comma where mermaid.js reads the list the
 same: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
 form, as Prettier prints `f(a,b)` as `f(a, b);`. The two lists of a `class`
-statement remain separated by one space. The two lists follow
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) as values that follow
-one another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`.
-Statement-ending whitespace is dropped where the style context ends at LF. Under
+statement remain separated by one space. Statement-ending whitespace is dropped
+where the style context ends at LF. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
 the end of a line are dropped, as Prettier prints `x();` followed by a space and
 a tab as `x();`. The first style stands after one space. The gap before the
@@ -1078,9 +1072,7 @@ whitespace-only line of U+3000] [test: requirement whitespace-only line of
 U+2028] [test: requirement whitespace-only line of U+2029]
 
 The empty lines around comment lines and directive lines are handled in the same
-way. Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a comment
-or directive does not change the handling of a blank run, as Prettier prints
-`a();\n\n\n// c\n\n\nb();` with one blank line on either side of the comment.
+way.
 
 [fixture: blank-lines/around-comment-and-directive-lines]
 
@@ -1503,8 +1495,6 @@ requirement before U+2029]
 
 A closed directive between the statement and an ignored terminator is kept while
 the `;` is dropped.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -1788,10 +1778,7 @@ Inside an accessibility text and a string, `%%` is a character of the text.
 
 mermaid.js reads a comment line that starts with `%%{` without being a directive
 at any indentation in a requirement diagram, so no particular indentation is
-kept for it. These comment lines follow
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts a comment
-at the level of the lines around it, as Prettier puts `/* c */` and `x();` one
-level inside an `if` block.
+kept for it.
 
 [fixture: comments/percent-brace-lines]
 
@@ -2209,11 +2196,9 @@ line]
 A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
 text after the character is a line of its own. A directive and a comment on that
 line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. Prettier
-prints `/*x*/  // c` as `/*x*/ // c`, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where whitespace was written. A directive
-that is not closed keeps the line as written.
+where the source has whitespace there, and none where it has none. The one space
+follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
+[Comments](#comments). A directive that is not closed keeps the line as written.
 
 [test: requirement: a hash comment line with an ignored semicolon, U+2028, a
 directive, two spaces, and a comment] [test: requirement: a hash comment line

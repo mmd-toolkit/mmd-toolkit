@@ -360,7 +360,7 @@ EBNF の選択は `a | b`、ABNF と PEG は `a / b` にします。
 両側に通常の空白1つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
 Prettier が2つのものの間の記号に印字する形です。
-`a|b` は `a | b`、`a/b` は `a / b` と印字します。
+`a|b;` は `a | b;`、`a/b;` は `a / b;` と印字します。
 順序と階層は保ち、IR の choice 呼び出しは呼出しの規則に従います。
 EBNF の 2 つの選択肢、ABNF の 2 つの選択肢、PEG の 2 つの選択肢、
 または IR の `choice` 呼び出しの 2 つの引数を入れ替えると、
@@ -1820,9 +1820,6 @@ Prettier は `a = 1; ` を `a = 1;` と印字しますが、
 その文字の後ろの文字列は独立した行になります。
 その行のディレクティブとコメントは、改行の後の行と同じに印字し、
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
-Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-空白が書かれていたディレクティブとコメントの間に空白 1 つを与えます。
 
 [test: railroad: a comment line of a semicolon, U+2028, a directive, two spaces, and a comment]
 [test: railroad: a comment line of a semicolon, U+2028, a directive touching a comment]

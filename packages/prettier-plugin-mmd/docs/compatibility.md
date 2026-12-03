@@ -7355,8 +7355,6 @@ usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
 trivia separates it from the last style.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`.
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 
@@ -8711,8 +8709,8 @@ them as they are written. See [Names](./requirement.md#names),
 
 - An `accTitle`, `accDescr:`, or `accDescr {` statement that holds `direction`
   and a direction on its first printed line keeps the first column, as in an ER
-  diagram. Indenting it makes the lexer read a direction line, and the title or
-  the description is lost from the SVG (see
+  diagram. Indenting it makes the lexer of some of the versions that count read
+  a direction line, and the title or the description is lost from the SVG (see
   [ER lines that the place or the whitespace decides](#er-lines-that-the-place-or-the-whitespace-decides)).
 
   [fixture: requirement/accessibility-statements/first-column-kept]

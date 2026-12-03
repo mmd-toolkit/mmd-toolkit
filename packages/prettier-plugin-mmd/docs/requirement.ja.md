@@ -33,10 +33,6 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれたインデントは残しません。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-各行の深さをそのブロックから決めます。
-Prettier は `function f(){\nx();\n}` を、
-`x();` が関数の内側に 1 段入る形で印字します。
 行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
@@ -139,9 +135,6 @@ Prettier は、CSS の `a{\ncolor:red;\n}` を、
 `{` の前の空白 1 つは、ER の属性ブロックと同じで、
 mermaid.js の文書の書き方でもあります。
 引用符のない名前では空白がどのみち要るので、文の形は 1 つになります。
-Prettier は CSS の `a{` を `a {` と印字するので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-開始波括弧の前に空白 1 つを置きます。
 
 [fixture: bodies/opening-brace-after-one-space]
 
@@ -607,13 +600,10 @@ requirementDiagram
 
 名前とクラスのリストでは、
 前の名前に接して後ろに空白を 1 つ置く comma を使います。
-Prettier のコンマの印字と同じ形で、mermaid.js が一覧を同じに読むからです。
-この形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与え、
+mermaid.js が一覧を同じに読むので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与え、
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
 `class` の 2 つのリストは、空白 1 つで区切ります。
-2 つのリストは続けて並ぶ値なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が形を与えます。
-Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
 style の文脈が LF で終わる場合、文の末尾の空白は落とします。
 Prettier は、空白とタブが後ろに続く `x();` を `x();` と印字するので、
@@ -1094,10 +1084,6 @@ Prettier は、空白だけの行を空行として印字するので、
 [test: requirement whitespace-only line of U+2029]
 
 コメント行とディレクティブの行の前後の空行も、同じに扱います。
-Prettier は `a();\n\n\n// c\n\n\nb();` を、
-コメントの前後に空行を 1 つずつ置いて印字するので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-コメントやディレクティブがあっても連続する空行の扱いは変わりません。
 
 [fixture: blank-lines/around-comment-and-directive-lines]
 
@@ -1528,8 +1514,6 @@ U+2028 と U+2029 の前も同じように保護します。
 [test: style semicolons: requirement before U+2029]
 
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
-[flowchart](./flowchart.ja.md#セミコロン) が文末の `;` を落とすので、
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
@@ -1823,10 +1807,6 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 ディレクティブでない `%%{` で始まるコメント行は、
 requirement の図では mermaid.js がどの字下げでも読むので、
 特別な字下げは保ちません。
-このコメント行は、周りの行と同じ段にコメントを置く、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
-Prettier は `if` ブロックの中の `/* c */` と `x();` を、
-ブロックより 1 段深く置きます。
 
 [fixture: comments/percent-brace-lines]
 
@@ -2238,9 +2218,8 @@ mermaid.js がそのテキストを拒否するからです。
 その行のディレクティブとコメントは、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
-Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-ディレクティブとコメントの間に空白が書かれていれば空白 1 つを置きます。
+この空白 1 つは、[コメント](#コメント)と同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 閉じていないディレクティブがあるときは、行を書かれたまま残します。
 
 [test: requirement: a hash comment line with an ignored semicolon, U+2028, a directive, two spaces, and a comment]

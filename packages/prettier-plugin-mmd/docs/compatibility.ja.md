@@ -7486,8 +7486,6 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 
 文に `#` がない ER では、最後のスタイルとの間に注釈類がない場合に、
 終端の `;` の単位も削除します。
-[flowchart 図](./flowchart.ja.md#セミコロン)が文末の `;` を落とすので、
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 
@@ -8866,7 +8864,7 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 
 - 印字する最初の行に `direction` と方向を含む `accTitle`、`accDescr:`、
   `accDescr {` の文は、ER 図と同じく 1 桁目を保ちます。
-  字下げすると字句解析器が方向の行として読み、
+  字下げすると、対象にする版の一部では字句解析器が方向の行として読み、
   SVG からタイトルや説明が失われます。
 
   [fixture: requirement/accessibility-statements/first-column-kept]

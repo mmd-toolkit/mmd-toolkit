@@ -49,13 +49,10 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) chooses the
-indentation from the block structure, as Prettier prints
-`function f(){\nx();\n}` with `x();` one level inside the function. Whitespace
-at the start of a line is nothing to mermaid.js, so the printer chooses the
-indentation from the structure alone, and one rule per level prints the same
-text whatever the input was indented with.
+The indentation written in the input is not kept. Whitespace at the start of a
+line is nothing to mermaid.js, so the printer chooses the indentation from the
+structure alone, and one rule per level prints the same text whatever the input
+was indented with.
 
 [fixture: indentation/written-indentation-dropped]
 
@@ -462,9 +459,6 @@ erDiagram
 An attribute is printed on one line: its type, its name, its keys, and its
 comment, with one space between them, and a run of spaces or tabs between two
 parts becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between these values, as Prettier prints CSS `margin: 1px    2px;` as
-`margin: 1px 2px;`.
 
 [fixture: attribute-spacing/parts-collapsed]
 
@@ -786,9 +780,6 @@ er/gram-two-relationships-one-line] [corpus fixture: er/lex-role-then-name]
 
 An empty description block, which changes nothing, is a statement of its own
 wherever a statement starts, and is printed on a line of its own.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
-on a line of its own.
 
 [fixture: statements-one-per-line/empty-description-blocks] [corpus fixture:
 er/gram-empty-description-block-between-names]
@@ -1419,13 +1410,13 @@ erDiagram
 
 A relationship has one space between the left entity and the relationship,
 between the relationship and the right entity, and on each side of the `:` of
-its role, however it was written. The spaces follow
+its role, however it was written. The spaces around the relationship follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
-`a+b` as `a + b` and `c?d:e` as `c ? d : e`. The colon can be read as a mark
-that stands between the relationship and its role, so the whitespace before it
-is the one that the examples in the documentation of mermaid.js write at least
-twice as often as any other: 40 relationship lines with a space after the colon
-have a space before it, and none touches the entity (counted as under
+`a+b;` as `a + b;`. The colon can be read as a mark that stands between the
+relationship and its role, so the whitespace before it is the one that the
+examples in the documentation of mermaid.js write at least twice as often as any
+other: 40 relationship lines with a space after the colon have a space before
+it, and none touches the entity (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 The role may be a name, a string, or a quoted name alike.
 
@@ -3139,9 +3130,6 @@ U+2029]
 
 A closed directive between the statement and an ignored terminator is kept while
 the `;` is dropped.
-[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`; the
-closed directive before it remains in the statement.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
