@@ -273,7 +273,7 @@ ELK の配置のパッケージのどのリリースも、
 | [class](./class.ja.md#ラベル)                                                                                                         | 空白だけのラベル `A --> B : ` と `A :  `                                                                                                 | `A --> B :` と `A :`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                         | [fixture: class/labels/blank-kept]                                                                                                                                                    |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | `+<タブ>int x`（属性の記号の後のタブ）                                                                                                   | `+int x`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、タブを名前の一部として読む                                                                                    | [fixture: class/member-lines/visibility-tab-kept]                                                                                                                                     |
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00 %%{x}%% ,color:white`                                                                                                 | `style A fill: #f00 %%{x}%%, color: white`                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 がスタイルを違って描く                                                                                            | [fixture: class/whitespace-between-tokens/style-comma-beside-directive-kept]                                                                                                          |
-| [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill: red`、U+2028、`, stroke: blue`                                                                                            | `style A fill: red, stroke: blue`                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が別の図を描き、12.3.0 は Db の classes も変える                                                      | [test: U+2028 before the comma of a class style statement]                                                                                                                            |
+| [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00`、U+2028、`,color:white`                                                                                              | `style A fill: #f00`、U+2028、`, color: white`                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が別の図を描く                                                                                                    | [test: class: U+2028 inside a style statement] [test: class: U+2029 inside a style statement] [test: U+2028 before the comma of a class style statement]                              |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の `<< y z >>`                                                                                                                     | `<<y z>>`                                                                 | なし                                                  | 10.9.8 から 12.3.0 がテキストと形状を違って描き、12.3.0 は Db の `annotations[0]` も変わる                               | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | `+foo(a , b) int$`                                                                                                                       | `+foo(a, b) int$`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がテキストと形状を違って描く                                                                          | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
 | [class](./class.ja.md#コメント)                                                                                                       | `classDiagram accDescr {} %% c`、空白 2 つの行、`class A`                                                                                | 空白だけの行を空行にした形                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が空行にした形を拒否する                                                                              | [fixture: class/comments/whitespace-line-after-header-comment-kept]                                                                                                                   |
@@ -341,6 +341,7 @@ ELK の配置のパッケージのどのリリースも、
 | [info](./info.ja.md#description-blocks)                                                                                               | `accDescr`、`%% c`、`{D}` が続く別の行                                                                                                   | `accDescr %% c` の次の行に `{D}`                                          | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、コメントが `accDescr` の行にある形を拒否する                                         | [fixture: info/description-blocks/block-opener-comment]                                                                                                                               |
 | [info](./info.ja.md#hidden-directives)                                                                                                | `title Topic%%{}%%` の末尾に空白 1 つ、次の行に `accTitle: Access`                                                                       | 同じ行の並びから末尾の空白を除く                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、末尾の空白のない形を拒否する                                                         | [fixture: info/hidden-directives/hidden-title-space]                                                                                                                                  |
 | [info](./info.ja.md#hidden-directives)                                                                                                | 形を接した `info %%%{wrap}%%%{! %%{wrap}%% !}%%%{wrap}%%%`                                                                               | 形の間に空白を置いた `info % %%{wrap}%% %{! %%{wrap}%% !}% %%{wrap}%% %`  | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否し、10.9.8 は両方を拒否する                                          | [fixture: info/hidden-directives/hidden-global-cuts]                                                                                                                                  |
+| [info](./info.ja.md#hidden-yaml)                                                                                                      | `info`、`accDescr {D}---`、`x: ignored`、`--- `（行の頭の閉じ）、`title Topic`                                                           | 閉じを 1 段字下げした形                                                   | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                     | [fixture: info/hidden-yaml/yaml-block-space]                                                                                                                                          |
 | [pie](./pie.ja.md#accessibility-lines)                                                                                                | `accTitle: A B`、`A` と `B` の間に空白 3 つ                                                                                              | `accTitle: A B`、間に空白 1 つ                                            | なし                                                  | 10.9.8 が異なるテキストで描く                                                                                            | [fixture: pie/accessibility-lines/acc-title-inner-spaces-kept]                                                                                                                        |
 | [gitGraph](./gitgraph.ja.md#hidden-directives)                                                                                        | 次行に `commit` が続く `commit%%{}%% `                                                                                                   | 同じ次行が続く `commit%%{}%%`                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 は末尾の空白のない行を拒否する                                                           | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                                          |
 | [gitGraph](./gitgraph.ja.md#title-and-common-values)                                                                                  | `accDescr {`、`x` と空白 2 つ、改行、`y`、`}`                                                                                            | 行末の空白のない同じ形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が文字を違って描く                                                                                                | [fixture: gitgraph/title-and-common-values/block-trailing-whitespace]                                                                                                                 |
@@ -414,6 +415,7 @@ ELK の配置のパッケージのどのリリースも、
 | [ER](./er.ja.md#実体)                                                                                                                 | 引用符つきの `"a.b"`                                                                                                                     | `a.b`                                                                     | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が、引用符なしの名前の `.` を拒否する                                                                   | [fixture: er/entities/name-with-dot-kept]                                                                                                                                             |
 | [ER](./er.ja.md#1-行に-1-文)                                                                                                          | `12a`、2 桁以上の数と、名前が続く文字                                                                                                    | `12` と `a` を別の行に                                                    | [2](./printed-form.ja.md#2-prettier-にない種類の隙間) | 11.7.0 が 2 行を違って描く。10.9.8 はテキストを拒否する                                                                  | [fixture: er/statements-one-per-line/number-name-then-name-kept]                                                                                                                      |
 | [ER](./er.ja.md#1-行に-1-文)                                                                                                          | `endé`、`end` と空白とタブ以外の空白文字（U+2028、U+2029、U+00A0 など）と文、`subgraphé`、`subgraph` と同じ種類の文字と名前              | `end` と `é` を別の行に。区切りは空白にして印字                           | [1, 2](./printed-form.ja.md#形を決めるもの)           | 11.7.0 が違って描く。10.9.8 は `endé` と `subgraphé` を拒否する                                                          | [fixture: er/statements-one-per-line/end-then-name-outside-ascii-kept]                                                                                                                |
+| [ER](./compatibility.ja.md#置かれた場所や空白で読みが決まる-er-の行)                                                                  | コメントやディレクティブの前、または空行を挟んだ次のエンティティの前にある `end` と U+2028                                               | 区切りを除き、通常の字下げにした形                                        | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0 が両方の形を違って描く                                                                                            | [test: er/statements-one-per-line/R74-er-LS-g-comment] [test: er/statements-one-per-line/R74-er-LS-g-directive] [test: er/statements-one-per-line/R44-er-after-separator-LS-e]        |
 | [ER](./er.ja.md#1-行に-1-文)                                                                                                          | `class` と名前 2 つ、または方向の行の前にある空白とタブ以外の空白文字（U+2028、U+2029、U+00A0 など）と、同じ行に後ろの文がある行         | 各文を別の行に                                                            | [2](./printed-form.ja.md#2-prettier-にない種類の隙間) | 11.7.0 が `class` の行を拒否し、`direction` の行を違って描く                                                             | [test: a line of two ER statements that starts with U+2028] [test: U+00A0 in place of the separator: a line of two ER statements that starts with U+2028]                             |
 | [ER](./er.ja.md#1-行に-1-文)                                                                                                          | 同じ行の別の属性の後にある、`~` が 2 つの属性（`int a List~int~ b`）                                                                     | 属性を 1 行ずつに                                                         | なし                                                  | 10.9.8 は、最初の属性の型を 2 つ目の `~` までとして読む                                                                  | [fixture: er/attribute-spacing/attributes-with-tilde-on-one-line-kept]                                                                                                                |
 | [ER](./er.ja.md#1-行に-1-文)                                                                                                          | `end` と U+2028 の後の行にある、引用符つきの `"B"`                                                                                       | `B`                                                                       | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0 が、引用符のない名前を違って描く                                                                                  | [test: a name in quotes after the end of an ER subgraph and a U+2028]                                                                                                                 |
@@ -424,6 +426,7 @@ ELK の配置のパッケージのどのリリースも、
 | [ER](./er.ja.md#行区切り文字)                                                                                                         | `classDef`、U+2028、`%% c`、改行、` c fill:red`                                                                                          | U+2028 を改行にした同じ行                                                 | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否し、10.9.8 は両方を拒否する                                          | [test: a comment line after U+2028 in an ER class definition]                                                                                                                         |
 | [ER](./er.ja.md#複数行の文)                                                                                                           | `classDef c`、空白、コメント行の前の改行                                                                                                 | 空白のない `classDef c` と改行                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否し、10.9.8 は両方を拒否する                                          | [fixture: er/multi-line-statements/classdef-tail-before-comment-line-kept]                                                                                                            |
 | [ER](./er.ja.md#複数行の文)                                                                                                           | `style`、空白、コメント行の前の改行                                                                                                      | 空白のない `style` と改行                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否し、10.9.8 は両方を拒否する                                          | [fixture: er/multi-line-statements/style-comment-continuation]                                                                                                                        |
+| [ER](./er.ja.md#スタイルとクラス)                                                                                                     | `classDef a fill:red `、改行、`A`                                                                                                        | 行を分けた `classDef a fill: red` と `A`                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、残す形では描かない実体 `A` を描く（10.9.8 は両方を拒否）                             | [fixture: er/styles-and-classes/trailing-whitespace-takes-next-line]                                                                                                                  |
 | [eventmodeling](./eventmodeling.ja.md#accessibility-lines)                                                                            | `accTitle`、空白、タブ、`: A`、タブ、空白、`B`、空白 2 つ                                                                                | `accTitle: A`、タブ、空白、`B`、空白 2 つ                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.15.0 から 12.3.0 が文字を違って描き、12.3.0 が Db の `accTitle` を変える                                              | [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]                                                                                                                |
 | [eventmodeling](./eventmodeling.ja.md#description-blocks)                                                                             | `accDescr {`、空白、タブ、LF、` }`                                                                                                       | `accDescr {}`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.15.0 から 12.3.0 が文字を違って描き、12.3.0 が Db の `accDescr` を変える                                              | [fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]                                                                                                   |
 | [treemap](./treemap.ja.md#title)                                                                                                      | 行頭の `title T`                                                                                                                         | 1 段深い ` title T`                                                       | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.8.1 が、字下げされた title、`accTitle`、`accDescr` を拒否する                                                         | [fixture: treemap/title/line-start-kept]                                                                                                                                              |
@@ -476,6 +479,7 @@ ELK の配置のパッケージのどのリリースも、
 | [use case](./usecase.ja.md#labels)                                                                                                    | `A('a\b')`、バックスラッシュを含むラベル                                                                                                 | `A("ab")`                                                                 | なし                                                  | 12.0.0 と 12.3.0 が別のラベルを描き、12.3.0 は Db の `useCases` も変える                                                 | [fixture: usecase/labels/label-backslash-kept]                                                                                                                                        |
 | [use case](./usecase.ja.md#labels)                                                                                                    | `A("a &amp; b")`、文字参照を含むラベル                                                                                                   | `A("a & b")`                                                              | なし                                                  | 12.0.0 と 12.3.0 が別のラベルを描き、12.3.0 は Db の `useCases` も変える                                                 | [fixture: usecase/labels/label-html-entities]                                                                                                                                         |
 | [use case](./usecase.ja.md#labels)                                                                                                    | `A("<b>x</b>")`、HTML を含むラベル                                                                                                       | `A("x")`                                                                  | なし                                                  | 12.0.0 と 12.3.0 が別のラベルを描き、12.3.0 は Db の `useCases` も変える                                                 | [fixture: usecase/labels/label-html-entities]                                                                                                                                         |
+| [treeView](./treeview.ja.md#annotation-gaps)                                                                                          | 引用符のない名前の中の空白の連なり `R   text :::hot`                                                                                     | `R text :::hot`                                                           | [2](./printed-form.ja.md#2-prettier-にない種類の隙間) | 11.17.2、12.0.0、12.3.0 が別の図を描く（11.14.0 は両方の形を拒否）                                                       | [fixture: treeview/annotation-gaps/annotation-bare-owned-gap]                                                                                                                         |
 | [use case](./usecase.ja.md#labels)                                                                                                    | U+2028 か U+2029 とコメントの前の、引用符のないラベル（`A(`、U+2028、`%% c`、改行、`)`）                                                 | 引用符に入れたラベル                                                      | [3](./printed-form.ja.md#3-綴り)                      | 12.0.0、12.3.0 がほかの形を拒否する                                                                                      | [test: usecase: U+2028 alone in the parentheses of an entity label, before a comment]                                                                                                 |
 | [use case](./usecase.ja.md#system-boundaries)                                                                                         | `systemBoundary S`、改行、`end`                                                                                                          | `systemBoundary S end`                                                    | なし                                                  | 12.0.0、12.3.0 がほかの形を拒否する                                                                                      | [fixture: usecase/system-boundaries/boundary-empty]                                                                                                                                   |
 | [use case](./usecase.ja.md#quotes)                                                                                                    | `icon:"fa:user"`                                                                                                                         | `icon:fa:user`                                                            | [3](./printed-form.ja.md#3-綴り)                      | 12.0.0、12.3.0 がほかの形を拒否する                                                                                      | [fixture: usecase/quotes/metadata]                                                                                                                                                    |
@@ -1924,6 +1928,8 @@ usecase 図では、U+2028 と U+2029 も同じです。
 
 Gantt、user journey、timeline、sequence、Venn、C4 の図のタイトルでは、
 その文字は書かれたままにします。
+前の文の図種が印字する形の ASCII の空白に置き換えると、
+対象にするどの版でも mermaid.js がタイトルに描く SVG が変わるためです。
 
 [corpus fixture: gantt/db-axis-format] [test: a whitespace character that is no
 space or tab before a comment after the text of a title, in each group] [test: a
@@ -3261,6 +3267,9 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 `title   A b  %%{z}%%  ` は `title A b %%{z}%%` と印字します。
 Gantt 図、ユーザージャーニー、タイムライン、シーケンス図、Venn 図、C4 図で、
 C4 図の `accDescription` でも同じです。
+キーワードの後の隙間は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が形を与えます。
+Prettier は `return  x;` を `return x;` と印字します。
 テキストの前にディレクティブがあるときは、
 最後のディレクティブとテキストの間の空白とタブを、すべて、Gantt 図、
 ユーザージャーニー、タイムライン、シーケンス図で除きます。
@@ -3353,13 +3362,6 @@ timeline の event、state の説明、Gantt 図のタスクの名前は、
 | state の別名の 2 つ目の説明                                                                                                                                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | 後ろの空白を除く               | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 書かれたまま                   | 書かれたまま                   |
 | kanban のカードと mindmap の素のノードで、ディレクティブだけのもの                                                                                            | ディレクティブがないときと同じ | ディレクティブがないときと同じ | 拒否                           | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | 拒否                           | 書かれたまま                   | 書かれたまま                   | 書かれたまま                   | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
 | user journey のタスクの説明（最初のコロンの前のテキスト）                                                                                                     | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | ディレクティブがないときと同じ | –                              | –                              | –                              | –                              | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
-
-表で連なりを縮めるテキストの中は、空白とタブの連なりを空白 1 つにします。
-これらのテキストで、末尾のコメントの前に空白やタブがあるときは、
-[radar チャート](./radar.ja.md#comments) と [mindmap](./mindmap.ja.md#コメント)
-と同じく、空白 1 つにしてコメントを同じ行に残します。
-[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
-末尾のコメントの前の形を与えます。
 
 改行、`;`、U+2028、U+2029 を含むディレクティブは、
 行のどのディレクティブでもよく、
@@ -3688,6 +3690,13 @@ railroad 図の文字列と特殊シーケンスです。
 | ノード                                                                                            | mindmap、treeView                                                                                                                                                                                                                                                                                                                                                                     | `A  b  %% c`                                                            | 書かれたまま                                                      |
 | カード                                                                                            | kanban                                                                                                                                                                                                                                                                                                                                                                                | `A  b  %% c`                                                            | 書かれたまま                                                      |
 | 関係のラベル                                                                                      | class                                                                                                                                                                                                                                                                                                                                                                                 | `A --> B : A  b  %% c`                                                  | 書かれたまま                                                      |
+
+表で連なりを縮めるテキストの中は、空白とタブの連なりを空白 1 つにします。
+これらのテキストで、末尾のコメントの前に空白やタブがあるときは、
+[radar チャート](./radar.ja.md#comments) と [mindmap](./mindmap.ja.md#コメント)
+と同じく、空白 1 つにしてコメントを同じ行に残します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+末尾のコメントの前の形を与えます。
 
 [test: runs before a comment that ends the text of a pie chart]
 [test: runs before a comment that ends the text of a radar chart]
@@ -5645,6 +5654,9 @@ treemap の見出しにはコロンを付けません。
 
 ブロックの後の、単独の行にあるコロンは、空行が残らないよう、
 その前の改行と一緒に除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は本文の始めに空行を残しません。
+Prettier は JavaScript の `if (a) {\n\nx();\n}` を、
+`if (a) {\n  x();\n}\n` と印字します。
 
 [fixture: gitgraph/header/header-yaml-colon-on-its-own-line]
 [corpus fixture: gitgraph/header-hidden-before-colon]
@@ -5733,6 +5745,8 @@ mermaid.js は、`accDescr {text}` と `accDescr: text` を、
 本文と波かっこの間も同じです。
 `accDescr {`、`a`、`}` を 3 行に書いたものも、`accDescr: a` になります。
 `}` の後の `;` は、文を区切るほかの `;` と同じく除きます。
+文を区切る `;` を[flowchart](./flowchart.ja.md#セミコロン)が除く形を、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がここにも与えます。
 方向のある timeline で、ヘッダーの行から始まるブロックは、
 その行の後ろの文とともに、ブロックのまま残します。
 方向を読まない版が、その行をテキストとして描くからです。
@@ -7883,6 +7897,10 @@ mermaid.js は、行の中で単位が始まる最初の位置で、
 [corpus fixture: flowchart/lex-direction-line-acc-title-indented]
 
 方向の文ではないそうした行は、字下げも含めて書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従い、
+Prettier が `if(a){b();}` の `b();` を字下げするのと同じく字下げすると、
+対象にするどの版でも方向の文になり、アクセシビリティの説明が消えるため、
+書かれた列を保ちます。
 
 [fixture: flowchart/indentation/direction-text-kept]
 [fixture: flowchart/indentation/direction-text-with-directive-kept]
@@ -8312,8 +8330,8 @@ mermaid.js は 1 行目を余白なしで読むので、1 行目はブロック�
 [fixture: state/notes/strikethrough-spanning-lines-kept]
 [fixture: state/notes/marker-at-paragraph-boundary-kept]
 
-別名の定義の 2 つ目の説明は、mermaid.js が読む両端の空白ごと、
-書かれたまま残します。
+別名の定義の 2 つ目の説明は、末尾の空白を除き、書かれたまま残します。
+[別名](./state.ja.md#別名)を参照してください。
 
 [fixture: state/aliases/second-description-kept]
 
@@ -8449,6 +8467,9 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   `classDef-x` と `style-y` は、
   受理する版のどれでも空白の有無で同じに描かれる（1
   つの版はどちらも拒否する）ので、`classDef -x` と `style -y` と印字します。
+  これらは後ろのものを取るキーワードなので、
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)がその後に空白を 1 つ置きます。
+  Prettier は JavaScript の `return  x;` を `return x;` と印字します。
 
   [fixture: er/whitespace-between-tokens/keyword-then-dash-touching-kept]
   [fixture: er/whitespace-between-tokens/keyword-upper-then-dash-touching-kept]
@@ -8489,6 +8510,9 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
   `end` の行の終わりにある U+2028 や U+2029 （`end` U+2028 `B`）です。
   末尾の区切りは、コメントやディレクティブの前や、空行を挟んだ次の文の前にも、
   1 回だけ残します。
+  取り除くと、対象にする版の一部で図が変わるためです。
+  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+  を参照してください。
 
   [test: er/statements-one-per-line/R63-er-ascii-after-LS-e]
   [test: er/statements-one-per-line/R44-er-after-separator-LS-e]
@@ -9107,6 +9131,10 @@ mermaid.js は sankey 図を CSV として読みます。
 
 - 空白だけの欄は、テキストが空の欄なので、空白 1 つで印字します。
   別の記録の前にある空白だけの値は、その空白で行が終わります。
+  空白がない行は対象にするどの版の mermaid.js も拒否するため、
+  欄を残すのに最小の空白 1 つを残します。
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)は行末の空白を除く形を与え、
+  Prettier は JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
 
   [fixture: sankey/commas/spaces-only-field-is-one-space]
   [fixture: sankey/commas/spaces-only-value-before-another-record]
@@ -10186,6 +10214,10 @@ C4 は書かれた引数の単位と位置をすべて保ちます。
 [test: c4: bare-dollar-prefix]
 
 名前付き属性の通常の間隔は `$key = "value"` とし、キーと引用符の中身は保ちます。
+`=` は名前付き属性に値を与えるので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が両側に空白を 1 つ置きます。
+Prettier は JavaScript の `function f(a=1) {}` を、
+`function f(a = 1) {}` と印字します。
 
 [fixture: c4/named-attributes/named-equals]
 [fixture: c4/named-attributes/named-multiline]
@@ -10237,6 +10269,12 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 復帰用の空白行と末尾の隙間も含めて全体を保ちます。
 単独のコメントの後と、`title`、`accTitle:`、`accDescr:`、
 `accDescription` の行を終えるコメントの後の隙間は、通常の空行と同じに扱います。
+後に文が続く場合、呼び出し、見出し、境界を開く行、
+境界を閉じる `}` の行のコメントの後では、空白だけの行を保ちます。
+コメントが改行を取るため、その行を空にしたテキストは、
+対象にするどの版でも mermaid.js が拒否するためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+Prettier が空白だけの行を空行にするのと同じく、その行を空にします。
 コメントを移して `comment-takes-line-break` の差異を修復しません。
 すべてのセミコロンと Unicode の区間境界を保ちます。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
@@ -10325,9 +10363,12 @@ C4 の検出と不透明な YAML の乖離は仕様の読み方を使います�
 ## Ishikawa の入れ子と literal の行
 
 Ishikawa は、入力の字下げ幅や Db の一時的なレベルを使わず、
-入れ子の AST を使います。
-根は見出しから設定された正の幅で 1 段下、子はさらに 1 段下です。
+書かれた字下げが入れ子だけで木を示すところでは、入れ子の AST を使います。
+そのとき、根は見出しから設定された正の幅で 1 段下、子はさらに 1 段下です。
 `tabWidth: 0` でも最低 1 文字にします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+正規化するこの深さを与えます。
+Prettier は `if (a) {\nx();\n}` を `if (a) {\n  x();\n}\n` と印字します。
 根の列は親子を決めません。
 [Ishikawa の規則](./ishikawa.ja.md)を参照してください。
 
@@ -10415,6 +10456,9 @@ tooltipの前の必須の1単位は、その後の空白が値なので保ちま
 名前の消されるclickと空の断片を保ちます。
 clickのIDとして名前を読むのを終える空白1文字も保ちます。
 区切りをLFへ変えると名前でなくなる、末尾の空白だけの断片は落とします。
+区切りが改行になると、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は末尾の空白とタブを除きます。
+Prettier は JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
 
 [fixture: agentflow/names-and-headings/empty-description-space-flow]
 
@@ -10440,6 +10484,12 @@ end/globalはLFではなくASCIIの空白とタブを取り、
 フロントマターとディレクティブを除き、正規化したUTF-16で50000単位以上なら、
 図の全文と末尾を保ちます。
 未満でも、印字計画が50000未満に収まるときだけ通常配置を適用します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+本文は flowchart と同じく字下げします。
+その字下げが図を 50000 単位の境界の先へ運ぶと、
+mermaid.js は境界の両側でラベル内のコメントに見える行を違って読み、
+ラベルの文字と形が変わるため、境界と、字下げがそこに届く場合は、
+図の全文を書かれたまま保ちます。
 字下げ、末尾LF、空白削除、ホストが戻すBOMで、
 Mermaidのコメント保持の分岐を変えないためです。
 フロントマターは共通の保護付きYAML整形を使います。
@@ -10478,7 +10528,13 @@ usecase は書かれた AST に従います。
 対象にするどの版でもアクセシビリティのテキストが変わります。
 本文の字下げは構造の表示なので `tabWidth: 0` は 0 のままです。
 保護条件付きの YAML は共有の最小幅 1 を保ちます。
+本文は、設定された字下げの単位（`tabWidth` と `useTabs`）で字下げします。
+YAML の字下げを最低 1 つの空白にする理由は、
+[フロントマター](#フロントマター)が述べるとおりです。
 `A --order` は `A --o rder`、`A -- order` は端点全体を保ちます。
+矢印と端点の隙間は [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は JavaScript の `x = a+b;` を `x = a + b;` と印字します。
+mermaid.js は `A --order` の `--o` を矢印、`rder` をその端点として読みます。
 [usecase の規則](./usecase.ja.md)を参照してください。
 
 [fixture: usecase/multiline-values-and-order/repeated-order]
@@ -10773,6 +10829,8 @@ cherry-pick の空のタグは既定のタグを抑止することがあり、
 隠れた YAML の閉じの列も残します。
 見出し前に保持する前置部分全体を残し、隠れた YAML の有効化を防ぎます。
 安全な実 YAML は共通の整形処理を使い、`tabWidth` 0 でも正の最小字下げです。
+設定された字下げの単位が 0 になる所でも、YAML は最低 1 つの空白を使います。
+その理由は、[フロントマター](#フロントマター)が述べるとおりです。
 大域的な注釈類、コメント、セミコロンの保護は共通の規則に従い、
 保護された見出しと最初の文は分けません。
 
@@ -10844,9 +10902,19 @@ info の公開 Db 要約は、title とアクセシビリティの代入があ�
 範囲外の必須 LF と端の空行は [info の空行](./info.ja.md#blank-lines)
 に従います。
 隠れた YAML の閉じは列を保ちます。
+隠れた YAML の閉じを字下げすると、
+対象にする版の一部で mermaid.js が拒否するため、書かれた列を保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+ブロック内に 1 段字下げする形を与えます。
+Prettier が `if(a){b();}` の `b();` を字下げする形と同じです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 先頭 LF を取り除くと対象にするどの版でも図が変わるため、
 先頭 LF とコメント列を含む保持する前置部分全体を残します。
 共有整形処理と正の最小字下げを使うのは安全な実 YAML だけです。
+設定された字下げの単位が 0 になる所でも、YAML は最低 1 つの空白を使います。
+その理由は、[フロントマター](#フロントマター)が述べるとおりです。
 
 [fixture: info/hidden-yaml/yaml-block-space]
 [fixture: info/hidden-yaml/yaml-block-spare]
@@ -11190,7 +11258,18 @@ leaf は section を閉じますが親にはならず、class の文と共通の
 普通の根は設定の正の 1 段に置きます。
 字下げが親子を決めるので、`tabWidth` 0 でも 1 段 1 文字以上です。
 class 名と行が接する場合は接触を保ち、図全体の根の基準を 0 にします。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
+引用符付きの行を終わっていない class 名から分けると、
+mermaid.js はその行をクラスのスタイルとして読みます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従って、
+ほかの根を本文と同じく字下げすると、その行の子になります。
+どちらも対象にするどの版でも SVG を変えるため、行は名前に接したままにし、
+ほかの根は第 0 列に置きます。
 行末や空白行の字下げは、次の行へ一度だけ移します。
+mermaid.js はこの連なりを次の行の字下げとして数えるので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は子を親より 1 段内側に置き、
+直前の行末の空白とタブを除きます。
+Prettier は `if(a){b();}` の `b();` をブロックより 1 段内側に印字します。
 独立したコメント行は [コメント](./treemap.ja.md#comments) に従い、
 次の文の桁にそろえ、末尾では最後の文の桁にそろえます。
 

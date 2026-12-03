@@ -34,8 +34,11 @@ line is nothing to mermaid.js, so the printer chooses it from the structure
 alone, and every text has one form. The nesting shows where a composite starts
 and ends, which `block:` and `end` alone would not once composites nest deeply.
 The header, and a comment line before it, stand at the first column, also where
-whitespace was written before them. A header at the first column is easier to
-find than an indented one.
+whitespace was written before them.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) places
+the comment at the first column, as in [flowcharts](./flowchart.md#comments); it
+starts at the left edge like the header, so it does not appear indented under
+nothing. A header at the first column is easier to find than an indented one.
 
 [fixture: indentation/statements-one-level-deeper] [fixture:
 indentation/composite-body-one-level-deeper-end-at-the-level-of-block] [fixture:
@@ -188,12 +191,15 @@ lines become one. Every other statement stands on a line of its own: a `columns`
 statement, the head of a composite, `end`, `classDef`, `class`, `style`, and an
 empty description block, so that a statement after `columns 3` on its line goes
 to the next line (`columns 3 a b c` is printed as `columns 3` and a row
-`a b c`). The printer adds no line break between two statements of a row and
-removes none, so formatting again finds the same rows. A statement that runs
-over several lines is the exception: it is printed on one line for the reason
-given under [Multi-line statements](#multi-line-statements), and the statements
-after it on its last line stay with it (`A -->`, a line break, and `B C` are
-printed `A --> B C`).
+`a b c`).
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
+on a line of its own. The printer adds no line break between two statements of a
+row and removes none, so formatting again finds the same rows. A statement that
+runs over several lines is the exception: it is printed on one line for the
+reason given under [Multi-line statements](#multi-line-statements), and the
+statements after it on its last line stay with it (`A -->`, a line break, and
+`B C` are printed `A --> B C`).
 
 [fixture: rows/rows-kept] [fixture: rows/line-break-between-statements-kept]
 [fixture: rows/edges-in-a-row] [fixture: rows/touching-statements-apart]
@@ -969,12 +975,16 @@ that counts (see
 
 A line-ending `;` of a `classDef` or `style` statement is dropped when the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores it: no whitespace lies between the `:` and the later `#`. Removing this
-terminator leaves the Db unchanged, also with several styles.
+ignores it: no whitespace lies between the `:` and the later `#`.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`.
+Removing this terminator leaves the Db unchanged, also with several styles.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
-Whitespace immediately before a dropped `;` is dropped with it.
+Whitespace immediately before a dropped `;` is dropped with it. For spaces and
+tabs, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no gap
+before the `;`, as Prettier prints `a ;` as `a;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/space-before-terminator]
 
@@ -1467,6 +1477,9 @@ block whose indentation the Db does not hold.
 It stands on a line of its own, also after the header and between two nodes,
 where the grammar takes it: mermaid.js reads it as nothing wherever it stands,
 and the grammar takes it where a statement starts.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
+on a line of its own.
 
 [fixture: empty-description-blocks/whitespace-removed] [fixture:
 empty-description-blocks/braces-touching-kept] [fixture:
