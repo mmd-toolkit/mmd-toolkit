@@ -33,10 +33,12 @@ default.
 
 [fixture: indentation/use-tabs] [fixture: indentation/tab-width-4]
 
-The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with.
+The indentation written in the input is not kept.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) assigns each line its
+block level, as Prettier indents `x();` inside `if (a) { ... }` regardless of
+its written indentation. Whitespace at the start of a line is nothing to
+mermaid.js, so the printer chooses the indentation from the structure alone, and
+one rule per level prints the same text whatever the input was indented with.
 
 [fixture: indentation/written-tabs-dropped]
 
@@ -637,7 +639,10 @@ text; it rejects a line with a second `:` (see
 whitespace-between-tokens/style-description-commas-kept]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
-`fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, and
+`fill: a\, b, stroke: c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces this comma as
+Prettier spaces a CSS comma: `font-family:a\,b ,c` is printed
+`font-family: a\, b, c;`. A space after a backslash before the `:` stays, and
 the whitespace after that space goes. An escaped space at the end of a style
 name stays. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
 any further whitespace before the key colon.
@@ -647,6 +652,9 @@ any further whitespace before the key colon.
 A space after a backslash that ends a style is read as nothing here:
 `style S1 stroke-width:3px\ ,stroke:#0f0` is printed
 `style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma no
+preceding whitespace and one following space, as Prettier prints CSS
+`font-family:a\ ,b` as `font-family: a\, b;`.
 
 [fixture: whitespace-between-tokens/style-backslash-space-dropped] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
@@ -862,7 +870,13 @@ versions that count, and `state --> B` is drawn as another statement (see
 arrow-spacing/other-keyword-ids-touching-kept] [fixture:
 arrow-spacing/label-after-keyword-id-spaced]
 
-A description after such an id keeps its `:` touching the id.
+A description after such an id keeps its `:` touching the id. The description
+follows step 3 of
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is): the examples
+in the documentation of the pinned mermaid.js write four touching colons against
+one spaced colon, while
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the following
+space, as Prettier prints CSS `color:red` as `color: red;`.
 
 Input
 ([arrow-spacing/touching-before-keyword-kept-input.mmd](../tests/fixtures/state/arrow-spacing/touching-before-keyword-kept-input.mmd)):
@@ -1115,12 +1129,15 @@ notes/marker-at-paragraph-boundary-kept] [fixture:
 notes/literal-setext-zero-width]
 
 For bodies outside this paragraph rule, align only the first physical body line
-when it is nonempty and starts with only ASCII-space/tab padding. Mermaid trims
-that margin, while later margins can affect the drawing. Use the configured body
-indentation, as for eligible paragraphs. Do not infer a different indentation
-from protected later lines: their authored margins are part of the body text and
-may affect rendering. This rule applies with or without later content lines, and
-with any later margins.
+when it is nonempty and starts with only ASCII-space/tab padding.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the trimmed
+first line one level deeper than `note`, as Prettier indents `x();` inside
+`if (a) { ... }`; later value lines keep margins that can affect their drawing.
+Mermaid trims that margin, while later margins can affect the drawing. Use the
+configured body indentation, as for eligible paragraphs. Do not infer a
+different indentation from protected later lines: their authored margins are
+part of the body text and may affect rendering. This rule applies with or
+without later content lines, and with any later margins.
 
 [fixture: notes/backslash-margins-kept] [fixture:
 notes/protected-tab-margins-kept] [fixture:
@@ -1157,11 +1174,13 @@ the pinned mermaid.js is updated, draw both texts of each fixture again before
 the exception stays.
 
 For example, the first line of the following note uses the configured four
-spaces. Its blank-separated later paragraphs retain their two spaces: moving
-them to four spaces changes Mermaid's reading and drawing. Keeping all three
-lines at two spaces would also preserve rendering, but this formatter uses the
-configured body indentation for the trimmed first line rather than adopting an
-authored margin.
+spaces. The trimmed first line follows the Lines inside a block row of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier indents
+`x();` two spaces between `if (a) {` and `}`. Its blank-separated later
+paragraphs retain their two spaces: moving them to four spaces changes Mermaid's
+reading and drawing. Keeping all three lines at two spaces would also preserve
+rendering, but this formatter uses the configured body indentation for the
+trimmed first line rather than adopting an authored margin.
 
 Output
 ([notes/over-lines-empty-lines-kept-output.mmd](../tests/fixtures/state/notes/over-lines-empty-lines-kept-output.mmd)):
@@ -1436,6 +1455,9 @@ aliases/second-description-blank-kept] [fixture:
 aliases/second-description-semicolon-kept]
 
 The whitespace before the `:` becomes one space.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this colon one
+preceding space as a mark between two things, as Prettier prints `y=c?d:e` as
+`y = c ? d : e;`; the text after it is the description.
 
 Input
 ([aliases/second-description-kept-input.mmd](../tests/fixtures/state/aliases/second-description-kept-input.mmd)):
@@ -1950,6 +1972,11 @@ before U+2029]
 
 A closed directive between the statement and an ignored terminator is kept while
 the `;` is dropped.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) drops
+this terminator as [flowchart semicolons](./flowchart.md#semicolons) do, while
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces the preceding
+directive like a block comment, as Prettier prints `x=a; /*c*/` as
+`x = a; /*c*/`.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -2192,6 +2219,9 @@ composite statement]
 
 A composite statement in the body of another is printed so too, whatever the
 closing lines of the two hold.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) applies at each
+nested block, as Prettier indents `x();` inside `if (a) { ... }`, with each body
+one level deeper than its opening line.
 
 [test: U+2028 on the closing lines of a composite statement and of one in its
 body] [test: U+2028 on the closing lines of three nested composite statements]

@@ -46651,3 +46651,50 @@ describe("a comment region before a description opener", () => {
     )
   })
 })
+
+describe("the gaps beside the braces of a description block of a timeline and a journey", () => {
+  it.each([
+    [
+      "timeline: U+2028 beside the braces of a description block",
+      "timeline\naccDescr {\u2028a\nb\u2028}",
+      "timeline\n  accDescr {\u2028a\n    b\u2028}\n",
+    ],
+    [
+      "timeline: U+2029 beside the braces of a description block",
+      "timeline\naccDescr {\u2029a\nb\u2029}",
+      "timeline\n  accDescr {\u2029a\n    b\u2029}\n",
+    ],
+    [
+      "timeline: a no-break space beside the braces of a description block",
+      "timeline\naccDescr {\u00a0a\nb\u00a0}",
+      "timeline\n  accDescr { a\n    b }\n",
+    ],
+    [
+      "timeline: a tab beside the braces of a description block",
+      "timeline\naccDescr {\ta\nb\t}",
+      "timeline\n  accDescr { a\n    b }\n",
+    ],
+    [
+      "journey: U+2028 beside the braces of a description block",
+      "journey\naccDescr {\u2028a\nb\u2028}",
+      "journey\n  accDescr {\u2028a\n    b\u2028}\n",
+    ],
+    [
+      "journey: U+2029 beside the braces of a description block",
+      "journey\naccDescr {\u2029a\nb\u2029}",
+      "journey\n  accDescr {\u2029a\n    b\u2029}\n",
+    ],
+    [
+      "journey: a no-break space beside the braces of a description block",
+      "journey\naccDescr {\u00a0a\nb\u00a0}",
+      "journey\n  accDescr { a\n    b }\n",
+    ],
+    [
+      "journey: a tab beside the braces of a description block",
+      "journey\naccDescr {\ta\nb\t}",
+      "journey\n  accDescr { a\n    b }\n",
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})

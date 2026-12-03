@@ -126,7 +126,8 @@ mmdfmt --stdin-filepath <path>
 `--no-write`、`--no-check`、`--no-list-different`は、そのオプションを外します。
 `--stdin-filepath`はパターンを取らず、
 一緒に使うと`--write`はファイルを書きません。
-`--help`と`--version`は、表のほかのオプションを一緒に付けても出力するだけです。
+`--help`と`--version`は、ほかに何を一緒に付けても出力するだけで、
+両方を付けると`--help`が使い方を出力します。
 引数がまったくないときは、`mmdfmt`は使い方を標準エラー出力に書き、
 `2`で終了します。
 
@@ -141,8 +142,9 @@ WindowsでもPrettierと同じく、区切りは`/`です。
 ほかのオプションはありません。
 整形オプションも、独自の設定ファイルも、
 無視ファイルを指定するオプションもありません。
-値を取らないオプションは、`=`の後ろの値を無視します。
-`--write=false`は`--write`と同じに読みます。
+値を取らないオプションは、`=`の後ろに書いた`true`か`false`をその値と読みます。
+`--write=false`は`--write`を付けないのと同じです。
+`=`の後ろにほかの値を書くとエラーです。
 
 `head`が必要な行数を読み終えたときのように、標準出力の読み手がいなくなると、
 `mmdfmt`はそこへの出力を止め、何も報告せずに最後まで処理します。
@@ -635,25 +637,21 @@ Markdownファイルの残りの部分はその形式とは限らないためで
 `prettier --write`ではMarkdownファイル全体が整形され、
 プラグインが設定されていないと図は整形されないためです。
 
-Prettierは`--write=false`をfalseと読みます。
-`mmdfmt`は、値を取らないオプションでは`=`の後ろの値を無視し、
-`--write`と読みます。
-`--check=false`と`--list-different=false`も同じです。
-また、Prettierは`--write`の後ろに書いた`true`や`false`をその値と読みますが、
+Prettierは`--write`の後ろに書いた`true`や`false`をその値と読みますが、
 `mmdfmt`はパターンと読みます。
 そのため、`mmdfmt --write false notes.md`は`notes.md`を整形し、
 `false`に合うファイルがないと報告します。
 
 `--check --list-different`はどちらでもエラーです。
 `mmdfmt`は、ほかのオプションの誤った使い方と同じく`2`で終了し、書く誤りの文は、
-`mmdfmt: error: Optional argument '--check' conflicts with '--list-different'`。
+`mmdfmt: error: '--check' conflicts with '--list-different'`。
 Prettierは`[error] Cannot use --check and --list-different together.`を書き、
 `1`で終了します。
 `mmdfmt`は、一緒に使えるオプションかを確かめるとき、
-`--no-`の形もそのオプションを付けたと数えます。
-そのため、`--check --list-different`と同じく、
-`--no-check --list-different`もエラーになります。
-Prettierは`--no-check --list-different`を受け付けます。
+`--no-`の形とfalseを値にしたオプションも、そのオプションを付けたと数えます。
+そのため、`--no-check --list-different`と、`--check=false --list-different`も、
+`--check --list-different`と同じくエラーになります。
+Prettierはどちらも受け付けます。
 
 標準入力で`--check`や`--list-different`を使うとき、
 Prettierは読めないテキストでも`0`で終了しますが、`mmdfmt`は、
