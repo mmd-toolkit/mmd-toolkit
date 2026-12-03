@@ -889,9 +889,9 @@ For example, input `"venn-beta\nset A[style:#x;y]%% c\u2028tail;"` prints
 `"style:#xy"`: replacing U+2028 with an ASCII space changes the drawing in every
 version that counts. U+2029 gives the same label. With an ASCII space in place
 of the separator, input `"venn-beta\nset A[style:#x;y]%% c tail;"` prints the
-same text with its final newline; replacing the ASCII space with U+2028 changes
-the drawing in every version that counts, and the label retains its entity
-(normalized Db text `"style:\ufb02\u00b0x\u00b6\u00dfy"`). In the form with an
+same text with its final newline, and the label retains its entity (normalized
+Db text `"style:\ufb02\u00b0x\u00b6\u00dfy"`); replacing the ASCII space with
+U+2028 changes the drawing in every version that counts. In the form with an
 ASCII space, removing the final semicolon from the comment changes the drawing
 in every version that counts; the printer preserves the complete comment in
 both.
