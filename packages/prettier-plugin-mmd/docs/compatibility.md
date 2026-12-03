@@ -7188,7 +7188,9 @@ c4/boundary-bodies/value-spans-header-line-kept]
 
 Eventmodeling data and note headers use ordinary continuation indentation for
 comments, directives and the line completing the header. An eligible body uses
-one further configured step inside that opening line; native hidden header
+one further configured step inside that opening line, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the lines inside
+a block one level deeper than the line that opens it; native hidden header
 boundaries and body-preservation guards take precedence. Block closers still
 stay at column one. Keep source order and trivia form, as for GWT headers.
 
