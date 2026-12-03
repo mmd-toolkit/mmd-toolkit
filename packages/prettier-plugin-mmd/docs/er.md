@@ -2293,8 +2293,8 @@ printed line is the one that counts: a text written on a later line is brought
 to the `:` (see [Multi-line statements](#multi-line-statements)), so
 `accTitle:`, a line break, and `direction LR` are printed
 `accTitle: direction LR` at the first column, also where `accTitle:` was written
-after an indentation: the written statement is a title, and an indented
-`accTitle: direction LR` would be a direction line. The comment lines and the
+after an indentation: indenting `accTitle: direction LR` changes the accessible
+text in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. The comment lines and the
 directives between `direction` and the value are skipped, as the lexer reads the
 text without them (diagrams/er.md, Trivia between units), and so are empty
 lines. Where no direction follows, the statement is indented as any other. The
