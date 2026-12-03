@@ -2375,6 +2375,8 @@ flow のタイトルと形のラベルも、例と同じく引用符つきで印
 ただし、2 つの矢印の間のラベルに `--` があるときは、
 字句解析器がそこでテキストを終えるので、
 引用符を残します（`A -- "a--b" --> B`）。
+`%%` を含むラベルは、書かれたままにします（`A -->|"a%%b"| B`、
+`A -- "x%%y" --> D`、`E -- p%%q --> F`）。
 テキストを引用符で囲む条件は、connector のタイトルと同じです。
 コメント行の後、単独の行にあるディレクティブの後、U+2028 や U+2029 の後など、
 行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
@@ -2388,6 +2390,7 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 [fixture: quotes/labels-after-a-comment-line]
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
+[fixture: quotes/edge-labels-with-percent-kept]
 
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):
