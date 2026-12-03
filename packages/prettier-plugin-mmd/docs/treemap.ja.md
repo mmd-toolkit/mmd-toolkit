@@ -739,7 +739,7 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 [fixture: semicolons/class-terminator-before-row-kept]
 
 同じ行にコメントが続くときも残します。
-`;` を消すと、11.8.1、11.17.2、12.0.0、12.3.0 では、
+`;` を消すと、対象にするどの版でも、
 描く SVG の `<style>` にそのクラスの規則が入りません。
 
 [fixture: semicolons/class-terminator-comment-kept]
@@ -755,7 +755,7 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 `classDef zz fill: #f00;` のように、`;` が style の一部であるときも残します。
 `#f00;` が文字参照だからです。
-`;` を消すと、11.8.1、11.17.2、12.0.0、12.3.0 で SVG が変わります。
+`;` を消すと、対象にするどの版でも SVG が変わります。
 `fill: #f00` の `<style>` には、
 `fill: #f00;` の `<style>` にないそのクラスの規則が入ります。
 `classDef zz fill #f00;` の葉の `style` 属性は `&f00;` を持ち、
@@ -1476,8 +1476,8 @@ Prettier は `if (a) { … }` の中のコメントと文を、
 Prettier は `if (a) { … }` の中で、
 `// before child` と `b();` を同じ段に下げます。
 正の最小幅は親子を保ちます。
-`"TabsChild"` を字下げなしで書くと独立した根になり、11.8.1、11.17.2、12.0.0、
-12.3.0 では、`"TabsRoot"` の子として描かれるものと異なる図になります。
+`"TabsChild"` を字下げなしで書くと独立した根になり、対象にするどの版でも、
+`"TabsRoot"` の子として描かれるものと異なる図になります。
 
 [fixture: treemap/comments/aligned-tabs]
 [fixture: treemap/comments/aligned-zero]

@@ -415,11 +415,10 @@ ASCII の英字、数字、`_` からなり、
 `include` と `extend` は、大文字小文字を問いません。
 `allowmixing`、`newpage`、`package`、`rectangle`、`skinparam` は、
 文法が文の先頭の名前として拒否する語であり、大文字小文字を問いません。
-文の先頭の `package` の引用符を外した形は、12.0.0 と 12.3.0 が拒否します。
 したがって、`"Alice"`、`"1a"`、`"td"`、`"Package2"` は引用符を外し、`"a b"`、
 `"a-b"`、`"日本語"`、`"actor"`、`"Extend"`、`"TD"`、`"package"`、
 `"accTitle"` は引用符を保ちます。
-文の先頭の `"package"` の引用符を外した形は、12.0.0 と 12.3.0 が拒否します。
+文の先頭の `"package"` の引用符を外した形は、対象にするどの版も拒否します。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 
@@ -429,7 +428,7 @@ actor または use case の丸括弧内のラベル、id がある systemBounda
 `A -- likes --> B` は `A -- "likes" --> B`、
 `note for A text` は `note for A "text"` と印字します。
 バッククォートで始まるラベルは、書かれたままにします。
-これを二重引用符で囲んだ形は、12.0.0 と 12.3.0 が拒否するためです。
+これを二重引用符で囲んだ形は、対象にするどの版も拒否するためです。
 use case の角括弧内のラベルは、ASCII の英字、数字、
 `_` からなる語が空白 1 つずつで区切られている場合に、引用符なしで印字します。
 `Panel["Display"]` は `Panel[Display]` と印字し、
@@ -446,7 +445,7 @@ use case の角括弧内のラベルは、ASCII の英字、数字、
 `icon: user` は `icon: "user"` と印字します。
 `"fa:user"` のような、語ではないスカラーはそのままにします。
 `"fa:user"` のようなスカラーは引用符を保ちます。
-その引用符を外した形は、12.0.0 と 12.3.0 が拒否するためです。
+その引用符を外した形は、対象にするどの版も拒否するためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -863,7 +862,7 @@ usecase-beta
 `@{` は一つの開始記号として接したままです。
 `@ {` は拒否されるためです。
 キー、コロン、値の間には改行を入れません。
-コロンと値の間に物理改行を入れた形は、12.0.0 と 12.3.0 が拒否するためです。
+コロンと値の間に物理改行を入れた形は、対象にするどの版も拒否するためです。
 
 [fixture: native-metadata/metadata-key-multiline-directive]
 [fixture: native-metadata/metadata-scalar-multiline-directive]
@@ -1095,7 +1094,7 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
 閉じていないディレクティブの後の `;` は残します。
-これを除くと、12.0.0 と 12.3.0 で図が変わるためです。
+これを除くと、対象にするどの版でも図が変わるためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
@@ -1537,7 +1536,7 @@ LS と PS を越えて LF または EOF まで続きます。
 共通のコメント領域はすべての文脈で先に適用されます。
 隠れた後続部分、結合、継続列を保ちます。
 markdown ラベルの中で隠れたコメント行とその継続行を結合した形は、
-12.0.0 と 12.3.0 が拒否するためです。
+対象にするどの版も拒否するためです。
 Agentflow のサイズによる分岐は適用しません。
 
 [fixture: comments/comments-align] [fixture: comments/comments-bare]
@@ -1638,7 +1637,7 @@ markdown、JSON、ディレクティブ、共通領域の継続を保ちます�
 usecase は行指向なので、構造としての改行は関係を拒否させることがあります。
 `A-->` の次の行に `B` を置いた入力は拒否され、
 `LongSource-->LongTarget` の矢印の後ろに物理改行を入れた形は、
-12.0.0 と 12.3.0 が拒否します。
+対象にするどの版も拒否します。
 markdown 文字列、JSON、説明ブロックは、値の文字として実際の改行を持てます。
 説明本文の列は [方向とアクセシビリティ](#direction-and-accessibility)
 に従います。
@@ -1781,7 +1780,7 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 ディレクティブの前、後、ディレクティブの間の空白と、
 空白だけの行の空白も保ちます。
 保った U+2028 を LF に置き換えると、
-12.0.0 と 12.3.0 でアクセシビリティのテキストが変わるためです。
+対象にするどの版でもアクセシビリティのテキストが変わるためです。
 
 [test: usecase: U+2028, a comment, and an empty line after the text of an accTitle line]
 [test: usecase: U+2028, a directive, a comment, and an empty line after the text of an accTitle line]

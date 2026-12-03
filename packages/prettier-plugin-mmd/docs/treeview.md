@@ -56,8 +56,9 @@ treeView-beta
 ### Keyword case
 
 The annotation `icon(` is read in lower case only: `ICON(logos:react)` stays as
-written, since lowercasing it changes the drawing in 11.17.2, 12.0.0, and
-12.3.0.
+written, since lowercasing it changes the drawing in some of the versions that
+count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: keyword-case/icon-kept]
 
@@ -1047,20 +1048,21 @@ treeview/semicolons/box-redraw-protected-value-on-enclosed-prefix-line]
 In box mode a run that stands before a comment, or before a directive on a line
 without a branch, disappears when the next node is given a branch, and the
 comment or the directive touches what stands before it: adding a space before
-the comment is rejected in 11.17.2, 12.0.0, and 12.3.0. `"a" %% c`, `─`, and
-`"b"` print `"a"%% c`, `│`, and `└── "b"`, and `├── "a" %% c`, `│`, and `"b"`
-print `├── "a"%% c`, `│`, and `└── "b"`. The same holds after a class or an
-icon, with a tab or two spaces before the comment, with a directive and a
-comment together, and where a blank line, one comment line or more, an indented
-comment line, or a directive line lies between. A comment after the `─` line
-leaves the line in its place and gives the branch to it: the `└──` stands before
-the `─` and not before `"b"`: `"a" %% c`, `─ %% n`, and `"b"` print `"a"%% c`,
-`└── ─ %% n`, and `"b"`. The branch follows the treeView exception to
-[rule 3](./printed-form.md#3-a-spelling): it is redrawn from the tree that
-mermaid.js reads, on the row of the node that it marks. The space before a
-directive on a line with a branch stays where no comment follows it on the line:
-`├── "a" %%{x}%%`, `─`, and `"b"` print `├── "a" %%{x}%%`, `│`, and `└── "b"`.
-The space before the directive follows
+the comment is rejected in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`"a" %% c`, `─`, and `"b"` print `"a"%% c`, `│`, and `└── "b"`, and
+`├── "a" %% c`, `│`, and `"b"` print `├── "a"%% c`, `│`, and `└── "b"`. The same
+holds after a class or an icon, with a tab or two spaces before the comment,
+with a directive and a comment together, and where a blank line, one comment
+line or more, an indented comment line, or a directive line lies between. A
+comment after the `─` line leaves the line in its place and gives the branch to
+it: the `└──` stands before the `─` and not before `"b"`: `"a" %% c`, `─ %% n`,
+and `"b"` print `"a"%% c`, `└── ─ %% n`, and `"b"`. The branch follows the
+treeView exception to [rule 3](./printed-form.md#3-a-spelling): it is redrawn
+from the tree that mermaid.js reads, on the row of the node that it marks. The
+space before a directive on a line with a branch stays where no comment follows
+it on the line: `├── "a" %%{x}%%`, `─`, and `"b"` print `├── "a" %%{x}%%`, `│`,
+and `└── "b"`. The space before the directive follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 `x = 1;  /* c */` as `x = 1; /* c */`. Where a comment follows, the spaces
 before the directives and between them go too, since mermaid.js removes the
@@ -1073,9 +1075,10 @@ that the line rule ignores, as in `"a" ## style:#x; %% c`, stays as written with
 the `─` line after it, and so does a line where a directive and a comment end
 the text with no node after them: `├── "a" %%{x}%%` and `%% c` print
 `└── "a" %%{x}%%` and `%% c`. Joining the comment to the line, as
-`└── "a" %%{x}%%%% c`, is rejected by 11.17.2, 12.0.0, and 12.3.0 (11.14.0
-rejects the written form too), so the comment stays on a line of its own. The
-node is the last child, so its `├` is redrawn as `└`, as the exception of a
+`└── "a" %%{x}%%%% c`, is rejected by some of the versions that count, so the
+comment stays on a line of its own (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The node is the last child, so its `├` is redrawn as `└`, as the exception of a
 treeView to [rule 3](./printed-form.md#3-a-spelling) says.
 
 [fixture:
@@ -1316,12 +1319,14 @@ Preserve the directive order for a run of multiple directives. Swapping two
 counts. The same placement applies with or without spaces on either side of the
 run; breaks inside a directive stay inside that directive. On a directive-only
 line created by such a split, remove spaces and tabs between directives: putting
-a space between the directives is rejected in 11.17.2, 12.0.0, and 12.3.0. Where
-the directive touches the unit on each side, mermaid.js puts the unit after it
-at the top level (in `root`, `├── "a"%%{x}%%"b"`, and `└── c`, the node `b` is a
-node of the top level with the child `c`), so the unit after the directive
-stands with no prefix: a prefix before it would put `b` under `root` and change
-the Db and the drawing.
+a space between the directives is rejected in some of the versions that count
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the directive touches the unit on each side, mermaid.js puts the unit
+after it at the top level (in `root`, `├── "a"%%{x}%%"b"`, and `└── c`, the node
+`b` is a node of the top level with the child `c`), so the unit after the
+directive stands with no prefix: a prefix before it would put `b` under `root`
+and change the Db and the drawing.
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-touching]
 
@@ -1914,9 +1919,10 @@ box spellings as authored. Only the node's first line receives the planned head.
 Determine the first positive branch column from the new outer heads and
 unchanged value-owned prefixes in written order. If any enclosed prefix's
 `4 * (round(column / width) + 1)` changes, retain the complete body. Changing
-the outer branch width from six spaces to four changes the drawing in 11.17.2,
-12.0.0, and 12.3.0; a fixed source span alone cannot protect its indentation
-from an external width change.
+the outer branch width from six spaces to four changes the drawing in some of
+the versions that count; a fixed source span alone cannot protect its
+indentation from an external width change (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treeview/multiline-values/multiline-keep]
 
@@ -2737,8 +2743,9 @@ minimum step at tabWidth zero. Comments follow the statement indentation of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier indents
 `// before child` and `b();` alike inside `if (a) { … }`. The positive minimum
 step keeps a child below its parent: `R` and `C` written without indentation are
-two roots, in 11.17.2, 12.0.0 and 12.3.0 drawn apart from the tree of `R` with
-its child `C`.
+two roots, drawn apart from the tree of `R` with its child `C` in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treeview/comments/aligned-tabs] [fixture:
 treeview/comments/aligned-zero]
@@ -3373,11 +3380,13 @@ carried to the next node, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes it as
 whitespace at the end of the line. Adding a branch that would newly trim an
 owned tail retains the body. A no-break space or a U+3000 at the end of a name
-belongs to the name, so a branch would change the figure: in 11.17.2, 12.0.0,
-and 12.3.0, `├── a` followed by `b` and a no-break space is drawn differently
-from `├── a` followed by `└── b` and a no-break space, and likewise with a
-U+3000 (11.14.0 reads no name without quotes). This avoids confusing value text
-with structural padding; significant fixture tails are not shown in code blocks.
+belongs to the name, so a branch would change the figure: in some of the
+versions that count, `├── a` followed by `b` and a no-break space is drawn
+differently from `├── a` followed by `└── b` and a no-break space, and likewise
+with a U+3000 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+This avoids confusing value text with structural padding; significant fixture
+tails are not shown in code blocks.
 
 [fixture: treeview/trailing-whitespace/trailing-bare-dropped]
 
@@ -3453,7 +3462,8 @@ with structural padding; significant fixture tails are not shown in code blocks.
 
 Do not wrap at printWidth. Nodes, annotations, descriptions and common values
 keep authored line breaks. Breaking a bare node name onto two lines changes the
-drawing in 11.17.2, 12.0.0, and 12.3.0.
+drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treeview/long-lines/long-bare-kept]
 

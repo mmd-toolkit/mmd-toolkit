@@ -225,8 +225,9 @@ rejects it without them (see
 The name of a link without an arrow, `"A" "B"`, and a name that touches the
 `---` of a hidden YAML block keep their quotes. Without the quotes the two names
 are rejected in every version that counts, and the name that touches the `---`
-is rejected in 11.17.2, 12.0.0, and 12.3.0 (see
-[The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
+is rejected in some of the versions that count (see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: names-and-quotes/plain-names-without-quotes] [fixture:
 names-and-quotes/names-that-need-quotes]

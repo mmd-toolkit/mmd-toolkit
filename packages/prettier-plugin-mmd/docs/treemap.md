@@ -721,14 +721,14 @@ leaf on the next line changes the drawing in every version that counts.
 semicolons/class-terminator-before-row-kept]
 
 It stays too when a comment follows it on its line: without the `;`, the
-`<style>` of the SVG holds no rule of the class in 11.8.1, 11.17.2, 12.0.0, and
-12.3.0. It stays too when a directive follows it on its line, when a directive
-stands right before the `;` that is a unit of the statement, with or without
-whitespace between, when it is part of the style, as in
-`classDef zz fill: #f00;`, where `#f00;` is an entity, and when another `;` is
-beside it, with a directive between the two or not. Where it is part of the
-style, as in `classDef zz fill: #f00;`, dropping it changes the SVG in the same
-four versions: the `<style>` of `fill: #f00` holds a rule of the class that the
+`<style>` of the SVG holds no rule of the class in every version that counts. It
+stays too when a directive follows it on its line, when a directive stands right
+before the `;` that is a unit of the statement, with or without whitespace
+between, when it is part of the style, as in `classDef zz fill: #f00;`, where
+`#f00;` is an entity, and when another `;` is beside it, with a directive
+between the two or not. Where it is part of the style, as in
+`classDef zz fill: #f00;`, dropping it changes the SVG in every version that
+counts: the `<style>` of `fill: #f00` holds a rule of the class that the
 `<style>` of `fill: #f00;` does not, and the `style` attribute of the leaf holds
 `#f00` for `classDef zz fill #f00` where it holds `&f00;` for
 `classDef zz fill #f00;`.
@@ -1439,8 +1439,8 @@ positive minimum step at tabWidth zero. Comments follow the statement
 indentation of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
 Prettier indents `// before child` and `b();` alike inside `if (a) { … }`. The
 positive minimum step keeps parentage: `"TabsChild"` written without indentation
-is a root of its own, drawn apart from the child of `"TabsRoot"`, in 11.8.1,
-11.17.2, 12.0.0 and 12.3.0.
+is a root of its own, drawn apart from the child of `"TabsRoot"`, in every
+version that counts.
 
 [fixture: treemap/comments/aligned-tabs] [fixture:
 treemap/comments/aligned-zero]
