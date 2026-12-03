@@ -7,9 +7,11 @@ mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. A block diagram is a header followed
 by statements that need no separator: a line break is whitespace like a space,
 so any number of statements may stand on a line, and a statement may run over
-several lines. Most whitespace is not in the Db, so most rules choose a form;
-the whitespace of block arrows, `style`, and `class` is in the Db, and the rules
-say where.
+several lines. Ordinary whitespace is formatted as the rules below state;
+block-arrow direction whitespace stays as written because changing it changes
+the drawing in every version that counts, `style` whitespace is formatted as its
+rule states, and `class` id whitespace stays as written because changing it
+changes the drawing in every version that counts.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -174,14 +176,12 @@ not, because a run of nodes and `space` blocks on one line is a row of the grid
 that a `columns` statement sets, and the documentation of mermaid.js writes them
 so (`a b c`, `a["A label"] b:2 c:2 d`, `Start(("Start")) space:2`). Putting each
 node on a line of its own would hide the rows, and the number of columns would
-have to be counted again from the `columns` statement. No rule of
-[How the printed form is decided](./printed-form.md) gives this form. The
-released form stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+have to be counted again from the `columns` statement. A run of nodes and
+`space` blocks on one line stays on that line.
 
 [fixture: rows/documentation-row-with-widths] [fixture: rows/space-in-a-row]
 
-So a run of node statements, with their widths, shapes, and links, and `space`
+A run of node statements, with their widths, shapes, and links, and `space`
 statements on a line stays on that line, with one space between two statements,
 and the line break between two of them in the source stays where it is; empty
 lines become one. Every other statement stands on a line of its own: a `columns`
@@ -467,7 +467,7 @@ written: mermaid.js keeps the whitespace after a direction and before the first
 one (`(right down)` has the direction `right ` and `( up)` has ` up`), so
 whitespace there is in the Db, and so is the lack of a `,` (`(rightdown)` has
 the directions `right` and `down`). The whitespace after a `,` is in no
-direction, so one space stands there: `(right,down)` and `(right, down)` are
+direction; one space stands there: `(right,down)` and `(right, down)` are
 printed `(right, down)`, as rule 1 gives after a comma (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 Between a `:` and a `#` of a line that the line rule may read, the gap keeps
@@ -488,14 +488,15 @@ directive stays: every version that counts rejects `c<["c"]>(right, %% c`
 followed by `down)` on the next line, where the comment has moved onto the
 direction's line. Before the first direction, before a `,`, and before the `)`,
 a comment line or a directive line stays where it is written, at column one or
-indented, and the next line is not indented, since the whitespace there is in
-the Db (see above); after a `,`, where the whitespace is in no direction, the
-comment line or the directive line and the next line stand one level deeper. A
-directive on the line of the direction stays touching or separated as written
-after the `(`, before a `,`, and before the `)`, since the whitespace there is
-in the Db (`(right %%{x}%%, down)` and `(right%%{x}%%, down)` stay). After a `,`
-the gap is printed as without the directive, and the directive stands after its
-space and touches the unit that follows it, as under [Directives](#directives):
+indented, and the next line is not indented; after a `,`, the comment line or
+the directive line and the next line stand one level deeper. After the `(`,
+before a `,`, and before the `)`, a directive on the direction line keeps its
+surrounding padding, and a touching directive stays touching, because removing
+that padding or separating the touching directive changes the drawing in every
+version that counts; a separated directive keeps its written gap
+(`(right %%{x}%%, down)` and `(right%%{x}%%, down)` stay). After a `,` the gap
+is printed as without the directive, and the directive stands after its space
+and touches the unit that follows it, as under [Directives](#directives):
 `(right,  %%{x}%%  down)` and `(right,%%{x}%%down)` are printed
 `(right, %%{x}%%down)`. Where the gap holds a U+2028 or U+2029, it stays as
 written, a directive in it included: `(right,`, U+2028, and ` %%{x}%% down)`
@@ -636,17 +637,13 @@ times and `--` once (the opening of the label of a link, `A-- "X" -->B`), and
 never a longer line of that kind (`--->`) (see
 [The length of an arrow](./compatibility.md#the-length-of-an-arrow)), so rule 3
 gives the shortest form for it ([A spelling](./printed-form.md#3-a-spelling)).
-It writes no other kind of line (`---`, `-.->`, `==>`, `<-->`, `--x`, `--o`,
-`~~~`, `-.-`) at all, so no rule gives the length of the lines that the
-formatter shortens (`-----`, `-..->`, `====>`, `<--->`, `-..-`): the shortest
-form, which the released version prints, stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-A line that starts with `<` is shortened whatever it ends in, since the versions
-that count draw it the same: `<---x` is `<--x`, and `<====` is `<===`. A line
-without the `<` that ends in `x` or `o` stays as written, since some of the
-versions that count draw `---x` and `--x`, and `---o` and `--o`, differently. So
-does a thick line that does not end in `>` (`====`), which some of them read as
-ids that differ with the length (see
+The lines `-----`, `-..->`, `====>`, `<--->`, and `-..-` are printed in their
+shortest form. A line that starts with `<` is shortened whatever it ends in,
+since the versions that count draw it the same: `<---x` is `<--x`, and `<====`
+is `<===`. A line without the `<` that ends in `x` or `o` stays as written,
+since some of the versions that count draw `---x` and `--x`, and `---o` and
+`--o`, differently. So does a thick line that does not end in `>` (`====`),
+which some of them read as ids that differ with the length (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A line of `~` stays as written too: every version reads it as an id, and its
 length is the text of that id, which the Db keeps.
@@ -661,9 +658,9 @@ edges/edge-over-lines-joined] [fixture: edges/width-before-the-arrow] [fixture:
 edges/edge-with-shapes]
 
 A chain of links, `A --> B --> C`, is one statement and is printed on one line:
-mermaid.js reads it badly, and its Db loses the nodes before the last, but
-splitting it into `A --> B` and `B --> C` would be another Db. The printer does
-not read the chain better than mermaid.js does; that is for a lint rule.
+splitting it into `A --> B` and `B --> C` changes the drawing in every version
+that counts. The printer does not read the chain better than mermaid.js does;
+that is for a lint rule.
 
 [fixture: edges/chain-on-one-line] [fixture: edges/chain-over-lines-joined]
 
@@ -705,7 +702,7 @@ block-beta
 
 `classDef`, `style`, and `class` are followed by one space, the name of the
 class or the id, and one space; the whitespace after the keyword and before the
-first style is not in the Db, so it becomes one space, as
+first style is not in the Db; it becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and what it takes (Prettier prints `return  x` as `return x;`)
 and between values that follow one another (Prettier prints CSS
@@ -894,10 +891,10 @@ between `style` and its ID, as Prettier prints `return  x` as `return x;`.
 
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
 
-When the first style is only whitespace, as in `classDef c ,fill:#f00`, the Db
-has an empty first style and the whitespace before the `,` belongs to no style,
-so the styles start at the first `,`: that whitespace becomes one space, and the
-`,` and what follows are printed as written.
+When the first style is only whitespace, as in `classDef c ,fill:#f00`, the
+empty first style stays because removing it changes the SVG in 11.17.2, 12.0.0,
+and 12.3.0; the whitespace before the `,` becomes one space, and the `,` and
+what follows are printed as written.
 
 [fixture: styles/styles-with-a-leading-comma] [corpus fixture:
 block/db-class-def-leading-comma]
@@ -961,8 +958,8 @@ block-beta
 ```
 
 A `class` with several class names is printed as written: `class A x,y` stays,
-since `x, y` would be one class named `x, y`, as `x,y` is one class named `x,y`,
-and the Db would change (see
+because inserting a space after the comma changes the drawing in every version
+that counts (see
 [Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
 
 [fixture: styles/class-names-without-space-kept]
@@ -1006,7 +1003,7 @@ this form.
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
 Keep `classDef c fill:red;;` and `style A fill:red;`: removing the last
-semicolon changes the Db.
+semicolon changes the SVG in 11.17.2, 12.0.0 and 12.3.0.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1717,15 +1714,14 @@ on a line of its own, as block does, and state and ER keep the line as written
 empty line stands before the statement that follows it,
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 gives the comment line a line of its own without the U+2028 or U+2029, the form
-of the rows above that drop it; elsewhere no rule gives the form, and the
-released form, which the conditions above state, stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-On such a line, a color before a comma on its line, also after a space, a tab,
-or a form feed, and the last color of the last line, where no `;` that the line
-rule ignores follows it, are in lower case; a color before a comma at the start
-of the line after the comment line stays as written (`#F00`, and `#abc` after
-it); a color that spaces, tabs, or form feeds and characters follow on its line
-is in lower case (`#F00 x`, U+2028, `%% c`, and ` y` print `#f00 x`); and a
+of the rows above that drop it; elsewhere the U+2028 or U+2029 is kept or
+dropped, with the lines on their own or kept together, as the conditions above
+state. On such a line, a color before a comma on its line, also after a space, a
+tab, or a form feed, and the last color of the last line, where no `;` that the
+line rule ignores follows it, are in lower case; a color before a comma at the
+start of the line after the comment line stays as written (`#F00`, and `#abc`
+after it); a color that spaces, tabs, or form feeds and characters follow on its
+line is in lower case (`#F00 x`, U+2028, `%% c`, and ` y` print `#f00 x`); and a
 color that a `;` that the line rule ignores touches on a line after the comment
 line stays as written (`#F00`, and `#ABC;` after it; the `;` before the U+2028
 is stated below), also where any character but a space, a tab, or a form feed

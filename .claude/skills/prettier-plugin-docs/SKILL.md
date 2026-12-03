@@ -150,16 +150,26 @@ The wrong forms of this section are listed in
 - A sentence states what the formatter prints and why, and is true whenever it
   is read (the section [Documents](../conventions/SKILL.md#documents) of the
   skill `conventions`). What prints is the formatter, not a released version of
-  it: a sentence about a release is false once the next one prints otherwise. A
-  form that no rule of the printed-form document gives, and that no reason of
-  readability backs as section 4 of that document says, is written as the form
-  that is printed: no reason, no sentence that no rule gives it, and no word of
-  how long it is printed so. How such a form is decided is said once, in section
-  4 of the printed-form document. Wrong: "no rule gives the form, so the form
-  that the released version prints stays until it is decided".
-- A form that a rule gives and the formatter does not print is written as both
-  facts: what the formatter prints, and the form that the rule gives, with the
-  facts that rule needs. No word says when the print changes.
+  it: a sentence about a release is false once the next one prints otherwise.
+  Wrong: "the released version keeps it as written".
+- A rules document states the printed form and its reason, and says nothing of a
+  form that has no reason: no sentence that no rule gives the form, no sentence
+  that a rule gives another form that the formatter does not print, and no word
+  of how long a form is printed so.
+  - A form that no rule gives, and that no reason of readability backs as
+    section 4 of the printed-form document says, is written as the form that is
+    printed. How such a form is decided is said once, in that section 4. Wrong:
+    "no rule gives the form, so the form that the released version prints stays
+    until it is decided".
+  - A form that a rule gives and the formatter does not print is written as the
+    form that is printed, with no reason. The form that the rule gives is held
+    by a row of the section To fix by the rule of the list (section 6). A change
+    that takes a sentence stating it out of a rules document checks that the row
+    is there, and adds the row in the same change where it is not. A change that
+    makes the formatter print it writes it, with the rule as its reason, into
+    the rules document, and takes its row out of the list. Wrong: "is printed as
+    written, though rule 1 gives the form without the spaces at the end of the
+    line".
 - A sentence names no arrangement of the work: no list outside the repository,
   no row or section names of that list, no pull request numbers, no "propose to
   the user". Wrong: "the list of undecided forms (D35)".
@@ -305,11 +315,12 @@ wrong forms of this section are listed in
 
 The list `packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md` and
 its Japanese pair hold the printed forms that have no reason, and its opening
-paragraphs say what a row holds. A change that writes a reason for a form, or
-moves it to the section To fix by the rule, takes its rows out of the list in
-the same change; a change that rewrites a sentence that a row of the list quotes
-changes the quote of that row in the same change. The wrong forms of this
-section are listed in
+paragraphs say what a row holds. A change that writes a reason for a form takes
+its rows out of the list in the same change; a change that finds that a rule
+gives a form takes its rows out of the section that they stand in and puts the
+form in the section To fix by the rule; a change that rewrites a sentence that a
+row of the list quotes changes the quote of that row in the same change. The
+wrong forms of this section are listed in
 [references/wrong-forms.md, section 5](references/wrong-forms.md#5-the-list-of-forms-printed-without-a-reason).
 
 - A row is taken out as it stands in the list, quote and input alike. A row is

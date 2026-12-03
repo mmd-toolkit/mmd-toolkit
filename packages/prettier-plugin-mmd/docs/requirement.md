@@ -237,15 +237,12 @@ trivia stand one level inside the field.
 fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
 [fixture: fields/value-after-one-space]
 
-The whitespace at the ends of an unquoted value is not in the Db and is dropped;
-a run of spaces and tabs inside the value, or between the quotes of a string, is
-in the Db and is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The field colon is a key colon, and Prettier removes trailing spaces and tabs;
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes the
 padding outside an unquoted value. Internal runs of spaces and tabs inside
 quoted and unquoted single-line values are printed as one space, subject to the
-cited exclusions.
+exclusions in
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: fields/value-outer-whitespace-dropped] [fixture:
 fields/value-inner-runs-collapsed] [fixture:
@@ -647,7 +644,8 @@ styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
 A `;` at the end of a style that the line rule does not ignore is a character of
-the style; it stays because removing it changes the Db.
+the style; it stays because removing it changes the SVG in 11.7.0 and 11.17.2,
+and in 12.0.0 and 12.3.0 with either ELK or `dagre`.
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1272,10 +1270,9 @@ a block, one level deeper than the line that opens it. mermaid.js discards the
 indentation after a line feed from the description. Line breaks and directive
 interiors stay written. Keep line breaks and interior blank lines, and the
 whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. Rule 1 gives the end of a line the form
-none, but every version that counts draws a description with the spaces or tabs
-at the end of a line of text differently from one without them, so they stay as
-written (see
+whitespace only becomes an empty line. Every version that counts draws a
+description with the spaces or tabs at the end of a line of text differently
+from one without them, so they stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1283,18 +1280,15 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written. The whitespace at the end of the last line of text
-is dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. A separate `}` aligns with its
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-depth when the `{` stands on the `accDescr` line: it puts the closing line at
-the level of the opening line, as Prettier prints the closing line of a block.
+without them. The formatter drops other whitespace at the end of the last line
+of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
+follows it on that line. A separate `}` aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
+the `{` stands on the `accDescr` line: it puts the closing line at the level of
+the opening line, as Prettier prints the closing line of a block.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept] [fixture:
@@ -1472,9 +1466,9 @@ is dropped.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-A semicolon that the line rule does not ignore is a style character and stays:
-removing it changes the Db, as in `classDef c fill:red;` and
-`style r fill:red;`.
+A semicolon that the line rule does not ignore is a style character and stays in
+`classDef c fill:red;` and `style r fill:red;`, because removing it changes the
+SVG in 11.7.0 and 11.17.2, and in 12.0.0 and 12.3.0 with either ELK or `dagre`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1530,14 +1524,10 @@ multi-line-statements/string-continued-joined]
 Comments and directives keep line breaks without freezing structural columns:
 continuations and intervening trivia stand one level deeper. This applies to
 block headers, fields, relationships and other statements. The line that holds
-the name and the `{` of a block stands at the level of its statement. No rule of
-[How the printed form is decided](./printed-form.md) gives these levels, so the
-form that the released version prints stays until they are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Whitespace inside values and before the first line break of each gap stays.
-After the `-` of a relation, before such a line break, it is needed: every
-version that counts rejects `a -`, a line break, and `satisfies -> b` without it
-(see
+the name and the `{` of a block stands at the level of its statement. Whitespace
+inside values and before the first line break of each gap stays. After the `-`
+of a relation, before such a line break, it is needed: every version that counts
+rejects `a -`, a line break, and `satisfies -> b` without it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Joining regions keep their complete source. A line break stays where joining it,
 with one space or with nothing, could change which `;` the line rule ignores,
@@ -1889,10 +1879,8 @@ text.
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
 [fixture: directives/inside-values-kept]
 
-A `text` value that holds a closed directive keeps its quotes, though
-[rule 3](./printed-form.md#3-a-spelling) gives it without them, which the
-released version does not print; so does an `id`, a name, a `type`, or a
-`docRef` value that holds one.
+A `text` value that holds a closed directive keeps its quotes. An `id`, a name,
+a `type`, or a `docRef` value that holds one also keeps its quotes.
 
 [fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
 [fixture: directives/name-in-quotes-kept] [fixture:
@@ -2073,10 +2061,7 @@ The YAML is kept as written when Prettier cannot read it.
 
 [fixture: frontmatter-yaml/malformed-kept]
 
-A comment line between the frontmatter and the header is kept, although
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose row The end of
-a line gives no whitespace there, gives a comment line without trailing spaces,
-which the released version does not print.
+A comment line between the frontmatter and the header is kept as written.
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
 
@@ -2114,14 +2099,11 @@ requirementDiagram
 
 U+2028 and U+2029 are whitespace between the units of a requirement diagram and
 characters of a name, a value, and a string. Between statements they are printed
-as a line break, putting the statements on lines of their own; no rule gives
-this form, so the form that the released version prints stays until it is
-decided under
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
-(see [Statements one per line](#statements-one-per-line)). A gap inside a
-statement that holds one is printed as written, and so is a text: a name, a
-class, a value, and an accessibility text keep them. Rule 1 names no mark for a
-gap that holds one, so
+as a line break, putting the statements on lines of their own (see
+[Statements one per line](#statements-one-per-line)). A gap inside a statement
+that holds one is printed as written, and so is a text: a name, a class, a
+value, and an accessibility text keep them. Rule 1 names no mark for a gap that
+holds one, so
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 decides, as [sequence](./sequence.md#line-separators) and
 [state](./state.md#line-separators) print such a gap as written. The examples

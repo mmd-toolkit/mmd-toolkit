@@ -130,11 +130,7 @@ The name, the alias, and the classes before the `{` are formatted as in
 
 An empty block, with nothing but whitespace between its braces, is printed as
 `{ }` on the line of the entity, however it is written: `{}`, `{   }`, and
-braces on different lines all declare the entity without attributes. The
-versions that were run accept `{}` for an entity, also in a subgraph, and give
-`{ }` the same result: the one that rejects `{}` after an entity with a class,
-`C:::c {}`, rejects `{ }` there as well. No version needs the space, so it has
-no reason.
+braces on different lines all declare the entity without attributes.
 
 [fixture: attribute-blocks/empty-unified] [corpus fixture: er/gram-block-empty]
 [corpus fixture: er/gram-block-empty-space] [corpus fixture:
@@ -266,23 +262,17 @@ attribute block that stays over several lines with U+2028 after its opening
 brace, after a tilde in an attribute block, in a subgraph]
 
 A block whose `}` stands on a line that stays as written, as in `A {`, a line
-break, and `}1b`, stays as written with that line when it holds attributes,
-although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space between the parts of an attribute as values that follow one another, which
-the released version does not print in such a block; an empty block is printed
-as above.
+break, and `}1b`, stays as written with that line when it holds attributes. An
+empty block is printed as above.
 
 [fixture: attribute-blocks/written-line-closing-brace] [fixture:
 attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
 [fixture:
 attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
 
-Apart from the spacing between the parts of an attribute, no rule of
-[How the printed form is decided](./printed-form.md) gives the form of what
-stays as written on such a line: the attributes of a block whose `}` it holds,
-and a subgraph whose `end` it holds. The released forms stay until they are
-decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+Apart from the spacing between the parts of an attribute, the attributes of a
+block whose `}` stands on such a line and a subgraph whose `end` stands on such
+a line are kept as written.
 
 A line that holds a `;` and stays as written for no other reason is formatted,
 and so is the line of a subgraph header that holds an empty description block
@@ -291,17 +281,10 @@ holds `direction`; the statements of such a line stay together on it. A block on
 it is printed as a block. An attribute on the line of its `{` stays there where
 that line is one of these lines: after one space where the source has whitespace
 between the `{` and the attribute (a run of spaces and tabs becomes one space),
-and touching the `{` where it touches it; though
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-it a line of its own, as [state](./state.md#composite-states) splits a nonempty
-body into lines, the released version does not print that form. The spaces and
-tabs after a `{` that ends its line are dropped. A block written on one line
-stays on one line, with one space before its `}` (`T {int a}` is `T {int a }`),
-except on a line that holds a `;`, where its `}` goes to a line of its own;
-though [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-puts the attributes of a nonempty body on lines between its opening and closing
-braces, as [state](./state.md#composite-states) splits a body written on one
-line, the released version does not print that form.
+and touching the `{` where it touches it. The spaces and tabs after a `{` that
+ends its line are dropped. A block written on one line stays on one line, with
+one space before its `}` (`T {int a}` is `T {int a }`), except on a line that
+holds a `;`, where its `}` goes to a line of its own.
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
@@ -493,7 +476,8 @@ touches the type, however it was written.
 The keys are separated by a `,` followed by one space, with no space before it,
 as Prettier prints a comma where mermaid.js reads the list the same
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and keep the case
-in which they are written, since the Db keeps it.
+in which they are written, because changing it changes the drawing in every
+version that counts, including with the layout `dagre` in 12.0.0 and 12.3.0.
 
 [fixture: attribute-spacing/keys-comma-space] [fixture:
 attribute-spacing/keys-case-kept]
@@ -506,12 +490,14 @@ between values that follow one another, as Prettier prints the CSS
 
 [fixture: attribute-spacing/comment-one-space]
 
-The text of a type or a name is kept as written, except that a run of spaces and
-tabs inside a tilde word or a backquoted word is printed as one space (see
+The text of a type is kept as written because trimming its inner padding changes
+the drawing in every version that counts, including with the layout `dagre` in
+12.0.0 and 12.3.0, except that a run of spaces and tabs inside a tilde word is
+printed as one space. A name stays as written except that a run of spaces and
+tabs inside a backquoted word is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and the text of a comment is kept, since the Db holds the type, the name, and
-the comment of an attribute as written. Rule 1 does not decide the inside of a
-tilde word or a backquoted word
+and the text of a comment stays as written. Rule 1 does not decide the inside of
+a tilde word or a backquoted word
 ([A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed] [fixture:
@@ -530,9 +516,9 @@ er/gram-attribute-split-lines] [corpus fixture: er/gram-name-then-key-next-line]
 An attribute with a comment line or a directive between its parts keeps its line
 breaks. Later structural parts and standalone trivia stand one level inside the
 attribute, also in a subgraph; type, name and quoted-comment interiors stay as
-written, since the Db holds them as written. An attribute that holds a comment
-region that joins two of its lines stays as written whole (see below). The line
-breaks next to the comment line or the directive stay, as
+written. An attribute that holds a comment region that joins two of its lines
+stays as written whole (see below). The line breaks next to the comment line or
+the directive stay, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
@@ -841,10 +827,8 @@ Directives between the number and that character change nothing, since
 mermaid.js removes the directives before it reads the text. Any other number,
 such as `2.5x`, is split from the statement after it. The line of such an entity
 is printed as written, and so is a subgraph that ends on it, from its header to
-its `end`, without the indentation of a level for its lines. No rule gives the
-form of that line and of that subgraph: the released forms stay until they are
-decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+its `end`, without the indentation of a level for its lines. The line and the
+subgraph are kept as written.
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-before-uppercase] [fixture:
@@ -1313,11 +1297,15 @@ and tokens that touch keep touching, unless a rule below says otherwise.
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/touching-kept]
 
-A keyword keeps the case in which it is written (`SUBGRAPH`, `END`, `DIRECTION`,
-`CLASS`, `CLASSDEF`, and `STYLE`: see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)), and so do the
-keys of an attribute, which the Db keeps. The words of a relationship are
-printed as symbols (see [Relationship spacing](#relationship-spacing)).
+`SUBGRAPH` and `END` keep their written case because lowercasing them changes
+the drawing in 10.9.8 and 11.7.0; `DIRECTION` keeps its written case because
+lowercasing it changes the drawing in 10.9.8; `CLASS`, `CLASSDEF` and `STYLE`
+keep their written case (see
+[Keywords in one case](./compatibility.md#keywords-in-one-case)); the keys of an
+attribute keep their written case because changing it changes the drawing in
+every version that counts, including with the layout `dagre` in 12.0.0 and
+12.3.0. The words of a relationship are printed as symbols (see
+[Relationship spacing](#relationship-spacing)).
 
 [fixture: whitespace-between-tokens/keyword-case-kept] [fixture:
 relationship-spacing/cardinality-words-case-one-form]
@@ -1639,8 +1627,7 @@ name runs into the line of the relationship.
 
 [fixture: entities/left-name-with-a-trailing-dash]
 
-The versions that were run read `"a--b"` and `a--b` alike, so the quotes of that
-name are kept without a reason and its row is in the list (D04).
+The quotes of `"a--b"` are kept.
 
 A directive between the parts of an entity is placed as under
 [Directives](#directives).
@@ -1869,12 +1856,9 @@ erDiagram
 ### Direction
 
 A direction line is `direction` and its value, with the text that mermaid.js
-does not read before and after them. The text is kept as written, which no rule
-of [How the printed form is decided](./printed-form.md) gives, so the released
-form stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-One space stands between it and `direction`, where they were written apart, and
-between `direction` and the value, as
+does not read before and after them. The text is kept as written. One space
+stands between it and `direction`, where they were written apart, and between
+`direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and its text (Prettier prints `return  x` as `return x;`); the
 value keeps the case in which it is written (`lr` stays `lr`), since a version
@@ -2039,7 +2023,8 @@ gap as written, and the statement keeps its styles as written.
 
 The line rule ignores the `;` only when no whitespace lies between the `:` and
 the `#`. Where the rule does not apply, `#f00;` is an entity, so removing the
-`;` would change the Db: `style A fill: #f00;` keeps its space and semicolon.
+`;` would change the drawing: `style A fill: #f00;` keeps its space and
+semicolon.
 
 [fixture: styles-and-classes/space-after-colon-before-hash-kept]
 
@@ -2122,8 +2107,7 @@ block is printed in the one-line form with the colon that the examples write
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it, as the colon of a key does (see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)); the text is
-without the whitespace at its ends, which the Db does not hold (for the
-description, see
+without the whitespace at its ends (for the description, see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: accessibility-statements/title-and-description] [corpus fixture:
@@ -2162,32 +2146,24 @@ of text except the last one (the Db of the pinned version holds it: `x`, two
 spaces, a line break, and `y` give another accDescr than `x`, a line break, and
 `y`); a line of whitespace only becomes an empty line. Rule 1 keeps the line
 breaks between the lines of text, since mermaid.js keeps them in the value and
-joining two lines changes the description, and the row Blank lines of rule 1
-gives the empty lines among them: a run of them becomes one, and none stands at
-the start or the end of the block. The released version keeps a run of empty
-lines and the empty lines at the start and the end of the block as written,
-which that row does not give. The whitespace at the end of the last line of text
-is dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line, since extra spaces before the
-closer add no information and look accidental. Inside a subgraph, mermaid.js
-also reads the text of such a block, without the whitespace at its ends, as a
-node of the subgraph, with the columns of its later lines (see
+joining two lines changes the description. The formatter keeps a run of empty
+lines and the empty lines at the start and the end of the block as written. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
+follows it on that line, since extra spaces before the closer add no information
+and look accidental. Inside a subgraph, mermaid.js also reads the text of such a
+block, without the whitespace at its ends, as a node of the subgraph, with the
+columns of its later lines (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-What the node holds is kept as written: the indentation of the later lines of
+What the node holds stays as written: the indentation of the later lines of
 text, a line of whitespace only and a run of empty lines among the lines of
 text, and the indentation of a directive line among them, which stays in the
-node when mermaid.js removes the directive. What the node does not hold is
-printed by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): the
-indentation of the first line of text, a comment line, which mermaid.js removes
-with its indentation, and a directive line at the start or the end of the block.
-Rule 1 puts the first line, the comment lines, and those directive lines one
-level deeper than the line that opens the block, as lines inside a block, and no
-empty line and no line of whitespace only stands at the start or the end of the
-block. The released version keeps those lines where they are written and keeps
-those empty lines, and it keeps a line of whitespace only at the start as
-written and prints one at the end as an empty line, which rule 1 does not give.
-The whitespace at the end of the last line of text is dropped, or printed as one
-space before a closer on that line, as above.
+node when mermaid.js removes the directive. The formatter keeps the first line
+of text, comment lines, and directive lines at the start or the end of the block
+where they are written. It keeps the empty lines at the start and the end. It
+keeps a line of whitespace only at the start as written and prints one at the
+end as an empty line. The whitespace at the end of the last line of text is
+dropped, or printed as one space before a closer on that line, as above.
 
 [fixture: er/accessibility-statements/blank-lines-at-the-ends-kept] [fixture:
 er/accessibility-statements/blank-line-run-kept] [fixture:
@@ -2216,11 +2192,10 @@ at the inline closing edge of a multiline ER description]
 
 A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
-which also says what the released version keeps where the closer goes on the
-line of the directive. Inside a subgraph, the line of the directive itself is
-printed as any other directive line of the block, as above, and the released
-version keeps it where it is written, also at the start or the end of the block,
-which rule 1 does not give.
+which also says what the formatter keeps where the closer goes on the line of
+the directive. Inside a subgraph, the line of the directive itself is printed as
+any other directive line of the block, as above. The formatter keeps it where it
+is written, also at the start or the end of the block.
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
@@ -2270,14 +2245,7 @@ Db does not hold, also in a block without text, as
 of the `accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives the closer that level where the opening `{` stands on the statement's
 line, as Prettier prints the closing line at the level of the line that opens a
-block. A block that holds a directive is another case:
-[flowchart](./flowchart.md#multi-line-values),
-[xychart](./xychart.md#empty-description-blocks), and
-[quadrant](./quadrant.md#empty-description-blocks) keep its contents and line
-breaks, but their documents give that form no reason, and it is a question of
-the list of undecided forms (D34), so their printing gives no form, and the
-released form stays until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+block. A block that holds a directive keeps its contents and line breaks.
 
 [fixture: accessibility-statements/empty-blocks] [fixture:
 accessibility-statements/empty-block-with-directive-or-comment-line] [corpus
@@ -2442,9 +2410,9 @@ accTitle: direction BT
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Rule 1 gives the end of a line the form none, but every version that counts
-draws a description with the spaces or tabs at the end of a line of text
-differently from one without them, so they stay as written (see
+Every version that counts draws a description with the spaces or tabs at the end
+of a line of text differently from one without them, so they stay as written
+(see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -2452,13 +2420,9 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. No rule gives the other whitespace at the end of the last line of
-text, such as a no-break space, a form: Prettier removes it from the end of a
-line in JavaScript and keeps it in YAML and Markdown. The released version drops
-it (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form));
-at the end of another line of text, the figure differs as it does for spaces and
-tabs, so it stays as written.
+without them. The formatter drops the other whitespace at the end of the last
+line of text, such as a no-break space; at the end of another line of text, the
+figure differs as it does for spaces and tabs, so it stays as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:
@@ -2476,9 +2440,8 @@ A comment line, `%%` at the start of a line, stands at the level of the
 statements around it, and its text is kept as written; this diagram has no other
 comment (diagrams/er.md, Comments). The whitespace at the start of the text of a
 comment and the runs of whitespace inside it stay as written:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-comment as written but for the whitespace at the end of its line, as Prettier
-prints `//    spaced   text` as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.
@@ -2568,16 +2531,13 @@ directive stands after its space and touches the unit that follows it. This
 holds where no other rule keeps the layout as written: a directive that is not
 closed, below, and a line that a comment region joins, see
 [Multi-line statements](#multi-line-statements). A gap that holds U+2028 or
-U+2029 is not a gap that is printed so: class, sequence, state, and flowchart
-keep it as written, and no precedent gives a form that ER prints for it except
-where ER keeps the gap as written too, so the forms that the released version
-prints stay until they are decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-In a relationship, where no space or tab comes before the character, it stays
-and the directive stands after one space and touches the unit that follows it,
-whichever other whitespace character comes before it (a no-break space, U+1680,
-U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF; mermaid.js rejects a
-vertical tab and a form feed there, which are `invalid` units of the
+U+2029 is printed with one space, no added space, or line breaks, or kept as
+written, as described below. In a relationship, where no space or tab comes
+before the character, it stays and the directive stands after one space and
+touches the unit that follows it, whichever other whitespace character comes
+before it (a no-break space, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
+or U+FEFF; mermaid.js rejects a vertical tab and a form feed there, which are
+`invalid` units of the
 [statement context](../../spec/docs/diagrams/er.md#units-and-contexts)); where a
 space or tab comes before it, the gap stays as written. In an attribute (`int`,
 U+2029, `%%{x}%%`, a space, and `a` are printed `int`, U+2029, a space, and
@@ -2594,23 +2554,23 @@ and `B : y`, a space, U+2028, `%%{x}%%`, and `z` with the U+2028 alone on the
 second line and `%%{x}%% z` on the third. Where nothing but directives and a
 comment follow the U+2028 or U+2029, the line stays as written. At the other
 places of a statement, where no whitespace comes before the U+2028 or U+2029 and
-spaces follow the directive, four forms are printed: no precedent gives the
-first three, and rule 2 gives the fourth. Between an entity and the `{` of its
-attributes, between the name of a `style`, a `classDef`, or a `class` statement
-and what follows it, between the name of a relationship and its colon, and
-between the name of an attribute and its key or its comment, the character stays
-and the directive stands after one space and touches the unit that follows it,
-as in a relationship. Between an entity and its alias, between an entity and its
-CSS class, and between the name of a subgraph and its title, the character
-stays, the spaces after the directive are left out, and the directive touches
-the unit that follows it. Between two entities on a line, after the colons of a
-CSS class, between `title` and its text, and between the colon of a relationship
-and its label, the character ends the line, and the directive and the text after
-it stand on the next line. The fourth form is after `direction`, after the colon
-of `accTitle`, and after the keyword of a `style` or a `classDef` statement,
-where the gap stays as written: rule 2 gives that form, since
-[flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or U+2029
-at these places as written. The other places are not stated here.
+spaces follow the directive, four forms are printed; rule 2 gives the fourth.
+Between an entity and the `{` of its attributes, between the name of a `style`,
+a `classDef`, or a `class` statement and what follows it, between the name of a
+relationship and its colon, and between the name of an attribute and its key or
+its comment, the character stays and the directive stands after one space and
+touches the unit that follows it, as in a relationship. Between an entity and
+its alias, between an entity and its CSS class, and between the name of a
+subgraph and its title, the character stays, the spaces after the directive are
+left out, and the directive touches the unit that follows it. Between two
+entities on a line, after the colons of a CSS class, between `title` and its
+text, and between the colon of a relationship and its label, the character ends
+the line, and the directive and the text after it stand on the next line. The
+fourth form is after `direction`, after the colon of `accTitle`, and after the
+keyword of a `style` or a `classDef` statement, where the gap stays as written:
+rule 2 gives that form, since [flowchart](./flowchart.md#directives) keeps a gap
+that holds U+2028 or U+2029 at these places as written. The other places are not
+stated here.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
@@ -3132,7 +3092,7 @@ written, and the statement keeps its styles as written.
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-unit-kept]
 
 Where a `#` is present but the line rule does not apply, the `;` stays: `#f00;`
-is an entity, so removing its terminator changes the Db.
+is an entity, so removing its terminator changes the drawing.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
@@ -3205,9 +3165,7 @@ after them. The `;` is handled as follows.
   `;` stays only where whitespace that is no space, tab, vertical tab, or form
   feed stands between the character and the `;` on the line of the style.
   Otherwise it is dropped with the character, as it is where a statement or the
-  end of the text follows without a comment line. A vertical tab and a form feed
-  that stand after the U+2028 or U+2029 are no text of the style in the Db of an
-  ER diagram, which is why they are no reason to keep the `;`.
+  end of the text follows without a comment line.
 
 So wherever the `;` is dropped, the U+2028 or U+2029 before it is dropped with
 it, also where other whitespace stands between them, and the statement is
@@ -3739,11 +3697,7 @@ class definition]
 
 Of an entity with a nonempty attribute block over several lines, what is printed
 as written is the line that opens the block, with what follows the `{` on it,
-and the lines that an attribute that starts there goes on over; though
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) moves
-the first attribute off the opening line, as
-[state](./state.md#composite-states) splits a nonempty body into lines, the
-released version does not print that form.
+and the lines that an attribute that starts there goes on over.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the later
 attributes one level deeper than the statement's line and the separate `}` at
 that line's level, as Prettier prints the lines inside a block. The attributes
@@ -3799,10 +3753,7 @@ An entity that stands after another statement on that line, or after a name that
 the line goes on with, is printed so too: the line up to its `{` is printed as
 written, with the gap before it, and its attributes and its `}` stand as those
 of any entity, unless its `}` stands on a line that stays as written, which
-stays with the block, as it does for an entity that starts the line;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before the `{` that opens the block, which the released version does not print
-on such a line.
+stays with the block, as it does for an entity that starts the line.
 
 [test: an attribute block of an entity that follows another entity on the line,
 after a comment line after U+2028] [test: an attribute block of an entity after
