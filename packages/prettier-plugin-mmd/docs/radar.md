@@ -2322,9 +2322,12 @@ the line gives the diagram its one title or description, so none stands before
 it and one follows (step 2 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is), and the row of
 its table for the title and the description of a diagram). Empty values end at
-the colon; never join a next-line value. Consistent outer spacing does not
-rewrite internal text, except that a run of spaces and tabs inside the value of
-an `accDescr` is printed as one space (see
+the colon; where nothing follows the colon on its line,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no spaces or
+tabs after it, as it leaves none at the end of a line (`a = 1;` and three spaces
+is printed `a = 1;`); never join a next-line value. Consistent outer spacing
+does not rewrite internal text, except that a run of spaces and tabs inside the
+value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle` stays as written, since the browser shows it as a
 tooltip. Braces after a colon remain line text. A `;` after the text of a title
