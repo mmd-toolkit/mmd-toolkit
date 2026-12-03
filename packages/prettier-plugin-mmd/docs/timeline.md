@@ -1000,6 +1000,8 @@ header-and-direction/description-block-then-block-on-the-header-line-kept]
 [fixture:
 header-and-direction/description-block-then-semicolon-on-the-header-line-kept]
 [fixture:
+header-and-direction/description-block-then-semicolon-and-comment-on-the-header-line-kept]
+[fixture:
 header-and-direction/description-block-then-comment-on-the-header-line-formatted]
 [fixture:
 header-and-direction/description-block-directive-beside-the-braces-on-the-header-line-kept]
