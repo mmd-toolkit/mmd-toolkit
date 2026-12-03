@@ -415,9 +415,11 @@ ASCII の英字、数字、`_` からなり、
 `include` と `extend` は、大文字小文字を問いません。
 `allowmixing`、`newpage`、`package`、`rectangle`、`skinparam` は、
 文法が文の先頭の名前として拒否する語であり、大文字小文字を問いません。
+文の先頭の `package` の引用符を外した形は、12.0.0 と 12.3.0 が拒否します。
 したがって、`"Alice"`、`"1a"`、`"td"`、`"Package2"` は引用符を外し、`"a b"`、
 `"a-b"`、`"日本語"`、`"actor"`、`"Extend"`、`"TD"`、`"package"`、
 `"accTitle"` は引用符を保ちます。
+文の先頭の `"package"` の引用符を外した形は、12.0.0 と 12.3.0 が拒否します。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 
@@ -430,8 +432,8 @@ actor または use case の丸括弧内のラベル、id がある systemBounda
 mermaid.js のドキュメントで引用符付きと引用符なしの回数を比べると、
 actor のラベルは 12 対 1、usecase のラベルは 27 対 1、境界のタイトルは 2 対 0、
 分割した関連のラベルは 3 対 1、note のラベルは 1 対 0 です。
-バッククォートで始まるラベルは、
-引用符とバッククォートが markdown 文字列を開始するため、書かれたままにします。
+バッククォートで始まるラベルは、書かれたままにします。
+これを二重引用符で囲んだ形は、12.0.0 と 12.3.0 が拒否するためです。
 use case の角括弧内のラベルは、ASCII の英字、数字、
 `_` からなる語が空白 1 つずつで区切られている場合に、引用符なしで印字します。
 `Panel["Display"]` は `Panel[Display]` と印字し、
@@ -454,10 +456,8 @@ mermaid.js のドキュメントでは、メタデータのキーを 16 回、ty
 animation の値を 2 回、引用符なしで書き、引用符付きでは書いていません。
 icon の値は引用符付きで 2 回書き、引用符なしでは書いていません。
 `"fa:user"` のような、語ではないスカラーはそのままにします。
-`"fa:user"` のようなスカラーの引用符は、固有のメタデータの文法が id、
-通常の文字列、真偽値だけを許し、コロンを引用符のない id に含められないため、
-保ちます。
-`icon:fa:user` は拒否されます。
+`"fa:user"` のようなスカラーは引用符を保ちます。
+その引用符を外した形は、12.0.0 と 12.3.0 が拒否するためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -883,7 +883,7 @@ usecase-beta
 `@{` は一つの開始記号として接したままです。
 `@ {` は拒否されるためです。
 キー、コロン、値の間には改行を入れません。
-改行は一つのプロパティを分けられないためです。
+コロンと値の間に物理改行を入れた形は、12.0.0 と 12.3.0 が拒否するためです。
 
 [fixture: native-metadata/metadata-key-multiline-directive]
 [fixture: native-metadata/metadata-scalar-multiline-directive]
@@ -1114,7 +1114,8 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-閉じていないディレクティブの後の `;` は、その停止位置を保つために残します。
+閉じていないディレクティブの後の `;` は残します。
+これを除くと、12.0.0 と 12.3.0 で図が変わるためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
@@ -1554,8 +1555,9 @@ LS と PS を越えて LF または EOF まで続きます。
 固有の文末コメントはなく、許される行内のパーセント文字は、ラベル、note、CSS、
 アクセシビリティの内容のままです。
 共通のコメント領域はすべての文脈で先に適用されます。
-隠れた後続部分、結合、継続列を保ち、
-文字を露出させたり値に字下げを加えたりしません。
+隠れた後続部分、結合、継続列を保ちます。
+markdown ラベルの中で隠れたコメント行とその継続行を結合した形は、
+12.0.0 と 12.3.0 が拒否するためです。
 Agentflow のサイズによる分岐は適用しません。
 
 [fixture: comments/comments-align] [fixture: comments/comments-bare]
@@ -1658,8 +1660,8 @@ markdown、JSON、ディレクティブ、共通領域の継続を保ちます�
 通常の文字列とステレオタイプに物理改行を足しません。
 usecase は行指向なので、構造としての改行は関係を拒否させることがあります。
 `A-->` の次の行に `B` を置いた入力は拒否され、
-`LongSource-->LongTarget` を小さな `printWidth` で折り返すと、
-受理される入力が拒否される入力になります。
+`LongSource-->LongTarget` の矢印の後ろに物理改行を入れた形は、
+12.0.0 と 12.3.0 が拒否します。
 markdown 文字列、JSON、説明ブロックは、値の文字として実際の改行を持てます。
 説明本文の列は [方向とアクセシビリティ](#direction-and-accessibility)
 に従います。
@@ -1799,8 +1801,10 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 コメント行の次の行に文か `;` があるときは、ディレクティブが前にあっても、
 文は書かれたままにします。
 その行に空白があるときも同じです。
-ディレクティブの前、後、ディレクティブの間の空白と、空白だけの行の空白は、
-文のテキストに含まれるからです。
+ディレクティブの前、後、ディレクティブの間の空白と、
+空白だけの行の空白も保ちます。
+保った U+2028 を LF に置き換えると、
+12.0.0 と 12.3.0 でアクセシビリティのテキストが変わるためです。
 
 [test: usecase: U+2028, a comment, and an empty line after the text of an accTitle line]
 [test: usecase: U+2028, a directive, a comment, and an empty line after the text of an accTitle line]

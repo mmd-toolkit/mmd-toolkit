@@ -4654,6 +4654,12 @@ sequence 図の box と rect の色（色関数のコンマは後述）、
 treemap の `classDef` も同じく小文字で印字します。
 対象にする版は、
 `classDef zz color:#ABC` と `classDef zz color:#abc` を同じに描きます。
+[決まり 3](./printed-form.ja.md#3-綴り)は、
+ここでも 16 進数の色を小文字にします。
+文書の例は、小文字の英字を含む色を 64 個書き、
+大文字や混在で書いたものはありません。
+`classDef zz color:#ABC` は `classDef zz color: #abc` と印字します。
+Prettier も、CSS の値 `color:#ABC` を `color: #abc` と印字します。
 class 図の `classDef` は、例が数えていても、色を書かれたまま残します。
 対象にする版に、そこに `classDef` を持たず、
 語をクラスのテキストとして描くものがあり、
@@ -6806,11 +6812,16 @@ treeView のノードの名前は、例では引用符なしが 58 回、引用�
 `text: a b` と印字し、象限チャートの `quadrant-2 "c d"` と、
 architecture 図の `service s(server)["a b"]` も同じように印字します。
 `white-space` を含む図のテキストなど、書かれたまま残すテキストは、
-書かれた形で判定し、タブがあれば引用符を残します。
+書かれた形で判定し、タブがあり、
+角括弧のようにテキストを囲む 1 対の記号がなければ、
+引用符を残します（理由は
+[3. 綴り](./printed-form.ja.md#3-綴り)に書いています）。
 
 [fixture: requirement/fields/string-values-tabs-collapsed]
 [fixture: requirement/fields/string-values-tabs-kept-with-white-space]
 [fixture: quadrant/quotes/strings-runs-collapsed]
+[fixture: quadrant/quotes/strings-tabs-kept-with-white-space]
+[fixture: flowchart/quotes/subgraph-names-tabs-kept-with-white-space]
 [fixture: architecture/quotes/labels-with-runs-without-quotes]
 
 `#` か `%` が後に続く文字列は、どの図種でも引用符を残します。
@@ -7482,6 +7493,8 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 終端の `;` の単位も削除します。
 treemap の `classDef` 文は、style があり同じ条件のとき、
 `#` の有無にかかわらず終端の `;` の単位を削除します。
+[決まり 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+[flowchart](./flowchart.ja.md#セミコロン)が、文末の `;` を削除するためです。
 `fill: #f00;` のように style の中にある `;` は、
 除くと対象にするどの版でも図が変わるため、残します。
 
