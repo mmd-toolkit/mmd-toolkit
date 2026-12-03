@@ -127,8 +127,7 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 
 `}` は、同じ行の後ろに行の規則が無視する `;` が続く場合、
 最後の文の行に残します（`state "style:#x" as S { B --> C };`）。
-`}` の前で改行すると、`;` が無視される理由となるテキストから切り離され、
-mermaid.js がそれを状態として読むためです。
+`}` の前で改行すると、対象にするどの版でも図が変わるためです。
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
 
@@ -193,6 +192,8 @@ stateDiagram-v2
 ```
 
 `{` の直前の `%%` は、`{` まで書かれたまま残します。
+直前の `state X` の行に結ぶと、12.0.0、12.3.0 で図が変わり、10.9.8、
+11.7.0 は変更後の形を拒否します。
 `state X` の次の行の `%%{}` は、
 mermaid.js が読まない `%%` を持つ X の本体を開きます。
 一方、1 行の `state X %%{}` は、X と、空の本体を持つ複合状態 `%%` です。
@@ -209,8 +210,8 @@ mermaid.js が読まない `%%` を持つ X の本体を開きます。
 [fixture: composite-states/empty-block-before-body-kept]
 
 mermaid.js が無視する、`{` の前の `state` も、書かれたまま残します。
-`state "d" as A` の次の行の `state {` では id は `A` ですが、
-1 行に書くと id は `A state` になるからです。
+`state "d" as A` と次の `state {` の行を結ぶと、
+対象にするどの版でも SVG が変わるからです。
 
 [fixture: composite-states/ignored-state-before-body-kept]
 [corpus fixture: state/gram-ignored-state-before-alias-body-next-line]
@@ -280,12 +281,14 @@ accDescr {}{
 ```
 
 `state` の名前の後に続く文は、`{` を含むときは、書かれた行のまま残します。
+`{` を名前の行に結ぶ形を、11.17.2、12.0.0、12.3.0 が拒否するためです。
 状態の文脈は、名前、その後の改行、次の行の `{` までを、
 `{` の前の 2 つの名前として読み、mermaid.js はそれを拒否するからです。
 `state foo` に `state B {` の行が続くと拒否されますが、
 `state B` に `{` の行が続くと受理されます。
-そのため、`{` はその名前の行に移さず、id を次の行に書いたノートの行も、
-書かれたまま残します。
+11.17.2、12.0.0、12.3.0 が結んだ形を拒否するので、
+`{` はその名前の行に移しません。
+id を次の行に書いたノートの行も、書かれたまま残します。
 
 [fixture: composite-states/brace-after-state-name-kept]
 
@@ -680,10 +683,9 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 このコンマを Prettier が CSS のコンマに置く空白と同じにします。
 `font-family:a\,b ,c` は `font-family: a\, b, c;` と印字します。
-バックスラッシュの後で `:` の前にある空白は、
-除くと `:` がエスケープされるので残します。
+バックスラッシュの後で `:` の前にある空白は残します。
 その空白の後ろの空白は除きます。
-名前の末尾でエスケープされた空白は、名前の一部なので残します。
+名前の末尾でエスケープされた空白は残します。
 キーの `:` の前の余分な空白は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
 
@@ -721,7 +723,8 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 [test: U+2029 after the comma of a state classDef statement]
 
 `""` の前に空白が書かれているかどうかは保ちます。
-`state x"" {` は複合状態 `x""` で、`state x "" {` は複合状態 `x` だからです。
+`state x"" {` の `""` の前に空白を足すと、
+対象にするどの版でも図が変わるからです。
 
 [fixture: whitespace-between-tokens/quotes-before-brace-kept]
 
@@ -777,9 +780,14 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 `,` の前に空白が書かれていると、そこで id が終わり、残りがクラス名になります。
 `class A ,B c` は状態 `A` とクラス `,B c` です。
 その形は、`,` の後ろの空白も含めて、書かれたまま残します。
+`class A ,B c` の `,` の前の空白を除くと、対象にするどの版でも図が変わります。
+`,` の後ろに空白を足すと、
+状態 `A` の class 属性が `,B` の代わりに `,` と `B` の 2 つの class
+を並べるので、対象にするどの版でも SVG が変わります。
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept]
 [fixture: whitespace-between-tokens/comma-kept]
+[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-kept]
 
 `,` の後ろの改行は結ぶので、
 `class A,` と次の行の `B c` は `class A, B c` になります。
@@ -991,7 +999,7 @@ stateDiagram-v2
 
 キーワードと同じつづりのクラスの後の説明の `:` は、接したまま残します。
 `A:::style:x` は `A:::style: x` になります。
-`:` の前に空白があると、キーワードが文を始めるからです。
+`:` の前に空白がある形は、11.7.0、11.17.2、12.0.0、12.3.0 が拒否するからです。
 
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
@@ -1025,12 +1033,6 @@ stateDiagram-v2
 `"stateDiagram-v2\n  A: x: \n  A --> B : y:  \n"` と印字します（fixture は、
 [フォルダー](../tests/fixtures/state/descriptions-and-labels)の `blank-kept` と
 `ending-colon-kept` です）。
-空白を残すのは、対象にするすべての版が、
-直接 `:` で終わる説明や遷移のラベルを拒否するためです。
-空白を除いた同じテキストは、11.17.2、12.0.0、
-12.3.0 が拒否します（10.9.8 と 11.7.0 は両方の形を拒否します）。
-`A :` だけの形は 5 つの版すべてが拒否しますが、
-コロンの後に空白がある `A :` は拒否しません。
 
 入力
 ([descriptions-and-labels/spaced-input.mmd](../tests/fixtures/state/descriptions-and-labels/spaced-input.mmd)):
@@ -1199,6 +1201,8 @@ Marked が段落の文字どおりの続きとして読む記号の行も、対�
 内容のある各行の行頭の ASCII 空白とタブを除いた入力本文で判定します。
 リストや下線で示す見出しなど、対応する段落以外の構文が現れる場合は、
 後続の余白を保ちます。
+リストの後続の余白をそろえると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります。
 
 [fixture: notes/markdown-unordered-list-kept]
 [fixture: notes/markdown-ordered-list-kept]
@@ -1773,8 +1777,7 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/style-read-as-description-kept]
 [fixture: colors/style-read-as-description-kept-v1]
 
-16 進数の色の直後に行規則が無視しない `;` がある場合、その色は実体なので、
-大文字と小文字を保ちます。
+16 進数の色の直後に行規則が無視しない `;` がある場合、大文字と小文字を保ちます。
 `classDef k fill: #F9F;` と `classDef k fill:#F9F;;` は `#F9F` を保ちます。
 その `;` の後に指令と行規則が無視する別の `;` が続き、
 後の `;` の後に何もない場合も、スペースや改ページが続く場合も同じです。
@@ -2064,7 +2067,8 @@ Db も別のスタイルを持ちます。
 [fixture: semicolons-at-the-end-of-a-style-statement/no-style-spacing]
 [corpus fixture: state/lex-style-without-styles]
 
-`A --> B;` などの遷移のセミコロンは、id の文字なので保ちます。
+`A --> B;` などの遷移のセミコロンは、
+除くと対象にするどの版でも図が変わるので保ちます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
@@ -2077,7 +2081,8 @@ Db も別のスタイルを持ちます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-無視される `;` が別の `;` の隣にある場合は、行の規則の選択を保つために残します。
+無視される `;` が別の `;` の隣にある場合は、
+除くと対象にするどの版でも図が変わるので残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -2104,7 +2109,7 @@ Prettier が `x=a; /*c*/` を `x = a; /*c*/` と印字する形です。
 スタイルがすべて空の文（`style A ,%%{init: {}}%%` など）には、
 `;` が終わらせるスタイルのテキストがないので、通常どおり整形し、
 ディレクティブも残します。
-カンマの後の `;` は、それだけで 1 つのスタイルになるためです（詳しくは、
+カンマの後に `;` を足すと、10.9.8 で図が変わるためです（詳しくは、
 [木](../../spec/docs/ast/state.ja.md#stateclassdefstatement)を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]

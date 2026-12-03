@@ -123,8 +123,7 @@ composite-states/split-directive-in-body]
 
 The `}` stays on the line of the last statement where a `;` that the line rule
 ignores follows it on the line (`state "style:#x" as S { B --> C };`): a line
-break before the `}` would part the `;` from the text that makes it ignored, and
-mermaid.js reads it as a state.
+break before the `}` changes the drawing in every version that counts.
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
 
@@ -188,10 +187,12 @@ stateDiagram-v2
   state "d" as E { }
 ```
 
-A `%%` right before a `{` is kept as written up to the `{`. `state X` followed
-by a line `%%{}` opens a body of X, with a `%%` that mermaid.js does not read,
-while `state X %%{}` on one line is X and the composite state `%%` with an empty
-body; and `%%` followed by a space is a comment.
+A `%%` right before a `{` is kept as written up to the `{`, since joining it to
+the preceding `state X` line changes the drawing in 12.0.0 and 12.3.0; 10.9.8
+and 11.7.0 reject the joined form. `state X` followed by a line `%%{}` opens a
+body of X, with a `%%` that mermaid.js does not read, while `state X %%{}` on
+one line is X and the composite state `%%` with an empty body; and `%%` followed
+by a space is a comment.
 
 [fixture: composite-states/percent-before-body-kept] [fixture:
 composite-states/percent-space-brace-comment]
@@ -203,8 +204,8 @@ id is `A accDescr {}`, and mermaid.js rejects the body.
 [fixture: composite-states/empty-block-before-body-kept]
 
 A `state` before a `{`, which mermaid.js ignores, is kept as written too:
-`state "d" as A` followed by a line `state {` has the id `A`, while written on
-one line the id is `A state`.
+joining `state "d" as A` and the following `state {` line changes the SVG in
+every version that counts.
 
 [fixture: composite-states/ignored-state-before-body-kept] [corpus fixture:
 state/gram-ignored-state-before-alias-body-next-line]
@@ -273,12 +274,14 @@ accDescr {}{
   }
 ```
 
-A statement that follows a `state` name keeps its lines where it holds a `{`.
-The state context reads the name, the line feeds after it, and the next line up
-to its `{` as two names before a `{`, and mermaid.js rejects them: `state foo`
-followed by a line `state B {` is rejected, while `state B` followed by a line
-`{` is accepted. So the `{` is not moved to the line of its name there, and the
-lines of a note whose id is written on the next line stay as written.
+A statement that follows a `state` name keeps its lines where it holds a `{`,
+since joining the `{` to the line of its name is rejected in 11.17.2, 12.0.0,
+and 12.3.0. The state context reads the name, the line feeds after it, and the
+next line up to its `{` as two names before a `{`, and mermaid.js rejects them:
+`state foo` followed by a line `state B {` is rejected, while `state B` followed
+by a line `{` is accepted. The `{` is not moved to the line of its name there
+because 11.17.2, 12.0.0, and 12.3.0 reject the joined form, and the lines of a
+note whose id is written on the next line stay as written.
 
 [fixture: composite-states/brace-after-state-name-kept]
 
@@ -642,11 +645,10 @@ A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces this comma as
 Prettier spaces a CSS comma: `font-family:a\,b ,c` is printed
-`font-family: a\, b, c;`. A space after a backslash before the `:` stays, since
-taking it away would escape the `:`, and the whitespace after that space goes.
-An escaped space at the end of a style name belongs to the name, so it stays.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes any further
-whitespace before the key colon.
+`font-family: a\, b, c;`. A space after a backslash before the `:` stays, and
+the whitespace after that space goes. An escaped space at the end of a style
+name stays. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
+any further whitespace before the key colon.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 
@@ -679,8 +681,8 @@ A U+2028 or U+2029 among the styles stays where it is.
 [test: U+2028 before the comma of a state classDef statement] [test: U+2029
 after the comma of a state classDef statement]
 
-Whether whitespace is written before a `""` is kept: `state x"" {` is the
-composite state `x""`, and `state x "" {` the composite state `x`.
+Whether whitespace is written before a `""` is kept: adding a space before the
+`""` of `state x"" {` changes the drawing in every version that counts.
 
 [fixture: whitespace-between-tokens/quotes-before-brace-kept]
 
@@ -731,10 +733,15 @@ which is the form printed.
 
 Whitespace written before a `,` ends the ids, and what follows is the name of
 the class: `class A ,B c` is the state `A` with the class `,B c`. Those forms
-stay as written, with the whitespace after the `,`.
+stay as written, with the whitespace after the `,`; removing the whitespace
+before the `,` of `class A ,B c` changes the drawing in every version that
+counts, and adding a space after its `,` changes the SVG in every version that
+counts, since the class attribute of the state `A` then lists the classes `,`
+and `B` in place of `,B`.
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept] [fixture:
-whitespace-between-tokens/comma-kept]
+whitespace-between-tokens/comma-kept] [fixture:
+whitespace-between-tokens/class-ids-spaces-after-comma-kept]
 
 A line break after the `,` is joined, so `class A,` and `B c` on the next line
 are printed `class A, B c`, and a directive before the `,` does not change that:
@@ -927,8 +934,8 @@ directive: `A %%{init: {}}%%: x` becomes `A%%{init: {}}%%: x`.
 descriptions-and-labels/directive-between-id-and-colon]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
-`A:::style:x` becomes `A:::style: x`, because a space before the `:` would let
-the keyword start a statement.
+`A:::style:x` becomes `A:::style: x`, because 11.7.0, 11.17.2, 12.0.0, and
+12.3.0 reject the form with a space before the `:`.
 
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
@@ -958,11 +965,7 @@ in which `\n` is a line break: `"stateDiagram-v2\nA : \n"` is printed as
 `"stateDiagram-v2\n  A : \n"`, and `"stateDiagram-v2\nA : x: \nA-->B:y:  \n"` as
 `"stateDiagram-v2\n  A: x: \n  A --> B : y:  \n"` (the fixtures are in the
 [folder](../tests/fixtures/state/descriptions-and-labels): `blank-kept` and
-`ending-colon-kept`). The spaces stay because every version that counts rejects
-a description or a transition label that ends directly with `:`: the same text
-without the spaces is rejected in 11.17.2, 12.0.0, and 12.3.0 (10.9.8 and 11.7.0
-reject both forms), and `A :` alone is rejected in all five versions while `A :`
-with a space after the colon is not.
+`ending-colon-kept`).
 
 Input
 ([descriptions-and-labels/spaced-input.mmd](../tests/fixtures/state/descriptions-and-labels/spaced-input.mmd)):
@@ -1116,7 +1119,8 @@ configured body indentation has at least four spaces. Markers that Marked reads
 as literal paragraph continuations may then align. With fewer than four spaces,
 check the input content after removing each content line's leading ASCII-space
 and tab padding. Preserve later margins if this exposes a list, a setext
-heading, or another form outside the supported paragraph.
+heading, or another form outside the supported paragraph: aligning the later
+margins of the list changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: notes/markdown-unordered-list-kept] [fixture:
 notes/markdown-ordered-list-kept] [fixture:
@@ -1664,10 +1668,10 @@ the `classDef` statement follows the color rule above.
 colors/style-read-as-description-kept-v1]
 
 A hexadecimal color immediately followed by a `;` that the line rule does not
-ignore forms an entity and keeps its case: `classDef k fill: #F9F;` and
-`classDef k fill:#F9F;;` keep `#F9F`. The `;` may stand before a directive and a
-later `;` that the line rule ignores, whether nothing, a space, or a form feed
-follows that later `;`: `classDef k fill:#F9F;%%{init: {}}%%;` keeps `#F9F`.
+ignore keeps its case: `classDef k fill: #F9F;` and `classDef k fill:#F9F;;`
+keep `#F9F`. The `;` may stand before a directive and a later `;` that the line
+rule ignores, whether nothing, a space, or a form feed follows that later `;`:
+`classDef k fill:#F9F;%%{init: {}}%%;` keeps `#F9F`.
 
 [fixture: colors/kept-entity-classdef] [fixture:
 colors/kept-entity-classdef-multiple] [fixture: colors/kept-entity-style]
@@ -1938,7 +1942,8 @@ whitespace follows the usual layout.
 [fixture: semicolons-at-the-end-of-a-style-statement/no-style-spacing] [corpus
 fixture: state/lex-style-without-styles]
 
-A transition such as `A --> B;` keeps its semicolon, which is part of its id.
+A transition such as `A --> B;` keeps its semicolon, since removing it changes
+the drawing in every version that counts.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
@@ -1951,7 +1956,8 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept to preserve the line rule's selection.
+An ignored `;` beside another `;` is kept, since removing it changes the drawing
+in every version that counts.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -1978,7 +1984,7 @@ semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
 A statement whose styles are all empty, such as `style A ,%%{init: {}}%%`, has
 no style text that a `;` could end, so it formats as usual and keeps its
-directive: a `;` after the comma would be a style of its own (see
+directive: adding a `;` after the comma changes the drawing in 10.9.8 (see
 [StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]
