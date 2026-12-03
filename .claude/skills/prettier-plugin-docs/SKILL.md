@@ -104,6 +104,14 @@ The wrong forms of this section are listed in
   arguments, tooltips, accessibility texts) or because a version that counts
   rejects the other form. A difference of the Db alone is no reason. Wrong: "the
   Db of 12.3.0 holds it", given as the reason to keep an agentflow `end;;`.
+- An accessibility text differs only where what reaches a reader differs: the
+  accessible name and description that the browser computes from the `<title>`
+  and the `<desc>` of the SVG, which trims their ends and collapses runs of
+  whitespace, and the text of the `<title>`, which the browser shows as a
+  tooltip. Both forms are drawn in every version that counts and read from
+  Chromium's accessibility tree. Wrong: "leaving out the spaces at the end of a
+  line of an `accDescr` block draws another description", where both forms give
+  the computed description `x y`.
 - A version that rejects both forms, or only the written form, shows no
   difference; a text that draws in neither form gives no reason.
 - A fact about a version outside the versions that count for the diagram type is

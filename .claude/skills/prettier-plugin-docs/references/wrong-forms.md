@@ -35,6 +35,13 @@ Contents:
   difference.
 - A gitGraph `"commit-x"` and a block `<---x` kept for versions outside those
   that count.
+- "Leaving out the spaces and tabs at the end of a line of a description block
+  draws another description in every version that counts", in the rules
+  documents of 25 diagram types and in compatibility.md. The text of the
+  `<desc>` differs, but the description that Chromium computes is `x y` in both
+  forms in every diagram type and version, so these reasons were taken out. A
+  no-break space or a U+3000 there does change the computed description, and a
+  run inside an `accTitle` changes the text that the tooltip shows.
 - A flowchart `TB` judged on the default layout of 12.x only. ELK and dagre are
   both drawn for 12.x.
 - A rule 1 reason for a U+2028 or a no-break space at the end of a comment, and
