@@ -341,14 +341,17 @@ venn-beta
 
 Keywords and operands use one separator; name commas touch the preceding name
 and take one following space, as Prettier prints a comma, where mermaid.js reads
-the list the same. Quoted padding, empty names, source order and repeated
-members stay as written, even where the Db sorts targets. A name is printed with
-or without quotes as [Quotes](#quotes) says, padding inside quotes belongs to
-the name (`" A "` and `"A"` differ in the Db), the Db sorting the targets is no
-permission to reorder the written list, and a repeated member keeps a union's
-arity. Venn reads a list the same with or without spaces beside its commas,
-quoted names included, so, unlike a sankey list, a space after each comma is
-safe. Directives and ignored semicolons override ordinary gap spacing.
+the list the same. This follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
+JavaScript `return  x;` as `return x;` and `f(a,b)` as `f(a, b);`. Quoted
+padding, empty names, source order and repeated members stay as written, even
+where the Db sorts targets. A name is printed with or without quotes as
+[Quotes](#quotes) says, padding inside quotes belongs to the name (`" A "` and
+`"A"` differ in the Db), the Db sorting the targets is no permission to reorder
+the written list, and a repeated member keeps a union's arity. Venn reads a list
+the same with or without spaces beside its commas, quoted names included, so,
+unlike a sankey list, a space after each comma is safe. Directives and ignored
+semicolons override ordinary gap spacing.
 
 [corpus fixture: venn/db-case-distinct-ids] [corpus fixture:
 venn/db-empty-identifiers] [corpus fixture: venn/db-union-repeated-member]

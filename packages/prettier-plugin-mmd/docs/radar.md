@@ -420,8 +420,10 @@ radar-beta
 ### Named entries
 
 Keep authored optional colons. Print `A: 1` with no ordinary space before the
-colon and one after, or `A 1` with one space and no alignment. The "Values that
-follow one another" row of
+colon and one after, or `A 1` with one space and no alignment. The row "The
+colon of a key" of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the spacing of `A: 1`, as Prettier prints JavaScript `x = {A :1};` as
+`x = { A: 1 };`. The "Values that follow one another" row of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the name and value in `A 1`, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`. `North 4` and `North: 4` give the

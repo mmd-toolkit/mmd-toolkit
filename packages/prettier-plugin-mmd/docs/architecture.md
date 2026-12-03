@@ -298,8 +298,11 @@ architecture/lex-title-single-quoted-brackets]
 A label with padding before its quote (`[ "x" ]`) is a bare label in the tree,
 whose text holds the quote, but mermaid.js trims the padding and takes the quote
 off, so it reads `x` as it reads `["x"]` and `[x]`: it is printed like a label
-in quotes, `service padded [ "x" ]` as `service padded[x]`. Fallback
-quote-looking text stays bare; never infer kind from converted text.
+in quotes, `service padded [ "x" ]` as `service padded[x]`. By
+[rule 3](./printed-form.md#3-a-spelling), a plain service label is printed
+without quotes: the examples in the documentation of mermaid.js write 30 service
+labels without quotes and none in quotes. Fallback quote-looking text stays
+bare; never infer kind from converted text.
 
 [fixture: architecture/label-forms/backslash-fallback]
 

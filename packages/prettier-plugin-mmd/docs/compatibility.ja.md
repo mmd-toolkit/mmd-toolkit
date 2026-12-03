@@ -443,6 +443,7 @@ ELK の配置のパッケージのどのリリースも、
 | [Wardley](./wardley.ja.md#セミコロンのラベル)                                                                                         | `Alpha->Beta ;` の後に空白とタブ                                                                                                         | `Alpha->Beta ;`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.14.0、11.17.2、12.0.0、12.3.0 が拒否する                                                                              | [fixture: wardley/semicolon-labels/label-whitespace]                                                                                                                                  |
 | [Wardley](./wardley.ja.md#行末の空白)                                                                                                 | EOF の `Alpha -> Beta;` の後に空白 3 つ                                                                                                  | EOF の `Alpha -> Beta;`                                                   | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.14.0、11.17.2、12.0.0、12.3.0 が拒否する                                                                              | [fixture: wardley/trailing-whitespace/trailing-blank-label-keep]                                                                                                                      |
 | [Wardley](./wardley.ja.md#flow)                                                                                                       | `Alpha+' F G\n\q '>Beta`                                                                                                                 | `Alpha+ ' F G\n\q ' >Beta`                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.14.0 から 12.3.0 がもう一方の形を拒否する                                                                             | [fixture: wardley/flows/flow-padding-escapes]                                                                                                                                         |
+| [Wardley](./compatibility.ja.md#-で囲む文字列)                                                                                        | `+'moving'>`                                                                                                                             | `+"moving">`                                                              | [3](./printed-form.ja.md#3-綴り)                      | 11.14.0、11.17.2、12.0.0、12.3.0 が二重引用符の形を拒否する                                                              | [fixture: wardley/flows/flow-forward]                                                                                                                                                 |
 | [Wardley](./wardley.ja.md#名前と引用)                                                                                                 | `component Alpha  beta` と `component Alpha beta`                                                                                        | 1 つ目の名前の連なりを空白 1 つにした形                                   | なし                                                  | 11.14.0、11.17.2、12.0.0、12.3.0 が component を 2 つでなく 1 つ描く                                                     | [fixture: wardley/names-and-quotes/names-differing-by-a-run]                                                                                                                          |
 | [Wardley](./wardley.ja.md#行末の空白)                                                                                                 | 引用符で囲んだノートの行末の空白とタブ                                                                                                   | それらのない行                                                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 12.3.0 がノートのテキストにそれらを持つ                                                                                  | [fixture: wardley/trailing-whitespace/trailing-string]                                                                                                                                |
 | [Wardley](./compatibility.ja.md#テキストの引用符)                                                                                     | `component "title" [0.3, 0.6]`                                                                                                           | `component title [0.3, 0.6]`                                              | [3](./printed-form.ja.md#3-綴り)                      | 11.14.0、11.17.2、12.0.0、12.3.0 が、引用符のない形を拒否する                                                            | [fixture: wardley/name-boundaries/quoted-title]                                                                                                                                       |
@@ -1247,6 +1248,9 @@ Prettier は CSS の `font-family: a,b` を `font-family: a, b;` と印字しま
 スタイルの語と語の間の空白とタブの連なりは、空白 1 つで印字します（後述）。
 swimlane 図のスタイルでは、語と語の間の空白とタブの連続を、`:` の有無によらず、
 空白 1 つで印字します。
+これは、[規則 1](./printed-form.ja.md#1-記号の横の空白) に従います。
+スタイルの語は次々に並ぶ値であり、
+Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
 [fixture: flowchart/whitespace-between-tokens/style-colon-spaced]
 [fixture: flowchart/whitespace-between-tokens/style-colon-empty-value-kept]
@@ -5425,6 +5429,11 @@ Prettier の `singleQuote` オプションは読みません。
 mermaid.js が別の読み方をする文字（`#35;` などのエンティティ、HTML、
 Markdown 文字列）を含むからです。
 Wardley の flow のラベル（`+'moving'>`）は `'` の間に残します。
+数える版のすべてが、
+[規則 3](./printed-form.ja.md#3-綴り)なら印字する `+"moving">` を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: cynefin/strings/single-quote-sensitive-kept]
 [fixture: gitgraph/quotes/single-quote-sensitive-kept]

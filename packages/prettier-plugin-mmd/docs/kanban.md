@@ -84,7 +84,10 @@ written indentation carries nothing that a reader of the Db keeps, and the
 printer chooses it: a section stands one step deeper than the header, and an
 item two steps deeper, whatever the item's depth was. `kanban`, `      S`,
 `          A`, `             B`, and `      T` print `S` and `T` with 2 spaces,
-and `A` and `B` with 4.
+and `A` and `B` with 4. The header opens a block of sections, and each section
+opens a block of items, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts each block’s
+lines one level deeper, as Prettier prints YAML `a:\n    b: 1` as `a:\n  b: 1`.
 
 [fixture: indentation/sections-and-items] [fixture:
 indentation/written-indentation-dropped] [fixture:
@@ -444,11 +447,17 @@ kanban
 
 A decoration line decorates the node line written last before it, whatever its
 indentation, so its indentation is no part of the Db. The printer puts every
-decoration line at the column of the node line it decorates. In ` S`, `   A`,
-and `::icon(x)` at the first column, the icon decorates `A` and is printed with
-4 characters of indentation, those of an item; after a node line that is
-shallower than the first node, which is an item too, the icon follows that node
-(`    S`, `  A`, and ` ::icon(x)` print `A` and the icon with 4 characters).
+decoration line at the column of the node line it decorates. A decoration line
+is a line inside its section’s block, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts it at the level
+of the node it decorates, as Prettier prints JavaScript `if (a) {\nf();\n}` with
+two spaces before `f();`. In ` S`, `   A`, and `::icon(x)` at the first column,
+the icon decorates `A` and is printed with 4 characters of indentation, those of
+an item; after a node line that is shallower than the first node, which is an
+item too, the icon follows that node (`    S`, `  A`, and ` ::icon(x)` print `A`
+and the icon with 4 characters).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level too,
+as said above.
 
 [fixture: icons-and-classes/aligned] [fixture:
 icons-and-classes/decorations-align] [fixture:

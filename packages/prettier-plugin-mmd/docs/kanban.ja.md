@@ -93,6 +93,10 @@ Db は、ノードごとに、セクションかどうかと、どのセクシ�
 2 段深く置きます。
 `kanban`、`      S`、`          A`、`             B`、`      T` は、
 `S` と `T` を空白 2 つで、`A` と `B` を空白 4 つで印字します。
+ヘッダーはセクションのブロックを開き、各セクションは項目のブロックを開くため、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+各ブロックの行を 1 段深く置きます。
+Prettier が YAML の `a:\n    b: 1` を `a:\n  b: 1` と印字する形です。
 
 [fixture: indentation/sections-and-items]
 [fixture: indentation/written-indentation-dropped]
@@ -473,11 +477,18 @@ kanban
 飾り行は、直前に書かれたノード行を、字下げに関係なく飾るので、
 字下げは Db に入りません。
 印字は、どの飾り行も、飾るノード行の桁に置きます。
+飾り行はセクションのブロック内の行なので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+飾るノードと同じ段に置きます。
+Prettier が JavaScript の `if (a) {\nf();\n}` で、
+`f();` の前に空白 2 つを置く形です。
 ` S`、`   A`、1 桁目の `::icon(x)` では、アイコンは `A` を飾り、
 項目の字下げ 4 文字で印字します。
 最初のノードより浅く、やはり項目であるノード行の後では、
 アイコンはそのノード行に従います（`    S`、`  A`、` ::icon(x)` は、
 `A` とアイコンを字下げ 4 文字で印字します）。
+この段も、上で述べたとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 
 [fixture: icons-and-classes/aligned]
 [fixture: icons-and-classes/decorations-align]
