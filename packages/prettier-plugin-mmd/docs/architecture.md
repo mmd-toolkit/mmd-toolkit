@@ -137,8 +137,7 @@ printed `a(x)`). A quoted text icon is an independent value, so print
 `service a "I" [A]`. Missing optional parts stay absent. Trivia-bearing gaps
 keep their contact. A hidden form that stands before the `(` of an icon keeps
 the gap after it: in `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches the
-hidden form draws the node without its label `A` in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0.
+hidden form draws the node without its label `A` in every version that counts.
 
 [fixture: architecture/global-directives/global-both-separated] [fixture:
 architecture/declaration-spacing/icon-hidden-form-gap-kept]
@@ -539,7 +538,7 @@ end, the side `R` of the service `a`, so no whitespace stands on either side
 is no aligned field. Keep trivia and hidden boundaries instead of tightening
 them. Where a hidden form stands before the colon, as in `a %%{!x}%%  :R`, the
 gap after the hidden form stays as written: a colon that touches the hidden
-form, as in `a %%{!x}%%:R`, is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+form, as in `a %%{!x}%%:R`, is rejected in every version that counts.
 
 [fixture: architecture/port-colons/port-colons-tight] [fixture:
 architecture/port-colons/port-colon-hidden-form-gap-kept]

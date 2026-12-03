@@ -146,8 +146,8 @@ Prettier は、呼び出しの `(` の前にも、添字の `[` の前にも空�
 省略された部品は補いません。
 注釈類のある隙間は接触を保ちます。
 アイコンの `(` の前に隠れた形があるとき、その後の隙間を保ちます。
-`service a  %%{!x}%%  (cloud)[A]` で `(` を隠れた形に接すると、11.7.0、11.17.2、
-12.0.0、12.3.0 で、node がラベル `A` のない図になるためです。
+`service a  %%{!x}%%  (cloud)[A]` で `(` を隠れた形に接すると、
+対象にするどの版でも、node がラベル `A` のない図になるためです。
 
 [fixture: architecture/global-directives/global-both-separated]
 [fixture: architecture/declaration-spacing/icon-hidden-form-gap-kept]
@@ -574,8 +574,8 @@ architecture-beta
 注釈類と隠れた形の境界は詰めずに保ちます。
 コロンの前に隠れた形があるとき（`a %%{!x}%%  :R`）、隠れた形の後の隙間は、
 書かれたまま残します。
-隠れた形にコロンが接する形（`a %%{!x}%%:R`）は、11.7.0、11.17.2、12.0.0、
-12.3.0 で拒否されるためです。
+隠れた形にコロンが接する形（`a %%{!x}%%:R`）は、
+対象にするどの版でも拒否されるためです。
 
 [fixture: architecture/port-colons/port-colons-tight]
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]

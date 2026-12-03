@@ -457,7 +457,7 @@ magnitude. Keep the sign even for -0 and preserve the magnitude spelling. Spaced
 signs can share the Db, but the sign touches its magnitude, as Prettier prints a
 unary minus. Hidden/global trivia between sign and magnitude retain their
 boundary: in `label[-%%{!gap}%% 1,2]`, a magnitude that touches the hidden form
-(`label[-%%{!gap}%%1,2]`) is rejected in 11.14.0, 11.17.2, 12.0.0, and 12.3.0.
+(`label[-%%{!gap}%%1,2]`) is rejected in every version that counts.
 
 [fixture: wardley/hidden-forms/hidden-sign] [fixture:
 wardley/label-offsets/offset-sign-gap]

@@ -245,6 +245,8 @@ The table also names the pinned version where it needs the kept form.
 | [flowchart](./flowchart.md#label-inner-whitespace)                                                                                              | a run of spaces in a long node label                                                                                                                                         | the label with one space                                                         | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the form with one space differently                                                                | [fixture: flowchart/label-inner-whitespace/long-label-run-kept]                                                                                                                       |
 | [flowchart](./flowchart.md#subgraph-header)                                                                                                     | a run of spaces in a long markdown title of a subgraph, as its name or in brackets                                                                                           | the title with one space                                                         | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the form with one space differently                                                        | [fixture: flowchart/subgraph-header/long-markdown-title-runs-kept]                                                                                                                    |
 | [flowchart](./flowchart.md#multi-line-statements)                                                                                               | `style A fill:#F00`, U+2028, and `%% c`, then an empty line or only comment and directive lines                                                                              | the U+2028 left out, and `%% c` on a line of its own                             | [comment line](#a-comment-line-after-u2028-or-u2029)                 | 10.9.8 draws the style otherwise                                                                                                           | [test: a flowchart style that ends with U+2028 before a comment line at the end of the text]                                                                                          |
+| [flowchart](./flowchart.md#data-blocks)                                                                                                         | a U+2028 or U+2029 inside a value of a data block, as in the label of a node                                                                                                 | the U+2028 or U+2029 replaced by a space                                         | none                                                                 | 11.7.0, 11.17.2, 12.0.0, 12.3.0 draw other node text and accessible name, also with `dagre` in 12.0.0, 12.3.0; 10.9.8 rejects both forms   | [test: data blocks: flowchart U+2028 inside a value on one line] [test: data blocks: flowchart U+2029 inside a value on one line]                                                     |
+| [swimlane](./flowchart.md#data-blocks)                                                                                                          | a U+2028 or U+2029 inside a value of a data block, as in the label of a node                                                                                                 | the U+2028 or U+2029 replaced by a space                                         | none                                                                 | 11.16.1, 11.17.2, 12.0.0, 12.3.0 draw other node text and accessible name, also with `dagre` in 12.0.0, 12.3.0                             | [test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]                                                                                                            |
 | [swimlane](./flowchart.md#link-label-form)                                                                                                      | `I -- left\|right --> J` in a swimlane diagram                                                                                                                               | `I -->\|left\|right\| J`                                                         | [3](./printed-form.md#3-a-spelling)                                  | 11.16.1 to 12.3.0 reject the other form                                                                                                    | [fixture: flowchart/link-label-form/swimlane-arrows-to-pipes]                                                                                                                         |
 | [class](./class.md#whitespace-between-tokens)                                                                                                   | `style A fill:#f00,color:white` printed `style A fill: #f00,color: white`                                                                                                    | `style A fill: #f00, color: white`                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 takes the label colour and alignment from a style that starts with `color:` or `text-align:`                                        | [fixture: class/whitespace-between-tokens/style-color-touching-kept]                                                                                                                  |
 | [class](./class.md#labels)                                                                                                                      | `A --> B : ` and `A :  `, a label of only whitespace                                                                                                                         | `A --> B :` and `A :`                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                           | [fixture: class/labels/blank-kept]                                                                                                                                                    |
@@ -9368,21 +9370,21 @@ diagram, the line stays as written because leaving the character out changes the
 drawing in 11.17.2, 12.0.0, and 12.3.0; at the end of the value of a `classDef`
 of a treemap, the line stays as written because the character goes into the
 value and CSS drops the declaration, so that the comment on a line of its own,
-without the character, draws the leaf filled red in 11.8.1, 11.17.2, 12.0.0, and
-12.3.0 where the written form draws it transparent
-(`classDef treemapNode fill: red`, U+2028, and `%% c`). At the end of the value
-of a `style` of a class diagram, the line stays as written because leaving the
-character out changes the SVG in every version that counts with its default
-layout and with `dagre` in 12.0.0 and 12.3.0, which then draw without the style.
-Where mermaid.js reads either character as a node of a treeView diagram, the
-line stays as written because leaving it out changes the drawing in 11.17.2,
-12.0.0, and 12.3.0; after the label in quotes of a relationship of an ER
-diagram, where mermaid.js reads it as an entity, the line stays as written
-because every version that counts rejects the form without it, with its default
-layout and with `dagre` in 12.0.0 and 12.3.0. So does the line where mermaid.js
-rejects the text without it: a title of a treemap that a line of whitespace only
-follows at the end of the text. The value of a `style` of a flowchart keeps it
-as well, since a version that counts draws the style otherwise without it (see
+without the character, draws the leaf filled red in every version that counts
+where the written form draws it transparent (`classDef treemapNode fill: red`,
+U+2028, and `%% c`). At the end of the value of a `style` of a class diagram,
+the line stays as written because leaving the character out changes the SVG in
+every version that counts with its default layout and with `dagre` in 12.0.0 and
+12.3.0, which then draw without the style. Where mermaid.js reads either
+character as a node of a treeView diagram, the line stays as written because
+leaving it out changes the drawing in 11.17.2, 12.0.0, and 12.3.0; after the
+label in quotes of a relationship of an ER diagram, where mermaid.js reads it as
+an entity, the line stays as written because every version that counts rejects
+the form without it, with its default layout and with `dagre` in 12.0.0 and
+12.3.0. So does the line where mermaid.js rejects the text without it: a title
+of a treemap that a line of whitespace only follows at the end of the text. The
+value of a `style` of a flowchart keeps it as well, since a version that counts
+draws the style otherwise without it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
@@ -11403,8 +11405,8 @@ statement, comment, native hidden form and inner gap. They do not join their
 neighbors. In `accDescr { style:#x } r = 2;*4"tail"` followed by a line of a
 `;`, a space before the first `;`, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment after
-something on its line, is rejected in 11.16.1, 11.17.2, 12.0.0, and 12.3.0. A
-removed directive forming a word across lines keeps all those lines.
+something on its line, is rejected in every version that counts. A removed
+directive forming a word across lines keeps all those lines.
 
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/ebnf-word-unclosed-directive-lines] [fixture:

@@ -2956,10 +2956,10 @@ statement `;` beside the block keep their own rules. CRLF and CR follow
 `endOfLine`; U+2028 and U+2029 inside values remain characters. A U+2028 or
 U+2029 inside a value of a data block stays as written. Replacing a U+2028 or
 U+2029 inside a value with a space changes the text of the node in the SVG, and
-its accessible name, in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 for a flowchart and
-in 11.16.1, 11.17.2, 12.0.0, and 12.3.0 for a swimlane diagram, with their
-default layouts and with `dagre` in 12.0.0 and 12.3.0; next to a space it
-changes the drawing too.
+its accessible name, in every version that counts for a swimlane diagram and in
+some of the versions that count for a flowchart; next to a space it changes the
+drawing too (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028] [test:
