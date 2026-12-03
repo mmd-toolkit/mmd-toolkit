@@ -555,8 +555,12 @@ flowchart/data-blocks/one-line-separate-blocks-padded]
 In flowchart, agentflow and kanban, a data block on one line whose line is
 longer than `printWidth` prints on lines, one entry on each, where every entry
 is a simple key and value: only the whitespace, the line breaks and the `,`
-between its entries change, and the characters of the keys and values stay. The
-conditions are in [Data blocks](./flowchart.md#data-blocks).
+between its entries change, and the characters of the keys and values stay. This
+is a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+where the lines read better than the one line. The conditions are in
+[Data blocks](./flowchart.md#data-blocks).
 
 [fixture: flowchart/data-blocks/long-split]
 
