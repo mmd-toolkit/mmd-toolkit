@@ -4165,10 +4165,18 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 flowchart の名前 `"-a"` と `"direction"`、
 swimlane 図の名前 `"-S"` と `"direction"` は、
 [規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を残します。
+`.` を含む名前（`"a.b"`、`"a.b.c"`、`".a"`、`"a."`、`"Group a.b"`）も、
+flowchart と swimlane 図のどちらでも、同じ修正により引用符を残します。
+引用符がないと、点が経路の区切りか余計な記号に見え、引用符は、
+点が名前に属することを示すためです。
+mermaid.js はどちらの形も同じ名前として読みます。
+引用符なしで書かれた `.` を含む名前は、引用符なしのままです。
 
 [fixture: quotes/subgraph-names-that-need-quotes]
 [fixture: quotes/swimlane-name-starting-with-dash]
 [fixture: quotes/swimlane-name-direction]
+[fixture: quotes/subgraph-names-with-dots]
+[fixture: quotes/swimlane-names-with-dots]
 
 `direction` で終わる名前（`"xdirection"`、`"my xdirection"`）は、
 後に何が続いても引用符を残します。
@@ -4189,8 +4197,11 @@ swimlane 図の名前 `"-S"` と `"direction"` は、
 タイトルのあるサブグラフでは、空白 2 文字だけからなる名前も引用符を保ちます。
 そこでは名前が id であり、空白の連なりが異なる 2 つの id は別の id だからです。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-名前の後の `;` やディレクティブは何も取り込まないので、名前は引用符を失います。
+名前の後の `;` やディレクティブは何も取り込まないので、
+引用符なしで印字する名前は、そこでは引用符を失います。
 `subgraph "D"%%{init: {}}%%` は `subgraph D%%{init: {}}%%` と印字します。
+引用符を保つ名前は、そこでも保ちます。
+`subgraph "f.g"%%{init: {}}%%` は書かれたままです。
 
 [fixture: quotes/subgraph-names-without-quotes]
 [fixture: quotes/subgraph-names-with-hyphens]
@@ -4200,6 +4211,8 @@ swimlane 図の名前 `"-S"` と `"direction"` は、
 [fixture: quotes/subgraph-names-next-to-a-direction-line]
 [fixture: quotes/subgraph-names-with-runs-without-quotes]
 [fixture: quotes/subgraph-names-before-a-comment]
+[fixture: quotes/subgraph-names-with-dots]
+[fixture: quotes/swimlane-names-with-dots]
 [fixture: subgraph-header/whitespace-before-block-kept]
 
 形のラベル、リンクのラベル、角括弧の中の subgraph のタイトルも、

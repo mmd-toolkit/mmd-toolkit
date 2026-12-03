@@ -3997,11 +3997,16 @@ markdown string stay as written.
 
 The names `"-a"` and `"direction"` in a flowchart, and `"-S"` and `"direction"`
 in a swimlane diagram, keep their quotes by the correction of
-[rule 3](./printed-form.md#3-a-spelling).
+[rule 3](./printed-form.md#3-a-spelling). So does a name with a `.` (`"a.b"`,
+`"a.b.c"`, `".a"`, `"a."`, `"Group a.b"`), in both: without the quotes, the dot
+looks like the separator of a path or like a stray mark, and the quotes show
+that it belongs to the name. mermaid.js reads both forms as the same name. A
+name with a `.` that is written without quotes stays without them.
 
 [fixture: quotes/subgraph-names-that-need-quotes] [fixture:
 quotes/swimlane-name-starting-with-dash] [fixture:
-quotes/swimlane-name-direction]
+quotes/swimlane-name-direction] [fixture: quotes/subgraph-names-with-dots]
+[fixture: quotes/swimlane-names-with-dots]
 
 A name that ends with `direction`, such as `"xdirection"` or `"my xdirection"`,
 stays in quotes whatever follows it: the lexer reads `direction`, white space (a
@@ -4018,8 +4023,10 @@ without quotes would take the word or the comment into itself, as does a name of
 two spaces in a subgraph that has a title, since there the name is an id, and
 two ids that differ by a run are two ids (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A `;` or a directive after a name takes nothing into it, and the name loses its
-quotes: `subgraph "D"%%{init: {}}%%` is printed `subgraph D%%{init: {}}%%`.
+A `;` or a directive after a name takes nothing into it, so a name that is
+printed without quotes loses them there: `subgraph "D"%%{init: {}}%%` is printed
+`subgraph D%%{init: {}}%%`. A name that keeps its quotes keeps them there too:
+`subgraph "f.g"%%{init: {}}%%` stays as written.
 
 [fixture: quotes/subgraph-names-without-quotes] [fixture:
 quotes/subgraph-names-with-hyphens] [fixture:
@@ -4029,7 +4036,8 @@ quotes/subgraph-names-that-look-like-keywords] [fixture:
 quotes/subgraph-names-next-to-a-direction-line] [fixture:
 quotes/subgraph-names-with-runs-without-quotes] [fixture:
 quotes/subgraph-names-before-a-comment] [fixture:
-subgraph-header/whitespace-before-block-kept]
+quotes/subgraph-names-with-dots] [fixture: quotes/swimlane-names-with-dots]
+[fixture: subgraph-header/whitespace-before-block-kept]
 
 The label of a shape, the label of a link, and the title of a subgraph in
 brackets are printed without quotes in the same way, as the examples write them:

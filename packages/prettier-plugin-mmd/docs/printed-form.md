@@ -547,6 +547,10 @@ text the same without them:
 - its text is the word `direction` where the name of a subgraph stands in a
   flowchart or a swimlane diagram (`subgraph "direction"`). Without the quotes,
   it looks like the direction of the subgraph.
+- its text holds a `.` where the name of a subgraph stands in a flowchart or a
+  swimlane diagram (`subgraph "a.b"`, `subgraph ".a"`, `subgraph "a."`). Without
+  the quotes, the dot looks like the separator of a path or like a stray mark,
+  and the quotes show that it belongs to the name.
 
 This form corrects the form of rule 3, as AGENTS.md (item 4) says of a rule
 whose form reads worse than another form that draws the same. The rules of each
