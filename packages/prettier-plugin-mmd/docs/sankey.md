@@ -129,7 +129,10 @@ commas/spaces-only-value-before-another-record] [fixture:
 commas/spaces-only-value-then-comment-line] [fixture:
 blank-lines/after-a-value-of-spaces-only]
 
-The whitespace at the end of a record is dropped.
+The whitespace at the end of a record is dropped. The
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) row The end of a line
+removes these spaces, as Prettier prints JavaScript `a = 1;   \nc = 2;  \n` as
+`a = 1;\nc = 2;\n`.
 
 [fixture: commas/trailing-whitespace-dropped]
 
@@ -358,13 +361,18 @@ d,e,2
 ### Blank lines
 
 Runs of empty lines become one empty line, and empty lines at the start and the
-end of the body are dropped, also right after the header.
+end of the body are dropped, also right after the header. By
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), blank runs become
+one blank line and body-edge blanks are removed, as Prettier prints Markdown
+`\n\nA\n\n\n\nB\n\n\n` as `A\n\nB\n`.
 
 [fixture: blank-lines/collapsed] [fixture: blank-lines/after-the-header-dropped]
 [fixture: blank-lines/end-of-text-dropped]
 
 The empty lines around comment lines and directive lines are handled in the same
-way.
+way. The same [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+blank-line form applies around comments and directives: Prettier prints Markdown
+`\n\nA\n\n\n\nB\n\n\n` as `A\n\nB\n`.
 
 [fixture: blank-lines/around-comment-lines] [fixture:
 blank-lines/around-directive-lines]

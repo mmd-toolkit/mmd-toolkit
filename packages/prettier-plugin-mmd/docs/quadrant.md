@@ -418,7 +418,9 @@ quadrantChart
 
 A point is printed as `Name: [x, y]`: the `:` touches the name, the `[` has one
 space before it, there is no space after the `[` or before the `]`, and the
-comma has no space before it and one after it. A class name after `:::` touches
+comma has no space before it and one after it. The brackets and comma follow
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
+JavaScript `x = [ 1 ,2 ];` as `x = [1, 2];`. A class name after `:::` touches
 the name and the `:` touches the class name (`A:::c1: [0.3, 0.6]`), whatever
 whitespace was written around them. The name before the `:` and the coordinates
 are kept as written (`0.30` stays `0.30`), apart from the whitespace at their

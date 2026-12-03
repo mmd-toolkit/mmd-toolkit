@@ -12,10 +12,14 @@ output reparsing. Invisible-character examples are escaped test cases.
 An exact lower-case `pie` starts at column one;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between `pie` and a written `showData`, as Prettier prints `return  x` as
-`return x;`. An ordinary inline first statement moves below it. A header at
-column one is easier to find than an indented one. Hidden predecessors of the
-flag retain their position and consumed breaks; moving them below the header is
-rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+`return x;`. An ordinary inline first statement moves below it.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the first statement its line, as
+[sequence](./sequence.md#statements-one-per-line) and
+[ER](./er.md#statements-one-per-line) diagrams move a statement written on the
+line of their header. A header at column one is easier to find than an indented
+one. Hidden predecessors of the flag retain their position and consumed breaks;
+moving them below the header is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent] [fixture:
 pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
@@ -68,15 +72,17 @@ accDescr: direction TB
 ### Statements one per line
 
 Reuse [one statement per line](./xychart.md#statements-one-per-line) as the
-other diagram types do, subject to pie EOL and protected source groups. Keep
-sections and common assignments interleaved in written order, including empty
-description blocks. Swapping two sections changes the drawing in 11.17.2,
-12.0.0, and 12.3.0. Swapping two `title` lines changes the drawing in every
-version that counts. Swapping two `accTitle` lines, two `accDescr` lines, or two
-`accDescr` blocks changes the accessible text in every version that counts. Pie
-has no separator semicolon: semicolons in labels and common values stay text.
-Invalid adjacent statements are handled by the corpus failure path rather than
-repaired.
+other diagram types do, subject to pie EOL and protected source groups.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this placement: [flowchart](./flowchart.md#statements-one-per-line) diagrams
+print each statement on a line of its own. Keep sections and common assignments
+interleaved in written order, including empty description blocks. Swapping two
+sections changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Swapping two
+`title` lines changes the drawing in every version that counts. Swapping two
+`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
+accessible text in every version that counts. Pie has no separator semicolon:
+semicolons in labels and common values stay text. Invalid adjacent statements
+are handled by the corpus failure path rather than repaired.
 
 [fixture: pie/statements-one-per-line/body-lines] [fixture:
 pie/statements-one-per-line/semicolon-values] [fixture:
@@ -834,13 +840,16 @@ After a hidden form consumes LF, keep one spare LF only when a following
 statement needs it: removing that LF before the following statement is rejected
 in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document end use one configured
 final newline; directly after the header remove blank lines, since the header
-needs no EOL before its first statement. Elsewhere apply the ordinary blank-line
-rules after the spare LF: collapse a run to one blank line and clear
-whitespace-only lines. The spare LF meets the grammar. Prettier treats a line
-containing only spaces and tabs as a blank line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) clears those spaces
-and tabs and leaves at most one ordinary blank line after the required spare LF.
-Unicode-only invalid body lines remain corpus failures.
+needs no EOL before its first statement. Prettier prints `a:\n\n\n b: 1\n\n\n`
+in YAML as `a:\n  b: 1\n`, removing blank lines after the opening key and
+leaving one final newline, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps.
+Elsewhere apply the ordinary blank-line rules after the spare LF: collapse a run
+to one blank line and clear whitespace-only lines. The spare LF meets the
+grammar. Prettier treats a line containing only spaces and tabs as a blank line,
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) clears those
+spaces and tabs and leaves at most one ordinary blank line after the required
+spare LF. Unicode-only invalid body lines remain corpus failures.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
@@ -1001,10 +1010,12 @@ saying "The text of a comment, after its mark, is printed as written".
 
 [corpus fixture: pie/review-common-all-whitespace-trim]
 
-Plain block-opener whitespace joins. Native colon gaps remain ASCII: a native
-colon gap takes only ASCII whitespace, and NBSP there is rejected. Invalid
-structural Unicode stays rejected. A leading BOM is handled by Prettier, so byte
-identity is not promised.
+Plain block-opener whitespace joins.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before the `{` that opens a block: Prettier prints `class A{}` as `class A {}`.
+Native colon gaps remain ASCII: a native colon gap takes only ASCII whitespace,
+and NBSP there is rejected. Invalid structural Unicode stays rejected. A leading
+BOM is handled by Prettier, so byte identity is not promised.
 
 [test: pie/line-terminators-and-unicode/eol-cr] [test:
 pie/line-terminators-and-unicode/eol-crlf-hidden] [test:

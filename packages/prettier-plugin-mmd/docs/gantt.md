@@ -39,10 +39,12 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with.
+The indentation written in the input is not kept. Under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), the structure
+determines each level, as Prettier prints `function f(){\na();\n}` with `a();`
+one level inside the function. Whitespace at the start of a line is nothing to
+mermaid.js, so the printer chooses the indentation from the structure alone, and
+one rule per level prints the same text whatever the input was indented with.
 
 [fixture: indentation/written-indentation-dropped]
 
@@ -139,6 +141,10 @@ their line, so nothing follows them on it. The value of `todayMarker` ends at a
 `;` (diagrams/gantt.md, The statement context), and what follows is the next
 statement: `a : 1d#b : 2d` is the tasks `a ` and `#b `. That statement goes to a
 line of its own, with its `#`, which is the first character of its description.
+The following task takes a line of its own under
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[flowchart](./flowchart.md#statements-one-per-line) prints each statement on a
+line of its own; its `#` remains part of its description.
 
 [fixture: statements-one-per-line/setting-then-task-at-hash] [fixture:
 statements-one-per-line/task-data-then-task-at-hash] [fixture:
@@ -150,7 +156,10 @@ A statement that touches the one before it goes to a line of its own as well,
 since mermaid.js reads both the same: the task `-x ` after the header in
 `gantt-x : 1d`, a statement after the `{` of `inclusiveEndDates{ : 1d`, after
 the `}` of an empty description block, and after the `"` of a link or the `)` of
-a call.
+a call. Once mermaid.js has read two statements,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+each its own line, as [flowchart](./flowchart.md#statements-one-per-line) prints
+each statement on a line of its own.
 
 [fixture: statements-one-per-line/header-glued-task] [fixture:
 statements-one-per-line/inclusive-glued-brace-task] [fixture:
@@ -159,7 +168,11 @@ statements-one-per-line/click-glued-task] [fixture:
 statements-one-per-line/call-glued-task]
 
 An empty description block is a statement that changes nothing, wherever a
-statement starts, and stands on a line of its own too.
+statement starts, and stands on a line of its own too. As a statement, an empty
+description block takes this placement under
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[flowchart](./flowchart.md#statements-one-per-line) prints each statement on a
+line of its own.
 
 [fixture: statements-one-per-line/empty-description-block-then-task] [fixture:
 statements-one-per-line/empty-description-blocks-adjacent] [fixture:
@@ -275,7 +288,9 @@ the same start.
 [fixture: blank-lines/collapsed] [fixture: blank-lines/body-edges-dropped]
 [fixture: blank-lines/before-the-header-dropped]
 
-An empty line between statements is kept, as one.
+An empty line between statements is kept, as one. Prettier keeps one blank line
+between statements, as it prints `a();\n\n\nb();` with one blank line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that gap here.
 
 [fixture: blank-lines/between-statements-kept-as-one]
 
@@ -287,6 +302,10 @@ around Gantt comment lines the same limit.
 [fixture: blank-lines/around-comment-lines]
 
 Empty lines around a `section` are kept, as one, and have no whitespace in them.
+Prettier keeps at most one blank line between structural items and leaves it
+empty, as it prints `root:\n a: 1\n\n\n b: 2` in YAML with one empty line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same gaps
+around a section.
 
 [fixture: blank-lines/around-sections]
 
@@ -913,7 +932,10 @@ gantt
 ### Lists
 
 The items of an `includes` or `excludes` statement stand after the keyword and
-one space, however much whitespace was written there.
+one space, however much whitespace was written there. Prettier prints
+`return    x` as `return x;`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between the keyword and its list.
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
@@ -1296,7 +1318,10 @@ gantt
 ### Accessibility statements
 
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
-it; the text has no whitespace at its ends.
+it; the text has no whitespace at its ends. Prettier prints `x = {a   :   1}` as
+`x = { a: 1 };`, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts no space before these key colons and one after them; its line-end form
+removes terminal spaces and tabs.
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/text-whitespace-dropped]
@@ -1421,7 +1446,11 @@ the closing line at the level of the line that opens a block.
 
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
-It stands on a line of its own, also after the header.
+It stands on a line of its own, also after the header. An empty description
+block takes that placement, including after the header, under
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+[flowchart](./flowchart.md#statements-one-per-line) prints each statement on a
+line of its own.
 
 [fixture: empty-description-blocks/after-header]
 
@@ -1664,15 +1693,15 @@ whitespace-before-line-separators-kept]
 
 ### Whitespace between tokens
 
-Where no rule above applies, a run of whitespace between two tokens of a
-statement becomes one space, and tokens that touch keep touching, as the braces
-of a description block. The parentheses of a call with blank arguments touch
-each other: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-whitespace inside parentheses, as Prettier prints `f( )` as `f();`, so `f(    )`
-is printed `f()`, and mermaid.js reads it as the same call. A directive between
-them touches both parentheses, as under [Directives](#directives). The same
-holds for the parentheses with a line break between them, while a comment line
-there stays on its own line.
+The parentheses of a call with blank arguments touch each other:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+inside parentheses, as Prettier prints `f( )` as `f();`, so `f(    )` is printed
+`f()`, and mermaid.js reads it as the same call. A directive between them
+touches both parentheses, as under [Directives](#directives). The same holds for
+the parentheses with a line break between them, while a comment line there stays
+on its own line. Prettier joins the empty parentheses in `f(\n)` into `f()`,
+while a `//` comment inside the parentheses keeps its line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these forms.
 
 [fixture: whitespace-between-tokens/blank-arguments] [fixture:
 click-statements/callback-blank-parentheses-touch] [fixture:
@@ -1806,6 +1835,9 @@ comments/after-statement-under-a-section] [fixture:
 comments/then-statement-on-next-line]
 
 The statement after such a statement stands on the next line.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
+on a line of its own.
 
 Inside a title, a section, a setting, task data, and an accessibility text, `%%`
 is a character of the text, not a comment, and is kept with it.
@@ -2081,10 +2113,15 @@ gantt
 
 U+2028 and U+2029 are whitespace between the units of a Gantt chart and
 characters of a text. Between statements they are a line break like any
-whitespace: the statements go to lines of their own. A gap inside a statement
-that holds one is printed as written, and so is a text: a description, a title,
-a section name, and an accessibility text keep them. The examples are written as
-strings, in which `\u2028` is U+2028 and `\n` is a line break.
+whitespace: the statements go to lines of their own. Where the character
+separates statements,
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+each statement its own line, as
+[flowchart](./flowchart.md#statements-one-per-line) prints each statement on a
+line of its own. A gap inside a statement that holds one is printed as written,
+and so is a text: a description, a title, a section name, and an accessibility
+text keep them. The examples are written as strings, in which `\u2028` is U+2028
+and `\n` is a line break.
 
 [test: U+2028 between the header and a statement] [test: U+2028 between two
 statements] [test: U+2028 and whitespace at the end of a statement] [test:
@@ -2112,7 +2149,10 @@ end of a date format]
 A comment line that starts with `%` ends at a U+2028 or U+2029, and the text
 after the character is a line of its own. A directive and a comment on that line
 are printed as on a line after a line feed: with one space between them where
-the source has whitespace there, and none where it has none.
+the source has whitespace there, and none where it has none. Prettier prints
+`/*x*/  // c` as `/*x*/ // c`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between the directive and the comment where whitespace was written.
 
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a
 comment at the end of the text] [test: gantt: a percent comment line, U+2028, a

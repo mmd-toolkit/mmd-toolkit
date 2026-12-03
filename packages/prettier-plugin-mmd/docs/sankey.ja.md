@@ -138,6 +138,10 @@ mermaid.js は引用符の隣の空白を拒否するので、文字列はコン
 [fixture: blank-lines/after-a-value-of-spaces-only]
 
 記録の末尾の空白は落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「行の終わり」の行が、
+この空白を除きます。
+Prettier は JavaScript で、
+`a = 1;   \nc = 2;  \n` を `a = 1;\nc = 2;\n` と印字します。
 
 [fixture: commas/trailing-whitespace-dropped]
 
@@ -375,11 +379,17 @@ d,e,2
 
 連続する空行は 1 つにし、本体の先頭と末尾の空行は落とします。
 ヘッダーの直後も同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、連続する空行は 1 行にし、
+本文の端の空行を除きます。
+Prettier が Markdown の `\n\nA\n\n\n\nB\n\n\n` を `A\n\nB\n` と印字する形です。
 
 [fixture: blank-lines/collapsed] [fixture: blank-lines/after-the-header-dropped]
 [fixture: blank-lines/end-of-text-dropped]
 
 コメント行と指令の行の周りの空行も、同じに扱います。
+コメントと指令の周りにも、
+同じ[規則 1](./printed-form.ja.md#1-記号の横の空白)の空行の形を適用します。
+Prettier は Markdown の `\n\nA\n\n\n\nB\n\n\n` を `A\n\nB\n` と印字します。
 
 [fixture: blank-lines/around-comment-lines]
 [fixture: blank-lines/around-directive-lines]

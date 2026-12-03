@@ -51,7 +51,9 @@ header, as Prettier prints the lines inside a block. `tabWidth: 0` gives zero
 spaces; `useTabs` gives one tab even at width zero, because info columns have no
 grammatical meaning. Value continuation columns, hidden interiors/closers and
 retained prefixes follow their preservation rules. YAML uses the shared positive
-minimum.
+minimum. The reason is the one of [Frontmatter](./compatibility.md#frontmatter):
+every version that counts rejects a block scalar whose text line is not
+indented, as in `---`, `title: |`, `T`, `---`, and `info`.
 
 [fixture: info/indentation/indent-default]
 
@@ -681,9 +683,13 @@ since these can affect source roles. After a hidden form consumes LF, keep one
 spare LF only when a following statement needs it: removing it between
 statements is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document
 end use one configured final newline; directly after the header remove blank
-lines, since the header needs no EOL before its first statement. Elsewhere apply
-the ordinary blank-line rules after the spare LF: collapse a run to one blank
-line and clear whitespace-only lines. The spare LF meets the grammar.
+lines, since the header needs no EOL before its first statement. Prettier
+removes blank lines at the start of a block and ends the text with one line
+break, as it prints `function f(){\n\nx();\n\n}\n\n` without those blank lines,
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
+form here. Elsewhere apply the ordinary blank-line rules after the spare LF:
+collapse a run to one blank line and clear whitespace-only lines. The spare LF
+meets the grammar.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
@@ -724,10 +730,13 @@ info
 ### Trailing whitespace
 
 Remove harmless exterior ASCII padding after the header/flag and completed
-blocks, giving ordinary line ends one form. Common line edges follow Title and
-Accessibility lines. Keep comment/directive/hidden contents, value continuation
-lines and protected segments. Hidden closing padding remains even at EOF: being
-outside a node range does not make it safe to delete.
+blocks, giving ordinary line ends one form. Prettier removes spaces and tabs at
+the end of a line, as it prints `const x = 1; \t` as `const x = 1;`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes that exterior
+padding. Common line edges follow Title and Accessibility lines. Keep
+comment/directive/hidden contents, value continuation lines and protected
+segments. Hidden closing padding remains even at EOF: being outside a node range
+does not make it safe to delete.
 
 [fixture: info/trailing-whitespace/trailing-exterior]
 
