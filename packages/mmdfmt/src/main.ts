@@ -42,12 +42,13 @@ export async function main(args: readonly string[], io: Io): Promise<number> {
     // and rejects the options that conflict.
     //
     // The options follow Prettier's as far as gunshi reads them so (README, If
-    // you know Prettier). gunshi 0.37 reads an option that takes no value
-    // without a value written after `=` (`--write=false` is `--write`), takes
-    // a word after it as a pattern (`--write false`), and counts a `--no-`
-    // form as giving the option, also for `conflicts`; Prettier reads these
-    // otherwise. gunshi 0.37 also needs Node.js 22 or later (its `engines`),
-    // so the `engines` of this package leave out Node.js 20.
+    // you know Prettier). gunshi reads `true` or `false` written after `=` on
+    // an option that takes no value as its value, as Prettier does, and
+    // rejects any other value written there. It takes a word after the option
+    // as a pattern (`--write false`), and counts a `--no-` form and an option
+    // given as false as giving the option for `conflicts`; Prettier reads
+    // these otherwise. gunshi needs Node.js 22 or later (its `engines`), so the
+    // `engines` of this package leave out Node.js 20.
     args: {
       write: {
         type: "boolean",
@@ -97,7 +98,11 @@ export async function main(args: readonly string[], io: Io): Promise<number> {
       const { write, check, listDifferent, stdinFilepath } = ctx.values
       // gunshi puts the arguments after `--` in rest rather than in patterns.
       const patterns = [...(ctx.values.patterns ?? []), ...ctx.rest]
-      if (stdinFilepath !== undefined) {
+      if (stdinFilepath === "") {
+        // An empty path, as in --stdin-filepath=, names no file (README,
+        // Usage).
+        code = argumentError(io, ["--stdin-filepath needs a path"])
+      } else if (stdinFilepath !== undefined) {
         code =
           patterns.length > 0
             ? argumentError(io, ["--stdin-filepath takes no patterns"])
@@ -109,10 +114,6 @@ export async function main(args: readonly string[], io: Io): Promise<number> {
                 },
                 io,
               )
-      } else if (ctx.explicit.stdinFilepath) {
-        // gunshi gives no value for an empty path, as in --stdin-filepath=,
-        // though the option is given (README, Usage).
-        code = argumentError(io, ["--stdin-filepath needs a path"])
       } else if (patterns.length === 0) {
         code = argumentError(io, ["no patterns of the files to format"])
       } else if (!write && !check && !listDifferent) {
@@ -133,24 +134,12 @@ export async function main(args: readonly string[], io: Io): Promise<number> {
     },
   })
   try {
-    // gunshi 0.37 writes to standard output with console.log, and has no
-    // option for where it writes: a header before every command, the usage,
-    // the version, and its errors. The tool writes the result of
-    // --stdin-filepath to standard output, where none of them may mix in. With
-    // usageSilent, gunshi writes nothing: it returns the usage and the
-    // version, and throws its errors, and the tool writes them.
-    //
-    // When gunshi is updated to 1.0, check what it writes without
-    // usageSilent. Two changes of 1.0 write the header only with the usage
-    // (https://github.com/kazupon/gunshi/pull/843) and write the errors to
-    // standard error with console.error
-    // (https://github.com/kazupon/gunshi/pull/844). If nothing of gunshi then
-    // reaches standard output but the usage of --help and the version, see
-    // whether usageSilent and the writing here and in run can go. 1.0 also
-    // sets the exit code to 1 when it writes an error, where the tool exits
-    // with 2 for a wrong use (README, Errors and exit codes): decide again which code a
-    // wrong use exits with. With usageSilent, 1.0 still writes no error and
-    // throws it, as 0.37 does.
+    // gunshi writes with console.log and console.error, and has no option for
+    // where it writes: the usage with its header, the version, and its errors.
+    // The tool writes everything through `io`, the streams that its caller
+    // gives. With usageSilent, gunshi writes nothing: it returns the usage and
+    // the version, and throws its errors, and the tool writes them, with its
+    // own exit code for a wrong use (README, Errors and exit codes).
     const printed = await cli([...args], command, {
       name: "mmdfmt",
       version: packageJson.version,
