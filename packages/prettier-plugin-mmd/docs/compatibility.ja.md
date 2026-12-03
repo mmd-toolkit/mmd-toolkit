@@ -3264,6 +3264,11 @@ C4 図の `accDescription` も同じです。
 usecase 図では、`accTitle:` の行の末尾のディレクティブは、
 テキストの前にディレクティブがあっても同じに印字します。
 `accTitle: %%{x}%% T  %%{y}%%  ` は `accTitle: %%{x}%% T %%{y}%%` と印字します。
+末尾のディレクティブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
+末尾の各コメントの前に空白 1 つを置き、
+最後のコメントの後には空白もタブも残しません。
 
 [fixture: gantt/titles-and-sections/title-padding-trailing-directive-blanks-dropped]
 [fixture: gantt/titles-and-sections/title-two-directives-padding-trailing-directive-blanks-dropped]
@@ -10510,6 +10515,10 @@ usecase の CSS 宣言の単語間の連なりは、空白 1 つにします。
 
 アクセシビリティ行は class と C4 の規則を再利用し、
 両端の空白を除いた値の前を空白 1 個にします。
+アクセシビリティ行はキーに値を 1 つ与えるため、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)によりコロンをキーに接し、
+空でない値の前に空白 1 つを置きます。
+Prettier が YAML の `accTitle:  Title  ` を `accTitle: Title` と印字する形です。
 説明本文は[説明ブロックの字下げ](#説明ブロックの字下げ)に従い、
 文字と改行を保ちながら普通の行頭の字下げと独立した閉じ波括弧をそろえます。
 コメントだけの本文も同じ本文・閉じ括弧の配置にします。

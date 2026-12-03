@@ -426,12 +426,19 @@ actor または use case の丸括弧内のラベル、id がある systemBounda
 `actor Bob(Display B)` は `actor Bob("Display B")`、
 `A -- likes --> B` は `A -- "likes" --> B`、
 `note for A text` は `note for A "text"` と印字します。
+これらのラベルは、[規則 3](./printed-form.ja.md#3-綴り)に従います。
+mermaid.js のドキュメントで引用符付きと引用符なしの回数を比べると、
+actor のラベルは 12 対 1、usecase のラベルは 27 対 1、境界のタイトルは 2 対 0、
+分割した関連のラベルは 3 対 1、note のラベルは 1 対 0 です。
 バッククォートで始まるラベルは、
 引用符とバッククォートが markdown 文字列を開始するため、書かれたままにします。
 use case の角括弧内のラベルは、ASCII の英字、数字、
 `_` からなる語が空白 1 つずつで区切られている場合に、引用符なしで印字します。
 `Panel["Display"]` は `Panel[Display]` と印字し、
 `Dash["a-b"]` と `Num["Costs 19.95"]` はそのままにします。
+これらのラベルは、[規則 3](./printed-form.ja.md#3-綴り)に従います。
+mermaid.js のドキュメントでは、角括弧内のラベルを引用符なしで 6 回書き、
+引用符付きでは書いていません。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-as-written]
 [fixture: quotes/square-bracket-labels]
@@ -442,6 +449,10 @@ use case の角括弧内のラベルは、ASCII の英字、数字、
 `"type": "hollow"` は `type: hollow` と印字します。
 `icon` のスカラーは、そのような語であれば、引用符で囲んで印字します。
 `icon: user` は `icon: "user"` と印字します。
+引用符は、[規則 3](./printed-form.ja.md#3-綴り)に従います。
+mermaid.js のドキュメントでは、メタデータのキーを 16 回、type の値を 7 回、
+animation の値を 2 回、引用符なしで書き、引用符付きでは書いていません。
+icon の値は引用符付きで 2 回書き、引用符なしでは書いていません。
 `"fa:user"` のような、語ではないスカラーはそのままにします。
 `"fa:user"` のようなスカラーの引用符は、固有のメタデータの文法が id、
 通常の文字列、真偽値だけを許し、コロンを引用符のない id に含められないため、
@@ -606,12 +617,21 @@ mermaid.js が括弧内の両端の空白を除くからです。
 改行しない空白は取り除かないので残ります。
 `systemBoundary S[ x ]` は `systemBoundary S["x"]` に、
 `S("x" )` は `S("x")` になります。
+区切りの横の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `f( a );` を `f(a);`、`x [ 0 ];` を `x[0];` と印字します。
 
 [fixture: system-boundaries/boundary-title-padding-dropped]
 [fixture: system-boundaries/boundary-title-opener-touches-id]
 
 タイトルの端にディレクティブがあれば、隙間に空白を置かないので、
 括弧とタイトルに接します（`S[ %%{x}%% T ]` は `S[%%{x}%%"T"]` になります）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+括弧の内側には空白を置きません。
+Prettier は `x = [ a ];` を `x = [a];` と印字します。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+ディレクティブは [flowchart のディレクティブ](./flowchart.ja.md#ディレクティブ)
+と同じく、隙間に空白がなければ両側の単位に接して置きます。
 保つ `;` のある行でも空白は落とします。
 ただし、[文とセミコロン](#statements-and-semicolons)のとおり、
 行の規則が読む範囲は除きます。
@@ -1561,6 +1581,9 @@ usecase-beta
 の後ろの文字列は、独立した行になります。
 その行のディレクティブとコメントは、改行の後の行と同じに印字し、
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
+Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+ディレクティブとコメントの間に空白が書かれていれば空白 1 つにします。
 
 [test: usecase: an accTitle line, U+2028, a directive, two spaces, and a comment]
 [test: usecase: an accTitle line, U+2028 right after the text, a directive, two spaces, and a comment]
@@ -1897,6 +1920,9 @@ usecase-beta
 
 アクセシビリティ行の外側の空白は、単独ファイルと Markdown の両方で除きます。
 例えば `accTitle:  Title  ` は、どちらでも `accTitle: Title` になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+キーのコロンの後ろには空白 1 つを置き、行末の空白とタブを除きます。
+Prettier は YAML の `accTitle:  Title  ` を `accTitle: Title` と印字します。
 拒否したコードブロックには、ホストの空白と改行の処理だけを適用します。
 
 [fixture: markdown-fences/markdown-top-payload]
