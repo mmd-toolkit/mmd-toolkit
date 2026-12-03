@@ -9288,6 +9288,11 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n%%{x}%%\n',
   ],
   [
+    "a treemap classDef of the node class that ends with U+2028 before two comment lines and a directive line",
+    'treemap\n"a": 1\nclassDef treemapNode fill: red\u2028%% c\n%% d\n%%{x}%%\n',
+    'treemap\n  "a": 1\n  classDef treemapNode fill: red\u2028%% c\n  %% d\n%%{x}%%\n',
+  ],
+  [
     "a treemap classDef that ends with U+2028 before a comment line, an empty line, and a statement",
     'treemap\n"a": 1:::cc\nclassDef cc fill: red\u2028%% c\n\n"b": 2\n',
     'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n\n  "b": 2\n',
@@ -10843,6 +10848,21 @@ const dataBlockExamples: readonly (readonly [
     "data blocks: flowchart U+2029",
     'flowchart LR\nA@{\nlabel: "Alpha\u2029 Beta"\n}\n',
     'flowchart LR\n  A@{\n    label: "Alpha\u2029 Beta"\n  }\n',
+  ],
+  [
+    "data blocks: flowchart U+2028 inside a value on one line",
+    'flowchart LR\nA@{label: "A\u2028B"}\n',
+    'flowchart LR\n  A@{label: "A\u2028B"}\n',
+  ],
+  [
+    "data blocks: flowchart U+2029 inside a value on one line",
+    'flowchart LR\nA@{label: "A\u2029B"}\n',
+    'flowchart LR\n  A@{label: "A\u2029B"}\n',
+  ],
+  [
+    "data blocks: swimlane U+2028 and U+2029 inside a value on one line",
+    'swimlane-beta TB\nA@{ label: "a\u2028b\u2029c" }\n',
+    'swimlane-beta TB\n  A@{ label: "a\u2028b\u2029c" }\n',
   ],
   [
     "data blocks: flowchart NBSP before the closer",
@@ -46678,6 +46698,53 @@ describe("the gaps beside the braces of a description block", () => {
       "flowchart: U+2029 between the callback and the tooltip of a click without call",
       'flowchart LR\nA\nclick A cb\u2029"tip"\n',
       'flowchart LR\n  A\n  click A cb\u2029"tip"\n',
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("the gaps beside the braces of a description block of a timeline and a journey", () => {
+  it.each([
+    [
+      "timeline: U+2028 beside the braces of a description block",
+      "timeline\naccDescr {\u2028a\nb\u2028}",
+      "timeline\n  accDescr {\u2028a\n    b\u2028}\n",
+    ],
+    [
+      "timeline: U+2029 beside the braces of a description block",
+      "timeline\naccDescr {\u2029a\nb\u2029}",
+      "timeline\n  accDescr {\u2029a\n    b\u2029}\n",
+    ],
+    [
+      "timeline: a no-break space beside the braces of a description block",
+      "timeline\naccDescr {\u00a0a\nb\u00a0}",
+      "timeline\n  accDescr { a\n    b }\n",
+    ],
+    [
+      "timeline: a tab beside the braces of a description block",
+      "timeline\naccDescr {\ta\nb\t}",
+      "timeline\n  accDescr { a\n    b }\n",
+    ],
+    [
+      "journey: U+2028 beside the braces of a description block",
+      "journey\naccDescr {\u2028a\nb\u2028}",
+      "journey\n  accDescr {\u2028a\n    b\u2028}\n",
+    ],
+    [
+      "journey: U+2029 beside the braces of a description block",
+      "journey\naccDescr {\u2029a\nb\u2029}",
+      "journey\n  accDescr {\u2029a\n    b\u2029}\n",
+    ],
+    [
+      "journey: a no-break space beside the braces of a description block",
+      "journey\naccDescr {\u00a0a\nb\u00a0}",
+      "journey\n  accDescr { a\n    b }\n",
+    ],
+    [
+      "journey: a tab beside the braces of a description block",
+      "journey\naccDescr {\ta\nb\t}",
+      "journey\n  accDescr { a\n    b }\n",
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)

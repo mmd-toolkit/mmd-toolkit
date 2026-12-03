@@ -1239,7 +1239,9 @@ a line that starts with anything else than the things listed in
 or after the rest of a directive that runs over lines. So is a statement after a
 `;` of its own that starts the line at the top level, as `A@{ … }` in
 `; A@{ … }`: the printer drops the `;`, so the whitespace before it is written
-for no depth.
+for no depth. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+each of these statements the level of the lines around it, as Prettier prints
+every line inside a block at one level, whatever it holds.
 
 [fixture: metadata-blocks/use-tabs-container-header-statement-moved] [fixture:
 metadata-blocks/use-tabs-statement-before-end-moved] [fixture:

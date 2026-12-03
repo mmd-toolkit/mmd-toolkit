@@ -3101,6 +3101,9 @@ CRLF と CR は `endOfLine` に従い、値の U+2028 と U+2029 は文字とし
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028]
 [test: data blocks: flowchart U+2029]
+[test: data blocks: flowchart U+2028 inside a value on one line]
+[test: data blocks: flowchart U+2029 inside a value on one line]
+[test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]
 
 移動できるブロック内の字下げしたコメント行は、ほかの本文行と一緒に動かし、
 書かれた行とテキストを保ちます。
