@@ -968,14 +968,16 @@ colon, as it does elsewhere (see
 The versions that read the header-line material as period text draw another
 figure for the form with the colon:
 `timeline TD accDescr {%%{init: {}}%%alpha} Phase : done` and its form with the
-colon and separate lines are drawn differently in 10.9.8 and 11.7.0, and the
-same in 11.17.2, 12.0.0, and 12.3.0. A `;` that ends the line stays where it is,
-and so does a comment after the block. The block and the `;` stay on the header
-line because splitting them draws another figure:
-`timeline TD accDescr {alpha}; %% c` with `Phase : done` on the next line is
-drawn differently from `timeline TD`, `accDescr: alpha %% c`, and `Phase : done`
-in every version that counts that reads the first form. Without the `;`, the
-split form is drawn differently in some of the versions that count (see
+colon and separate lines are drawn differently in some of the versions that
+count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `;` that ends the line stays where it is, and so does a comment after the
+block. The block and the `;` stay on the header line because splitting them
+draws another figure: `timeline TD accDescr {alpha}; %% c` with `Phase : done`
+on the next line is drawn differently from `timeline TD`,
+`accDescr: alpha %% c`, and `Phase : done` in every version that counts that
+reads the first form. Without the `;`, the split form is drawn differently in
+some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A period after the block has its later events at the ordinary continuation
 indentation, as one right after the header does.
@@ -1508,6 +1510,20 @@ brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
 `accDescr {a` and `b}` stay as they are.
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: timeline: U+2028 beside the braces of a description block]
+
+[test: timeline: U+2029 beside the braces of a description block]
+
+[test: timeline: a no-break space beside the braces of a description block]
+
+[test: timeline: a tab beside the braces of a description block]
 
 The whitespace at the end of the header's line is dropped. Prettier prints no
 whitespace at the end of a line, so

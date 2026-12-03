@@ -999,8 +999,10 @@ timeline について対象にする版は、どちらの形も同じに描き�
 ヘッダーの行の内容を period のテキストとして読む版では、
 波括弧の横の指令があるブロックをコロンの形にすると別の図になるからです。
 `timeline TD accDescr {%%{init: {}}%%alpha} Phase : done` と、
-コロンを使って行を分けた形は、10.9.8 と 11.7.0 では異なる図になり、11.17.2、
-12.0.0、12.3.0 では同じ図になります。
+コロンを使って行を分けた形は、
+対象にする版の一部で異なる図になります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 ほかの所での扱いは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 行を終える `;` はそのまま残り、ブロックの後ろのコメントも同じです。
@@ -1532,6 +1534,18 @@ timeline
 `accDescr {a` と `b}` はそのままです。
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: timeline: U+2028 beside the braces of a description block]
+
+[test: timeline: U+2029 beside the braces of a description block]
+
+[test: timeline: a no-break space beside the braces of a description block]
+
+[test: timeline: a tab beside the braces of a description block]
 
 ヘッダーの行末の空白は落とします。
 Prettier は、行末に空白を置かずに印字するので、

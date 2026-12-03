@@ -1041,6 +1041,18 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
 
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: journey: U+2028 beside the braces of a description block]
+
+[test: journey: U+2029 beside the braces of a description block]
+
+[test: journey: a no-break space beside the braces of a description block]
+
+[test: journey: a tab beside the braces of a description block]
+
 ヘッダーの行末の空白は落とします。
 Prettier は、行末に空白を置かずに印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

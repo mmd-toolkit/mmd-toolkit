@@ -39,9 +39,6 @@ block level, as Prettier indents `x();` inside `if (a) { ... }` regardless of
 its written indentation. Whitespace at the start of a line is nothing to
 mermaid.js, so the printer chooses the indentation from the structure alone, and
 one rule per level prints the same text whatever the input was indented with.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) determines each
-line's block level, as Prettier indents `x();` inside `if (a) { ... }`, so
-equivalent state structures receive the same indentation.
 
 [fixture: indentation/written-tabs-dropped]
 

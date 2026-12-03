@@ -1020,6 +1020,20 @@ brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
 
+[fixture:
+whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: journey: U+2028 beside the braces of a description block]
+
+[test: journey: U+2029 beside the braces of a description block]
+
+[test: journey: a no-break space beside the braces of a description block]
+
+[test: journey: a tab beside the braces of a description block]
+
 The whitespace at the end of the header's line is dropped. Prettier prints no
 whitespace at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
