@@ -1665,7 +1665,7 @@ quoted label of the fixture, which is drawn with other text and geometry in
 
 Below it apply ordinary layout only when the planned printed measurement also
 remains strictly below 50000; otherwise retain the complete diagram and ending.
-Where ordinary layout would take a text below 50000 to 50000 or more, the same
+Where ordinary layout would take a text below 50000 to more than 50000, the same
 difference appears: the input of the fixture, 49999 units, is drawn differently
 from its ordinary layout of 50001 units in 12.0.0 and 12.3.0 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
