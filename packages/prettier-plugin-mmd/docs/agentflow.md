@@ -87,9 +87,10 @@ level of its opener, as Prettier prints the lines inside a block. Give
 connectors no body. `useTabs` uses one tab per level. Agentflow uses the shared
 significant indentation width: even with `tabWidth: 0`, each body step is at
 least one space. Indented lines such as `accTitle: direction LR` are direction
-statements; moving them to column one would change the Db or reject a
-style-prefixed direction line. Non-direction lines whose reading depends on
-their columns keep their written indentation under Direction.
+statements; moving `accTitle: direction LR` to column one changes the accessible
+text in 12.0.0 and 12.3.0, while a style-prefixed direction line can be rejected
+at column one. Non-direction lines whose reading depends on their columns keep
+their written indentation under Direction.
 
 [fixture: indentation/indent-direction-unsafe] [fixture:
 indentation/indent-nested] [fixture: indentation/indent-tabs] [fixture:
@@ -449,11 +450,11 @@ ignores at the end of a comment. `flow Front#fin ;  %%{x}%%` is printed
 and one or more word characters forms the entity wherever the `#` stands
 (`Fr#ont`, `F#r#ont`, `Front #fin`, `Front#38`), in a connector heading, and in
 a flow in a flow. The whitespace before the `;` is printed as written, a tab
-included. Where a comment follows the `;`, or nothing does, the printer drops
-the `;` and the whitespace before it, as it does after any name:
-`flow Front#fin ;  %% c` is printed `flow Front#fin %% c`. A `#` that no word
-character follows forms no entity: `flow Front# ;  %%{x}%%` is printed
-`flow Front#; %%{x}%%`.
+included, since removing it is rejected in 12.0.0 and 12.3.0. Where a comment
+follows the `;`, or nothing does, the printer drops the `;` and the whitespace
+before it, as it does after any name: `flow Front#fin ;  %% c` is printed
+`flow Front#fin %% c`. A `#` that no word character follows forms no entity:
+`flow Front# ;  %%{x}%%` is printed `flow Front#; %%{x}%%`.
 
 [fixture:
 names-and-headings/heading-entity-name-end-semicolon-directive-space-kept]
@@ -689,8 +690,8 @@ whitespace already follows that comma,
 single-space-gaps/link-style-fill-opacity-after-comma-kept]
 
 A `linkStyle`, with link numbers or `default`, keeps it for a style that starts
-with `stroke:` too, which mermaid.js reads at the start where the look is
-`handDrawn`.
+with `stroke:` too, since adding a space before `stroke:` changes the SVG in
+12.0.0 and 12.3.0 where the look is `handDrawn`.
 
 [fixture: single-space-gaps/link-style-stroke-after-comma-kept]
 
@@ -746,11 +747,11 @@ stands after it, a run of whitespace becoming its first character, as in
 [fixture: single-space-gaps/link-style-backslash-space-kept]
 
 In a `classDef` a `,` after a backslash is part of its style, and a space
-between the backslash and the `,` stays, since taking it away would make the `,`
-part of the style; in a `style` and a `linkStyle` the `,` ends a style whatever
-stands before it. A space after a backslash before the `:` stays as well, since
-taking it away would escape the `:`, and the whitespace after that space goes,
-as in [flowchart](./flowchart.md#whitespace-between-tokens).
+between the backslash and the `,` stays, since taking it away changes the
+drawing in 12.0.0 and 12.3.0; in a `style` and a `linkStyle` the `,` ends a
+style whatever stands before it. A space after a backslash before the `:` stays
+as well, since taking it away would escape the `:`, and the whitespace after
+that space goes, as in [flowchart](./flowchart.md#whitespace-between-tokens).
 
 [fixture: single-space-gaps/style-escaped-space-before-comma] [fixture:
 single-space-gaps/style-backslash-before-comma] [fixture:
@@ -832,9 +833,9 @@ arrows/three-kinds]
 An edge id after a data block touches it: a vertex statement takes no whitespace
 after a data block except the one that an arrow reads, so
 `A@{ shape: rect }e1@-->B` is accepted and `A@{ shape: rect } e1@-->B` is
-rejected. A directive or an ignored `;` between the block and the edge id is
-removed before the text is read, so the block, the directive or the `;`, and the
-edge id touch one another: `A@{ shape: rect }%%{x}%%e1@-->B` is printed
+rejected. A directive or an ignored `;` between the block and the edge id
+touches both the block and the edge id; adding a space after the directive is
+rejected in 12.0.0 and 12.3.0: `A@{ shape: rect }%%{x}%%e1@-->B` is printed
 `A@{ shape: rect }%%{x}%%e1@--> B`, and `A@{ shape: rect };e1@-->B` keeps its
 `;` against the block and the edge id.
 
@@ -880,8 +881,8 @@ documentation of mermaid.js use twice against none for the form between pipes
 Any other label keeps the pipe/split form it is written in, since split text can
 contain a pipe, a label with a `|` or a `%%`, a string, and a Markdown label
 cannot be printed between the arrows, a label of blanks only is rejected between
-the arrows, and only the arrows `-->` and `--x` can have a label between two
-arrows.
+the arrows in 12.0.0 and 12.3.0, and only the arrows `-->` and `--x` can have a
+label between two arrows.
 
 [fixture: edge-labels/blank-pipe-label-kept]
 
@@ -1399,19 +1400,20 @@ after the inner `end` of nested flows, before a statement and the last `end`]
 
 Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
-`direction`: these words can consume a new LF and the following text. Keep a
-style statement whose final style is empty together with following empty
-description blocks that start on its line; splitting them would change how the
-required whitespace is read.
+`direction`: replacing the separating semicolon with a line break changes the
+drawing in 12.0.0 and 12.3.0. Keep a style statement whose final style is empty
+together with following empty description blocks that start on its line;
+splitting them changes the SVG in 12.0.0 and 12.3.0.
 
 [fixture: kept-lines/word-separator-kept] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]
 
 A semicolon that terminates an unclosed directive stays where written. Keep
 complete values and comments when they cross a kept line, and keep U+2028/U+2029
-where they delimit the text on which the semicolon rule operates. Agentflow's
-`end` and `global` do not consume LF, and its real comments need none of
-flowchart's handling of percent text read as a vertex.
+where they delimit the text on which the semicolon rule operates, since
+replacing U+2028 with a space changes the drawing in 12.0.0 and 12.3.0.
+Agentflow's `end` and `global` do not consume LF, and its real comments need
+none of flowchart's handling of percent text read as a vertex.
 
 [fixture: kept-lines/open-directive-semicolon] [corpus fixture:
 agentflow/lex-style-trigger-ls-segment]
@@ -1638,11 +1640,12 @@ direction/direction-lowercase-value] [fixture: direction/direction-title-column]
 
 Keep the source columns of non-direction lines when indentation would make
 `direction` followed by whitespace and `TB`, `BT`, `RL`, `LR` or `TD` a
-direction statement. Check this text after directive removal and after joining
-an accessibility keyword to its next-line value; lowercase lookalikes do not
-qualify. Conversely, actual direction statements retain a positive body step at
-`tabWidth: 0`, so an accessibility or style prefix cannot regain column-one
-priority.
+direction statement, since indenting `accDescr: direction TD` changes the
+accessible text in 12.0.0 and 12.3.0. Check this text after directive removal
+and after joining an accessibility keyword to its next-line value; lowercase
+lookalikes do not qualify. Conversely, actual direction statements retain a
+positive body step at `tabWidth: 0`, since removing this step before a direction
+statement with a style prefix is rejected in 12.0.0 and 12.3.0.
 
 [fixture: direction/planned-title-direction] [fixture:
 direction/planned-description-direction] [fixture:
@@ -1664,8 +1667,8 @@ a U+2029 and a comment line]
 
 This includes a line that stays as written because an ignored `;` stands next to
 another `;`: `accDescr {style:#x} direction LR;;` stays at the first column,
-also in a `flow`, since mermaid.js reads an empty description where it is
-indented. Without the `;`, or with only one, the description and the direction
+also in a `flow`, since indenting it changes the accessible text in 12.0.0 and
+12.3.0. Without the `;`, or with only one, the description and the direction
 move to lines of their own, following
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [flowchart](./flowchart.md#statements-one-per-line),
@@ -2172,9 +2175,8 @@ mermaid.js write them, 17 and 2 times without quotes and never in quotes (see
 `flow "My Flow"` is printed `flow My Flow`, `flow "my-team"` is printed
 `flow my-team`, and `connector "Join"` is printed `connector Join`. A name that
 is more than one label (`connector I "" J`) stays as written, and so does a name
-that ends with `direction`, since the lexer reads `direction`, white space (a
-line break too), and `TB`, `BT`, `RL`, `LR`, or `TD` as one line
-(`flow "xdirection"` followed by a line `TB --> B`).
+that ends with `direction`, since removing its quotes is rejected in 12.0.0 and
+12.3.0 (`flow "xdirection"` followed by a line `TB --> B`).
 
 [fixture: quotes/names-next-to-a-direction-line]
 

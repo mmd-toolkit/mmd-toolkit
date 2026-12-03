@@ -39,9 +39,10 @@ Prettier がブロックの中の行をそう印字するためです。
 本文の1段は共有の意味を持つ字下げ幅を使い、
 `tabWidth: 0`でも最低1つの空白にします。
 `useTabs`では1段をタブ1つにします。
-字下げをすべて取り除くと、方向文がアクセシビリティの値や構文エラーに変わり、
-Mermaidの読みが変わるためです。
-この下限で実際の方向文を保護します。
+アクセシビリティの語の後にある方向文の字下げをすべて取り除くと、
+対象にするどの版でもアクセシビリティのテキストが変わるためです。
+style の前置きがある方向文でこの字下げの下限を取り除いた形は、
+対象にするどの版も拒否します。
 桁位置で読みが変わる非方向行は、後述の規則で元の字下げを保ちます。
 
 [fixture: indentation/zero-direction-description-subgraph]
@@ -156,10 +157,8 @@ accDescr: d ; direction LR
 
 印字器が 1 行に保つ行で、先頭の桁から中身のある説明ブロックで始まり、
 同じ区間のブロックの後ろに direction の文がある行は、字下げも元のまま保ちます。
-先頭の桁では、字句解析器は `accDescr {D;}` をブロックとして読み、
-そのあとを direction 行として読みます。
-字下げすると、最初の空白文字から始まる direction 行がブロックごと読み、
-説明は空になります。
+`accDescr {D;}` と direction 文のある行を字下げすると、
+対象にするどの版でもアクセシビリティのテキストが変わります。
 行の文は通常の規則で印字し、行は 1 行のままです。
 中身のないブロックは、字下げがあってもなくても同じ空の説明を読みます。
 印字器が分ける行は、文を別々の行に印字します。
@@ -365,9 +364,10 @@ flowchart LR
 リンクスタイル文は、ブロックと `;` と一緒に、それらがまたがる行のまま残します。
 ブロックはトークンを読まないので、ブロックの前の空白が文の最後の単位を終わらせ、
 ブロックの後の空白が、空白だけの最後のスタイルになります。
-ブロックがなければそのスタイルはなくなり、残った形を mermaid.js は拒否します。
-`style A`、`classDef c`、`linkStyle 0 interpolate basis` に、
-空白と改行が続く形がそうです。
+`classDef c` の後ろの空の説明ブロックと `;` を別の行に移した形は、
+対象にするどの版も拒否します。
+mermaid.js は、`style A`、`classDef c`、`linkStyle 0 interpolate basis` に、
+空白と改行が続く形も拒否します。
 
 入力
 ([statements-one-per-line/empty-style-before-block-kept-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/empty-style-before-block-kept-input.mmd)):
@@ -411,6 +411,7 @@ flowchart LR
 `A` で、メンバーはなく、`subgraph Front end ;` ではメンバー A があります。
 `;` が後の行にあるときも、`;` はそのまま残り、その前の空白も書かれたまま、
 `subgraph` の行の一部になります。
+その `;` を取り除くと、対象にするどの版でも図が変わるためです。
 
 [corpus fixture: flowchart/semicolon-after-end-name-2a3a795c]
 [fixture: statements-one-per-line/name-semicolon-after-directive-line]
@@ -496,8 +497,8 @@ flowchart LR
 `accDescr {y}%%z` など）は、前に空白があってもなくても、
 mermaid.js ではコメントを始めません。
 テキストの始まりで、頂点 `%%x` になります。
-単独の行に置くとコメントになるので、その行は書かれたとおりにトークンを保ち、
-文は単独の行に移しません。
+単独の行に移すと、対象にするどの版でも図が変わるので、
+その行は書かれたとおりにトークンを保ち、文は単独の行に移しません。
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept]
 [fixture: statements-one-per-line/percent-token-after-whitespace-kept]
@@ -683,7 +684,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 `:` とその後の `#` の間の空白は、あるかないかを保ちます。
 行の規則は、その間に空白がないときだけ、行の最後の `;` を無視するので、
 `A[style:]-->B[# z;y]` の矢印の周りのように、
-そこで空白を落としたり書いたりすると、ラベルが変わるからです。
+そこで空白を落としたり書いたりすると、10.9.8、11.17.2、12.0.0、
+12.3.0 で図が変わるからです。
 
 [fixture: semicolons/style-line-gap-between-colon-and-hash-kept]
 
@@ -1009,7 +1011,8 @@ mermaid.js は先頭だけを読むので、`fill-opacity` で始まるスタイ
 
 番号か `default` を指定した `linkStyle` では、`stroke:` で始まるスタイルも、
 前に空白があるかないかを保ちます。
-look が `handDrawn` のときは、mermaid.js が先頭の `stroke:` を読むからです。
+look が `handDrawn` のとき、`stroke:` の前に空白を足すと、11.7.0、11.17.2、
+12.0.0、12.3.0 で SVG が変わるからです。
 
 [fixture: whitespace-between-tokens/link-style-stroke-after-comma-kept]
 
@@ -1072,8 +1075,7 @@ mermaid.js がラベルのスタイルとして読みません。
 [fixture: whitespace-between-tokens/style-label-name-colon-gap-after-space-spaced]
 
 `linkStyle` も、`color:` か `text-align:` で始まるスタイルに同じ空白を残します。
-対象にする版に、
-そう始まるスタイルを辺のラベルのスタイルに入れるものがあるためです。
+`color:` の前に空白を足すと、10.9.8 で図が変わるためです。
 コンマの後ろの幅を空白 1 つにするのは、コンマの前に空白を置かず、
 後ろに空白を 1 つ置く
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
@@ -1189,8 +1191,8 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 [fixture: whitespace-between-tokens/link-style-backslash-space-kept]
 
 `classDef` では、バックスラッシュの後の `,` はスタイルの一部です。
-バックスラッシュと `,` の間の空白は、
-除くと `,` がスタイルの一部になるので残します。
+バックスラッシュと `,` の間の空白は、除くと、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わるので残します。
 `classDef c fill:a\ ,stroke:b` は、
 `classDef c fill: a\ , stroke: b` と印字します。
 `style` と `linkStyle` では、`,` は前に何があってもスタイルを終えます。
@@ -1806,10 +1808,10 @@ U+2028、U+2029 は残します。
 [fixture: label-inner-whitespace/pipe-string-closing-touches]
 [test: U+2028 between the closing quote and the `|` of a flowchart edge label]
 
-ラベルの先頭の空白は、それがないとラベルの読み方が変わるときと、
-読まれなくなるときは、空白 1 つとして残します。
-ラベルが `/`、`\`、`-`、`"` のどれかで始まるときと、
-最初の語（空白か `"` まで）が `@` を含むときです。
+ラベルの先頭の空白は、ラベルが `/`、`\`、`-`、`"` のどれかで始まるときと、
+最初の語（空白か `"` まで）が `@` を含むとき、空白 1 つとして残します。
+最初の語が `@` を含むラベルの先頭の空白を取り除いた形は、11.7.0、11.17.2、
+12.0.0 版が拒否します。
 
 [fixture: label-inner-whitespace/compat-leading-backslash-kept]
 [fixture: label-inner-whitespace/leading-whitespace-trimmed-without-trigger]
@@ -2214,8 +2216,9 @@ CRには共通の改行の正規化を使います。
 値内部の文字と保持する`;`の脇の空白は保ちます。
 コロン形式のアクセシビリティの文では、mermaid.js は値を LF で終え、
 値内部の U+2028 と U+2029 を、Db のテキストの一部として保存します。
-値内部の U+2028 と U+2029 は、LF に置き換えると値が変わるので、
-書かれたまま残します。
+値内部の U+2028 を LF に置き換えると、
+対象にするどの版でもアクセシビリティのテキストが変わるので、
+値内部の U+2028 と U+2029 は書かれたまま残します。
 これらの文字はエスケープしたinlineテストに置きます。
 
 [corpus fixture: flowchart/db-acc-title-line-separator]
@@ -3076,7 +3079,8 @@ Mermaid はブロック全体の両端の空白を除いて最初の行の字下
 捨てる文区切りの `;` はそれぞれの規則に従います。
 CRLF と CR は `endOfLine` に従い、値の U+2028 と U+2029 は文字として保ちます。
 データブロックの値の中の U+2028 と U+2029 は、読み込むテキストの文字です。
-空白に置き換えると Db が変わります（`A\u2028B` と `A B` は違います）。
+U+2028 を空白に置き換えると、11.7.0、11.17.2、12.0.0、
+12.3.0 で図が変わります（`A\u2028B` と `A B` は違います）。
 空白でもタブでもないので、
 [空白の連なりの例外](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 の対象外です。
@@ -4011,8 +4015,8 @@ Db は id を持ち（`subgraphs[0].id`）、
 
 ブロックは、`;` とその後のディレクティブとともに、
 ヘッダーの行に書かれたまま残します。
-ブロックが独立した行にあると、空白は別に読まれ、
-ブロックとディレクティブの後の `;` は頂点として読まれます。
+ブロックを、その後のディレクティブと `;` とともに独立した行に移すと、11.7.0、
+11.17.2、12.0.0、12.3.0 で SVG が変わり、10.9.8 版は変更後の形を拒否します。
 
 タイトルのない 1 語の名前の前の空白は、`subgraph` と名前の間に、
 ディレクティブを除いて空白文字が 2 つ以上あり、
