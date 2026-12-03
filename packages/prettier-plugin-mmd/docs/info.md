@@ -127,9 +127,13 @@ U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-Prettier removes spaces and tabs at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
-tabs after the last closed directive of a title.
+A directive is a mark of the kind of a block comment, and Prettier prints a
+block comment that follows something on its line with one space before it and
+with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
+printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive that has spaces or tabs before it, and removes the spaces
+and tabs after the last closed directive of a title.
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
 info/title/title-trim]
@@ -188,9 +192,13 @@ line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-Prettier removes spaces and tabs at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
-tabs after the last closed directive of an accessibility value.
+A directive is a mark of the kind of a block comment, and Prettier prints a
+block comment that follows something on its line with one space before it and
+with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
+printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive that has spaces or tabs before it, and removes the spaces
+and tabs after the last closed directive of an accessibility value.
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 info/accessibility-lines/a11y-lines]

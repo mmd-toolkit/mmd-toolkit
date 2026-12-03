@@ -148,9 +148,10 @@ line into the block: `x = { /*c*/`, a line break, `a: 1,`, a line break, and
 `};` is printed `x = {`, then `/*c*/` and `a: 1,` one level in on lines of their
 own, and `};`, and so are `if (a) { /*c*/` and `a {   /*c*/` of CSS. Where
 mermaid.js reads the whitespace on the two sides of a directive as one gap of an
-exact width, where it reads the text before a directive at the end of a line as
-a value up to the end of the line, and where it rejects a text without the
-whitespace after a hidden form at the end of a line, it decides instead (see
+exact width, where a space before a directive at the end of a line changes what
+it draws or a version that counts rejects it, and where it rejects a text
+without the whitespace after a hidden form at the end of a line, it decides
+instead (see
 [Where mermaid.js decides against the whitespace](#where-mermaidjs-decides-against-the-whitespace)).
 The text inside a template literal of JavaScript stays as written, and so does a
 line of a value that spreads over several lines where mermaid.js draws the
@@ -430,15 +431,24 @@ class diagram reads exactly one whitespace character, and mermaid.js rejects
 `note %%{init: {}}%%for A "t"` (see [Directives](./flowchart.md#directives)).
 
 Where mermaid.js reads the text before a directive at the end of a line as a
-value up to the end of the line, a space before the directive would end the
-value with it, so the directive stays touching the last unit of the line, and so
-it does where mermaid.js rejects a space there, and after the `{` that opens the
-body of an eventmodeling `data` block that a frame reads, whose value holds what
-follows the `{`, so that a directive moved into the block or after a space
-changes it: `title T%%{wrap}%%` of a timeline keeps its directive touching `T`,
-since mermaid.js reads the title `T ` from `title T %%{wrap}%%`.
+value up to the end of the line, a space before the directive ends the value
+with it. The directive stays touching the last unit of the line where that
+changes what mermaid.js draws: the name of a section of a Gantt chart, a
+journey, or a timeline, or of a column of a kanban board, is another name with
+the space, and the section or column is drawn apart from one of the same name
+without it (`section S %%{wrap}%%` before `section S`); the value of
+`tickInterval` with the space draws the default ticks
+(`tickInterval 1week %%{wrap}%%`); and `todayMarker off %%{wrap}%%` draws the
+line of today, which `todayMarker off%%{wrap}%%` does not. It stays touching too
+where mermaid.js rejects a space there, as after `autonumber 10` of a sequence
+diagram, after a statement of a gitGraph diagram in 10.9.8, and after the `{`
+that opens the body of an eventmodeling `data` block that a frame reads. Where
+the space is read into the value and mermaid.js draws the same figure with it,
+as with `title T %%{wrap}%%` of a timeline, which gives the title `T ` and draws
+the same figure as the title `T`, only the Db differs, and
+[rule 1](#1-the-whitespace-beside-a-mark) gives one space before the directive.
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
-names these places.
+names the places where the directive stays touching.
 
 Where a hidden form (`%%{!x}%%`) ends a statement and another statement follows
 on the next line, the whitespace after the hidden form stays in the diagram

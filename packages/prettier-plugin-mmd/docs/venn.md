@@ -984,8 +984,13 @@ same title with the directives last: `title T  %%{x}%%  ` is printed
 `title T %%{x}%%`, and `title T  %%{x}%%  %%{y}%%  ` is printed
 `title T %%{x}%% %%{y}%%`. For an eligible title, mermaid.js removes trailing
 directives and draws the same title without the resulting margin of spaces and
-tabs. The final spaces and tabs are whitespace at the end of a line, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes.
+tabs. A directive is a mark of the kind of a block comment, and Prettier prints
+a block comment that follows something on its line with one space before it and
+with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
+printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive that has spaces or tabs before it, and removes the final
+spaces and tabs, which stand at the end of a line.
 
 [fixture: venn/title/title-trailing-directive-blanks-dropped] [fixture:
 venn/title/title-two-directives-trailing-blanks-dropped]
