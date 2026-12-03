@@ -1076,7 +1076,12 @@ mermaid.js はディレクティブをインデントとテキストを読む前
 行の 2 つの単位の間（`A  %%{init: {}}%%  B[x]`）、データブロックの間、id、
 アイコン、クラス、markdown ラベルの中のディレクティブ、
 閉じていないディレクティブと、それがつなぐ行は、書かれたまま残します。
+カードの裸の id に接するディレクティブは、接したまま残します。
+`card%%{wrap}%%` で id とディレクティブの間に空白を置くと、
+対象にするどの版でも、
+SVG の中のカードの node の `id` が `card` から `card ` に変わります。
 
+[fixture: directives/card-directive-touching-kept]
 [fixture: directives/leading-directive-kept]
 [fixture: directives/leading-directive-with-semicolon]
 [fixture: directives/two-leading-directives]
@@ -1274,6 +1279,9 @@ U+3000、U+FEFF）、裸の id のカードのディレクティブの後のテ�
 行は書かれたまま残ります。
 `A[x] %%{y}%%`、U+3000、空白 2 つ、`t %%{x}%% u` と空白 2 つ、`A[x] %%{y}%%`、
 空白 2 つ、`%% c`、空白 2 つは、変えません。
+SVG の中のカードの node の `id` は、カードのテキストを空白ごと持ちます。
+そのため、`t %%{x}%% u` の `u` の後の空白 2 つを除くと、対象にするどの版でも、
+`id` が `t  u  ` から `t  u` に変わります。
 最初のディレクティブの前の U+00A0 と U+3000 はそのまま残し、
 最後のディレクティブの後の空白は除きます。
 Prettier は、行末の空白とタブを落とします。

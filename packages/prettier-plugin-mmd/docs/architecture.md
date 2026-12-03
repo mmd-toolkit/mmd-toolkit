@@ -135,9 +135,12 @@ before the `[` of an index (`f (a) [0]` is printed `f(a)[0];`).
 of a node touching its id too (`A ("x")` is printed `A("x")`, and `a (x)` is
 printed `a(x)`). A quoted text icon is an independent value, so print
 `service a "I" [A]`. Missing optional parts stay absent. Trivia-bearing gaps
-keep their contact.
+keep their contact. A hidden form that stands before the `(` of an icon keeps
+the gap after it: in `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches the
+hidden form draws the node without its label `A` in every version that counts.
 
-[fixture: architecture/global-directives/global-both-separated]
+[fixture: architecture/global-directives/global-both-separated] [fixture:
+architecture/declaration-spacing/icon-hidden-form-gap-kept]
 
 [fixture: architecture/declaration-spacing/double-text-icon]
 
@@ -533,9 +536,12 @@ colon is a colon inside a name: the side `R` is a part of how the edge names its
 end, the side `R` of the service `a`, so no whitespace stands on either side
 (step 1 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). It
 is no aligned field. Keep trivia and hidden boundaries instead of tightening
-them.
+them. Where a hidden form stands before the colon, as in `a %%{!x}%%  :R`, the
+gap after the hidden form stays as written: a colon that touches the hidden
+form, as in `a %%{!x}%%:R`, is rejected in every version that counts.
 
-[fixture: architecture/port-colons/port-colons-tight]
+[fixture: architecture/port-colons/port-colons-tight] [fixture:
+architecture/port-colons/port-colon-hidden-form-gap-kept]
 
 Input (escaped):
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`.
@@ -4218,10 +4224,11 @@ body}%%
 
 Reuse the shared consumed-LF and closing-padding rules: these boundaries decide
 whether the following statement has visible EOL. A statement suffix without
-closing padding needs one spare LF before its successor; EOF also ends a
-statement. Before `service following`, the space after
-`service space_suffix%%{}%%` stays, since every version of mermaid.js that
-counts rejects the same lines without that space (see
+closing padding needs one spare LF before its successor: removing that spare LF
+is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; EOF also ends a statement.
+Before `service following`, the space after `service space_suffix%%{}%%` stays,
+since every version of mermaid.js that counts rejects the same lines without
+that space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see

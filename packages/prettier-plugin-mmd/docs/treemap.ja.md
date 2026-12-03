@@ -28,6 +28,9 @@ mermaid.js のドキュメントの例は、この図の見出し 8 個のすべ
 詳しくは [ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)
 を参照してください。
 空本文も保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+空の本文には空行を置きません。
+Prettier は `class A{`、改行 2 つ、`}` を `class A {}` と印字します。
 
 [fixture: treemap/header/stable]
 
@@ -122,6 +125,9 @@ mermaid.js は、前の行から渡る空白とタブを次の行の字下げに
 
 共通コメントの除去で前の空白だけの連なりが消えていても、
 その結果の行の桁を独立したコメント行にも使います。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+独立したコメントは周りの文と同じ桁に置きます。
+Prettier は `if (a) { … }` の中の `// before child` と `b();` を 1 段下げます。
 
 [fixture: treemap/comments/removed-indent]
 [fixture: treemap/carried-indentation/header-space]
@@ -275,11 +281,8 @@ treemap
 印と class 名を第 1 桁の別々の行に置くと、selector が、
 修飾先である字下げされた節や葉から離れるためです。
 注釈のない印と名前の間の改行を詰め、`:::` の前後には空白を足しません。
-そこでは字下げが許されないためです。
+印の前に空白を足すと、対象にするどの版でも拒否されるためです。
 1 文字やキーワードに似た名前も含め、selector の綴りと有無を保ちます。
-1 文字の selector の識別子は、除くと対象にするどの版でも SVG が変わるので、
-残します。
-キーワードに似た識別子は、除くと対象にするどの版でも図が変わるので残します。
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -653,6 +656,9 @@ treemap
 
 style を持つ `classDef` を終える `;` が行末にあるときは消します。
 mermaid.js は `;` がなくても同じ文として読むからです。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
+[フローチャート](./flowchart.ja.md#セミコロン)が文を終える `;`
+を落とすためです。
 `classDef zz fill:red;` のように文の単位である `;` も、
 `classDef zz color:#f00;` のように
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
@@ -722,16 +728,22 @@ U+2028 か U+2029 を含む行は、`;` だけを消して書かれたまま残�
 [fixture: semicolons/class-terminator-empty-description-block-dropped]
 [fixture: style-gaps/css-comment-terminator-dropped]
 
-消すと読まれ方が変わる `;` は残します。
-style のない `classDef` の `;` は、消すと次の行が style になります。
-同じ行に別の文が続く `;` も、消すと読まれ方が変わります。
+style のない `classDef` の後と、同じ行に別の文が続くときは、`;` を残します。
+style のない `classDef` の次の行に leaf があるときにその `;` を除くと、
+対象にするどの版でも図が変わります。
 
 [fixture: semicolons/terminator]
 [fixture: semicolons/class-terminator-before-row-kept]
 
-同じ行に続くコメントやディレクティブがあるときも残します。
+同じ行にコメントが続くときも残します。
+`;` を消すと、11.8.1、11.17.2、12.0.0、12.3.0 では、
+描く SVG の `<style>` にそのクラスの規則が入りません。
 
 [fixture: semicolons/class-terminator-comment-kept]
+
+同じ行にディレクティブが続くときも残します。
+
+[fixture: semicolons/class-terminator-directive-run-moved]
 
 文の単位である `;` の直前にディレクティブがあるときも残します。
 間に空白があっても同じです。
@@ -740,6 +752,11 @@ style のない `classDef` の `;` は、消すと次の行が style になり�
 
 `classDef zz fill: #f00;` のように、`;` が style の一部であるときも残します。
 `#f00;` が文字参照だからです。
+`;` を消すと、11.8.1、11.17.2、12.0.0、12.3.0 で SVG が変わります。
+`fill: #f00` の `<style>` には、
+`fill: #f00;` の `<style>` にないそのクラスの規則が入ります。
+`classDef zz fill #f00;` の葉の `style` 属性は `&f00;` を持ち、
+`;` を消した `classDef zz fill #f00` では `#f00` を持ちます。
 
 [fixture: semicolons/class-terminator-entity-kept]
 
@@ -765,8 +782,7 @@ CSS が読むそのクラスの規則を書かず、ないとどれも書くの�
 U+2028 か U+2029 が `;` の前にあり、間に空白があってもよく、
 その `;` の行にコメント行が続くときも、間に指令の行があっても、
 文字とともに `;` を残します。
-`;` がないと、文は mermaid.js が取り除くコメント行の後ろまで続き、
-その後ろの文を取り込むからです。
+`;` を除くと、対象にするどの版でも図が変わるからです。
 コメント行の後ろがテキストの終わりのときは、何も続かないので、
 文字と `;` の間に空白でもタブでもない空白があるときだけ、`;` を残します。
 コメント行がその空白を取ってしまうからです。
@@ -871,7 +887,8 @@ style のない `classDef` でも同じです。
 複数行にわたる文の保護区間は元の列を保ち、内部の行に字下げを足しません。
 保持する行が行の境界を拘束する場合は、本文を原文保持します。
 一部の行の字下げだけを固定して残りをそろえません。
-親子とセミコロンの選択を、保護された末尾も含めて保つためです。
+子の原文の桁を保ったまま節を字下げすると、
+対象にするどの版でも図が変わるためです。
 普通の改行や空白の選択より優先します。
 
 [fixture: treemap/semicolons/terminator]
@@ -1101,6 +1118,9 @@ section か leaf が直後に続くときは、行を書かれたまま残しま
 空行とディレクティブだけの行のときは、ここでは述べません。
 
 空の title の次のコメント行は次の文にそろえ、title の値にはしません。
+このコメントは [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier はコメント行を周りの文と同じ段に印字し、
+`if (a) { … }` の中の `// before child` と `b();` を 1 段下げます。
 
 [fixture: treemap/title/empty-next-comment]
 
@@ -1421,6 +1441,11 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 子の前のコメント行と、最後の文が子のときの末尾のコメント行は、
 その子にそろえます。
 子は字下げが親子を決めるので深く立ちます。
+このコメントは [規則 1](./printed-form.ja.md#1-記号の横の空白)の、
+ブロックの中の行の形に従います。
+Prettier は `if (a) { … }` の中の `// before child` と `b();`
+を同じ段に下げます。
+子を深い桁に置くのは、親子を保つためです。
 
 [fixture: treemap/comments/aligned-depths]
 [fixture: treemap/comments/standalone] [fixture: treemap/comments/aligned-final]
@@ -1428,11 +1453,22 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 `%% text`、`%%!`、`%%!x`、`%%%`、`%%` の後が空白の行、`%% {x}` は、
 そろえるコメント行です。
 連続するコメント行は、空行を挟んでも同じ桁にそろえます。
+これは [規則 1](./printed-form.ja.md#1-記号の横の空白)の、
+ブロックの中の行の形に従います。
+Prettier は `if (a) { … }` の中のコメントと文を、
+空行を挟んでも同じ段に下げます。
 
 [fixture: treemap/comments/aligned-forms]
 [fixture: treemap/comments/aligned-blank-lines]
 
 文と同じ設定の字下げを使い、タブと `tabWidth` 0 での正の最小幅にも従います。
+コメントは
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の文の字下げに従います。
+Prettier は `if (a) { … }` の中で、
+`// before child` と `b();` を同じ段に下げます。
+正の最小幅は親子を保ちます。
+`"TabsChild"` を字下げなしで書くと独立した根になり、11.8.1、11.17.2、12.0.0、
+12.3.0 では、`"TabsRoot"` の子として描かれるものと異なる図になります。
 
 [fixture: treemap/comments/aligned-tabs]
 [fixture: treemap/comments/aligned-zero]
@@ -1447,7 +1483,8 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 
 文の間では、`%%` だけの行、ディレクティブではない `%%{` 始まりの行、
 独立したディレクティブを第 1 列に置きます。
-字下げすると mermaid.js が拒否するためです。
+末尾のこの混在した並びで最後の単独ディレクティブを字下げすると、
+対象にするどの版でも拒否されるためです。
 混在する列と末尾でも、この区別を保ちます。
 
 [fixture: treemap/comments/native-bare]
@@ -1460,6 +1497,9 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 [スタイルの隙間](#style-gaps) に従います。
 空の説明ブロックやセミコロンで保護された title の前後でも、
 コメント行は次の文にそろえます。
+これらのコメントは [規則 1](./printed-form.ja.md#1-記号の横の空白)の、
+ブロックの中の行の形に従います。
+Prettier は `if (a) { … }` の中のコメントと周りの文を同じ段に下げます。
 
 [fixture: treemap/comments/aligned-empty-description]
 [fixture: treemap/comments/aligned-protected-title]
@@ -1661,11 +1701,19 @@ treemap
 ### Trailing whitespace
 
 全行の末尾を一括で削らず、所有者で決めます。
-名前、style、コメント、ディレクティブの末尾は保ちます。
+名前、コメント、ディレクティブの末尾は保ちます。
+style の末尾の空白は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末の空白を落とすので、
+落とします。
+Prettier は `a = 1;   ` を `a = 1;` と印字します。
 複数行の名前は、行末の空白を保ちます。
 共通の行値は共有の外端除去を使います。
 構造の文字の後の連なりは次行の字下げになりうるので、
 その場合は一度だけ次行へ移します。
+mermaid.js はこの連なりを次の行の字下げに数えるので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+その行を親の 1 段下に印字します。
+Prettier が `if (a) { … }` の中の文を 1 段下げて印字するのと同じです。
 作者の値と親子の情報を分けて保つためです。
 fixture の意味のある行末空白は、コードブロックでは正確に表示できません。
 
@@ -1673,9 +1721,13 @@ fixture の意味のある行末空白は、コードブロックでは正確に
 
 [fixture: treemap/trailing-whitespace/comment-content]
 
+[fixture: treemap/trailing-whitespace/directive-content]
+
 [fixture: treemap/trailing-whitespace/string-content]
 
 [fixture: treemap/trailing-whitespace/style-content]
+
+[fixture: treemap/styles/trailing]
 
 ### Line terminators and unicode
 
@@ -1825,6 +1877,9 @@ EOF まで届く未完の大域的なディレクティブと保護された本�
 拒否される未使用の字下げの連なりは修復しません。
 
 末尾の独立したコメント行は最後の文にそろえます。
+最後のコメントは [規則 1](./printed-form.ja.md#1-記号の横の空白)の、
+ブロックの中の行の形に従います。
+Prettier は `if (a) { … }` の中の `// last` を、その前の文と同じ段に下げます。
 
 [fixture: treemap/final-newline/comment]
 [fixture: treemap/comments/aligned-final] [fixture: treemap/final-newline/row]
