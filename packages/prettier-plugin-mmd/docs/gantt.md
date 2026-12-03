@@ -542,16 +542,19 @@ it and is followed by one space where an item follows: whitespace around the
 colon and the commas is not in the Db, and is not kept. The colon follows the
 name of the task, so it takes the space that Prettier prints after a colon that
 follows a name or a key, though most task lines in the documentation of
-mermaid.js write the first item against the colon. The whitespace after the
-colon stays as written within the stretch that the line rule of mermaid.js
-reads, from the first `:` after `style` or `classDef` to the last `#` before the
-last `;` of the line, since a space after such a colon makes the rule ignore
-another `;`: `classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks
-`classDef it` and `#y`, and with a space after the first colon it is three
-tasks. mermaid.js takes the directives out before it applies the rule, so a
-`style` that a directive splits (`sty%%{init: {}}%%le a:x#y;b:1d`) is `style`
-too. A directive between the colon and the first item stands after the space and
-touches the item: `a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
+mermaid.js write the first item against the colon.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the commas too:
+no whitespace before a comma and one space after it, as Prettier prints
+`f(a ,b)` as `f(a, b);`. The whitespace after the colon stays as written within
+the stretch that the line rule of mermaid.js reads, from the first `:` after
+`style` or `classDef` to the last `#` before the last `;` of the line, since a
+space after such a colon makes the rule ignore another `;`:
+`classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks `classDef it` and `#y`,
+and with a space after the first colon it is three tasks. mermaid.js takes the
+directives out before it applies the rule, so a `style` that a directive splits
+(`sty%%{init: {}}%%le a:x#y;b:1d`) is `style` too. A directive between the colon
+and the first item stands after the space and touches the item:
+`a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
 
 [fixture: task-data/colon-space-line-rule-kept] [fixture:
 task-data/colon-line-rule-keyword-split-by-directive] [fixture:

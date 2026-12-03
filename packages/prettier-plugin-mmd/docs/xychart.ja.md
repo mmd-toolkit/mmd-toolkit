@@ -257,6 +257,12 @@ mermaid.js はどちらも同じ図種として読みますが、
 向きのない後のヘッダーは何も変えませんが、これも残します。
 隙間にコメント行か指令があるヘッダーは、その改行を保ち、
 続きの列をヘッダーより 1 段深くそろえます（[複数行の文](#複数行の文)を参照）。
+コメントは行の終わりまでを取るので、
+コメント行の後の `horizontal` は自分の行に置きます。
+Prettier も、行コメントの後ろのものを次の行に印字します。
+コメントの行に `horizontal` を続けた形（`xychart %% c horizontal`）は、
+ヘッダー `xychart` を受け付ける数える版のすべてで、別の図を描きます。
+コメントが `horizontal` を取るからです。
 
 [fixture: header-and-orientation/plain-header]
 [fixture: header-and-orientation/beta-header-kept]

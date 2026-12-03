@@ -234,6 +234,8 @@ radar-beta
 群のキーワードと最初の構成要素の間を普通の空白 1 個にします。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 axis、curve、options、項目のカンマは前を詰め、後を空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は `f(a ,b)` を `f(a, b);` と印字します。
 xychart と quadrant と同じ見た目にそろえるためです。
 axis・curve・options の群には可視改行を追加しません。
 その文法では拒否されるためです。
