@@ -987,8 +987,7 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 それを開く行より 1 段深く置くからです。
 Mermaid が LF 後の字下げを除くためです。
 それ以外の文字と改行は保ちます。
-`accDescr` ブロックの途中の行の行末の空白は、Db が持ち、
-除くと対象にするどの版も別の説明の文字を SVG に入れるので、残します。
+`accDescr` ブロックの途中の行の行末の空白は、書かれたまま残します。
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/string-with-line-breaks-kept]
@@ -1038,8 +1037,7 @@ quadrantChart
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-数えるどの版も、行末に空白やタブのあるテキストの説明を、
-ない説明とは違うものとして描くので、それらは書かれたまま残ります。
+行末の空白とタブは、書かれたまま残します。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
@@ -1053,7 +1051,8 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 それらがなくても変わりません。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
-ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+ほかの行の行末では、no-break space と U+3000 は、
+アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab]

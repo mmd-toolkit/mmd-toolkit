@@ -1541,9 +1541,8 @@ only comments and directives can stand on the header line
 2, as if the statement stood on a line of its own, which is one level deeper
 than the 2 and 0 that rule 1 gives for a block that opens on the header line.
 Mermaid discards this indentation from the description. In an `accDescr` body,
-spaces and tabs after text and before an interior line break stay as written
-because removing them changes the accessible text in every version that counts.
-A string, a backquoted name, and a generic type written over several lines are
+spaces and tabs after text and before an interior line break stay as written. A
+string, a backquoted name, and a generic type written over several lines are
 kept as written too. Line feeds inside a note string stay as written because
 joining the lines changes the drawing in every version that counts; indentation
 inside a backquoted class name stays as written.
@@ -1598,9 +1597,7 @@ classDiagram
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-Every version that counts draws a description with the spaces or tabs at the end
-of a line of text differently from one without them, so they stay as written
-(see
+The spaces and tabs at the end of a line of text stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 It stays also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -1609,8 +1606,8 @@ at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
 without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space; at the end of another line of text, the
-figure differs as it does for spaces and tabs, so it stays as written.
+line of text, such as a no-break space; at the end of another line of text, a
+no-break space and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:

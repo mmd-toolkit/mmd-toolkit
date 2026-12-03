@@ -49,6 +49,11 @@ those denote characters, not backslashes in a diagram. See
 The exact `venn-beta` header stands at column one so the diagram is easy to
 find; ordinary header-line statements move to body lines, while attached
 fragments, directives and kept parts retain their relations.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before a comment that stands after something on its line, as Prettier prints
+`x = 1;   // c` as `x = 1; // c`; the comment after the `;` that follows the
+header (`venn-beta;%% c`) stays touching it all the same, since every version
+that counts rejects `venn-beta; %% c`.
 
 [corpus fixture: venn/header-before-comment] [corpus fixture:
 venn/header-before-directive] [corpus fixture:

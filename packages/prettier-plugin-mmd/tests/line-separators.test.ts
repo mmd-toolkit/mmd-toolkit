@@ -46666,6 +46666,268 @@ describe("a comment region before a description opener", () => {
   })
 })
 
+/**
+ * A no-break space and a U+3000 after the `%% c` that follows the `{` of a description block stay as
+ * written (docs/compatibility.md, Description block indentation).
+ */
+describe("a no-break space and a U+3000 after the comment after the opening brace of a description block", () => {
+  const openerCommentCharacterExamples: readonly (readonly [
+    string,
+    string,
+    string,
+  ])[] = [
+    [
+      "flowchart: a no-break space",
+      "flowchart LR\naccDescr { %% c\u00a0\nfirst\n}\nA\n",
+      "flowchart LR\n  accDescr { %% c\u00a0\n    first\n  }\n  A\n",
+    ],
+    [
+      "flowchart: a U+3000",
+      "flowchart LR\naccDescr { %% c\u3000\nfirst\n}\nA\n",
+      "flowchart LR\n  accDescr { %% c\u3000\n    first\n  }\n  A\n",
+    ],
+    [
+      "agentflow: a no-break space",
+      "agentflow-beta TB\naccDescr { %% c\u00a0\nfirst\n}\nA\n",
+      "agentflow-beta TB\n  accDescr { %% c\u00a0\n    first\n  }\n  A\n",
+    ],
+    [
+      "agentflow: a U+3000",
+      "agentflow-beta TB\naccDescr { %% c\u3000\nfirst\n}\nA\n",
+      "agentflow-beta TB\n  accDescr { %% c\u3000\n    first\n  }\n  A\n",
+    ],
+    [
+      "C4: a no-break space",
+      'C4Context\naccDescr { %% c\u00a0\nfirst\n}\nPerson(a, "A")\n',
+      'C4Context\n  accDescr { %% c\u00a0\n    first\n  }\n  Person(a, "A")\n',
+    ],
+    [
+      "C4: a U+3000",
+      'C4Context\naccDescr { %% c\u3000\nfirst\n}\nPerson(a, "A")\n',
+      'C4Context\n  accDescr { %% c\u3000\n    first\n  }\n  Person(a, "A")\n',
+    ],
+    [
+      "use case: a no-break space",
+      "usecase-beta\naccDescr { %% c\u00a0\nfirst\n}\nactor A\n",
+      "usecase-beta\n  accDescr { %% c\u00a0\n    first\n  }\n  actor A\n",
+    ],
+    [
+      "use case: a U+3000",
+      "usecase-beta\naccDescr { %% c\u3000\nfirst\n}\nactor A\n",
+      "usecase-beta\n  accDescr { %% c\u3000\n    first\n  }\n  actor A\n",
+    ],
+    [
+      "class: a no-break space",
+      "classDiagram\naccDescr { %% c\u00a0\nfirst\n}\nclass A\n",
+      "classDiagram\n  accDescr { %% c\u00a0\n    first\n  }\n  class A\n",
+    ],
+    [
+      "class: a U+3000",
+      "classDiagram\naccDescr { %% c\u3000\nfirst\n}\nclass A\n",
+      "classDiagram\n  accDescr { %% c\u3000\n    first\n  }\n  class A\n",
+    ],
+    [
+      "pie: a no-break space",
+      'pie\naccDescr { %% c\u00a0\nfirst\n}\n"A": 1\n',
+      'pie\n  accDescr { %% c\u00a0\n    first\n  }\n  "A": 1\n',
+    ],
+    [
+      "pie: a U+3000",
+      'pie\naccDescr { %% c\u3000\nfirst\n}\n"A": 1\n',
+      'pie\n  accDescr { %% c\u3000\n    first\n  }\n  "A": 1\n',
+    ],
+  ]
+  it("a no-break space and a U+3000 after the comment after the opening brace of a description block", async () => {
+    for (const [, input, output] of openerCommentCharacterExamples)
+      await expectKept(input, output)
+  })
+})
+
+/**
+ * A no-break space and a U+3000 at the end of a line of a description block of a pie chart and of a
+ * gitGraph stay as written (docs/compatibility.md, Whitespace at the end of a line of a description
+ * block).
+ */
+describe("a no-break space and a U+3000 at the end of a line of a description block of a pie chart and of a gitGraph", () => {
+  const pieGitgraphLineEndCharacterExamples: readonly (readonly [
+    string,
+    string,
+    string,
+  ])[] = [
+    [
+      "pie: a no-break space",
+      'pie\naccDescr {\nx\u00a0\ny\n}\n"A": 1\n',
+      'pie\n  accDescr {\n    x\u00a0\n    y\n  }\n  "A": 1\n',
+    ],
+    [
+      "pie: a U+3000",
+      'pie\naccDescr {\nx\u3000\ny\n}\n"A": 1\n',
+      'pie\n  accDescr {\n    x\u3000\n    y\n  }\n  "A": 1\n',
+    ],
+    [
+      "gitGraph: a no-break space",
+      "gitGraph\naccDescr {\nx\u00a0\ny\n}\ncommit\n",
+      "gitGraph\n  accDescr {\n    x\u00a0\n    y\n  }\n  commit\n",
+    ],
+    [
+      "gitGraph: a U+3000",
+      "gitGraph\naccDescr {\nx\u3000\ny\n}\ncommit\n",
+      "gitGraph\n  accDescr {\n    x\u3000\n    y\n  }\n  commit\n",
+    ],
+  ]
+  it("a no-break space and a U+3000 at the end of a line of a description block of a pie chart and of a gitGraph", async () => {
+    for (const [, input, output] of pieGitgraphLineEndCharacterExamples)
+      await expectKept(input, output)
+  })
+})
+
+/**
+ * A form feed at the end of a line of text of a description block stays as written in every diagram
+ * type of the table (docs/compatibility.md, Whitespace at the end of a line of a description block).
+ */
+describe("a form feed at the end of a line of a description block", () => {
+  const formFeedLineEndExamples: readonly (readonly [
+    string,
+    string,
+    string,
+  ])[] = [
+    [
+      "gitGraph: a form feed",
+      "gitGraph\naccDescr {\nx\f\n\n  \ny  \n}\ncommit\n",
+      "gitGraph\n  accDescr {\n    x\f\n\n\n    y\n  }\n  commit\n",
+    ],
+    [
+      "pie: a form feed",
+      'pie\naccDescr {\nx\f\n\n  \ny  \n}\n"A": 1\n',
+      'pie\n  accDescr {\n    x\f\n\n\n    y\n  }\n  "A": 1\n',
+    ],
+    [
+      "agentflow: a form feed",
+      "agentflow-beta TB\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
+      "agentflow-beta TB\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A\n",
+    ],
+    [
+      "C4: a form feed",
+      'C4Context\naccDescr {\nx\f\n\n  \ny  \n}\nPerson(a,"A")\n',
+      'C4Context\n  accDescr {\n    x\f\n\n\n    y\n  }\n  Person(a, "A")\n',
+    ],
+    [
+      "class: a form feed",
+      "classDiagram\naccDescr {\nx\f\n\n  \ny  \n}\nclass A\n",
+      "classDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n  class A\n",
+    ],
+    [
+      "ER: a form feed",
+      "erDiagram\naccDescr {\nx\f\n\n  \ny  \n}\n",
+      "erDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+    ],
+    [
+      "flowchart: a form feed",
+      "flowchart TD\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
+      "flowchart TD\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A\n",
+    ],
+    [
+      "Gantt: a form feed",
+      "gantt\naccDescr {\nx\f\n\n  \ny  \n}\n",
+      "gantt\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+    ],
+    [
+      "journey: a form feed",
+      "journey\naccDescr {\nx\f\ny  \n}\n",
+      "journey\n  accDescr {\n    x\f\n    y\n  }\n",
+    ],
+    [
+      "quadrant: a form feed",
+      "quadrantChart\naccDescr {\nx\f\ny  \n}\n",
+      "quadrantChart\n  accDescr {\n    x\f\n    y\n  }\n",
+    ],
+    [
+      "requirement: a form feed",
+      "requirementDiagram\naccDescr {\nx\f\n\n  \ny  \n}\n",
+      "requirementDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+    ],
+    [
+      "sequence: a form feed",
+      "sequenceDiagram\naccDescr {\nx\f\n\n  \ny  \n}\nA->>B: x\n",
+      "sequenceDiagram\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A ->> B: x\n",
+    ],
+    [
+      "state: a form feed",
+      "stateDiagram-v2\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
+      "stateDiagram-v2\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A\n",
+    ],
+    [
+      "swimlane: a form feed",
+      "swimlane-beta TB\naccDescr {\nx\f\n\n  \ny  \n}\nA-->B\n",
+      "swimlane-beta TB\n  accDescr {\n    x\f\n\n\n    y\n  }\n  A --> B\n",
+    ],
+    [
+      "timeline: a form feed",
+      "timeline\naccDescr {\nx\f\n\n  \ny  \n}\n",
+      "timeline\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+    ],
+    [
+      "usecase: a form feed",
+      "usecase-beta\naccDescr {\nx\f\n\n  \ny  \n}\nactor A\n",
+      "usecase-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  actor A\n",
+    ],
+    [
+      "xychart: a form feed",
+      "xychart\naccDescr {\nx\f\n\n  \ny  \n}\nline [1]\n",
+      "xychart\n  accDescr {\n    x\f\n\n\n    y\n  }\n  line [1]\n",
+    ],
+    [
+      "architecture: a form feed",
+      "architecture-beta\naccDescr {\nx\f\n\n  \ny  \n}\nservice a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  service a(server)[A]\n",
+    ],
+    [
+      "Cynefin: a form feed",
+      "cynefin-beta\naccDescr {\nx\f\n\n  \ny  \n}\n",
+      "cynefin-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+    ],
+    [
+      "info: a form feed",
+      "info\naccDescr {\nx\f\n\n  \ny  \n}\n",
+      "info\n  accDescr {\n    x\f\n\n\n    y\n  }\n",
+    ],
+    [
+      "packet: a form feed",
+      'packet-beta\naccDescr {\nx\f\n\n  \ny  \n}\n0-7: "a"\n',
+      'packet-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  0-7: "a"\n',
+    ],
+    [
+      "radar: a form feed",
+      "radar-beta\naccDescr {\nx\f\n\n  \ny  \n}\naxis a\ncurve c{1}\n",
+      "radar-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  axis a\n  curve c{1}\n",
+    ],
+    [
+      "railroad: a form feed",
+      'railroad-beta\naccDescr {\nx\f\n\n  \ny  \n}\nr=terminal("x");\n',
+      'railroad-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  r = terminal("x");\n',
+    ],
+    [
+      "treemap: a form feed",
+      'treemap-beta\naccDescr {\nx\f\n\n  \ny  \n}\n"A": 1\n',
+      'treemap\naccDescr {\n  x\f\n\n\n  y\n}\n  "A": 1\n',
+    ],
+    [
+      "treeView: a form feed",
+      'treeView-beta\naccDescr {\nx\f\n\n  \ny  \n}\n"a"\n',
+      'treeView-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  "a"\n',
+    ],
+    [
+      "Wardley: a form feed",
+      "wardley-beta\naccDescr {\nx\f\n\n  \ny  \n}\ncomponent A [0.5, 0.5]\n",
+      "wardley-beta\n  accDescr {\n    x\f\n\n\n    y\n  }\n  component A [0.5, 0.5]\n",
+    ],
+  ]
+  it("a form feed at the end of a line of a description block", async () => {
+    for (const [, input, output] of formFeedLineEndExamples)
+      await expectKept(input, output)
+  })
+})
+
 it("class: U+2028 inside a style statement", async () => {
   await expectKept(
     "classDiagram\nclass A\nstyle A fill:#f00\u2028,color:white\n",

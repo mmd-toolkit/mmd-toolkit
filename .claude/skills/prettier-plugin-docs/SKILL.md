@@ -35,9 +35,11 @@ marks, and the diagram types that the text is about.
 Each time a wrong form of this work is found, by a review, a check, or a reader,
 the change that corrects it adds the form to that file, in the section that
 corresponds to the rule it breaks: the form and what is wrong with it, as facts,
-with no pull request, round of review, or date. Where no rule of this skill
-would have caught it, the same change adds the rule to the section it belongs
-to, or corrects the rule that let it through.
+with no pull request, round of review, or date. The facts are taken from the
+sentences that hold the form, opened in the documents, not from the summary of a
+review or the heading of a section. Where no rule of this skill would have
+caught it, the same change adds the rule to the section it belongs to, or
+corrects the rule that let it through.
 
 ## 1. The documents and their form
 
@@ -104,6 +106,36 @@ The wrong forms of this section are listed in
   arguments, tooltips, accessibility texts) or because a version that counts
   rejects the other form. A difference of the Db alone is no reason. Wrong: "the
   Db of 12.3.0 holds it", given as the reason to keep an agentflow `end;;`.
+- An SVG that differs only in what item 4 of AGENTS.md leaves out of the
+  comparison is drawn the same: generated ids, the whitespace that the drawing
+  ignores, the case of the hexadecimal digits of a color, and the order of
+  declarations that set no property in common. A shorthand sets the properties
+  it stands for, so `border` and `border-color` have a property in common and
+  their order is compared. An SVG whose elements stand in another order is drawn
+  differently: the reading order and what stands on top change.
+- An accessibility text differs only where what reaches a reader differs: the
+  accessible name and description that the browser computes for the figure and
+  for each of its elements, and the text of the `<title>`, which the browser
+  shows as a tooltip. A name or a description computed from the `<title>` or the
+  `<desc>` of the SVG drops the whitespace at its ends and collapses its runs; a
+  name computed from the `aria-label` of an element can keep its ends. Both
+  forms are drawn in every version that counts and read from Chromium's
+  accessibility tree. Wrong: "leaving out the spaces at the end of a line of an
+  `accDescr` block draws another description", where both forms give the
+  computed description `x y`.
+- "Every version that counts" holds only where each version that counts for the
+  diagram type rejects the other form or draws it differently. A version that
+  rejects the written form, or both forms, does not need the kept form, so the
+  sentence says "some of the versions that count" and points to a row of the
+  table of forms kept for versions that count. Wrong: "every version that
+  counts" for an info hidden YAML closer that 10.9.8 does not read.
+- The unit of one level of indentation (`useTabs` and `tabWidth`) is no rule: a
+  sentence states it as the setting that the formatter follows, not as a form
+  that rule 1 gives. Wrong: "the configured indentation of rule 1".
+- A reason is stated once in a section. A sentence that names a rule for a form
+  is not added where a sentence of the same section already gives that rule for
+  the same form. Wrong: a rule 1 sentence for the indentation of a requirement
+  body added next to the paragraph that already gave it.
 - A version that rejects both forms, or only the written form, shows no
   difference; a text that draws in neither form gives no reason.
 - A fact about a version outside the versions that count for the diagram type is
@@ -244,8 +276,8 @@ The wrong forms of this section are listed in
 - A sentence that states a fact of every version that counts has a record of a
   run in each of them (a row of the table of kept forms, or a drawing result).
 - "Drawn the same" is backed by drawing both forms in each version and layout
-  with fixed ids, and comparing the SVG with only generated ids, the whitespace
-  of CSS, and the text runs that a kind of exception names normalized. Equal
+  with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
+  leaves out and the text runs that a kind of exception names normalized. Equal
   pixels prove nothing alone. Wrong: `subgraph  S` with `click S href`, where
   the pixels were equal and the cluster lost its `clickable` class. A pixel
   count and an SVG verdict that disagree are resolved before either is written.

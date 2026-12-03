@@ -54,6 +54,12 @@ mermaid.js の読み方を保ち、Db が同じ複数の形から選ぶ場合は
 正確な `venn-beta` ヘッダーを1列目に置き、図の始まりを見つけやすくします。
 通常のヘッダー行の文は本文の行へ移し、接する断片、ディレクティブ、
 保持部分の関係は保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行の中で何かの後に続くコメントの前に空白 1 つを与えます。
+Prettier は `x = 1;   // c` を `x = 1; // c` と印字します。
+ヘッダーの後の `;` に続くコメント（`venn-beta;%% c`）は、
+それでも `;` に接したままです。
+対象にするどの版も、`venn-beta; %% c` を拒否するからです。
 
 [corpus fixture: venn/header-before-comment]
 [corpus fixture: venn/header-before-directive]

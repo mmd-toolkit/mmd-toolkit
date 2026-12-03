@@ -764,7 +764,8 @@ mermaid.js が説明から LF 後の字下げを除くためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 閉じていないブロックはテキストの最後まで続き、`}` を足しません。
-足すと対象にするどの版でもアクセシビリティのテキストが変わるためです。
+足すと、対象にするどの版でも、アクセシビリティのテキストが変わるか、
+描画が終わらなくなるためです。
 
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
@@ -854,8 +855,7 @@ xychart
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-ブロックを最後まで読むどの版も、行末に空白やタブのあるテキストの説明を、
-ない説明とは違うものとして描くので、それらは書かれたまま残ります。
+行末の空白とタブは、書かれたまま残します。
 詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
@@ -869,7 +869,8 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 それらがなくても変わりません。
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
-ほかの行の行末では、空白とタブと同じく図が違うので、書かれたまま残ります。
+ほかの行の行末では、no-break space と U+3000 は、
+アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
 [fixture: accessibility-statements/block-trailing-whitespace]
 [fixture: accessibility-statements/block-trailing-tab]
