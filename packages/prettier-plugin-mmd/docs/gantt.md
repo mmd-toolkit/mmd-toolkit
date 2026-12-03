@@ -1881,7 +1881,17 @@ it, and a directive within a printed line is placed as under
 without the directive, and the directive stands after its space and touches the
 unit that follows it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts a standalone directive line inside a block one level deeper than the line
-that opens it, as Prettier prints the lines inside a block.
+that opens it, as Prettier prints the lines inside a block. A directive that
+follows the last unit of a line after spaces or tabs is printed with one space
+before it, and the spaces and tabs after the last directive are left out:
+`weekday monday   %%{x}%%  ` is printed `weekday monday %%{x}%%`. A directive is
+a mark of the kind of a block comment, and Prettier prints a block comment that
+follows something on its line with one space before it and with nothing after
+the last one at the end of the line (`x = 1;   /* c */   ` is printed
+`x = 1; /* c */`), so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives that form.
+
+[fixture: directives/after-statement-blanks-dropped]
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:

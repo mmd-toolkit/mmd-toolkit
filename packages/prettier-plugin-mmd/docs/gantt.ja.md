@@ -1948,6 +1948,17 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、[flowchart](./flowchart.ja.md#ディレクティブ) と同じく、
 隙間をディレクティブがないものとして印字し、
 ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+行の最後の単位の後に、空白かタブを挟んで続くディレクティブは、
+前に空白 1 つを置いて印字し、最後のディレクティブの後の空白とタブは除きます。
+`weekday monday   %%{x}%%  ` は `weekday monday %%{x}%%` と印字します。
+ディレクティブは、ブロックコメントと同じ種類の印です。
+Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
+空白を 1 つ置き、
+行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
+`x = 1; /* c */` と印字します）。
+そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その形を与えます。
+
+[fixture: directives/after-statement-blanks-dropped]
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]
