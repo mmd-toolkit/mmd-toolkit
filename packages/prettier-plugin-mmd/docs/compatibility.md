@@ -3684,12 +3684,13 @@ label of a par and an and of a sequence diagram] [test: runs before a comment
 that ends the label of a critical of a sequence diagram] [test: runs before a
 comment that ends the label of an option of a sequence diagram] [test: runs
 before a comment that ends the label of a break of a sequence diagram] [test:
-runs before a comment that ends the label of a box of a sequence diagram] [test:
-runs before a comment that ends the name after as of a participant of a sequence
-diagram] [test: runs before a comment that ends the text field of a requirement
-diagram] [test: runs before a comment that ends the type field of a requirement
-diagram] [test: runs before a comment that ends the docRef field of a
-requirement diagram] [test: runs before a comment that ends the link text of a
+runs before a comment that ends the label of a rect of a sequence diagram]
+[test: runs before a comment that ends the label of a box of a sequence diagram]
+[test: runs before a comment that ends the name after as of a participant of a
+sequence diagram] [test: runs before a comment that ends the text field of a
+requirement diagram] [test: runs before a comment that ends the type field of a
+requirement diagram] [test: runs before a comment that ends the docRef field of
+a requirement diagram] [test: runs before a comment that ends the link text of a
 Wardley map] [test: runs before a comment that ends the title of a block
 diagram] [test: runs before a comment that ends the label of a quadrant of a
 quadrant chart] [test: runs before a comment that ends the label of an axis of a
@@ -7368,7 +7369,8 @@ fixture: flowchart/gram-style-semicolon-ends-statement]
 [fixture: flowchart/semicolons/style-terminator-comment-and-directive-controls]
 [test: treemap style terminators kept after U+2028 and U+2029 before comments]
 [test: treemap whitespace after U+2028 and U+2029 keeps the terminator before
-comments]
+comments] [test: treemap a comment line at the end of the text keeps the
+terminator after whitespace that is no space or tab]
 
 An ER diagram draws the same figure without the character, so where a statement
 follows the comment line, it drops the `;` together with the U+2028 or U+2029
@@ -7390,7 +7392,9 @@ er/semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: block style terminators and U+2028 and U+2029 dropped before comments]
 [test: ER whitespace before the character goes with the terminator] [test: ER
 directive lines before a comment line] [test: ER whitespace other than spaces
-and tabs after the character keeps the terminator]
+and tabs after the character keeps the terminator] [test: ER a comment line at
+the end of the text keeps the terminator after whitespace that is no space or
+tab]
 
 In class, state, ER, requirement, block, Venn and usecase diagrams, line-ending
 `classDef` and `style` semicolons are dropped where this leaves the Db

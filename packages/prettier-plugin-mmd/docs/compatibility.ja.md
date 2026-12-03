@@ -12193,6 +12193,7 @@ GWT の節・項目は範囲で終わる共有の本文経路を使います。
 単位を行に分けるとき、間の行内コメントとディレクティブは原順で次側へ付けます。
 
 [fixture: eventmodeling/comments/mixed-directive-order]
+[fixture: eventmodeling/comments/slash-comment-before-frame-kept]
 [fixture: eventmodeling/semicolons/gwt-protected-opening-kept]
 [fixture: eventmodeling/semicolons/no-grammar-semicolon-style-word-line-formats]
 [fixture: eventmodeling/global-directives/directive-follows-split-next-gwt-item]

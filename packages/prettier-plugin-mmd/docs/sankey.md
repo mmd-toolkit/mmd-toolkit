@@ -435,7 +435,8 @@ line at the level of the lines around it, at the first column with the records
 
 [fixture: header/comment-line-before-the-header] [fixture:
 header/directive-line-before-the-header] [fixture:
-header/comment-lines-after-the-header]
+header/comment-lines-after-the-header] [fixture:
+header/directive-leading-blank-line]
 
 Input
 ([header/leading-whitespace-dropped-input.mmd](../tests/fixtures/sankey/header/leading-whitespace-dropped-input.mmd)):
