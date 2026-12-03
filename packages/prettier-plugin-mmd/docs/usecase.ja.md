@@ -446,9 +446,6 @@ use case の角括弧内のラベルは、ASCII の英字、数字、
 `"fa:user"` のような、語ではないスカラーはそのままにします。
 `"fa:user"` のようなスカラーは引用符を保ちます。
 その引用符を外した形は、対象にするどの版も拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: quotes/metadata]
 

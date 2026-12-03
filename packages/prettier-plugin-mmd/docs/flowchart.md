@@ -2930,10 +2930,8 @@ as written. mermaid.js rejects such a block over several lines (some of the
 versions that count stop with `Cannot read properties of null (reading 'shape')`
 on a flowchart, and every version that counts on a swimlane diagram; the other
 versions that count for a flowchart read no data block), while it accepts the
-block `@{ }` on one line (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A block on one line is therefore not printed for it: mermaid.js would draw a
-figure from a text that it rejects.
+block `@{ }` on one line. A block on one line is therefore not printed for it:
+mermaid.js would draw a figure from a text that it rejects.
 
 [fixture: usecase/json-tables/empty-body-kept] [fixture:
 data-blocks/empty-body-kept] [fixture: data-blocks/empty-body-kept-swimlane]
@@ -3835,9 +3833,7 @@ break, and does not count.
 
 The blocks stay on the line of the header, as written, with the `;` and the
 directives after them: moving them, with the following directives and `;`, to a
-line of their own changes the SVG in some of the versions that count and is
-rejected in the others (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+line of their own changes the SVG or is rejected in every version that counts.
 
 The whitespace before a name of one word, written without a title, stays as
 written when more than one whitespace character stands between `subgraph` and

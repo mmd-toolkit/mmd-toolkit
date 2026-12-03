@@ -913,7 +913,9 @@ stateDiagram-v2
 矢印の両側を接したまま残します。
 `scale -->B` は scale 文の始まりになり、
 対象にする版の mermaid.js のすべてが拒否するからです。
-`classDef`、`class`、`note`、`stateDiagram` でも、同じ形を拒否します。
+`classDef`、`class`、`note`、`stateDiagram` でも、
+`:::` の後のクラスがその名前の状態でも（`A:::state --> B`）、
+同じ形を拒否します。
 `style --> B` は対象にする版のうち後の版が拒否し、
 `state --> B` は別の文として描かれます。
 詳しくは
@@ -1318,9 +1320,6 @@ Mermaid がブロックの原文を文字どおりに表示する場合は、
 たとえば空行後の空白を 2 個から 4 個に増やすと、
 表示されていた 3 つの段落が別の配置に変わります。
 対象にする版のうち最も古い版は別のテキストを、後の版は別の構造を描きます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 一般の Markdown を再整形するものではありません。
 
 [fixture: notes/over-lines-empty-lines-kept]

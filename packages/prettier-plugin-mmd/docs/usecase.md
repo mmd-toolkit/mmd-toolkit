@@ -405,8 +405,7 @@ are printed without quotes where they are such a word (`"type": "hollow"` is
 printed `type: hollow`), and the scalar of `icon` is printed in quotes where it
 is such a word (`icon: user` is printed `icon: "user"`). A scalar that is not a
 word, such as `"fa:user"`, stays. A scalar such as `"fa:user"` keeps its quotes
-because removing them is rejected in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+because removing them is rejected in every version that counts.
 
 [fixture: quotes/metadata]
 

@@ -859,8 +859,9 @@ ids otherwise. A transition from an id spelled so, or from a state whose class
 after `:::` is spelled so, keeps its arrow touching on both sides, as
 `scale-->B`: `scale -->B` would start a scale statement, which every version of
 mermaid.js that counts rejects, as it does the same form for `classDef`,
-`class`, `note`, and `stateDiagram`; `style --> B` is rejected by the later
-versions that count, and `state --> B` is drawn as another statement (see
+`class`, `note`, and `stateDiagram`, and for a state whose class after `:::` is
+spelled so (`A:::state --> B`); `style --> B` is rejected by the later versions
+that count, and `state --> B` is drawn as another statement (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: arrow-spacing/touching-before-keyword-kept] [fixture:
@@ -1227,10 +1228,8 @@ spaces within content lines. Marked recognizes block syntax, including lists and
 headings. These margins can appear in rendered text when Mermaid displays a
 block's source literally. For example, increasing two spaces after a blank line
 to four changes three displayed paragraphs into a different layout: the oldest
-version that counts draws another text, and the later versions another structure
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-This does not reformat general Markdown.
+version that counts draws another text, and the later versions another
+structure. This does not reformat general Markdown.
 
 [fixture: notes/over-lines-empty-lines-kept] [fixture:
 notes/list-body-margin-kept] [fixture: notes/heading-at-paragraph-boundary-kept]
