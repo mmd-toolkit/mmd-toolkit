@@ -836,8 +836,9 @@ two statements on a line, is read as not there, so the whitespace around it
 follows the ordinary rule of the gap as if it were absent. Where the gap has one
 space, the `;` stands against the token before it and one space follows it,
 whatever whitespace was written around it; where the gap has none, the `;`
-touches both tokens; where the gap has no rule, one space follows where
-whitespace was written anywhere in the gap, and none where it was not. After the
+touches both tokens; where the gap lies before an edge id that starts as an
+arrow does, one space follows where whitespace was written anywhere in the gap,
+and none where it was not, as [Arrow spacing](#arrow-spacing) says. After the
 closing bracket of a shape, the gap before an edge id has one space, as
 [Arrow spacing](#arrow-spacing) says, since 11.7.0, 11.17.2, and 12.0.0 reject
 the touching form: `A[style:#x];e1@-->B` is printed `A[style:#x]; e1@--> B`. The
@@ -1472,9 +1473,13 @@ printed as `click A cb "tip"`.
 space: the gap after `click` is that of a keyword before what it takes, as
 Prettier prints `return  x;` as `return x;`, and the gaps between the id, the
 callback, and the tooltip are those of values that follow one another, as
-Prettier prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`.
+Prettier prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A callback
+and a tooltip that touch stay touching: in the SVG of 10.9.8, 11.7.0, 11.17.2,
+12.0.0, and 12.3.0, `click A cb"tip"` has no `title` attribute and
+`click A cb "tip"` has `title="tip"`.
 
-[fixture: whitespace-between-tokens/click-without-call-collapsed]
+[fixture: whitespace-between-tokens/click-without-call-collapsed] [fixture:
+whitespace-between-tokens/click-without-call-touching-kept]
 
 Input
 ([whitespace-between-tokens/callback-name-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/callback-name-kept-input.mmd)):
@@ -1552,14 +1557,13 @@ reject the touching form `A[x]e1@--> B` and accept `A[x] e1@--> B` (see
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
 
 The whitespace of the gap between the shape and the edge id decides whether the
-edge id is one, so the gap has no ordinary rule: where whitespace was written
-anywhere in the gap, around a directive or an ignored `;` or between them, one
-space stands in it, before the directive, and none where it was not. The
-directive and the `;` are placed as under [Directives](#directives). The pinned
-mermaid.js reads `A[style:#x];%%{init: {}}%%--a@-->B` as an edge with the id
-`--a`, and the same text with whitespace anywhere in the gap as an edge with the
-link text `a@`, and draws the two differently, so no space is added where none
-was written.
+edge id is one, so where whitespace was written anywhere in the gap, around a
+directive or an ignored `;` or between them, one space stands in it, before the
+directive, and none where it was not. The directive and the `;` are placed as
+under [Directives](#directives). The pinned mermaid.js reads
+`A[style:#x];%%{init: {}}%%--a@-->B` as an edge with the id `--a`, and the same
+text with whitespace anywhere in the gap as an edge with the link text `a@`, and
+draws the two differently, so no space is added where none was written.
 
 [fixture: arrow-spacing/edge-id-arrow-like-after-directive] [fixture:
 arrow-spacing/edge-id-arrow-like-after-directive-runs] [fixture:

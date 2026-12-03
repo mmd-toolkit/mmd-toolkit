@@ -1417,8 +1417,7 @@ the whitespace at the ends of their styles away before it uses them
 [`styles2Map`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/shapes/handDrawnShapeStyles.ts#L44-L51)),
 and the pixels of both spellings were the same. A `classDef` of a class diagram
 that stands before the class it is put on is trimmed too, and the pixels were
-the same, but the formatter keeps that whitespace either way, since only the
-order of the statements tells the two apart; apart from that whitespace,
+the same, but the formatter keeps that whitespace; apart from that whitespace,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 before the colon of a key or a comma and one space after each, so
 `classDef c fill:abc\ ,stroke:green` is printed

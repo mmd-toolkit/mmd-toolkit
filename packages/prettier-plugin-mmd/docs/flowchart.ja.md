@@ -836,7 +836,9 @@ flowchart LR
 空白 1 つを置く隙間では、書かれた空白によらず、`;` を直前のトークンに付け、
 後ろに空白 1 つを置きます。
 空白を置かない隙間では、`;` は両側のトークンに接します。
-規則のない隙間では、隙間のどこかに空白が書かれていれば後ろに空白 1 つを置き、
+矢印の始まりと同じ形の辺の id の前の隙間では、
+[矢印の前後の空白](#矢印の前後の空白)のとおり、
+隙間のどこかに空白が書かれていれば後ろに空白 1 つを置き、
 なければ接したままにします。
 形の閉じ括弧の後のエッジ id の前の隙間は、
 [矢印の前後の空白](#矢印の前後の空白)のとおり空白 1 つです。
@@ -1521,8 +1523,13 @@ mermaid.js は呼び出しを読む前に、ディレクティブを取り除く
 Prettier は `return  x;` を `return x;` と印字します。
 id、コールバック、ツールチップの間の隙間は、並んで続く値の隙間で、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
+コールバックとツールチップが接しているときは、接したままにします。
+10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 の SVG で、
+`click A cb"tip"` には `title` 属性がなく、
+`click A cb "tip"` には `title="tip"` があります。
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed]
+[fixture: whitespace-between-tokens/click-without-call-touching-kept]
 
 入力
 ([whitespace-between-tokens/callback-name-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/callback-name-kept-input.mmd)):
@@ -1605,7 +1612,6 @@ Prettier は `x = a+b` を `x = a + b;` と印字します。
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
 
 形と辺の id の間の隙間は、その空白で辺の id と読まれるかどうかが決まるので、
-規則のない隙間です。
 ディレクティブや無視される `;` の前後や、その間など、
 隙間のどこかに空白が書かれていれば、ディレクティブの前に空白 1 つを置き、
 書かれていなければ、空白を置きません。

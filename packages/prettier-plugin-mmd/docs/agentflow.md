@@ -1063,9 +1063,8 @@ before the comment are printed as one space in the same way, and the spaces and
 tabs after the `;` stay: `A[x  %% c;` and two spaces, a line break, and `]`
 print `A[x %% c;`, the two spaces, and `]` one level deeper. Where the label
 goes on after the line break of such a comment, both spaces before it stay.
-Tildes remain content. Shape spellings, entities and HTML remain authored. The
-Db keeps the text of a label, so an entity stays as written: `&amp;` is not
-printed `&`, a change of the text that no rule of this document defines (see
+Tildes remain content. Shape spellings, entities and HTML remain authored. For
+example, `&amp;` is not printed `&` (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 
 [fixture: labels/labels-closers] [fixture: labels/labels-leading-sensitive]
