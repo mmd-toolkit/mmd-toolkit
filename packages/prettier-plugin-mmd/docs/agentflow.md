@@ -1128,15 +1128,17 @@ without spaces, since every version of mermaid.js that counts reads `A & B` as
 two vertices `A` and `B` instead of one vertex `A&B` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep tight id/shape/:::/data suffixes, property Identifiers, actual comma-list
-holes (including empty ends), comma-bearing single ids, occurrences and order.
-The Agentflow grammar rejects whitespace separating an id, its shape, `:::`
-class and data suffixes, so those parts stay joined. Do not split ids, sort
-lists or manufacture a trailing comma: a style target, a class suffix, a second
-class id or a vertex id that contains commas is one Identifier, and only the
-grammar's own id lists split at commas. `class A c` gets no comma, since
-`class A, c` looks like a list of two nodes and no class, though mermaid.js
-reads it as `class A c` and every version that counts draws the two alike;
-property operands are Identifiers, not numbers to rewrite.
+holes (including empty ends), comma-bearing single ids, occurrences and order. A
+`class` list has no space after its `,`, also beside an empty item
+(`class ,A,,B, c`), since mermaid.js rejects `class A, B c` and `class A, , B c`
+in 12.0.0 and 12.3.0. The Agentflow grammar rejects whitespace separating an id,
+its shape, `:::` class and data suffixes, so those parts stay joined. Do not
+split ids, sort lists or manufacture a trailing comma: a style target, a class
+suffix, a second class id or a vertex id that contains commas is one Identifier,
+and only the grammar's own id lists split at commas. `class A c` gets no comma,
+since `class A, c` looks like a list of two nodes and no class, though
+mermaid.js reads it as `class A c` and every version that counts draws the two
+alike; property operands are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
 vertices-and-lists/class-id-no-comma-added] [fixture:
