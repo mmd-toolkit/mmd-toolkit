@@ -122,8 +122,9 @@ Give patterns with at least one of `--write`, `--check`, or `--list-different`.
 `--check` and `--list-different` cannot be combined. `--no-write`, `--no-check`,
 and `--no-list-different` turn the option off. `--stdin-filepath` takes no
 patterns, and with it `--write` writes no file. `--help` and `--version` only
-print, whatever else of this table is given with them. With no argument at all,
-`mmdfmt` prints the usage on standard error and exits with `2`.
+print, whatever else is given with them, and with both, `--help` prints the
+usage. With no argument at all, `mmdfmt` prints the usage on standard error and
+exits with `2`.
 
 `--write` alone prints a line for each file it formats, as Prettier does: the
 name and the time that formatting it took, such as `docs/flow.mmd 12ms`,
@@ -134,8 +135,9 @@ prints is its path relative to the directory where it runs, with `/` between its
 parts also on Windows, as Prettier writes it.
 
 There are no other options: no formatting options, no configuration file of its
-own, and no option for an ignore file. An option that takes no value ignores a
-value written after `=`: `--write=false` is read as `--write`.
+own, and no option for an ignore file. An option that takes no value reads
+`true` or `false` written after `=` as its value: `--write=false` is no
+`--write`. Any other value written after `=` is an error.
 
 When the reader of standard output goes away, as `head` does once it has its
 lines, `mmdfmt` writes no more there and says nothing, and finishes the run:
@@ -546,20 +548,18 @@ warning asks you to run `mmdfmt --write`, because `prettier --write` would
 format the whole Markdown file and, without the plugin configured, would not
 format its diagrams.
 
-Prettier reads `--write=false` as false; `mmdfmt` ignores a value written after
-`=` on an option that takes no value, and reads it as `--write`. The same holds
-for `--check=false` and `--list-different=false`. Prettier also takes a `true`
-or `false` written after `--write` as its value; `mmdfmt` reads it as a pattern,
-so `mmdfmt --write false notes.md` formats `notes.md` and reports that no file
-matches `false`.
+Prettier takes a `true` or `false` written after `--write` as its value;
+`mmdfmt` reads it as a pattern, so `mmdfmt --write false notes.md` formats
+`notes.md` and reports that no file matches `false`.
 
 `--check --list-different` is an error in both, but `mmdfmt` prints
-`mmdfmt: error: Optional argument '--check' conflicts with '--list-different'`
-and exits with `2`, as for any wrong use of the options, while Prettier prints
+`mmdfmt: error: '--check' conflicts with '--list-different'` and exits with `2`,
+as for any wrong use of the options, while Prettier prints
 `[error] Cannot use --check and --list-different together.` and exits with `1`.
-When `mmdfmt` checks which options go together, a `--no-` form counts as giving
-its option: `--no-check --list-different` is an error, as
-`--check --list-different` is. Prettier accepts `--no-check --list-different`.
+When `mmdfmt` checks which options go together, a `--no-` form and an option
+given as false count as giving the option: `--no-check --list-different` and
+`--check=false --list-different` are errors, as `--check --list-different` is.
+Prettier accepts both.
 
 With `--check` or `--list-different` on standard input, Prettier exits with `0`
 for a text it cannot parse; `mmdfmt` exits with `2` for a rejected diagram, as

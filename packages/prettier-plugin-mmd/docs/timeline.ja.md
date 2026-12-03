@@ -42,6 +42,9 @@ Prettier がブロックの中の行を印字する形です。
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれた字下げは残しません。
+Prettier は `if (a) {` と `}` の間の `x();` を空白 2 つで字下げするので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)のブロックの中の行の決まりが、
+これらの段を与えます。
 行頭の空白は mermaid.js にとって何の意味も持たず、
 前の period より深く書いた period も別の period です（diagrams/timeline.md、
 字句構造）。
@@ -122,9 +125,14 @@ timeline
 ### 1 行 1 文
 
 各文は自分の行に置きます。
+[flowchart](./flowchart.ja.md#1-行に-1-文)が各文を自分の行に印字するので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 timeline では文を区切るものがなく（diagrams/timeline.md、図と文）、
 ヘッダーと `accDescr` ブロックの後ろには、同じ行に次の文が続けられます。
 どちらの後ろの文も、自分の行に移します。
+[ER](./er.ja.md#1-行に-1-文) の図でも、
+閉じ波括弧の後ろの文を自分の行に移すので、ブロックの後ろの文は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
 ヘッダーの方向と、その後ろのテキストは、
 ヘッダーの行に残します（[ヘッダーと方向](#ヘッダーと方向)を参照）。
 
@@ -297,6 +305,9 @@ Prettier は、テキストの先頭の空行を落とします。
 [fixture: blank-lines/collapsed] [fixture: blank-lines/body-edges-dropped]
 
 コメント行の周りの空行も同じに扱います。
+Prettier は、
+JavaScript の文の間の `// c` の後ろにある空行 2 つを 1 つにするので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の空行の決まりに従います。
 
 [fixture: blank-lines/around-comment-lines]
 
@@ -510,6 +521,9 @@ event 行の間のコメント行と指令の行は、次の event の `:` と�
 mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所では、
 例外の種類が変化を許すのでなければ、配置を書かれたまま残します。
 文の中の連続する空行は 1 つにします。
+Prettier は、JavaScript の文の間の連続する空行を 1 つにするので、
+この空行の数は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の空行の決まりに従います。
 
 [fixture: periods-and-events/comment-lines-inside]
 [fixture: periods-and-events/empty-lines-inside]
@@ -891,8 +905,9 @@ timeline
 方向 `LR` か `TD` を書けます（大文字小文字は問いません）。
 方向は、ヘッダーの行に空白 1 つの後ろに、書かれた大文字小文字のまま印字します。
 Db は大文字にして読みます。
-空白 1 つは、
-トークンの間の空白（[トークンの間の空白](#トークンの間の空白)）と同じです。
+この空白 1 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーワードとその後に取るものの間に与える形です。
+Prettier は `return    x` を `return x;` と印字します。
 
 [fixture: header-and-direction/direction-kept]
 [fixture: header-and-direction/direction-case-kept]
@@ -981,9 +996,24 @@ timeline について対象にする版は、どちらの形も同じに描き�
 [test: U+00A0 after the closing brace of a description block over lines on the header line]
 
 波括弧の横の指令は、ブロックをコロンの形にしません。
+ヘッダーの行の内容を period のテキストとして読む版では、
+波括弧の横の指令があるブロックをコロンの形にすると別の図になるからです。
+`timeline TD accDescr {%%{init: {}}%%alpha} Phase : done` と、
+コロンを使って行を分けた形は、
+対象にする版の一部で異なる図になります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 ほかの所での扱いは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 行を終える `;` はそのまま残り、ブロックの後ろのコメントも同じです。
+ブロックと `;` をヘッダーの行に残すのは、行を分けると別の図になるからです。
+`timeline TD accDescr {alpha}; %% c` の次の行に `Phase : done` を書いた形と、
+`timeline TD`、`accDescr: alpha %% c`、`Phase : done` を別々の行に書いた形は、
+最初の形を読む対象にするどの版でも、異なる図になります。
+`;` がない場合は、行を分けた形が、
+対象にする版の一部で異なる図になります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 ブロックの後ろの period は、ヘッダーのすぐ後ろの period と同じく、
 後ろの event を通常の続きの字下げに置きます。
 
@@ -1201,6 +1231,10 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
 ヘッダーの後ろでも、自分の行に置きます。
+[sequence](./sequence.ja.md#1-行に-1-文) と [ER](./er.ja.md#1-行に-1-文)
+の図でも、ヘッダーと同じ行に書かれた文を自分の行に移すので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
+この位置を与えます。
 
 [fixture: empty-description-blocks/after-header]
 
@@ -1487,13 +1521,30 @@ timeline
 
 ### トークンの間の空白
 
-上のどの規則も当てはまらないところでは、
-文のトークンの間の空白の並びを空白 1 つにし、
-接しているトークンは接したままにします。
 1 行の説明ブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 
 [fixture: whitespace-between-tokens/description-block-braces]
+
+複数行の説明ブロックの `{` とその行のテキストの間と、
+`}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
+書かれていなければテキストを波括弧に接したままにします。
+`accDescr {   a` と `b   }` は `accDescr { a` と `b }` と印字し、
+`accDescr {a` と `b}` はそのままです。
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: timeline: U+2028 beside the braces of a description block]
+
+[test: timeline: U+2029 beside the braces of a description block]
+
+[test: timeline: a no-break space beside the braces of a description block]
+
+[test: timeline: a tab beside the braces of a description block]
 
 ヘッダーの行末の空白は落とします。
 Prettier は、行末に空白を置かずに印字するので、
@@ -1886,8 +1937,16 @@ period の前でも同じです（詳しくは、
 その行のディレクティブとコメントは、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
+Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白が書かれていた所で指令とコメントの間を空白 1 つにする形を与えます。
 空行を挟まずに次の行から 2 つのコメント行が続くときは、
 行を書かれたまま残します。
+行を分けると図が変わるため、行を書かれたまま残します。
+`# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c`、その後ろのコメント行 2 つを、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+のとおり、それぞれ自分の行に印字した形は、
+対象にするどの版でも異なる図になります。
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it]
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, and a comment]

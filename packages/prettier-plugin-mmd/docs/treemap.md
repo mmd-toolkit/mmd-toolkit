@@ -22,7 +22,9 @@ the examples in the documentation of mermaid.js write all 8 headers of the
 diagram without it, and every version of mermaid.js that counts rejects
 `treemap:` and `treemap-beta:` (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header)). An
-empty body stays empty.
+empty body stays empty. The empty body has no blank lines under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+`class A{`, two line breaks, and `}` as `class A {}`.
 
 [fixture: treemap/header/stable]
 
@@ -114,7 +116,10 @@ child into another root, so the carried run is counted once, in the column of
 the next row. Common removals have already decided which runs count.
 
 Use the resulting row column for standalone comment lines too, including when
-common comment removal discarded an earlier whitespace-only run.
+common comment removal discarded an earlier whitespace-only run. By
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a standalone comment
+uses the column of the statements around it, as Prettier indents
+`// before child` and `b();` one level inside `if (a) { … }`.
 
 [fixture: treemap/comments/removed-indent] [fixture:
 treemap/carried-indentation/header-space]
@@ -639,9 +644,11 @@ treemap
 ### Semicolons
 
 A `;` that ends a `classDef` statement with a style, at the end of its line, is
-dropped: mermaid.js reads the statement the same without it. This holds for the
-`;` that is a unit of the statement, as in `classDef zz fill:red;`, and for the
-last `;` that the
+dropped: mermaid.js reads the statement the same without it.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`. This
+holds for the `;` that is a unit of the statement, as in
+`classDef zz fill:red;`, and for the last `;` that the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
 ignores, as in `classDef zz color:#f00;`. Where another `;` of the line stays,
 as the paragraphs below describe, this one stays with it.
@@ -712,13 +719,21 @@ leaf on the next line changes the drawing in every version that counts.
 [fixture: semicolons/terminator] [fixture:
 semicolons/class-terminator-before-row-kept]
 
-It stays too when a comment or a directive follows it on its line, when a
-directive stands right before the `;` that is a unit of the statement, with or
-without whitespace between, when it is part of the style, as in
+It stays too when a comment follows it on its line: without the `;`, the
+`<style>` of the SVG holds no rule of the class in 11.8.1, 11.17.2, 12.0.0, and
+12.3.0. It stays too when a directive follows it on its line, when a directive
+stands right before the `;` that is a unit of the statement, with or without
+whitespace between, when it is part of the style, as in
 `classDef zz fill: #f00;`, where `#f00;` is an entity, and when another `;` is
-beside it, with a directive between the two or not.
+beside it, with a directive between the two or not. Where it is part of the
+style, as in `classDef zz fill: #f00;`, dropping it changes the SVG in the same
+four versions: the `<style>` of `fill: #f00` holds a rule of the class that the
+`<style>` of `fill: #f00;` does not, and the `style` attribute of the leaf holds
+`#f00` for `classDef zz fill #f00` where it holds `&f00;` for
+`classDef zz fill #f00;`.
 
 [fixture: semicolons/class-terminator-comment-kept] [fixture:
+semicolons/class-terminator-directive-run-moved] [fixture:
 semicolons/class-terminator-directive-kept] [fixture:
 semicolons/class-terminator-entity-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-kept] [fixture:
@@ -1089,7 +1104,10 @@ the end of the text, or an empty line and a bare directive line, are not stated
 here.
 
 A comment line after an empty title aligns with the next statement without
-becoming the title's value.
+becoming the title's value. The comment follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints a
+comment line at the level of the statements around it, as it indents
+`// before child` and `b();` one level inside `if (a) { … }`.
 
 [fixture: treemap/title/empty-next-comment]
 
@@ -1391,20 +1409,32 @@ or deeper than that statement, including before a dedent.
 among the statements one configured step below the header, as Prettier prints
 every line inside a block at one level, whatever it holds. A comment line before
 a child, or after the last statement where that is a child, aligns with that
-child, which stands deeper since indentation determines parentage.
+child, which stands deeper since indentation determines parentage. The comment
+follows the row Lines inside a block of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier gives
+`// before child` and `b();` the same indentation inside `if (a) { … }`; the
+child’s deeper column preserves its parentage.
 
 [fixture: treemap/comments/aligned-depths] [fixture:
 treemap/comments/standalone] [fixture: treemap/comments/aligned-final]
 
 The aligned forms include `%% text`, `%%!`, `%%!x`, `%%%`, `%%` followed by
 spaces, and `%% {x}`. Successive comment lines align together, even across blank
-lines.
+lines. This follows the row Lines inside a block of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier gives
+comments and statements the same indentation inside `if (a) { … }`, including
+across a blank line.
 
 [fixture: treemap/comments/aligned-forms] [fixture:
 treemap/comments/aligned-blank-lines]
 
 Use the same configured indentation as the statement, including tabs and the
-positive minimum step at tabWidth zero.
+positive minimum step at tabWidth zero. Comments follow the statement
+indentation of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
+Prettier indents `// before child` and `b();` alike inside `if (a) { … }`. The
+positive minimum step keeps parentage: `"TabsChild"` written without indentation
+is a root of its own, drawn apart from the child of `"TabsRoot"`, in 11.8.1,
+11.17.2, 12.0.0 and 12.3.0.
 
 [fixture: treemap/comments/aligned-tabs] [fixture:
 treemap/comments/aligned-zero]
@@ -1428,7 +1458,10 @@ treemap/comments/native-final]
 
 Gaps inside statements follow [Component newlines](#component-newlines) and
 [Style gaps](#style-gaps). Comment lines around an empty description block or a
-semicolon-protected title still align with the following statement.
+semicolon-protected title still align with the following statement. These
+comments follow the row Lines inside a block of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier indents
+a comment and its surrounding statements alike inside `if (a) { … }`.
 
 [fixture: treemap/comments/aligned-empty-description] [fixture:
 treemap/comments/aligned-protected-title]
@@ -1621,10 +1654,16 @@ treemap
 ### Trailing whitespace
 
 Decide by owner rather than trimming every line. Retain tails inside names,
-styles, comments and directives; common line values use their shared exterior
-trimming. A multiline name keeps the whitespace at the ends of its lines.
-Exterior runs after structural text may supply the next row’s indent and move
-there once. This keeps authored values and parentage distinct. The fixtures
+comments and directives. The whitespace at the end of a style is dropped, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
+at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`; common line
+values use their shared exterior trimming. A multiline name keeps the whitespace
+at the ends of its lines. Exterior runs after structural text may supply the
+next row’s indent and move there once. Mermaid.js counts this run as the
+following row’s indentation, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints that row one
+level below its parent, as Prettier prints statements inside `if (a) { … }` one
+level in. This keeps authored values and parentage distinct. The fixtures
 contain significant trailing whitespace that code blocks cannot display
 reliably.
 
@@ -1632,9 +1671,13 @@ reliably.
 
 [fixture: treemap/trailing-whitespace/comment-content]
 
+[fixture: treemap/trailing-whitespace/directive-content]
+
 [fixture: treemap/trailing-whitespace/string-content]
 
 [fixture: treemap/trailing-whitespace/style-content]
+
+[fixture: treemap/styles/trailing]
 
 ### Line terminators and unicode
 
@@ -1771,7 +1814,10 @@ that final line break. Value tails remain owned text; an unfinished Root
 directive reaching EOF and a protected body ending keep their source ending. A
 rejected unused indentation run is never repaired.
 
-A final standalone comment line aligns with the last statement.
+A final standalone comment line aligns with the last statement. The final
+comment follows the row Lines inside a block of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier gives
+`// last` the indentation of the preceding statement inside `if (a) { … }`.
 
 [fixture: treemap/final-newline/comment] [fixture:
 treemap/comments/aligned-final] [fixture: treemap/final-newline/row]

@@ -364,6 +364,7 @@ The table also names the pinned version where it needs the kept form.
 | [timeline](./timeline.md#header-and-direction)                                                                                                  | `timeline TD accDescr {alpha} Phase : done`, and `accDescr {%%{init: {}}%%alpha}`, a description block that starts on the line of the header                                 | `accDescr: alpha`; `Phase : done` on a line of its own                           | [3](./printed-form.md#3-a-spelling)                                  | 10.9.8 and 11.7.0 read the line as the text of a period                                                                                    | [fixture: timeline/header-and-direction/description-block-then-period-on-the-header-line-kept]                                                                                        |
 | [timeline](./timeline.md#header-and-direction)                                                                                                  | `timeline TD accDescr{x}`, a description block that touches its `{` on the line of the header                                                                                | `timeline TD accDescr {x}`                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 draw another figure                                                                                                      | [fixture: timeline/header-and-direction/description-block-touching-on-the-header-line-kept]                                                                                           |
 | [timeline](./timeline.md#header-and-direction)                                                                                                  | a whitespace character that is no space or tab (U+00A0, U+2003, and so on) in the line of the header                                                                         | one space                                                                        | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 draw the character                                                                                                       | [test: U+00A0 between the direction and a text on the header line]                                                                                                                    |
+| [timeline](./timeline.md#header-and-direction)                                                                                                  | `timeline TD accDescr {alpha} %% c` and `Phase : done` on the next line, a description block and a comment on the line of the header                                         | `timeline TD`, `accDescr: alpha %% c`, and `Phase : done` on lines of their own  | [3](./printed-form.md#3-a-spelling)                                  | 10.9.8 and 11.7.0 draw another figure                                                                                                      | [fixture: timeline/header-and-direction/description-block-then-comment-on-the-header-line-formatted]                                                                                  |
 | [timeline](./timeline.md#titles-and-sections)                                                                                                   | `title`, two spaces or a line break and an indentation, `# c`                                                                                                                | `title # c`                                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 reads them as a title of whitespace and a comment                                                                                   | [fixture: timeline/titles-and-sections/title-hash-on-next-line-kept]                                                                                                                  |
 | [timeline](./timeline.md#titles-and-sections)                                                                                                   | `title` followed by two spaces, a tab and a space                                                                                                                            | `title` with nothing after it                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw the other form differently                                                                                           | [fixture: timeline/titles-and-sections/title-blank-kept]                                                                                                                              |
 | [timeline](./timeline.md#comments)                                                                                                              | `accDescr {a} %% c`                                                                                                                                                          | `accDescr: a %% c`                                                               | none                                                                 | 12.3.0 reads `a %% c` instead of `a` in the Db's `accDescr`                                                                                | [fixture: timeline/comments/block-then-percent-comment-kept]                                                                                                                          |
@@ -1754,8 +1755,11 @@ version that counts. The description of a task of a user journey loses the
 spaces and tabs before its first colon (`Make tea : 5: Me` is printed
 `Make tea: 5: Me`), except in a section whose descriptions are padded to line
 the colons up, and stays as written where a character that is no space or tab
-stands among them (`Make tea`, a no-break space, `: 5: Me`). Where spaces or
-tabs stand between the text of a title and a comment that follows it on its
+stands among them (`Make tea`, a no-break space, `: 5: Me`). The first colon
+follows step 3 of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+all ten counted task colons in the examples of mermaid.js touch the text before
+them, as the key colon touches `a` in Prettier's `x = { a: 1 };`. Where spaces
+or tabs stand between the text of a title and a comment that follows it on its
 line, they are printed as one space, and a comment that touches the text stays
 touching. A whitespace character that is no space or tab and no U+2028 or
 U+2029, among them a no-break space, U+3000, and U+2003, is printed as one space
@@ -4699,15 +4703,20 @@ notes, the arguments of a call of a C4 diagram (`$bgColor="#FFF"`), the colors
 of the boxes and the rectangles of a sequence diagram (not the commas of a color
 function, see below), and the settings of the frontmatter and of the directives.
 The `classDef` of a treemap is printed so too: the versions that count draw
-`classDef zz color:#ABC` and `classDef zz color:#abc` the same. The `classDef`
-of a class diagram keeps its colors as written, although the examples count it:
-a version that counts has no `classDef` there and draws its words as the text of
-classes, so `classDef k fill:#FFF` and `classDef k fill:#fff` are drawn with
-different text. The `style` of a state diagram keeps its colors too where no
-style after the first holds a `:`: 10.9.8 has no `style` statement there and
-draws `style A fill:#FFF` as the states `style` and `A` and the description
-`#FFF` of the state `fill`, so `#FFF` and `#fff` are drawn with different text;
-a line with a second `:` it rejects, and its colors are printed in lower case.
+`classDef zz color:#ABC` and `classDef zz color:#abc` the same.
+[Rule 3](./printed-form.md#3-a-spelling) gives lowercase hexadecimal colors here
+too, since the documentation examples write 64 colors with lowercase letters and
+none in upper case or in both; `classDef zz color:#ABC` is printed
+`classDef zz color: #abc`, as Prettier prints the CSS value `color:#ABC` as
+`color: #abc`. The `classDef` of a class diagram keeps its colors as written,
+although the examples count it: a version that counts has no `classDef` there
+and draws its words as the text of classes, so `classDef k fill:#FFF` and
+`classDef k fill:#fff` are drawn with different text. The `style` of a state
+diagram keeps its colors too where no style after the first holds a `:`: 10.9.8
+has no `style` statement there and draws `style A fill:#FFF` as the states
+`style` and `A` and the description `#FFF` of the state `fill`, so `#FFF` and
+`#fff` are drawn with different text; a line with a second `:` it rejects, and
+its colors are printed in lower case.
 
 [fixture: state/colors/style-read-as-description-kept] [fixture:
 flowchart/colors/colors-in-lower-case] [fixture:
@@ -7349,7 +7358,9 @@ usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
 trivia separates it from the last style. A treemap `classDef` statement with a
 style drops its terminating `;` unit on the same condition, with or without a
-`#`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
+`#`. [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
+`;`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
 changes the drawing in every version that counts.
 
 [fixture: treemap/semicolons/class-terminator-dropped] [fixture:
@@ -8851,7 +8862,11 @@ See [Header and direction](./timeline.md#header-and-direction) and
   direction (`timeline History`, `timeline title T`, `timeline 2004 : a`) the
   text on the line of the header and on a line of its own were drawn the same by
   every version that counts for timeline, and the text goes to a line of its
-  own.
+  own. The separate line follows
+  [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+  [sequence](./sequence.md#statements-one-per-line) and
+  [ER](./er.md#statements-one-per-line) diagrams move a statement written on the
+  line of their header.
 
   [fixture: timeline/header-and-direction/second-word-stays-on-the-header-line]
   [fixture: timeline/header-and-direction/direction-then-period-stays] [fixture:
@@ -9385,19 +9400,23 @@ rejects the form without the character, with its default layout and with `dagre`
 in 12.0.0 and 12.3.0. At the end of the value of a `style` of a swimlane
 diagram, the line stays as written because leaving the character out changes the
 drawing in 11.17.2, 12.0.0, and 12.3.0; at the end of the value of a `classDef`
-of a treemap, the line stays as written. At the end of the value of a `style` of
-a class diagram, the line stays as written because leaving the character out
-changes the SVG in every version that counts with its default layout and with
-`dagre` in 12.0.0 and 12.3.0, which then draw without the style. Where
-mermaid.js reads either character as a node of a treeView diagram, the line
-stays as written because leaving it out changes the drawing in 11.17.2, 12.0.0,
-and 12.3.0; after the label in quotes of a relationship of an ER diagram, where
-mermaid.js reads it as an entity, the line stays as written because every
-version that counts rejects the form without it, with its default layout and
-with `dagre` in 12.0.0 and 12.3.0. So does the line where mermaid.js rejects the
-text without it: a title of a treemap that a line of whitespace only follows at
-the end of the text. The value of a `style` of a flowchart keeps it as well,
-since a version that counts draws the style otherwise without it (see
+of a treemap, the line stays as written because the character goes into the
+value and CSS drops the declaration, so that the comment on a line of its own,
+without the character, draws the leaf filled red in every version that counts
+where the written form draws it transparent (`classDef treemapNode fill: red`,
+U+2028, and `%% c`). At the end of the value of a `style` of a class diagram,
+the line stays as written because leaving the character out changes the SVG in
+every version that counts with its default layout and with `dagre` in 12.0.0 and
+12.3.0, which then draw without the style. Where mermaid.js reads either
+character as a node of a treeView diagram, the line stays as written because
+leaving it out changes the drawing in 11.17.2, 12.0.0, and 12.3.0; after the
+label in quotes of a relationship of an ER diagram, where mermaid.js reads it as
+an entity, the line stays as written because every version that counts rejects
+the form without it, with its default layout and with `dagre` in 12.0.0 and
+12.3.0. So does the line where mermaid.js rejects the text without it: a title
+of a treemap that a line of whitespace only follows at the end of the text. The
+value of a `style` of a flowchart keeps it as well, since a version that counts
+draws the style otherwise without it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
@@ -9439,7 +9458,9 @@ U+2028 before a comment line, an empty line, and a statement] [test: a treemap
 classDef that ends with U+2028 before a comment line at the end of the text]
 [test: a treemap classDef that ends with U+2028 before a comment line and a
 directive line at the end of the text] [test: a treemap classDef that ends with
-U+2028 before a comment line, an empty line, and a statement]
+U+2028 before a comment line, an empty line, and a statement] [test: a treemap
+classDef of the node class that ends with U+2028 before two comment lines and a
+directive line]
 
 In an ER diagram, what else the formatter prints on a statement of such a line,
 as the colors of a style, the words of a relationship, and the quotes of a name
@@ -11415,7 +11436,12 @@ line uses one body step, matching other flat diagrams; its later lines keep
 their written columns. Railroad lines containing the literal string `style` or
 `classDef` after global directive removal stay as written, including every
 statement, comment, native hidden form and inner gap. They do not join their
-neighbors. A removed directive forming a word across lines keeps all those
+neighbors. In `accDescr { style:#x } r = 2;*4"tail"` followed by a line of a
+`;`, the form that the rules give, with the description in the form with a colon
+(see [Description blocks](./railroad.md#description-blocks)) and the statement
+on a line of its own with its `;` at the end (`accDescr: style:#x` and
+`r = 2;*4"tail";`), is rejected in every version that counts, so the lines stay
+as written. A removed directive forming a word across lines keeps all those
 lines.
 
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:

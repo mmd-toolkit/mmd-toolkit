@@ -385,6 +385,7 @@ ELK の配置のパッケージのどのリリースも、
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr {alpha} Phase : done` と `accDescr {%%{init: {}}%%alpha}`、ヘッダーの行で始まる説明ブロック                        | `accDescr: alpha`、`Phase : done` は単独の行                              | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が、その行を period のテキストとして読む                                                                | [fixture: timeline/header-and-direction/description-block-then-period-on-the-header-line-kept]                                                                                        |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr{x}`、ヘッダーの行で `{` に接する説明ブロック                                                                       | `timeline TD accDescr {x}`                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、別の図を描く                                                                                        | [fixture: timeline/header-and-direction/description-block-touching-on-the-header-line-kept]                                                                                           |
 | [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | ヘッダーの行にある、空白とタブでない空白文字（U+00A0、U+2003 など）                                                                      | 空白 1 つ                                                                 | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、その文字のまま描く                                                                                  | [test: U+00A0 between the direction and a text on the header line]                                                                                                                    |
+| [timeline](./timeline.ja.md#ヘッダーと方向)                                                                                           | `timeline TD accDescr {alpha} %% c` と次の行の `Phase : done`、ヘッダーの行の説明ブロックとコメント                                      | `timeline TD`、`accDescr: alpha %% c`、`Phase : done` を各行に            | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が別の図を描く                                                                                          | [fixture: timeline/header-and-direction/description-block-then-comment-on-the-header-line-formatted]                                                                                  |
 | [timeline](./timeline.ja.md#title-と-section)                                                                                         | `title`、空白 2 つか、改行と字下げ、`# c`                                                                                                | `title # c`                                                               | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、空白だけの title とコメントとして読む                                                                         | [fixture: timeline/titles-and-sections/title-hash-on-next-line-kept]                                                                                                                  |
 | [timeline](./timeline.ja.md#title-と-section)                                                                                         | `title` の後に空白 2 つ、タブ、空白 1 つ                                                                                                 | `title` の後に何もない形                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が他方の形を違って描く                                                                                | [fixture: timeline/titles-and-sections/title-blank-kept]                                                                                                                              |
 | [timeline](./timeline.ja.md#コメント)                                                                                                 | `accDescr {a} %% c`                                                                                                                      | `accDescr: a %% c`                                                        | なし                                                  | 12.3.0 が Db の `accDescr` を `a` でなく `a %% c` と読む                                                                 | [fixture: timeline/comments/block-then-percent-comment-kept]                                                                                                                          |
@@ -1840,6 +1841,10 @@ user journey のタスクの説明は、最初のコロンの前の空白とタ�
 説明をそろえてコロンの桁をそろえた節は、書かれたままにします。
 空白でもタブでもない文字がその中にあるときも、書かれたままにします（`Make tea`、
 改行しない空白、`: 5: Me`）。
+最初のコロンは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の手順 3 に従います。
+mermaid.js の例で数えたタスクのコロンは 10 個すべて前のテキストに接し、
+Prettier の `x = { a: 1 };` でキーのコロンが `a` に接する形と同じです。
 タイトルのテキストと、同じ行のその後のコメントの間に空白かタブがあれば、
 空白 1 つにし、コメントがテキストに接していれば接したままにします。
 空白でもタブでもなく、U+2028 でも U+2029 でもない空白文字（改行しない空白、
@@ -4650,6 +4655,12 @@ sequence 図の box と rect の色（色関数のコンマは後述）、
 treemap の `classDef` も同じく小文字で印字します。
 対象にする版は、
 `classDef zz color:#ABC` と `classDef zz color:#abc` を同じに描きます。
+[決まり 3](./printed-form.ja.md#3-綴り)は、
+ここでも 16 進数の色を小文字にします。
+文書の例は、小文字の英字を含む色を 64 個書き、
+大文字や混在で書いたものはありません。
+`classDef zz color:#ABC` は `classDef zz color: #abc` と印字します。
+Prettier も、CSS の値 `color:#ABC` を `color: #abc` と印字します。
 class 図の `classDef` は、例が数えていても、色を書かれたまま残します。
 対象にする版に、そこに `classDef` を持たず、
 語をクラスのテキストとして描くものがあり、
@@ -7483,6 +7494,8 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 終端の `;` の単位も削除します。
 treemap の `classDef` 文は、style があり同じ条件のとき、
 `#` の有無にかかわらず終端の `;` の単位を削除します。
+[決まり 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
+[flowchart](./flowchart.ja.md#セミコロン)が、文末の `;` を削除するためです。
 `fill: #f00;` のように style の中にある `;` は、
 除くと対象にするどの版でも図が変わるため、残します。
 
@@ -9018,6 +9031,10 @@ timeline で対象にする最も古い版は、`#` で始まるタイトルも�
   `timeline 2004 : a`）は、
   ヘッダーの行にあるテキストと自分の行にあるテキストを、
   timeline で対象にする版すべてが同じに描くので、テキストは自分の行に移します。
+  自分の行に移す形は、
+  [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
+  [sequence](./sequence.ja.md#1-行に-1-文) と [ER](./er.ja.md#1-行に-1-文)
+  の図が、ヘッダーと同じ行に書かれた文を移す形と同じです。
 
   [fixture: timeline/header-and-direction/second-word-stays-on-the-header-line]
   [fixture: timeline/header-and-direction/direction-then-period-stays]
@@ -9564,7 +9581,11 @@ ER 図のエンティティの名前と関係のラベルの終わりでは、
 その文字がない形を拒否するため、行を書かれたまま残します。
 swimlane 図の `style` の値の終わりでは、除くと 11.17.2、12.0.0、
 12.3.0 で描画が変わるため、行を書かれたまま残します。
-treemap の `classDef` の値の終わりでは、行を書かれたまま残します。
+treemap の `classDef` の値の終わりでは、その文字が値に入り、
+CSS が宣言を落とすので、書かれた形では葉が透明に描かれます。
+その文字を除いてコメントを自分の行に置くと、
+対象にするどの版でも葉が赤く塗られて描画が変わるため、
+行を書かれたまま残します（`classDef treemapNode fill: red`、U+2028、`%% c`）。
 class 図の `style` の値の終わりでは、除くと、
 対象にするどの版も既定のレイアウトと 12.0.0 と 12.3.0 の `dagre` で、
 スタイルを描かなくなり、SVG が変わるため、行を書かれたまま残します。
@@ -9611,6 +9632,7 @@ flowchart の `style` の値も、それを残します。
 [test: a treemap classDef that ends with U+2028 before a comment line at the end of the text]
 [test: a treemap classDef that ends with U+2028 before a comment line and a directive line at the end of the text]
 [test: a treemap classDef that ends with U+2028 before a comment line, an empty line, and a statement]
+[test: a treemap classDef of the node class that ends with U+2028 before two comment lines and a directive line]
 
 ER 図では、そのような行の文について、スタイルの色、関係の語、
 1 語の名前の引用符のように普通の行と別に印字するものを、
@@ -11667,6 +11689,13 @@ LS と PS は図固有の行コメントの内容として保ちます。
 を含む原文の行は、すべての文、コメント、図固有の隠れた形、
 内部の空白を書かれたまま保ちます。
 前後の行とは結合しません。
+`accDescr { style:#x } r = 2;*4"tail"` と `;` だけの行について、
+規則が与える形は、説明をコロンの形にし、
+文を自分の行に置いて `;` をその終わりに付けた形です。
+その形（`accDescr: style:#x` と `r = 2;*4"tail";`）は、
+対象にするどの版でも拒否されるため、行を書かれたまま残します。
+コロンの形については、
+[説明ブロック](./railroad.ja.md#説明ブロック)を参照してください。
 ディレクティブの除去で語が複数の行をまたいでできる場合は、
 その行をすべて保ちます。
 

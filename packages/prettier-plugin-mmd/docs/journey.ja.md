@@ -40,6 +40,9 @@ Prettier がブロックの中の行を印字する形です。
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれたインデントは残しません。
+ブロックの中の行は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が深さを与えます。
+Prettier は、`if (a) {` と `}` の間の `x();` を空白 2 つで字下げします。
 行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
@@ -137,12 +140,18 @@ journey には文を区切るものがなく（diagrams/journey.md、図と文�
 直前の文に接している文も、mermaid.js は同じに読むので、行を分けます。
 `journey-x: 1` のヘッダーの後のタスク `-x` と、
 空の説明ブロックの `}` の後のタスクが該当します。
+この配置は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文)も、各文をそれぞれの行に印字します。
 
 [fixture: statements-one-per-line/header-glued-task]
 [fixture: statements-one-per-line/empty-description-block-glued-task]
 
 空の説明ブロックは、文が始まる所ならどこでも文で、何も変えず、
 自分の行に置きます。
+この配置は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[flowchart](./flowchart.ja.md#1-行に-1-文)も、各文をそれぞれの行に印字します。
 
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
@@ -249,6 +258,9 @@ Prettier は、テキストの先頭の空行を落とします。
 [fixture: blank-lines/collapsed] [fixture: blank-lines/body-edges-dropped]
 
 コメント行の周りの空行も同じに扱います。
+この形は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「空行」の行に従います。
+Prettier は、JavaScript の文の間の `// c` の後の空行 2 つを 1 つにします。
 
 [fixture: blank-lines/around-comment-lines]
 
@@ -398,6 +410,9 @@ score は書かれたまま印字します。
 [fixture: task-data/score-forms-kept]
 
 データの末尾の空白は落とします。
+データの末尾の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により落とします。
+Prettier も、`a = 1;` の末尾の空白とタブを取り除きます。
 
 [fixture: task-data/trailing-whitespace-dropped]
 
@@ -800,6 +815,9 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 [fixture: empty-description-blocks/with-directive-or-comment-line-kept]
 
 ヘッダーの後でも、自分の行に置きます。
+この形は、[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+[sequence](./sequence.ja.md#1-行に-1-文) と [ER](./er.ja.md#1-行に-1-文)
+の図も、ヘッダーと同じ行に書かれた文を別の行へ移します。
 
 [fixture: empty-description-blocks/after-header]
 
@@ -1008,12 +1026,30 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 
 ### トークンの間の空白
 
-上の規則が当てはまらない所では、文のトークンの間の空白の連続は空白 1 つにし、
-接しているトークンは接したままにします。
 1 行の説明ブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 
 [fixture: whitespace-between-tokens/description-block-braces]
+
+複数行の説明ブロックの `{` とその行のテキストの間と、
+`}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
+書かれていなければテキストを波括弧に接したままにします。
+`accDescr {   a` と `b   }` は `accDescr { a` と `b }` と印字し、
+`accDescr {a` と `b}` はそのままです。
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: journey: U+2028 beside the braces of a description block]
+
+[test: journey: U+2029 beside the braces of a description block]
+
+[test: journey: a no-break space beside the braces of a description block]
+
+[test: journey: a tab beside the braces of a description block]
 
 ヘッダーの行末の空白は落とします。
 Prettier は、行末に空白を置かずに印字するので、
@@ -1156,6 +1192,9 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
 隙間をディレクティブがないものとして印字し、
 ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+行の中では、[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+通常の隙間を一度だけ使う
+[flowchart のディレクティブ](./flowchart.ja.md#ディレクティブ)に従います。
 
 [fixture: directives/kept] [fixture: directives/levels-around-sections]
 [fixture: directives/before-header]
@@ -1350,6 +1389,9 @@ U+2028 と U+2029 は、journey の単位の間の空白であり、
 その行のディレクティブとコメントは、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
+Prettier は、`/*x*/  // c` を `/*x*/ // c` と印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+ディレクティブとコメントの間に空白が書かれていた所は空白 1 つにします。
 
 [test: journey: a hash comment line, U+2028, a directive, two spaces, a comment, and a line of whitespace only after it]
 [test: journey: a hash comment line, U+2028, a directive, two spaces, and a comment]
