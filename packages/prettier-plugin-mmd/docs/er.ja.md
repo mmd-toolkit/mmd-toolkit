@@ -1034,6 +1034,12 @@ mermaid.js が行をどう読むかを決めないかぎり通常どおり整形
 
 `end` の後ろにあって、`end` の行に残る実体は、
 その前の隙間だけを書かれたままにし、ブロックはほかの行と同じに印字します。
+隙間を残すのは、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従って、
+実体を単独の行に移すと、対象にする版の 1 つで図が変わるからです。
+詳しくは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: an attribute block over several lines of an entity after the end of an ER subgraph and U+2028]
 [test: an empty attribute block over several lines of an entity after the end of an ER subgraph and U+2028]
@@ -1366,6 +1372,8 @@ erDiagram
 
 関係は、左の実体と関係の間、関係と右の実体の間、役割の `:` の両側に、
 どう書かれていても空白 1 つを置きます。
+関係の前後の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+Prettier は `a+b;` を `a + b;` に印字します。
 このコロンは、関係とその役割の間に立つ記号とも読めるので、コロンの前の空白は、
 mermaid.js の文書の例が、ほかのどの形よりも 2 倍以上の頻度で書く形です。
 例では、コロンの後に空白がある関係の行 40 行のすべてが、コロンの前に空白を持ち、
@@ -1706,6 +1714,10 @@ mermaid.js は、どちらの書き方も同じ subgraph として読みます�
 角括弧の中には何も置きません。
 タイトルの名前は、接して書かれていても空白 1 つで区切ります。
 mermaid.js が空白 1 つで結ぶからです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、角括弧の内側に余白を置かず、
+並んで続く値である名前の間に空白 1 つを置く形を与えます。
+Prettier が `x = [ a ];` を `x = [a];` に、CSS の `content:"a""b"` を、
+`content: "a" "b";` に印字するためです。
 
 [fixture: subgraphs/header-spacing] [fixture: subgraphs/title-touches-name]
 [fixture: subgraphs/title-names-spaced]

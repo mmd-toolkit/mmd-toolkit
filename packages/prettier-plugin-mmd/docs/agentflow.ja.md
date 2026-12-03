@@ -1105,9 +1105,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 コメント内の閉じ括弧は形を閉じないので、コメントの文字のままです。
 チルダは文字です。
 形、実体参照とHTMLの綴りも保ちます。
-Db はラベルのテキストをそのまま持ちます。
-そのため、実体参照は書かれたまま残し、`&amp;` を `&` とは印字しません。
-この文書は、テキストのそのような変更を定めていません。
+たとえば、`&amp;` を `&` とは印字しません。
 詳しくは [木が丸ごと持つテキスト](./printed-form.ja.md#木が丸ごと持つテキスト)
 を参照してください。
 
@@ -2609,6 +2607,11 @@ ID・リスト・値以降と後続行の桁位置を保ちます。
 href/callの有無、target、記号・数値・プロトタイプ名のID、穴、
 URLとtooltipの空白、引数を渡す2つ目のcallも含みます。
 tooltip 内の空白の連続は、書かれたままにします。
+callback と tooltip が接しているときは、接したままにします。
+対象にするどの版でも、`click A cb"tip"` は名前が `cb"tip"` の callback で、
+tooltip がありません。
+クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。
+`click A cb "tip"` は、描ける版と配置で、`cb` を呼び、`title="tip"` があります。
 agentflowのtextBeforeUrl/textBeforeTooltipには、消されるclick、
 空の説明・文字列・markdown・callを各節点と元の隙間で保ちます。
 hrefの両側も同じです。
@@ -2621,6 +2624,7 @@ agentflowには当てません。
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 
 [fixture: click-statements/callback-padding-unsafe]
+[fixture: click-statements/callback-tooltip-touching-kept]
 [fixture: click-statements/tooltip-required-tab]
 [fixture: click-statements/url-form-kept]
 

@@ -115,9 +115,9 @@ describe("Usage: --write, --check, and --list-different", () => {
     },
   )
 
-  it("reads --write=false as --write", async () => {
+  it("reads --write=true as --write", async () => {
     expect(
-      fixedWriteTimes(await project.run(["--write=false", "a.mmd"])),
+      fixedWriteTimes(await project.run(["--write=true", "a.mmd"])),
     ).toEqual({
       code: 0,
       stdout: written("a.mmd"),
@@ -155,7 +155,18 @@ describe("Usage: --write, --check, and --list-different", () => {
     })
   })
 
-  it.each([[["--list-different=false"]], [["-l"]]])(
+  it("reads --write=false as no --write", async () => {
+    expect(
+      await project.run(["--write=false", "--list-different", "a.mmd"]),
+    ).toEqual({
+      code: 1,
+      stdout: listed("a.mmd"),
+      stderr: "",
+    })
+    expect(project.read("a.mmd")).toBe(diagram)
+  })
+
+  it.each([[["--list-different=true"]], [["-l"]]])(
     "%j lists the files that would change",
     async (args) => {
       expect(await project.run([...args, "a.mmd"])).toEqual({
@@ -167,7 +178,7 @@ describe("Usage: --write, --check, and --list-different", () => {
     },
   )
 
-  it.each([[["--check"]], [["-c"]], [["--check=false"]]])(
+  it.each([[["--check"]], [["-c"]], [["--check=true"]]])(
     "%j changes nothing, warns about a file, and summarizes",
     async (args) => {
       expect(await project.run([...args, "a.mmd", "c.mmd"])).toEqual({
@@ -549,6 +560,10 @@ describe("Usage: --help and --version", () => {
     [["-h", "--list-different", "a.mmd"]],
     [["--help", "--stdin-filepath"]],
     [["--help", "--stdin-filepath="]],
+    [["--help", "--version"]],
+    [["--version", "--help"]],
+    [["-hv"]],
+    [["--help", "--fix"]],
   ])("prints only the usage for %j", async (args) => {
     project.write({ "a.mmd": diagram })
     const run = await project.run(args)
@@ -560,9 +575,7 @@ describe("Usage: --help and --version", () => {
 
   it.each([
     [["--version", "--list-different", "a.mmd"]],
-    [["--help", "--version"]],
-    [["--version", "--help"]],
-    [["-hv"]],
+    [["--version", "--fix"]],
     [["--version", "--stdin-filepath"]],
     [["--version", "--stdin-filepath="]],
   ])("prints only the version for %j", async (args) => {
@@ -581,10 +594,10 @@ describe("Usage: gunshi writes nothing itself", () => {
     vi.restoreAllMocks()
   })
 
-  // gunshi writes with console.log unless the tool sets usageSilent: the
-  // header on every run, the usage, the version, and its errors. The tool
-  // writes them itself instead, so that none of them mixes with the result of
-  // --stdin-filepath on standard output.
+  // gunshi writes with console.log and console.error unless the tool sets
+  // usageSilent: the usage with its header, the version, and its errors. The
+  // tool writes them itself instead, through the streams that its caller
+  // gives.
   it.each([
     [["--stdin-filepath", "a.mmd"]],
     [["--help"]],
@@ -592,10 +605,12 @@ describe("Usage: gunshi writes nothing itself", () => {
     [["--fix", "a.mmd"]],
     [["--check", "--list-different", "a.mmd"]],
     [[]],
-  ])("calls no console.log for %j", async (args) => {
+  ])("calls neither console.log nor console.error for %j", async (args) => {
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined)
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined)
     await project.run(args, diagram)
     expect(log).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
   })
 })
 
@@ -623,11 +638,11 @@ describe("Usage: anything else is an error with exit 2", () => {
     [["--write", "--"], ["no patterns of the files to format"]],
     [
       ["--check", "--list-different", "a.mmd"],
-      ["Optional argument '--check' conflicts with '--list-different'"],
+      ["'--check' conflicts with '--list-different'"],
     ],
     [
       ["--list-different", "--check", "a.mmd"],
-      ["Optional argument '--check' conflicts with '--list-different'"],
+      ["'--check' conflicts with '--list-different'"],
     ],
     [
       ["--stdin-filepath", "a.mmd", "a.mmd"],
@@ -643,7 +658,7 @@ describe("Usage: anything else is an error with exit 2", () => {
     ],
     [
       ["--no-check", "--list-different", "a.mmd"],
-      ["Optional argument '--no-check' conflicts with '--list-different'"],
+      ["'--no-check' conflicts with '--list-different'"],
     ],
     [
       ["--stdin-filepath=", "--write", "a.mmd"],
@@ -665,14 +680,29 @@ describe("Usage: anything else is an error with exit 2", () => {
       ["--no-write", "a.mmd"],
       ["give --write, --check, or --list-different with the patterns"],
     ],
-    [["-cl", "a.mmd"], ["Optional argument '-c' conflicts with '-l'"]],
+    [["-cl", "a.mmd"], ["'-c' conflicts with '-l'"]],
     [["--fix", "a.mmd"], ["Unknown option: --fix"]],
-    [["--help", "--fix"], ["Unknown option: --fix"]],
-    [["--version", "--fix"], ["Unknown option: --fix"]],
     [
-      ["--stdin-filepath"],
-      ["Optional argument '--stdin-filepath' should be 'string'"],
+      ["--write=false", "a.mmd"],
+      ["give --write, --check, or --list-different with the patterns"],
     ],
+    [
+      ["--check=false", "a.mmd"],
+      ["give --write, --check, or --list-different with the patterns"],
+    ],
+    [
+      ["--list-different=false", "a.mmd"],
+      ["give --write, --check, or --list-different with the patterns"],
+    ],
+    [
+      ["--check=false", "--list-different", "a.mmd"],
+      ["'--check' conflicts with '--list-different'"],
+    ],
+    [
+      ["--write=yes", "a.mmd"],
+      ["Invalid value for '--write' or '-w': expected boolean"],
+    ],
+    [["--stdin-filepath"], ["Option '--stdin-filepath' requires a value"]],
     [["--stdinFilepath", "a.mmd"], ["Unknown option: --stdinFilepath"]],
   ])("%j", async (args, messages) => {
     expect(await project.run(args)).toEqual({

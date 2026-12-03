@@ -1091,7 +1091,11 @@ block over several lines of an entity after a statement that starts with U+2028
 and a comment line]
 
 The entity after an `end` that stays on the line of the `end` keeps the gap
-before it as written, and its block is printed as in any other line.
+before it as written, and its block is printed as in any other line. The gap
+stays because putting the entity on a line of its own under
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+changes what a version that counts draws (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: an attribute block over several lines of an entity after the end of an ER
 subgraph and U+2028] [test: an empty attribute block over several lines of an
@@ -1415,11 +1419,13 @@ erDiagram
 
 A relationship has one space between the left entity and the relationship,
 between the relationship and the right entity, and on each side of the `:` of
-its role, however it was written. The colon can be read as a mark that stands
-between the relationship and its role, so the whitespace before it is the one
-that the examples in the documentation of mermaid.js write at least twice as
-often as any other: 40 relationship lines with a space after the colon have a
-space before it, and none touches the entity (counted as under
+its role, however it was written. The spaces around the relationship follow
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
+`a+b;` as `a + b;`. The colon can be read as a mark that stands between the
+relationship and its role, so the whitespace before it is the one that the
+examples in the documentation of mermaid.js write at least twice as often as any
+other: 40 relationship lines with a space after the colon have a space before
+it, and none touches the entity (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 The role may be a name, a string, or a quoted name alike.
 
@@ -1737,6 +1743,10 @@ and [a flowchart](./flowchart.md#subgraph-header) prints it so too. mermaid.js
 reads both spellings as the same subgraph. Nothing stands inside the brackets,
 and the names of the title are separated by one space, also where they were
 written touching: mermaid.js joins them with one space.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no padding
+inside the brackets and puts one space between the names as values that follow
+one another, as Prettier prints `x = [ a ];` as `x = [a];` and CSS
+`content:"a""b"` as `content: "a" "b";`.
 
 [fixture: subgraphs/header-spacing] [fixture: subgraphs/title-touches-name]
 [fixture: subgraphs/title-names-spaced] [fixture:

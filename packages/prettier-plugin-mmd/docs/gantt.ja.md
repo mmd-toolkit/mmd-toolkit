@@ -1574,6 +1574,15 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
+`tickInterval` の値がコメント行の後の行にあるときは、
+値をその行の先頭に置きます。
+`weekday` の値のように 1 段内側には置きません。
+`tickInterval` は全体で 1 つとして読まれ、1 段内側に置くと値の前に付く空白で、
+対象にするどの版も目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
+
+[fixture: multi-line-statements/tick-interval-comment-continuation-kept]
+[test: gantt keeps a comment region between a tickInterval and its value]
+
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
 [fixture: multi-line-statements/semicolon-inside-joined]
@@ -1752,6 +1761,26 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 コメント行やディレクティブを含む引数は、`)` まで書かれたまま印字します。
 
 [fixture: click-statements/callback-args-comment-line-kept]
+
+複数行の説明ブロックの `{` とその行のテキストの間と、
+`}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
+書かれていなければテキストを波括弧に接したままにします。
+`accDescr {   a` と `b   }` は `accDescr { a` と `b }` と印字し、
+`accDescr {a` と `b}` はそのままです。
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: gantt: U+2028 beside the braces of a description block]
+
+[test: gantt: U+2029 beside the braces of a description block]
+
+[test: gantt: a no-break space beside the braces of a description block]
+
+[test: gantt: a tab beside the braces of a description block]
 
 ヘッダーの行末の空白は落とします。
 Prettier は、行末に空白を置かずに印字するので、

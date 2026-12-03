@@ -125,6 +125,9 @@ sequenceDiagram
 
 Each statement stands on a line of its own. The `;` that separate statements are
 dropped: mermaid.js reads a `;` as it reads a line break.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this removal, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
+`;`.
 
 [fixture: statements-one-per-line/semicolons-dropped]
 
@@ -526,7 +529,10 @@ reads the name, so the name runs over a directive in that whitespace, one that
 is not closed included, and the whitespace on both sides of it stays:
 `participant B@{x}   %%{init: {}}%%   %% c`. A directive that ends the line,
 with no comment after it, is an ordinary gap, printed
-`participant E@{z} %%{init: {}}%%`. A block with one of these characters or with
+`participant E@{z} %%{init: {}}%%`. A directive after the last unit of a line
+has one space before it under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+`x = a;   /*c*/` as `x = a; /*c*/`. A block with one of these characters or with
 a line break is printed as above (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -778,6 +784,8 @@ sequenceDiagram
 
 A message has one space before and after its arrow, as a flowchart link does:
 `Alice->>Bob: hi` becomes `Alice ->> Bob: hi`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
+each side of the arrow, as Prettier prints `x = a+b` as `x = a + b;`.
 
 [fixture: arrow-spacing/spaced]
 
@@ -904,10 +912,9 @@ sequenceDiagram
 
 A message whose source is an id that whitespace after it would make another unit
 keeps its arrow touching on both sides, unless a `()` follows the id:
-`1() ->> B` and `title() ->> B` are spaced, since the `()` ends the id. Prettier
-puts one space on each side of an infix operator, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the arrow those
-gaps when `()` ends the source id.
+`1() ->> B` and `title() ->> B` are spaced, since the `()` ends the id, and the
+arrow has the gaps that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives every arrow.
 
 [fixture: arrow-spacing/central-connection-after-number-or-title]
 
@@ -1871,8 +1878,9 @@ statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 A comment line that starts with `#` or `%`, and a line of only a `;`, end at a
 U+2028 or U+2029, and the text after the character is a line of its own. A
 directive and a comment on that line are printed as on a line after a line feed,
-with one space between them where the source has whitespace there. The `;` is
-dropped, as on a line of its own.
+with one space between them where the source has whitespace there. The one space
+follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
+[Comments](#comments). The `;` is dropped, as on a line of its own.
 
 [test: sequence: a line of a semicolon, U+2028, and a directive at the end of
 the text] [test: sequence: a percent comment line, U+2028, a directive, two

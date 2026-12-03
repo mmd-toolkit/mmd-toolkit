@@ -124,14 +124,16 @@ Prettier がブロックの中の行をそう印字するためです。
 requirement と element の `{` は、種類のキーワード、名前、クラスの行に、
 空白 1 つの後に置きます。
 フィールドは次の行から 1 行に 1 つ置き、`}` は行に単独で置きます。
+Prettier は、CSS の `a{\ncolor:red;\n}` を、
+`a {\n  color: red;\n}` と印字するので、開始波括弧の前の空白 1 つは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 コメントかディレクティブを含むヘッダーは改行を残し、
 構造の続きの行をキーワードより 1 段深く置きます。
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-`{` の前の空白 1 つは、ER の属性ブロックと同じで、
-mermaid.js の文書の書き方でもあります。
-引用符のない名前では空白がどのみち要るので、文の形は 1 つになります。
+`{` の前の空白 1 つは、引用符のない名前でもどのみち要るので、
+文の形は 1 つになります。
 
 [fixture: bodies/opening-brace-after-one-space]
 
@@ -600,10 +602,15 @@ requirementDiagram
 
 名前とクラスのリストでは、
 前の名前に接して後ろに空白を 1 つ置く comma を使います。
-Prettier のコンマの印字と同じ形で、mermaid.js が一覧を同じに読むからです。
+mermaid.js が一覧を同じに読むので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与え、
+Prettier は `f(a,b)` を `f(a, b);` と印字します。
 `class` の 2 つのリストは、空白 1 つで区切ります。
 
 style の文脈が LF で終わる場合、文の末尾の空白は落とします。
+Prettier は、空白とタブが後ろに続く `x();` を `x();` と印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+行末の空白とタブを落とします。
 最初のスタイルは空白 1 つの後に置きます。
 [ER](./er.ja.md#スタイルとクラス) の図も、
 最初のスタイルの前に空白を 1 つ置きます。
@@ -2224,6 +2231,8 @@ mermaid.js がそのテキストを拒否するからです。
 その行のディレクティブとコメントは、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
+この空白 1 つは、[コメント](#コメント)と同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 閉じていないディレクティブがあるときは、行を書かれたまま残します。
 
 [test: requirement: a hash comment line with an ignored semicolon, U+2028, a directive, two spaces, and a comment]

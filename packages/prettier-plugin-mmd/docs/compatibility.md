@@ -347,9 +347,12 @@ The table also names the pinned version where it needs the kept form.
 | [timeline](./timeline.md#header-and-direction)                                                                                                  | `timeline TD accDescr {alpha} Phase : done`, and `accDescr {%%{init: {}}%%alpha}`, a description block that starts on the line of the header                                 | `accDescr: alpha`; `Phase : done` on a line of its own                           | [3](./printed-form.md#3-a-spelling)                                  | 10.9.8 and 11.7.0 read the line as the text of a period                                                     | [fixture: timeline/header-and-direction/description-block-then-period-on-the-header-line-kept]                                                                                        |
 | [timeline](./timeline.md#header-and-direction)                                                                                                  | `timeline TD accDescr{x}`, a description block that touches its `{` on the line of the header                                                                                | `timeline TD accDescr {x}`                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 draw another figure                                                                       | [fixture: timeline/header-and-direction/description-block-touching-on-the-header-line-kept]                                                                                           |
 | [timeline](./timeline.md#header-and-direction)                                                                                                  | a whitespace character that is no space or tab (U+00A0, U+2003, and so on) in the line of the header                                                                         | one space                                                                        | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 draw the character                                                                        | [test: U+00A0 between the direction and a text on the header line]                                                                                                                    |
+| [timeline](./timeline.md#header-and-direction)                                                                                                  | `timeline TD accDescr {alpha}; %% c` and `Phase : done` on the next line, a description block, a `;`, and a comment on the line of the header                                | `timeline TD`, `accDescr: alpha %% c`, and `Phase : done` on lines of their own  | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw another figure                                                      | [fixture: timeline/header-and-direction/description-block-then-semicolon-on-the-header-line-kept]                                                                                     |
+| [timeline](./timeline.md#header-and-direction)                                                                                                  | `timeline TD accDescr {alpha} %% c` and `Phase : done` on the next line, a description block and a comment on the line of the header                                         | `timeline TD`, `accDescr: alpha %% c`, and `Phase : done` on lines of their own  | [3](./printed-form.md#3-a-spelling)                                  | 10.9.8 and 11.7.0 draw another figure                                                                       | [fixture: timeline/header-and-direction/description-block-then-comment-on-the-header-line-formatted]                                                                                  |
 | [timeline](./timeline.md#titles-and-sections)                                                                                                   | `title`, two spaces or a line break and an indentation, `# c`                                                                                                                | `title # c`                                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 reads them as a title of whitespace and a comment                                                    | [fixture: timeline/titles-and-sections/title-hash-on-next-line-kept]                                                                                                                  |
 | [timeline](./timeline.md#comments)                                                                                                              | `accDescr {a} %% c`                                                                                                                                                          | `accDescr: a %% c`                                                               | none                                                                 | 12.3.0 reads `a %% c` instead of `a` in the Db's `accDescr`                                                 | [fixture: timeline/comments/block-then-percent-comment-kept]                                                                                                                          |
 | [timeline](./compatibility.md#timeline-lines-that-the-whitespace-decides)                                                                       | `a :`, a comment line, and `  f`                                                                                                                                             | the comment line and `f` one level deeper                                        | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) | 12.3.0 reads the event text `    f` from the other form                                                     | [fixture: timeline/multi-line-statements/comment-line-inside-kept]                                                                                                                    |
+| [timeline](./timeline.md#multi-line-statements)                                                                                                 | `mystyle :`, a line break, and `x:#y;#z`                                                                                                                                     | `mystyle : x:#y;#z`                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw different event text                                               | [fixture: timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]                                                                                                       |
 | [ER](./er.md#whitespace-between-tokens)                                                                                                         | `class-A a`                                                                                                                                                                  | `class -A a`                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 rejects the form with a space                                                                        | [fixture: er/whitespace-between-tokens/keyword-then-dash-touching-kept]                                                                                                               |
 | [ER](./er.md#accessibility-statements)                                                                                                          | the columns of the lines of an `accDescr` block inside a subgraph (`a`, and `b` two spaces deeper)                                                                           | the lines aligned                                                                | none                                                                 | 12.3.0 reads the lines with their columns into a node of the subgraph                                       | [corpus fixture: er/db-subgraph-nodes-acc-descr-block-lines]                                                                                                                          |
 | [ER](./er.md#whitespace-between-tokens)                                                                                                         | `subgraph-x`, `end-x`                                                                                                                                                        | `subgraph -x`; `end` and `-x` on a line of its own                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 rejects the form with a space; 11.7.0 draws it differently                                           | [fixture: er/whitespace-between-tokens/subgraph-then-dash-touching-kept]                                                                                                              |
@@ -1383,8 +1386,7 @@ the whitespace at the ends of their styles away before it uses them
 [`styles2Map`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/shapes/handDrawnShapeStyles.ts#L44-L51)),
 and the pixels of both spellings were the same. A `classDef` of a class diagram
 that stands before the class it is put on is trimmed too, and the pixels were
-the same, but the formatter keeps that whitespace either way, since only the
-order of the statements tells the two apart; apart from that whitespace,
+the same, but the formatter keeps that whitespace; apart from that whitespace,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 before the colon of a key or a comma and one space after each, so
 `classDef c fill:abc\ ,stroke:green` is printed
@@ -1728,8 +1730,11 @@ version that counts. The description of a task of a user journey loses the
 spaces and tabs before its first colon (`Make tea : 5: Me` is printed
 `Make tea: 5: Me`), except in a section whose descriptions are padded to line
 the colons up, and stays as written where a character that is no space or tab
-stands among them (`Make tea`, a no-break space, `: 5: Me`). Where spaces or
-tabs stand between the text of a title and a comment that follows it on its
+stands among them (`Make tea`, a no-break space, `: 5: Me`). The first colon
+follows step 3 of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+all ten counted task colons in the examples of mermaid.js touch the text before
+them, as the key colon touches `a` in Prettier's `x = { a: 1 };`. Where spaces
+or tabs stand between the text of a title and a comment that follows it on its
 line, they are printed as one space, and a comment that touches the text stays
 touching. A whitespace character that is no space or tab and no U+2028 or
 U+2029, among them a no-break space, U+3000, and U+2003, is printed as one space
@@ -3134,7 +3139,10 @@ directives precede as written, and the `accDescription` of a C4 diagram too:
 `title %%{x}%%   A b  %%{z}%%  ` is printed as it is. In a usecase diagram, the
 directives at the end of an `accTitle:` line are printed the same where
 directives precede the text: `accTitle: %%{x}%% T  %%{y}%%  ` is printed
-`accTitle: %%{x}%% T %%{y}%%`.
+`accTitle: %%{x}%% T %%{y}%%`. The trailing directive follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
+`x = a;   /*x*/   /*y*/  ` as `x = a; /*x*/ /*y*/`, with one space before each
+trailing comment and no spaces or tabs after the last.
 
 [fixture:
 gantt/titles-and-sections/title-padding-trailing-directive-blanks-dropped]
@@ -7335,12 +7343,16 @@ venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
-trivia separates it from the last style. A treemap `classDef` statement with a
-style drops its terminating `;` unit on the same condition, with or without a
-`#`. [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-gives it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
-`;`. A `;` inside the style, as in `fill: #f00;`, stays because removing it
-changes the drawing in every version that counts.
+trivia separates it from the last style.
+
+[fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
+
+A treemap `classDef` statement with a style drops its terminating `;` unit on
+the same condition, with or without a `#`.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`. A
+`;` inside the style, as in `fill: #f00;`, stays because removing it changes the
+drawing in every version that counts.
 
 [fixture: treemap/semicolons/class-terminator-dropped] [fixture:
 treemap/semicolons/class-terminator-directive-kept] [fixture:
@@ -8702,7 +8714,9 @@ them as they are written. See [Names](./requirement.md#names),
 
 - An `accTitle`, `accDescr:`, or `accDescr {` statement that holds `direction`
   and a direction on its first printed line keeps the first column, as in an ER
-  diagram.
+  diagram. Indenting it makes the lexer of some of the versions that count read
+  a direction line, and the title or the description is lost from the SVG (see
+  [ER lines that the place or the whitespace decides](#er-lines-that-the-place-or-the-whitespace-decides)).
 
   [fixture: requirement/accessibility-statements/first-column-kept]
 
@@ -8860,7 +8874,11 @@ See [Header and direction](./timeline.md#header-and-direction) and
   direction (`timeline History`, `timeline title T`, `timeline 2004 : a`) the
   text on the line of the header and on a line of its own were drawn the same by
   every version that counts for timeline, and the text goes to a line of its
-  own.
+  own. The separate line follows
+  [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
+  [sequence](./sequence.md#statements-one-per-line) and
+  [ER](./er.md#statements-one-per-line) diagrams move a statement written on the
+  line of their header.
 
   [fixture: timeline/header-and-direction/second-word-stays-on-the-header-line]
   [fixture: timeline/header-and-direction/direction-then-period-stays] [fixture:
