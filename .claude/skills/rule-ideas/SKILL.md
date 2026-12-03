@@ -86,9 +86,9 @@ its scope, and whether `recommended` enables it. The adoption criteria are in
     (`A[Issue #123; fixed]` has the same form as the entity `#9829;`).
   - A rule for what the formatter of this project makes visible (`A---orders` is
     printed as `A ---o rders`): it would be a second thing to maintain.
-  - For now, a rule for a mistake that comes from not knowing the syntax, where
-    the specification's grammar or text says that the way of writing means
-    something else (`A"Start"` without brackets, `;` between styles).
+  - A rule for a mistake that comes from not knowing the syntax, where the
+    specification's grammar or text says that the way of writing means something
+    else (`A"Start"` without brackets, `;` between styles).
 - A rule is common only when one definition, over the part of the tree that
   every diagram type shares, covers every diagram type and they all behave the
   same; otherwise it belongs to a diagram type, and its name starts with
@@ -118,8 +118,8 @@ of the input and for the name of the rule.
    example that is not reported.
 4. Does the specification's grammar or text say that the way of writing means
    something else? If it does, and an author who knows the syntax would not
-   write it, it is not kept for now. Mistakes that such an author makes by
-   accident (an unclosed block, a typo, a reused id) are kept.
+   write it, it is not kept. Mistakes that such an author makes by accident (an
+   unclosed block, a typo, a reused id) are kept.
 5. Does formatting the reported example (section 4) make the way mermaid reads
    it visible? If it does, the rule is not kept. Weak hints, such as indentation
    that does not line up or a difference in where spaces go, do not count.
