@@ -850,10 +850,9 @@ not). The stretch that the rule reads runs from the first `:` after `style` to
 the last `#` before the last `;` of the line, so the gaps around the arrow of
 `A[style]   -->   B[:#x;y]` stand outside it and are printed like any other gap.
 On a line that is printed as written, such as one with an ignored `;` before a
-U+2028 or U+2029, they stay as written too (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). A `;` that
-stays at the end of a line, before a directive, keeps whether whitespace stands
-before it, as one space.
+U+2028 or U+2029, they stay as written too. A `;` that stays at the end of a
+line, before a directive, keeps whether whitespace stands before it, as one
+space.
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching] [fixture:
 semicolons/ignored-semicolon-before-edge-id-spaced] [fixture:
