@@ -1589,6 +1589,14 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
+`tickInterval` の値がコメント行の後の行にあるときは、
+値をその行の先頭に置きます。
+`weekday` の値のように 1 段内側には置きません。
+`tickInterval` は全体で 1 つとして読まれ、1 段内側に置くと値の前に付く空白で、
+対象にするどの版も目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
+
+[fixture: multi-line-statements/tick-interval-comment-continuation-kept]
+
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
 [fixture: multi-line-statements/semicolon-inside-joined]
