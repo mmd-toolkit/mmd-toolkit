@@ -46665,6 +46665,16 @@ describe("the gaps beside the braces of a description block", () => {
       'flowchart LR\n  A\n  click A\u2028cb "tip"\n',
     ],
     [
+      "flowchart: spaces beside U+2028 after the click keyword of a click without call",
+      'flowchart LR\nA\nclick  \u2028  A cb "tip"\n',
+      'flowchart LR\n  A\n  click  \u2028  A cb "tip"\n',
+    ],
+    [
+      "flowchart: spaces beside U+2029 between the callback and the tooltip of a click without call",
+      'flowchart LR\nA\nclick A cb  \u2029  "tip"\n',
+      'flowchart LR\n  A\n  click A cb  \u2029  "tip"\n',
+    ],
+    [
       "flowchart: U+2029 between the callback and the tooltip of a click without call",
       'flowchart LR\nA\nclick A cb\u2029"tip"\n',
       'flowchart LR\n  A\n  click A cb\u2029"tip"\n',

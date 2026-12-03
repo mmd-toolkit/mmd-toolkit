@@ -2519,14 +2519,15 @@ whitespace and a second call supplying arguments. A tooltip keeps its internal
 runs of whitespace. A callback and a tooltip that touch stay touching: in every
 version that counts, `click A cb"tip"` is a callback named `cb"tip"` with no
 tooltip, so a click calls the function `cb"tip"` and the SVG has no `title`
-attribute, where `click A cb "tip"` calls `cb` and has `title="tip"`. Agentflow
-retains each erased click/empty description/string/markdown/call in
-textBeforeUrl/textBeforeTooltip with its exact source gaps, including either
-side of href. It has no prefix field before a callback name or target. The
-single whitespace characters required before tooltips and targets stay written;
-terminal empty descriptions are following statements. The erased prefixes are
-kept; the specification accepts them, and flowchart's rule for the reserved word
-`click`, which rejects such input, does not apply to Agentflow.
+attribute, where `click A cb "tip"`, in the versions and the layouts that draw
+it, calls `cb` and has `title="tip"`. Agentflow retains each erased click/empty
+description/string/markdown/call in textBeforeUrl/textBeforeTooltip with its
+exact source gaps, including either side of href. It has no prefix field before
+a callback name or target. The single whitespace characters required before
+tooltips and targets stay written; terminal empty descriptions are following
+statements. The erased prefixes are kept; the specification accepts them, and
+flowchart's rule for the reserved word `click`, which rejects such input, does
+not apply to Agentflow.
 
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 

@@ -1527,9 +1527,9 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 対象にするどの版でも、`click A cb"tip"` は名前が `cb"tip"` のコールバックで、
 ツールチップがありません。
 クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。
-`click A cb "tip"` は `cb` を呼び、`title="tip"` があります。
-各部の間の改行しない空白は空白 1 つにして印字し、
-U+2028 と U+2029 は書かれたまま残します。
+`click A cb "tip"` は、描ける版と配置で、`cb` を呼び、`title="tip"` があります。
+各部の間の改行しない空白は空白 1 つにして印字し、U+2028 と U+2029 は、
+その横の空白も含めて書かれたまま残します。
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed]
 [fixture: whitespace-between-tokens/click-without-call-touching-kept]

@@ -1477,8 +1477,9 @@ Prettier prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A callback
 and a tooltip that touch stay touching: in every version that counts,
 `click A cb"tip"` is a callback named `cb"tip"` with no tooltip, so a click
 calls the function `cb"tip"` and the SVG has no `title` attribute, where
-`click A cb "tip"` calls `cb` and has `title="tip"`. A no-break space between
-the parts is printed as one space, and a U+2028 or U+2029 stays where it is.
+`click A cb "tip"`, in the versions and the layouts that draw it, calls `cb` and
+has `title="tip"`. A no-break space between the parts is printed as one space,
+and a U+2028 or U+2029 stays where it is, with the whitespace beside it.
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed] [fixture:
 whitespace-between-tokens/click-without-call-touching-kept] [fixture:

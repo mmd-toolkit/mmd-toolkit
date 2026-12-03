@@ -2626,7 +2626,7 @@ callback と tooltip が接しているときは、接したままにします�
 対象にするどの版でも、`click A cb"tip"` は名前が `cb"tip"` の callback で、
 tooltip がありません。
 クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。
-`click A cb "tip"` は `cb` を呼び、`title="tip"` があります。
+`click A cb "tip"` は、描ける版と配置で、`cb` を呼び、`title="tip"` があります。
 agentflowのtextBeforeUrl/textBeforeTooltipには、消されるclick、
 空の説明・文字列・markdown・callを各節点と元の隙間で保ちます。
 hrefの両側も同じです。
