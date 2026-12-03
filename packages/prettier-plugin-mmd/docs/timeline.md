@@ -918,15 +918,17 @@ header-and-direction/direction-on-its-own-line-is-a-period]
 The versions that read no direction draw the text after the direction as a text:
 a run of spaces and tabs is one space there, and in most places of the line any
 other whitespace character (U+00A0, U+2003, U+2028, and so on) is drawn
-differently from a space, so the formatter leaves it. So the whitespace of the
-line of the header is printed in one form: between two tokens of the line, each
-run of spaces and tabs is one space, nothing is added where the source has no
-whitespace, and every other whitespace character stays where it is, also after
-the `}` of a description block on one line. `timeline TD    title T` is printed
-`timeline TD title T`, and `timeline TD`, U+00A0, and `title T` stays as it is.
-Between `TD` and `title`, a wider gap marks no boundary beyond the one space
-that separates the words elsewhere on the line. The gap before a comment that
-ends the line, and around a directive in it, is printed so too.
+differently from a space, so the formatter leaves it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+So the whitespace of the line of the header is printed in one form: between two
+tokens of the line, each run of spaces and tabs is one space, nothing is added
+where the source has no whitespace, and every other whitespace character stays
+where it is, also after the `}` of a description block on one line.
+`timeline TD    title T` is printed `timeline TD title T`, and `timeline TD`,
+U+00A0, and `title T` stays as it is. Between `TD` and `title`, a wider gap
+marks no boundary beyond the one space that separates the words elsewhere on the
+line. The gap before a comment that ends the line, and around a directive in it,
+is printed so too.
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
 [fixture: header-and-direction/gap-after-the-direction-tab-formatted] [test:
@@ -1612,8 +1614,7 @@ period, and stays as it is (see [Periods and events](#periods-and-events)).
 [fixture: comments/after-description-block] [fixture:
 comments/after-statement-under-a-section]
 
-A description block that a `%%` comment follows on its line stays a block (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A description block that a `%%` comment follows on its line stays a block.
 
 [fixture: comments/block-then-percent-comment-kept]
 

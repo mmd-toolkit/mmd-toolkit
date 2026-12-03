@@ -476,9 +476,13 @@ Gantt 図、journey、timeline のセクションと kanban のカラムは、
 `todayMarker off %%{wrap}%%` は今日の線を描き、
 `todayMarker off%%{wrap}%%` は描かない。
 mermaid.js が空白を拒否する所でも、接したままである。
-sequence 図の `autonumber 10` の後、10.9.8 の gitGraph 図の文の後、
+sequence 図の `autonumber 10` の後、対象にする版の一部の gitGraph 図の文の後、
 eventmodeling の `data` ブロックでは、
 フレームが読む本文を開く `{` の後がそうである。
+gitGraph 図の文の後については、
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 空白が値に読み込まれても、mermaid.js が同じ図を描く所では、
 違うのは Db だけである。
 その所では、前に空白 1 つを置く形を、[規則 1](#1-記号の横の空白)が与える。
@@ -553,6 +557,9 @@ mermaid.js は、block、sankey、xychart、packet の 4 つの図種から、
 （[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)を参照）。
 `block-beta` は書かれたまま残す。
 対象の版の一部が、その名前しか読まないからである。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 罫線文字で書かれた treeView 図の木も例外である。
 mermaid.js の文書の木の図 13 件のうち、10 件は字下げで書かれているので、

@@ -1018,14 +1018,15 @@ reads the line, so the whitespace after a directive is that character. The
 printer drops whitespace at the end of a line and prints another whitespace
 character as a space, so it would leave `A->>B:`, which such a version rejects:
 `A->>B:%%{init: {}}%%` followed by two spaces is accepted by every version that
-counts, and the text without the spaces is rejected by some of them. A space or
-a tab right after the `:` is the character that such a version needs, so the
-line is printed as usual and the rest is left out: `A->>B: %%{init: {}}%%`
-followed by two spaces is printed `A ->> B: %%{init: {}}%%`. The space
-immediately after `:` already supplies the character that mermaid.js needs. The
-spaces and tabs after the directive are then line-end whitespace, which Prettier
-removes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
-form.
+counts, and the text without the spaces is rejected by some of them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A space or a tab right after the `:` is the character that such a version needs,
+so the line is printed as usual and the rest is left out:
+`A->>B: %%{init: {}}%%` followed by two spaces is printed
+`A ->> B: %%{init: {}}%%`. The space immediately after `:` already supplies the
+character that mermaid.js needs. The spaces and tabs after the directive are
+then line-end whitespace, which Prettier removes;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form.
 
 [fixture: colons/directive-then-whitespace-kept] [test: U+00A0 as the entire
 text of a message] [test: U+3000 as the entire text of a note] [test: U+FEFF as
@@ -2202,10 +2203,12 @@ Comments, directives, blank lines and empty description blocks around the data
 keep their own rules. CRLF and CR follow `endOfLine`; Unicode separators inside
 values remain characters: with a line feed in the place of the U+2028 in
 `participant A@{ "type":`, U+2028, `"queue" }`, some of the versions that count
-reject the block.
+reject the block (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: multi-line-values/data-surrounding-trivia] [test: data blocks:
-sequence U+2028] [test: data blocks: sequence CR]
+sequence U+2028] [test: data blocks: sequence U+2028 between a key and its
+value] [test: data blocks: sequence CR]
 
 Input
 ([multi-line-values/description-and-data-indented-input.mmd](../tests/fixtures/sequence/multi-line-values/description-and-data-indented-input.mmd)):

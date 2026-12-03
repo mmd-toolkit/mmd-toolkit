@@ -1168,10 +1168,12 @@ the one form.
 [fixture: agentflow/single-space-gaps/link-style-fill-colon-gap-spaced]
 
 A style of a `style` that ends with a backslash keeps whether whitespace stands
-after it, a run of whitespace becoming its first character, since a version that
-counts joins the styles of a node with `;` as they are, and the backslash would
-escape the `;`: `style A stroke-width:3px\ ,stroke:#0f0` is printed
-`style A stroke-width: 3px\ , stroke: #0f0` (see
+after it, a run of whitespace becoming its first character, since some of the
+versions that count join the styles of a node with `;` as they are, and the
+backslash would escape the `;`: `style A stroke-width:3px\ ,stroke:#0f0` is
+printed `style A stroke-width: 3px\ , stroke: #0f0` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
@@ -2650,8 +2652,11 @@ The block splits only if
   `|`, `>`, `%`, `@`, a backquote, and `-`, `?` or `:` before whitespace), and
   holds no `:` before whitespace or at its end, since a block mapping reads
   those differently from a flow mapping. An entry without a value (`pos` in
-  `{ pos, h: 60 }`), an empty entry (after a trailing `,`), a value that is an
-  anchor or an alias, and an entry such as `pos:t` are none of these;
+  `{ pos, h: 60 }`, which some of the versions that count reject on a line of
+  its own; see
+  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+  an empty entry (after a trailing `,`), a value that is an anchor or an alias,
+  and an entry such as `pos:t` are none of these;
 
   [fixture: data-blocks/long-entry-without-value-kept] [fixture:
   data-blocks/long-trailing-comma-kept] [fixture:
@@ -3840,10 +3845,11 @@ its id. In `subgraph  S`, a later `S --> Z` is an edge between two vertices
 there, and in `subgraph S` it is an edge from the subgraph, and a later
 `click S href "u"` sets its link on the subgraph in the form with one space and
 on nothing in the other. Some of the versions that count that draw a swimlane
-diagram read it so there too. Where no statement names the id, nobody sees it,
-and the whitespace becomes one space, as it does before a name with a title,
-before a name of several words, and where a single tab stands. A name follows
-one space after `subgraph`.
+diagram read it so there too (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where no statement names the id, nobody sees it, and the whitespace becomes one
+space, as it does before a name with a title, before a name of several words,
+and where a single tab stands. A name follows one space after `subgraph`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that gap, as
 Prettier prints `return  x` as `return x;`, before a subgraph name with a title,
 a name of several words, or a one-word name whose id no statement names, and

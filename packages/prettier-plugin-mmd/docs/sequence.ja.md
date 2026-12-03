@@ -1069,6 +1069,9 @@ Chromium で解析すると、その文字のない形を、対象にする版�
 `A->>B:` が残り、これらの版は拒否します。
 `A->>B:%%{init: {}}%%` の後に空白が 2 つ続く形は、対象にするどの版も受理し、
 空白のない形は一部の版が拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `:` の直後が空白かタブなら、それが、そうした版が要る 1 文字なので、
 行は通常どおりに印字し、残りは除きます。
 `A->>B: %%{init: {}}%%` の後に空白が 2 つ続く形は、
@@ -2249,9 +2252,14 @@ CRLF と CR は `endOfLine` に従い、
 値内の Unicode の区切り文字は文字として保ちます。
 `participant A@{ "type":`、U+2028、`"queue" }` の U+2028 を改行にすると、
 対象にする版のうち、このブロックを拒否するものがあります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: multi-line-values/data-surrounding-trivia]
-[test: data blocks: sequence U+2028] [test: data blocks: sequence CR]
+[test: data blocks: sequence U+2028]
+[test: data blocks: sequence U+2028 between a key and its value]
+[test: data blocks: sequence CR]
 
 入力
 ([multi-line-values/description-and-data-indented-input.mmd](../tests/fixtures/sequence/multi-line-values/description-and-data-indented-input.mmd)):

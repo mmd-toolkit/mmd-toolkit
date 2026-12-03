@@ -945,6 +945,9 @@ timeline について対象にする版は、どちらの形も同じに描き�
 そこでは、空白とタブの連なりは空白 1 つになります。
 ほかの空白文字（U+00A0、U+2003、U+2028 など）は、行のほとんどの場所で、
 空白とは違うものとして描かれるので、そのまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 そのため、ヘッダーの行の空白は 1 つの形で印字します。
 行の中のトークンの間は、空白とタブの連なりを空白 1 つにします。
 元に空白がない所には、何も足しません。
@@ -1643,9 +1646,6 @@ period の後ろでは、`#` の前の空白は period の一部なので、
 [fixture: comments/after-statement-under-a-section]
 
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: comments/block-then-percent-comment-kept]
 

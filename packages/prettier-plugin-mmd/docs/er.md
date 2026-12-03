@@ -901,11 +901,12 @@ the statements before `direction` too, and so are `direction LR B` and
 which stays on the line of the value. A statement that starts so with another
 word (`classes`, `directionX`, a name), `class` with one name, and `direction`
 with its value alone are split from the statement after them. A name in quotes
-that follows such an `end` keeps its quotes, since a version that counts draws
-the name without its quotes differently. Directives between the keyword and what
-follows it change none of this, since mermaid.js removes the directives before
-it reads the text, whether they stand before the U+2028 or U+2029 or touch the
-character outside ASCII.
+that follows such an `end` keeps its quotes, since some of the versions that
+count draw the name without its quotes differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Directives between the keyword and what follows it change none of this, since
+mermaid.js removes the directives before it reads the text, whether they stand
+before the U+2028 or U+2029 or touch the character outside ASCII.
 
 [fixture: statements-one-per-line/end-then-name-outside-ascii-kept] [fixture:
 statements-one-per-line/subgraph-then-name-outside-ascii-kept] [fixture:
@@ -2172,17 +2173,15 @@ of its own, and is printed as one space where the closer follows it on that
 line, since extra spaces before the closer add no information and look
 accidental. Inside a subgraph, mermaid.js also reads the text of such a block,
 without the whitespace at its ends, as a node of the subgraph, with the columns
-of its later lines (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-What the node holds stays as written: the indentation of the later lines of
-text, a line of whitespace only and a run of empty lines among the lines of
-text, and the indentation of a directive line among them, which stays in the
-node when mermaid.js removes the directive. The formatter keeps the first line
-of text, comment lines, and directive lines at the start or the end of the block
-where they are written. It keeps the empty lines at the start and the end. It
-keeps a line of whitespace only at the start as written and prints one at the
-end as an empty line. The whitespace at the end of the last line of text is
-dropped, or printed as one space before a closer on that line, as above.
+of its later lines. What the node holds stays as written: the indentation of the
+later lines of text, a line of whitespace only and a run of empty lines among
+the lines of text, and the indentation of a directive line among them, which
+stays in the node when mermaid.js removes the directive. The formatter keeps the
+first line of text, comment lines, and directive lines at the start or the end
+of the block where they are written. It keeps the empty lines at the start and
+the end. It keeps a line of whitespace only at the start as written and prints
+one at the end as an empty line. The whitespace at the end of the last line of
+text is dropped, or printed as one space before a closer on that line, as above.
 
 [fixture: er/accessibility-statements/blank-lines-at-the-ends-kept] [fixture:
 er/accessibility-statements/blank-line-run-kept] [fixture:

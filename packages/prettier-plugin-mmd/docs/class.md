@@ -1301,9 +1301,11 @@ documentation of mermaid.js write it and as the CSS formatter of Prettier prints
 it: `style A fill:#F9F,stroke:#ABCDEF` is printed
 `style A fill: #f9f, stroke: #abcdef`. The colors in the styles of the `style`
 statement of a class diagram are printed so, and those of a `classDef` stay as
-written: a version that counts has no `classDef` in a class diagram and draws
-its words as the text of classes, so `#DEADBE` and `#deadbe` are drawn as
-different texts (see
+written: some of the versions that count have no `classDef` in a class diagram
+and draw its words as the text of classes, so `#DEADBE` and `#deadbe` are drawn
+as different texts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the
 value of a style; it is never shortened, and a text that is no color stays as

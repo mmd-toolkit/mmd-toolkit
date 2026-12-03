@@ -1206,7 +1206,9 @@ agentflow 図をそう読む、対象にする版はないので、
 バックスラッシュが `;` をエスケープするからです。
 `style A stroke-width:3px\ ,stroke:#0f0` は、
 `style A stroke-width: 3px\ , stroke: #0f0` と印字します。
-詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
@@ -2766,6 +2768,10 @@ mermaid.js は、1 行のブロックのテキストを、
   これらをフロー形式のマッピングとは違って読むためです。
   値がない項目（`{ pos, h: 60 }` の `pos`）、空の項目（末尾の `,` の後）、
   アンカーや別名参照である値、`pos:t` のような項目は、どれもこれに当たりません。
+  値がない項目を自分の行に置いた形は、対象にする版の一部が拒否します。
+  詳しくは
+  [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+  を参照してください。
 
   [fixture: data-blocks/long-entry-without-value-kept]
   [fixture: data-blocks/long-trailing-comma-kept]
@@ -4019,6 +4025,9 @@ subgraph の id は `subGraph0` になり、空白がなければ `S` になり�
 後ろの `click S href "u"` は、空白 1 つの形では subgraph にリンクを付け、
 もう一方では何にも付きません。
 swimlane 図を描く、対象にする版の一部も、そう読みます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 id を挙げる文がなければ、id は見えないので、空白は 1 つにします。
 タイトルのある名前、複数の語の名前、タブ 1 つの場合も同じです。
 `subgraph` の後の名前の前は、空白 1 つです。

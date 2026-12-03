@@ -664,10 +664,11 @@ with a comment region after it and a line of `%%` and nothing else after the
 region, is printed as written, up to that `%%`: mermaid.js removes the comment
 region with the line feed that ends it, so the line after it goes on the line of
 the value, and the oldest version that counts takes the `%%` line into the value
-that the drawing shows, while the pinned grammar reads it as a comment. A blank
-line, a directive line, or the end of the text after the region moves the line
-and the region onto lines of their own as before. The title of a gitGraph is not
-read so: the oldest version that counts rejects it.
+that the drawing shows, while the pinned grammar reads it as a comment (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A blank line, a directive line, or the end of the text after the region moves
+the line and the region onto lines of their own as before. The title of a
+gitGraph is not read so: the oldest version that counts rejects it.
 
 [test: gitgraph/title-and-common-values/accdescr-ls-comment-at-end-moved] [test:
 gitgraph/title-and-common-values/acctitle-ls-comment-then-percent-line-kept]

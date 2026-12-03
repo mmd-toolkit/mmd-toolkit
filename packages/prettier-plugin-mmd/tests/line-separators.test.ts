@@ -10917,6 +10917,11 @@ const dataBlockExamples: readonly (readonly [
     'sequenceDiagram\n  participant A@{\n    "alias": "Alpha\u2028 Beta"\n  }\n',
   ],
   [
+    "data blocks: sequence U+2028 between a key and its value",
+    'sequenceDiagram\nparticipant A@{ "type":\u2028"queue" }\n',
+    'sequenceDiagram\n  participant A@{ "type":\u2028"queue" }\n',
+  ],
+  [
     "data blocks: sequence CR",
     'sequenceDiagram\rparticipant A@{\r"type": "queue"\r}\r',
     'sequenceDiagram\n  participant A@{\n    "type": "queue"\n  }\n',
