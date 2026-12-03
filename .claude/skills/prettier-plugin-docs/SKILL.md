@@ -106,6 +106,12 @@ The wrong forms of this section are listed in
   arguments, tooltips, accessibility texts) or because a version that counts
   rejects the other form. A difference of the Db alone is no reason. Wrong: "the
   Db of 12.3.0 holds it", given as the reason to keep an agentflow `end;;`.
+- An SVG that differs only where CSS reads it the same, in the case of the
+  hexadecimal digits of a color or in the order of declarations of different
+  properties, is drawn the same, as one that differs only in generated ids or in
+  the whitespace that item 4 of AGENTS.md leaves out. An SVG whose elements
+  stand in another order is drawn differently: the reading order and what stands
+  on top change.
 - An accessibility text differs only where what reaches a reader differs: the
   accessible name and description that the browser computes for the figure and
   for each of its elements, and the text of the `<title>`, which the browser
