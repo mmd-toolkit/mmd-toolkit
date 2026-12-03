@@ -563,7 +563,11 @@ conditions are in [Data blocks](./flowchart.md#data-blocks).
 Eligible multiline data blocks in flowchart, agentflow, kanban and sequence, and
 usecase JSON tables, move their body lines by one uniform number of ASCII
 spaces, preserving relative indentation and trailing whitespace; a separate `}`
-aligns with its statement. Inline-opening blocks, leading non-space whitespace,
+aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
+that separate closing `}` when the block opens on the statement's line: the
+closing line stands at the level of the opening line, as Prettier prints the
+closing line of a block. Inline-opening blocks, leading non-space whitespace,
 embedded directives, column-zero YAML markers, kept lines, blocks after the
 statement's first line and `tabWidth: 0` prevent movement; with `useTabs` the
 statement that holds the block is printed as written instead. Sequence
@@ -572,6 +576,7 @@ whole block. The conditions and their reasons are in
 [Data blocks](./flowchart.md#data-blocks); other blocks keep their columns.
 
 [fixture: flowchart/data-blocks/deep-nested-yaml] [fixture:
+flowchart/data-blocks/closing-after-blank-line] [fixture:
 flowchart/data-blocks/scalar-blank-lines] [fixture:
 sequence/multi-line-values/data-multiple-lines-kept] [fixture:
 usecase/json-tables/tab-statement-space-body]

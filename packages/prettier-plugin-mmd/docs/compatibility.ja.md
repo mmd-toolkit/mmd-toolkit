@@ -593,6 +593,9 @@ flowchart、agentflow、kanban では、
 flowchart、agentflow、kanban、sequence の対象となる複数行のデータブロックと、
 usecase の JSON の表は、本文の全行を一定数の半角空白だけ動かします。
 行どうしの字下げの差と末尾空白を保ち、単独行の `}` は文の段に揃えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックが文の行で開くとき、
+その独立した `}` を開く行と同じ段に置きます。
+Prettier がブロックを閉じる行を、開く行と同じ段に印字する形です。
 開きの行の本文、半角空白以外の行頭空白、内部のディレクティブ、0 桁の YAML の印、
 行全体を保つ行、文の最初の行より後のブロック、`tabWidth: 0` は移動を妨げます。
 `useTabs` のときは、ブロックを持つ文を書かれたまま印字します。
@@ -602,6 +605,7 @@ sequence では、Mermaid がブロック全体の両端の空白を除くため
 ほかのブロックは桁を保ちます。
 
 [fixture: flowchart/data-blocks/deep-nested-yaml]
+[fixture: flowchart/data-blocks/closing-after-blank-line]
 [fixture: flowchart/data-blocks/scalar-blank-lines]
 [fixture: sequence/multi-line-values/data-multiple-lines-kept]
 [fixture: usecase/json-tables/tab-statement-space-body]
