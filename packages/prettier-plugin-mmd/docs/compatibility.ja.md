@@ -305,6 +305,7 @@ ELK の配置のパッケージのどのリリースも、
 | [C4](./c4.ja.md#コメント)                                                                                                             | 文の行の末尾コメント、U+2028、コメント                                                                                                   | 最初のコメントを自分の行に置く形                                          | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                             | [test: c4: overlapping-comment-fragments]                                                                                                                                             |
 | [block](./block.ja.md#columns-と-space)                                                                                               | `space:2`                                                                                                                                | `space: 2`                                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 は `space: 2` を拒否する                                                                              | [fixture: block/columns-and-space/space-width-touching]                                                                                                                               |
 | [block](./block.ja.md#スタイル)                                                                                                       | `class A,B c1`                                                                                                                           | `class A, B c1`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 は class の描画が違い、12.3.0 の Db は `B` の `classes` が変わる                                      | [fixture: block/styles/class-ids-as-written]                                                                                                                                          |
+| [block](./block.ja.md#スタイル)                                                                                                       | block arrow でないノードの `style A color :red` を `style A color : red` と印字                                                          | `style A color: red`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、`color:` か `text-align:` で始まるスタイルからラベルの色と配置を取る                                | [fixture: block/styles/style-color-plain-node-kept]                                                                                                                                   |
 | [requirement](./requirement.ja.md#色)                                                                                                 | 色でない語 `style r fill: #ABCDE, stroke: #ABCDEF1`                                                                                      | `style r fill: #abcde, stroke: #abcdef1`                                  | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0、11.17.2、12.0.0、12.3.0 は、SVG に別のスタイルのテキストを書き、12.3.0 は Db も変える                            | [fixture: requirement/colors/words-that-are-not-colors-as-written]                                                                                                                    |
 | [requirement](./requirement.ja.md#複数行の文)                                                                                         | `a -`、空白 2 つ、改行、ディレクティブの行、`satisfies -> b`                                                                             | 空白のない `a -`                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                             | [fixture: requirement/multi-line-statements/relation-dash-space-kept]                                                                                                                 |
 | [sequence](./sequence.ja.md#コロン)                                                                                                   | `A->>B: `（`:` の後に空白 1 文字）                                                                                                       | `A->>B:`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、後に何もない `:` を拒否する                                                                                   | [fixture: sequence/colons/whitespace-only-text]                                                                                                                                       |
@@ -1519,11 +1520,20 @@ block arrow の形は、ラベルのスタイルを書かれたまま使いま�
 `color:` か `text-align:` で始まるスタイルは、前に空白があるかないかを保ち、
 名前 `color` か `text-align` は、`:` との間に空白があるかないかを保ち、
 空白の連続は空白 1 つにします。
-block 図のほかの形は、スタイルから `styles2String` で、
-ラベルのスタイルを作り直し、空白を取り除きます。
-これらの形でも `classDef` でも、両方の書き方の画素は同じでした。
+11.17.2 とそれ以降の版では、block 図のほかの形は、
+スタイルから `styles2String` で、ラベルのスタイルを作り直し、
+空白を取り除きます。
+それらの形では、両方の書き方の画素は同じでした。
+10.9.8 と 11.7.0 は、ほかの形の `style` も、
+block arrow と同じようにラベルのスタイルとして読み、
+両方の書き方の画素が異なります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+`classDef` では、対象にするどの版でも、両方の書き方の画素は同じでした。
 
 [fixture: block/styles/style-label-styles-kept]
+[fixture: block/styles/style-color-plain-node-kept]
 
 対象にする版の一部は flowchart と class 図の `style` も同じように読み、
 ほかの版は読みません。
