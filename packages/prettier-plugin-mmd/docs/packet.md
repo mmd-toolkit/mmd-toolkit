@@ -755,7 +755,8 @@ interior gaps, seven statement suffix kinds, header contact and body forms after
 visible EOL. Keep arbitrary/multiline bodies, later qualifying closers, multiple
 forms and global cuts. The space after the last hidden form of a statement stays
 where another statement follows on the next line: without it the hidden form
-takes the line break, and the versions that count reject the next statement (see
+takes the line break, and some of the versions that count reject the next
+statement (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see

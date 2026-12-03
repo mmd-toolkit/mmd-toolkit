@@ -1018,9 +1018,6 @@ U+2028 と U+2029 の前の空白は、
 `title` の後に空白 2 個、タブ、空白 1 個が続くタイトルは、
 対象にする版の mermaid.js はすべて、`title` だけの行を拒否するため、
 そのまま残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: venn/title/title-blank-kept]
 

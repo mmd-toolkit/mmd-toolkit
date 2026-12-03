@@ -738,8 +738,7 @@ at its end included: two sections whose names differ by it are drawn apart, and
 would not be once it is left out. A title of spaces and tabs only stays as
 written. For `title` followed by two spaces, a tab and a space, that whitespace
 stays, since every version of mermaid.js that counts draws `title` with nothing
-after it differently (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+after it differently.
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:

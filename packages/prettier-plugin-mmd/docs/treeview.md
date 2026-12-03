@@ -2160,22 +2160,20 @@ and up to the comment, keeps the line as written (with nothing after the line,
 the run between the directive and the comment is printed as that paragraph
 says). The specification treats U+0085 after a title's first U+2028 or U+2029,
 outside directives and before the comment, as text rather than whitespace.
-Splitting that line would move U+0085 to the start of a node line: some of the
-versions that count reject that text, the others draw another figure, and the Db
-gains a node, so the title line stays as written (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-For a title line with a directive and a comment after it, with a statement
-directly after the title or after a comment line, with a line of spaces after it
-(with nothing after the line of spaces, or then a statement), with a line of a
-directive with nothing after it, or with a line of a directive after a space
-(with nothing after it, or then a statement), the title stays as written, the
-whitespace between the directive and the comment included. Where an empty line,
-or a line of a directive that stands alone at the first column, lies between the
-next statement and a title, an `accTitle:` line, or an `accDescr:` line that
-holds a U+2028 or a U+2029 with a directive and a comment, the whitespace around
-the separators and between the directive and the comment is printed in forms
-that depend on each character beside each separator, and an `accDescr:` line
-differs from the other two.
+Splitting that line would move U+0085 to the start of a node line: every version
+that counts rejects that text or draws another figure, and the Db gains a node
+in 12.3.0, so the title line stays as written. For a title line with a directive
+and a comment after it, with a statement directly after the title or after a
+comment line, with a line of spaces after it (with nothing after the line of
+spaces, or then a statement), with a line of a directive with nothing after it,
+or with a line of a directive after a space (with nothing after it, or then a
+statement), the title stays as written, the whitespace between the directive and
+the comment included. Where an empty line, or a line of a directive that stands
+alone at the first column, lies between the next statement and a title, an
+`accTitle:` line, or an `accDescr:` line that holds a U+2028 or a U+2029 with a
+directive and a comment, the whitespace around the separators and between the
+directive and the comment is printed in forms that depend on each character
+beside each separator, and an `accDescr:` line differs from the other two.
 
 Where the last directive holds a line break or a `;` (`%%{init: {`, a line
 break, and `}}%%`, or `%%{init: {a;b}}%%`), the table gives the forms with
@@ -2770,11 +2768,10 @@ being a directive, and a standalone directive at column one: mermaid.js rejects
 the first two when indented in indentation mode, and with a standalone directive
 indented, alone on its line and with no comment line after it, every version
 that counts reads the next node as a child of the node before it, also after an
-empty line, or rejects the text where no node follows (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A comment on the line of the directive, or a comment line after it, keeps the
-next node beside the node before it whether the directive is indented or not.
-Keep this distinction in mixed runs and at EOF.
+empty line, or rejects the text where no node follows. A comment on the line of
+the directive, or a comment line after it, keeps the next node beside the node
+before it whether the directive is indented or not. Keep this distinction in
+mixed runs and at EOF.
 
 [fixture: treeview/comments/standalone-directive-empty-line-after] [fixture:
 treeview/comments/standalone-directive-comment-on-its-line] [fixture:

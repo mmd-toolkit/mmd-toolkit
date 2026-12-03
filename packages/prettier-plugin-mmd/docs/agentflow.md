@@ -908,8 +908,7 @@ it, as in `A["x"]--a@-->B`. In agentflow that is an edge id that starts with
 `--`, `-.-`, or `-..-`; one such as `x--a`, `==a`, `-.a`, or `.-a` is read the
 same after whitespace, and has one space before it. `A["x"]--a@-->B` stays
 attached, since every version of mermaid.js that counts draws `A["x"] --a@-->B`
-differently (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+differently.
 
 [fixture: arrows/edge-id-arrow-like-kept-attached] [fixture:
 arrows/edge-id-not-arrow-like-gets-one-space]
@@ -1032,26 +1031,24 @@ Reuse [Label inner whitespace](./flowchart.md#label-inner-whitespace) for the
 rest: internal and quoted/markdown label text stays, and a label of spaces and
 tabs only is printed as one space. A run of spaces inside a quoted label stays:
 mermaid.js holds it in the text of the vertex, and a label long enough to wrap
-is drawn with the run wider than one space (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep one leading/trailing space for slash, backslash, dash, quote characters,
-and when `@` in the first word would make it read as an edge id (see
+is drawn with the run wider than one space. Keep one leading/trailing space for
+slash, backslash, dash, quote characters, and when `@` in the first word would
+make it read as an edge id (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace));
 put no space before slanted ?]/=] closers. For a slash label, `A[ /x/ ]` keeps
 its spaces, since every version of mermaid.js that counts reads `A[/x/]` as a
-slanted vertex labelled `x` instead of a square vertex labelled `/x/` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Agentflow label comments are different where the label goes on after the line
-break of the comment: the spaces and tabs before the comment are label content
-(the text of `A[before  %% c`, a line break, and `after]` is `before  \nafter`),
-so preserve that padding, the comment and its LF/continuation columns, including
-a closing bracket that belongs to the comment rather than closing the shape.
-Where only the closing bracket follows the line break of the comment, the label
-ends before the comment (the text of `A[x  %% c`, a line break, and `]` is `x`
-in the Db, and it is also with another whitespace character of the specification
-in place of the spaces, a no-break space, U+3000, U+2003, U+2028, and U+2029
-among them); a run of whitespace before the comment, of one kind of character or
-of several, is printed as one space.
+slanted vertex labelled `x` instead of a square vertex labelled `/x/`. Agentflow
+label comments are different where the label goes on after the line break of the
+comment: the spaces and tabs before the comment are label content (the text of
+`A[before  %% c`, a line break, and `after]` is `before  \nafter`), so preserve
+that padding, the comment and its LF/continuation columns, including a closing
+bracket that belongs to the comment rather than closing the shape. Where only
+the closing bracket follows the line break of the comment, the label ends before
+the comment (the text of `A[x  %% c`, a line break, and `]` is `x` in the Db,
+and it is also with another whitespace character of the specification in place
+of the spaces, a no-break space, U+3000, U+2003, U+2028, and U+2029 among them);
+a run of whitespace before the comment, of one kind of character or of several,
+is printed as one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. A comment that touches stays touching. A bare
@@ -1121,18 +1118,17 @@ Reuse [Whitespace between tokens](./flowchart.md#whitespace-between-tokens) and
 [Kept as written](./flowchart.md#kept-as-written): touching is lexical, and
 whitespace on both sides of & distinguishes a group from one id. `A&B` stays
 without spaces, since every version of mermaid.js that counts reads `A & B` as
-two vertices `A` and `B` instead of one vertex `A&B` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep tight id/shape/:::/data suffixes, property Identifiers, actual comma-list
-holes (including empty ends), comma-bearing single ids, occurrences and order.
-The Agentflow grammar rejects whitespace separating an id, its shape, `:::`
-class and data suffixes, so those parts stay joined. Do not split ids, sort
-lists or manufacture a trailing comma: a style target, a class suffix, a second
-class id or a vertex id that contains commas is one Identifier, and only the
-grammar's own id lists split at commas. `class A c` gets no comma, since
-`class A, c` looks like a list of two nodes and no class, though mermaid.js
-reads it as `class A c` and every version that counts draws the two alike;
-property operands are Identifiers, not numbers to rewrite.
+two vertices `A` and `B` instead of one vertex `A&B`. Keep tight
+id/shape/:::/data suffixes, property Identifiers, actual comma-list holes
+(including empty ends), comma-bearing single ids, occurrences and order. The
+Agentflow grammar rejects whitespace separating an id, its shape, `:::` class
+and data suffixes, so those parts stay joined. Do not split ids, sort lists or
+manufacture a trailing comma: a style target, a class suffix, a second class id
+or a vertex id that contains commas is one Identifier, and only the grammar's
+own id lists split at commas. `class A c` gets no comma, since `class A, c`
+looks like a list of two nodes and no class, though mermaid.js reads it as
+`class A c` and every version that counts draws the two alike; property operands
+are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
 vertices-and-lists/class-id-no-comma-added] [fixture:
@@ -2149,8 +2145,7 @@ Forbidden class/callback/title padding remains rejected; the size guard
 overrides trimming. For the quoted vertex label with `before`, a comment-looking
 line, and `after` at the 50000-unit boundary, `A` stays at column zero: every
 version of mermaid.js that counts drops the comment-looking line from the label
-when two spaces precede `A` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+when two spaces precede `A`.
 
 [fixture: trailing-whitespace/trailing-comment] [fixture:
 trailing-whitespace/trailing-name-dropped] [fixture:
@@ -2463,11 +2458,9 @@ directive/value endings and size-retained endings, since adding a value
 character or crossing the size branch changes the reading. Whitespace required
 for an empty style and comment text stay before the newline. At EOF, `style A`
 with two trailing spaces stays, since every version of mermaid.js that counts
-rejects `style A` without them (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-An open directive with trailing exterior whitespace uses the shared
-final-whitespace handling; an open directive ending at EOF gains no value
-character.
+rejects `style A` without them. An open directive with trailing exterior
+whitespace uses the shared final-whitespace handling; an open directive ending
+at EOF gains no value character.
 
 [fixture: final-newline/final-comment] [fixture:
 final-newline/final-open-description] [fixture:
@@ -2540,9 +2533,8 @@ retained click prefix keep their touching gaps.
 click-statements/prefix-with-directive]
 
 The `href` of a click statement stays touching the `)` of a blank call, as in
-`click A call ()href click "/u"`: some of the versions that count reject the
-form with a space between them (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`click A call ()href click "/u"`: every version that counts rejects the form
+with a space between them.
 
 [fixture: click-statements/blank-call-then-href-kept]
 

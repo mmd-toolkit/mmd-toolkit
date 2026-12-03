@@ -68,8 +68,7 @@ indentation/written-indentation-dropped]
 A namespace or member-body opening split by a comment region after U+2028 or
 U+2029 keeps its written lines and spacing: mermaid.js joins the text on either
 side of the removed comment. With a line break in place of the character, every
-version that counts rejects the opening (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+version that counts rejects the opening.
 
 [test: class: ls-comment-in-namespace-opening] [test: class:
 ps-comment-in-member-opening]
@@ -556,8 +555,7 @@ whitespace-between-tokens/style-colon-and-comma-spaced]
 
 A U+2028 or U+2029 among the styles keeps the statement as written: mermaid.js
 keeps the character in the style, CSS does not read it as whitespace, and every
-version that counts draws another figure when it is left out (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+version that counts draws another figure when it is left out.
 
 [test: U+2028 before the comma of a class style statement]
 
@@ -886,11 +884,9 @@ A label of only whitespace is kept with the whitespace after its `:`, which
 stands at the end of its line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would leave none:
 every version that counts rejects `A --> B :` and `A :` with nothing after the
-colon (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-`A --> B : ` gives the relation an empty title, which `A --> B` does not have,
-and `A : ` adds the class A. The whitespace is at the end of a line, so the
-example is written as strings, in which `\n` is a line break:
+colon. `A --> B : ` gives the relation an empty title, which `A --> B` does not
+have, and `A : ` adds the class A. The whitespace is at the end of a line, so
+the example is written as strings, in which `\n` is a line break:
 `"classDiagram\nA --> B : \nA :  \n"` is printed as
 `"classDiagram\n  A --> B : \n  A :  \n"` (the fixture `blank-kept` is in the
 [folder](../tests/fixtures/class/labels)).
@@ -951,14 +947,11 @@ Attribute and annotation lines, in a body or after the `:` of a class name, keep
 their contents as written, apart from the runs of spaces and tabs inside. An
 annotation line in a body keeps its runs of spaces and tabs, unlike an attribute
 line: `<< y  z >>` stays, since every version of mermaid.js that counts draws
-different text and geometry for `<<y z>>` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Methods preserve their name, parameter and return-type contents, including
-generic spelling and classifier-related tails, apart from the runs. The space
-before the comma in the parameters `a ,  b` stays, since every version of
-mermaid.js that counts draws different parameter text and geometry for `a, b`
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+different text and geometry for `<<y z>>`. Methods preserve their name,
+parameter and return-type contents, including generic spelling and
+classifier-related tails, apart from the runs. The space before the comma in the
+parameters `a ,  b` stays, since every version of mermaid.js that counts draws
+different parameter text and geometry for `a, b`.
 
 [fixture: member-lines/runs-collapsed] [fixture:
 member-lines/percent-text-runs-collapsed] [fixture:
@@ -1128,8 +1121,7 @@ is so also after the comment of the line that holds the header and a statement,
 as in `classDiagram accDescr {} %% c`
 (`comments/whitespace-line-after-header-comment-kept`). Replacing the line of
 two spaces between `classDiagram accDescr {} %% c` and `class A` with an empty
-line makes every version of mermaid.js that counts reject the input (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+line makes every version of mermaid.js that counts reject the input.
 
 [fixture: comments/whitespace-line-kept] [fixture:
 comments/whitespace-line-after-header-comment-kept] [fixture:
@@ -1756,8 +1748,7 @@ so the statement is kept as written, with the spacing of its parts and the
 indentation of its later lines. With a line break in place of the character,
 `class A`, U+2028, a comment line, and `B` is the class `A` instead of `AB`, and
 a relation whose label stands on the next line is rejected, in every version
-that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+that counts.
 
 [test: class: ls-comment-in-class-statement] [test: class:
 ps-comment-in-relation-statement]

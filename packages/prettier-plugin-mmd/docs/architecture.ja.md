@@ -3162,9 +3162,7 @@ body}%%
 EOF も文を終えます。
 `service following` の前の `service space_suffix%%{}%%` に続く空白は、
 対象にする版の mermaid.js はすべて、
-同じ 2 行からその空白を除いた形を拒否するため保ちます（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+同じ 2 行からその空白を除いた形を拒否するため保ちます。
 これは、mermaid.js が規則 1 の空白を許さない所の 1 つです。
 詳しくは
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
@@ -3330,10 +3328,8 @@ YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 再走査で読む形、実際の形と隠れた形の順番を含む前置部分全体を保ちます。
 整理すると無視された YAML が有効な data に変わり得るためです。
 不正な YAML の `---` の塊の前の LF を除くと、
-数える版の mermaid.js は塊をフロントマターとして読み、テキストを拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にする版の mermaid.js のすべてが、塊をフロントマターとして読み、
+テキストを拒否します。
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
 

@@ -941,9 +941,6 @@ agentflowでは、`--`、`-.-`、`-..-`で始まる辺IDがそれに当たりま
 `A["x"]--a@-->B` は接触を保ちます。
 対象にする版の mermaid.js のすべてが、
 空白のある `A["x"] --a@-->B` を違って描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: arrows/edge-id-arrow-like-kept-attached]
 [fixture: arrows/edge-id-not-arrow-like-gets-one-space]
@@ -1071,9 +1068,6 @@ Mermaidが捨てる通常の裸のラベルの外側空白を取り除きます�
 引用符のラベルの中の空白の連なりも保ちます。
 mermaid.js はそれを頂点のテキストに持ち、折り返すほど長いラベルは、
 連なりを空白 1 つより広く描くからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 先頭のスラッシュ、逆スラッシュ、ダッシュ、引用符、
 最初の語にある@によって別の構文になるときは、両端に空白1つを残します。
 詳しくは
@@ -1083,9 +1077,6 @@ mermaid.js はそれを頂点のテキストに持ち、折り返すほど長い
 スラッシュのラベル `A[ /x/ ]` は空白を保ちます。
 対象にする版の mermaid.js のすべてが、`A[/x/]` を、
 文字 `/x/` の四角い頂点ではなく、文字 `x` の斜めの頂点として読むためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 agentflow のラベルコメントは、コメントの改行の後もラベルが続く場合、
 直前の空白とタブがラベルの中身です（`A[before  %% c`、改行、
 `after]` のテキストは `before  \nafter` です）。
@@ -1174,9 +1165,6 @@ agentflow-beta TB
 `A&B` は空白のないまま保ちます。
 対象にする版の mermaid.js のすべてが、`A & B` を、1 つの頂点 `A&B` ではなく、
 2 つの頂点 `A` と `B` として読むためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 ID、形、:::、データの接触、プロパティのIdentifier、
 実際のコンマ区切りリストの穴と空の両端、コンマを含む単一ID、
 出現と順序を保ちます。
@@ -2240,9 +2228,6 @@ agentflow-beta TB
 50000 単位の境界の図では、`A` を 0 桁目に保ちます。
 `A` の前に空白を 2 つ足すと、対象にする版の mermaid.js のすべてが、
 コメントに見える行をラベルから落とすためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: trailing-whitespace/trailing-comment]
 [fixture: trailing-whitespace/trailing-name-dropped]
@@ -2568,9 +2553,6 @@ nullのstyleに必要な空白とコメントの文字は改行の前に保ち�
 EOF では、`style A` の後の空白 2 つを保ちます。
 空白を除いた `style A` は、
 対象にする版の mermaid.js のすべてが拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 未閉鎖ディレクティブの後にある外側の空白には共通の末尾空白規則を使い、
 EOFで終わるディレクティブには値の文字を足しません。
 
@@ -2650,10 +2632,7 @@ agentflowには当てません。
 
 click 文の `href` は、`click A call ()href click "/u"` のように、
 空の呼び出しの `)` に接したまま残します。
-対象にする版のうち、間に空白を置いた形を拒否するものがあるからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にするどの版も、間に空白を置いた形を拒否するからです。
 
 [fixture: click-statements/blank-call-then-href-kept]
 
