@@ -7490,6 +7490,9 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 
 文に `#` がない ER では、最後のスタイルとの間に注釈類がない場合に、
 終端の `;` の単位も削除します。
+
+[fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
+
 treemap の `classDef` 文は、style があり同じ条件のとき、
 `#` の有無にかかわらず終端の `;` の単位を削除します。
 [決まり 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -8865,8 +8868,14 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 
 - 印字する最初の行に `direction` と方向を含む `accTitle`、`accDescr:`、
   `accDescr {` の文は、ER 図と同じく 1 桁目を保ちます。
+  字下げすると、対象にする版の一部では字句解析器が方向の行として読み、
+  SVG からタイトルや説明が失われます。
 
   [fixture: requirement/accessibility-statements/first-column-kept]
+
+  詳しくは、
+  [置かれた場所や空白で読みが決まる ER の行](#置かれた場所や空白で読みが決まる-er-の行)
+  を参照してください。
 
 - `;` を含む行。
   文を別の行に移すと、11.7.0、11.17.2、12.0.0、12.3.0 で図が変わるため、
