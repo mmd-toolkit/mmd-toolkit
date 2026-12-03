@@ -480,8 +480,11 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 [fixture: relationship-spacing/directive-continuation-four-spaces]
 [fixture: relationship-spacing/multiline-directive-line-tail]
 
-改行をつなぐと 11.7.0、11.17.2、12.0.0、12.3.0 で図が変わる場合と、
+改行をつなぐと対象にする版の一部で図が変わる場合と、
 最後の行を `;` が終える場合は、その改行を残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 物理行を結ぶコメント領域は、元の配置を保ちます。
 
 [fixture: multi-line-statements/relationship-last-line-semicolon-kept]
@@ -666,9 +669,10 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 行の規則が無視しないスタイル末尾の `;` は、スタイルの文字です。
-削除すると、11.7.0 と 11.17.2 で、
-また 12.0.0 と 12.3.0 の ELK と `dagre` のどちらでも SVG が変わるので、
-残します。
+削除すると対象にする版の一部で SVG が変わるので、残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1345,8 +1349,11 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 そのため、`accTitle`、`accDescr:`、`accDescr {` の文で、
 印字する最初の行に `direction` と、1 つ以上の空白と、`TB`、`BT`、`RL`、
 `LR` のどれか（大文字小文字は問わない）があるものは、1 桁目を保ちます。
-`accTitle: direction LR` を字下げすると、11.7.0、11.17.2、12.0.0、
-12.3.0 でアクセシビリティのテキストが変わるためです。
+`accTitle: direction LR` を字下げすると、
+対象にする版の一部でアクセシビリティのテキストが変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 行は、ディレクティブとコメント行を除いて字句解析器が読むとおりに判断します。
 
 [fixture: accessibility-statements/first-column-kept]
@@ -1354,8 +1361,11 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 後の行に書かれたテキストは `:` の後ろに寄せるので、`accTitle:`、改行、
 `direction LR` は、`accTitle:` が字下げの後に書かれていた場合も、
 1 桁目の `accTitle: direction LR` として印字します。
-`accTitle: direction LR` を字下げすると、11.7.0、11.17.2、12.0.0、
-12.3.0 でアクセシビリティのテキストが変わるためです。
+`accTitle: direction LR` を字下げすると、
+対象にする版の一部でアクセシビリティのテキストが変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
 
@@ -1493,8 +1503,10 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 行の規則が無視しないセミコロンは、スタイルの文字として、
 `classDef c fill:red;` と `style r fill:red;` に残します。
-削除すると、11.7.0 と 11.17.2 で、
-また 12.0.0 と 12.3.0 の ELK と `dagre` のどちらでも SVG が変わるためです。
+削除すると対象にする版の一部で SVG が変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1553,9 +1565,6 @@ style の文脈の改行の後で続きます。
 値の中の空白と、各隙間の最初の改行の前の空白は保ちます。
 関係の `-` の後で、そのような改行の前にある空白は必要です。
 それがない `a -`、改行、`satisfies -> b` は、対象にする版のどれもが拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 コメントで結合される領域では、文全体を原文のまま残します。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
@@ -2004,11 +2013,6 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 `#ABCDE` のように色でない語は、大文字小文字も残します。
-Db はスタイルのテキストを書かれたまま持つので、`#ABCDE` と `#abcde` は別の値で、
-対象にする版のうち後の版の SVG も、そのテキストを書かれたまま持つからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
@@ -2174,7 +2178,10 @@ U+2028 か U+2029 の後のコメント行が途中で切る文は、
 終わりまで書かれたまま印字します。
 `style`、`classDef`、`class` の文の後で最後の行にそのコメント行があり、
 その後にテキストが続く文も同じで、スタイルに続く文字列と改行はその場に残ります。
-文字列を独立した行に移した形は、11.7.0、11.17.2、12.0.0、12.3.0 が拒否します。
+文字列を独立した行に移した形は、対象にする版の一部が拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 コメント行の後に何も続かないとき（テキストの終わりなど）は、
 文とコメント行をほかと同じに印字します。
 切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前は、

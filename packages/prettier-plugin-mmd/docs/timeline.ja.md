@@ -202,13 +202,12 @@ event を自分の行に移すと、section の行の末尾にその空白が残
 `;` を含む行は、その行の文をまとめて残します。
 mermaid.js の行の規則は、`style` と、その後ろの `:`、
 さらに後ろの `#` を含む行の最後の `;` を取り除きます。
-文を自分の行に移すと、11.7.0、11.17.2、12.0.0、12.3.0 で図が変わります。
-10.9.8 版は変更後の形を拒否します。
+文を自分の行に移すと、対象にするどの版でも、
+図が変わるか変更後の形が拒否されます。
 `accDescr { style:#x }` の後ろの `a;b : e` は period `ab ` ですが、
 自分の行にある `a;b : e` は period `a;b ` です。
-そのような行の文を自分の行に移すと、11.7.0、11.17.2、12.0.0、
-12.3.0 で図が変わります。
-10.9.8 版は変更後の形を拒否します。
+そのような行の文を自分の行に移すと、対象にするどの版でも、
+図が変わるか変更後の形が拒否されます。
 そのため、そのような行の文は行に残し、間の空白はほかと同じく整えて、
 `;` は書かれたまま残します。
 
@@ -773,9 +772,7 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 半角空白とタブだけのタイトルは、書かれたままにします。
 `title` の後ろに空白 2 つ、タブ、空白 1 つがある形は残します。
 対象にする版の mermaid.js はすべて、
-`title` の後ろに何もない形を違って描くためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください）。
+`title` の後ろに何もない形を違って描くためです。
 
 [fixture: titles-and-sections/title-padding-dropped]
 [fixture: titles-and-sections/title-blank-kept]
@@ -948,6 +945,9 @@ timeline について対象にする版は、どちらの形も同じに描き�
 そこでは、空白とタブの連なりは空白 1 つになります。
 ほかの空白文字（U+00A0、U+2003、U+2028 など）は、行のほとんどの場所で、
 空白とは違うものとして描かれるので、そのまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 そのため、ヘッダーの行の空白は 1 つの形で印字します。
 行の中のトークンの間は、空白とタブの連なりを空白 1 つにします。
 元に空白がない所には、何も足しません。
@@ -1027,6 +1027,7 @@ timeline について対象にする版は、どちらの形も同じに描き�
 [fixture: header-and-direction/description-block-then-period-events-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-then-block-on-the-header-line-kept]
 [fixture: header-and-direction/description-block-then-semicolon-on-the-header-line-kept]
+[fixture: header-and-direction/description-block-then-semicolon-and-comment-on-the-header-line-kept]
 [fixture: header-and-direction/description-block-then-comment-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-directive-beside-the-braces-on-the-header-line-kept]
 [fixture: header-and-direction/description-block-directives-in-the-gaps-on-the-header-line-formatted]
@@ -1645,9 +1646,6 @@ period の後ろでは、`#` の前の空白は period の一部なので、
 [fixture: comments/after-statement-under-a-section]
 
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: comments/block-then-percent-comment-kept]
 

@@ -322,9 +322,12 @@ treemap
 数値フィールドから印字し直しません。
 Mermaid は `1_000` を 1 と読みます。
 ほかの綴りも丸め、NaN、桁あふれ、小さすぎる値の丸めになりえます。
-値が NaN になる綴りと桁あふれする綴りは、印字し直した値を 11.17.2、12.0.0、
-12.3.0 が拒否するので残します。
+値が NaN になる綴りと桁あふれする綴りは、
+印字し直した値を対象にする版の一部が拒否するので残します。
 小さすぎる値に丸められる綴りは書かれたままです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
 [fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
@@ -686,8 +689,7 @@ U+FEFF は残します。
 CSS はこれらを空白として読まないので、最後のスタイルの末尾に残り、
 なくすと対象にする版の mermaid.js のすべてが違う図を描くからです。
 詳しくは、
-[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白) と
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
 消すのは `;` と、最後のそれらの文字の後ろの空白、タブ、改ページだけです。
 `classDef zz fill:red`、U+00A0、`;` は、`classDef zz fill: red`、
@@ -736,7 +738,7 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 [fixture: semicolons/class-terminator-before-row-kept]
 
 同じ行にコメントが続くときも残します。
-`;` を消すと、11.8.1、11.17.2、12.0.0、12.3.0 では、
+`;` を消すと、対象にするどの版でも、
 描く SVG の `<style>` にそのクラスの規則が入りません。
 
 [fixture: semicolons/class-terminator-comment-kept]
@@ -752,7 +754,7 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 `classDef zz fill: #f00;` のように、`;` が style の一部であるときも残します。
 `#f00;` が文字参照だからです。
-`;` を消すと、11.8.1、11.17.2、12.0.0、12.3.0 で SVG が変わります。
+`;` を消すと、対象にするどの版でも SVG が変わります。
 `fill: #f00` の `<style>` には、
 `fill: #f00;` の `<style>` にないそのクラスの規則が入ります。
 `classDef zz fill #f00;` の葉の `style` 属性は `&f00;` を持ち、
@@ -772,9 +774,6 @@ U+2028 か U+2029 の後にコメント行が続き、その後にある `;` も
 その文字はスタイルの一部です。
 その文字があると、対象の版の mermaid.js はどれも、描く SVG の `<style>` に、
 CSS が読むそのクラスの規則を書かず、ないとどれも書くので、その文字は残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 `;` だけを消しても、対象の版はどれも同じに描きます。
 
 [test: treemap/semicolons/class-terminator-after-separator-and-comment-kept]
@@ -973,12 +972,9 @@ U+2029 があるときを除きます。
 次の行と合わせて読まれるコメントの前に U+2028 か U+2029 がある形（`title`、
 空白 2 つ、その文字、`%% c` の後に行が続く形）は、行を書かれたまま残します。
 コメントが、その文字の後から始まるからです。
-mermaid.js はコメントの後の行を title のテキストとして読むので、
+対象にするどの版も、コメントの後の行を title のテキストとして読むので、
 title は `"A":1` になり、leaf はありません。
 コメントの前を空白 1 つにすると、title は空になり、その行は leaf になります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 キーワードの後の 1 文字の空白は、mermaid.js にとってキーワードの一部なので、
 テキストのない title はキーワードで終わります。
 その 1 文字は、テキストのある title の後の空白と同じく、行の隙間です。
@@ -1362,9 +1358,15 @@ accDescr {
 ### Long lines
 
 `printWidth` によって名前を折り返しません。
-数も、改行を足すと 11.17.2、12.0.0、12.3.0 が拒否するので折り返しません。
+数も、改行を足すと対象にする版の一部が拒否するので折り返しません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 style は折り返しません。
-共通値も、改行を足すと 11.17.2、12.0.0、12.3.0 が拒否するので折り返しません。
+共通値も、改行を足すと対象にする版の一部が拒否するので折り返しません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 作者が値に書いた改行も、整形の折返しとはみなさず保ちます。
 
 [fixture: treemap/long-lines/name-and-number]
@@ -1470,8 +1472,8 @@ Prettier は `if (a) { … }` の中のコメントと文を、
 Prettier は `if (a) { … }` の中で、
 `// before child` と `b();` を同じ段に下げます。
 正の最小幅は親子を保ちます。
-`"TabsChild"` を字下げなしで書くと独立した根になり、11.8.1、11.17.2、12.0.0、
-12.3.0 では、`"TabsRoot"` の子として描かれるものと異なる図になります。
+`"TabsChild"` を字下げなしで書くと独立した根になり、対象にするどの版でも、
+`"TabsRoot"` の子として描かれるものと異なる図になります。
 
 [fixture: treemap/comments/aligned-tabs]
 [fixture: treemap/comments/aligned-zero]
@@ -1515,9 +1517,6 @@ mermaid.js は行の末尾の空白とタブを次の行の字下げとして読
 [見出しと字下げ](../../spec/docs/diagrams/treemap.ja.md#見出しと字下げ)）。
 そのため、次の行の字下げが 2 つになるか、
 どの行も使わない字下げでテキストが終わり、対象にする版はどれもそれを拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 共通コメント領域とともに消えた空白を復元せず、AST の親子を使います。
 図種固有のコメント内の LS と PS は内容として保ちます。
 mermaid.js は、図種固有のコメント内の U+2028 と U+2029 の後のテキストを、
@@ -1587,9 +1586,6 @@ mermaid.js は、
 `"A" %%{x: w`、改行、`  "B": 1` は `B` を `A` の子にし、
 `A` を空白 2 つで字下げすると、
 対象にする版の mermaid.js のすべてで `B` はその兄弟になります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 そのような行を含む本文は、保持する行が行の境界を拘束する場合と同じく、
 書かれたまま印字します（[セミコロン](#semicolons)を参照）。
 二つの行を 1 行に書き、その間に閉じていないディレクティブがある場合も同じです。
@@ -1775,14 +1771,10 @@ Prettier の YAML 整形を使います。
 整形で囲みの区切りになる本文は原文を保ちます。
 フロントマター行 `title: "<a b=\"c\">"` を保つのは、
 対象にする版の mermaid.js はすべて、`title: '<a b="c">'` を拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 YAML の入れ子と複数行のスカラー値は、`tabWidth` 0 でも空白 1 つ以上にします。
 字下げが 0 だと、対象にする版の mermaid.js はどれも複数行のスカラー値を拒否し、
 入れ子の `config` の値が入れ子でなくなると別の図を描きます。
-詳しくは [フロントマター](./compatibility.ja.md#フロントマター) と
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+詳しくは [フロントマター](./compatibility.ja.md#フロントマター)
 を参照してください。
 前処理と値を守りながら、安全な YAML の空白をそろえるためです。
 
@@ -1829,7 +1821,11 @@ treemap
 空や重複した名と section、未使用や再定義された class、前方や未解決の selector、
 共通の空代入も残します。
 class の蓄積、リセット、順序、親子を変えうるため、sort、統合、削除はしません。
-同じ class の 2 つの `classDef` を入れ替えると、11.8.1 で図が変わります。
+同じ class の 2 つの `classDef` を入れ替えると、
+対象にする版の一部で図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 同じ class の同じ性質を指定する 2 つの `classDef` を入れ替えると、
 対象にするどの版でも図が変わります。
 2 つの `title` 行を入れ替えると、対象にするどの版でも図が変わります。

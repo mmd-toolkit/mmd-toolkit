@@ -19,7 +19,8 @@ the first statement its line, as
 [ER](./er.md#statements-one-per-line) diagrams move a statement written on the
 line of their header. A header at column one is easier to find than an indented
 one. Hidden predecessors of the flag retain their position and consumed breaks;
-moving them below the header is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+moving them below the header is rejected in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent] [fixture:
 pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
@@ -77,12 +78,13 @@ other diagram types do, subject to pie EOL and protected source groups.
 this placement: [flowchart](./flowchart.md#statements-one-per-line) diagrams
 print each statement on a line of its own. Keep sections and common assignments
 interleaved in written order, including empty description blocks. Swapping two
-sections changes the drawing in 11.17.2, 12.0.0, and 12.3.0. Swapping two
-`title` lines changes the drawing in every version that counts. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts. Pie has no separator semicolon:
-semicolons in labels and common values stay text. Invalid adjacent statements
-are handled by the corpus failure path rather than repaired.
+sections changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Swapping two `title` lines changes the drawing in every version that counts.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text in every version that counts. Pie has no separator
+semicolon: semicolons in labels and common values stay text. Invalid adjacent
+statements are handled by the corpus failure path rather than repaired.
 
 [fixture: pie/statements-one-per-line/body-lines] [fixture:
 pie/statements-one-per-line/semicolon-values] [fixture:
@@ -288,11 +290,13 @@ feed that ends it, so the line after it goes on the line of the title; a line
 that holds only `%%` is no comment line, so it stays, while the pinned grammar
 reads it as a comment. A title that such a line follows is printed as written,
 up to that `%%`, since the title on a line of its own, the comment region, and
-the `%%` line after it draw a different title there. A blank line, a directive
-line, or the end of the text after the region moves the title and the region
-onto lines of their own, as for any title; a comment line with text after it, or
-a line of whitespace only, keeps the title and what follows as written; and a
-title that no U+2028 or U+2029 ends is printed as usual, each as before.
+the `%%` line after it draw a different title there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A blank line, a directive line, or the end of the text after the region moves
+the title and the region onto lines of their own, as for any title; a comment
+line with text after it, or a line of whitespace only, keeps the title and what
+follows as written; and a title that no U+2028 or U+2029 ends is printed as
+usual, each as before.
 
 [test: pie/title/title-text-ls-comment-then-whitespace-line-kept] [test:
 pie/title/title-text-ls-comment-at-end-moved] [test:
@@ -404,9 +408,11 @@ the end of a pie chart] [corpus fixture: pie/review-common-quotes-backslashes]
 The same holds for an `accTitle:` or an `accDescr:` line: a value that ends at a
 U+2028 or U+2029, a comment region after it, and a line of `%%` and nothing else
 after the region are printed as written, up to that `%%`, since the oldest
-version that counts takes the `%%` line into the value that the drawing shows. A
-blank line, a directive line, or the end of the text after the region moves the
-line and the region onto lines of their own as before.
+version that counts takes the `%%` line into the value that the drawing shows
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A blank line, a directive line, or the end of the text after the region moves
+the line and the region onto lines of their own as before.
 
 [test: pie/accessibility-lines/accdescr-ps-directive-comment-at-end-moved]
 [test: pie/accessibility-lines/acctitle-ls-comment-then-percent-line-kept]
@@ -458,23 +464,21 @@ gap between `accDescr` and `{`. A gap made only of whitespace has that form even
 across line breaks. Protected trivia and semicolon layouts keep their gaps.
 Plain whitespace before the opener can join, including across physical or
 Unicode line boundaries; a real comment/directive keeps its break. The form with
-`accDescr`, `%% c`, and `{D}` on separate lines stays, since mermaid.js rejects
-the form with `accDescr %% c` and `{D}` on separate lines (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Empty whitespace-only interiors print `{}` because no text needs surrounding
+`accDescr`, `%% c`, and `{D}` on separate lines stays, since every version that
+counts rejects the form with `accDescr %% c` and `{D}` on separate lines. Empty
+whitespace-only interiors print `{}` because no text needs surrounding
 whitespace. Prettier prints empty braces without interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `{}` for a
 description block whose interior contains only whitespace. Keep comment-only
 blocks with comments one level inside. In `accDescr {%% c` followed by `}` or
 `D}` on the next line, `%% c` stays after `{` as description text, since moving
 it to its own line one level inside the block, with `D` and `}` also on separate
-lines in the second case, makes mermaid.js read it as a comment, leaving the
-description empty or just `D`, respectively (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Ordinary later-line text and standalone comment lines align one level inside the
-statement. Keep line breaks and interior blank lines, and the whitespace at the
-end of each line of text except the last one. The spaces and tabs at the end of
-a line of text stay as written (see
+lines in the second case, makes every version that counts read it as a comment,
+leaving the description empty or just `D`, respectively. Ordinary later-line
+text and standalone comment lines align one level inside the statement. Keep
+line breaks and interior blank lines, and the whitespace at the end of each line
+of text except the last one. The spaces and tabs at the end of a line of text
+stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 They stay also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -566,14 +570,13 @@ statement. Removing a form exposes the line feed that it consumed. Where the
 form follows a statement on its line and the next statement stands on the next
 line, also with comment lines between, removing the closing space lets the form
 consume the line feed that the next statement needs, and every version of
-mermaid.js that counts and reads such a form rejects that statement (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-for a form on lines of its own, after the header or its `showData`, before an
-empty line or a directive line, or at the end of the text, no version that
-counts needs the closing space. The closing fence of a hidden YAML block also
-stays at column one: it is the closer only there, and an indented closing fence
-is rejected. Ordinary opener padding can compact and a body opener can be
-indented; its interior and unindented closer keep their columns. Already-started
+mermaid.js that counts and reads such a form rejects that statement; for a form
+on lines of its own, after the header or its `showData`, before an empty line or
+a directive line, or at the end of the text, no version that counts needs the
+closing space. The closing fence of a hidden YAML block also stays at column
+one: it is the closer only there, and an indented closing fence is rejected.
+Ordinary opener padding can compact and a body opener can be indented; its
+interior and unindented closer keep their columns. Already-started
 string/title/block text retains priority.
 
 [fixture: pie/hidden-yaml/yaml-after-space-comment-line] [fixture:
@@ -771,12 +774,10 @@ so that a tab does not make the gap depend on the editor's tab setting, and the
 rest of the segment follows the ordinary rules of this diagram. Text that no
 part of the layout holds stays as written. For example, changing
 `accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes the description text
-mermaid.js draws (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A statement over several lines whose lines, joined with one space or with
-nothing, could change which `;` the line rule ignores keeps the text of each
-segment, up to its last kept `;`, as written; any other statement over several
-lines is formatted like one on a single line.
+every version that counts draws. A statement over several lines whose lines,
+joined with one space or with nothing, could change which `;` the line rule
+ignores keeps the text of each segment, up to its last kept `;`, as written; any
+other statement over several lines is formatted like one on a single line.
 
 [fixture: directives-and-semicolons/stretch-kept-rest-formatted] [fixture:
 directives-and-semicolons/no-stretch-formatted] [fixture:
@@ -834,11 +835,12 @@ joins and complete retained prefixes keep authored blanks: removing the leading
 blank before retained YAML changes the drawing in every version that counts.
 After a hidden form consumes LF, keep one spare LF only when a following
 statement needs it: removing that LF before the following statement is rejected
-in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document end use one configured
-final newline; directly after the header remove blank lines, since the header
-needs no EOL before its first statement. Prettier prints `a:\n\n\n b: 1\n\n\n`
-in YAML as `a:\n  b: 1\n`, removing blank lines after the opening key and
-leaving one final newline, so
+in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+At the document end use one configured final newline; directly after the header
+remove blank lines, since the header needs no EOL before its first statement.
+Prettier prints `a:\n\n\n b: 1\n\n\n` in YAML as `a:\n  b: 1\n`, removing blank
+lines after the opening key and leaving one final newline, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps.
 Elsewhere apply the ordinary blank-line rules after the spare LF: collapse a run
 to one blank line and clear whitespace-only lines. The spare LF meets the
@@ -933,26 +935,28 @@ internal blanks; description bodies follow
 label content for mermaid.js. Do not reflow long statements at printWidth or
 wrap section components. A visible line break between a slice's quoted label and
 colon makes mermaid.js reject the section, and a break between the colon and
-number is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, so these components
-stay together even when the statement exceeds `printWidth`. Preserve insertion
-order, duplicate converted labels, prototype/numeric-looking keys,
-repeated/empty common assignments and zero/small slices; reconstructing the
-resolved Map can change the first value. Prototype-looking labels name real
+number is rejected in some of the versions that count, so these components stay
+together even when the statement exceeds `printWidth` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Preserve insertion order, duplicate converted labels, prototype/numeric-looking
+keys, repeated/empty common assignments and zero/small slices; reconstructing
+the resolved Map can change the first value. Prototype-looking labels name real
 slices in mermaid.js, and numeric-looking labels keep Map insertion order.
-Insertion order stays because reordering changes the drawing in 11.17.2, 12.0.0
-and 12.3.0; duplicate converted labels stay as written; prototype-looking keys
-stay because dropping them changes the drawing in 11.7.0, 11.17.2, 12.0.0 and
-12.3.0; numeric-looking keys keep their order because reordering them changes
-the drawing in 11.17.2, 12.0.0 and 12.3.0; the last of repeated common
-assignments stays because dropping it changes the accessible text in every
-version that counts; an empty common assignment that follows a value of its
-keyword stays because dropping it changes the accessible text in every version
-that counts, an empty `accDescr {}` block only in 11.7.0, 11.17.2, 12.0.0 and
-12.3.0; zero and small slices stay because dropping them changes the drawing in
-every version that counts. Swapping two `title` lines changes the drawing in
-every version that counts. Swapping two `accTitle` lines, two `accDescr` lines,
-or two `accDescr` blocks changes the accessible text in every version that
-counts.
+Insertion order stays because reordering changes the drawing in some of the
+versions that count; duplicate converted labels stay as written;
+prototype-looking keys stay because dropping them changes the drawing in some of
+the versions that count; numeric-looking keys keep their order because
+reordering them changes the drawing in some of the versions that count; the last
+of repeated common assignments stays because dropping it changes the accessible
+text in every version that counts; an empty common assignment that follows a
+value of its keyword stays because dropping it changes the accessible text in
+every version that counts, an empty `accDescr {}` block only in some of the
+versions that count; zero and small slices stay because dropping them changes
+the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Swapping two `title` lines changes the drawing in every version that counts.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text in every version that counts.
 
 [corpus fixture: pie/db-prototype-labels] [corpus fixture:
 pie/db-numeric-label-order]

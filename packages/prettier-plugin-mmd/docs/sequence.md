@@ -238,10 +238,9 @@ statements-one-per-line/directive-semicolon-after-multi-line-statement-aligned]
 mermaid.js removes the directive, and whitespace at the end of the line then
 hides the line break from the statement, which needs one, and whose last unit
 reads no whitespace: `autonumber`, a space, `%%{wrap}%%`, and `;` are accepted,
-while the same without the `;` is rejected (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The last unit of the other statements, a text, an id, or a description after
-`as`, reads the whitespace with it (see the specification's
+while the same without the `;` is rejected by every version that counts. The
+last unit of the other statements, a text, an id, or a description after `as`,
+reads the whitespace with it (see the specification's
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
 and
 [Empty description blocks before a separator](../../spec/docs/diagrams/sequence.md#empty-description-blocks-before-a-separator)
@@ -676,8 +675,7 @@ than the function. The whitespace before a comma, immediately after the opening
 `(`, and immediately before the closing `)` stays as written. The whitespace
 immediately after the `(` and before the `)` of a `rect` stays too, since every
 version that counts draws another `fill` attribute for `rect rgb( 1,2,3)` and
-`rect rgb(1,2,3 )` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`rect rgb(1,2,3 )`.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept] [fixture:
@@ -1020,14 +1018,15 @@ reads the line, so the whitespace after a directive is that character. The
 printer drops whitespace at the end of a line and prints another whitespace
 character as a space, so it would leave `A->>B:`, which such a version rejects:
 `A->>B:%%{init: {}}%%` followed by two spaces is accepted by every version that
-counts, and the text without the spaces is rejected by some of them. A space or
-a tab right after the `:` is the character that such a version needs, so the
-line is printed as usual and the rest is left out: `A->>B: %%{init: {}}%%`
-followed by two spaces is printed `A ->> B: %%{init: {}}%%`. The space
-immediately after `:` already supplies the character that mermaid.js needs. The
-spaces and tabs after the directive are then line-end whitespace, which Prettier
-removes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
-form.
+counts, and the text without the spaces is rejected by some of them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A space or a tab right after the `:` is the character that such a version needs,
+so the line is printed as usual and the rest is left out:
+`A->>B: %%{init: {}}%%` followed by two spaces is printed
+`A ->> B: %%{init: {}}%%`. The space immediately after `:` already supplies the
+character that mermaid.js needs. The spaces and tabs after the directive are
+then line-end whitespace, which Prettier removes;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form.
 
 [fixture: colons/directive-then-whitespace-kept] [test: U+00A0 as the entire
 text of a message] [test: U+3000 as the entire text of a note] [test: U+FEFF as
@@ -1089,8 +1088,7 @@ title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
 
 A title of spaces and tabs only stays as written. At the end of the text,
 `title` followed by two spaces, a tab, and a space stays, since every version of
-mermaid.js that counts rejects a line of `title` alone (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+mermaid.js that counts rejects a line of `title` alone.
 
 [fixture: title/title-blank-kept]
 
@@ -1176,8 +1174,8 @@ source, including the text's indentation (see
 [Multi-line statements](#multi-line-statements)). The comment line is removed
 before mermaid.js reads the text, so the line after it is the title; printed
 after the one space, the comment would stand on the line of the keyword, and the
-next line would be read as a statement, which is rejected (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+next line would be read as a statement, which is rejected by every version that
+counts.
 
 [fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
 
@@ -1417,8 +1415,7 @@ its own, also in a block that stands before the `else` or `and` of the block
 around it, and it stays as written where the `end` stays on its line.
 `accDescr {style:#x} end #a;` with two trailing spaces at the end of the text
 stays on one line, since every version of mermaid.js that counts rejects
-`accDescr: style:#x` followed by `end #a;` on its own line (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`accDescr: style:#x` followed by `end #a;` on its own line.
 
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
@@ -1451,8 +1448,7 @@ comment, such as `end #12;`, or U+2028 follows it before an `and` divider;
 without an entity, `end #; %%{init: {}}%%` moves to its own line as usual. At
 the end of the text, `accDescr {style:#x} end #12; %%{init: {}}%%` stays on one
 line, since every version of mermaid.js that counts rejects `accDescr: style:#x`
-followed by `end #12; %%{init: {}}%%` on its own line (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+followed by `end #12; %%{init: {}}%%` on its own line.
 
 [fixture: statements-one-per-line/end-comment-entity-before-directive] [fixture:
 statements-one-per-line/end-comment-no-entity-before-directive] [test: an
@@ -1588,8 +1584,7 @@ the next line stays on the line of its trigger, as it does at the end of the
 text. After `accDescr {style:#x}`, `end #a;` followed by a space, a tab, and an
 `else` line stays on the same line as the block, since every version of
 mermaid.js that counts rejects `accDescr: style:#x` followed by `end #a;` on its
-own line before `else` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+own line before `else`.
 
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-trailing-whitespace-before-a-divider]
@@ -1607,8 +1602,7 @@ closed description block on a line of its own too. So is a divider:
 `accDescr {style:#x}else x#a;` stays on one line. In
 `accDescr {style:#x}else x#a;`, the divider stays on that line, since every
 version of mermaid.js that counts draws the divider text differently when
-`accDescr: style:#x` is followed by `else x#a;` on its own line (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`accDescr: style:#x` is followed by `else x#a;` on its own line.
 
 [fixture:
 statements-one-per-line/end-touching-description-block-without-trigger]
@@ -1623,8 +1617,9 @@ statements-one-per-line/else-touching-description-block-with-trigger-entity]
 message does: moving it to a line of its own changes the SVG in every version
 that counts, since the popup menu with the link of the participant is no longer
 drawn. So does a `participant` with a data block and `as`, whose drawing changes
-in 11.17.2, 12.0.0, and 12.3.0 when it moves to a line of its own
-(`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`).
+in some of the versions that count when it moves to a line of its own
+(`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`) (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `details A: https://example.com #a;` and `properties A: {…} #a;` also stay on
 one line with the trigger, as a message does.
 
@@ -1714,12 +1709,11 @@ characters as escapes too (see
   indentation and without formatting the whitespace between them (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
   The line after the comment line takes no indentation: mermaid.js reads it into
-  the text of the message, which is drawn with a wider gap (see
-  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-  A `#` comment is no comment line: it joins no line. U+2028 or U+2029 before it
-  is printed as one space, like the spaces and tabs before a comment after a
-  statement (see [Comments](#comments)), except after the units below, where
-  mermaid.js reads the character, or the character and the `#` with what
+  the text of the message, which is drawn with a wider gap in every version that
+  counts. A `#` comment is no comment line: it joins no line. U+2028 or U+2029
+  before it is printed as one space, like the spaces and tabs before a comment
+  after a statement (see [Comments](#comments)), except after the units below,
+  where mermaid.js reads the character, or the character and the `#` with what
   follows, as part of the unit, and the character stays as written
   (`autonumber 5`, U+2028 or U+2029, and a `#` comment is rejected by every
   version of mermaid.js that counts and is not formatted):
@@ -2070,10 +2064,9 @@ A message that a comment line after U+2028 joins to the next line stays as
 written, for the reason that [Line separators](#line-separators) gives. A line
 break stays where joining it, with one space or with nothing, could change which
 `;` the line rule ignores (`style ->>`, a line break, and `B: x:#y;` is drawn
-with another message when joined; see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-and where a `;` decides the end of the last line; any other line break is joined
-as usual, also in a statement that holds a `;`.
+with another message when joined in every version that counts), and where a `;`
+decides the end of the last line; any other line break is joined as usual, also
+in a statement that holds a `;`.
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept] [test: sequence
 keeps a comment region before a description opener]
@@ -2111,8 +2104,7 @@ Blocks with comments or directives keep their contents and line breaks.
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 A block on one line with a comment after its `}` stays a block: with a colon,
-the comment would be part of the description (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+every version that counts would read the comment as part of the description.
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 
@@ -2211,10 +2203,12 @@ Comments, directives, blank lines and empty description blocks around the data
 keep their own rules. CRLF and CR follow `endOfLine`; Unicode separators inside
 values remain characters: with a line feed in the place of the U+2028 in
 `participant A@{ "type":`, U+2028, `"queue" }`, some of the versions that count
-reject the block.
+reject the block (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: multi-line-values/data-surrounding-trivia] [test: data blocks:
-sequence U+2028] [test: data blocks: sequence CR]
+sequence U+2028] [test: data blocks: sequence U+2028 between a key and its
+value] [test: data blocks: sequence CR]
 
 Input
 ([multi-line-values/description-and-data-indented-input.mmd](../tests/fixtures/sequence/multi-line-values/description-and-data-indented-input.mmd)):

@@ -238,10 +238,8 @@ sequenceDiagram
 mermaid.js はディレクティブを取り除き、行末の空白が、
 文に必要な改行を隠すからです。
 その文の最後の単位は、後ろの空白を読みません。
-`autonumber`、空白、`%%{wrap}%%`、`;` は受理され、`;` がないと拒否されます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`autonumber`、空白、`%%{wrap}%%`、`;` は受理され、`;` がないと、
+対象にするどの版も拒否します。
 ほかの文の最後の単位、つまりテキスト、id、`as` の後の説明は、
 後ろの空白を一緒に読みます（仕様の
 [文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈) と、
@@ -701,9 +699,6 @@ mermaid.js の正規表現が最後の `)` まで読むので、書かれたま�
 `rect` の `(` の直後と `)` の直前の空白も残します。
 対象にする版の mermaid.js のすべてが、
 `rect rgb( 1,2,3)` と `rect rgb(1,2,3 )` に別の `fill` 属性を描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept]
@@ -1074,6 +1069,9 @@ Chromium で解析すると、その文字のない形を、対象にする版�
 `A->>B:` が残り、これらの版は拒否します。
 `A->>B:%%{init: {}}%%` の後に空白が 2 つ続く形は、対象にするどの版も受理し、
 空白のない形は一部の版が拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `:` の直後が空白かタブなら、それが、そうした版が要る 1 文字なので、
 行は通常どおりに印字し、残りは除きます。
 `A->>B: %%{init: {}}%%` の後に空白が 2 つ続く形は、
@@ -1146,10 +1144,7 @@ sequenceDiagram
 
 半角空白とタブだけのタイトルは、書かれたままにします。
 テキストの終わりで `title` の後に空白 2 つ、タブ、空白 1 つが続く形を残すのは、
-対象にする版の mermaid.js はすべて、
-`title` だけの行を拒否するためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+対象にする版の mermaid.js はすべて、`title` だけの行を拒否するためです。
 
 [fixture: title/title-blank-kept]
 
@@ -1237,10 +1232,7 @@ sequenceDiagram
 コメント行は mermaid.js がテキストを読む前に取り除かれるので、
 その次の行がタイトルです。
 空白 1 つの後に印字すると、コメントがキーワードの行に乗り、
-次の行が文として読まれて、拒否されます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+次の行が文として読まれて、対象にするどの版も拒否します。
 
 [fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
 
@@ -1470,10 +1462,7 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 `end` が行に残るときは、書いたままにします。
 `accDescr {style:#x} end #a;` に空白 2 つが続いてテキストが終わる形を、
 1 行に残すのは、対象にする版の mermaid.js はすべて、
-`accDescr: style:#x` の後に `end #a;`
-を単独の行に置く形を拒否するためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+`accDescr: style:#x` の後に `end #a;` を単独の行に置く形を拒否するためです。
 
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
 [fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
@@ -1497,9 +1486,7 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 テキストの終わりで `accDescr {style:#x} end #12; %%{init: {}}%%` を 1
 行に残すのは、対象にする版の mermaid.js はすべて、
 `accDescr: style:#x` の後に `end #12; %%{init: {}}%%`
-を単独の行に置く形を拒否するためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+を単独の行に置く形を拒否するためです。
 
 [fixture: statements-one-per-line/end-comment-entity-before-directive]
 [fixture: statements-one-per-line/end-comment-no-entity-before-directive]
@@ -1606,9 +1593,7 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 `accDescr {style:#x}` の後の `end #a;` に空白、タブ、次の `else` 行が続くとき、
 `end #a;` を説明ブロックと同じ行に残すのは、対象にする版の mermaid.js はすべて、
 `accDescr: style:#x` の後に `end #a;` を `else`
-の前の単独の行に置く形を拒否するためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+の前の単独の行に置く形を拒否するためです。
 
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-trailing-whitespace-before-a-divider]
 
@@ -1625,9 +1610,7 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 `accDescr {style:#x}else x#a;` の分かれ目を同じ行に残すのは、
 対象にする版の mermaid.js はすべて、
 `accDescr: style:#x` の後に `else x#a;` を単独の行に置くと、
-分かれ目のテキストを違って描くためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+分かれ目のテキストを違って描くためです。
 
 [fixture: statements-one-per-line/end-touching-description-block-without-trigger]
 [fixture: statements-one-per-line/end-touching-description-block-with-trigger-entity]
@@ -1639,10 +1622,12 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 自分の行に移すと、参加者のリンクを持つポップアップメニューが描かれなくなるので、
 対象にするどの版でも SVG が変わります。
 データブロックと `as` を持つ `participant` も同じです。
-この `participant` を自分の行に移すと、11.17.2、12.0.0、
-12.3.0 で図が変わります。
+この `participant` を自分の行に移すと、対象にする版の一部で図が変わります。
 `participant C@{ "type": "boundary" } as x #a;` の `#a;`
 をディレクティブが分けた形（`#a%%{init: {}}%%;`）も、1 行に残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `details A: https://example.com #a;` と `properties A: {…} #a;` も、
 メッセージと同じに、引き金とともに 1 行に残します。
 
@@ -1735,10 +1720,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   を参照してください。
   コメント行の次の行は字下げしません。
-  mermaid.js はその行をメッセージのテキストとして読み、隙間を広く描くからです。
-  詳しくは
-  [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-  を参照してください。
+  mermaid.js はその行をメッセージのテキストとして読み、
+  対象にするどの版も隙間を広く描くからです。
   `#` のコメントはコメント行ではなく、行をつなぎません。
   その前の U+2028 と U+2029 は、文の後のコメントの前の空白とタブと同じく、
   空白 1 つで印字します（[コメント](#コメント)を参照）。
@@ -2121,10 +2104,8 @@ U+2028 を空白 1 つに替えると拒否するからです。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、
 最後の行の終わりを `;` が決める場合は、その改行を残します。
-`style ->>`、改行、`B: x:#y;` は、つなぐと別のメッセージとして描かれます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`style ->>`、改行、`B: x:#y;` は、つなぐと、
+対象にするどの版も別のメッセージとして描きます。
 それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
@@ -2161,10 +2142,8 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 `}` の後にコメントがある 1 行のブロックは、ブロックのまま残します。
-コロンの形にすると、コメントが説明文の一部になるからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+コロンの形にすると、対象にするどの版も、
+コメントを説明文の一部として読むからです。
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 
@@ -2273,9 +2252,14 @@ CRLF と CR は `endOfLine` に従い、
 値内の Unicode の区切り文字は文字として保ちます。
 `participant A@{ "type":`、U+2028、`"queue" }` の U+2028 を改行にすると、
 対象にする版のうち、このブロックを拒否するものがあります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: multi-line-values/data-surrounding-trivia]
-[test: data blocks: sequence U+2028] [test: data blocks: sequence CR]
+[test: data blocks: sequence U+2028]
+[test: data blocks: sequence U+2028 between a key and its value]
+[test: data blocks: sequence CR]
 
 入力
 ([multi-line-values/description-and-data-indented-input.mmd](../tests/fixtures/sequence/multi-line-values/description-and-data-indented-input.mmd)):

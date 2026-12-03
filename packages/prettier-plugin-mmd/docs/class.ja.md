@@ -75,9 +75,6 @@ U+2028 または U+2029 の後のコメント領域が分ける場合は、
 書かれた行と空白を保ちます。
 mermaid.js が、除いたコメントの前後の文字を結合するためです。
 その文字を改行にすると、対象にする版はどれも、その開く行を拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [test: class: ls-comment-in-namespace-opening]
 [test: class: ps-comment-in-member-opening]
@@ -373,8 +370,7 @@ mermaid.js の文書は、両方の置き場所をこの空白で書いていま
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
 本体の中の注釈の行は、この種類の注釈ではありません。
-内側の余白を除くと、対象にするどの版でも、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも、描画が変わるため、
+内側の余白を除くと、対象にするどの版でも、描画が変わるため、
 書かれたままにします。
 [メンバーの行](#メンバーの行)を参照してください。
 U+2028 と U+2029 は、そのまま残します。
@@ -580,10 +576,13 @@ mermaid.js がクラスのスタイルを書かれたまま `;` でつなぎ、
 mermaid.js はスタイルをクラスのスタイルへ書かれたまま足します。
 前に書かれていると空白を取り除き、画素は同じです。
 後に書かれているとき、例の `fill: abc\ , stroke: green` から、
-バックスラッシュの後の空白を取り除くと、11.7.0、11.17.2、12.0.0、
-12.3.0 で図が変わるため、プリンターはどちらの順序でも書かれたまま保ちます。
+バックスラッシュの後の空白を取り除くと、対象にする版の一部で図が変わるため、
+プリンターはどちらの順序でも書かれたまま保ちます。
 `classDef c fill:abc\  ,stroke:green` は、
 `classDef c fill: abc\ , stroke: green` と印字します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/class-def-backslash-space-kept]
 [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]
@@ -971,9 +970,6 @@ classDiagram
 その空白は行末にあり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)なら残しませんが、
 数える版のすべてが、コロンの後ろに何もない `A --> B :` と `A :` を拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 `A --> B : ` は関係に空の題を与えますが、`A --> B` は題を与えません。
 `A : ` はクラス A を足します。
 空白が行末にあるので、例は、`\n` を改行とする文字列で書きます。
@@ -1040,17 +1036,11 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にする版の mermaid.js はすべて、
 テキストと形状を違って描くからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 メソッドの名前・引数・戻り値の中身も、連なりを除いて保ちます。
 総称型のつづりと分類記号に伴う末尾も保ちます。
 引数 `a ,  b` のコンマの前の空白は残します。
 `a, b` では、対象にする版の mermaid.js はすべて、
 引数のテキストと図形の形状を違って描くからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: member-lines/runs-collapsed]
 [fixture: member-lines/percent-text-runs-collapsed]
@@ -1114,7 +1104,7 @@ classDiagram
 
 ジェネリック型は、最初の `~` から 2 つ目の `~` まで書かれたまま残します。
 `List~ T ~` の `T` の周りの空白を除くと、対象にするどの版でも、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも、描画が変わるためです。
+描画が変わるためです。
 
 [fixture: generic-types/kept] [fixture: generic-types/class-with-body-kept]
 [fixture: generic-types/in-member-and-note-kept]
@@ -1230,9 +1220,6 @@ mermaid.js は、文の後のコメントの後の改行をコメントの一部
 `classDiagram accDescr {} %% c` と `class A` の間の、
 空白 2 つの行を空行にすると、対象にする版の mermaid.js はすべて、
 その入力を拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: comments/whitespace-line-kept]
 [fixture: comments/whitespace-line-after-header-comment-kept]
@@ -1410,6 +1397,9 @@ class 図の `style` 文のスタイルの色が対象で、
 対象にする版に、class 図の `classDef` を持たず、
 語をクラスのテキストとして描くものがあり、
 `#DEADBE` と `#deadbe` でテキストが異なるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
@@ -1657,8 +1647,7 @@ Mermaid が説明からこの字下げを除くためです。
 複数行に書かれた文字列、バッククォートの名前、ジェネリック型も、
 書かれたまま残します。
 `note` の文字列の中の改行は、行をつなぐと、対象にするどの版でも、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも、描画が変わるため、
-書かれたまま残します。
+描画が変わるため、書かれたまま残します。
 バッククォートで囲んだクラス名の中の字下げは、書かれたまま残します。
 
 [corpus fixture: class/lex-string-multi-line]
@@ -1874,9 +1863,6 @@ mermaid.js はそのコメント行を除き、
 各部分の間隔と後の行のインデントも含めて書かれたまま残します。
 その文字を改行にすると、対象にする版はどれも、`class A`、U+2028、コメント行、
 `B` を `AB` ではなくクラス `A` と読み、ラベルが次の行に立つ関係を拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [test: class: ls-comment-in-class-statement]
 [test: class: ps-comment-in-relation-statement]
@@ -2127,7 +2113,10 @@ classDiagram
 閉じていないバッククォートの名前はテキストの終わりまで続き、
 mermaid.js はテキストの終わりの空白と改行もその一部として読みます。
 その名前はテキストの終わりまで書かれたまま印字し、
-後に改行を足すと 10.9.8 で図が変わるため、改行を足しません。
+後に改行を足すと対象にする版の一部で図が変わるため、改行を足しません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 要点は行末にあるものなので、例は、`\n` を改行とする文字列で書きます。
 ``"classDiagram\nclass A\nclass `x y  \n\n"`` は
 ``"classDiagram\n  class A\n  class `x y  \n\n"`` と印字し、

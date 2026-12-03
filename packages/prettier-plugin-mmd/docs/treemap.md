@@ -308,8 +308,9 @@ separators stay because reprinting them changes the SVG in every version that
 counts; underscores, a second dot, a zero at the start of the integer part, and
 more than 15 digits stay. Do not reprint its numeric value. Mermaid reads
 `1_000` as 1; other spellings can round, become NaN, overflow or underflow. A
-spelling whose value is NaN or overflows stays because 11.17.2, 12.0.0, and
-12.3.0 reject the reprinted value; an underflowing spelling stays as written.
+spelling whose value is NaN or overflows stays because some of the versions that
+count reject the reprinted value; an underflowing spelling stays as written (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
 [fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
@@ -672,9 +673,7 @@ A U+00A0, U+2028, U+2029, U+3000, U+000B (a vertical tab), or U+FEFF before the
 read it as whitespace, so it ends the last style, and every version of
 mermaid.js that counts draws another figure without it (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)
-and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
+). Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
 such character. Thus `classDef zz fill:red`, U+00A0, `;` is printed
 `classDef zz fill: red`, U+00A0, and `classDef zz fill:red`, U+2028, a space,
 `;` is printed `classDef zz fill:red`, U+2028. A line that holds a U+2028 or
@@ -720,14 +719,14 @@ leaf on the next line changes the drawing in every version that counts.
 semicolons/class-terminator-before-row-kept]
 
 It stays too when a comment follows it on its line: without the `;`, the
-`<style>` of the SVG holds no rule of the class in 11.8.1, 11.17.2, 12.0.0, and
-12.3.0. It stays too when a directive follows it on its line, when a directive
-stands right before the `;` that is a unit of the statement, with or without
-whitespace between, when it is part of the style, as in
-`classDef zz fill: #f00;`, where `#f00;` is an entity, and when another `;` is
-beside it, with a directive between the two or not. Where it is part of the
-style, as in `classDef zz fill: #f00;`, dropping it changes the SVG in the same
-four versions: the `<style>` of `fill: #f00` holds a rule of the class that the
+`<style>` of the SVG holds no rule of the class in every version that counts. It
+stays too when a directive follows it on its line, when a directive stands right
+before the `;` that is a unit of the statement, with or without whitespace
+between, when it is part of the style, as in `classDef zz fill: #f00;`, where
+`#f00;` is an entity, and when another `;` is beside it, with a directive
+between the two or not. Where it is part of the style, as in
+`classDef zz fill: #f00;`, dropping it changes the SVG in every version that
+counts: the `<style>` of `fill: #f00` holds a rule of the class that the
 `<style>` of `fill: #f00;` does not, and the `style` attribute of the leaf holds
 `#f00` for `classDef zz fill #f00` where it holds `&f00;` for
 `classDef zz fill #f00;`.
@@ -744,9 +743,7 @@ printed as written. The character is no whitespace of the line rule and the
 comment line is removed, so the character is part of the style: with it, the
 `<style>` of the SVG that every version of mermaid.js that counts draws holds no
 rule of the class that CSS reads, and without it every one holds the rule, so it
-stays (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Dropping the `;` alone draws the same in every version that counts.
+stays. Dropping the `;` alone draws the same in every version that counts.
 
 [test: treemap/semicolons/class-terminator-after-separator-and-comment-kept]
 
@@ -926,14 +923,13 @@ because an editor may draw it as nothing, as a glyph, or as a line break, and
 the character hides a boundary between the title and its directive that one
 space does not. A U+2028 or U+2029 before a comment that joins the next line
 (`title`, two spaces, the character, and `%% c`, with a row after it) keeps the
-line as written, as the comment starts after the character: mermaid.js reads the
-row after the comment as the text of the title, so the title is `"A":1` and
-there is no leaf, while with one space before the comment the title is empty and
-the row is a leaf (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The one whitespace character after the keyword is part of the keyword to
-mermaid.js, so a title with no text ends at its keyword, and that character is a
-gap of the line like the whitespace after a title with text.
+line as written, as the comment starts after the character: every version that
+counts reads the row after the comment as the text of the title, so the title is
+`"A":1` and there is no leaf, while with one space before the comment the title
+is empty and the row is a leaf. The one whitespace character after the keyword
+is part of the keyword to mermaid.js, so a title with no text ends at its
+keyword, and that character is a gap of the line like the whitespace after a
+title with text.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
@@ -1336,10 +1332,13 @@ treemap whitespace-before-line-separators-kept]
 
 ### Long lines
 
-Do not wrap names at printWidth; do not wrap numbers because 11.17.2, 12.0.0,
-and 12.3.0 reject the inserted line break. Styles stay unwrapped, and common
-values stay unwrapped because 11.17.2, 12.0.0, and 12.3.0 reject the inserted
-line break. Keep authored value line breaks rather than treating them as layout
+Do not wrap names at printWidth; do not wrap numbers because some of the
+versions that count reject the inserted line break (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Styles stay unwrapped, and common values stay unwrapped because some of the
+versions that count reject the inserted line break (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep authored value line breaks rather than treating them as layout
 opportunities.
 
 [fixture: treemap/long-lines/name-and-number]
@@ -1437,8 +1436,8 @@ positive minimum step at tabWidth zero. Comments follow the statement
 indentation of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
 Prettier indents `// before child` and `b();` alike inside `if (a) { … }`. The
 positive minimum step keeps parentage: `"TabsChild"` written without indentation
-is a root of its own, drawn apart from the child of `"TabsRoot"`, in 11.8.1,
-11.17.2, 12.0.0 and 12.3.0.
+is a root of its own, drawn apart from the child of `"TabsRoot"`, in every
+version that counts.
 
 [fixture: treemap/comments/aligned-tabs] [fixture:
 treemap/comments/aligned-zero]
@@ -1478,13 +1477,12 @@ the spaces and tabs at the end of a line as the indentation of the next row (the
 specification's
 [Headers and indentation](../../spec/docs/diagrams/treemap.md#headers-and-indentation)),
 so the next row would have two runs of it, or the text would end with a run that
-no row uses, and every version that counts rejects both (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Use the AST hierarchy rather than whitespace already removed with common comment
-regions. Native comments retain LS/PS as content. Mermaid.js reads the text
-after a U+2028 or U+2029 inside a native comment as part of the comment.
-Replacing U+2028 or U+2029 with a line feed would expose that text as diagram
-syntax and change the drawing in every version that counts.
+no row uses, and every version that counts rejects both. Use the AST hierarchy
+rather than whitespace already removed with common comment regions. Native
+comments retain LS/PS as content. Mermaid.js reads the text after a U+2028 or
+U+2029 inside a native comment as part of the comment. Replacing U+2028 or
+U+2029 with a line feed would expose that text as diagram syntax and change the
+drawing in every version that counts.
 
 [corpus fixture: treemap/comment-ls] [corpus fixture: treemap/comment-ps]
 
@@ -1543,13 +1541,11 @@ breaks included, so the next row goes on its line (see
 and the rows on that line are read from the indentation before the first of
 them. `"A" %%{x: w`, a line break, and `  "B": 1` make `B` a child of `A`, and
 with `A` indented by two spaces `B` is its sibling in every version of
-mermaid.js that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A body with such a line is printed as written, as it is for a kept line that
-constrains a row boundary (see [Semicolons](#semicolons)). The same holds for
-two rows on one line with a directive that is not closed between them, since the
-directive takes the whitespace after its argument, which is the indentation of
-the second row.
+mermaid.js that counts. A body with such a line is printed as written, as it is
+for a kept line that constrains a row boundary (see [Semicolons](#semicolons)).
+The same holds for two rows on one line with a directive that is not closed
+between them, since the directive takes the whitespace after its argument, which
+is the indentation of the second row.
 
 [fixture: treemap/directives/unclosed-directive-joins-rows-kept] [fixture:
 treemap/directives/unclosed-directive-between-rows-kept] [fixture:
@@ -1718,15 +1714,12 @@ space before and one after mapping key colons, and one space inside braces
 holding named values. Keep indented fences, closing padding, malformed YAML,
 HTML quote hazards and bodies that formatting could turn into fences as written.
 The frontmatter line `title: "<a b=\"c\">"` stays, since every version of
-mermaid.js that counts rejects `title: '<a b="c">'` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-YAML nested values and block scalars use at least one space at tabWidth zero. At
-zero width, every version of mermaid.js that counts rejects a block scalar and
-draws the diagram differently when a nested `config` value is no longer nested
-(see [Frontmatter](./compatibility.md#frontmatter) and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-These guards preserve preprocessing and values while ordinary safe YAML gets
-consistent spacing.
+mermaid.js that counts rejects `title: '<a b="c">'`. YAML nested values and
+block scalars use at least one space at tabWidth zero. At zero width, every
+version of mermaid.js that counts rejects a block scalar and draws the diagram
+differently when a nested `config` value is no longer nested (see
+[Frontmatter](./compatibility.md#frontmatter) ). These guards preserve
+preprocessing and values while ordinary safe YAML gets consistent spacing.
 
 [fixture: treemap/frontmatter-yaml/safe]
 
@@ -1771,13 +1764,15 @@ Preserve every body occurrence and ordered sibling/root, including
 empty/duplicate names and sections, unused/repeated classes, forward or
 unresolved selectors and empty common assignments. Do not sort, merge or remove
 them: class accumulation, resets, order or parentage can change. Swapping two
-`classDef` statements of one class changes the drawing in 11.8.1. Swapping two
-`classDef` statements of one class that set the same property changes the
-drawing in every version that counts. Swapping two `title` lines changes the
-drawing in every version that counts. Swapping two `accTitle` lines, two
-`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
-version that counts. Print authored syntax rather than rebuilding it from the
-normalized Db.
+`classDef` statements of one class changes the drawing in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Swapping two `classDef` statements of one class that set the same property
+changes the drawing in every version that counts. Swapping two `title` lines
+changes the drawing in every version that counts. Swapping two `accTitle` lines,
+two `accDescr` lines, or two `accDescr` blocks changes the accessible text in
+every version that counts. Print authored syntax rather than rebuilding it from
+the normalized Db.
 
 [fixture: treemap/source-order/repetitions]
 

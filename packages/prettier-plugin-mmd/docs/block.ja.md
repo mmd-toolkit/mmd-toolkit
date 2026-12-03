@@ -418,9 +418,6 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 の決まりによります。
 対象にする版の mermaid.js はすべて `space: 2` を拒否するので、
 コロンの後ろに空白を置かず、前にも置きません（`a :2` は `a:2` になります）。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 `space` の文と `columns` の文は、ほかの場所へ動かしません。
 ブロックの最後の `columns` の文が、どこにあってもそのブロックの列数で、
 `space` の文を動かすと対象にするどの版でも図が変わるためです。
@@ -771,9 +768,6 @@ Db は変わりますが、対象にする版の mermaid.js のすべてが、�
 を参照してください。
 `class A,B c1` を残すのは、対象にする版の mermaid.js のすべてが、
 `class A, B c1` を違って描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 終端は[スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)に従います。
 `style` と `class` の空白は Db に入ります。
 `style A fill:#f00 , stroke:#333` のスタイルは、
@@ -958,9 +952,11 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
 
 最初のスタイルが空白だけのとき、たとえば `classDef c ,fill:#f00` では、
-空の最初のスタイルを除くと 11.17.2、12.0.0、12.3.0 で SVG が変わるので、
-残します。
+空の最初のスタイルを除くと対象にする版の一部で SVG が変わるので、残します。
 `,` の前の空白は 1 つにし、`,` とそれ以降は書かれたとおりに出力します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: styles/styles-with-a-leading-comma]
 [corpus fixture: block/db-class-def-leading-comma]
@@ -1074,8 +1070,10 @@ mermaid.js が最初の `;` を取り除くためです。
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
 `classDef c fill:red;;` と `style A fill:red;` は、
-最後のセミコロンを削除すると 11.17.2、12.0.0、12.3.0 で SVG が変わるので、
-残します。
+最後のセミコロンを削除すると対象にする版の一部で SVG が変わるので、残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 

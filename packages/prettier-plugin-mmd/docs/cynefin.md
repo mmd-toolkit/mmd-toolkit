@@ -785,10 +785,8 @@ inline contact and closer space/tab, including EOF. Transitions and common
 statements require a spare visible LF after a suffix that consumes LF; closer
 padding can leave LF visible instead: without it, every version of mermaid.js
 that counts rejects a statement on the next line, also with comment lines
-between (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-This is one of the places where mermaid.js decides against the whitespace of
-rule 1 (see
+between. This is one of the places where mermaid.js decides against the
+whitespace of rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 Where an empty line or a directive line stands before the next statement, and at
 the end of the text, no version that counts needs the padding. Domains and items
@@ -925,8 +923,7 @@ ignored YAML kept under
 which keeps a form when a counting version reads or draws its alternative
 differently. Cleaning that prefix can promote ignored YAML to effective
 frontmatter, changing the title, configuration or acceptance in every version of
-mermaid.js that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+mermaid.js that counts.
 
 [fixture: cynefin/retained-prefix/prefix-retained-yaml]
 

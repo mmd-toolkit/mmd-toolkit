@@ -95,9 +95,6 @@ usecase では字下げが読みを決めないので、`tabWidth: 0` は 0 の�
 YAML は共有の最小幅 1 を保ちます。
 対象にする版の mermaid.js のすべてが、幅 0 のブロックスカラーを拒否し、
 幅 0 の入れ子の `config` の値を違って描くからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 値とディレクティブの継続行は書かれた列を保ち、
 対象となる JSON の余白は [JSON の表](#json-tables) に従います。
 
@@ -239,13 +236,8 @@ HTML の除去によって対象にするすべての版で、どちらの配置
 両端に改行しない空白があるラベルは、その空白を除いたラベルとは SVG が違います。
 バックスラッシュを 2 つ含むラベル、`A("a &amp; b")`、`A("<b>x</b>")` は、
 バックスラッシュなし、文字参照を展開、HTML を除いた同じラベルとは図が違います。
-その行は、
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-にあります。
 markdown ラベルのバッククォートの内側の余白は、書かれたまま残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+その余白を除くと、対象にするどの版も、SVG に別のラベルのテキストを書くからです。
 通常のラベルは、例で使われている形で印字します（[引用符](#quotes) を参照）。
 裸のラベルを構成する単位の外側にある ASCII の水平空白だけを除きます。
 内部の空白、Unicode の余白、バックスラッシュ、文字参照、HTML は保ちます。
@@ -257,9 +249,6 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 `singleQuote` は読みません。
 `"` を含む文字列は、`'` で囲んだまま残します。
 対象にする版の mermaid.js のすべてが、`B("a"b")` を拒否するからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [corpus fixture: usecase/lex-actor-label-unicode-padding]
 [corpus fixture: usecase/lex-plain-backslash]
@@ -275,10 +264,8 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 詳しくは [コメント行](../../spec/docs/common.ja.md#コメント行)
 を参照してください。
 引用符で囲むと、閉じの引用符がその文字とコメントの間に入り、
-`%%` がラベルのテキストになって、mermaid.js が拒否するからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`%%` がラベルのテキストになって、対象にするどの版も拒否するからです。
+
 そのような文字の前にあるテキストも同じです。
 コメントのある行は、次の行と合わせて読まれるので、
 引用符も含めて書かれたまま印字します。
@@ -410,11 +397,10 @@ ASCII の英字、数字、`_` からなり、
 `include` と `extend` は、大文字小文字を問いません。
 `allowmixing`、`newpage`、`package`、`rectangle`、`skinparam` は、
 文法が文の先頭の名前として拒否する語であり、大文字小文字を問いません。
-文の先頭の `package` の引用符を外した形は、12.0.0 と 12.3.0 が拒否します。
 したがって、`"Alice"`、`"1a"`、`"td"`、`"Package2"` は引用符を外し、`"a b"`、
 `"a-b"`、`"日本語"`、`"actor"`、`"Extend"`、`"TD"`、`"package"`、
 `"accTitle"` は引用符を保ちます。
-文の先頭の `"package"` の引用符を外した形は、12.0.0 と 12.3.0 が拒否します。
+文の先頭の `"package"` の引用符を外した形は、対象にするどの版も拒否します。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 
@@ -424,7 +410,7 @@ actor または use case の丸括弧内のラベル、id がある systemBounda
 `A -- likes --> B` は `A -- "likes" --> B`、
 `note for A text` は `note for A "text"` と印字します。
 バッククォートで始まるラベルは、書かれたままにします。
-これを二重引用符で囲んだ形は、12.0.0 と 12.3.0 が拒否するためです。
+これを二重引用符で囲んだ形は、対象にするどの版も拒否するためです。
 use case の角括弧内のラベルは、ASCII の英字、数字、
 `_` からなる語が空白 1 つずつで区切られている場合に、引用符なしで印字します。
 `Panel["Display"]` は `Panel[Display]` と印字し、
@@ -441,10 +427,7 @@ use case の角括弧内のラベルは、ASCII の英字、数字、
 `icon: user` は `icon: "user"` と印字します。
 `"fa:user"` のような、語ではないスカラーはそのままにします。
 `"fa:user"` のようなスカラーは引用符を保ちます。
-その引用符を外した形は、12.0.0 と 12.3.0 が拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+その引用符を外した形は、対象にするどの版も拒否するためです。
 
 [fixture: quotes/metadata]
 
@@ -534,9 +517,6 @@ Mermaid は内部の両端を除き、`<<` の前の空白は構造上の空白�
 actor のステレオタイプでは、`<<service  user>>` を保ちます。
 対象にする版の mermaid.js はすべて、
 `<<service user>>` では図に異なるアクセシビリティ属性を与えるためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 LS、PS、NBSP は内部の内容になれます。
 外側の共通空白は余白の規則に従います。
 
@@ -580,10 +560,9 @@ usecase-beta
 
 開始文、宣言の本文、`end` を別々の行に置きます。
 空の境界や空の引用名も同じです。
-`end` を開始文の行に置いた空の境界（`systemBoundary S end`）は拒否されます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`end` を開始文の行に置いた空の境界（`systemBoundary S end`）は、
+対象にするどの版も拒否します。
+
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `end` は境界の開始文と同じ段に置きます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -624,11 +603,8 @@ usecase の id には `:` を書けず、
 `systemBoundary mystyle%%{init:{}}%%[ #x; ]` は
 `systemBoundary mystyle%%{init:{}}%%[#x;]` になります。
 U+2028 や U+2029 を含む空白は、書かれたまま残します。
-区切り文字を除くと、Db が持つ境界のタイトルが変わり、
-境界の描画も変わるからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+区切り文字を除くと、Db が持つ境界のタイトルが変わり、対象にするどの版も、
+境界の描画が変わるからです。
 
 [fixture: system-boundaries/boundary-title-directive-or-semicolon]
 [fixture: system-boundaries/boundary-title-padding-after-directive-colon]
@@ -699,7 +675,7 @@ mermaid.js は `..>:include`、`..> :include`、`..>: include`、
 関係の 2 つの端点を入れ替えると、対象にするどの版でも図が変わります。
 方向とマーカーは、変えると対象にするすべての版で、
 どちらの配置でも図が変わるため、書かれたまま保ちます。
-ダッシュの数は、変えると 12.0.0 と 12.3.0 の配置 `dagre` で図が変わるため、
+ダッシュの数は、変えると対象にするすべての版の配置 `dagre` で図が変わるため、
 書かれたまま保ちます。
 点の数は書かれたまま保ちます。
 `A---->B` を `A --> B` にすると最小の長さが変わり、
@@ -869,7 +845,7 @@ usecase-beta
 `@{` は一つの開始記号として接したままです。
 `@ {` は拒否されるためです。
 キー、コロン、値の間には改行を入れません。
-コロンと値の間に物理改行を入れた形は、12.0.0 と 12.3.0 が拒否するためです。
+コロンと値の間に物理改行を入れた形は、対象にするどの版も拒否するためです。
 
 [fixture: native-metadata/metadata-inline]
 [fixture: native-metadata/metadata-key-multiline-directive]
@@ -1102,7 +1078,7 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
 閉じていないディレクティブの後の `;` は残します。
-これを除くと、12.0.0 と 12.3.0 で図が変わるためです。
+これを除くと、対象にするどの版でも図が変わるためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
@@ -1260,9 +1236,6 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 アクセシビリティのタイトルでは、`accTitle: first  last` を保ちます。
 対象にする版の mermaid.js はすべて、
 `accTitle: first last` では異なるタイトルのテキストを描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 複数行の `accDescr` ブロックで、最後を除くテキスト行の末尾の空白は、
 書かれたまま残します。
 空と空白だけの行は、値のないコロン形式にします。
@@ -1540,7 +1513,7 @@ LS と PS を越えて LF または EOF まで続きます。
 共通のコメント領域はすべての文脈で先に適用されます。
 隠れた後続部分、結合、継続列を保ちます。
 markdown ラベルの中で隠れたコメント行とその継続行を結合した形は、
-12.0.0 と 12.3.0 が拒否するためです。
+対象にするどの版も拒否するためです。
 Agentflow のサイズによる分岐は適用しません。
 
 [fixture: comments/comments-align] [fixture: comments/comments-bare]
@@ -1644,7 +1617,7 @@ markdown、JSON、ディレクティブ、共通領域の継続を保ちます�
 usecase は行指向なので、構造としての改行は関係を拒否させることがあります。
 `A-->` の次の行に `B` を置いた入力は拒否され、
 `LongSource-->LongTarget` の矢印の後ろに物理改行を入れた形は、
-12.0.0 と 12.3.0 が拒否します。
+対象にするどの版も拒否します。
 markdown 文字列、JSON、説明ブロックは、値の文字として実際の改行を持てます。
 説明本文の列は [方向とアクセシビリティ](#direction-and-accessibility)
 に従います。
@@ -1691,9 +1664,6 @@ JSON の表の文字列は、
 末尾の文字を除くと対象にする版のすべてで SVG が変わるので残します。
 markdown のラベルは、
 末尾の文字を除くと対象にする版のすべてで図が変わるので残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: trailing-whitespace/trailing-values]
 [fixture: trailing-whitespace/opaque-and-metadata-lines]
@@ -1731,7 +1701,7 @@ LS と PS は文脈に従う文字として、ラベル、ステレオタイプ�
 固有の構文と CSS の、引用符で囲んだ値、アクセシビリティ、コメントに保ちます。
 アクセシビリティとステレオタイプの外側の空白は、それぞれの規則に従って整えます。
 ステレオタイプの本文内の U+2028 と U+2029 は書かれたまま残します。
-LF に置き換えると、12.0.0 と 12.3.0 は、レイアウト `dagre` でも拒否します。
+LF に置き換えると、対象にするどの版も、レイアウト `dagre` でも拒否します。
 アクセシビリティのテキストでは、空白に置き換えると、
 対象にする版のすべてでアクセシビリティのテキストが変わります。
 note のラベルと、引用符で囲んだ固有のメタデータと CSS の値は、
@@ -1787,7 +1757,7 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 ディレクティブの前、後、ディレクティブの間の空白と、
 空白だけの行の空白も保ちます。
 保った U+2028 を LF に置き換えると、
-12.0.0 と 12.3.0 でアクセシビリティのテキストが変わるためです。
+対象にするどの版でもアクセシビリティのテキストが変わるためです。
 
 [test: usecase: U+2028, a comment, and an empty line after the text of an accTitle line]
 [test: usecase: U+2028, a directive, a comment, and an empty line after the text of an accTitle line]

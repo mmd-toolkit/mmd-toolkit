@@ -197,13 +197,13 @@ statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 A line that holds a `;` keeps its statements together: the line rule of
 mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
-and a `#` after that, and moving a statement to a line of its own changes the
-drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 and is rejected in 10.9.8. After
+and a `#` after that, and, in every version that counts, moving a statement to a
+line of its own changes the drawing or is rejected. After
 `accDescr { style:#x }`, `a;b : e` is the period `ab `, while `a;b : e` on a
-line of its own is the period `a;b `. Moving the statements of such a line to
-lines of their own changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0
-and is rejected in 10.9.8, so they stay on their line, with the whitespace
-between them formatted as anywhere else, and the `;` stays as written.
+line of its own is the period `a;b `. In every version that counts, moving the
+statements of such a line to lines of their own changes the drawing or is
+rejected, so they stay on their line, with the whitespace between them formatted
+as anywhere else, and the `;` stays as written.
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -753,8 +753,7 @@ at its end included: two sections whose names differ by it are drawn apart, and
 would not be once it is left out. A title of spaces and tabs only stays as
 written. For `title` followed by two spaces, a tab and a space, that whitespace
 stays, since every version of mermaid.js that counts draws `title` with nothing
-after it differently (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+after it differently.
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
@@ -919,15 +918,17 @@ header-and-direction/direction-on-its-own-line-is-a-period]
 The versions that read no direction draw the text after the direction as a text:
 a run of spaces and tabs is one space there, and in most places of the line any
 other whitespace character (U+00A0, U+2003, U+2028, and so on) is drawn
-differently from a space, so the formatter leaves it. So the whitespace of the
-line of the header is printed in one form: between two tokens of the line, each
-run of spaces and tabs is one space, nothing is added where the source has no
-whitespace, and every other whitespace character stays where it is, also after
-the `}` of a description block on one line. `timeline TD    title T` is printed
-`timeline TD title T`, and `timeline TD`, U+00A0, and `title T` stays as it is.
-Between `TD` and `title`, a wider gap marks no boundary beyond the one space
-that separates the words elsewhere on the line. The gap before a comment that
-ends the line, and around a directive in it, is printed so too.
+differently from a space, so the formatter leaves it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+So the whitespace of the line of the header is printed in one form: between two
+tokens of the line, each run of spaces and tabs is one space, nothing is added
+where the source has no whitespace, and every other whitespace character stays
+where it is, also after the `}` of a description block on one line.
+`timeline TD    title T` is printed `timeline TD title T`, and `timeline TD`,
+U+00A0, and `title T` stays as it is. Between `TD` and `title`, a wider gap
+marks no boundary beyond the one space that separates the words elsewhere on the
+line. The gap before a comment that ends the line, and around a directive in it,
+is printed so too.
 
 [fixture: header-and-direction/gap-after-the-direction-spaces-formatted]
 [fixture: header-and-direction/gap-after-the-direction-tab-formatted] [test:
@@ -1000,6 +1001,8 @@ header-and-direction/description-block-then-period-events-on-the-header-line-for
 header-and-direction/description-block-then-block-on-the-header-line-kept]
 [fixture:
 header-and-direction/description-block-then-semicolon-on-the-header-line-kept]
+[fixture:
+header-and-direction/description-block-then-semicolon-and-comment-on-the-header-line-kept]
 [fixture:
 header-and-direction/description-block-then-comment-on-the-header-line-formatted]
 [fixture:
@@ -1611,8 +1614,7 @@ period, and stays as it is (see [Periods and events](#periods-and-events)).
 [fixture: comments/after-description-block] [fixture:
 comments/after-statement-under-a-section]
 
-A description block that a `%%` comment follows on its line stays a block (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A description block that a `%%` comment follows on its line stays a block.
 
 [fixture: comments/block-then-percent-comment-kept]
 

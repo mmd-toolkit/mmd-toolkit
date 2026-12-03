@@ -33,9 +33,6 @@ mermaid.js は `radar-beta:` と `radar-beta` を同じ見出しとして読み�
 コロンを残して印字します。
 文を同じ行に置いた `radar-beta%%{wrap}%%axis North` は、
 フォーマッタが印字しない形で、対象にする版の mermaid.js のすべてが拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 閉じたディレクティブの前、コロンの前、またはその両側にある空白とタブは、
 印字から除きます。
 `radar-beta %%{x}%%:`、`radar-beta%%{x}%% :`、
@@ -61,9 +58,6 @@ mermaid.js はディレクティブを読む前に取り除くので、
 mermaid.js がディレクティブを後ろの改行ごと取り除き、
 見出しと `axis` を 1 つの語として読むことになり、
 対象にする版の mermaid.js のすべてが、そのテキストを拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 隠れた形、大域的な注釈類、セミコロンの保護区間では境界を保ちます。
 空の本文は空のままです。
 
@@ -363,9 +357,6 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 終端行に別の文のセミコロンがある場合も共有の結合検査で保ちます。
 前の style に似たラベルと結合すると、その文の Db が変わりうるうえ、
 対象にする版の mermaid.js のすべてがタイトルのテキストを違って描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]
 
@@ -454,9 +445,6 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 共通の複合トークンが優先してしまううえ、
 対象にする版の mermaid.js のすべてが `curve c{accTitle: 1, accDescr 2}`
 を拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: radar/named-entries/named-colon-gap]
 
@@ -2623,9 +2611,6 @@ radar-beta
 対象にする版の mermaid.js のすべてが、
 `accDescr {a%%literal}` を `a%%literal` と読み、
 `accDescr: a%%literal` を `a` と読むからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 波括弧を残すブロックは、境界がわかるよう、
 キーワードと開始波括弧の間に空白を 1 つ置きます。
 Prettier はキーワードとブロックの `{` の間に空白を 1 つ置き（`class A{}` は
@@ -2941,9 +2926,6 @@ radar-beta
 その行と閉じの `---` を第 1 列に保ちます。
 対象にする版の mermaid.js のすべてが、
 両方を空白 2 つ字下げした形を拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 隠れた形の前に改行を新設しません。
 文字列と共通値が持つ隠れた形に見える文字も所有を保ちます。
 図固有の形の照合に失敗したコメントはコメントのままです。
@@ -3020,6 +3002,11 @@ radar-beta
 閉じ記号後の空白・タブは EOL を可視に保てます。
 それがない共通文の後置部分は次の文の前に予備 LF が必要です。
 EOF 自身も文を終えます。
+対象にする版の一部は、`accTitle: T%%{!s}%%` の後に改行と文が続くとき、
+隠れた形の後の空白を除くと、そのテキストを拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 EOL が不要な axis・curve・options でも、書かれた境界を保ちます。
 見出し端の例外は見出し自身の隠れた形だけに適用します。
 その行に残る文も本文の境界を持ちます。
@@ -3030,6 +3017,8 @@ EOL が不要な axis・curve・options でも、書かれた境界を保ちま�
 [fixture: radar/hidden-boundaries/hidden-axis-no-spare-needed]
 
 [fixture: radar/hidden-boundaries/hidden-title-space]
+
+[fixture: radar/hidden-boundaries/hidden-acctitle-space]
 
 [fixture: radar/hidden-boundaries/hidden-acctitle-tab]
 
@@ -3430,8 +3419,11 @@ Markdown は埋め込みを辞退します。
 囲み記号・リスト・引用の字下げと EOL は埋め込み先が担当します。
 最後の隠れた形の余白を含め、内容の最終行の空白は埋め込み先が削ります。
 途中の共通文後置部分の後で次の文に必要な空白は残します。
-走らせた版の mermaid.js は、`accTitle: T%%{!s}%%` の後に改行と文が続くとき、
+対象にする版の一部は、`accTitle: T%%{!s}%%` の後に改行と文が続くとき、
 隠れた形の後の空白を除くと、そのテキストを拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 これは、mermaid.js が規則 1 の空白を許さない所の 1 つです。
 詳しくは
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)

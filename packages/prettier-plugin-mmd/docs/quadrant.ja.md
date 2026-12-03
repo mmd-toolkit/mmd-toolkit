@@ -546,12 +546,14 @@ Prettier がキーに続くコロンに印字する形にそろえます。
 
 `classDef` の後ろには、空白 1 つ、クラスの名前、空白 1 つ、スタイルを置き、
 スタイルは点のスタイルと同じに整えます。
-11.7.0、11.17.2、12.0.0、12.3.0 版は、
-`classDef` の後ろの空白を除いた形を拒否します。
+対象にする版の一部は、`classDef` の後ろの空白を除いた形を拒否します。
 名前と最初のスタイルは続く値なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が間に空白 1 つを置きます。
 Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-空白が 2 つ以上あっても、11.7.0、11.17.2、12.0.0、12.3.0 は同じ図を描きます。
+空白が 2 つ以上あっても、それらの版は同じ図を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs]
@@ -939,9 +941,7 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [1 行 1 文](#1-行-1-文)を参照してください。
 `\n` を改行として表すと、`style \n: [0.2, 0.7]; title x:#y;` を残すのは、
 対象にする版の mermaid.js はすべて `  style: [0.2, 0.7]; title x:#y;` では、
-異なる title のテキストを描くためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+異なる title のテキストを描くためです。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
@@ -1340,9 +1340,7 @@ U+00A0、U+3000、U+FEFF は、テキスト、名前、クラスの名前の中�
 そのまま残ります。
 `\u00a0` を U+00A0 として表すと、`quadrant-1 a\u00a0b` を残すのは、
 対象にする版の mermaid.js はすべて `  quadrant-1 a b` では、
-異なるテキストを描くためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+異なるテキストを描くためです。
 ただし、点の `:`、角括弧、コンマの周りと、
 アクセシビリティの文のコロンと括弧の周りでは、mermaid.js が空白として読むので、
 その場所に空白を印字します。

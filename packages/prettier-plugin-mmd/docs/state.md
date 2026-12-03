@@ -79,8 +79,8 @@ level deeper, as Prettier prints the lines inside a block. Do not change a value
 spanning that line or protected source boundaries. A quoted alias description
 includes its internal line breaks and margins in the Db. Internal line breaks
 stay as written when a header continues across trivia because changing them
-changes the drawing in every version that counts, including with the layout
-`dagre` in 12.0.0 and 12.3.0; internal margins stay as written.
+changes the drawing in every version that counts; internal margins stay as
+written.
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
 
@@ -185,11 +185,13 @@ stateDiagram-v2
 ```
 
 A `%%` right before a `{` is kept as written up to the `{`, since joining it to
-the preceding `state X` line changes the drawing in 12.0.0 and 12.3.0; 10.9.8
-and 11.7.0 reject the joined form. `state X` followed by a line `%%{}` opens a
-body of X, with a `%%` that mermaid.js does not read, while `state X %%{}` on
-one line is X and the composite state `%%` with an empty body; and `%%` followed
-by a space is a comment.
+the preceding `state X` line changes the drawing in some of the versions that
+count and is rejected in the others (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`state X` followed by a line `%%{}` opens a body of X, with a `%%` that
+mermaid.js does not read, while `state X %%{}` on one line is X and the
+composite state `%%` with an empty body; and `%%` followed by a space is a
+comment.
 
 [fixture: composite-states/percent-before-body-kept] [fixture:
 composite-states/percent-space-brace-comment]
@@ -272,13 +274,16 @@ accDescr {}{
 ```
 
 A statement that follows a `state` name keeps its lines where it holds a `{`,
-since joining the `{` to the line of its name is rejected in 11.17.2, 12.0.0,
-and 12.3.0. The state context reads the name, the line feeds after it, and the
-next line up to its `{` as two names before a `{`, and mermaid.js rejects them:
-`state foo` followed by a line `state B {` is rejected, while `state B` followed
-by a line `{` is accepted. The `{` is not moved to the line of its name there
-because 11.17.2, 12.0.0, and 12.3.0 reject the joined form, and the lines of a
-note whose id is written on the next line stay as written.
+since joining the `{` to the line of its name is rejected in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The state context reads the name, the line feeds after it, and the next line up
+to its `{` as two names before a `{`, and mermaid.js rejects them: `state foo`
+followed by a line `state B {` is rejected, while `state B` followed by a line
+`{` is accepted. The `{` is not moved to the line of its name there because some
+of the versions that count reject the joined form, and the lines of a note whose
+id is written on the next line stay as written (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: composite-states/brace-after-state-name-kept]
 
@@ -350,8 +355,7 @@ are printed in the case shown there, among them `<<CHOICE>>`, `<<FORK>>`, and
 `AS`, `END`, and `DIRECTION TB`. The position of a note, `LEFT OF` and
 `RIGHT OF`, stays as written. `LEFT OF` stays: after `state "x" AS y`, every
 version of mermaid.js that counts draws different geometry for
-`note left of y: left` than for `note LEFT OF y: left` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`note left of y: left` than for `note LEFT OF y: left`.
 
 [fixture: keyword-case/pseudo-states-one-form] [fixture:
 keyword-case/accessibility-alias-direction-one-form]
@@ -427,9 +431,8 @@ statements, and on a line of its own `b` would add the state b, which
 [corpus fixture: state/lex-state-without-body]
 
 The same holds for the `""` that mermaid.js does not read in `state x "" y` and
-`state z ""`: on a line of its own, the `""` of `state z ""` is rejected by some
-of the versions that count and drawn as a state by another (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`state z ""`: on a line of its own, the `""` of `state z ""` is rejected or
+drawn as a state by every version that counts.
 
 [fixture: statements-one-per-line/state-names-kept]
 
@@ -692,8 +695,7 @@ not list keeps the case in which it is written (`STYLE`, `CLASSDEF`, and
 rule of its own (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)). The position
 of a note, such as `Left Of`, stays as written because changing it changes the
-drawing in every version that counts, including with the layout `dagre` in
-12.0.0 and 12.3.0.
+drawing in every version that counts.
 
 [fixture: whitespace-between-tokens/keyword-case-one-form] [fixture:
 whitespace-between-tokens/keyword-case-more-one-form] [fixture:
@@ -862,8 +864,9 @@ ids otherwise. A transition from an id spelled so, or from a state whose class
 after `:::` is spelled so, keeps its arrow touching on both sides, as
 `scale-->B`: `scale -->B` would start a scale statement, which every version of
 mermaid.js that counts rejects, as it does the same form for `classDef`,
-`class`, `note`, and `stateDiagram`; `style --> B` is rejected by the later
-versions that count, and `state --> B` is drawn as another statement (see
+`class`, `note`, and `stateDiagram`, and for a state whose class after `:::` is
+spelled so (`A:::state --> B`); `style --> B` is rejected by the later versions
+that count, and `state --> B` is drawn as another statement (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: arrow-spacing/touching-before-keyword-kept] [fixture:
@@ -933,8 +936,9 @@ directive: `A %%{init: {}}%%: x` becomes `A%%{init: {}}%%: x`.
 descriptions-and-labels/directive-between-id-and-colon]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
-`A:::style:x` becomes `A:::style: x`, because 11.7.0, 11.17.2, 12.0.0, and
-12.3.0 reject the form with a space before the `:`.
+`A:::style:x` becomes `A:::style: x`, because some of the versions that count
+reject the form with a space before the `:` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
@@ -1121,7 +1125,8 @@ as literal paragraph continuations may then align. With fewer than four spaces,
 check the input content after removing each content line's leading ASCII-space
 and tab padding. Preserve later margins if this exposes a list, a setext
 heading, or another form outside the supported paragraph: aligning the later
-margins of the list changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+margins of the list changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: notes/markdown-unordered-list-kept] [fixture:
 notes/markdown-ordered-list-kept] [fixture:
@@ -1241,10 +1246,8 @@ spaces within content lines. Marked recognizes block syntax, including lists and
 headings. These margins can appear in rendered text when Mermaid displays a
 block's source literally. For example, increasing two spaces after a blank line
 to four changes three displayed paragraphs into a different layout: the oldest
-version that counts draws another text, and the later versions another structure
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-This does not reformat general Markdown.
+version that counts draws another text, and the later versions another
+structure. This does not reformat general Markdown.
 
 [fixture: notes/over-lines-empty-lines-kept] [fixture:
 notes/list-body-margin-kept] [fixture: notes/heading-at-paragraph-boundary-kept]
@@ -1648,10 +1651,6 @@ and `classDef` statements of a state diagram are printed so. A color is a `#`
 and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a style;
 it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-Changing the case of a text that is no color in a `style` statement changes the
-SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, including with the layout `dagre` in
-12.0.0 and 12.3.0; in a `classDef` statement it changes the SVG in every version
-that counts.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:
@@ -1920,13 +1919,12 @@ it as a state of its own (see
 
 Keep `classDef c fill:red;;`, `classDef c ;` and `style A fill : #f00;`; they do
 not meet these conditions. In `classDef c ;`, the semicolon stays because
-dropping it changes the SVG in every version that counts, including with the
-layout `dagre` in 12.0.0 and 12.3.0. In `style A fill : #f00;`, mermaid.js reads
-the `#` and the `;` as an escaped character, so the style that the Db holds, and
-the drawing, differ from those of `style A fill : #f00`; the semicolon stays
-too. The same holds for `style A fill: #f00;`: every version that counts draws
-another figure without the `;`, and the Db holds another style (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+dropping it changes the SVG in every version that counts. In
+`style A fill : #f00;`, mermaid.js reads the `#` and the `;` as an escaped
+character, so the style that the Db holds, and the drawing, differ from those of
+`style A fill : #f00`; the semicolon stays too. The same holds for
+`style A fill: #f00;`: every version that counts draws another figure without
+the `;`, and the Db holds another style.
 
 [corpus fixture: state/db-classdef-semicolon-in-each-part] [corpus fixture:
 state/db-classdef-comma-only] [corpus fixture:
@@ -1983,8 +1981,11 @@ semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
 A statement whose styles are all empty, such as `style A ,%%{init: {}}%%`, has
 no style text that a `;` could end, so it formats as usual and keeps its
-directive: adding a `;` after the comma changes the drawing in 10.9.8 (see
-[StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)).
+directive: adding a `;` after the comma changes the drawing in some of the
+versions that count (see
+[StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]
 
@@ -2335,13 +2336,13 @@ diagram or the input would be rejected:
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 keep their case: `scale`, `width`, and `classDef` stay as written; `style`,
-`click`, and `href` stay because changing their case changes the drawing in
-10.9.8; `left of` stays because changing its case changes the drawing in every
-version that counts; `right of` stays as written; `default` stays because
-changing its case changes the drawing in every version that counts, including
-with the layout `dagre` in 12.0.0 and 12.3.0; `stateDiagram` and
-`stateDiagram-v2` stay because 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
-reject the changed case.
+`click`, and `href` stay because changing their case changes the drawing in some
+of the versions that count; `left of` stays because changing its case changes
+the drawing in every version that counts; `right of` stays as written; `default`
+stays because changing its case changes the drawing in every version that
+counts; `stateDiagram` and `stateDiagram-v2` stay because every version that
+counts rejects the changed case (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: keyword-case/keywords-kept]
 

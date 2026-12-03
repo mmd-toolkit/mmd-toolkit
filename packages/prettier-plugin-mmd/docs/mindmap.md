@@ -321,8 +321,8 @@ node-text/ignored-semicolon-before-shape-dropped-at-end-of-text]
 
 The whitespace inside a node text stays: a node text that reaches its maximum
 width wraps and draws its runs, and whether it does depends on the font and on
-the width setting, which the formatter does not know. 11.17.2, 12.0.0, and
-12.3.0 draw a long node text with a run otherwise than with one space (see
+the width setting, which the formatter does not know. Some of the versions that
+count draw a long node text with a run otherwise than with one space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: node-text/inner-whitespace-kept] [fixture:

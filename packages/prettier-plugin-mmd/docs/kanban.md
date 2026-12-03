@@ -70,8 +70,8 @@ organized and checked is described in
 
 With spaces, one configured indentation level is at least one character, even
 with `tabWidth: 0`; `useTabs` still supplies a tab. One character is the
-smallest indentation width; removing it changes the drawing in 11.7.0, 11.17.2,
-12.0.0, and 12.3.0.
+smallest indentation width; removing it changes the drawing in every version
+that counts.
 
 [fixture: kanban/indentation/tab-width-0] [fixture:
 kanban/indentation/tab-width-0-use-tabs]
@@ -645,10 +645,10 @@ trailing spaces.
 data-blocks/scalar-blank-lines-outdent]
 
 Keep columns when the shared conditions fail: reindenting a continuation line
-after inline-opening text is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0,
-embedded directives keep their columns, kept lines must stay whole, and
-`tabWidth: 0` supplies no inner step. Tab-indented YAML is rejected by Mermaid;
-moving column-zero document markers can also make it fail.
+after inline-opening text is rejected in every version that counts, embedded
+directives keep their columns, kept lines must stay whole, and `tabWidth: 0`
+supplies no inner step. Tab-indented YAML is rejected by Mermaid; moving
+column-zero document markers can also make it fail.
 
 [fixture: data-blocks/inline-opening-kept] [fixture:
 data-blocks/directive-inside-kept] [fixture: data-blocks/kept-body-line]
@@ -683,7 +683,7 @@ the spaces before the block are part of the id, so `A  @{ticket: X}` has the id
 mermaid.js joins their interiors), with a directive between them at most
 (`A@{ticket: X,}%%{init: {}}%%@{assigned: Ada}`), and a space between two blocks
 is rejected. The printer keeps all of this as written; a space between adjacent
-blocks is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+blocks is rejected in every version that counts.
 
 [fixture: data-blocks/data-space-after-shape] [fixture:
 data-blocks/data-space-after-bare] [fixture: data-blocks/data-space-before-kept]
@@ -695,8 +695,7 @@ A node with two blocks, as in `A@{`, a line break, `ticket: A,`, a line break,
 and `}@{assigned: Ada}`, keeps both as written: the blocks touch, so Mermaid
 joins their text, and moving the lines of the first alone makes accepted YAML
 fail. The same holds when one of the two blocks is a single line: reindenting
-the multiline first block alone is rejected in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0.
+the multiline first block alone is rejected in every version that counts.
 
 [fixture: data-blocks/adjacent-multiline-kept] [fixture:
 data-blocks/adjacent-single-line-after-kept] [fixture:
@@ -903,15 +902,15 @@ line feed ends is one character of that indentation (see
 and `A` with the indentation of its place, and so do a comment after the header,
 after the shape of a card, after an icon, and after a data block. A separator
 that ends the comment keeps the gap as written, because removing it changes the
-drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; one on a line of its own after
-the comment and an empty line after the comment also keep the gap as written,
-unless a comment line follows the last two, which removes the whitespace before
-it, the line of the separator or the empty line included: `S[x]  %% c`, a line
-feed, a U+2028, a line feed, `%% d`, and `  A` print `S[x] %% c`, an empty line,
-`%% d`, and `A`, the last two with the indentation of their place, and a
-separator in the indentation of the comment line, or before its `%%`, is
-dropped. A comment line before the separator line takes nothing with it:
-`S[x]  %% c`, `%% d`, a line of a U+2028, and `A` stay as written.
+drawing in every version that counts; one on a line of its own after the comment
+and an empty line after the comment also keep the gap as written, unless a
+comment line follows the last two, which removes the whitespace before it, the
+line of the separator or the empty line included: `S[x]  %% c`, a line feed, a
+U+2028, a line feed, `%% d`, and `  A` print `S[x] %% c`, an empty line, `%% d`,
+and `A`, the last two with the indentation of their place, and a separator in
+the indentation of the comment line, or before its `%%`, is dropped. A comment
+line before the separator line takes nothing with it: `S[x]  %% c`, `%% d`, a
+line of a U+2028, and `A` stay as written.
 
 [test: kanban: ls-indentation-after-comment-after-closed-directive] [test:
 kanban: ls-indentation-after-unclosed-directive-kept] [test: kanban:

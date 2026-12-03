@@ -431,11 +431,13 @@ without it (`section S %%{wrap}%%` before `section S`); the value of
 (`tickInterval 1week %%{wrap}%%`); and `todayMarker off %%{wrap}%%` draws the
 line of today, which `todayMarker off%%{wrap}%%` does not. It stays touching too
 where mermaid.js rejects a space there, as after `autonumber 10` of a sequence
-diagram, after a statement of a gitGraph diagram in 10.9.8, and after the `{`
-that opens the body of an eventmodeling `data` block that a frame reads. Where
-the space is read into the value and mermaid.js draws the same figure with it,
-as with `title T %%{wrap}%%` of a timeline, which gives the title `T ` and draws
-the same figure as the title `T`, only the Db differs, and
+diagram, after a statement of a gitGraph diagram in some of the versions that
+count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and after the `{` that opens the body of an eventmodeling `data` block that a
+frame reads. Where the space is read into the value and mermaid.js draws the
+same figure with it, as with `title T %%{wrap}%%` of a timeline, which gives the
+title `T ` and draws the same figure as the title `T`, only the Db differs, and
 [rule 1](#1-the-whitespace-beside-a-mark) gives one space before the directive.
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 names the places where the directive stays touching.
@@ -502,7 +504,8 @@ xychart, and packet diagrams when they became stable, and the examples of its
 documentation write these four without it since
 ([The names of a header](./compatibility.md#the-names-of-a-header)).
 `block-beta` stays as written, because some of the versions that count read only
-that name.
+that name (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 A tree of a treeView diagram written with box-drawing characters is another
 exception. Of the 13 tree diagrams in the documentation of mermaid.js, 10 are
@@ -630,15 +633,18 @@ or is drawn differently by one of them. Three such cases are:
 - the direction of the header of a flowchart that has a subgraph (`TB` and
   `TD`), which some of them draw differently.
 
-Every such case has a row in
+A case that only some of these versions need has a row in
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and the row names the versions that the form is kept for, the pinned version
-among them where it needs the form too. A form that the pinned version itself
-rejects or draws differently stays whatever the other versions are. The versions
-that a form is kept for are named in that table only: the document of a diagram
-type gives the reason and points to the row. A record of a check may say with
-how many versions, and with which, a text was drawn, since nothing changes there
-when a version stops counting. When the pinned version is raised and none of the
+among them where it needs the form too. A case that every one of these versions
+needs has no row: the document of its diagram type says that every version that
+counts rejects the form that would be printed or draws it differently. A form
+that the pinned version itself rejects or draws differently stays whatever the
+other versions are. The versions that a form is kept for are named in that table
+only: the document of a diagram type gives the reason and points to the row, or
+says "every version that counts". A record of a check may say with how many
+versions, and with which, a text was drawn, since nothing changes there when a
+version stops counting. When the pinned version is raised and none of the
 versions of a row counts any longer, the rule is taken out, and the form is the
 one that the rules above give.
 
