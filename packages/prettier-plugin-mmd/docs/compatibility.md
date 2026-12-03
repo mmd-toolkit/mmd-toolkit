@@ -5544,9 +5544,9 @@ comment follows, and where a directive that is closed stands between the keyword
 and the colon: `cynefin-beta%%{x}%%:` and `radar-beta%%{x}%%:` are not changed.
 Where nothing but blank lines follows a directive that is not closed, or the
 text ends, the colon is removed: `radar-beta:%%{x y` is printed
-`radar-beta%%{x y`. Without the colon, a statement after a directive that is not
-closed is rejected by the versions that count (`radar-beta:%%{x y` and a line
-`axis North`, `cynefin-beta:%%{x y` and a line `complex "A"`). A bare
+`radar-beta%%{x y`. Without the colon, a statement on the line after a directive
+that is not closed is rejected by the versions that count (`radar-beta:%%{x y`
+and a line `axis North`, `cynefin-beta:%%{x y` and a line `complex "A"`). A bare
 `radar-beta` header must end before `%%`, specification whitespace, or the end
 of the text. Removing the colon before a touching hidden YAML block would put
 `---` against that bare header, which the versions that count reject (see
@@ -5574,6 +5574,8 @@ cynefin/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-unclosed-directive-end-removed] [fixture:
 cynefin/header/colon-unclosed-directive-end-removed] [fixture:
+radar/header/colon-unclosed-directive-blank-lines-removed] [fixture:
+cynefin/header/colon-unclosed-directive-blank-lines-removed] [fixture:
 radar/header/colon-unclosed-directive-comment-kept] [fixture:
 cynefin/header/colon-unclosed-directive-comment-kept] [fixture:
 radar/header/colon-spaces-before-removed] [fixture:
