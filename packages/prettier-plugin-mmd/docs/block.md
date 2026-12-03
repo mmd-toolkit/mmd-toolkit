@@ -1057,15 +1057,25 @@ A statement that mermaid.js reads over several lines is printed on one line: the
 line break is whitespace to the lexer, and so are the line breaks in a `columns`
 statement, an edge, a width, a shape, and the head of a composite. The line
 break is replaced by one space; this is how the other diagrams join the lines of
-a statement (see [Multi-line statements](./xychart.md#multi-line-statements)).
-Keep trivia line breaks in structural gaps, including node/shape/width and edge
-parts, `columns` statements, class/style heads and composite heads. Place later
-parts and standalone trivia one continuation level inside the statement, also
-within rows and composites. Preserve first gap-line tails, complete directive
-interiors and whole value ranges; block-arrow directions remain as written,
-except for the whitespace after a `,`.
+a statement (see [Multi-line statements](./xychart.md#multi-line-statements)). A
+comment line keeps its line break in structural gaps, including node, shape,
+width, and edge parts, `columns` statements, class and style heads, and
+composite heads. A comment takes the rest of its line, as a line comment does in
+Prettier (`x = a +`, a line comment, and `b;` are printed with `b` on a line
+after the comment), so the part after it stands on the next line; with the part
+after it on its line, every version that counts draws another figure for
+`block: %% head G["group"]`, `columns %% count 2`, `A %% shape ["x"]`,
+`A --> %% target B`, and `A %% w :2`, and rejects `class %% ids A hot`,
+`style %% styled id A fill:red`, and `classDef %% class name hot fill:blue`.
+Place later parts and standalone trivia one continuation level inside the
+statement, also within rows and composites. A text in quotes that spreads over
+several lines stays on its lines: `["first`, a line break, and ` raw"]` draws
+another figure than `["first raw"]` in every version that counts. Preserve first
+gap-line tails and complete directive interiors; block-arrow directions remain
+as written, except for the whitespace after a `,`.
 
-[fixture: multi-line-statements/structural-trivia-continuations] [test: block:
+[fixture: multi-line-statements/structural-trivia-continuations] [fixture:
+multi-line-statements/comment-line-before-width-kept] [test: block:
 a-run-of-spaces-after-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
 [test: block:
 a-space-before-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
