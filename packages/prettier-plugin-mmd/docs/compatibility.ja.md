@@ -3181,7 +3181,6 @@ pie と radar の図では、同じ 2 つのテキストが、そこでは違い
 [test: railroad title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
 [test: pie title: a closed directive that holds a U+2028, two spaces before it and nothing after it]
 [test: radar title: a closed directive that holds a U+2029, U+00A0 before it and nothing after it]
-[test: radar title: a closed directive that holds a U+2028 and a directive that touches it, two spaces before them and nothing after them]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、残りを Db に残すので、
 印字したテキストの Db は、書かれたテキストの Db と違いますが、

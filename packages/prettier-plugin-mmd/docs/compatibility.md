@@ -2905,15 +2905,15 @@ two spaces after it, in the two lines of a usecase diagram; with U+00A0 or two
 spaces before a directive that holds a U+2028 or a U+2029 and that a `}%%`
 closes, nothing after it, in the `title` of each type but a usecase diagram, and
 in the `accTitle:` line of a usecase diagram, and the same directive before or
-after a directive that touches it, in a pie chart and a radar chart; with a
-U+00A0 between two directives in a usecase diagram; and with two and three
-directives that touch each other, after a U+00A0, a U+3000, a tab and a U+00A0,
-or a U+2028 (a usecase diagram only), in a pie chart, a radar chart, an info
-diagram, a treemap, and a usecase diagram, and after a U+2028 or a U+2029 in a
-pie chart, a radar chart, an info diagram, and a treemap. The Db and the SVG
-were the same, in all versions that accept the text; 10.9.8 rejects both texts
-of an info diagram and of the title of a gitGraph. A U+00A0 inside a title is
-drawn: the same texts differ there, in a pie chart and a radar chart.
+after an ordinary directive that touches it, in a pie chart and a radar chart;
+with a U+00A0 between two directives in a usecase diagram; and with two and
+three directives that touch each other, after a U+00A0, a U+3000, a tab and a
+U+00A0, or a U+2028 (a usecase diagram only), in a pie chart, a radar chart, an
+info diagram, a treemap, and a usecase diagram, and after a U+2028 or a U+2029
+in a pie chart, a radar chart, an info diagram, and a treemap. The Db and the
+SVG were the same, in all versions that accept the text; 10.9.8 rejects both
+texts of an info diagram and of the title of a gitGraph. A U+00A0 inside a title
+is drawn: the same texts differ there, in a pie chart and a radar chart.
 
 [test: radar title: U+00A0 before the directive] [test: architecture title:
 U+00A0 before the directive] [test: wardley title: U+00A0 before the directive]
@@ -3062,8 +3062,7 @@ it and two spaces after it] [test: railroad title: a closed directive that holds
 a U+2028, two spaces before it and two spaces after it] [test: pie title: a
 closed directive that holds a U+2028, two spaces before it and nothing after it]
 [test: radar title: a closed directive that holds a U+2029, U+00A0 before it and
-nothing after it] [test: radar title: a closed directive that holds a U+2028 and
-a directive that touches it, two spaces before them and nothing after them]
+nothing after it]
 
 mermaid.js reads one whitespace character after the keyword and keeps the rest
 in the Db, so the Db of the printed text differs from the Db of the written

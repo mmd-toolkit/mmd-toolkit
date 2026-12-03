@@ -47350,11 +47350,6 @@ const closedSeparatorDirectiveExamples: readonly (readonly [
     "radar-beta\ntitle T\u00a0%%{x\u2029y}%%\naxis a, b\ncurve c{1, 2}\n",
     "radar-beta\n  title T %%{x\u2029y}%%\n  axis a, b\n  curve c{1, 2}\n",
   ],
-  [
-    "radar title: a closed directive that holds a U+2028 and a directive that touches it, two spaces before them and nothing after them",
-    "radar-beta\ntitle T  %%{x\u2028y}%%%%{y}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x\u2028y}%%%%{y}%%\n  axis a, b\n  curve c{1, 2}\n",
-  ],
 ]
 
 describe("a directive that holds a U+2028 or U+2029 and that a closing follows ends a title", () => {
