@@ -19,8 +19,11 @@ running Mermaid.
 
 The header stands at column one and is printed `ishikawa`, in lower case and
 without `-beta`, whatever case and name it was written in: `IsHiKaWa-BeTa` and
-`ISHIKAWA` become `ishikawa`. Every version of mermaid.js that counts and has
-the diagram reads the names in any case and draws them the same (see
+`ISHIKAWA` become `ishikawa`. [Rule 3](./printed-form.md#3-a-spelling) gives the
+lowercase spelling, since the documentation of mermaid.js has one lowercase
+`ishikawa-beta` example and none in another case. It also gives the header name
+without `-beta`. Every version of mermaid.js that counts and has the diagram
+reads the names in any case and draws them the same (see
 [The names of a header](./compatibility.md#the-names-of-a-header)). A header at
 column one is easier to find than an indented one.
 
@@ -331,9 +334,12 @@ ishikawa
 
 Standalone comments align with the next node, or the last node at EOF, to show
 their association; comments before the header stand at column one.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
-inside a block at the level of the lines around it, as Prettier prints the lines
-inside a block.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts comments inside
+a block at the level of the surrounding lines, as Prettier indents the comment
+and child lines of `root:\n # c\n child: 1\n # tail\n` by two spaces. Before the
+header, the comment starts at the left edge like the header, so it does not
+appear indented under nothing (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
 
 [fixture: ishikawa/comments/comments-align] [fixture:
 ishikawa/comments/comment-on-separate-line]
@@ -382,11 +388,15 @@ ishikawa
 ### Standalone directives
 
 Standalone directives keep their text and order and align like comments, showing
-their association without interpreting embedded data. Swapping two `init`
-directives that set the same option changes the drawing in every version that
-counts. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
-directive line inside a block at the level of the lines around it, as it puts a
-comment line (see [Comments](#comments)).
+their association without interpreting embedded data.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts directive lines
+at the level of the surrounding lines, as Prettier indents the comment and child
+lines of `root:\n # c\n child: 1\n # tail\n` by two spaces. Before the header,
+the directive starts at the left edge like the header, so it does not appear
+indented under nothing (see
+[A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
+Swapping two `init` directives that set the same option changes the drawing in
+every version that counts.
 
 [fixture: ishikawa/standalone-directives/directives-align]
 
@@ -396,7 +406,12 @@ A directive glued before the header stays glued.
 
 On the header line, a directive touching the header remains there while a
 separated root moves below; the root can move because root indentation does not
-choose a parent, so placing it below a header directive keeps the reading.
+choose a parent, so placing it below a header directive keeps the reading. A
+directive that touches the header stays touching it, with or without a same-line
+root: mermaid.js rejects the header followed by a space and the directive in
+every version that counts, while
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space
+before a trailing directive, as Prettier prints `x = 1;/*c*/` as `x = 1; /*c*/`.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: the root moves below the header as a header-line statement
@@ -1202,7 +1217,9 @@ ishikawa
 
 Ordinary accepted input ends with one configured newline, including accepted
 rootless bodies, following the shared file convention without arbitrary final
-blank runs.
+blank runs. One final line break follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+`a = 1;\n\n` as `a = 1;\n`.
 
 [corpus fixture: ishikawa/gram-root-eof] [corpus fixture:
 ishikawa/header-only-blank] [corpus fixture: ishikawa/header-only-lf] [fixture:

@@ -46923,6 +46923,20 @@ describe("a form feed at the end of a line of a description block", () => {
   })
 })
 
+it("class: U+2028 inside a style statement", async () => {
+  await expectKept(
+    "classDiagram\nclass A\nstyle A fill:#f00\u2028,color:white\n",
+    "classDiagram\n  class A\n  style A fill:#f00\u2028,color:white\n",
+  )
+})
+
+it("class: U+2029 inside a style statement", async () => {
+  await expectKept(
+    "classDiagram\nclass A\nstyle A fill:#f00\u2029,color:white\n",
+    "classDiagram\n  class A\n  style A fill:#f00\u2029,color:white\n",
+  )
+})
+
 describe("the gaps beside the braces of a description block", () => {
   it.each([
     [

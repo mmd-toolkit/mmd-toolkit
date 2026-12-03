@@ -599,19 +599,30 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+保つ `;` のある行は、書かれたまま残します。
+`style A fill:#f00;color:white;` を規則 1 の空白にした
+`style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
 
 [fixture: whitespace-between-tokens/style-comment-and-directive-after-last-style-formatted]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
+
+[fixture: whitespace-between-tokens/style-kept-semicolon-kept]
+
 [fixture: whitespace-between-tokens/style-comma-beside-directive-kept]
 [fixture: whitespace-between-tokens/style-colon-and-comma-spaced]
 
 スタイルの間に U+2028 や U+2029 があれば、文を書かれたままにします。
-mermaid.js がその文字をスタイルに残し、CSS は空白として読まないので、
-除くとどの対象の版も別の図を描くためです。
+mermaid.js がその文字をスタイルに残し、CSS は空白として読まないためです。
+その文字を残したまま規則 1 の空白にすると、
+対象にする版の一部が別の図を描きます。
+書かれた `style A fill:#f00`、U+2028、`,color:white` に対して、
+`style A fill: #f00`、U+2028、`, color: white` の形です。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[test: class: U+2028 inside a style statement]
+[test: class: U+2029 inside a style statement]
 [test: U+2028 before the comma of a class style statement]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、`:` の後に空白を 1 つ置き、
@@ -692,6 +703,9 @@ mermaid.js はどちらも引数のない同じ呼び出しとして読むから
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
 括弧の間に改行があっても同じで、そこにあるコメント行は 1 行のまま残ります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+括弧の中の空白だけの隙間を取り除きます。
+Prettier が呼び出し `f(\n);` を `f();` と印字するためです。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
@@ -1736,6 +1750,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
 削除する `;` の直前の空白も一緒に削除します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+文を終える `;` の前には空白もタブも置きません。
+Prettier が `a ;` を `a;` と印字するためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/space-before-terminator]
 
