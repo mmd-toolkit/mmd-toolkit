@@ -782,15 +782,14 @@ gitgraph, journey, pie, quadrant, requirement, state, timeline.
 
 ### D25. Whether whitespace-only description blocks become empty braces
 
-5 forms in agentflow, c4, er, state.
+4 forms in agentflow, c4, er, state.
 
-| Diagram   | Rules document                                                                                                                                                                                  | Written form                                                                                                                        |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| agentflow | [Accessibility (agentflow.md)](./docs/agentflow.md#accessibility) "Accepted NBSP/U+2028/U+2029 interior whitespace also disappears."                                                            | `agentflow-beta TB\naccDescr {\u00a0\u2028\u2029}\nA\n`                                                                             |
-| c4        | [Blank lines (c4.md)](./docs/c4.md#blank-lines) "Whitespace-only description interiors print {},"                                                                                               | `C4Context\naccDescr {\u00a0\u2028\u2029}Person(a,\"A\")\n`                                                                         |
-| c4        | [Empty description blocks (c4.md)](./docs/c4.md#empty-description-blocks) "The whitespace-only interior of a description block, including tabs, line breaks and Unicode whitespace, prints {}:" | `C4Context\naccDescr {  }Person(a,\"A\")\naccDescr {\n\n}Person(b,\"B\")\naccDescr{}Person(c,\"C\")\naccDescr{  }Person(d,\"D\")\n` |
-| er        | [Multi-line statements (er.md)](./docs/er.md#multi-line-statements) "Where its lines can join, an"                                                                                              | `erDiagram\nA\u2028%% c\nBar {}\n`                                                                                                  |
-| state     | [Multi-line values (state.md)](./docs/state.md#multi-line-values) "A closed block with no text prints `{}` internally:"                                                                         | `stateDiagram-v2\nA\naccDescr {\u00a0}\n`                                                                                           |
+| Diagram   | Rules document                                                                                                                       | Written form                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| agentflow | [Accessibility (agentflow.md)](./docs/agentflow.md#accessibility) "Accepted NBSP/U+2028/U+2029 interior whitespace also disappears." | `agentflow-beta TB\naccDescr {\u00a0\u2028\u2029}\nA\n`     |
+| c4        | [Blank lines (c4.md)](./docs/c4.md#blank-lines) "Whitespace-only description interiors print {},"                                    | `C4Context\naccDescr {\u00a0\u2028\u2029}Person(a,\"A\")\n` |
+| er        | [Multi-line statements (er.md)](./docs/er.md#multi-line-statements) "Where its lines can join, an"                                   | `erDiagram\nA\u2028%% c\nBar {}\n`                          |
+| state     | [Multi-line values (state.md)](./docs/state.md#multi-line-values) "A closed block with no text prints `{}` internally:"              | `stateDiagram-v2\nA\naccDescr {\u00a0}\n`                   |
 
 ### D26. Whether descriptions use blocks or colon lines
 

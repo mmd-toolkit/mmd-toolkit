@@ -789,15 +789,14 @@ timelineである。
 
 ### D25. 空白だけの説明ブロックを空の波括弧にするか
 
-5件の形があり、図種はagentflow、c4、er、stateである。
+4件の形があり、図種はagentflow、c4、er、stateである。
 
-| 図種      | 規則の文書                                                                                                                                    | 書かれた形                                                                                                                          |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| agentflow | [Accessibility（agentflow.ja.md）](./docs/agentflow.ja.md#accessibility) 「内側で受理するNBSP・U+2028・U+2029の空白も落とします。」           | `agentflow-beta TB\naccDescr {\u00a0\u2028\u2029}\nA\n`                                                                             |
-| c4        | [空行（c4.ja.md）](./docs/c4.ja.md#空行) 「空白だけの説明ブロックの内側は、囲む本文がないので {} と印字します。」                             | `C4Context\naccDescr {\u00a0\u2028\u2029}Person(a,\"A\")\n`                                                                         |
-| c4        | [空の説明ブロック（c4.ja.md）](./docs/c4.ja.md#空の説明ブロック) 「内側が空白だけなら、タブ、改行、Unicode の空白を含めて {} と印字します。」 | `C4Context\naccDescr {  }Person(a,\"A\")\naccDescr {\n\n}Person(b,\"B\")\naccDescr{}Person(c,\"C\")\naccDescr{  }Person(d,\"D\")\n` |
-| er        | [複数行の文（er.ja.md）](./docs/er.ja.md#複数行の文) 「行をつなげられるとき、複数行の空のブロックは、行の終わりが 」                          | `erDiagram\nA\u2028%% c\nBar {}\n`                                                                                                  |
-| state     | [複数行の値（state.ja.md）](./docs/state.ja.md#複数行の値) 「閉じたブロックに本文がなければ、内側を `{}` と印字します。」                     | `stateDiagram-v2\nA\naccDescr {\u00a0}\n`                                                                                           |
+| 図種      | 規則の文書                                                                                                                          | 書かれた形                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| agentflow | [Accessibility（agentflow.ja.md）](./docs/agentflow.ja.md#accessibility) 「内側で受理するNBSP・U+2028・U+2029の空白も落とします。」 | `agentflow-beta TB\naccDescr {\u00a0\u2028\u2029}\nA\n`     |
+| c4        | [空行（c4.ja.md）](./docs/c4.ja.md#空行) 「空白だけの説明ブロックの内側は、囲む本文がないので {} と印字します。」                   | `C4Context\naccDescr {\u00a0\u2028\u2029}Person(a,\"A\")\n` |
+| er        | [複数行の文（er.ja.md）](./docs/er.ja.md#複数行の文) 「行をつなげられるとき、複数行の空のブロックは、行の終わりが 」                | `erDiagram\nA\u2028%% c\nBar {}\n`                          |
+| state     | [複数行の値（state.ja.md）](./docs/state.ja.md#複数行の値) 「閉じたブロックに本文がなければ、内側を `{}` と印字します。」           | `stateDiagram-v2\nA\naccDescr {\u00a0}\n`                   |
 
 ### D26. 説明をブロックで書くか、コロンの行で書くか
 
