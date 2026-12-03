@@ -7793,11 +7793,17 @@ ER の[アクセシビリティの文](./er.ja.md#アクセシビリティの文
 flowchart、swimlane、agentflow、sequence、state、xychart は、
 説明が空のブロックとして読み、
 treeView は `accDescr {` をノードの名前として読み、ほかの図種は拒否します。
-リリース済みの版は、`}` がディレクティブの行に乗るときは、
+`}` がディレクティブの行に乗るときは、整形器は、
 開く行より後のブロックの行をすべて書かれたまま残します。
+これは、[規則 1](./printed-form.ja.md#1-記号の横の空白)の形を直したものです。
+AGENTS.md（項目 4）が、
+同じに描かれる別の形より読みにくい形を与える規則について述べているとおりです。
+規則 1 に従うと、`a` の行と `%%{x` の行は 1 段深くなりますが、
+ディレクティブの行に乗る `b` の行と `}` の行はそのままなので、
+1 つのブロックの行が 2 つの段に並び、
+`b` の行がブロックの終わりより後の行に見えます。
 ディレクティブが `}` を取り込むときは、ディレクティブの行を文の段に印字し、
 agentflow はブロックを書かれたまま残します。
-規則 1 はどちらも与えません。
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
