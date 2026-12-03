@@ -831,16 +831,23 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: styles/style-colon-escaped-space-run-dropped]
 
 最後のスタイルがバックスラッシュで終わる `style` は、
-その後に空白があるかないかを保ち、空白の連続は最初の 1 文字にします。
-文末でも同じです。
+その後の `,` の前に空白があるかないかを保ち、空白の連続は最初の 1 文字にします。
 block arrow と group の形が、スタイルを書かれたまま `;` でつないで、
 `style` 属性へ入れ、バックスラッシュが `;` をエスケープするからです。
+対象にするどの版も、
+`style A stroke-width:3px\ ,stroke:#0f0` と
+`style A stroke-width:3px\,stroke:#0f0` で別の図を描きます。
 （[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)）。
 `style A stroke-width:3px\ ,stroke:#0f0` は、
 `style A stroke-width: 3px\ , stroke: #0f0` と印字します。
 連なりの最初の 1 文字はバックスラッシュがエスケープする文字で、
-残りは `,` の前か文末にあり、そこには空白を印字しません（規則 1 と、
-下の文末の規則）。
+残りは `,` の前にあり、
+そこには空白を印字しません（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+文末では、バックスラッシュの後の空白は書かれたまま残し、対象にするどの版でも、
+その空白があってもなくても図は同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行末に空白を置かない形を与えます。
+Prettier は行末の空白を除くからです。
 
 [fixture: styles/style-backslash-space-kept]
 [fixture: styles/style-backslash-at-end-kept]
