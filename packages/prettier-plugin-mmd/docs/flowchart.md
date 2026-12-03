@@ -2115,8 +2115,7 @@ the node `A` on separate lines. Keep the previous
 including comment and directive lines, stand one level deeper than the keyword;
 the comment/directive text and the authored statement breaks remain. Other rules
 keep text with its whitespace as written, and keep a line in place because every
-version that counts, including with the layouts `elk` in 10.9.8 and `dagre` in
-12.0.0 and 12.3.0, rejects moving it. Flowchart skips a comment after the colon
+version that counts rejects moving it. Flowchart skips a comment after the colon
 to read the later value. This preserves the existing continuation rule when
 ordinary joining does not apply.
 
@@ -2168,8 +2167,8 @@ U+2029 in the exterior gaps normalize under the same colon/value rules, while
 internal value characters and whitespace beside a kept `;` stay written. In a
 colon-form accessibility statement, mermaid.js ends the value at LF; internal
 U+2028 and U+2029 stay as written because replacing them with LF changes the
-accessible text in every version that counts, including with the layout `dagre`
-in 12.0.0 and 12.3.0. These characters use escaped inline tests.
+accessible text in every version that counts. These characters use escaped
+inline tests.
 
 [corpus fixture: flowchart/db-acc-title-line-separator]
 
@@ -2329,8 +2328,7 @@ multi-line-statements/directive-inside]
 
 Comment lines inside it stay inside it, at the level of its later lines. Other
 rules keep text with its whitespace as written, and keep a line in place because
-every version that counts, including with the layouts `elk` in 10.9.8 and
-`dagre` in 12.0.0 and 12.3.0, rejects moving it.
+every version that counts rejects moving it.
 
 [fixture: multi-line-statements/several-comments-inside]
 
@@ -2598,8 +2596,7 @@ mapping, whose entries stand on lines of their own (the sources above). Both
 read the same where every entry is a key and a value that the two readings read
 alike, which the conditions below ensure. The entries print as written, without
 the spaces and tabs at their ends; a line break or `,` between entries stays
-where changing it is rejected by some of the versions that count, including with
-the layout `dagre` in 12.0.0 and 12.3.0 (see
+where changing it is rejected by some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The block splits only if
 
@@ -2970,8 +2967,7 @@ statement `;` beside the block keep their own rules. CRLF and CR follow
 `endOfLine`; U+2028 and U+2029 inside values remain characters. A U+2028 or
 U+2029 inside a value of a data block stays as written. Replacing U+2028 or
 U+2029 next to a space inside a value with a space changes the drawing in some
-of the versions that count, with their default layouts and with `dagre` in
-12.0.0 and 12.3.0 (see
+of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
@@ -3820,11 +3816,9 @@ and a `;`, as in `subgraph "S"accDescr {} accDescr {}` and
 The blocks read no token, so that whitespace follows the name: the subgraph has
 the id `subGraph0`, and the id `S` without it. Removing whitespace before the
 first block, between two blocks, or between the last block and a `;` changes the
-SVG in every version that counts, with each version's default layout, with
-`dagre` in 12.0.0 and 12.3.0, and with the bundled ELK layout in 10.9.8. That
-the whitespace is there is kept; how wide it is, only before the first block,
-where it follows the name as written, and a run between two blocks or before a
-`;` becomes one space.
+SVG in every version that counts. That the whitespace is there is kept; how wide
+it is, only before the first block, where it follows the name as written, and a
+run between two blocks or before a `;` becomes one space.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 

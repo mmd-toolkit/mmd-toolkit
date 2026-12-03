@@ -226,7 +226,7 @@ The table also names the pinned version where it needs the kept form.
 | [state](./state.md#composite-states)                                                                                                            | `state foo`, then `state B`, then `{`                                                                                                                                        | `state foo`, then `state B {`                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                            | [fixture: composite-states/brace-after-state-name-kept]                                                                                                                               |
 | [state](./state.md#descriptions-and-labels)                                                                                                     | `A:::style: x`                                                                                                                                                               | `A:::style : x`                                                                  | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                    | [fixture: descriptions-and-labels/class-named-style-then-description-kept]                                                                                                            |
 | [state](./state.md#notes)                                                                                                                       | `note left of A` with a list at its written margins                                                                                                                          | the list with its later margins aligned                                          | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw a different figure                                                  | [fixture: notes/literal-markers-zero-width] [fixture: notes/marker-at-paragraph-boundary-kept]                                                                                        |
-| [state](./state.md#colors)                                                                                                                      | `style A fill: #ABCDE, stroke: #ABCDEF1`                                                                                                                                     | `style A fill: #abcde, stroke: #abcdef1`                                         | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 change the SVG                                                           | [fixture: colors/colors-in-lower-case] [fixture: colors/words-that-are-not-colors-as-written] [fixture: state/colors/color-directive-in-url-name-kept]                                |
+| [state](./state.md#colors)                                                                                                                      | `style A fill: #ABCDE, stroke: #ABCDEF1`                                                                                                                                     | `style A fill: #abcde, stroke: #abcdef1`                                         | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 change the SVG; also with `dagre` in 12.0.0 and 12.3.0                   | [fixture: colors/colors-in-lower-case] [fixture: colors/words-that-are-not-colors-as-written] [fixture: state/colors/color-directive-in-url-name-kept]                                |
 | [state](./state.md#semicolons-at-the-end-of-a-style-statement)                                                                                  | `style A ,%%{init: {}}%%`                                                                                                                                                    | `style A ,;%%{init: {}}%%`                                                       | none                                                                 | 10.9.8 draws a different figure                                                                             | [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]                                                                                                                    |
 | [state](./state.md#kept-as-written)                                                                                                             | `style`, `click`, `href`                                                                                                                                                     | `STYLE`, `CLICK`, `HREF`                                                         | none                                                                 | 10.9.8 draws a different figure                                                                             | [fixture: keyword-case/keywords-kept]                                                                                                                                                 |
 | [flowchart, swimlane](./flowchart.md#label-inner-whitespace)                                                                                    | `A[ user@example.com ]`                                                                                                                                                      | `A[user@example.com]`                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | flowchart: 11.7.0, 11.17.2, 12.0.0; swimlane: 11.16.1, 11.17.2, 12.0.0; they reject the tight form          | [fixture: flowchart/label-inner-whitespace/leading-whitespace-at-sign-kept]                                                                                                           |
@@ -258,7 +258,7 @@ The table also names the pinned version where it needs the kept form.
 | [class](./class.md#whitespace-between-tokens)                                                                                                   | `style A fill:#f00`, U+2028, and `,color:white`                                                                                                                              | `style A fill: #f00`, U+2028, and `, color: white`                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 draws another figure                                                                                 | [test: class: U+2028 inside a style statement] [test: class: U+2029 inside a style statement] [test: U+2028 before the comma of a class style statement]                              |
 | [class](./class.md#member-bodies)                                                                                                               | `class A { }`                                                                                                                                                                | `class A {}`                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 reject the other form                                                                     | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
 | [class](./class.md#kept-as-written)                                                                                                             | the header `classDiagram-v2`                                                                                                                                                 | the header `classDiagram`                                                        | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0 writes another `aria-roledescription` and other marker ids                                           | [fixture: class/indentation/header-v2-kept]                                                                                                                                           |
-| [class](./compatibility.md#class-labels-and-member-lines)                                                                                       | `+ foo()`                                                                                                                                                                    | `+foo()`                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw differently                                                         | [fixture: class/member-lines/method-values-and-classifiers-runs-collapsed]                                                                                                            |
+| [class](./compatibility.md#class-labels-and-member-lines)                                                                                       | `+ foo()`                                                                                                                                                                    | `+foo()`                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw differently; also with `dagre` in 12.0.0 and 12.3.0                 | [fixture: class/member-lines/method-values-and-classifiers-runs-collapsed]                                                                                                            |
 | [class](./class.md#whitespace-between-tokens)                                                                                                   | `classDef c fill: abc\ , stroke: green` after its class                                                                                                                      | `classDef c fill: abc\, stroke: green`                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                          | [fixture: whitespace-between-tokens/class-def-backslash-space-kept] [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]                                              |
 | [class](./class.md#unclosed-backquoted-names)                                                                                                   | ``class `x y`` at the end of the text                                                                                                                                        | ``class `x y\n``                                                                 | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 draws the other form differently                                                                     | [fixture: unclosed-backquoted-names/at-end-of-text-kept]                                                                                                                              |
 | [cynefin](./cynefin.md#header)                                                                                                                  | `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta:;complex 'Kept colon'`                                                                                           | the same input with `cynefin-beta;`                                              | [3](./printed-form.md#3-a-spelling)                                  | 12.0.0 and 12.3.0 reject the header without the colon                                                       | [fixture: cynefin/header/colon-semicolon-kept]                                                                                                                                        |
@@ -277,7 +277,7 @@ The table also names the pinned version where it needs the kept form.
 | [requirement](./compatibility.md#requirement-lines-that-the-place-or-the-whitespace-decides)                                                    | a line with a kept `;` and its statements                                                                                                                                    | each statement on a line of its own                                              | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw differently                                                         | [fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture: requirement/multi-line-statements/relationship-last-line-semicolon-kept]                                 |
 | [requirement](./compatibility.md#requirement-lines-that-the-place-or-the-whitespace-decides)                                                    | a statement over lines, the last with the following statement’s `;`                                                                                                          | the statement on one line                                                        | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw differently                                                         | [fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture: requirement/multi-line-statements/relationship-last-line-semicolon-kept]                                 |
 | [requirement](./requirement.md#relationship-spacing)                                                                                            | `\n` inside a relationship whose joining changes the drawing                                                                                                                 | the relationship on one line                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw another figure                                                      | [fixture: multi-line-statements/relationship-last-line-semicolon-kept] [test: requirement/relationship-spacing/comment-region-continuation-kept]                                      |
-| [requirement](./requirement.md#styles-and-classes)                                                                                              | `classDef c fill:red;` and `style r fill:red;`                                                                                                                               | `classDef c fill:red` and `style r fill:red`                                     | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw another SVG                                                         | [fixture: styles-and-classes/ending-semicolon-kept] [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]                                                             |
+| [requirement](./requirement.md#styles-and-classes)                                                                                              | `classDef c fill:red;` and `style r fill:red;`                                                                                                                               | `classDef c fill:red` and `style r fill:red`                                     | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw another SVG; also with `dagre` in 12.0.0 and 12.3.0                 | [fixture: styles-and-classes/ending-semicolon-kept] [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]                                                             |
 | [requirement](./requirement.md#accessibility-statements)                                                                                        | `accTitle: direction LR` at the first column                                                                                                                                 | `  accTitle: direction LR`                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different accessible text                                           | [fixture: accessibility-statements/first-column-kept] [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]                                     |
 | [requirement](./requirement.md#line-separators)                                                                                                 | a string following a `style`, `classDef`, or `class` and `\n` after a U+2028 or U+2029 comment                                                                               | the string on a line of its own                                                  | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                    | [test: requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement]                                                            |
 | [sequence](./sequence.md#colons)                                                                                                                | `A->>B: ` (one whitespace character after the `:`)                                                                                                                           | `A->>B:`                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 rejects a `:` with nothing after it                                                                  | [fixture: sequence/colons/whitespace-only-text]                                                                                                                                       |
@@ -439,7 +439,7 @@ The table also names the pinned version where it needs the kept form.
 | [Venn](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)                                                                        | a line after a title with U+2028 and a comment region                                                                                                                        | the same line indented                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                  | [test: the Db of a diagram changes when the directive and the comment after the U+2028 of a title go to a line of their own, before a statement]                                      |
 | [mindmap](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                                                                             | a run of spaces in a long node text                                                                                                                                          | the text with one space                                                          | none                                                                 | 11.17.2, 12.0.0 and 12.3.0 draw the form with one space differently                                         | [fixture: mindmap/node-text/long-text-run-kept]                                                                                                                                       |
 | [class, state](./compatibility.md#whitespace-at-the-end-of-a-style)                                                                             | `classDef c fill:red`, a form feed, `%% c`; likewise a state `style`                                                                                                         | the form feed as one space                                                       | none                                                                 | 10.9.8 draws different words                                                                                | [test: prints a form feed before a comment as one space] [test: keeps a form feed before a comment where a version that counts reads the text as words]                               |
-| [ER, requirement](./compatibility.md#keywords-in-one-case)                                                                                      | `STYLE A fill:#f00;`                                                                                                                                                         | `style A fill:#f00;`                                                             | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                          | [fixture: er/styles-and-classes/keyword-case-semicolon-line-kept] [fixture: requirement/styles-and-classes/keyword-case-semicolon-line-kept]                                          |
+| [ER, requirement](./compatibility.md#keywords-in-one-case)                                                                                      | `STYLE A fill:#f00;`                                                                                                                                                         | `style A fill:#f00;`                                                             | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently; also with `dagre` in 12.0.0 and 12.3.0  | [fixture: er/styles-and-classes/keyword-case-semicolon-line-kept] [fixture: requirement/styles-and-classes/keyword-case-semicolon-line-kept]                                          |
 
 ## Inputs read differently from mermaid.js
 
@@ -1691,23 +1691,22 @@ end of the text stays too: removing one from the ends of a title or an axis
 format changes the drawing in every version that counts; removing one from an
 `accDescription` changes the accessible text in every version that counts;
 removing one from the second description of a state alias changes the drawing in
-every version that counts with its default layout and with `dagre` in 12.0.0 and
-12.3.0. A form feed stays at the start of a title, at the end of the title of a
-Gantt chart, and at either end of its axis format because removing it changes
-the drawing in every version that counts, and at either end of the
-`accDescription` of a C4 diagram because removing it changes the accessible text
-in every version that counts. A form feed at the end of the title of a user
-journey, a timeline, a sequence diagram, or a C4 diagram is drawn the same with
-and without it, and it stays as written. With one at the end of the date format
-of a Gantt chart or of the last event of a line of a timeline, the drawing is
-the same in every version that counts, and it stays as written there too. The
-title of a pie chart, a radar chart, a packet diagram, an architecture diagram,
-a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an info
-diagram, a railroad diagram, and a quadrant chart loses the whitespace of the
-specification at its end, and at its start in every one of them but a quadrant
-chart, which keeps a U+2028 or a U+2029 at its start where text follows it, and
-drops any other whitespace character there (`\u2028T`, `\u2029T`, and
-`\u2028%%{x}%% T` in the first table below; see
+every version that counts. A form feed stays at the start of a title, at the end
+of the title of a Gantt chart, and at either end of its axis format because
+removing it changes the drawing in every version that counts, and at either end
+of the `accDescription` of a C4 diagram because removing it changes the
+accessible text in every version that counts. A form feed at the end of the
+title of a user journey, a timeline, a sequence diagram, or a C4 diagram is
+drawn the same with and without it, and it stays as written. With one at the end
+of the date format of a Gantt chart or of the last event of a line of a
+timeline, the drawing is the same in every version that counts, and it stays as
+written there too. The title of a pie chart, a radar chart, a packet diagram, an
+architecture diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a
+treeView, an info diagram, a railroad diagram, and a quadrant chart loses the
+whitespace of the specification at its end, and at its start in every one of
+them but a quadrant chart, which keeps a U+2028 or a U+2029 at its start where
+text follows it, and drops any other whitespace character there (`\u2028T`,
+`\u2029T`, and `\u2028%%{x}%% T` in the first table below; see
 [Line separators](./quadrant.md#line-separators)); a title of directives only
 loses them there in a quadrant chart too (`\u2028%%{x}%%`, the separator
 touching the directive with nothing after it, where a statement follows the
@@ -5247,18 +5246,16 @@ case twice as often as in another, and one whose other case changes the drawing.
 A block diagram reads `COLUMNS` and `SPACE` as ids and keeps them as written
 because changing their case changes the drawing in every version that counts. A
 state diagram keeps the `LEFT` of a note because changing it to `left` changes
-the drawing in every version that counts with its default layout and with
-`dagre` in 12.0.0 and 12.3.0; `RIGHT` stays as written; `OF` stays because
-changing it to `of` changes the drawing in those same versions and layouts. An
-ER diagram keeps the key `PK` or `FK` of an attribute because changing their
-case changes the drawing in every version that counts with its default layout
-and with `dagre` in 12.0.0 and 12.3.0. A Gantt chart keeps the tags `done` and
-`crit` because changing their case changes the drawing in every version that
-counts, and the `after` of a task because every version that counts rejects
-`AFTER`. An xychart keeps `horizontal` because `Horizontal` changes the drawing
-in some of the versions that count, and a treeView reads `ICON(…)` as part of a
-name and keeps it because some of the versions that count draw the changed form
-with `icon` differently (see
+the drawing in every version that counts; `RIGHT` stays as written; `OF` stays
+because changing it to `of` changes the drawing in those same versions and
+layouts. An ER diagram keeps the key `PK` or `FK` of an attribute because
+changing their case changes the drawing in every version that counts. A Gantt
+chart keeps the tags `done` and `crit` because changing their case changes the
+drawing in every version that counts, and the `after` of a task because every
+version that counts rejects `AFTER`. An xychart keeps `horizontal` because
+`Horizontal` changes the drawing in some of the versions that count, and a
+treeView reads `ICON(…)` as part of a name and keeps it because some of the
+versions that count draw the changed form with `icon` differently (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 An ER diagram keeps `direction`, its value, `subgraph`, and `end` as written
 too: some versions that count have no direction line and read `direction tb` as
@@ -5275,8 +5272,7 @@ the last `;` of a line that has a `style` or a `classDef` in exactly this case,
 then a `:`, then a `#` after non-blank characters only, then a `;`. It reads a
 line with the keyword in another case with that `;`, so changing
 `STYLE A fill:#f00;` to `style A fill:#f00;` changes the drawing in some of the
-versions that count, with their default layouts and with `dagre` in 12.0.0 and
-12.3.0 (see
+versions that count (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The rule reads the line after the directives and the comments are removed, so a
 directive that spans lines joins its two sides into one line, and whether
@@ -6054,7 +6050,7 @@ flowchart/accessibility-lines/empty-block-directive-line-kept]
 
 - The block is not closed. In a flowchart, an unclosed `accDescr {a` stays as
   written because converting it to `accDescr: a` changes the accessible text in
-  every version that counts, also with the layout `dagre` in 12.0.0 and 12.3.0.
+  every version that counts.
 
 [corpus fixture: flowchart/lex-acc-descr-block-unclosed]
 
@@ -7949,13 +7945,11 @@ then reads the diagram otherwise. See [Comments](./class.md#comments).
 
 Class attributes and annotations keep their written text because removing
 whitespace after a visibility mark or the inner annotation margins changes the
-drawing in every version that counts, also with the layout `dagre` in 12.0.0 and
-12.3.0; method-field contents keep their written text because removing
-whitespace after a visibility mark changes the drawing in some of the versions
-that count, also with the layout `dagre` in 12.0.0 and 12.3.0; generic types
-keep their written text because removing whitespace between two `~` changes the
-drawing in every version that counts, also with the layout `dagre` in 12.0.0 and
-12.3.0 (see
+drawing in every version that counts; method-field contents keep their written
+text because removing whitespace after a visibility mark changes the drawing in
+some of the versions that count; generic types keep their written text because
+removing whitespace between two `~` changes the drawing in every version that
+counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary methods remove padding around their parentheses and use one space
 before a nonempty return type.
@@ -8154,9 +8148,9 @@ later content exists. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this form: mermaid.js reads the first line without its margin, so it
 stands one level deeper than the line of `note`, as a line inside a block, and
 the margins of the later lines stay as written because changing them changes the
-drawing in every version that counts, also with the layout `dagre` in 12.0.0 and
-12.3.0. Do not copy authored later indentation into it. Later bytes stay exact
-even when their margins differ from the first line.
+drawing in every version that counts. Do not copy authored later indentation
+into it. Later bytes stay exact even when their margins differ from the first
+line.
 
 [fixture: state/notes/backslash-margins-kept] [fixture:
 state/notes/protected-tab-margins-kept] [fixture: state/notes/single-markup-row]
@@ -9431,15 +9425,13 @@ drawing in every version that counts. The line also stays as written with U+2028
 or U+2029 at the end of the title of a user journey, of a period or an event of
 a timeline, because leaving them out changes the drawing in every version that
 counts; at the end of the text of a mindmap node because leaving them out
-changes the drawing in every version that counts with its default layout and
-with `dagre` in 12.0.0 and 12.3.0; and at the end of the text of a kanban card
-because leaving them out changes the drawing in every version that counts. At
-the end of the name of an entity or of the label of a relationship of an ER
-diagram, the line stays as written because every version that counts rejects the
-form without the character, with its default layout and with `dagre` in 12.0.0
-and 12.3.0. At the end of the value of a `style` of a swimlane diagram, the line
-stays as written because leaving the character out changes the drawing in some
-of the versions that count (see
+changes the drawing in every version that counts; and at the end of the text of
+a kanban card because leaving them out changes the drawing in every version that
+counts. At the end of the name of an entity or of the label of a relationship of
+an ER diagram, the line stays as written because every version that counts
+rejects the form without the character. At the end of the value of a `style` of
+a swimlane diagram, the line stays as written because leaving the character out
+changes the drawing in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count));
 at the end of the value of a `classDef` of a treemap, the line stays as written
 because the character goes into the value and CSS drops the declaration, so that
@@ -9447,14 +9439,13 @@ the comment on a line of its own, without the character, draws the leaf filled
 red in every version that counts where the written form draws it transparent
 (`classDef treemapNode fill: red`, U+2028, and `%% c`). At the end of the value
 of a `style` of a class diagram, the line stays as written because leaving the
-character out changes the SVG in every version that counts with its default
-layout and with `dagre` in 12.0.0 and 12.3.0, which then draw without the style.
-Where mermaid.js reads either character as a node of a treeView diagram, the
-line stays as written because leaving it out changes the drawing in some of the
-versions that count; after the label in quotes of a relationship of an ER
-diagram, where mermaid.js reads it as an entity, the line stays as written
-because every version that counts rejects the form without it, with its default
-layout and with `dagre` in 12.0.0 and 12.3.0 (see
+character out changes the SVG in every version that counts, which then draw
+without the style. Where mermaid.js reads either character as a node of a
+treeView diagram, the line stays as written because leaving it out changes the
+drawing in some of the versions that count; after the label in quotes of a
+relationship of an ER diagram, where mermaid.js reads it as an entity, the line
+stays as written because every version that counts rejects the form without it
+(see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 So does the line where mermaid.js rejects the text without it: a title of a
 treemap that a line of whitespace only follows at the end of the text. The value

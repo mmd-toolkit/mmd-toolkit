@@ -669,8 +669,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 行の規則が無視しないスタイル末尾の `;` は、スタイルの文字です。
-削除すると対象にする版の一部で SVG が変わり、
-12.0.0 と 12.3.0 の ELK と `dagre` のどちらでも変わるので、残します。
+削除すると対象にする版の一部で SVG が変わるので、残します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -1504,8 +1503,7 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 行の規則が無視しないセミコロンは、スタイルの文字として、
 `classDef c fill:red;` と `style r fill:red;` に残します。
-削除すると対象にする版の一部で SVG が変わり、
-12.0.0 と 12.3.0 の ELK と `dagre` のどちらでも変わるためです。
+削除すると対象にする版の一部で SVG が変わるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。

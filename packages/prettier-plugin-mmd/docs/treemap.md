@@ -923,12 +923,13 @@ because an editor may draw it as nothing, as a glyph, or as a line break, and
 the character hides a boundary between the title and its directive that one
 space does not. A U+2028 or U+2029 before a comment that joins the next line
 (`title`, two spaces, the character, and `%% c`, with a row after it) keeps the
-line as written, as the comment starts after the character: mermaid.js reads the
-row after the comment as the text of the title, so the title is `"A":1` and
-there is no leaf, while with one space before the comment the title is empty and
-the row is a leaf. The one whitespace character after the keyword is part of the
-keyword to mermaid.js, so a title with no text ends at its keyword, and that
-character is a gap of the line like the whitespace after a title with text.
+line as written, as the comment starts after the character: every version that
+counts reads the row after the comment as the text of the title, so the title is
+`"A":1` and there is no leaf, while with one space before the comment the title
+is empty and the row is a leaf. The one whitespace character after the keyword
+is part of the keyword to mermaid.js, so a title with no text ends at its
+keyword, and that character is a gap of the line like the whitespace after a
+title with text.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints

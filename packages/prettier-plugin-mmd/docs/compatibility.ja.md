@@ -248,7 +248,7 @@ ELK の配置のパッケージのどのリリースも、
 | [state](./state.ja.md#複合状態)                                                                                                       | `state foo`、次行に `state B`、次行に `{`                                                                                                | `state foo`、次行に `state B {`                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                    | [fixture: composite-states/brace-after-state-name-kept]                                                                                                                               |
 | [state](./state.ja.md#説明とラベル)                                                                                                   | `A:::style: x`                                                                                                                           | `A:::style : x`                                                           | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                            | [fixture: descriptions-and-labels/class-named-style-then-description-kept]                                                                                                            |
 | [state](./state.ja.md#ノート)                                                                                                         | `note left of A` のリストの書かれた余白                                                                                                  | リストの後続の余白をそろえた形                                            | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が違う図を描く                                                                      | [fixture: notes/literal-markers-zero-width] [fixture: notes/marker-at-paragraph-boundary-kept]                                                                                        |
-| [state](./state.ja.md#色)                                                                                                             | `style A fill: #ABCDE, stroke: #ABCDEF1`                                                                                                 | `style A fill: #abcde, stroke: #abcdef1`                                  | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 で SVG が変わる                                                                     | [fixture: colors/colors-in-lower-case] [fixture: colors/words-that-are-not-colors-as-written] [fixture: state/colors/color-directive-in-url-name-kept]                                |
+| [state](./state.ja.md#色)                                                                                                             | `style A fill: #ABCDE, stroke: #ABCDEF1`                                                                                                 | `style A fill: #abcde, stroke: #abcdef1`                                  | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 で SVG が変わる。12.0.0 と 12.3.0 の `dagre` も同じ                                 | [fixture: colors/colors-in-lower-case] [fixture: colors/words-that-are-not-colors-as-written] [fixture: state/colors/color-directive-in-url-name-kept]                                |
 | [state](./state.ja.md#スタイル文の末尾のセミコロン)                                                                                   | `style A ,%%{init: {}}%%`                                                                                                                | `style A ,;%%{init: {}}%%`                                                | なし                                                  | 10.9.8 が違う図を描く                                                                                               | [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]                                                                                                                    |
 | [state](./state.ja.md#書かれたまま残すもの)                                                                                           | `style`、`click`、`href`                                                                                                                 | `STYLE`、`CLICK`、`HREF`                                                  | なし                                                  | 10.9.8 が違う図を描く                                                                                               | [fixture: keyword-case/keywords-kept]                                                                                                                                                 |
 | [flowchart、swimlane](./flowchart.ja.md#ラベルの内側の空白)                                                                           | `A[ user@example.com ]`                                                                                                                  | `A[user@example.com]`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | flowchart: 11.7.0、11.17.2、12.0.0; swimlane: 11.16.1、11.17.2、12.0.0 が、空白のない形を拒否する                   | [fixture: flowchart/label-inner-whitespace/leading-whitespace-at-sign-kept]                                                                                                           |
@@ -280,7 +280,7 @@ ELK の配置のパッケージのどのリリースも、
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00`、U+2028、`,color:white`                                                                                              | `style A fill: #f00`、U+2028、`, color: white`                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が別の図を描く                                                                                               | [test: class: U+2028 inside a style statement] [test: class: U+2029 inside a style statement] [test: U+2028 before the comma of a class style statement]                              |
 | [class](./class.ja.md#メンバーの本体)                                                                                                 | `class A { }`                                                                                                                            | `class A {}`                                                              | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 がもう一方の形を拒否する                                                                           | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
 | [class](./class.ja.md#書かれたまま残すもの)                                                                                           | ヘッダー `classDiagram-v2`                                                                                                               | ヘッダー `classDiagram`                                                   | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0 が、別の `aria-roledescription` と別のマーカーの id を書く                                                   | [fixture: class/indentation/header-v2-kept]                                                                                                                                           |
-| [class](./compatibility.ja.md#class-のラベルとメンバーの行)                                                                           | `+ foo()`                                                                                                                                | `+foo()`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、別の図を描く                                                                    | [fixture: class/member-lines/method-values-and-classifiers-runs-collapsed]                                                                                                            |
+| [class](./compatibility.ja.md#class-のラベルとメンバーの行)                                                                           | `+ foo()`                                                                                                                                | `+foo()`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、別の図を描く。12.0.0 と 12.3.0 の `dagre` も同じ                                | [fixture: class/member-lines/method-values-and-classifiers-runs-collapsed]                                                                                                            |
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | 適用先のクラスの後の `classDef c fill: abc\ , stroke: green`                                                                             | `classDef c fill: abc\, stroke: green`                                    | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                          | [fixture: whitespace-between-tokens/class-def-backslash-space-kept] [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]                                              |
 | [class](./class.ja.md#閉じていないバッククォートの名前)                                                                               | テキストの末尾の ``class `x y``                                                                                                          | ``class `x y\n``                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 がもう一方の形を違って描く                                                                                   | [fixture: unclosed-backquoted-names/at-end-of-text-kept]                                                                                                                              |
 | [cynefin](./cynefin.ja.md#header)                                                                                                     | `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta:;complex 'Kept colon'`                                                       | 同じ入力の `cynefin-beta;`                                                | [3](./printed-form.ja.md#3-綴り)                      | 12.0.0、12.3.0 がコロンのない見出しを拒否する                                                                       | [fixture: cynefin/header/colon-semicolon-kept]                                                                                                                                        |
@@ -299,7 +299,7 @@ ELK の配置のパッケージのどのリリースも、
 | [requirement](./compatibility.ja.md#場所や空白で決まる-requirement-の行)                                                              | 残す `;` と文を含む行                                                                                                                    | 文を 1 行ずつにする                                                       | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、別の図を描く                                                                    | [fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture: requirement/multi-line-statements/relationship-last-line-semicolon-kept]                                 |
 | [requirement](./compatibility.ja.md#場所や空白で決まる-requirement-の行)                                                              | 最後の行に後ろの文の `;` がある複数行の文                                                                                                | 文を 1 行にする                                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、別の図を描く                                                                    | [fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture: requirement/multi-line-statements/relationship-last-line-semicolon-kept]                                 |
 | [requirement](./requirement.ja.md#関係文の空白)                                                                                       | 結合すると図が変わる関係文の途中の `\n`                                                                                                  | 関係文を 1 行にした形                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、違って描く                                                                      | [fixture: multi-line-statements/relationship-last-line-semicolon-kept] [test: requirement/relationship-spacing/comment-region-continuation-kept]                                      |
-| [requirement](./requirement.ja.md#スタイルとクラス)                                                                                   | `classDef c fill:red;` と `style r fill:red;`                                                                                            | `classDef c fill:red` と `style r fill:red`                               | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、別の SVG を描く                                                                 | [fixture: styles-and-classes/ending-semicolon-kept] [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]                                                             |
+| [requirement](./requirement.ja.md#スタイルとクラス)                                                                                   | `classDef c fill:red;` と `style r fill:red;`                                                                                            | `classDef c fill:red` と `style r fill:red`                               | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、別の SVG を描く。12.0.0 と 12.3.0 の `dagre` も同じ                             | [fixture: styles-and-classes/ending-semicolon-kept] [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]                                                             |
 | [requirement](./requirement.ja.md#アクセシビリティの文)                                                                               | 1 桁目の `accTitle: direction LR`                                                                                                        | `  accTitle: direction LR`                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が、違うアクセシビリティのテキストを描く                                            | [fixture: accessibility-statements/first-column-kept] [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]                                     |
 | [requirement](./requirement.ja.md#行区切り文字)                                                                                       | U+2028 か U+2029 の後のコメント行が続く `style`、`classDef`、`class` の後の文字列と `\n`                                                 | 文字列を独立した行にした形                                                | [2](./printed-form.ja.md#2-prettier-にない種類の隙間) | 11.7.0、11.17.2、12.0.0、12.3.0 が、ほかの形を拒否する                                                              | [test: requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement]                                                            |
 | [sequence](./sequence.ja.md#コロン)                                                                                                   | `A->>B: `（`:` の後に空白 1 文字）                                                                                                       | `A->>B:`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、後に何もない `:` を拒否する                                                                              | [fixture: sequence/colons/whitespace-only-text]                                                                                                                                       |
@@ -461,7 +461,7 @@ ELK の配置のパッケージのどのリリースも、
 | [eventmodeling](./eventmodeling.ja.md#default-size-branches)                                                                          | 同じ形で、テキストが 49999 単位                                                                                                          | 最初の本文行を空白 2 つ下げた形                                           | なし                                                  | 12.3.0 が別のテキスト、構造、形状を描き、Db の `data` の値も違う                                                    | [fixture: eventmodeling/default-size-branches/size-below-planned-crossing-indented-comment]                                                                                           |
 | [mindmap](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)                                                                    | 長いノードのテキストの中の空白の連なり                                                                                                   | 空白 1 つのテキスト                                                       | なし                                                  | 11.17.2、12.0.0、12.3.0 が、空白 1 つの形を違う形に描く                                                             | [fixture: mindmap/node-text/long-text-run-kept]                                                                                                                                       |
 | [class、state](./compatibility.ja.md#スタイルの末尾の空白)                                                                            | `classDef c fill:red`、改ページ、`%% c`。state の `style` も同じ                                                                         | 改ページを空白 1 つにする                                                 | なし                                                  | 10.9.8 が異なる語を描く                                                                                             | [test: prints a form feed before a comment as one space] [test: keeps a form feed before a comment where a version that counts reads the text as words]                               |
-| [ER、requirement](./compatibility.ja.md#大文字小文字をそろえるキーワード)                                                             | `STYLE A fill:#f00;`                                                                                                                     | `style A fill:#f00;`                                                      | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が別の形を違って描く                                                                | [fixture: er/styles-and-classes/keyword-case-semicolon-line-kept] [fixture: requirement/styles-and-classes/keyword-case-semicolon-line-kept]                                          |
+| [ER、requirement](./compatibility.ja.md#大文字小文字をそろえるキーワード)                                                             | `STYLE A fill:#f00;`                                                                                                                     | `style A fill:#f00;`                                                      | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が別の形を違って描く。12.0.0 と 12.3.0 の `dagre` も同じ                            | [fixture: er/styles-and-classes/keyword-case-semicolon-line-kept] [fixture: requirement/styles-and-classes/keyword-case-semicolon-line-kept]                                          |
 
 ## mermaid.js と違って読む入力
 
@@ -1771,8 +1771,7 @@ title と軸の書式の両端からそれらを除くと、対象にするど�
 `accDescription` の両端から除くと、
 対象にするどの版もアクセシビリティのテキストが変わります。
 別名を持つ state の 2 つ目の説明の両端から除くと、
-対象にするどの版も既定のレイアウトと、
-12.0.0 と 12.3.0 の `dagre` で描画が変わります。
+対象にするどの版も描画が変わります。
 フォームフィードも、title の先頭、Gantt の title の末尾、
 Gantt の軸の書式の両端では、除くと対象にするどの版も描画が変わるため残します。
 C4 の `accDescription` の両端では、
@@ -5255,13 +5254,11 @@ C4 図の 2 対は、テキスト中の空白やタブの連なりで Db が異�
 ブロック図は `COLUMNS` と `SPACE` を id として読み、
 大文字小文字を変えると対象にするどの版も描画が変わるため、書かれたまま保ちます。
 状態遷移図は、ノートの `LEFT` を `left` に変えると、
-対象にするどの版も既定のレイアウトと、
-12.0.0 と 12.3.0 の `dagre` で描画が変わるため、残します。
+対象にするどの版も描画が変わるため、残します。
 `RIGHT` は書かれたまま残します。
 `OF` は `of` に変えると同じ版とレイアウトで描画が変わるため、残します。
 ER 図は、属性のキー `PK` と `FK` の大文字小文字を変えると、
-対象にするどの版も既定のレイアウトと、
-12.0.0 と 12.3.0 の `dagre` で描画が変わるため、残します。
+対象にするどの版も描画が変わるため、残します。
 Gantt 図は、タグ `done` と `crit` の大文字小文字を変えると、
 対象にするどの版も描画が変わるため、残します。
 タスクの `after` は、対象にするどの版も `AFTER` を拒否するため、残します。
@@ -5292,8 +5289,7 @@ mermaid.js は、正確にこの大文字小文字の `style` か `classDef` が
 テキストを読む前に、最後の `;` を取り除きます。
 キーワードの大文字小文字が異なる行では、その `;` も含めて読むので、
 `STYLE A fill:#f00;` を `style A fill:#f00;` に変えると、
-対象にする版の一部の既定のレイアウトと、
-12.0.0 と 12.3.0 の `dagre` で描画が変わります。
+対象にする版の一部で描画が変わります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -6104,8 +6100,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 
 - ブロックが閉じていない場合です。
   flowchart では、閉じていない `accDescr {a` を `accDescr: a` に変えると、
-  対象にするどの版でも、12.0.0 と 12.3.0 のレイアウト `dagre` でも、
-  アクセシビリティのテキストが変わるため、書かれたまま残します。
+  対象にするどの版でもアクセシビリティのテキストが変わるため、
+  書かれたまま残します。
 
 [corpus fixture: flowchart/lex-acc-descr-block-unclosed]
 
@@ -8102,12 +8098,11 @@ mermaid.js は、そうしたコメントの後の改行をコメントの一部
 ## class のラベルとメンバーの行
 
 class の属性と注釈は、可視性の印の後の空白や注釈内の余白を除くと、
-対象にするどの版でも、12.0.0 と 12.3.0 のレイアウト `dagre` でも、
-描画が変わるため、原文を保ちます。
-メソッドの各値は、可視性の印の後の空白を除くと、対象にする版の一部と、
-12.0.0 と 12.3.0 のレイアウト `dagre` で描画が変わるため、原文を保ちます。
-ジェネリック型は、2 つの `~` の間の空白を除くと、対象にするどの版でも、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも、描画が変わるため、原文を保ちます。
+対象にするどの版でも描画が変わるため、原文を保ちます。
+メソッドの各値は、可視性の印の後の空白を除くと、
+対象にする版の一部で描画が変わるため、原文を保ちます。
+ジェネリック型は、2 つの `~` の間の空白を除くと、
+対象にするどの版でも描画が変わるため、原文を保ちます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -8316,8 +8311,7 @@ state 図では、1 行のノートの id の後を書かれたまま残しま�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 mermaid.js は 1 行目を余白なしで読むので、1 行目はブロックの中の行として、
 `note` の行より 1 段深く置きます。
-2 行目以降の余白は、変えると、対象にするどの版でも、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも描画が変わるため、
+2 行目以降の余白は、変えると、対象にするどの版でも描画が変わるため、
 書かれたまま残します。
 原文の後続行の字下げを先頭へコピーしません。
 後続の余白が先頭行と異なる場合も、後続のバイト列は正確に保ちます。
@@ -9652,12 +9646,10 @@ user journey のタイトルの終わり、timeline の期間とイベントの�
 U+2028 か U+2029 を除くと対象にするどの版も描画が変わるため、
 行を書かれたまま残します。
 mindmap のノードのテキストの終わりでは、
-除くと対象にするどの版も既定のレイアウトと、
-12.0.0 と 12.3.0 の `dagre` で描画が変わるため、行を書かれたまま残します。
+除くと対象にするどの版も描画が変わるため、行を書かれたまま残します。
 kanban のカードのテキストの終わりでは、
 除くと対象にするどの版でも描画が変わるため、行を書かれたまま残します。
-ER 図のエンティティの名前と関係のラベルの終わりでは、
-対象にするどの版も既定のレイアウトと 12.0.0 と 12.3.0 の `dagre` で、
+ER 図のエンティティの名前と関係のラベルの終わりでは、対象にするどの版も、
 その文字がない形を拒否するため、行を書かれたまま残します。
 swimlane 図の `style` の値の終わりでは、
 除くと対象にする版の一部で描画が変わるため、行を書かれたまま残します。
@@ -9669,14 +9661,12 @@ CSS が宣言を落とすので、書かれた形では葉が透明に描かれ�
 その文字を除いてコメントを自分の行に置くと、
 対象にするどの版でも葉が赤く塗られて描画が変わるため、
 行を書かれたまま残します（`classDef treemapNode fill: red`、U+2028、`%% c`）。
-class 図の `style` の値の終わりでは、除くと、
-対象にするどの版も既定のレイアウトと 12.0.0 と 12.3.0 の `dagre` で、
+class 図の `style` の値の終わりでは、除くと、対象にするどの版も、
 スタイルを描かなくなり、SVG が変わるため、行を書かれたまま残します。
 mermaid.js がどちらかの文字を treeView 図のノードとして読む所では、
 除くと対象にする版の一部で描画が変わるため、行を書かれたまま残します。
 ER 図の引用符で囲んだ関係のラベルの後で、それをエンティティとして読む所では、
-対象にするどの版も既定のレイアウトと 12.0.0 と 12.3.0 の `dagre` で、
-その文字がない形を拒否するため、行を書かれたまま残します。
+対象にするどの版も、その文字がない形を拒否するため、行を書かれたまま残します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。

@@ -221,7 +221,8 @@ compared with the same label without them; the drawing differs for a label with
 two literal backslashes, `A("a &amp; b")`, and `A("<b>x</b>")`, compared with
 the same label without the backslashes, with the entity decoded, and with the
 HTML stripped. The padding inside the backquotes of a markdown label stays as
-written. A plain label is printed in the form that the examples use (see
+written, since removing it changes the label text in the SVG in every version
+that counts. A plain label is printed in the form that the examples use (see
 [Quotes](#quotes)). Only exterior ASCII HWS outside a bare label's contributing
 units is trimmed. Internal gaps, Unicode padding, backslashes, entities and HTML
 stay. The run in `A(unquoted  words)` stays in the printed form
@@ -244,11 +245,11 @@ A plain label whose text ends with a U+2028 or U+2029, and that a comment
 follows with only whitespace, line breaks, and directives between, is not put in
 quotes: the character starts the comment (see
 [Comment lines](../../spec/docs/common.md#comment-lines)), the closing quote
-would stand between them, the `%%` would be text of the label, and mermaid.js
-rejects it. The same holds for a text that stands before such a character: the
-line that holds the comment is read with the next one, and printed as written,
-with its quotes. The same label with no comment after it is put in quotes as any
-label with that character is.
+would stand between them, the `%%` would be text of the label, and every version
+that counts rejects it. The same holds for a text that stands before such a
+character: the line that holds the comment is read with the next one, and
+printed as written, with its quotes. The same label with no comment after it is
+put in quotes as any label with that character is.
 
 [test: usecase: U+2028 alone in the parentheses of an actor label, before a
 comment] [test: usecase: U+2028 alone in the parentheses of an entity label,
@@ -517,7 +518,7 @@ usecase-beta
 
 Openings, declaration bodies and `end` use separate lines, including empty
 boundaries and empty quoted names. An empty boundary with `end` on the line of
-its opening (`systemBoundary S end`) is rejected.
+its opening (`systemBoundary S end`) is rejected by every version that counts.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end` at the
 level of its boundary opener, as Prettier prints the lines inside a block.
 
@@ -550,7 +551,8 @@ a `:` inside a directive is not read by the line rule, so no `:` stands before
 the title for the rule: `systemBoundary mystyle%%{init:{}}%%[ #x; ]` is printed
 `systemBoundary mystyle%%{init:{}}%%[#x;]`. A padding with a U+2028 or U+2029 in
 it stays: removing the separator changes the title of the boundary that the Db
-holds, and the drawing of the boundary changes with it.
+holds, and the drawing of the boundary changes with it in every version that
+counts.
 
 [fixture: system-boundaries/boundary-title-directive-or-semicolon] [fixture:
 system-boundaries/boundary-title-padding-after-directive-colon] [test: usecase:
@@ -614,13 +616,13 @@ Never swap endpoints or translate operator families. Swapping two endpoints of a
 relationship changes the drawing in every version that counts. Direction and
 marker stay as written because changing them changes the drawing in every
 version that counts, with either layout; the dash count stays as written because
-changing it changes the drawing in 12.0.0 and 12.3.0 with the layout `dagre`;
-the dot count stays as written. `A---->B` printed as `A --> B` changes the
-minimum length, and `A<--B` printed as `B --> A` changes the order of source and
-target. A split arrow keeps its dash counts even where the Db length is fixed.
-The `o` and `x` markers stay as written because replacing them with another
-marker or a markerless arrow changes the drawing in every version that counts,
-with either layout.
+changing it changes the drawing in every version that counts with the layout
+`dagre`; the dot count stays as written. `A---->B` printed as `A --> B` changes
+the minimum length, and `A<--B` printed as `B --> A` changes the order of source
+and target. A split arrow keeps its dash counts even where the Db length is
+fixed. The `o` and `x` markers stay as written because replacing them with
+another marker or a markerless arrow changes the drawing in every version that
+counts, with either layout.
 
 [corpus fixture: usecase/db-arrows]
 

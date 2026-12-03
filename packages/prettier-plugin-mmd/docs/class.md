@@ -350,8 +350,8 @@ A directive in the gap is placed as under [Directives](#directives).
 
 The annotation line in a body is not an annotation of this kind: it stays as
 written because removing its inner margins changes the drawing in every version
-that counts, also with the layout `dagre` in 12.0.0 and 12.3.0 (see
-[Member lines](#member-lines)). A U+2028 or U+2029 stays where it is.
+that counts (see [Member lines](#member-lines)). A U+2028 or U+2029 stays where
+it is.
 
 [test: U+2028 before the `<<` of a class annotation]
 
@@ -1026,7 +1026,7 @@ classDiagram
 
 A generic type is kept as written, from its first `~` to its second: removing
 the spaces around `T` in `List~ T ~` changes the drawing in every version that
-counts, also with the layout `dagre` in 12.0.0 and 12.3.0.
+counts.
 
 [fixture: generic-types/kept] [fixture: generic-types/class-with-body-kept]
 [fixture: generic-types/in-member-and-note-kept] [fixture:
@@ -1542,12 +1542,11 @@ only comments and directives can stand on the header line
 than the 2 and 0 that rule 1 gives for a block that opens on the header line.
 Mermaid discards this indentation from the description. In an `accDescr` body,
 spaces and tabs after text and before an interior line break stay as written
-because removing them changes the accessible text in every version that counts,
-also with the layout `dagre` in 12.0.0 and 12.3.0. A string, a backquoted name,
-and a generic type written over several lines are kept as written too. Line
-feeds inside a note string stay as written because joining the lines changes the
-drawing in every version that counts, also with the layout `dagre` in 12.0.0 and
-12.3.0; indentation inside a backquoted class name stays as written.
+because removing them changes the accessible text in every version that counts.
+A string, a backquoted name, and a generic type written over several lines are
+kept as written too. Line feeds inside a note string stay as written because
+joining the lines changes the drawing in every version that counts; indentation
+inside a backquoted class name stays as written.
 
 [corpus fixture: class/lex-string-multi-line]
 

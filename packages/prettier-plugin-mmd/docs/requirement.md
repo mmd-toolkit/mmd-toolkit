@@ -652,7 +652,7 @@ styles-and-classes/keyword-case-semicolon-line-kept]
 
 A `;` at the end of a style that the line rule does not ignore is a character of
 the style; it stays because removing it changes the SVG in some of the versions
-that count, including in 12.0.0 and 12.3.0 with either ELK or `dagre` (see
+that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: styles-and-classes/ending-semicolon-kept]
@@ -1480,8 +1480,7 @@ is dropped.
 
 A semicolon that the line rule does not ignore is a style character and stays in
 `classDef c fill:red;` and `style r fill:red;`, because removing it changes the
-SVG in some of the versions that count, including in 12.0.0 and 12.3.0 with
-either ELK or `dagre` (see
+SVG in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]

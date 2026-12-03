@@ -708,10 +708,11 @@ continuation line that the printer indents, a joined LF leaves none, and the
 lines of a directive stay as written. Native hidden header forms retain their
 boundary columns and use the ordinary one-step body rule. Use spaces even with
 `useTabs`. At `tabWidth: 0`, keep the body as written, since the margin there is
-none, and removing the margin of a later line draws a different diagram. A body
-of one line, and a body none of whose later lines has a margin, is kept as
-written. This does not parse the body into data fields or format it as JSON or
-code; authored indentation differences are not preserved.
+none, and removing the margin of a later line draws a different diagram in every
+version that counts. A body of one line, and a body none of whose later lines
+has a margin, is kept as written. This does not parse the body into data fields
+or format it as JSON or code; authored indentation differences are not
+preserved.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 

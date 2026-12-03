@@ -79,8 +79,8 @@ level deeper, as Prettier prints the lines inside a block. Do not change a value
 spanning that line or protected source boundaries. A quoted alias description
 includes its internal line breaks and margins in the Db. Internal line breaks
 stay as written when a header continues across trivia because changing them
-changes the drawing in every version that counts, including with the layout
-`dagre` in 12.0.0 and 12.3.0; internal margins stay as written.
+changes the drawing in every version that counts; internal margins stay as
+written.
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
 
@@ -695,8 +695,7 @@ not list keeps the case in which it is written (`STYLE`, `CLASSDEF`, and
 rule of its own (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)). The position
 of a note, such as `Left Of`, stays as written because changing it changes the
-drawing in every version that counts, including with the layout `dagre` in
-12.0.0 and 12.3.0.
+drawing in every version that counts.
 
 [fixture: whitespace-between-tokens/keyword-case-one-form] [fixture:
 whitespace-between-tokens/keyword-case-more-one-form] [fixture:
@@ -1651,9 +1650,8 @@ and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a style;
 it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 Changing the case of a text that is no color in a `style` statement changes the
-SVG in some of the versions that count, including with the layout `dagre` in
-12.0.0 and 12.3.0; in a `classDef` statement it changes the SVG in every version
-that counts (see
+SVG in some of the versions that count; in a `classDef` statement it changes the
+SVG in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: colors/colors-in-lower-case] [fixture:
@@ -1925,12 +1923,12 @@ it as a state of its own (see
 
 Keep `classDef c fill:red;;`, `classDef c ;` and `style A fill : #f00;`; they do
 not meet these conditions. In `classDef c ;`, the semicolon stays because
-dropping it changes the SVG in every version that counts, including with the
-layout `dagre` in 12.0.0 and 12.3.0. In `style A fill : #f00;`, mermaid.js reads
-the `#` and the `;` as an escaped character, so the style that the Db holds, and
-the drawing, differ from those of `style A fill : #f00`; the semicolon stays
-too. The same holds for `style A fill: #f00;`: every version that counts draws
-another figure without the `;`, and the Db holds another style.
+dropping it changes the SVG in every version that counts. In
+`style A fill : #f00;`, mermaid.js reads the `#` and the `;` as an escaped
+character, so the style that the Db holds, and the drawing, differ from those of
+`style A fill : #f00`; the semicolon stays too. The same holds for
+`style A fill: #f00;`: every version that counts draws another figure without
+the `;`, and the Db holds another style.
 
 [corpus fixture: state/db-classdef-semicolon-in-each-part] [corpus fixture:
 state/db-classdef-comma-only] [corpus fixture:
@@ -2346,9 +2344,8 @@ keep their case: `scale`, `width`, and `classDef` stay as written; `style`,
 of the versions that count; `left of` stays because changing its case changes
 the drawing in every version that counts; `right of` stays as written; `default`
 stays because changing its case changes the drawing in every version that
-counts, including with the layout `dagre` in 12.0.0 and 12.3.0; `stateDiagram`
-and `stateDiagram-v2` stay because every version that counts rejects the changed
-case (see
+counts; `stateDiagram` and `stateDiagram-v2` stay because every version that
+counts rejects the changed case (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: keyword-case/keywords-kept]

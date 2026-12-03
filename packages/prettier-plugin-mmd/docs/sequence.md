@@ -238,9 +238,9 @@ statements-one-per-line/directive-semicolon-after-multi-line-statement-aligned]
 mermaid.js removes the directive, and whitespace at the end of the line then
 hides the line break from the statement, which needs one, and whose last unit
 reads no whitespace: `autonumber`, a space, `%%{wrap}%%`, and `;` are accepted,
-while the same without the `;` is rejected. The last unit of the other
-statements, a text, an id, or a description after `as`, reads the whitespace
-with it (see the specification's
+while the same without the `;` is rejected by every version that counts. The
+last unit of the other statements, a text, an id, or a description after `as`,
+reads the whitespace with it (see the specification's
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
 and
 [Empty description blocks before a separator](../../spec/docs/diagrams/sequence.md#empty-description-blocks-before-a-separator)
@@ -1173,7 +1173,8 @@ source, including the text's indentation (see
 [Multi-line statements](#multi-line-statements)). The comment line is removed
 before mermaid.js reads the text, so the line after it is the title; printed
 after the one space, the comment would stand on the line of the keyword, and the
-next line would be read as a statement, which is rejected.
+next line would be read as a statement, which is rejected by every version that
+counts.
 
 [fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
 
@@ -1707,14 +1708,14 @@ characters as escapes too (see
   indentation and without formatting the whitespace between them (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
   The line after the comment line takes no indentation: mermaid.js reads it into
-  the text of the message, which is drawn with a wider gap. A `#` comment is no
-  comment line: it joins no line. U+2028 or U+2029 before it is printed as one
-  space, like the spaces and tabs before a comment after a statement (see
-  [Comments](#comments)), except after the units below, where mermaid.js reads
-  the character, or the character and the `#` with what follows, as part of the
-  unit, and the character stays as written (`autonumber 5`, U+2028 or U+2029,
-  and a `#` comment is rejected by every version of mermaid.js that counts and
-  is not formatted):
+  the text of the message, which is drawn with a wider gap in every version that
+  counts. A `#` comment is no comment line: it joins no line. U+2028 or U+2029
+  before it is printed as one space, like the spaces and tabs before a comment
+  after a statement (see [Comments](#comments)), except after the units below,
+  where mermaid.js reads the character, or the character and the `#` with what
+  follows, as part of the unit, and the character stays as written
+  (`autonumber 5`, U+2028 or U+2029, and a `#` comment is rejected by every
+  version of mermaid.js that counts and is not formatted):
 
   - The id of a `participant` or an `actor`, also after `create`, that has no
     alias and no data block, and of a `destroy`, an `activate`, and a
@@ -2062,9 +2063,9 @@ A message that a comment line after U+2028 joins to the next line stays as
 written, for the reason that [Line separators](#line-separators) gives. A line
 break stays where joining it, with one space or with nothing, could change which
 `;` the line rule ignores (`style ->>`, a line break, and `B: x:#y;` is drawn
-with another message when joined), and where a `;` decides the end of the last
-line; any other line break is joined as usual, also in a statement that holds a
-`;`.
+with another message when joined in every version that counts), and where a `;`
+decides the end of the last line; any other line break is joined as usual, also
+in a statement that holds a `;`.
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept] [test: sequence
 keeps a comment region before a description opener]
@@ -2102,7 +2103,7 @@ Blocks with comments or directives keep their contents and line breaks.
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 A block on one line with a comment after its `}` stays a block: with a colon,
-the comment would be part of the description.
+every version that counts would read the comment as part of the description.
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 

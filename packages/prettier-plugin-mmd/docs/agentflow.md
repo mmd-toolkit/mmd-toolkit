@@ -596,16 +596,16 @@ names-and-headings/directive-after-erased-string]
 After name text read as a click id, exactly one whitespace character ends that
 reading. Keep that character, including a tab or LF: removing it at the end of a
 click-id name line changes the drawing in every version that counts, with either
-layout. Before a title, removing it changes the drawing in 12.0.0 and 12.3.0
-with the default layout `elk`, and those versions reject the changed form with
-the layout `dagre`; before data, every version that counts rejects the changed
-form, with either layout; before a following statement, including one after a
-`;` that becomes a line break, removing it changes the drawing in every version
-that counts, with either layout. Drop a space or tab where nothing follows it
-but whitespace, line breaks, and separators: the text then ends the id, as at
-EOF without the character, and the Db and the figure are the same. When only
-whitespace, line breaks, and separators follow a click id, its exit space or tab
-ends the printed line, so
+layout. Before a title, removing it changes the drawing in every version that
+counts with the default layout `elk`, and each version rejects the changed form
+with the layout `dagre`; before data, every version that counts rejects the
+changed form, with either layout; before a following statement, including one
+after a `;` that becomes a line break, removing it changes the drawing in every
+version that counts, with either layout. Drop a space or tab where nothing
+follows it but whitespace, line breaks, and separators: the text then ends the
+id, as at EOF without the character, and the Db and the figure are the same.
+When only whitespace, line breaks, and separators follow a click id, its exit
+space or tab ends the printed line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes it. A `;`
 that the line rule ignores leaves no following text for this decision.
 
@@ -1031,9 +1031,9 @@ Reuse [Label inner whitespace](./flowchart.md#label-inner-whitespace) for the
 rest: internal and quoted/markdown label text stays, and a label of spaces and
 tabs only is printed as one space. A run of spaces inside a quoted label stays:
 mermaid.js holds it in the text of the vertex, and a label long enough to wrap
-is drawn with the run wider than one space. Keep one leading/trailing space for
-slash, backslash, dash, quote characters, and when `@` in the first word would
-make it read as an edge id (see
+is drawn with the run wider than one space in every version that counts. Keep
+one leading/trailing space for slash, backslash, dash, quote characters, and
+when `@` in the first word would make it read as an edge id (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace));
 put no space before slanted ?]/=] closers. For a slash label, `A[ /x/ ]` keeps
 its spaces, since every version of mermaid.js that counts reads `A[/x/]` as a

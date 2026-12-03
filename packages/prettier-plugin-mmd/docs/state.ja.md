@@ -80,8 +80,8 @@ stateDiagram-v2
 Prettier がブロックの中の行をそう印字するためです。
 その行をまたぐ値や保護された原文の境界は変えません。
 引用符で囲んだ別名の説明は、内側の改行と余白を Db に含みます。
-注釈を挟んで見出しが続く場合も、内側の改行は、変えると対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、書かれたまま残します。
+注釈を挟んで見出しが続く場合も、内側の改行は、
+変えると対象にするすべての版で図が変わるため、書かれたまま残します。
 内側の余白は書かれたまま残します。
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
@@ -735,8 +735,8 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 書かれた大文字小文字を保ちます。
 `STYLE` と `CLASSDEF` は、mermaid.js が独自の規則で読みます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
-`Left Of` のようなノートの位置は、変えると対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、書かれたまま残します。
+`Left Of` のようなノートの位置は、変えると対象にするすべての版で図が変わるため、
+書かれたまま残します。
 
 [fixture: whitespace-between-tokens/keyword-case-one-form]
 [fixture: whitespace-between-tokens/keyword-case-more-one-form]
@@ -1763,7 +1763,6 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 `style` 文の色でないテキストの大文字小文字を変えると、
 対象にする版の一部で SVG が変わります。
-12.0.0 と 12.3.0 のレイアウト `dagre` でも同じです。
 `classDef` 文では、対象にする版のすべてで SVG が変わります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -2049,8 +2048,7 @@ mermaid.js は各スタイルの最初の `;` を取り除くためです。
 
 `classDef c fill:red;;`、`classDef c ;`、
 `style A fill : #f00;` は条件を満たさないので残します。
-`classDef c ;` のセミコロンは、除くと対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて SVG が変わるため、
+`classDef c ;` のセミコロンは、除くと対象にするすべての版で SVG が変わるため、
 書かれたまま残します。
 `style A fill : #f00;` では、
 mermaid.js が `#` と `;` をエスケープされた文字として読むので、
@@ -2489,8 +2487,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 `left of` は、
 大文字小文字を変えると対象にする版のすべてで図が変わるので残します。
 `right of` は書かれたままです。
-`default` は、大文字小文字を変えると対象にする版のすべてで、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも図が変わるので残します。
+`default` は、
+大文字小文字を変えると対象にする版のすべてで図が変わるので残します。
 `stateDiagram` と `stateDiagram-v2` は、大文字小文字を変えた形を、
 対象にするどの版も拒否するので残します。
 詳しくは
