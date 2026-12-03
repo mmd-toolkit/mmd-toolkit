@@ -1829,7 +1829,8 @@ lines of a usecase diagram, where a U+2028 or a U+2029 is printed so too:
 ordinary ASCII space removes a lookalike no-break space from the gap: a no-break
 space looks the same but is a different character.
 
-[test: pie title: U+00A0 before the directive]
+[test: pie title: U+00A0 before the directive] [test: a radar chart: a U+2029
+between the text and a directive that ends a title]
 
 In the title of a Gantt chart, a user journey, a timeline, a sequence diagram, a
 Venn diagram, and a C4 diagram the character stays as written. The character
@@ -1941,11 +1942,12 @@ are for a title that a statement follows directly or after which the text ends.
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
 | `T  %%{init: {a;b}}%%  `       | as written                      | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%` |
 
-[test: Langium types: a U+2028 or U+2029 between the text and a directive that
-ends a title or an accessibility line] [test: Langium types: a U+2028 or U+2029
-between the text and a directive that holds a semicolon, in a title or an
-accessibility line] [test: Langium types: a U+2028 or U+2029 and spaces after
-the last directive of a title or an accessibility line]
+[test: Langium types: a U+2028 between the text and a directive that ends a
+title, in each type] [test: a radar chart: a U+2028 between the text and a
+directive that ends a line, with the text ending after it] [test: a radar chart:
+a U+2028 and spaces after the last directive of a line, with the text ending
+after it] [test: a radar chart: a U+2029 and spaces after the last directive of
+a line, with the text ending after it]
 
 In the Langium types, a `%%` after the text of a title starts a comment, and the
 text of the comment, the runs of whitespace inside it included, stays as written
@@ -2394,11 +2396,12 @@ an accDescr: line]
 | `\u2028T`                                  | `T`                                                                  | as written                                          |
 | `\u2029T`                                  | `T`                                                                  | as written                                          |
 
-[test: Langium types: a U+2028 or U+2029 between the text and a directive that
-ends a title or an accessibility line] [test: Langium types: a U+2028 or U+2029
-between the text and a directive that holds a semicolon, in a title or an
-accessibility line] [test: Langium types: a U+2028 or U+2029 and spaces after
-the last directive of a title or an accessibility line]
+[test: Langium types: a U+2028 between the text and a directive that ends an
+accessibility line, in each type] [test: a radar chart: a U+2028 between the
+text and a directive that ends a line, with the text ending after it] [test: a
+radar chart: a U+2028 and spaces after the last directive of a line, with the
+text ending after it] [test: a radar chart: a U+2029 and spaces after the last
+directive of a line, with the text ending after it]
 
 A directive that is not closed in a title takes the text after it as in
 [A line that a directive that is not closed joins](#a-line-that-a-directive-that-is-not-closed-joins):
@@ -9428,8 +9431,14 @@ with a `;`, a space, U+2028, a directive, two spaces, a comment, and an empty
 line] [test: treemap: a title that ends with a `;`, a space, U+2029, a
 directive, two spaces, a comment, and an empty line] [test: treemap: an accTitle
 that ends with a `;`, U+2028, a directive, two spaces, a comment, and an empty
-line] [test: Langium types: a U+2028 or U+2029 before a comment at the end of
-the text, after a title or an accessibility line]
+line] [test: a radar chart: a title, U+2028 or U+2029, a comment, an empty line,
+and a statement] [test: a radar chart: a title, U+2028 or U+2029, a comment, and
+a statement with no empty line between] [test: a radar chart: a title that ends
+with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line
+between] [test: a radar chart: a title that ends with a `;`, U+2029, a comment,
+and an empty line] [test: a radar chart: a title that ends with a `;`, U+2029,
+and a comment at the end of the text] [test: a radar chart: a U+2028 or U+2029
+before a comment at the end of the text, after a title or an accessibility line]
 
 Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
 is left out, and the comment line and each line after it stand as on a plain
