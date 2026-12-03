@@ -921,6 +921,9 @@ cynefin-beta complex "A" %%{{x}}%%
 [fixture: cynefin/hidden-boundaries/boundary-suffix-yaml-spare]
 
 [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space]
+[fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space-comment-line]
+[fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space-empty-line]
+[fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space-directive-line]
 
 [fixture: cynefin/hidden-boundaries/boundary-suffix-yaml-tab]
 

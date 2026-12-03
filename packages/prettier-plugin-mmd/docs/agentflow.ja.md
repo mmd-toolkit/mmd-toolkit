@@ -1113,6 +1113,7 @@ mermaid.js は `class A, c` を `class A c` と同じに読み、
 プロパティのオペランドはIdentifierであり、書き換える数値ではありません。
 
 [fixture: vertices-and-lists/class-list-holes]
+[fixture: vertices-and-lists/class-id-no-comma-added]
 [fixture: vertices-and-lists/groups-suffixes]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA&B"`。
