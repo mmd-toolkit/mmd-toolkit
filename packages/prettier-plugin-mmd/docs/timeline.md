@@ -396,9 +396,13 @@ after the last directive are still left out (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-Prettier prints no spaces or tabs at a line's end, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
-tabs after the last directive of an event line.
+A directive is a mark of the kind of a block comment, and Prettier prints a
+block comment that follows something on its line with one space before it and
+with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
+printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive that has spaces or tabs before it, and removes the spaces
+and tabs after the last directive of an event line.
 
 [corpus fixture: timeline/db-event-two-spaces] [corpus fixture:
 timeline/gram-event-empty-after-colon-space]
@@ -1248,9 +1252,12 @@ colon at the start of a later line, and keep their line breaks (see
 
 In `accTitle` and `accDescr:` statements, keep trivia line breaks and align
 later structural parts and standalone trivia one continuation level inside the
-statement, also under a section. Preserve each first gap-line tail and complete
-directive interiors. A line break next to a comment or a directive stays, and so
-does the whitespace before it, as
+statement, also under a section. A comment takes the rest of its line, as a line
+comment does in Prettier, so the part after it stands on the next line; with the
+part after it on its line, `accDescr %% colon : D` is drawn with `accDescr` as a
+period in every version that counts. Preserve each first gap-line tail and
+complete directive interiors. A line break next to a comment or a directive
+stays, and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part

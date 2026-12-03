@@ -563,6 +563,9 @@ Prettier は行の前にあるものの幅を引かずに `printWidth` をその
 コロンと `,` の周りの空白は Db に入らないので、残しません。
 コロンはタスクの名前に続くので、
 Prettier が名前やキーに続くコロンの後ろに印字する空白 1 つを置きます。
+`,` も[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
+前に空白を置かず、後ろに空白 1 つを置きます。
+Prettier は `f(a ,b)` を `f(a, b);` と印字します。
 mermaid.js の文書のタスク行は、最初の項目をコロンに接して書くものが多く、
 この規則はそれに従いません。
 mermaid.js の行の規則が読む範囲では、コロンの後ろの空白を書かれたまま残します。
@@ -788,10 +791,12 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: gantt/settings/date-format-directive-after-value-kept]
 [fixture: gantt/settings/date-format-directive-before-value-kept]
 
-`todayMarker` の値は、両端の空白も含めて書かれたまま印字します。
+`todayMarker` の値 `off` は、両端の空白も含めて書かれたまま印字します。
 末尾に空白 2 つがある `todayMarker off` は別のマーカーで、今日の線を描きます。
+`off` 以外の `todayMarker` の値も、書かれたまま印字します。
 
 [fixture: settings/trailing-whitespace-by-setting]
+[fixture: settings/today-marker-other-value-trailing-kept]
 
 `todayMarker` の値は `#` を含み、どの値も `%%` をテキストの文字として含みます。
 `todayMarker` の値は `;` で終わり、`dateFormat`、`axisFormat`、
@@ -1948,6 +1953,31 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、[flowchart](./flowchart.ja.md#ディレクティブ) と同じく、
 隙間をディレクティブがないものとして印字し、
 ディレクティブをその空白の後ろに置いて、後ろの単位に接します。
+`section`、`todayMarker`、`tickInterval` の行以外では、行の最後の単位の後に、
+空白かタブを挟んで続くディレクティブは、前に空白 1 つを置いて印字し、
+最後のディレクティブの後の空白とタブは除きます。
+`weekday monday   %%{x}%%  ` は `weekday monday %%{x}%%` と印字します。
+ディレクティブは、ブロックコメントと同じ種類の印です。
+Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
+空白を 1 つ置き、
+行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
+`x = 1; /* c */` と印字します）。
+そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その形を与えます。
+`section` の行、`tickInterval` の行、`todayMarker off` の行は、
+ディレクティブの前後の空白とタブを書かれたまま残します。
+`section S   %%{x}%%  ` はそのままです。
+名前が空白で終わるセクションは、空白のない同じ名前のセクションとは別に描かれ、
+空白が付いた `tickInterval 1week` は既定の目盛りを描き、
+空白が付いた `todayMarker off` は今日の線を描くからです。
+詳しくは[タイトルとセクション](#タイトルとセクション)と、
+[設定](#設定)を参照してください。
+`off` 以外の値の `todayMarker` の行も、同じく書かれたまま残します。
+
+[fixture: directives/after-statement-blanks-dropped]
+[fixture: directives/line-end-section-run-kept]
+[fixture: directives/line-end-tick-interval-run-kept]
+[fixture: directives/line-end-today-marker-run-kept]
+[fixture: directives/line-end-today-marker-other-value-run-kept]
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]

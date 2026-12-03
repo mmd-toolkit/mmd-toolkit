@@ -542,16 +542,19 @@ it and is followed by one space where an item follows: whitespace around the
 colon and the commas is not in the Db, and is not kept. The colon follows the
 name of the task, so it takes the space that Prettier prints after a colon that
 follows a name or a key, though most task lines in the documentation of
-mermaid.js write the first item against the colon. The whitespace after the
-colon stays as written within the stretch that the line rule of mermaid.js
-reads, from the first `:` after `style` or `classDef` to the last `#` before the
-last `;` of the line, since a space after such a colon makes the rule ignore
-another `;`: `classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks
-`classDef it` and `#y`, and with a space after the first colon it is three
-tasks. mermaid.js takes the directives out before it applies the rule, so a
-`style` that a directive splits (`sty%%{init: {}}%%le a:x#y;b:1d`) is `style`
-too. A directive between the colon and the first item stands after the space and
-touches the item: `a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
+mermaid.js write the first item against the colon.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the commas too:
+no whitespace before a comma and one space after it, as Prettier prints
+`f(a ,b)` as `f(a, b);`. The whitespace after the colon stays as written within
+the stretch that the line rule of mermaid.js reads, from the first `:` after
+`style` or `classDef` to the last `#` before the last `;` of the line, since a
+space after such a colon makes the rule ignore another `;`:
+`classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks `classDef it` and `#y`,
+and with a space after the first colon it is three tasks. mermaid.js takes the
+directives out before it applies the rule, so a `style` that a directive splits
+(`sty%%{init: {}}%%le a:x#y;b:1d`) is `style` too. A directive between the colon
+and the first item stands after the space and touches the item:
+`a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
 
 [fixture: task-data/colon-space-line-rule-kept] [fixture:
 task-data/colon-line-rule-keyword-split-by-directive] [fixture:
@@ -760,11 +763,13 @@ default ones.
 gantt/settings/date-format-directive-after-value-kept] [fixture:
 gantt/settings/date-format-directive-before-value-kept]
 
-The value of `todayMarker` is printed as written, the whitespace at its ends
-included: `todayMarker off` followed by two spaces is another marker, which
-draws the line of today.
+The value `off` of `todayMarker` is printed as written, the whitespace at its
+ends included: `todayMarker off` followed by two spaces is another marker, which
+draws the line of today. A value of `todayMarker` other than `off` is printed as
+written too.
 
-[fixture: settings/trailing-whitespace-by-setting]
+[fixture: settings/trailing-whitespace-by-setting] [fixture:
+settings/today-marker-other-value-trailing-kept]
 
 The value of `todayMarker` holds `#`, and every value holds `%%`, as characters
 of the text; the value of `todayMarker` ends at a `;`, and the value of
@@ -1881,7 +1886,29 @@ it, and a directive within a printed line is placed as under
 without the directive, and the directive stands after its space and touches the
 unit that follows it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts a standalone directive line inside a block one level deeper than the line
-that opens it, as Prettier prints the lines inside a block.
+that opens it, as Prettier prints the lines inside a block. On a line other than
+a `section`, a `todayMarker`, or a `tickInterval` line, a directive that follows
+the last unit of the line after spaces or tabs is printed with one space before
+it, and the spaces and tabs after the last directive are left out:
+`weekday monday   %%{x}%%  ` is printed `weekday monday %%{x}%%`. A directive is
+a mark of the kind of a block comment, and Prettier prints a block comment that
+follows something on its line with one space before it and with nothing after
+the last one at the end of the line (`x = 1;   /* c */   ` is printed
+`x = 1; /* c */`), so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives that form. A `section` line, a `tickInterval` line, and a
+`todayMarker off` line keep the spaces and tabs before and after their
+directives as written: `section S   %%{x}%%  ` stays, since a section whose name
+ends with a space is drawn apart from a section of the same name without it,
+`tickInterval 1week` with a space after it draws the default ticks, and
+`todayMarker off` with a space after it draws the line of today (see
+[Titles and sections](#titles-and-sections) and [Settings](#settings)). A
+`todayMarker` line with another value keeps them too.
+
+[fixture: directives/after-statement-blanks-dropped] [fixture:
+directives/line-end-section-run-kept] [fixture:
+directives/line-end-tick-interval-run-kept] [fixture:
+directives/line-end-today-marker-run-kept] [fixture:
+directives/line-end-today-marker-other-value-run-kept]
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:

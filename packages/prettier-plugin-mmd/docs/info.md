@@ -15,7 +15,10 @@ whitespace and line breaks before the flag;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between `info` and its flag, as Prettier prints `return  x` as `return x;`;
 never add or remove the flag. Comments, global directives, hidden forms and
-protected segments keep their boundaries instead of being crossed.
+protected segments keep their boundaries instead of being crossed. A comment
+takes the rest of its line, as a line comment does in Prettier, so `showInfo`
+after a comment line stays on the next line: 10.9.8 rejects
+`info %% c showInfo`, where the comment takes the flag.
 
 [fixture: info/header/header-only]
 
@@ -127,9 +130,13 @@ U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-Prettier removes spaces and tabs at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
-tabs after the last closed directive of a title.
+A directive is a mark of the kind of a block comment, and Prettier prints a
+block comment that follows something on its line with one space before it and
+with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
+printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive that has spaces or tabs before it, and removes the spaces
+and tabs after the last closed directive of a title.
 
 [fixture: title/title-directives-end-blanks-dropped] [fixture:
 info/title/title-trim]
@@ -188,9 +195,13 @@ line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-Prettier removes spaces and tabs at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
-tabs after the last closed directive of an accessibility value.
+A directive is a mark of the kind of a block comment, and Prettier prints a
+block comment that follows something on its line with one space before it and
+with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
+printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before each directive that has spaces or tabs before it, and removes the spaces
+and tabs after the last closed directive of an accessibility value.
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 info/accessibility-lines/a11y-lines]
@@ -434,10 +445,16 @@ arbitrary/multiline body, global cuts, consumed/spare LF and closing padding; an
 ordinary standalone body opener stands at the surrounding statements' level,
 since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment
 line at the level of the lines around it and applies that level to directive
-lines too. All four common statements retain hidden textAfter forms, including
-space/tab, spare-LF and EOF boundaries. For example, mermaid.js rejects removing
-the trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on
-the next line (see
+lines too. A space between the glued forms of
+`info %%%{wrap}%%%{! %%{wrap}%% !}%%%{wrap}%%%` is rejected:
+`info % %%{wrap}%% %{! %%{wrap}%% !}% %%{wrap}%% %` and the text with one space
+after the first directive are rejected by 11.7.0, 11.17.2, 12.0.0, and 12.3.0,
+and 10.9.8 reads none of the three texts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+All four common statements retain hidden textAfter forms, including space/tab,
+spare-LF and EOF boundaries. For example, mermaid.js rejects removing the
+trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on the
+next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
