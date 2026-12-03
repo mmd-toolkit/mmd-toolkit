@@ -2975,7 +2975,9 @@ of the versions that count, with their default layouts and with `dagre` in
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028] [test:
-data blocks: flowchart U+2029]
+data blocks: flowchart U+2029] [test: data blocks: flowchart U+2028 inside a
+value on one line] [test: data blocks: flowchart U+2029 inside a value on one
+line] [test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]
 
 An indented comment line inside an eligible block moves with the other body
 lines, keeping its authored line and text. The whitespace at the start of the

@@ -2845,10 +2845,15 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 
 1 行の説明ブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
+テキストが 1 行で `}` の後にディレクティブがあるブロックも、コロンの形で印字し、
+ディレクティブは空白 1 つの後に置きます。
+`accDescr {`、`first` の行、`} %%{x}%%` は、
+`accDescr: first %%{x}%%` と印字します。
 
 [fixture: wardley/accessibility/description-tight]
 [fixture: wardley/accessibility/description-edges]
 [fixture: wardley/accessibility/description-opener-newline]
+[fixture: wardley/accessibility/description-block-directive-after-brace]
 
 波括弧を保つブロックでは、キーワードと `{` が接して書かれていても、
 間を通常の空白 1 つで区切ります。

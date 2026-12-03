@@ -990,9 +990,13 @@ and `A` gets 4, so the last gap is shortened to 2, and nothing stands before the
 first directive. A directive between two units of a line
 (`A  %%{init: {}}%%  B[x]`), between data blocks, inside an id, an icon, a
 class, or a markdown label, a directive that is not closed, and its line joins
-stay exactly as written.
+stay exactly as written. A directive that touches the bare id of a card keeps
+touching it: in `card%%{wrap}%%`, a space between the id and the directive
+changes the `id` of the node of the card in the SVG, from `card` to `card `, in
+every version that counts.
 
-[fixture: directives/leading-directive-kept] [fixture:
+[fixture: directives/card-directive-touching-kept] [fixture:
+directives/leading-directive-kept] [fixture:
 directives/leading-directive-with-semicolon] [fixture:
 directives/two-leading-directives] [fixture:
 directives/leading-directive-then-empty-data] [fixture:
@@ -1178,9 +1182,12 @@ U+202F, U+205F, U+3000, or U+FEFF) after a directive, text after a directive of
 a card with a bare id, and a comment after the last directive keep the line as
 written, the spaces after the directive included: `A[x] %%{y}%%`, U+3000, and
 two spaces, `t %%{x}%% u` and two spaces, and `A[x] %%{y}%%`, two spaces,
-`%% c`, and two spaces are not changed. A no-break space or U+3000 before the
-first directive stays as it is, with the spaces after the last directive left
-out. Prettier omits spaces and tabs at the end of a line, so
+`%% c`, and two spaces are not changed. The `id` of the node of a card in the
+SVG holds the text of the card with its spaces, so leaving out the two spaces
+after the `u` of `t %%{x}%% u` changes it, from `t  u  ` to `t  u`, in every
+version that counts. A no-break space or U+3000 before the first directive stays
+as it is, with the spaces after the last directive left out. Prettier omits
+spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes them
 after the last directive of a card when a no-break space or U+3000 before the
 first directive stays. On the line of a column, the line stays as written where

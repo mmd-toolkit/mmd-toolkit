@@ -1312,6 +1312,10 @@ Prettier がブロックの中の行をそう印字するためです。
 `; A@{ … }` の `A@{ … }` がそうです。
 整形器はその `;` を落とすので、
 その前の空白はどの深さのためにも書かれていません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+これらの文のどれにも周りの行と同じ段を与えます。
+Prettier は、ブロックの中のすべての行を、
+中身によらず 1 つの段に印字するためです。
 
 [fixture: metadata-blocks/use-tabs-container-header-statement-moved]
 [fixture: metadata-blocks/use-tabs-statement-before-end-moved]

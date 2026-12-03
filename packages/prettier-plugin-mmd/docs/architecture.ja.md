@@ -145,8 +145,12 @@ Prettier は、呼び出しの `(` の前にも、添字の `[` の前にも空�
 文字アイコンは独立した値なので `service a "I" [A]` とします。
 省略された部品は補いません。
 注釈類のある隙間は接触を保ちます。
+アイコンの `(` の前に隠れた形があるとき、その後の隙間を保ちます。
+`service a  %%{!x}%%  (cloud)[A]` で `(` を隠れた形に接すると、
+対象にするどの版でも、node がラベル `A` のない図になるためです。
 
 [fixture: architecture/global-directives/global-both-separated]
+[fixture: architecture/declaration-spacing/icon-hidden-form-gap-kept]
 
 [fixture: architecture/declaration-spacing/double-text-icon]
 
@@ -568,8 +572,13 @@ architecture-beta
 の手順 1 を参照してください。
 列を揃える欄ではありません。
 注釈類と隠れた形の境界は詰めずに保ちます。
+コロンの前に隠れた形があるとき（`a %%{!x}%%  :R`）、隠れた形の後の隙間は、
+書かれたまま残します。
+隠れた形にコロンが接する形（`a %%{!x}%%:R`）は、
+対象にするどの版でも拒否されるためです。
 
 [fixture: architecture/port-colons/port-colons-tight]
+[fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
 
 入力（エスケープ表記）:
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`
