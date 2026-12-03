@@ -9892,6 +9892,126 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban\n  S[x]  %% c\n\u2028    End\n",
       "kanban\n  S[x] %% c\n    End\n",
     ],
+    [
+      "kanban: separator-then-comment-at-end-of-text",
+      "kanban\nTodo\u2028%% c\n",
+      "kanban\n  Todo\u2028%% c\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-comment-at-end-of-text",
+      "kanban\nTodo\u2029%% c\n",
+      "kanban\n  Todo\u2029%% c\n",
+    ],
+    [
+      "kanban: separator-then-comment-then-next-line",
+      "kanban\nTodo\u2028%% c\n  A\n",
+      "kanban\n  Todo\u2028%% c\n  A\n",
+    ],
+    [
+      "kanban: card-separator-then-comment-at-end-of-text",
+      "kanban\nTodo\n  A\u2028%% c\n",
+      "kanban\n  Todo\n    A\u2028%% c\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-comment-at-end-of-text",
+      "kanban\nTodo\n  A\u2029%% c\n",
+      "kanban\n  Todo\n    A\u2029%% c\n",
+    ],
+    [
+      "kanban: separator-then-semicolon-directive-at-end-of-text",
+      "kanban\nTodo\u2028%%{init: {a;b}}%%\n",
+      "kanban\n  Todo\u2028%%{init: {a;b}}%%\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-semicolon-directive-at-end-of-text",
+      "kanban\nTodo\u2029%%{init: {a;b}}%%\n",
+      "kanban\n  Todo\u2029%%{init: {a;b}}%%\n",
+    ],
+    [
+      "kanban: separator-then-semicolon-directive-and-comment-at-end-of-text",
+      "kanban\nTodo\u2028%%{init: {a;b}}%% %% c\n",
+      "kanban\n  Todo\u2028%%{init: {a;b}}%% %% c\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text",
+      "kanban\nTodo\u2029%%{init: {a;b}}%% %% c\n",
+      "kanban\n  Todo\u2029%%{init: {a;b}}%% %% c\n",
+    ],
+    [
+      "kanban: card-separator-then-semicolon-directive-and-comment-at-end-of-text",
+      "kanban\nTodo\n  A\u2028%%{init: {a;b}}%% %% c\n",
+      "kanban\n  Todo\n    A\u2028%%{init: {a;b}}%% %% c\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-semicolon-directive-at-end-of-text",
+      "kanban\nTodo\n  A\u2029%%{init: {a;b}}%%\n",
+      "kanban\n  Todo\n    A\u2029%%{init: {a;b}}%%\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-comment-then-next-line",
+      "kanban\nTodo\u2029%% c\n  A\n",
+      "kanban\n  Todo\u2029%% c\n  A\n",
+    ],
+    [
+      "kanban: card-separator-then-comment-then-next-line",
+      "kanban\nTodo\n  A\u2028%% c\n  B\n",
+      "kanban\n  Todo\n    A\u2028%% c\n  B\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-comment-then-next-line",
+      "kanban\nTodo\n  A\u2029%% c\n  B\n",
+      "kanban\n  Todo\n    A\u2029%% c\n  B\n",
+    ],
+    [
+      "kanban: card-separator-then-semicolon-directive-at-end-of-text",
+      "kanban\nTodo\n  A\u2028%%{init: {a;b}}%%\n",
+      "kanban\n  Todo\n    A\u2028%%{init: {a;b}}%%\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text",
+      "kanban\nTodo\n  A\u2029%%{init: {a;b}}%% %% c\n",
+      "kanban\n  Todo\n    A\u2029%%{init: {a;b}}%% %% c\n",
+    ],
+    [
+      "kanban: separator-then-semicolon-directive-then-card",
+      "kanban\nTodo\u2028%%{init: {a;b}}%%\n  A\n",
+      "kanban\n  Todo\u2028%%{init: {a;b}}%%\n    A\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-semicolon-directive-then-card",
+      "kanban\nTodo\u2029%%{init: {a;b}}%%\n  A\n",
+      "kanban\n  Todo\u2029%%{init: {a;b}}%%\n    A\n",
+    ],
+    [
+      "kanban: separator-then-semicolon-directive-and-comment-then-next-line",
+      "kanban\nTodo\u2028%%{init: {a;b}}%% %% c\n  A\n",
+      "kanban\n  Todo\u2028%%{init: {a;b}}%% %% c\n  A\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-semicolon-directive-and-comment-then-next-line",
+      "kanban\nTodo\u2029%%{init: {a;b}}%% %% c\n  A\n",
+      "kanban\n  Todo\u2029%%{init: {a;b}}%% %% c\n  A\n",
+    ],
+    [
+      "kanban: card-separator-then-semicolon-directive-then-card",
+      "kanban\nTodo\n  A\u2028%%{init: {a;b}}%%\n  B\n",
+      "kanban\n  Todo\n    A\u2028%%{init: {a;b}}%%\n    B\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-semicolon-directive-then-card",
+      "kanban\nTodo\n  A\u2029%%{init: {a;b}}%%\n  B\n",
+      "kanban\n  Todo\n    A\u2029%%{init: {a;b}}%%\n    B\n",
+    ],
+    [
+      "kanban: card-separator-then-semicolon-directive-and-comment-then-next-line",
+      "kanban\nTodo\n  A\u2028%%{init: {a;b}}%% %% c\n  B\n",
+      "kanban\n  Todo\n    A\u2028%%{init: {a;b}}%% %% c\n  B\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-semicolon-directive-and-comment-then-next-line",
+      "kanban\nTodo\n  A\u2029%%{init: {a;b}}%% %% c\n  B\n",
+      "kanban\n  Todo\n    A\u2029%%{init: {a;b}}%% %% c\n  B\n",
+    ],
   ]
 
 /**
