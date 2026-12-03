@@ -181,11 +181,14 @@ No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
 holds the arguments of a call on one line. These lines are kept as written. The
 lines of a call whose parentheses hold only whitespace are not among them: the
-Db gives such a call no arguments, as it gives `f()`. A line whose indentation
-does not change what mermaid.js draws is a line inside a block of this row, and
-it stands one level deeper than the line that opens the block, whatever its
-written indentation, as every line inside a block does. Where putting the line
-there changes the Db, a kind of exception of
+Db gives such a call no arguments, as it gives `f()`.
+
+[corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
+
+A line whose indentation does not change what mermaid.js draws is a line inside
+a block of this row, and it stands one level deeper than the line that opens the
+block, whatever its written indentation, as every line inside a block does.
+Where putting the line there changes the Db, a kind of exception of
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 must allow the change; where none does, as for the three kinds of lines above,
 the line is kept as written. So do the lines between the `{` and the `}` of a

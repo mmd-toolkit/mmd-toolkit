@@ -203,6 +203,9 @@ agentflow 図の `flow` の中の説明ブロックの 2 行目以降、
 これらの行は書かれたまま残す。
 括弧の中が空白だけの呼び出しの行は、これに含まれない。
 Db は、そのような呼び出しに、`f()` と同じく引数を持たせないからである。
+
+[corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
+
 字下げを変えても mermaid.js が描くものが変わらない行は、
 この行のブロックの中の行で、ブロックの中のどの行とも同じく、
 書かれた字下げによらず、ブロックを開く行より 1 段深く置く。
