@@ -1542,6 +1542,15 @@ multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
+A `tickInterval` whose value stands on a line after a comment line keeps the
+value at the start of that line, and not one level inside as the value of a
+`weekday` stands. `tickInterval` is read as a whole, so the whitespace that one
+level inside puts before the value turns its ticks into the default ones, in
+every version that counts (see [Settings](#settings)).
+
+[fixture: multi-line-statements/tick-interval-comment-continuation-kept] [test:
+gantt keeps a comment region between a tickInterval and its value]
+
 A `;` alone does not prevent joining.
 
 [fixture: multi-line-statements/semicolon-inside-joined]
@@ -1711,6 +1720,28 @@ Arguments with a comment line or a directive among them are printed as written
 through the `)`.
 
 [fixture: click-statements/callback-args-comment-line-kept]
+
+Where whitespace was written between the `{` of a description block over lines
+and the text on its line, or between the text on the line of its `}` and the
+`}`, one space is printed there; where none was written, the text touches the
+brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
+`accDescr {a` and `b}` stay as they are.
+
+[fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-brace-lines-directive]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
+
+[test: gantt: U+2028 beside the braces of a description block]
+
+[test: gantt: U+2029 beside the braces of a description block]
+
+[test: gantt: a no-break space beside the braces of a description block]
+
+[test: gantt: a tab beside the braces of a description block]
 
 The whitespace at the end of the header's line is dropped. Prettier prints no
 whitespace at the end of a line, so

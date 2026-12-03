@@ -541,7 +541,9 @@ printed `systemBoundary S["t"]` and `systemBoundary S (t)` is printed
 as the same boundary. The spaces and tabs inside the brackets or the parentheses
 are dropped, since mermaid.js trims them (it keeps a no-break space, which
 stays): `systemBoundary S[ x ]` is printed `systemBoundary S["x"]`, and
-`S("x" )` is printed `S("x")`.
+`S("x" )` is printed `S("x")`. The spaces and tabs inside the delimiters follow
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+`f( a );` as `f(a);` and `x = [ a ];` as `x = [a];`.
 
 [fixture: system-boundaries/boundary-title-padding-dropped] [fixture:
 system-boundaries/boundary-title-opener-touches-id]
@@ -1440,7 +1442,9 @@ usecase-beta
 The text after a U+2028 or U+2029 that follows the text of an `accTitle:` or an
 `accDescr:` line is a line of its own. A directive and a comment on that line
 are printed as on a line after a line feed, with one space between them where
-the source has whitespace there.
+the source has whitespace there. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between the directive and the comment where whitespace was written.
 
 [test: usecase: an accTitle line, U+2028, a directive, two spaces, and a
 comment] [test: usecase: an accTitle line, U+2028 right after the text, a
@@ -1765,8 +1769,11 @@ and declined failures.
 [test: usecase Markdown: stereotype-suffixes]
 
 Accessibility lines trim exterior whitespace in standalone files and Markdown:
-`accTitle:  Title  ` becomes `accTitle: Title` in both. Declined fences receive
-only the host's whitespace/EOL handling.
+`accTitle:  Title  ` becomes `accTitle: Title` in both.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space after
+the colon of the key and removes spaces and tabs at the end of the line, as
+Prettier prints the YAML `accTitle:  Title  ` as `accTitle: Title`. Declined
+fences receive only the host's whitespace/EOL handling.
 
 [fixture: markdown-fences/markdown-top-payload] [fixture:
 markdown-fences/markdown-list-payload] [test: usecase Markdown: top-level]

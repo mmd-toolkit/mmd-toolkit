@@ -125,15 +125,16 @@ multi-line-statements/header-directive-continuation]
 
 The `{` of a requirement or an element stands on the line of its keyword, name,
 and classes, after one space; the fields follow on lines of their own, and the
-`}` closes the body on a line of its own. A header containing comments or
-directives keeps its line breaks and indents other structural continuations one
-level inside the keyword.
+`}` closes the body on a line of its own. The opening brace follows one space
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier
+prints CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing
+comments or directives keeps its line breaks and indents other structural
+continuations one level inside the keyword.
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-The `{` stands after one space as in an ER attribute block, which is how the
-documentation of mermaid.js writes it; where the name is unquoted a space is
-needed anyway, so the statement has one form.
+The `{` stands after one space also where the name is unquoted, since a space is
+needed there anyway, so the statement has one form.
 
 [fixture: bodies/opening-brace-after-one-space]
 
@@ -590,10 +591,14 @@ requirementDiagram
 
 Name and class lists use a comma that touches the name before it and has one
 space after it, as Prettier prints a comma where mermaid.js reads the list the
-same. The two lists of a `class` statement remain separated by one space.
-Statement-ending whitespace is dropped where the style context ends at LF. The
-first style stands after one space. The gap before the first style is one space
-in [ER diagrams](./er.md#styles-and-classes);
+same: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+form, as Prettier prints `f(a,b)` as `f(a, b);`. The two lists of a `class`
+statement remain separated by one space. Statement-ending whitespace is dropped
+where the style context ends at LF. Under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
+the end of a line are dropped, as Prettier prints `x();` followed by a space and
+a tab as `x();`. The first style stands after one space. The gap before the
+first style is one space in [ER diagrams](./er.md#styles-and-classes);
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 that gap the same form. For ordinary single-line property/value styles in
 `style` or `classDef`, put no space before the first colon of each style and one
@@ -2189,8 +2194,9 @@ line]
 A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
 text after the character is a line of its own. A directive and a comment on that
 line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. A directive
-that is not closed keeps the line as written.
+where the source has whitespace there, and none where it has none. The one space
+follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
+[Comments](#comments). A directive that is not closed keeps the line as written.
 
 [test: requirement: a hash comment line with an ignored semicolon, U+2028, a
 directive, two spaces, and a comment] [test: requirement: a hash comment line
