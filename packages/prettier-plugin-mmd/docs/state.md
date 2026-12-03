@@ -2022,10 +2022,12 @@ continuation indentation when joining would make a direction statement:
 `direction` and a whitespace run followed by `TB`, `BT`, `RL` or `LR`, compared
 case-insensitively, even after other value text. Every version that counts reads
 the joined text as a direction statement, draws the diagram in that direction,
-and has no title or description, so the line break preserves the title or
-description instead of changing the diagram's direction. Thus
-`"accTitle:\n direction LR"` prints `"  accTitle:\n    direction LR"`;
-`direction TD` still joins because `TD` is not a state direction, and
+and has no title or description (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so the line break preserves the title or description instead of changing the
+diagram's direction. Thus `"accTitle:\n direction LR"` prints
+`"  accTitle:\n    direction LR"`; `direction TD` still joins because `TD` is
+not a state direction, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 before a key colon and one space after it, on the line of the key.
 
