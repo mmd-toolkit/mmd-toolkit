@@ -41,7 +41,9 @@ split. `gitGraph:%%{x y` and `commit` on the next line stay as they are.
 A colon that a hidden YAML block precedes is left out like any other, since the
 versions that count read the header the same with it and without it, or reject
 both: `gitGraph ---`, the block, and `--- :` are printed with `---` and no
-colon.
+colon. The header has the spelling that [rule 3](./printed-form.md#3-a-spelling)
+gives: the examples in the documentation of mermaid.js write it without the
+colon 30 times and with it twice.
 
 [fixture: gitgraph/header/header-yaml-before-colon]
 
@@ -163,9 +165,12 @@ authored blanks because those belong to source values or lexical roles. After a
 hidden form consumes LF, keep one spare LF only when a following statement needs
 it. At the document end use one configured final newline; directly after the
 header remove blank lines, since the header needs no EOL before its first
-statement. Elsewhere apply the ordinary blank-line rules after the spare LF:
-collapse a run to one blank line and clear whitespace-only lines. The spare LF
-meets the grammar.
+statement. The blank-line and text-end rows of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these edges:
+Prettier drops the empty lines at the start and the end of a block and ends the
+text with one line break. Elsewhere apply the ordinary blank-line rules after
+the spare LF: collapse a run to one blank line and clear whitespace-only lines.
+The spare LF meets the grammar.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
@@ -1149,8 +1154,10 @@ of the header moves to a line of its own, as in
 this form (see [Statements one per line](#statements-one-per-line)). The host
 supplies fence/list/quote indentation and EOL. It trims final payload-line
 padding, including a final hidden-boundary space, but interior hidden boundaries
-remain. Check host output and idempotence separately from payload Db, tree and
-source.
+remain. The Markdown host gives this final padding the form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints a
+fenced payload ending in `commit%%{}%% ` with no space after the hidden form.
+Check host output and idempotence separately from payload Db, tree and source.
 
 [test: gitgraph Markdown: top-level] [test: gitgraph Markdown: list] [test:
 gitgraph Markdown: quote] [test: gitgraph Markdown: zero] [test: gitgraph

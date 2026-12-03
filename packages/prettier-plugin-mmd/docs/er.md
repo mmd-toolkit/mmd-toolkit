@@ -869,14 +869,14 @@ separator: er/statements-one-per-line/R74-er-LS-g-directive]
 
 A statement that starts with such a character also stays with its following
 statements when some versions that count read the text from the end of the
-whitespace as a `class` statement or as a direction line: the character belongs
-to the first name to the pinned version, and those versions read it as
-whitespace before the keyword. `class A a` goes on over the line there, with two
-names after the keyword. The whitespace before either name can continue across
-line feeds when it starts with another whitespace character. In that case, both
-gaps stay as written, including comment lines, directives and blank lines,
-through the second name. A line feed directly after the keyword or first name
-does not continue the class statement.
+whitespace as a `class` statement or as a direction line: splitting it after the
+first name is rejected in 11.7.0. `class A a` goes on over the line there, with
+two names after the keyword. The whitespace before either name can continue
+across line feeds when it starts with another whitespace character. In that
+case, both gaps stay as written, including comment lines, directives and blank
+lines, through the second name: removing the space before the line feed is
+rejected in 11.7.0. A line feed directly after the keyword or first name does
+not continue the class statement.
 
 [test: er/statements-one-per-line/R45-er-class-LS-d] [test:
 er/statements-one-per-line/R45-er-class-LS-e] [test:
@@ -1014,10 +1014,9 @@ no space or tab (a U+2028, a U+2029, a U+00A0, a U+3000, a U+FEFF, and the
 others; one or several of them), after another statement on its line, and that
 goes on after the name with an attribute block, an alias, a CSS class, or a
 relationship, stays on its line too (`"Alpha"`, the character, and `{ int x }`):
-the oldest versions that count read the character as whitespace and the rest as
-part of the statement before it, so the rest cannot start a line of its own
-there. A second name after the character is split from it, as is a name of the
-character and other characters (`LR`), which starts a line.
+moving the statement to a line of its own is rejected in 10.9.8 and 11.7.0. A
+second name after the character is split from it, as is a name of the character
+and other characters (`LR`), which starts a line.
 
 [test: U+2028 and an attribute block after a name in quotes] [test: U+2028 and
 an attribute block touching it after a name in quotes] [test: U+2028, a
@@ -1046,11 +1045,10 @@ an attribute block after a name in quotes] [test: U+3000 and an attribute block
 after a name in quotes] [test: U+00A0 and a second name after a name in quotes]
 
 A line of several attributes is printed as written when an attribute on it that
-comes after another holds a pair of `~`, as in `int a List~int~ b`: the oldest
-version that counts reads a generic type with a rule that runs from the start of
-an attribute over the rest of the line to the second `~`. A line whose only `~`
-is in a string or in a directive, which mermaid.js removes before it reads the
-text, and an attribute whose own type holds the pair, are split.
+comes after another holds a pair of `~`, as in `int a List~int~ b`: splitting
+the attributes changes the drawing in 10.9.8. A line whose only `~` is in a
+string or in a directive, which mermaid.js removes before it reads the text, and
+an attribute whose own type holds the pair, are split.
 
 [fixture: attribute-spacing/attributes-with-tilde-on-one-line-kept] [fixture:
 attribute-spacing/attributes-with-generic-type-later-on-one-line-kept] [fixture:
@@ -1448,8 +1446,8 @@ relationship-spacing/symbols-and-words] [corpus fixture:
 er/lex-relationship-spaces-in-spec]
 
 `u` counts as a symbol and stays as written, and a space inside `many(0)` is
-rejected. A symbol written on the other side is printed as the symbol of its
-side: `o|` on the left is `|o`.
+rejected in every version that counts. A symbol written on the other side is
+printed as the symbol of its side: `o|` on the left is `|o`.
 
 [fixture: relationship-spacing/symbols-on-the-other-side] [corpus fixture:
 er/lex-many-space-before-parenthesis]
@@ -1460,27 +1458,23 @@ written.
 [fixture: relationship-spacing/directive-between-word-units-kept]
 
 Three cases need care, since another whitespace or spelling would make
-mermaid.js read other units. A right cardinality `u`, which is `md-parent` only
-right before the name, touches the right entity.
+mermaid.js read other units. A right cardinality `u` touches the right entity,
+since adding a space between them is rejected in 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: relationship-spacing/md-parent] [corpus fixture:
 er/lex-md-parent-right-glued-name]
 
 The entity `1` touches a cardinality that is printed starting with a letter, a
-digit, or `_`, since `1` followed by one or more whitespace characters, line
-feeds included, and an ASCII letter, `_`, `"`, `'`, or an ASCII digit is the
-cardinality `only-one` (diagrams/er.md, The cardinalities, numbers, and
-relationship lines, rule 11); a word that is printed as a symbol has a space
-before it: `1one to one B` is printed `1 ||--|| B`.
+digit, or `_`, since inserting whitespace between the entity and that
+cardinality is rejected in 11.17.2, 12.0.0, and 12.3.0; a word that is printed
+as a symbol has a space before it: `1one to one B` is printed `1 ||--|| B`.
 
 [fixture: relationship-spacing/number-name-before-unit-kept] [corpus fixture:
 er/lex-one-space-letter]
 
 And the entity `only` stays an entity before a cardinality that starts with
-`one`: `only one` with exactly one space is the cardinality `only one` (rule 9),
-while a keyword of several words has exactly one space between its words, so two
-spaces or a tab make `only` an entity (diagrams/er.md, The statement context,
-keywords and what follows them), and the cardinality is printed as its symbol:
+`one`: replacing the two spaces before `one` with one space is rejected in every
+version that counts, and the cardinality is printed as its symbol:
 `only  one to one B` is printed `only ||--|| B`.
 
 [fixture: relationship-spacing/entity-only-before-one-kept] [fixture:
@@ -2257,26 +2251,26 @@ first column is a title, and after an indentation it is a direction line with
 the text `accTitle:` before `direction`. So an `accTitle`, `accDescr:` or
 `accDescr {` statement whose first printed line holds `direction`, one or more
 whitespace characters, line feeds included, and one of `TB`, `BT`, `RL`, and
-`LR`, in any case, keeps the first column, also in a subgraph, as the lexer
-reads a direction line (diagrams/er.md, The direction line). The line is judged
-as the lexer reads it, without the directives, which mermaid.js removes before
-the lexer reads the text: `dir%%{init: {}}%%ection LR` is `direction LR`, and a
-directive between `direction` and the value is no whitespace, so
-`direction%%{init: {}}%%LR` is `directionLR` and not a direction line. The value
-needs no word boundary after it, and may stand on a later line, which the
-statement does not hold. The first printed line is the one that counts: a text
-written on a later line is brought to the `:` (see
-[Multi-line statements](#multi-line-statements)), so `accTitle:`, a line break,
-and `direction LR` are printed `accTitle: direction LR` at the first column,
-also where `accTitle:` was written after an indentation: the written statement
-is a title, and an indented `accTitle: direction LR` would be a direction line.
-The comment lines and the directives between `direction` and the value are
-skipped, as the lexer reads the text without them (diagrams/er.md, Trivia
-between units), and so are empty lines. Where no direction follows, the
-statement is indented as any other. The line counts as a whole: where other
-statements follow on it (`accDescr {x}; accDescr {direction RL}`), the
-`direction` in them counts too, as the lexer reads the whole line from its
-start.
+`LR`, in any case, keeps the first column, also in a subgraph, because indenting
+`accTitle: direction LR` changes the accessible text in 11.7.0, 11.17.2, 12.0.0,
+and 12.3.0. The line is judged as the lexer reads it, without the directives,
+which mermaid.js removes before the lexer reads the text:
+`dir%%{init: {}}%%ection LR` is `direction LR`, and a directive between
+`direction` and the value is no whitespace, so `direction%%{init: {}}%%LR` is
+`directionLR` and not a direction line. The value needs no word boundary after
+it, and may stand on a later line, which the statement does not hold. The first
+printed line is the one that counts: a text written on a later line is brought
+to the `:` (see [Multi-line statements](#multi-line-statements)), so
+`accTitle:`, a line break, and `direction LR` are printed
+`accTitle: direction LR` at the first column, also where `accTitle:` was written
+after an indentation: indenting `accTitle: direction LR` changes the accessible
+text in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. The comment lines and the
+directives between `direction` and the value are skipped, as the lexer reads the
+text without them (diagrams/er.md, Trivia between units), and so are empty
+lines. Where no direction follows, the statement is indented as any other. The
+line counts as a whole: where other statements follow on it
+(`accDescr {x}; accDescr {direction RL}`), the `direction` in them counts too,
+as the lexer reads the whole line from its start.
 
 [fixture:
 accessibility-statements/semicolon-line-with-direction-text-first-column]
@@ -2858,8 +2852,7 @@ prints the same).
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
-The text of a style is read without its whitespace, so a color that characters
-follow after whitespace is part of a longer word and stays as written:
+A color that characters follow after whitespace stays as written:
 `style A fill:#F9F ab` is printed `style A fill: #F9F ab`, and
 `style A fill:#F9F ;`, a line break, and `ab` (the unit goes on over the `;`
 that the line rule ignores) stays as written.
@@ -2923,7 +2916,7 @@ frontmatter-yaml/closing-delimiter-whitespace-kept]
 The YAML is kept as written when Prettier cannot read it, when the `---` lines
 are indented, and when a line of the formatted YAML would be a `---` line, and
 also when it holds a `<` followed by a letter, a digit, or `_`, where changing
-the quotes could change what mermaid.js reads.
+the double quotes to single quotes is rejected in every version that counts.
 
 [fixture: frontmatter-yaml/malformed-kept] [fixture:
 frontmatter-yaml/indented-delimiters-kept] [fixture:
@@ -3110,7 +3103,8 @@ color (see
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text] [corpus fixture:
 er/tokens-closed-directive-end-of-classdef-line]
 
-An ignored `;` beside another `;` is kept to preserve the line rule's selection.
+An ignored `;` beside another `;` is kept, since removing it changes the drawing
+in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
