@@ -45,11 +45,13 @@ root text, so dropping the suffix would change the root's value.
 A root that starts with the word `-beta` right after the header, with at most
 directives between them, which mermaid.js removes before it reads the header
 (`ishikawa-beta-beta` has the header `ishikawa-beta` and the root `-beta`), goes
-to a line of its own, so the short header cannot be read as the long one. Where
-the root stays on the line of the header, because the indentation of the nodes
-is kept as written, a directive touches it, or a directive that is not closed
-joins the next line to it, the header stays as written too. A root such as
-`-betax` or `-x` is no such word, and the header is shortened.
+to a line of its own, since joining that `-beta` root directly to the short
+header changes the drawing in every version that counts. Where the root stays on
+the line of the header, because the indentation of the nodes is kept as written,
+a directive touches it, or a directive that is not closed joins the next line to
+it, the header stays as written too: shortening it while its `-beta` root
+remains attached changes the drawing in every version that counts. A root such
+as `-betax` or `-x` is no such word, and the header is shortened.
 
 [fixture: ishikawa/header/header-beta-then-beta-root] [fixture:
 ishikawa/header/header-beta-then-beta-root-kept] [fixture:
@@ -116,8 +118,8 @@ ishikawa/root-indentation/root-zero-alternative] [fixture:
 ishikawa/root-on-header-line/header-root-kept]
 
 Spaces use `Math.max(1, tabWidth)` characters per step, including `tabWidth: 0`;
-`useTabs` uses one tab per step. A positive minimum is necessary to preserve
-nesting.
+`useTabs` uses one tab per step. Using a zero-width indentation step changes the
+drawing in every version that counts.
 
 [fixture: ishikawa/indentation/indent-four] [fixture:
 ishikawa/indentation/indent-tabs] [fixture: ishikawa/indentation/indent-zero]
@@ -863,8 +865,9 @@ ishikawa
 
 ### Line rule and kept lines
 
-Every semicolon stays: none separates Ishikawa nodes, including the semicolons
-ignored by the shared exact-case `style` pass followed by `classDef`.
+Every semicolon stays, including the semicolons ignored by the shared exact-case
+`style` pass followed by `classDef`. Dropping the semicolon from the root `R;A`
+changes the drawing in every version that counts.
 
 [fixture: ishikawa/line-rule-and-kept-lines/semicolon-plain] [fixture:
 ishikawa/line-rule-and-kept-lines/semicolon-split-unsafe] [fixture:
@@ -884,8 +887,8 @@ ishikawa/line-rule-and-kept-lines/line-rule-directive-trigger] [test: ishikawa:
 crossing-region-semicolon] [test: ishikawa: unicode-comment-kept]
 
 Colon/hash gaps, nonmatches, entities, Unicode segment boundaries and
-open-directive semicolon stops keep their distinctions, since changing them can
-select a different semicolon.
+open-directive semicolon stops keep their distinctions, since removing the
+colon/hash gap changes the drawing in every version that counts.
 
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-colon-unsafe] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-spaced-hash] [fixture:
@@ -908,8 +911,8 @@ ishikawa
 
 ### Physical lines
 
-Node text never wraps or joins for `printWidth`: ordinary physical line breaks
-separate nodes even inside quote-looking text.
+Node text never wraps or joins for `printWidth`: wrapping a node's text at a
+space changes the drawing in every version that counts.
 
 [fixture: ishikawa/physical-lines/long-no-wrap] [fixture:
 ishikawa/physical-lines/long-wrap-unsafe] [fixture:
