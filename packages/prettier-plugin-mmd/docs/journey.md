@@ -845,6 +845,7 @@ does the whitespace before it, as
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
 written: moving a line makes every version that counts reject the changed form.
+The runs of spaces and tabs inside the value of an `accTitle` stay as written.
 Joining comment regions keep their original layout. In such a region, every
 version that counts accepts `accDescr`, U+2028, `%% c`, a line break, and
 `{ D }`, but rejects the same text with a space in place of U+2028 (see
