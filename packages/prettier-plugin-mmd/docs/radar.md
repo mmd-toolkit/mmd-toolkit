@@ -330,20 +330,15 @@ inside the braced list one level deeper than the statement that opens it and the
 separate `}` at the level of that statement, as Prettier prints the lines inside
 a block, with the closing line at the level of the opening line. A comment or
 Root directive line between entries of the same depth stands at their level, as
-Prettier prints a comment line at the level of the lines around it. No rule
-gives the line breaks that hold a directive, or the other authored entry
-newlines of a commented list, which stay as written:
-[xychart](./xychart.md#multi-line-statements) keeps the line breaks that hold a
-comment or a directive, but in it this is a question of the list of undecided
-forms (D45), so its printing is no decided form, and the released form stays
-until it is decided (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Hidden boundaries, value lines and protected semicolon segments remain written,
-including their continuation columns. No continuation indentation is added
-inside a protected segment; ordinary spacing still applies after it. Shared
-joining checks also keep a terminal line containing another statement's
-semicolon: joining a preceding style-like label could change that statement's
-Db, and every version of mermaid.js that counts draws different title text (see
+Prettier prints a comment line at the level of the lines around it. The line
+breaks that hold a directive, or the other authored entry newlines of a
+commented list, stay as written. Hidden boundaries, value lines and protected
+semicolon segments remain written, including their continuation columns. No
+continuation indentation is added inside a protected segment; ordinary spacing
+still applies after it. Shared joining checks also keep a terminal line
+containing another statement's semicolon: joining a preceding style-like label
+could change that statement's Db, and every version of mermaid.js that counts
+draws different title text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]

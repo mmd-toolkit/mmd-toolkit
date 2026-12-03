@@ -1252,9 +1252,12 @@ colon at the start of a later line, and keep their line breaks (see
 
 In `accTitle` and `accDescr:` statements, keep trivia line breaks and align
 later structural parts and standalone trivia one continuation level inside the
-statement, also under a section. Preserve each first gap-line tail and complete
-directive interiors. A line break next to a comment or a directive stays, and so
-does the whitespace before it, as
+statement, also under a section. A comment takes the rest of its line, as a line
+comment does in Prettier, so the part after it stands on the next line; with the
+part after it on its line, `accDescr %% colon : D` is drawn with `accDescr` as a
+period in every version that counts. Preserve each first gap-line tail and
+complete directive interiors. A line break next to a comment or a directive
+stays, and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
