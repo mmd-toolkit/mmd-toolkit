@@ -5202,10 +5202,17 @@ a venn label whose Db differs in a run of spaces or tabs (see
 3 pairs of a use case diagram and 2 pairs of an agentflow diagram whose Db
 differs in the whitespace of a style, and 2 pairs of a C4 diagram whose Db
 differs in a run of spaces or tabs in a text. The printer does not rewrite a
-range of a packet diagram next to a hidden YAML block, a colon that a `;` or the
-`---` of a hidden YAML block touches, or the label of a link with a `%%` in it.
-When the pinned mermaid.js is updated, the examples are counted again and each
-kind is compared again.
+range of a packet diagram that has a hidden YAML block between its ends, the
+colon of a cynefin or radar header that a `;` or the `---` of a hidden YAML
+block touches, or the label of a link with a `%%` in it. A range whose ends are
+written the same and that has no hidden YAML block between them is printed as
+the position alone, also where a hidden YAML block follows it. When the pinned
+mermaid.js is updated, the examples are counted again and each kind is compared
+again.
+
+[fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
+[fixture: packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
+cynefin/header/colon-semicolon-kept] [fixture: radar/header/colon-yaml-kept]
 
 ### Keywords in one case
 

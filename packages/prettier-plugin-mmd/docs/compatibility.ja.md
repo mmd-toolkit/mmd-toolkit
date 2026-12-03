@@ -5200,11 +5200,19 @@ Venn のラベルの 2 対も、空白やタブの連なりで Db が異なり�
 （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
 use case 図の 3 対と agentflow 図の 2 対は、スタイルの空白で Db が異なります。
 C4 図の 2 対は、テキスト中の空白やタブの連なりで Db が異なります。
-印字は、隠れた YAML ブロックに隣接する packet 図の範囲、
-`;` や隠れた YAML ブロックの `---` が接するコロン、
+印字は、両端の間に隠れた YAML ブロックがある packet 図の範囲、
+`;` や隠れた YAML ブロックの `---` が接する、
+cynefin 図と radar 図の見出しのコロン、
 `%%` を含むリンクのラベルを書き換えません。
+両端が同じに書かれた範囲で、その間に隠れた YAML ブロックがないものは、
+隠れた YAML ブロックが後ろに続くときも、位置だけの形で印字します。
 固定している mermaid.js の版を上げるときは、例を数え直し、
 それぞれの種類を比べ直します。
+
+[fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
+[fixture: packet/block-forms-and-order/equal-range-yaml-after-single]
+[fixture: cynefin/header/colon-semicolon-kept]
+[fixture: radar/header/colon-yaml-kept]
 
 ### 大文字小文字をそろえるキーワード
 
