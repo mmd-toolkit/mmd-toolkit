@@ -2931,23 +2931,33 @@ U+00A0、U+3000、改ページなども同じで、
 usecase の図では、U+2028 や U+2029 を含む、
 あらゆる空白だけがあるときに当てはまります。
 `accTitle: T`、U+2028、`%%{x}%%` は `accTitle: T %%{x}%%` と印字します。
-usecase 以外の、ここに挙げた図種では、
-この連なりの中の U+2028 と U+2029 は例外です。
-最後のディレクティブの後に空白もタブもないときに限って、空白 1 つに印字し、
-後に空白かタブがあるときは、行を書かれたままにします。
+usecase 以外の、ここに挙げた図種では、この連なりの中の U+2028 と U+2029 は、
+行のどのディレクティブの中にも U+2028 か U+2029 がないとき、例外です。
+最後のディレクティブの後に空白もタブもなく、
+2 つのディレクティブの間にも空白かタブがないときに限って、空白 1 つに印字し、
+あるときは、行を書かれたままにします。
 `title T`、U+2028、`%%{x}%%` は `title T %%{x}%%` と印字し、
 ディレクティブの後に空白が 2 つ続く同じ行は、そのまま印字します。
 usecase 以外の、ここに挙げた図種では、
-行のディレクティブの中に U+2028 か U+2029 があるとき、行を書かれたままにします。
-中に改行か `;` があり、U+2028 も U+2029 もないときは、
-最後のディレクティブの後に空白もタブもないときに限って、上のとおりに印字し、
+ディレクティブの中に U+2028 か U+2029 があるとき、
+そのディレクティブが行のどこにあっても、行を書かれたままにします。
+usecase 以外の、ここに挙げた図種では、中に改行か `;` があるディレクティブは、
+行のどのディレクティブの中にも U+2028 か U+2029 がないとき、
+後ろに空白かタブをはさんで別のディレクティブが続くなら、
+行を書かれたままにします。
+続かないときは、最後のディレクティブの後に空白もタブもないときに限って、
+上のとおりに印字し、
 あるときは書かれたままにします（詳しくは
 [改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)
 を参照）。
 `title T`、U+00A0、`%%{init: {a;b}}%%` は `title T %%{init: {a;b}}%%` と印字し、
 ディレクティブの後に空白が 2 つ続く同じ行は、そのまま印字します。
+usecase の図では、最後のディレクティブの中に U+2028 か U+2029 があるとき、
+ディレクティブの前の連なりを書かれたままにし、
+最後のディレクティブの後の空白とタブは除きます。
+`accTitle: T`、U+00A0、`%%{init: {`、U+2028、`}}%%` は、そのまま印字します。
 usecase 以外の、ここに挙げた図種で、
-2 つのディレクティブの間と最後のディレクティブの後に、
+2 つのディレクティブの間か最後のディレクティブの後に、
 空白とタブ以外の空白があるときは、その後の空白とタブも含めて、
 書かれたままにします。
 `title T`、空白、`%%{x}%%`、U+00A0、`%%{y}%%`、空白はそのまま印字し、`title T`、
@@ -2959,11 +2969,12 @@ usecase 以外の、ここに挙げた図種で、
 空白とタブ以外の空白を書かれたままにします。
 U+0085 は mermaid.js にとって空白ではないので、書かれたままです。
 `title T`、U+00A0、`%%{x}%%`、空白、`%%{y}%%` は、そのまま印字します。
-Wardley の図と railroad の図では、行のディレクティブの中に `;` があり、
-U+2028 も U+2029 もないとき、代わりに、ディレクティブの前の連なりを、
-どんな空白を含んでいても書かれたままにします。
-ただし、U+2028 か U+2029 で終わる連なりは、
-最後のディレクティブの後に空白もタブもないときに限って、空白 1 つに印字します。
+Wardley の図と railroad の図では、ディレクティブの中に `;` があり、
+行のどのディレクティブの中にも U+2028 か U+2029 がないとき、代わりに、行を、
+そのディレクティブが行のどこにあっても、ディレクティブの前と間の連なりが何でも、
+書かれたままにします。
+ただし、U+2028 か U+2029 で終わる、ディレクティブの前の連なりは、
+上で述べたとおりに印字します。
 `title T`、U+00A0、`%%{init: {a;b}}%%` は、そのまま印字します。
 
 ここに挙げた図種は、この段落が印字を変えるものです。
@@ -2977,8 +2988,13 @@ U+2000 から U+200A、U+205F、U+0085、空白と U+00A0 の連なり、
 タブと U+00A0 の連なりも置きました。
 どの図種でも U+2028 と U+2029 を置き、usecase の図を除くどの図種でも、
 `;` を含むディレクティブ（`%%{init: {a;b}}%%`）の前にも置きました。
-Wardley の図、railroad の図、usecase の図を除くどの図種でも、
+Wardley の図、railroad の図、usecase の図を除くどの図種の `title` でも、
 `;` か改行を含むディレクティブの前に U+00A0 と U+3000 を置きました。
+Wardley の図と railroad の図の 3 つの行では、
+`;` を含むディレクティブの前に U+00A0 と U+2028 の連なりを置きました。
+usecase の図の 2 つの行では、
+U+2028 を含むディレクティブの前に U+00A0 か空白 2 つを置き、
+後ろに空白 2 つを置きました。
 usecase の図では、2 つのディレクティブの間の U+00A0 も置きました。
 pie、radar、info、treemap、usecase の図では、
 接する 2 つと 3 つのディレクティブの前に、U+00A0、U+3000、
@@ -3092,16 +3108,8 @@ pie と radar の図では、同じ 2 つのテキストが、そこでは違い
 [test: usecase accTitle: a space, a directive, U+00A0, and two directives that touch each other]
 [test: radar title: U+2028 before the directive]
 [test: radar title: U+2029 before the directive]
-[test: radar accTitle: U+2028 before the directive]
-[test: radar accTitle: U+2029 before the directive]
-[test: radar accDescr: U+2028 before the directive]
-[test: radar accDescr: U+2029 before the directive]
 [test: radar title: U+2028 before the directive, two spaces after it]
 [test: radar title: U+2029 before the directive, two spaces after it]
-[test: radar accTitle: U+2028 before the directive, two spaces after it]
-[test: radar accTitle: U+2029 before the directive, two spaces after it]
-[test: radar accDescr: U+2028 before the directive, two spaces after it]
-[test: radar accDescr: U+2029 before the directive, two spaces after it]
 [test: pie title: U+2028 before the directive]
 [test: architecture title: U+2028 before the directive]
 [test: wardley title: U+2028 before the directive]
@@ -3126,20 +3134,22 @@ pie と radar の図では、同じ 2 つのテキストが、そこでは違い
 [test: radar title: a directive that holds a line break after U+00A0, with two spaces after it]
 [test: radar title: a directive that holds a semicolon after U+00A0]
 [test: radar title: a directive that holds a semicolon after U+00A0, with two spaces after it]
-[test: radar accTitle: a directive that holds a semicolon after U+00A0]
-[test: radar accDescr: a directive that holds a semicolon after U+00A0]
+[test: radar title: a directive that holds a semicolon and a directive after it, a space between them]
+[test: radar title: a directive that holds a semicolon and a directive that touches it]
+[test: radar title: a directive, a space, and a directive that holds a semicolon]
+[test: radar title: a directive that holds a U+2028 and a directive after it, a space between them]
 [test: pie title: a directive that holds a semicolon after U+00A0]
 [test: wardley title: two spaces before a directive that holds a semicolon]
 [test: wardley title: U+00A0 before a directive that holds a semicolon]
-[test: wardley title: U+3000 before a directive that holds a semicolon]
 [test: wardley title: U+2028 before a directive that holds a semicolon]
-[test: wardley title: U+2029 before a directive that holds a semicolon]
 [test: wardley title: U+2028 before a directive that holds a semicolon, with two spaces after it]
 [test: wardley title: U+2028 and a space before a directive that holds a semicolon]
 [test: wardley title: U+00A0 and U+2028 before a directive that holds a semicolon]
-[test: wardley accTitle: U+00A0 before a directive that holds a semicolon]
-[test: wardley accDescr: U+3000 before a directive that holds a semicolon]
+[test: wardley title: a directive and a directive that holds a semicolon after it, a space between them]
+[test: wardley title: a directive that holds a semicolon and a directive that touches it]
 [test: railroad title: U+00A0 before a directive that holds a semicolon]
+[test: usecase accTitle: U+00A0 before a directive that holds a U+2028]
+[test: usecase accTitle: U+00A0 before a directive that holds a U+2028, two spaces after it]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、残りを Db に残すので、
 印字したテキストの Db は、書かれたテキストの Db と違いますが、

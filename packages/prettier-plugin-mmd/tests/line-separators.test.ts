@@ -40509,15 +40509,14 @@ describe("a text that ends with a directive after whitespace other than spaces a
 })
 
 /**
- * Each example is a title, an `accTitle:` line or an `accDescr:` line of a
- * diagram type of the table above other than usecase, with a U+2028 or a U+2029
- * in the run before the last directive: it is one space where no space or tab
- * follows the last directive, and the line stays as written where one does. A
- * radar chart holds the cases (each character, each of the three lines, with
- * and without the spaces after the directive), each of the other types one
- * example, and the last examples are the places around the directive where
- * another rule meets it (docs/compatibility.md, Texts after a keyword that are
- * drawn the same).
+ * Each example is a title of a diagram type of the table above other than
+ * usecase, with a U+2028 or a U+2029 in the run before the last directive: it
+ * is one space where no space or tab follows the last directive, and the line
+ * stays as written where one does. A radar chart holds the cases (each
+ * character, with and without the spaces after the directive), each of the
+ * other types one example, and the last examples are the places around the
+ * directive where another rule meets it (docs/compatibility.md, Texts after a
+ * keyword that are drawn the same).
  */
 const separatorBeforeDirectiveExamples: readonly (readonly [
   string,
@@ -40535,26 +40534,6 @@ const separatorBeforeDirectiveExamples: readonly (readonly [
     "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
   ],
   [
-    "radar accTitle: U+2028 before the directive",
-    "radar-beta\naccTitle: T\u2028%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar accTitle: U+2029 before the directive",
-    "radar-beta\naccTitle: T\u2029%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar accDescr: U+2028 before the directive",
-    "radar-beta\naccDescr: T\u2028%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar accDescr: U+2029 before the directive",
-    "radar-beta\naccDescr: T\u2029%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
     "radar title: U+2028 before the directive, two spaces after it",
     "radar-beta\ntitle T\u2028%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
     "radar-beta\n  title T\u2028%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
@@ -40563,26 +40542,6 @@ const separatorBeforeDirectiveExamples: readonly (readonly [
     "radar title: U+2029 before the directive, two spaces after it",
     "radar-beta\ntitle T\u2029%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
     "radar-beta\n  title T\u2029%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar accTitle: U+2028 before the directive, two spaces after it",
-    "radar-beta\naccTitle: T\u2028%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2028%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar accTitle: U+2029 before the directive, two spaces after it",
-    "radar-beta\naccTitle: T\u2029%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: T\u2029%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar accDescr: U+2028 before the directive, two spaces after it",
-    "radar-beta\naccDescr: T\u2028%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\u2028%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
-  ],
-  [
-    "radar accDescr: U+2029 before the directive, two spaces after it",
-    "radar-beta\naccDescr: T\u2029%%{x}%%  \naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: T\u2029%%{x}%%  \n  axis a, b\n  curve c{1, 2}\n",
   ],
   [
     "pie title: U+2028 before the directive",
@@ -40686,14 +40645,14 @@ describe("a text that ends with a directive after a U+2028 or U+2029 that no fix
 })
 
 /**
- * Each example is a title or an accessibility line of a radar chart (and of a
- * pie chart, for the membership of another type) that ends with a directive
- * which holds a U+2028, a U+2029, a line break, or a `;`, after a U+00A0 or two
- * spaces: the line stays as written where the directive holds a U+2028 or a
- * U+2029, and where it holds a line break or a `;` and spaces follow it, and is
- * printed with one space before the directive and none after where nothing
- * follows (docs/compatibility.md, Texts after a keyword that are drawn the
- * same).
+ * Each example is a title of a radar chart (and of a pie chart, for the
+ * membership of another type) with a directive that holds a U+2028, a U+2029, a
+ * line break, or a `;`, after a U+00A0 or two spaces: the line stays as written
+ * where the directive holds a U+2028 or a U+2029 and where it holds a line
+ * break or a `;` and another directive follows it after a space, and where it
+ * holds a line break or a `;` and spaces follow the last directive; it is
+ * printed as for a plain directive where nothing follows the last directive
+ * (docs/compatibility.md, Texts after a keyword that are drawn the same).
  */
 const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
   [
@@ -40728,14 +40687,24 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
       "radar-beta\n  title T\u00a0%%{init: {a;b}}%%  \n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
-      "radar accTitle: a directive that holds a semicolon after U+00A0",
-      "radar-beta\naccTitle: T\u00a0%%{init: {a;b}}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  accTitle: T %%{init: {a;b}}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar title: a directive that holds a semicolon and a directive after it, a space between them",
+      "radar-beta\ntitle T  %%{init: {a;b}}%% %%{x}%%\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T  %%{init: {a;b}}%% %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
-      "radar accDescr: a directive that holds a semicolon after U+00A0",
-      "radar-beta\naccDescr: T\u00a0%%{init: {a;b}}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  accDescr: T %%{init: {a;b}}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar title: a directive that holds a semicolon and a directive that touches it",
+      "radar-beta\ntitle T  %%{init: {a;b}}%%%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {a;b}}%%%%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "radar title: a directive, a space, and a directive that holds a semicolon",
+      "radar-beta\ntitle T  %%{x}%% %%{init: {a;b}}%%\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T %%{x}%% %%{init: {a;b}}%%\n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "radar title: a directive that holds a U+2028 and a directive after it, a space between them",
+      "radar-beta\ntitle T  %%{init: {\u2028}}%% %%{x}%%\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T  %%{init: {\u2028}}%% %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
       "pie title: a directive that holds a semicolon after U+00A0",
@@ -40754,12 +40723,12 @@ describe("a text that ends with a directive that holds a U+2028, a U+2029, a lin
 })
 
 /**
- * Each example is a title or an accessibility line of a Wardley map or a
- * railroad diagram that ends with a directive which holds a `;`: the run before
- * the directive stays as written, whatever it holds, but for a run that ends
- * with a U+2028 or a U+2029, which is one space where no space or tab follows
- * the directive (docs/compatibility.md, Texts after a keyword that are drawn
- * the same).
+ * Each example is a title of a Wardley map or a railroad diagram with a
+ * directive that holds a `;`: the line stays as written, wherever the directive
+ * stands and whatever stands before and between the directives, but for a run
+ * that ends with a U+2028 or a U+2029, which is one space where no space or tab
+ * follows the last directive (docs/compatibility.md, Texts after a keyword that
+ * are drawn the same).
  */
 const wardleyRailroadSemicolonExamples: readonly (readonly [
   string,
@@ -40777,18 +40746,8 @@ const wardleyRailroadSemicolonExamples: readonly (readonly [
     "wardley-beta\n  title T\u00a0%%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
   ],
   [
-    "wardley title: U+3000 before a directive that holds a semicolon",
-    "wardley-beta\ntitle T\u3000%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T\u3000%%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
-  ],
-  [
     "wardley title: U+2028 before a directive that holds a semicolon",
     "wardley-beta\ntitle T\u2028%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
-  ],
-  [
-    "wardley title: U+2029 before a directive that holds a semicolon",
-    "wardley-beta\ntitle T\u2029%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  title T %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
   ],
   [
@@ -40807,14 +40766,14 @@ const wardleyRailroadSemicolonExamples: readonly (readonly [
     "wardley-beta\n  title T %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
   ],
   [
-    "wardley accTitle: U+00A0 before a directive that holds a semicolon",
-    "wardley-beta\naccTitle: T\u00a0%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  accTitle: T\u00a0%%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
+    "wardley title: a directive and a directive that holds a semicolon after it, a space between them",
+    "wardley-beta\ntitle T  %%{x}%%  %%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T  %%{x}%%  %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
   ],
   [
-    "wardley accDescr: U+3000 before a directive that holds a semicolon",
-    "wardley-beta\naccDescr: T\u3000%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  accDescr: T\u3000%%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
+    "wardley title: a directive that holds a semicolon and a directive that touches it",
+    "wardley-beta\ntitle T  %%{init: {a;b}}%%%%{x}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T  %%{init: {a;b}}%%%%{x}%%\n  component A [0.5, 0.5]\n",
   ],
   [
     "railroad title: U+00A0 before a directive that holds a semicolon",
@@ -40825,6 +40784,35 @@ const wardleyRailroadSemicolonExamples: readonly (readonly [
 
 describe("a text of a Wardley map or a railroad diagram that ends with a directive that holds a semicolon", () => {
   it.each(wardleyRailroadSemicolonExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
+ * Each example is an `accTitle:` line of a usecase diagram whose last directive
+ * holds a U+2028: the run before the directives stays as written, and the
+ * spaces and tabs after the last directive are left out (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
+ */
+const usecaseSeparatorExamples: readonly (readonly [string, string, string])[] =
+  [
+    [
+      "usecase accTitle: U+00A0 before a directive that holds a U+2028",
+      "usecase-beta\naccTitle: T\u00a0%%{init: {\u2028}}%%\nactor a\n",
+      "usecase-beta\n  accTitle: T\u00a0%%{init: {\u2028}}%%\n  actor a\n",
+    ],
+    [
+      "usecase accTitle: U+00A0 before a directive that holds a U+2028, two spaces after it",
+      "usecase-beta\naccTitle: T\u00a0%%{init: {\u2028}}%%  \nactor a\n",
+      "usecase-beta\n  accTitle: T\u00a0%%{init: {\u2028}}%%\n  actor a\n",
+    ],
+  ]
+
+describe("a text of a usecase diagram that ends with a directive that holds a U+2028", () => {
+  it.each(usecaseSeparatorExamples)(
     "prints %s",
     async (_name, input, output) => {
       await expectKept(input, output)
