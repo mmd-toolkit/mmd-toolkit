@@ -3556,9 +3556,12 @@ place, and the directive stays as written, so that the second formatting prints
 what the first did. `accTitle: T`, a tab, `%%{x`, a U+2029, `y}%%`, and two
 spaces is printed `accTitle: T %%{x`, a U+2029, and `y}%%`, as `accTitle: T`, a
 tab, `%%{x}%%`, and two spaces is printed `accTitle: T %%{x}%%`. A directive
-that a U+2028 or a U+2029 cuts leaves the rest of its text, `}}%%` for
-`%%{init: {`, a U+2028, and `}}%%`, in the text of the line: the line keeps the
-run before it, and the spaces and tabs after it are left out.
+that a U+2028 or a U+2029 cuts is not removed whole: the next paragraph says how
+mermaid.js reads it. How its line is printed is in
+[Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)
+for a use case diagram, and under Trailing whitespace for
+[ishikawa](./ishikawa.md#trailing-whitespace) and for
+[treeView](./treeview.md#trailing-whitespace).
 
 [test: usecase accTitle: a tab before a closed directive that holds a U+2029,
 two spaces after it] [test: usecase accTitle: U+00A0 before a closed directive

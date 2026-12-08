@@ -3639,9 +3639,15 @@ ishikawa と treeView の節点のテキストでは、持たないものと同�
 `accTitle: T`、タブ、`%%{x`、U+2029、`y}%%`、空白 2 つは、`accTitle: T`、タブ、
 `%%{x}%%`、空白 2 つを `accTitle: T %%{x}%%` と印字するのと同じに、
 `accTitle: T %%{x`、U+2029、`y}%%` と印字します。
-U+2028 か U+2029 が切るディレクティブは、`%%{init: {`、U+2028、
-`}}%%` の `}}%%` を行のテキストに残します。
-その行は、前の連なりを残し、後ろの空白とタブは除きます。
+U+2028 か U+2029 が切るディレクティブは、丸ごとは取り除かれません。
+mermaid.js の読み方は、次の段落にあります。
+その行の印字は、use case 図については、
+[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
+を参照してください。
+ishikawa と treeView については、
+[ishikawa の Trailing whitespace](./ishikawa.ja.md#trailing-whitespace) と、
+[treeView の Trailing whitespace](./treeview.ja.md#trailing-whitespace)
+を参照してください。
 
 [test: usecase accTitle: a tab before a closed directive that holds a U+2029, two spaces after it]
 [test: usecase accTitle: U+00A0 before a closed directive that holds a U+2028, a tab after it]
