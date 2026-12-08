@@ -24,7 +24,8 @@ diagram without it, and every version of mermaid.js that counts rejects
 [The colon after a header](./compatibility.md#the-colon-after-a-header)). An
 empty body stays empty. The empty body has no blank lines under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-`class A{`, two line breaks, and `}` as `class A {}`.
+`class A{`, two line breaks, and `}` as `class A {}` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: treemap/header/stable]
 
@@ -614,10 +615,11 @@ documentation examples use at least twice as often as any other: the examples
 write 64 hexadecimal colors with letters in lower case and none otherwise (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
 `classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. The versions
-that count draw `#ABCDEF` and `#abcdef` the same. A `#` that is no color, such
-as the `#ABC` of `url(#ABC)`, which refers to an element, stays as written.
-Lowercasing the fragment of `url(#ABC)` changes the SVG in every version that
-counts.
+that count draw `#ABCDEF` and `#abcdef` the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
+element, stays as written. Lowercasing the fragment of `url(#ABC)` changes the
+SVG in every version that counts.
 
 [fixture: colors/colors-in-lower-case]
 
@@ -1322,9 +1324,10 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps the other whitespace at the end of a line of
-text, such as a no-break space, as written, and drops it at the end of the last
-line of text.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
 
 [fixture: description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:

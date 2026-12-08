@@ -289,8 +289,9 @@ a run of spaces and tabs there is printed as one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side, as Prettier prints
 `x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form is drawn
-the same in every version that counts. Hidden gaps and global trivia keep their
-protected boundaries.
+the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Hidden gaps and global trivia keep their protected boundaries.
 
 [fixture: eventmodeling/source-references/arrows-touching]
 
@@ -323,7 +324,8 @@ becomes is the form that
 prints `x = a +`, a line break, and `b;` as `x = a + b;`. Preserve hidden forms
 and trivia in their owned gaps, and never qualify a single reference name: a
 reference holds one identifier, and a dot with another segment is rejected in
-every version that counts.
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/data-references/reference-padded]
 
@@ -359,19 +361,20 @@ before it becomes one space, also right after the opening backtick.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side, as Prettier prints
 `x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the touching form is drawn
-the same in every version that counts. A run of spaces and tabs after a comment
-inside the tag becomes one space too, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before the next
-type word as one side of a comment between two things, while the gaps between
-the parts of the tag itself stay tight, whichever whitespace they hold (spaces,
-tabs, a no-break space, U+3000, U+2028, or U+2029). A wide space, a U+2028, or a
-U+2029 (see [Comments](#comments)) before a comment inside the tag, right after
-the opening backtick, after a comment inside the tag, and before and after a
-comment that follows the tag also becomes one space; each of these places has a
-row for a no-break space, U+3000, U+2028, and U+2029. Before a comment,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-for a wide space, as under [Comments](#comments). For a wide space after a
-comment, and for U+2028 and U+2029, one space is printed.
+the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A run of spaces and tabs after a comment inside the tag becomes one space too,
+which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before
+the next type word as one side of a comment between two things, while the gaps
+between the parts of the tag itself stay tight, whichever whitespace they hold
+(spaces, tabs, a no-break space, U+3000, U+2028, or U+2029). A wide space, a
+U+2028, or a U+2029 (see [Comments](#comments)) before a comment inside the tag,
+right after the opening backtick, after a comment inside the tag, and before and
+after a comment that follows the tag also becomes one space; each of these
+places has a row for a no-break space, U+3000, U+2028, and U+2029. Before a
+comment, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+one space for a wide space, as under [Comments](#comments). For a wide space
+after a comment, and for U+2028 and U+2029, one space is printed.
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
 
@@ -718,10 +721,11 @@ boundary columns and use the ordinary one-step body rule. Use spaces even with
 `useTabs`. At `tabWidth: 0`, keep the body as written, since the margin there is
 none, and removing the margin of a later line draws a different diagram in every
 version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A body of one line, and a body none of whose later lines has a margin, is kept
-as written. This does not parse the body into data fields or format it as JSON
-or code; authored indentation differences are not preserved.
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
+a later line at column one against two spaces in). A body of one line, and a
+body none of whose later lines has a margin, is kept as written. This does not
+parse the body into data fields or format it as JSON or code; authored
+indentation differences are not preserved.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -1169,9 +1173,7 @@ as written where they do not all start with `*` (in a block, `    /* x` and
 successors keep their authored boundaries. `eventmodeling`, `%%{{x}}%%` and
 ` accDescr: D` on lines of their own stay, with one space before `accDescr`,
 since every version of mermaid.js that counts rejects the line without that
-space (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A fallback percent comment stays a comment.
+space. A fallback percent comment stays a comment.
 
 Forms at authored body boundaries keep their line through GWT clause and item
 openings too. The header and nested bodies share that decision so moving an item
@@ -1618,12 +1620,10 @@ spaces (see
 Required identifier and common-value padding takes precedence over structural
 indentation. The leading space of ` accDescr: style:#x;` after
 `eventmodeling data D {`, `x` and `}` stays, since every version of mermaid.js
-that counts rejects the line without that space (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep a child body's opening edge on the protected line too, so a second
-formatting cannot split it differently. This grammar has no grammatical
-semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
-does not freeze the whole line.
+that counts rejects the line without that space. Keep a child body's opening
+edge on the protected line too, so a second formatting cannot split it
+differently. This grammar has no grammatical semicolon, so `verbatimStyleLines`
+is false: a `style` or `classDef` word alone does not freeze the whole line.
 
 A line that holds a `;` keeps its statements together, also where the `;` stands
 in the last line of a description block over several lines and a statement
@@ -1844,12 +1844,13 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 ### Quotes
 
 The printer neither adds nor removes quotes. A name has no form in quotes:
-`tf 01 evt "Alpha"` is rejected in every version that counts. A quote in the
-body of the data of a frame, in braces on the line or in a block of a `data`
-declaration, stays because removing it changes the drawing in every version that
-counts; quotes in a title stay as written, and quotes in an accessibility value
-stay because removing them changes the accessible text in every version that
-counts.
+`tf 01 evt "Alpha"` is rejected in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A quote in the body of the data of a frame, in braces on the line or in a block
+of a `data` declaration, stays because removing it changes the drawing in every
+version that counts; quotes in a title stay as written, and quotes in an
+accessibility value stay because removing them changes the accessible text in
+every version that counts.
 
 [fixture: quotes/quotes-as-written]
 

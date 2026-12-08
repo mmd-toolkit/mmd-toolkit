@@ -3726,28 +3726,29 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps the other whitespace at the end of a line of
-text, such as a no-break space, as written, and drops it at the end of the last
-line of text. Rule 1 keeps the line breaks between the lines of text. The
-formatter keeps a run of empty lines and the empty lines at the start and the
-end of the block as written. The whitespace at the end of the last line of text
-is dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. Directives and shared removed
-comment regions keep their complete source, including in a block that contains
-only a directive, and trivia keeps its shared continuation layout. In a block
-holding only a directive,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the directive
-line one level deeper than the opening line, as Prettier prints the lines inside
-a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
-comment lines of a description block one level inside the block, also in a block
-that holds only comment lines, as lines inside a block whose indentation the Db
-does not hold. A separate `}` stands at the level of the `accDescr`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level, as Prettier prints the closing line at the level of the line that opens a
-block: the line that holds the `{` is the statement's line or, where a comment
-or a directive stands before the `{`, a later line at the level of the
-statement. The contents and line breaks of a block that holds a directive are
-kept as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
+run of empty lines and the empty lines at the start and the end of the block as
+written. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Directives and shared removed comment regions keep
+their complete source, including in a block that contains only a directive, and
+trivia keeps its shared continuation layout. In a block holding only a
+directive, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+directive line one level deeper than the opening line, as Prettier prints the
+lines inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the comment lines of a description block one level inside the block, also
+in a block that holds only comment lines, as lines inside a block whose
+indentation the Db does not hold. A separate `}` stands at the level of the
+`accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+closer that level, as Prettier prints the closing line at the level of the line
+that opens a block: the line that holds the `{` is the statement's line or,
+where a comment or a directive stands before the `{`, a later line at the level
+of the statement. The contents and line breaks of a block that holds a directive
+are kept as written.
 
 [fixture: wardley/accessibility/blank-lines-at-the-ends-kept] [fixture:
 wardley/accessibility/blank-line-run-kept] [fixture:
