@@ -1267,7 +1267,7 @@ Db が保ち、図がその空白に依存する所では残します。
 これは [mindmap](./mindmap.ja.md#ノードのテキスト) の区別で、
 データブロックを加え、列の id とカードの id は残します。
 保つ行でも同じです。
-形かデータブロックのあるカードの行と、カードのアイコンの行と クラスの行では、
+形かデータブロックのあるカードの行と、カードのアイコンの行とクラスの行では、
 最後のディレクティブの後の空白とタブを除き、
 各ディレクティブの前の空白とタブの連なりは空白 1 つにして印字します。
 ただし、行のディレクティブのどれかに改行か `;` があるときを除きます。
@@ -1275,7 +1275,7 @@ Db が保ち、図がその空白に依存する所では残します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `A[x]  %%{y}%%  ` は `A[x] %%{y}%%` と、
 `A[x] %%{y}%%  %%{z}%%  ` は `A[x] %%{y}%% %%{z}%%` と、
-カードの クラスの行 `:::c  %%{y}%%  ` は `:::c %%{y}%%` と印字します。
+カードのクラスの行 `:::c  %%{y}%%  ` は `:::c %%{y}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
 空白を 1 つ置き、
@@ -1292,7 +1292,7 @@ U+3000、U+FEFF）か、最後のディレクティブの後のコメントが�
 空白 2 つは、変えません。
 これらの行の最初のディレクティブの前の U+00A0 と U+3000 はそのまま残し、
 最後のディレクティブの後の空白は、そのときも除きます。
-列の行、列のアイコンの行と クラスの行、裸の id のカードの行は、
+列の行、列のアイコンの行とクラスの行、裸の id のカードの行は、
 ディレクティブがあれば書かれたまま残ります。
 形のない列の要素の `id` は、裸の id のカードの `id` と同じく、
 ディレクティブの周りの空白を含むテキストを持つので、それを除くと、
@@ -1319,6 +1319,16 @@ U+3000、U+FEFF）か、最後のディレクティブの後のコメントが�
 [test: kanban icon line: a directive with a semicolon of a card]
 [test: kanban icon line: a directive with a line break of a card]
 [test: kanban class line: a directive with a line break of a card]
+[test: kanban class line: U+3000 before the directive of a card]
+[test: kanban class line: tabs around the directive of a card]
+[test: kanban class line: a directive that touches the text of a card]
+[test: kanban class line: two directives of a card]
+[test: a whitespace character that is no space or tab after the directive of a kanban class line]
+[test: kanban icon line: U+3000 before the directive of a card]
+[test: kanban icon line: tabs around the directive of a card]
+[test: kanban icon line: a directive that touches the text of a card]
+[test: kanban icon line: two directives of a card]
+[test: a whitespace character that is no space or tab after the directive of a kanban icon line]
 [test: a tab after the directive that ends the text of a card]
 [test: a tab before the directive that ends the text of a card]
 [test: spaces before and after the directive that ends the text of a card]
@@ -1755,7 +1765,7 @@ Prettier は、テキストを改行 1 つで終えます。
 改行 1 つでテキストを終えます。
 `S[x] %%{unfinished` と空白 2 つは書かれたまま印字し、その後に改行が来ます。
 `S[x] %%{unfinished` の後に何もないときは変えません。
-形かデータブロックのあるカードの行と、カードのアイコンの行と クラスの行では、
+形かデータブロックのあるカードの行と、カードのアイコンの行とクラスの行では、
 ディレクティブの後の空白とタブを落とし、ほかの空白文字は残し、
 改行 1 つでテキストを終えます。
 `A[x] %%{unfinished` と空白 2 つは `A[x] %%{unfinished` と改行を印字し、
@@ -1765,7 +1775,7 @@ Prettier は、テキストを改行 1 つで終えます。
 Prettier は、テキストを改行 1 つで終えます。
 閉じていないディレクティブがある、最後のカードの行の後の改行も、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-裸の id のカードの行は、列の行と列のアイコンの行と クラスの行と同じく、
+裸の id のカードの行は、列の行と列のアイコンの行とクラスの行と同じく、
 書かれたまま残ります。
 `A`、空白 2 つ、`%%{unfinished`、空白 2 つは、書かれたまま印字し、
 その後に改行が来ます。

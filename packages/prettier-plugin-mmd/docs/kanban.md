@@ -1218,37 +1218,46 @@ directive of a card] [test: kanban icon line: a comment and spaces after the
 directive of a card] [test: kanban icon line: a no-break space before the
 directive of a card] [test: kanban icon line: a directive with a semicolon of a
 card] [test: kanban icon line: a directive with a line break of a card] [test:
-kanban class line: a directive with a line break of a card] [test: a tab after
-the directive that ends the text of a card] [test: a tab before the directive
-that ends the text of a card] [test: spaces before and after the directive that
-ends the text of a card] [test: a no-break space before the directive that ends
-the text of a card] [test: U+3000 before the directive that ends the text of a
-card] [test: a no-break space after the directive that ends the text of a card]
-[test: U+3000 after the directive that ends the text of a card] [test: tabs
-around the directive that ends the bare id of a card] [test: U+2003 after the
-directive that ends the text of a card] [test: U+2002 after the directive that
-ends the text of a card] [test: U+2028 after the directive that ends the text of
-a card] [test: a comment and spaces after the directive of a card] [test: a tab
-after the directive on the line of a column] [test: U+3000 before the first
-directive that ends the text of a card, with spaces after the last] [test: a
-no-break space between two directives that end the text of a card] [test: U+3000
-between two directives that end the text of a card] [test: U+3000 after the last
-of two directives that end the text of a card] [test: U+3000 and spaces after
-the directive of a card] [test: text after the directive of a bare card, with
-spaces at the end] [test: text between two directives of a bare card, with
-spaces at the end] [test: two spaces before the first directive of a bare card
-whose text follows it] [test: spaces after the directive on the line of a column
-with a shape] [test: spaces after the directive on the line of a column with a
-bare id] [test: a whitespace character that is no space or tab after the
-directive that ends the text of a card] [test: kanban: bare-trailing-kept]
-[test: kanban card id: a tab before the shape] [test: kanban card id: a trailing
-directive with U+2028 after its name] [test: kanban card id: a trailing
-directive with a semicolon] [test: kanban card id: a trailing directive with a
-line break] [test: kanban card id: a no-break space before a trailing directive]
-[test: kanban card id: trailing spaces before a comment line and another card]
-[test: kanban card id: trailing spaces without a final line break] [test: kanban
-card id: trailing spaces under a deeply indented column] [test: kanban:
-closed-trailing-trim] [test: kanban: closed-whitespace-trim] [fixture:
+kanban class line: a directive with a line break of a card] [test: kanban class
+line: U+3000 before the directive of a card] [test: kanban class line: tabs
+around the directive of a card] [test: kanban class line: a directive that
+touches the text of a card] [test: kanban class line: two directives of a card]
+[test: a whitespace character that is no space or tab after the directive of a
+kanban class line] [test: kanban icon line: U+3000 before the directive of a
+card] [test: kanban icon line: tabs around the directive of a card] [test:
+kanban icon line: a directive that touches the text of a card] [test: kanban
+icon line: two directives of a card] [test: a whitespace character that is no
+space or tab after the directive of a kanban icon line] [test: a tab after the
+directive that ends the text of a card] [test: a tab before the directive that
+ends the text of a card] [test: spaces before and after the directive that ends
+the text of a card] [test: a no-break space before the directive that ends the
+text of a card] [test: U+3000 before the directive that ends the text of a card]
+[test: a no-break space after the directive that ends the text of a card] [test:
+U+3000 after the directive that ends the text of a card] [test: tabs around the
+directive that ends the bare id of a card] [test: U+2003 after the directive
+that ends the text of a card] [test: U+2002 after the directive that ends the
+text of a card] [test: U+2028 after the directive that ends the text of a card]
+[test: a comment and spaces after the directive of a card] [test: a tab after
+the directive on the line of a column] [test: U+3000 before the first directive
+that ends the text of a card, with spaces after the last] [test: a no-break
+space between two directives that end the text of a card] [test: U+3000 between
+two directives that end the text of a card] [test: U+3000 after the last of two
+directives that end the text of a card] [test: U+3000 and spaces after the
+directive of a card] [test: text after the directive of a bare card, with spaces
+at the end] [test: text between two directives of a bare card, with spaces at
+the end] [test: two spaces before the first directive of a bare card whose text
+follows it] [test: spaces after the directive on the line of a column with a
+shape] [test: spaces after the directive on the line of a column with a bare id]
+[test: a whitespace character that is no space or tab after the directive that
+ends the text of a card] [test: kanban: bare-trailing-kept] [test: kanban card
+id: a tab before the shape] [test: kanban card id: a trailing directive with
+U+2028 after its name] [test: kanban card id: a trailing directive with a
+semicolon] [test: kanban card id: a trailing directive with a line break] [test:
+kanban card id: a no-break space before a trailing directive] [test: kanban card
+id: trailing spaces before a comment line and another card] [test: kanban card
+id: trailing spaces without a final line break] [test: kanban card id: trailing
+spaces under a deeply indented column] [test: kanban: closed-trailing-trim]
+[test: kanban: closed-whitespace-trim] [fixture:
 trailing-whitespace/class-trailing-trim] [fixture:
 trailing-whitespace/lex-after-quoted-spaces] [fixture:
 trailing-whitespace/kept-line-kept]
