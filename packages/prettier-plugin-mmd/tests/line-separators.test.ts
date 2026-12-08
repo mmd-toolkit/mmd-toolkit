@@ -41974,6 +41974,11 @@ const kanbanCardDirectiveExamples: readonly (readonly [
     "kanban\n  S\n    A[x]\u3000%%{x}%%\n",
   ],
   [
+    "a no-break space before the first directive that ends the text of a card, with spaces after the last",
+    "kanban\n  S\n    A[x]\u00a0%%{x}%%  \n",
+    "kanban\n  S\n    A[x]\u00a0%%{x}%%\n",
+  ],
+  [
     "a no-break space between two directives that end the text of a card",
     "kanban\n  S\n    A[x]%%{y}%%\u00a0%%{z}%%  \n",
     "kanban\n  S\n    A[x]%%{y}%%\u00a0%%{z}%%  \n",
@@ -42061,6 +42066,11 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "kanban\n  S\n    A[x] %%{unfinished\u3000\n",
   ],
   [
+    "an open directive on the line of a card followed by two spaces and U+3000",
+    "kanban\n  S\n    A[x] %%{unfinished  \u3000",
+    "kanban\n  S\n    A[x] %%{unfinished  \u3000\n",
+  ],
+  [
     "an open directive on the line of a card followed by U+2003",
     "kanban\n  S\n    A[x] %%{unfinished\u2003",
     "kanban\n  S\n    A[x] %%{unfinished\u2003\n",
@@ -42076,9 +42086,24 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "kanban\n  S\n    A[x] %%{unfinished\n",
   ],
   [
+    "an open directive on the line of a card followed by a line break and U+3000",
+    "kanban\n  S\n    A[x] %%{unfinished\n\u3000",
+    "kanban\n  S\n    A[x] %%{unfinished\n",
+  ],
+  [
     "an open directive on the line of a card followed by U+2028",
     "kanban\n  S\n    A[x] %%{unfinished\u2028",
     "kanban\n  S\n    A[x] %%{unfinished\u2028\n",
+  ],
+  [
+    "an open directive on the line of a card followed by U+2028 and two spaces",
+    "kanban\n  S\n    A[x] %%{unfinished\u2028  ",
+    "kanban\n  S\n    A[x] %%{unfinished\u2028  \n",
+  ],
+  [
+    "an open directive on the line of a card followed by U+2029",
+    "kanban\n  S\n    A[x] %%{unfinished\u2029",
+    "kanban\n  S\n    A[x] %%{unfinished\u2029\n",
   ],
   [
     "an open directive on the line of a card followed by U+0085",
@@ -42089,6 +42114,11 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "an open directive on the line of a card with a bare id and followed by two spaces",
     "kanban\n  S\n    A %%{unfinished  ",
     "kanban\n  S\n    A %%{unfinished  \n",
+  ],
+  [
+    "an open directive on the line of a card with a bare id after two spaces and followed by two spaces",
+    "kanban\n  S\n    A  %%{unfinished  ",
+    "kanban\n  S\n    A  %%{unfinished  \n",
   ],
   [
     "an open directive on the line of a column with a bare id and followed by two spaces",
@@ -42119,6 +42149,11 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "a tab after the directive on the line of a column",
     "kanban\n  A[x] %%{y}%%\u0009\n",
     "kanban\n  A[x] %%{y}%%\u0009\n",
+  ],
+  [
+    "a tab after the directive on the line of a column with a bare id",
+    "kanban\n  S %%{x}%%\t\n    A\n",
+    "kanban\n  S %%{x}%%\t\n    A\n",
   ],
   [
     "U+2003 after the directive that follows a shape of a mindmap node",
@@ -47694,6 +47729,16 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
     "kanban icon line: an open directive of a card followed by U+3000 and two spaces",
     "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u3000  ",
     "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u3000  \n",
+  ],
+  [
+    "kanban icon line: an open directive of a card with nothing after it",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished",
+  ],
+  [
+    "kanban class line: an open directive of a card with nothing after it",
+    "kanban\n  S\n    A\n    :::c %%{unfinished",
+    "kanban\n  S\n    A\n    :::c %%{unfinished",
   ],
 ]
 

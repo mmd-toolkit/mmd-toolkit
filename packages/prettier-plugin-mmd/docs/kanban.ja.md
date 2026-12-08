@@ -1342,7 +1342,9 @@ U+3000、U+FEFF）か、最後のディレクティブの後のコメントが�
 [test: U+2028 after the directive that ends the text of a card]
 [test: a comment and spaces after the directive of a card]
 [test: a tab after the directive on the line of a column]
+[test: a tab after the directive on the line of a column with a bare id]
 [test: U+3000 before the first directive that ends the text of a card, with spaces after the last]
+[test: a no-break space before the first directive that ends the text of a card, with spaces after the last]
 [test: a no-break space between two directives that end the text of a card]
 [test: U+3000 between two directives that end the text of a card]
 [test: U+3000 after the last of two directives that end the text of a card]
@@ -1366,6 +1368,10 @@ U+3000、U+FEFF）か、最後のディレクティブの後のコメントが�
 [fixture: trailing-whitespace/class-trailing-trim]
 [fixture: trailing-whitespace/column-icon-trailing-trim]
 [fixture: trailing-whitespace/column-class-trailing-trim]
+[fixture: trailing-whitespace/card-label-line-end-kept]
+[fixture: trailing-whitespace/column-label-line-end-kept]
+[fixture: trailing-whitespace/icon-line-end-kept]
+[fixture: trailing-whitespace/directive-line-end-kept]
 [fixture: trailing-whitespace/lex-after-quoted-spaces]
 [fixture: trailing-whitespace/kept-line-kept]
 
@@ -1768,15 +1774,22 @@ Prettier は、テキストを改行 1 つで終えます。
 `S[x] %%{unfinished` と空白 2 つは書かれたまま印字し、その後に改行が来ます。
 `S[x] %%{unfinished` の後に何もないときは変えません。
 形かデータブロックのあるカードの行と、カードのアイコンの行とクラスの行では、
-ディレクティブの後の空白とタブを落とし、ほかの空白文字は残し、
+ディレクティブの後の行の残りに、空白でもタブでもない空白文字があるときと、
+ディレクティブが U+2028 か U+2029 で終わるときは、
+その残りを書かれたまま印字します。
+そうでないときは、残りの空白とタブを落とします。
+ディレクティブの後の最初の改行より後は落とします。
+ディレクティブの後に空白があるときと、
+ディレクティブが U+2028 か U+2029 で終わるときは、
 改行 1 つでテキストを終えます。
 `A[x] %%{unfinished` と空白 2 つは `A[x] %%{unfinished` と改行を印字し、
 `A[x] %%{unfinished` と U+00A0 は、U+00A0 とその後の改行を印字し、
 `A[x] %%{unfinished`、U+3000、空白 2 つは、そのまま印字して、
 その後に改行を足します。
 Prettier は、テキストを改行 1 つで終えます。
-閉じていないディレクティブがある、最後のカードの行の後の改行も、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+そのため、この改行は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+そのほかのときは、改行を足しません。
+`A[x] %%{unfinished` の後に何もないときは変えません。
 裸の id のカードの行は、列の行と列のアイコンの行とクラスの行と同じく、
 書かれたまま残ります。
 `A`、空白 2 つ、`%%{unfinished`、空白 2 つは、書かれたまま印字し、
@@ -1866,12 +1879,17 @@ Markdown では、コードフェンスやリスト項目の字下げはホス�
 [test: an open directive on the line of a card followed by a no-break space]
 [test: an open directive on the line of a card followed by U+3000]
 [test: an open directive on the line of a card followed by U+3000 and two spaces]
+[test: an open directive on the line of a card followed by two spaces and U+3000]
 [test: an open directive on the line of a card followed by U+2003]
 [test: an open directive on the line of a card followed by spaces and a line break]
 [test: an open directive on the line of a card followed by a line break and spaces]
+[test: an open directive on the line of a card followed by a line break and U+3000]
 [test: an open directive on the line of a card followed by U+2028]
+[test: an open directive on the line of a card followed by U+2028 and two spaces]
+[test: an open directive on the line of a card followed by U+2029]
 [test: an open directive on the line of a card followed by U+0085]
 [test: an open directive on the line of a card with a bare id and followed by two spaces]
+[test: an open directive on the line of a card with a bare id after two spaces and followed by two spaces]
 [test: kanban class line: an open directive of a card followed by two spaces]
 [test: kanban class line: an open directive of a column followed by two spaces]
 [test: kanban icon line: an open directive of a card followed by two spaces]
@@ -1881,6 +1899,8 @@ Markdown では、コードフェンスやリスト項目の字下げはホス�
 [test: a whitespace character that is no space or tab after an open directive of a kanban class line]
 [test: kanban icon line: an open directive of a card followed by a tab]
 [test: kanban icon line: an open directive of a card followed by U+3000 and two spaces]
+[test: kanban icon line: an open directive of a card with nothing after it]
+[test: kanban class line: an open directive of a card with nothing after it]
 [test: a whitespace character that is no space or tab after an open directive of a kanban icon line]
 [test: an open directive on the line of a column with a bare id and followed by two spaces]
 [test: an open directive on the line of a column and followed by U+2029]
