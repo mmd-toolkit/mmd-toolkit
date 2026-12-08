@@ -820,6 +820,9 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 根を見出しより設定の 1 段深く置きます。
 Prettier がブロックの中の行を印字する形です。
 子は、字下げが親子を決めるので、それより深く立ちます。
+Prettier は YAML の入れ子のマッピングの行を、そのキーより 1 段深く印字します。
+この形に従い、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+子を親より 1 段深く置きます。
 空白の 1 段は `max(1, tabWidth)`、`useTabs` は 1 タブです。
 
 [fixture: treeview/indentation/indent-irregular]
@@ -1505,6 +1508,9 @@ treeView-beta
 
 字下げモードの別行の注釈は、その行を保ち、
 正の前置空白を残して所有ノードに揃えます。
+別行にある根の注釈は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+持ち主の根と同じく見出しより 1 段深く置きます。
+Prettier がブロックの中の行を同じ段に印字する形です。
 罫線モードの枝付き注釈は、所有ノードの行へ、原順で空白 1 個を挟んで寄せます。
 ただし、前に description が無く、間にコメント、ディレクティブ、
 選ばれるセミコロンやコメント領域が無い場合だけです。

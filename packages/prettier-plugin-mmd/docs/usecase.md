@@ -305,8 +305,9 @@ and `classDef` statements of a use case diagram are printed so. A color is a `#`
 and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a style;
 it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-Changing the case of a text that is no color changes the SVG in every version
-that counts.
+A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
+element, stays as written: lowercasing its fragment changes the `fill` that the
+browser computes in every version that counts.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:

@@ -335,8 +335,9 @@ usecase 図の `style`、`classDef` 文のスタイルの色が対象です。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
-色でないテキストの大文字小文字を変えると、
-対象にする版のすべてで SVG が変わります。
+`url(#ABC)` の `#ABC` のように要素を指す、色でない `#` は書かれたままにします。
+断片を小文字にすると、対象にするすべての版で、
+ブラウザーが計算する `fill` が変わります。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]

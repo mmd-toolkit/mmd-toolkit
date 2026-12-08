@@ -353,8 +353,10 @@ kanban
 ラベルの中の空白は、書かれたまま残します。
 空白だけのラベル（`S[ ]`、`A[" "]`）は、
 空白を除くと対象にするどの版も拒否するので残します。
-裸のラベルの両端の空白とタブは落とし、`S[  x  ]` は `S[x]` と印字します。
-mermaid.js はそれらがなくても同じノードを描くからです（詳しくは、
+裸のラベルの両端の空白とタブは落とし、`S[ x ]` は `S[x]` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+角括弧の内側に余白を置かない形を与え、
+mermaid.js はそれらがなくても同じノードを描きます（詳しくは、
 [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
 引用符が文字列の始まりになるのは、開きの直後だけなので、
 `D[ "x" ]` のテキストは、引用符とその両側の空白を含む裸のテキスト `"x"` で、
@@ -1295,14 +1297,18 @@ Prettier は、行末の空白とタブを落とします。
 カードの最後のディレクティブの後の空白とタブを落とす形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 列の行と、裸の id のカードの行は、ディレクティブがあれば書かれたまま残ります。
+形のない列の要素の `id` は、裸の id のカードの `id` と同じく、
+ディレクティブの周りの空白を含むテキストを持つので、それを除くと、
+対象にするどの版でも `id` が変わります。
+`col  %%{init: {}}%%` と空白 2 つの `id` は `col    ` で、
+`col %%{init: {}}%%` の `id` は `col ` です。
 `A[x] %%{y}%%` と空白 2 つ、`A %%{y}%%` と空白 2 つ、タブにした形は、
 変えません。
 カードの行の `A`、空白 2 つ、`%%{y}%%`、空白 2 つも変えません。
-カードの node の `id` が、ディレクティブの両側の空白を持つからです。
 
 [fixture: trailing-whitespace/directives-end-blanks-dropped]
 [fixture: trailing-whitespace/directives-bare-id-kept]
-
+[fixture: trailing-whitespace/column-directive-spaces-kept]
 [test: a tab after the directive that ends the text of a card]
 [test: a tab before the directive that ends the text of a card]
 [test: spaces before and after the directive that ends the text of a card]
@@ -1437,6 +1443,58 @@ mermaid.js は、区切りの後ろのコメント行を、
 [test: kanban: comment-line-then-directive-section]
 [test: kanban: comment-line-then-directive-section-tabs]
 [test: kanban: comment-line-then-directive-section-zero]
+
+列やカードのテキストの終わりにある U+2028 か U+2029 は、
+直後にコメントがあるとき、書かれたままにします。
+コメントはその文字に接したままです（`Todo`、U+2028、`%% c` は、
+そのまま印字します）。
+その文字はテキストの文字で（上に書いたとおり）、
+コメントはその後ろから始まります。
+その位置を空白にすると、mermaid.js は `%% c` をテキストの一部として読み、
+テキストは `Todo %% c` になります。
+改行にすると、その文字がテキストから外れ、テキストは `Todo` になります。
+どちらも、描かれるラベルが、数えるどの版でも変わります。
+コメントは、その行を終える改行までです。
+mermaid.js は、その改行とともにコメントを取り除きます。
+そのため、コメントの後の行は同じテキストに続き、カードにはなりません。
+たとえば `Todo`、U+2028、`%% c`、空白 2 つと `A` の行は、ラベルが `Todo`、
+その文字、空白 2 つ、`A` の、1 つの列です。
+その行は、先頭の空白（ラベルの一部）を含めて、書かれたまま残します。
+その空白をなくすと、描かれるラベルが、数えるどの版でも変わります。
+空白の幅を変えても、描かれるラベルは同じです。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+その文字の後ろに `;` を含むディレクティブがあるときも、
+列やカードの行に書かれたまま残します。
+詳しくは、[行の規則と保つ行](#行の規則と保つ行)を参照してください。
+コメントがあるときは、テキストの終わりと、後ろの行がテキストに続くときで、
+コメントがないときは、テキストの終わりと、後ろにカードが続くときです。
+
+[test: kanban: separator-then-comment-at-end-of-text]
+[test: kanban: paragraph-separator-then-comment-at-end-of-text]
+[test: kanban: card-separator-then-comment-at-end-of-text]
+[test: kanban: card-paragraph-separator-then-comment-at-end-of-text]
+[test: kanban: separator-then-comment-then-next-line]
+[test: kanban: paragraph-separator-then-comment-then-next-line]
+[test: kanban: card-separator-then-comment-then-next-line]
+[test: kanban: card-paragraph-separator-then-comment-then-next-line]
+[test: kanban: separator-then-semicolon-directive-at-end-of-text]
+[test: kanban: paragraph-separator-then-semicolon-directive-at-end-of-text]
+[test: kanban: separator-then-semicolon-directive-and-comment-at-end-of-text]
+[test: kanban: paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text]
+[test: kanban: card-separator-then-semicolon-directive-at-end-of-text]
+[test: kanban: card-paragraph-separator-then-semicolon-directive-at-end-of-text]
+[test: kanban: card-separator-then-semicolon-directive-and-comment-at-end-of-text]
+[test: kanban: card-paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text]
+[test: kanban: separator-then-semicolon-directive-then-card]
+[test: kanban: paragraph-separator-then-semicolon-directive-then-card]
+[test: kanban: separator-then-semicolon-directive-and-comment-then-next-line]
+[test: kanban: paragraph-separator-then-semicolon-directive-and-comment-then-next-line]
+[test: kanban: card-separator-then-semicolon-directive-then-card]
+[test: kanban: card-paragraph-separator-then-semicolon-directive-then-card]
+[test: kanban: card-separator-then-semicolon-directive-and-comment-then-next-line]
+[test: kanban: card-paragraph-separator-then-semicolon-directive-and-comment-then-next-line]
 
 ### セミコロン
 

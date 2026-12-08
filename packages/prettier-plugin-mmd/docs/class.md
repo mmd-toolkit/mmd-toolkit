@@ -1318,9 +1318,10 @@ A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the
 value of a style; it is never shortened, and a text that is no color stays as
 written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The exception for hexadecimal colors changes only their case. Shortening a color
-or changing text that is not a color changes the SVG in every version that
-counts, so those characters stay as written.
+The exception for hexadecimal colors changes only their case. A `#` that is no
+color, such as the `#ABC` of `url(#ABC)`, which refers to an element, stays as
+written: lowercasing its fragment changes the `fill` that the browser computes
+in every version that counts.
 
 [corpus fixture: class/db-style-spaces]
 

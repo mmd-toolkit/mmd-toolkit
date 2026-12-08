@@ -5287,6 +5287,220 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
   )
 })
 
+/**
+ * A U+2028 or U+2029 around a directive that ends the text of a title and of an
+ * `accTitle:` or `accDescr:` line of the Langium types (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same, and A comment line after
+ * U+2028 or U+2029). A radar chart, the representative of the group, holds the
+ * cases: it holds every row of the two tables above with a statement after the
+ * line, and the cases below add the rows with the text ending after the line,
+ * the U+2029 before a directive, and the comment line by what follows it. Every
+ * other type of the group holds one row of each table.
+ */
+const langiumTypesButRadar = titleTypes.filter(
+  ({ group, name }) => group === "langium" && name !== "a radar chart",
+)
+
+describe.each(langiumTypesButRadar)(
+  "a U+2028 before a directive that ends a line of $name",
+  ({ input, output }) => {
+    it("Langium types: a U+2028 between the text and a directive that ends a title, in each type", async () => {
+      await expectKept(
+        input.replace("{title}", "T\u2028%%{x}%%"),
+        output.replace("{title}", "T %%{x}%%"),
+      )
+    })
+  },
+)
+
+describe.each(
+  accessibilityLineTypes.filter(
+    ({ isLangium, name }) => isLangium && name !== "a radar chart",
+  ),
+)(
+  "a U+2028 before a directive that ends a line of $name",
+  ({ input, output }) => {
+    it("Langium types: a U+2028 between the text and a directive that ends an accessibility line, in each type", async () => {
+      await expectKept(
+        input
+          .replace("{line}", "accTitle:")
+          .replace("{title}", "T\u2028%%{x}%%"),
+        output.replace("{line}", "accTitle:").replace("{title}", "T %%{x}%%"),
+      )
+    })
+  },
+)
+
+/** The lines of a Langium type that the two tables of the document give. */
+const radarLines = ["title", "accTitle:", "accDescr:"] as const
+
+/** A character that a test shows by its code point, as `U+2028`. */
+function named(characters: readonly string[]) {
+  return characters.map((separator) => ({
+    code: separator === "\u2028" ? "U+2028" : "U+2029",
+    separator,
+  }))
+}
+
+/** A radar chart whose line stands last in the text, after the rows. */
+function radarLineLast(line: string, written: string, printed: string) {
+  return {
+    input: `radar-beta\naxis a, b\ncurve c{1, 2}\n${line} ${written}\n`,
+    output: `radar-beta\n  axis a, b\n  curve c{1, 2}\n  ${line} ${printed}\n`,
+  }
+}
+
+/** The rows of the two tables of the document, in the form that a line at the end of the text has. */
+const radarEndRows: readonly {
+  readonly name: string
+  readonly written: string
+  readonly printed: string
+  /** A row of the table of titles only: the accessibility table has none like it. */
+  readonly titleOnly?: true
+}[] = [
+  {
+    name: "a radar chart: a U+2028 between the text and a directive that ends a line, with the text ending after it",
+    written: "T\u2028%%{x}%%",
+    printed: "T %%{x}%%",
+  },
+  {
+    name: "a radar chart: a U+2028 and spaces after the last directive of a line, with the text ending after it",
+    written: "T %%{x}%%\u2028  ",
+    printed: "T %%{x}%%\u2028  ",
+  },
+  {
+    name: "a radar chart: a U+2029 and spaces after the last directive of a line, with the text ending after it",
+    written: "T %%{x}%%\u2029  ",
+    printed: "T %%{x}%%\u2029  ",
+  },
+  {
+    name: "a radar chart: a U+2028 after the text of a line, with the text ending after it",
+    written: "T\u2028",
+    printed: "T",
+  },
+  {
+    name: "a radar chart: spaces and a U+2028 after the text of a line, with the text ending after it",
+    written: "T  \u2028",
+    printed: "T",
+  },
+  {
+    name: "a radar chart: a U+2029 after the text of a line, with the text ending after it",
+    written: "T\u2029",
+    printed: "T",
+  },
+  {
+    name: "a radar chart: a U+2028 and spaces after the text of a line, with the text ending after it",
+    written: "T\u2028  ",
+    printed: "T",
+  },
+  {
+    name: "a radar chart: a U+2028 before a directive that is the whole title, with the text ending after it",
+    written: "\u2028%%{x}%%",
+    printed: "%%{x}%%",
+    titleOnly: true,
+  },
+  {
+    name: "a radar chart: a U+2029 before a directive that is the whole title, with the text ending after it",
+    written: "\u2029%%{x}%%",
+    printed: "%%{x}%%",
+    titleOnly: true,
+  },
+]
+
+describe.each(radarLines)("a radar chart with the %s line last", (line) => {
+  it.each(
+    radarEndRows.filter(
+      ({ titleOnly }) => titleOnly !== true || line === "title",
+    ),
+  )("$name", async ({ written, printed }) => {
+    const { input, output } = radarLineLast(line, written, printed)
+    await expectKept(input, output)
+  })
+})
+
+describe("a U+2029 between the text of a title and a directive", () => {
+  it("a radar chart: a U+2029 between the text and a directive that ends a title", async () => {
+    await expectKept(
+      "radar-beta\ntitle T\u2029%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+    )
+  })
+})
+
+/**
+ * A comment after a U+2028 or U+2029 that ends the text of a title, in a radar
+ * chart, by what follows the comment line (docs/compatibility.md, A comment
+ * line after U+2028 or U+2029): at the end of the text, and before a statement
+ * of the text, with and without a `;` in the text, an empty line between them or
+ * none. The title and the lines of a `;` with a U+2028 hold their own cases in
+ * the tests of each type.
+ */
+const radarCommentCases = [
+  {
+    name: "a radar chart: a title, U+2028 or U+2029, a comment, an empty line, and a statement",
+    separators: ["\u2028", "\u2029"],
+    input: (separator: string) =>
+      `radar-beta\ntitle T${separator}%% c\n\naxis a, b\ncurve c{1, 2}\n`,
+    output: () =>
+      "radar-beta\n  title T\n  %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+  },
+  {
+    name: "a radar chart: a title, U+2028 or U+2029, a comment, and a statement with no empty line between",
+    separators: ["\u2028", "\u2029"],
+    input: (separator: string) =>
+      `radar-beta\ntitle T${separator}%% c\naxis a, b\ncurve c{1, 2}\n`,
+    output: (separator: string) =>
+      `radar-beta\n  title T${separator}%% c\naxis a, b\n  curve c{1, 2}\n`,
+  },
+  {
+    name: "a radar chart: a title that ends with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line between",
+    separators: ["\u2028", "\u2029"],
+    input: (separator: string) =>
+      `radar-beta\ntitle T;${separator}%% c\naxis a, b\ncurve c{1, 2}\n`,
+    output: (separator: string) =>
+      `radar-beta\n  title T;${separator}%% c\naxis a, b\n  curve c{1, 2}\n`,
+  },
+  {
+    name: "a radar chart: a title that ends with a `;`, U+2029, a comment, and an empty line",
+    separators: ["\u2029"],
+    input: (separator: string) =>
+      `radar-beta\ntitle T;${separator}%% c\n\naxis a, b\ncurve c{1, 2}\n`,
+    output: (separator: string) =>
+      `radar-beta\n  title T;${separator}%% c\n\n  axis a, b\n  curve c{1, 2}\n`,
+  },
+  {
+    name: "a radar chart: a title that ends with a `;`, U+2029, and a comment at the end of the text",
+    separators: ["\u2029"],
+    input: (separator: string) =>
+      `radar-beta\naxis a, b\ncurve c{1, 2}\ntitle T;${separator}%% c\n`,
+    output: (separator: string) =>
+      `radar-beta\n  axis a, b\n  curve c{1, 2}\n  title T;${separator}%% c\n`,
+  },
+]
+
+describe.each(radarCommentCases)("$name", ({ separators, input, output }) => {
+  it.each(named(separators))("with $code", async ({ separator }) => {
+    await expectKept(input(separator), output(separator))
+  })
+})
+
+/** A comment after a U+2028 or U+2029 that ends a line, at the end of the text. */
+const radarCommentEndCase = {
+  name: "a radar chart: a U+2028 or U+2029 before a comment at the end of the text, after a title or an accessibility line",
+}
+
+describe.each(radarLines)("a radar chart with the %s line", (line) => {
+  it.each(named(["\u2028", "\u2029"]))(
+    `${radarCommentEndCase.name}: ${line}, $code`,
+    async ({ separator }) => {
+      await expectKept(
+        `radar-beta\naxis a, b\ncurve c{1, 2}\n${line} T${separator}%% c\n`,
+        `radar-beta\n  axis a, b\n  curve c{1, 2}\n  ${line} T\n  %% c\n`,
+      )
+    },
+  )
+})
+
 /** The text without the spaces and tabs at its end. */
 function withoutSpacesAndTabsAtTheEnd(text: string): string {
   let end = text.length

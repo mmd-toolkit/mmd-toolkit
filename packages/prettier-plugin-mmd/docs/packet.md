@@ -118,10 +118,12 @@ alone: `3-3` is `3`, since mermaid.js reads both the same and the examples in
 its documentation write the position alone 7 times against none of the range
 with equal ends (see
 [Spellings that are drawn the same](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
-A range with something other than whitespace and the `-` between its ends stays
-as written.
+A range with something other than whitespace and the `-` between its ends, a
+hidden YAML block for example, stays as written.
 
-[fixture: packet/block-forms-and-order/equal-range-single]
+[fixture: packet/block-forms-and-order/equal-range-single] [fixture:
+packet/block-forms-and-order/equal-range-yaml-between-ends-kept] [fixture:
+packet/block-forms-and-order/equal-range-yaml-after-single]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
 Never merge or reconstruct statements: deleting empty assignments changes the
