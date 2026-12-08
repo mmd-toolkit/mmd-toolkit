@@ -1680,8 +1680,8 @@ units that lacks its final LF is the first case: the LF makes it 50001 units,
 and mermaid.js keeps the comment-looking text of the label at 50000 units and
 drops it at 50001. The other is a text of 50003 units that ends with three
 spaces: without them it has 50000 units, and the label keeps its comment-looking
-text where the written text drops it. 12.0.0 and 12.3.0 draw other text and
-geometry in both (see
+text where the written text drops it. Every version that counts draws other text
+and geometry in both (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Never remove authored comments to meet the limit. Frontmatter remains eligible
 for guarded YAML formatting; configured CR/LF conversion remains shared. An
@@ -2564,9 +2564,9 @@ form with a space between them (see
 [fixture: click-statements/blank-call-then-href-kept]
 
 An erased empty description block, empty markdown string, or empty string stays
-touching the word or the string that follows it: `click A accDescr {}href "/u"`,
-`click A "``"href "/u"`, and `click A href """/u"` are not changed, since 12.0.0
-and 12.3.0 reject the form with a space between them (see
+touching the `href` or the URL that follows it: `click A accDescr {}href "/u"`,
+`click A "``"href "/u"`, and `click A href """/u"` are not changed, since every
+version that counts rejects the form with a space between them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: click-statements/empty-description-then-href-kept] [fixture:
