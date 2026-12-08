@@ -1364,6 +1364,8 @@ U+3000、U+FEFF）か、最後のディレクティブの後のコメントが�
 [test: kanban card id: trailing spaces under a deeply indented column]
 [test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
 [fixture: trailing-whitespace/class-trailing-trim]
+[fixture: trailing-whitespace/column-icon-trailing-trim]
+[fixture: trailing-whitespace/column-class-trailing-trim]
 [fixture: trailing-whitespace/lex-after-quoted-spaces]
 [fixture: trailing-whitespace/kept-line-kept]
 
