@@ -662,20 +662,25 @@ or is drawn differently by one of them. Three such cases are:
 - the direction of the header of a flowchart that has a subgraph (`TB` and
   `TD`), which some of them draw differently.
 
-A case that only some of these versions need has a row in
+Every such case has a row in
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and the row names the versions that the form is kept for, the pinned version
-among them where it needs the form too. A case that every one of these versions
-needs has no row: the document of its diagram type says that every version that
-counts rejects the form that would be printed or draws it differently. A form
-that the pinned version itself rejects or draws differently stays whatever the
-other versions are. The versions that a form is kept for are named in that table
-only: the document of a diagram type gives the reason and points to the row, or
-says "every version that counts". A record of a check may say with how many
-versions, and with which, a text was drawn, since nothing changes there when a
-version stops counting. When the pinned version is raised and none of the
-versions of a row counts any longer, the rule is taken out, and the form is the
-one that the rules above give.
+among them where it needs the form too. A form that the pinned version itself
+rejects or draws differently stays whatever the other versions are. A sentence
+that gives the reason names no version: it says "every version that counts" or
+"some of the versions that count" and points to the row, so that the versions
+are written in one place. The row names the versions also where every version
+that counts needs the form. A sentence that says that every version that counts
+reads and draws two forms the same, which is why a form is printed alike, points
+in the same way to a record of the drawing, and the record names each version
+that the text was drawn in. Without the names, a version that begins to count
+when the pinned version is raised would join such a claim without having drawn
+the text, and nothing would show which claims to check again. When the pinned
+version is raised and none of the versions of a row counts any longer, the rule
+is taken out, and the form is the one that the rules above give. A record that
+lacks a version that counts now is drawn again in that version before its names
+change; where that version draws the two forms differently, the form is kept as
+written and gets a row.
 
 A version that reads the written form but stops with an error when it draws it,
 and draws the form that would be printed, does not count for that form. The
