@@ -1604,12 +1604,12 @@ spaces, and tabs included. A treemap whose line no `;` ends keeps the form
 feeds, drops the spaces and tabs after the last such character, and prints a run
 of them before it as one space; the whitespace after a directive stays as
 written. The figure is the same without the character for a block diagram, a
-state diagram, and the `style` of an agentflow diagram, where 12.0.0 and 12.3.0
-draw the same figure without any whitespace at the end, a U+2028 and a U+2029
-included, and a requirement, a use case, a Venn diagram, and a quadrant chart
-reject the text with the character and accept the text without it, so there the
-character is removed, as the formatter formats other text that mermaid.js
-rejects.
+state diagram, and the `style` of an agentflow diagram, so there the character
+is removed. 12.0.0 and 12.3.0 drew the same figure of an agentflow `style`
+without any whitespace at the end, a U+2028 and a U+2029 included. A
+requirement, a use case, a Venn diagram, and a quadrant chart reject the text
+with the character and accept the text without it, so there the character is
+removed too, as the formatter formats other text that mermaid.js rejects.
 
 [test: keeps whitespace other than a space and a tab at the end of a style]
 [test: keeps a vertical tab and a form feed at the end of the classDef of an ER
@@ -2296,12 +2296,12 @@ U+2029, among them a no-break space, U+3000, and U+2003, is printed as one space
 by the Langium types but a pie chart (`T\u3000%% c` is printed `T %% c` in a
 radar chart), and stays as written in a quadrant chart, a Gantt chart, a user
 journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram. The
-Db of 12.3.0 and the drawing of every version that counts are the same with the
-one space of the Langium types, since these types end the title before the
-comment and lose the whitespace at its end (a radar chart has the title `T` for
-`T`, a form feed, and `%% c`, and for `T %% c`). A pie chart stays as written,
-since some of the versions that count read the `%%` and what follows as part of
-the title and draw other text with one space (see
+Db of the pinned version and the drawing of every version that counts are the
+same with the one space of the Langium types, since these types end the title
+before the comment and lose the whitespace at its end (a radar chart has the
+title `T` for `T`, a form feed, and `%% c`, and for `T %% c`). A pie chart stays
+as written, since some of the versions that count read the `%%` and what follows
+as part of the title and draw other text with one space (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The other seven types read the `%%` and what follows as part of the title, so
 the character is in the Db (the title is `T`, a form feed, and `%% c`), no kind
@@ -2675,18 +2675,18 @@ and so does each later line of a comment, or of a directive and a comment:
 mermaid.js removes the region with the line break that ends it, so the line
 after it goes on the line of the title. A pie chart reads `"a": 1` after
 `title`, a space, a U+2028, a space, `%%{x}%%%% c`, and a line break as the
-title (the Db of 12.3.0 has the title `"a": 1` and no slice), and with the
-directive and the comment on a line of their own it reads no title and the slice
-`a`. A radar chart, a treeView, and a quadrant chart change in the same way. In
-a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram,
-and a C4 diagram the text is the title in both forms, and `moved` takes the
-U+2028 out of it (`\u2028A->>B: x` and `  A->>B: x` in a sequence diagram).
-Moving the directive and comment to a line of their own changes the drawing of
-the pie chart in every version that counts; it changes the radar chart in every
-version that counts, and the treeView in some of the versions that count; it
-changes the quadrant chart, the Gantt chart, the user journey, and the timeline
-in every version that counts, and the sequence diagram in some of the versions
-that count (see
+title (the Db of the pinned version has the title `"a": 1` and no slice), and
+with the directive and the comment on a line of their own it reads no title and
+the slice `a`. A radar chart, a treeView, and a quadrant chart change in the
+same way. In a Gantt chart, a user journey, a timeline, a sequence diagram, a
+Venn diagram, and a C4 diagram the text is the title in both forms, and `moved`
+takes the U+2028 out of it (`\u2028A->>B: x` and `  A->>B: x` in a sequence
+diagram). Moving the directive and comment to a line of their own changes the
+drawing of the pie chart in every version that counts; it changes the radar
+chart in every version that counts, and the treeView in some of the versions
+that count; it changes the quadrant chart, the Gantt chart, the user journey,
+and the timeline in every version that counts, and the sequence diagram in some
+of the versions that count (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The Venn diagram and the C4 diagram keep the directive and comment as written.
 
@@ -2757,11 +2757,12 @@ printed with one space before each by the Langium types.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form: a
 directive after something on its line is a block comment, Prettier prints
 `x = a /*c*/ /*d*/` as `x = a; /*c*/ /*d*/` and `x = 1;   // c` as
-`x = 1; // c`, and the Db of 12.3.0 and the drawing of every version that counts
-are the same (a radar chart has the title `T` for both). The other types read
-the `%%` after the text as part of the title, so the spaces before the
-directives and the comment are spaces of the text, and the Db of 12.3.0 holds
-them: the written title has `T`, six spaces, and `%% c`. The section
+`x = 1; // c`, and the Db of the pinned version and the drawing of every version
+that counts are the same (a radar chart has the title `T` for both). The other
+types read the `%%` after the text as part of the title, so the spaces before
+the directives and the comment are spaces of the text, and the Db of the pinned
+version holds them: the written title has `T`, six spaces, and `%% c`. The
+section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
 written, and the check of the formatter does not restore the runs of such a
@@ -2799,8 +2800,8 @@ title covers the change. The Langium types, a Venn diagram, and a C4 diagram
 keep it as written. The runs before the directive and before the comment stay in
 the types that read the comment as text of the title (a quadrant chart, a Gantt
 chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4
-diagram). The Db of 12.3.0 holds them. The Langium types print one space before
-each, as rule 1 gives it.
+diagram). The Db of the pinned version holds them. The Langium types print one
+space before each, as rule 1 gives it.
 
 A U+2028 or U+2029 at the end of a title with no directive, with the spaces
 before it, is left out by the Langium types and a quadrant chart and stays in
@@ -2819,12 +2820,12 @@ one space before a comment after something on its line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of the
 Langium types for two directives and a comment after the text
 (`T  %%{x}%%  %%{y}%%  %% c`), as it gives it for a title: the value is `T` in
-the Db of 12.3.0 and in the drawing of every version that counts either way (a
-radar chart). A U+3000 before a comment (`T\u3000%% c`) is printed as one space
-by the Langium types but a pie chart and a gitGraph, the Db and the drawing
-being the same. The last column leaves `T  %%{x}%%  %%{y}%%  %% c` as written in
-both lines. The value holds the spaces before the `%%` (`T`, six spaces, and
-`%% c`). The section
+the Db of the pinned version and in the drawing of every version that counts
+either way (a radar chart). A U+3000 before a comment (`T\u3000%% c`) is printed
+as one space by the Langium types but a pie chart and a gitGraph, the Db and the
+drawing being the same. The last column leaves `T  %%{x}%%  %%{y}%%  %% c` as
+written in both lines. The value holds the spaces before the `%%` (`T`, six
+spaces, and `%% c`). The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
 written. The runs are kept as written. The runs of an `accTitle:` line stay as
@@ -2852,24 +2853,25 @@ in the last rows of the table: the types of the last column print `%%{x}%%%% c`,
 and the Langium types keep the line as written, the written and the printed
 forms being drawn the same in every version that counts. In a quadrant chart, a
 Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram,
-the Db of 12.3.0 and the drawing are the same with and without a no-break space,
-U+3000, U+2003, U+2028, or U+2029 at the start or at the end of the value of
-these lines, once the directives are removed, whereas the same characters at the
-ends of the `title` of a Gantt chart, a user journey, a timeline, a sequence
-diagram, and a C4 diagram change the Db and the drawing (a form feed at the end
-of the `title` of a user journey, a timeline, a sequence diagram, or a C4
-diagram changes the Db and not the drawing, as above), so the last column leaves
-them out at the end where the title of the same type keeps them. At the start, a
-quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram,
-and a C4 diagram leave out every such character but a U+2028 and a U+2029, which
-stay (`\u2028T` and `\u2029T` in the table). The `accTitle:` line of a pie chart
-and of a gitGraph stays as written in the rows with a comment that stands after
-the text or after a directive, after two directives, or after a tab
-(`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`, `T  %% c  `, `T`, a
-no-break space, `%%{x}%%%% c`, `T  %%{x}%%  %%{y}%%  %% c`, and `T`, a tab,
-U+3000, U+2003, a vertical tab, a form feed, or U+FEFF, `%% c`), since some of
-the versions that count read the `%%` and what follows as part of the title and
-draw other text for the form of the column (see the pie and gitGraph row of
+the Db of the pinned version and the drawing are the same with and without a
+no-break space, U+3000, U+2003, U+2028, or U+2029 at the start or at the end of
+the value of these lines, once the directives are removed, whereas the same
+characters at the ends of the `title` of a Gantt chart, a user journey, a
+timeline, a sequence diagram, and a C4 diagram change the Db and the drawing (a
+form feed at the end of the `title` of a user journey, a timeline, a sequence
+diagram, or a C4 diagram changes the Db and not the drawing, as above), so the
+last column leaves them out at the end where the title of the same type keeps
+them. At the start, a quadrant chart, a Gantt chart, a user journey, a timeline,
+a sequence diagram, and a C4 diagram leave out every such character but a U+2028
+and a U+2029, which stay (`\u2028T` and `\u2029T` in the table). The `accTitle:`
+line of a pie chart and of a gitGraph stays as written in the rows with a
+comment that stands after the text or after a directive, after two directives,
+or after a tab (`T  %%{x}%%  %% c  `, `T`, a no-break space, `%% c`,
+`T  %% c  `, `T`, a no-break space, `%%{x}%%%% c`, `T  %%{x}%%  %%{y}%%  %% c`,
+and `T`, a tab, U+3000, U+2003, a vertical tab, a form feed, or U+FEFF, `%% c`),
+since some of the versions that count read the `%%` and what follows as part of
+the title and draw other text for the form of the column (see the pie and
+gitGraph row of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and [Accessibility lines](./pie.md#accessibility-lines)).
 

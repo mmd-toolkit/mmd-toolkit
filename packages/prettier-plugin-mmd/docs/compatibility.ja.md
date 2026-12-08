@@ -335,7 +335,7 @@ ELK の配置のパッケージのどのリリースも、
 | [C4](./c4.ja.md#空の説明ブロック)                                                                                                     | `accDescr {`、改行、コメント行                                                                                                                         | コメントを `{` の行に置く形                                               | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                  | [fixture: c4/empty-description-blocks/empty-comment-only]                                                                                                                             |
 | [C4](./c4.ja.md#コメント)                                                                                                             | 文の行の末尾コメント、U+2028、コメント                                                                                                                 | 最初のコメントを自分の行に置く形                                          | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                  | [test: c4: overlapping-comment-fragments]                                                                                                                                             |
 | [block](./block.ja.md#columns-と-space)                                                                                               | `space:2`                                                                                                                                              | `space: 2`                                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は `space: 2` を拒否する                                                              | [fixture: block/columns-and-space/space-width-touching]                                                                                                                               |
-| [block](./block.ja.md#スタイル)                                                                                                       | `class A,B c1`                                                                                                                                         | `class A, B c1`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は class の描画が違い、12.3.0 の Db は `B` の `classes` が変わる                      | [fixture: block/styles/class-ids-as-written]                                                                                                                                          |
+| [block](./block.ja.md#スタイル)                                                                                                       | `class A,B c1`                                                                                                                                         | `class A, B c1`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は class の描画が違い、固定した版の Db は `B` の `classes` が変わる                   | [fixture: block/styles/class-ids-as-written]                                                                                                                                          |
 | [block](./block.ja.md#スタイル)                                                                                                       | block arrow でないノードの `style A color :red` を `style A color : red` と印字                                                                        | `style A color: red`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、`color:` か `text-align:` で始まるスタイルからラベルの色と配置を取る                                     | [fixture: block/styles/style-color-plain-node-kept]                                                                                                                                   |
 | [requirement](./requirement.ja.md#複数行の文)                                                                                         | `a -`、空白 2 つ、改行、ディレクティブの行、`satisfies -> b`                                                                                           | 空白のない `a -`                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                  | [fixture: requirement/multi-line-statements/relation-dash-space-kept]                                                                                                                 |
 | [requirement](./requirement.ja.md#スタイルとクラス)                                                                                   | `class r`、改行、`style-word` でない名前（`c d`、`c.d`、`c#d`）                                                                                        | `class r c d`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                      | [fixture: requirement/styles-and-classes/class-over-lines-kept]                                                                                                                       |
@@ -1655,7 +1655,7 @@ class 図、flowchart、agentflow 図は、そのとき行を、改ページ、�
 block 図、state 図の `style` と `classDef` と、agentflow 図の `style` は、
 その文字がなくても図が同じなので、取り除きます。
 agentflow 図の `style` では、12.0.0 と 12.3.0 が、U+2028 と U+2029 も含め、
-末尾のどの空白がなくても同じ図を描きます。
+末尾のどの空白がなくても同じ図を描きました。
 requirement 図、use case 図、Venn 図、象限チャートは、
 文字のあるテキストを拒否し、ないテキストを受理するので、
 mermaid.js が拒否するほかのテキストと同じく、文字を取り除きます。
@@ -2388,7 +2388,8 @@ U+3000、U+2003 など）は、
 pie 図を除く Langium の型では空白 1 つにして印字し（radar 図で `T\u3000%% c` は
 `T %% c`）、quadrant、Gantt、user journey、timeline、sequence、Venn、
 C4 の図では書かれたままにします。
-Langium の型の空白 1 つでも、12.3.0 の Db も、対象にするどの版の描画も同じです。
+Langium の型の空白 1 つでも、固定した版の Db も、
+対象にするどの版の描画も同じです。
 これらの型はタイトルをコメントの前で終えて、
 その末尾の空白を落とすからです（radar 図は、`T`、フォームフィード、
 `%% c` でも `T %% c` でも、title は `T` です）。
@@ -2779,8 +2780,8 @@ U+2028 の後のディレクティブとコメントは、
 mermaid.js は領域を、それを終える改行ごと除くので、
 その後の行はタイトルの行に続きます。
 pie 図は、`title`、空白、U+2028、空白、`%%{x}%%%% c`、改行、
-`"a": 1` の `"a": 1` をタイトルとして読みます（12.3.0 の Db は title が `"a": 1`
-で、スライスがありません）。
+`"a": 1` の `"a": 1` をタイトルとして読みます（固定した版の Db は title が
+`"a": 1` で、スライスがありません）。
 ディレクティブとコメントを別の行に置くと、title はなく、
 スライス `a` ができます。
 radar、treeView、quadrant の図も同じように変わります。
@@ -2872,11 +2873,11 @@ Langium の型ではそれぞれの前に空白 1 つを置いて印字します
 行の中の何かの後ろのディレクティブはブロックコメントで、
 Prettier は `x = a /*c*/ /*d*/` を `x = a; /*c*/ /*d*/` と、
 `x = 1;   // c` を `x = 1; // c` と印字します。
-12.3.0 の Db も、対象にするどの版の描画も同じです（radar 図は、
+固定した版の Db も、対象にするどの版の描画も同じです（radar 図は、
 どちらの形でも title は `T` です）。
 ほかの型は、テキストの後の `%%` をタイトルの一部として読むので、
 ディレクティブとコメントの前の空白はテキストの空白で、
-12.3.0 の Db がそれを持ちます。
+固定した版の Db がそれを持ちます。
 書かれたタイトルは `T`、空白 6 つ、`%% c` です。
 [テキスト中の空白の連続](#同じに描かれるテキスト中の空白の連なり)の節は、
 ディレクティブやコメントを中に持つテキストを、
@@ -2907,7 +2908,7 @@ Langium の型、Venn、C4 は書かれたまま残します。
 ディレクティブの前とコメントの前の連続は、
 コメントをタイトルのテキストとして読む型（quadrant、Gantt、user journey、
 timeline、sequence、Venn、C4 の図）では残ります。
-12.3.0 の Db はそれを持ちます。
+固定した版の Db はそれを持ちます。
 Langium の型は、規則 1 のとおり、それぞれの前に空白 1 つを置いて印字します。
 
 ディレクティブのないタイトルの末尾の U+2028 か U+2029 は、その前の空白と一緒に、
@@ -2928,7 +2929,7 @@ Langium の型は最初の表と同じ形ですが、値の先頭のディレク
 テキストの後のディレクティブ 2 つとコメント（`T  %%{x}%%  %%{y}%%  %% c`）の
 Langium の型の形は、
 タイトルと同じく[規則 1](./printed-form.ja.md#1-記号の横の空白)が与え、
-どちらの形でも、値は 12.3.0 の Db でも、
+どちらの形でも、値は固定した版の Db でも、
 対象にするどの版の描画でも `T` です（radar 図）。
 コメントの前の U+3000（`T\u3000%% c`）は、
 pie 図と gitGraph を除く Langium の型が空白 1 つにして印字します。
@@ -2968,7 +2969,7 @@ C4 では、ディレクティブだけの `accTitle:` の行は `accTitle` を�
 quadrant、Gantt、user journey、timeline、sequence、C4 の図では、
 これらの行の値の先頭か末尾に、改行しない空白、U+3000、U+2003、U+2028、
 U+2029 があってもなくても、
-ディレクティブを除いた後の 12.3.0 の Db も描画も同じです。
+ディレクティブを除いた後の固定した版の Db も描画も同じです。
 Gantt、user journey、timeline、sequence、C4 の `title` の両端では、
 同じ文字の有無で Db も描画も変わります（user journey、timeline、sequence、
 C4 の title の末尾のフォームフィードは、Db を変えますが、描画は変えません）。
