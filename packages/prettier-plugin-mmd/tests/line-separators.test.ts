@@ -47530,3 +47530,50 @@ describe("the blanks in the id of a kanban card", () => {
     await expectKept(input, output)
   })
 })
+
+/** The directives on the class line of a card or a column (docs/kanban.md, Trailing whitespace and Final newline). */
+const kanbanClassLineDirectiveExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "kanban class line: U+3000 and spaces after the directive of a card",
+    "kanban\n  S\n    A\n    :::c  %%{wrap}%%\u3000  \n",
+    "kanban\n  S\n    A\n    :::c  %%{wrap}%%\u3000  \n",
+  ],
+  [
+    "kanban class line: a comment and spaces after the directive of a card",
+    "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %% c  \n",
+    "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %% c  \n",
+  ],
+  [
+    "kanban class line: a no-break space before the directive of a card",
+    "kanban\n  S\n    A\n    :::c\u00a0%%{wrap}%%  \n",
+    "kanban\n  S\n    A\n    :::c\u00a0%%{wrap}%%\n",
+  ],
+  [
+    "kanban class line: a directive with a semicolon of a card",
+    "kanban\n  S\n    A\n    :::c  %%{init: {a;b}}%%  \n",
+    "kanban\n  S\n    A\n    :::c  %%{init: {a;b}}%%  \n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by two spaces",
+    "kanban\n  S\n    A\n    :::c %%{unfinished  ",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
+  ],
+  [
+    "kanban class line: an open directive of a column followed by two spaces",
+    "kanban\n  S\n  :::c %%{unfinished  ",
+    "kanban\n  S\n  :::c %%{unfinished  \n",
+  ],
+]
+
+describe("the directives on the class line of a card or a column of a kanban board", () => {
+  it.each(kanbanClassLineDirectiveExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})

@@ -1830,15 +1830,15 @@ journey, except that a task whose description holds a directive stays as written
 state alias. Trailing directives in [mindmap](./mindmap.md#directives) nodes
 print with one space where spaces or tabs preceded them and keep touching where
 none did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards
-that have a shape or a data block.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
-and tabs after the last directive, as at other line ends. The runs of spaces and
-tabs inside a date format or an axis format stay as written before the
-directives as they do without them; the runs inside the value of an `accTitle:`
-line stay as written, since the browser shows the title as a tooltip with the
-runs in it: every version that counts draws them so in a Gantt chart, a user
-journey, a quadrant chart, a sequence diagram, and a use case diagram, and some
-of the versions that count draw them so in a pie chart and a gitGraph (see
+that have a shape or a data block, and of the icon line and the class line of a
+card. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the
+spaces and tabs after the last directive, as at other line ends. The runs of
+spaces and tabs inside a date format or an axis format stay as written before
+the directives as they do without them; the runs inside the value of an
+`accTitle:` line stay as written, since the browser shows the title as a tooltip
+with the runs in it: every version that counts draws them so in a Gantt chart, a
+user journey, a quadrant chart, a sequence diagram, and a use case diagram, and
+some of the versions that count draw them so in a pie chart and a gitGraph (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A whitespace character that is no space or tab, such as U+00A0 or U+3000, that
 stands before the last directive that ends the text is printed as one space in
