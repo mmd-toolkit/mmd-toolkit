@@ -1895,9 +1895,11 @@ a fence stay written under the existing guards. YAML nesting uses a positive
 minimum indentation even at width zero. At `tabWidth: 0` every version of
 mermaid.js that counts rejects a block scalar without indentation, and draws the
 diagram differently when a nested `config` value is no longer nested (see
-[Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-retain the complete prefix through the header: promoting native YAML or
-DIRECTIVE into real frontmatter/configuration can change acceptance.
+[Frontmatter](./compatibility.md#frontmatter) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+If textBeforeHeader is present, retain the complete prefix through the header:
+promoting native YAML or DIRECTIVE into real frontmatter/configuration can
+change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/safe-real-yaml]
 

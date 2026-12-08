@@ -402,8 +402,8 @@ In the native metadata, a key in quotes and the scalar of a property but `icon`
 are printed without quotes where they are such a word (`"type": "hollow"` is
 printed `type: hollow`), and the scalar of `icon` is printed in quotes where it
 is such a word (`icon: user` is printed `icon: "user"`). A scalar that is not a
-word, such as `"fa:user"`, stays. A scalar such as `"fa:user"` keeps its quotes
-because removing them is rejected in every version that counts.
+word, such as `"fa:user"`, stays: mermaid.js rejects `fa:user` without its
+quotes.
 
 [fixture: quotes/metadata]
 

@@ -220,12 +220,13 @@ block stands at the level of the line that opens it.
 
 The statements of an eventmodeling diagram stand at column one, and not one
 level deeper than its header. Every version of mermaid.js that counts rejects
-the `}` that closes a `data` or a `note` block indented, so that `}` stands at
-column one; with the statements one level deeper, it would stand to the left of
-the line that opens its block. At column one, each `}` stands at the column of
-the line that opens its block, as the closing line does in this row. This form
-corrects the form of this row, as AGENTS.md (item 4) says of a rule whose form
-reads worse than another form that draws the same (see
+the `}` that closes a `data` or a `note` block indented (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so that `}` stands at column one; with the statements one level deeper, it would
+stand to the left of the line that opens its block. At column one, each `}`
+stands at the column of the line that opens its block, as the closing line does
+in this row. This form corrects the form of this row, as AGENTS.md (item 4) says
+of a rule whose form reads worse than another form that draws the same (see
 [Indentation](./eventmodeling.md#indentation)).
 
 The whitespace at the end of a line of text of a description block of a timeline

@@ -632,7 +632,9 @@ no line form on the next physical line, even across blanks/comments/directives,
 and the oldest version that counts reads the statement after an empty
 `accTitle:` or `accDescr:` as its value, so that statement and the whitespace
 before a `%%` or a `%%{}%%` after an `accTitle` value stay as written (see
-[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end));
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 colon-form braces stay line text. These choices compact equivalent outer
 whitespace without changing the description text or lexical ownership.
 

@@ -6107,7 +6107,8 @@ flowchart/direction/statement-values-kept]
 The `TB` in the header of a flowchart is printed `TD`, as the examples use `TD`
 58 times against 4. It stays `TB` where a subgraph that no link joins to the
 outside makes some version that counts draw `TB` and `TD` differently (see
-[Direction](./flowchart.md#direction)).
+[Direction](./flowchart.md#direction) and
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: flowchart/direction/header-tb-without-subgraph] [fixture:
 flowchart/direction/header-tb-unlinked-subgraph-kept] [fixture:
@@ -6263,10 +6264,10 @@ between the header and the colon of a cynefin diagram] [test: a space before the
 colon after a directive of a cynefin diagram] [test: a space before the colon of
 a cynefin diagram]
 
-A treemap header takes no colon. Every version that counts rejects `treemap:`
-and `treemap-beta:`, and reads and draws the header without the colon. The
-examples write the header without the colon 8 times and with it never, so
-[rule 3](./printed-form.md#3-a-spelling) gives the header without it.
+A treemap header takes no colon: mermaid.js rejects `treemap:` and
+`treemap-beta:`. The examples write the header without the colon 8 times and
+with it never, so [rule 3](./printed-form.md#3-a-spelling) gives the header
+without it.
 
 [corpus fixture: treemap/header-colon] [corpus fixture:
 treemap/header-colon-beta]
@@ -6678,7 +6679,7 @@ block holds, or would not be read as the block is:
   [Lines that hold a `;`](#lines-that-hold-a-): a C4 line that holds a block
   beside an empty block is such a line). The printer writes such a block with
   the colon only where it stands on one line and its line does not keep its
-  statements together, because in a flowchart every version that counts reads
+  statements together, because in a flowchart mermaid.js reads
   `accDescr: %%{init: {}}%%a;b A` as the description `a;b A` with no vertex `A`,
   where `accDescr { %%{init: {}}%% a;b } A` has description `a;b` and vertex
   `A`; elsewhere it prints the block as a block, and a second pass changes
@@ -6692,9 +6693,10 @@ block holds, or would not be read as the block is:
 - A comment follows the `}` on its line, in an agentflow, C4, Gantt, user
   journey, quadrant, requirement, sequence, state, timeline, or XY chart
   diagram, in a class diagram where the block is the last statement, or, for the
-  oldest version that counts, in a pie chart or a gitGraph. These diagram types
-  take the `%%` as part of the text of the form with the colon, so
-  `accDescr: a %% c` has the description `a %% c`, while the block
+  oldest version that counts, in a pie chart or a gitGraph (see
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+  These diagram types take the `%%` as part of the text of the form with the
+  colon, so `accDescr: a %% c` has the description `a %% c`, while the block
   `accDescr {a} %% c` has `a`. In the other diagram types that end the text of
   the form with the colon before a `%%` (the next but one sentence), both forms
   have `a`, and the block is printed in the form with the colon. In an ER,
@@ -8977,10 +8979,12 @@ comment line]
 
 - A closing `end` with an ignored `;` stays on the line that supplies the
   line-rule trigger, as in `"style:#x" end;`, because moving `end;` to a line of
-  its own is rejected in every version that counts. An ignored `;` after a
-  `class` or `subgraph` keyword keeps the whole gap before the first name, so
-  removing it leaves the same keyword boundary (`class;-A a`, `subgraph;-x`, and
-  `subgraph;é`), also with U+2028 or U+2029 before the subgraph name.
+  its own is rejected in every version that counts (see
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+  An ignored `;` after a `class` or `subgraph` keyword keeps the whole gap
+  before the first name, so removing it leaves the same keyword boundary
+  (`class;-A a`, `subgraph;-x`, and `subgraph;é`), also with U+2028 or U+2029
+  before the subgraph name.
 
   [fixture: er/statements-one-per-line/closing-end-ignored-semicolon-kept]
   [fixture:
@@ -9212,10 +9216,12 @@ comment line]
   holds a pair of `~` (`int a List~int~ b`). The oldest version that counts
   reads a generic type with a rule that starts at an attribute and runs on over
   the rest of the line to the second `~`, so the first attribute of the example
-  has the type `int a List~int~` there. An attribute whose own type holds the
-  pair (`List~int~ a PK int b`), a line with one `~` only
-  (`string a "x~y" int b`), and a line whose pair is in a directive are drawn
-  the same on lines of their own, since mermaid.js removes the directives first.
+  has the type `int a List~int~` there (see
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+  An attribute whose own type holds the pair (`List~int~ a PK int b`), a line
+  with one `~` only (`string a "x~y" int b`), and a line whose pair is in a
+  directive are drawn the same on lines of their own, since mermaid.js removes
+  the directives first.
 
   [fixture: er/attribute-spacing/attributes-with-tilde-on-one-line-kept]
   [fixture:
@@ -9496,7 +9502,9 @@ them as they are written. See [Names](./requirement.md#names),
   and a direction on its first printed line keeps the first column, as in an ER
   diagram. Indenting it makes the lexer of some of the versions that count read
   a direction line, and the title or the description is lost from the SVG (see
-  [ER lines that the place or the whitespace decides](#er-lines-that-the-place-or-the-whitespace-decides)).
+  [ER lines that the place or the whitespace decides](#er-lines-that-the-place-or-the-whitespace-decides)
+  and
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [fixture: requirement/accessibility-statements/first-column-kept]
 
@@ -9600,7 +9608,8 @@ end of a line, and the space that a colon gets before it. See
 
 - A line of only a directive after the word `title` or `section` alone on a
   line, which is a period: adding whitespace before the directive changes the
-  drawing in every version that counts, so it stands at the first column.
+  drawing in every version that counts, so it stands at the first column (see
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
 
@@ -9645,7 +9654,8 @@ See [Header and direction](./timeline.md#header-and-direction) and
   `2004 : a` or `title T` were drawn the same by the versions that count for
   timeline and read a direction and differently by the others, which draw the
   period `td` and the period `TD`. So `td` is not printed `TD`, though the
-  examples in the documentation of mermaid.js write `TD`.
+  examples in the documentation of mermaid.js write `TD` (see
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [fixture: timeline/header-and-direction/direction-kept] [fixture:
   timeline/header-and-direction/direction-case-kept] [fixture:
@@ -11071,11 +11081,10 @@ with the root on a line of its own is accepted and drawn the same, in every
 version that counts. A whitespace-separated directive instead moves with a
 same-line root and its following gaps count toward the root's indentation under
 [Inline directives](./ishikawa.md#inline-directives); otherwise its removal
-would leave header trailing whitespace, which every version that counts rejects:
-`ishikawa %%{init: {}}%%`, with the root and a child on lines of their own, is
-rejected by every version that counts. A directive touching root text keeps the
-whole header group, and header directives without a same-line root keep their
-specified reading.
+would leave header trailing whitespace, which mermaid.js rejects, as in
+`ishikawa %%{init: {}}%%` with the root and a child on lines of their own. A
+directive touching root text keeps the whole header group, and header directives
+without a same-line root keep their specified reading.
 
 [fixture: ishikawa/standalone-directives/header-spaced-directive] [fixture:
 ishikawa/standalone-directives/header-spaced-multiline-directive] [fixture:
@@ -12771,8 +12780,9 @@ permitted block-body margin adjustment. At or above 50000 normalized units after
 frontmatter and directive removal, retain the complete diagram text and ending.
 Below it, ordinary layout is applied only if its planned measurement stays
 strictly below 50000; adding body indentation across the limit changes the
-drawing in every version that counts, and the final line break stays within the
-same limit.
+drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
+and the final line break stays within the same limit.
 
 [fixture: eventmodeling/default-size-branches/size-utf16-surrogate] [fixture:
 eventmodeling/default-size-branches/size-preserving-to-fallback-unsafe]

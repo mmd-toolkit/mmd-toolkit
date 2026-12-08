@@ -844,7 +844,9 @@ that is no space or tab (a U+2028, a U+2029, a U+00A0, a U+3000, and the others;
 diagrams/er.md, Whitespace), between it and its name stays as written, and so
 does the statement after an `end` that such a character follows, which stays on
 the line of the `end` with the gap as written: `endé` is the keyword `end` and
-the entity `é` to the pinned version, and one name to some versions that count.
+the entity `é` to the pinned version, and one name to some versions that count
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A whitespace character of that kind that ends the line of an `end` stays exactly
 once, also before a comment or directive and before a blank line and another
 statement, for the same reason (see

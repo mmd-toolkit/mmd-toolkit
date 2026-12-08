@@ -362,7 +362,9 @@ by empty description blocks and a `;` stays on its line with the blocks and the
 before them ends the last unit of the statement, and the whitespace after them
 is a last style that is all whitespace. Moving the empty description block and
 the `;` after `classDef c` to a separate line is rejected in every version that
-counts; mermaid.js also rejects `style A`, `classDef c`, and
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+mermaid.js also rejects `style A`, `classDef c`, and
 `linkStyle 0 interpolate basis`, each followed by a space and a line break.
 
 Input

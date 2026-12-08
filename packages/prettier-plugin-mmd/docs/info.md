@@ -53,7 +53,8 @@ grammatical meaning. Value continuation columns, hidden interiors/closers and
 retained prefixes follow their preservation rules. YAML uses the shared positive
 minimum. The reason is the one of [Frontmatter](./compatibility.md#frontmatter):
 every version that counts rejects a block scalar whose text line is not
-indented, as in `---`, `title: |`, `T`, `---`, and `info`.
+indented, as in `---`, `title: |`, `T`, `---`, and `info` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: info/indentation/indent-default]
 

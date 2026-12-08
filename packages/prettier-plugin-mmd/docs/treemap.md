@@ -1443,7 +1443,8 @@ indentation of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
 Prettier indents `// before child` and `b();` alike inside `if (a) { … }`. The
 positive minimum step keeps parentage: `"TabsChild"` written without indentation
 is a root of its own, drawn apart from the child of `"TabsRoot"`, in every
-version that counts.
+version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treemap/comments/aligned-tabs] [fixture:
 treemap/comments/aligned-zero]

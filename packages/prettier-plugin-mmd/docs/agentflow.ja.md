@@ -1747,6 +1747,9 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 通常の本文の字下げは、fixture の引用符付きラベル内にある、
 コメントらしい文字に対する mermaid.js の扱いを変えます。
 対象にするどの版でも、描かれる文字と形が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 
@@ -1755,12 +1758,18 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 通常の配置で 50000 未満の文が 50000 を超える場合も、同じ差が現れます。
 対象にするどの版でも、この fixture の 49999 単位の入力と、
 通常の配置の 50001 単位の文は異なる図になります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: default-size-branches/size-below-planned-crossing]
 
 ホストが戻す BOM がある場合は、テキスト全体と末尾を書かれたまま残します。
 字下げでテキストが増える場合も、対象にするすべての版で、
 どちらの配置でも図が変わるため、書かれたまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 末尾の LF でテキストが増える場合と、空白の削除で減る場合も、
 書かれたまま残します。
 上限に合わせて著者のコメントを消しません。

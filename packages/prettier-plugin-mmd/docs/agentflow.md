@@ -1667,7 +1667,8 @@ removal, counting CRLF as one; a surrogate pair counts as two units.
 At or above 50000 retain the complete diagram text and ending. Ordinary body
 indentation would change how mermaid.js handles the apparent comment inside the
 quoted label of the fixture, which is drawn with other text and geometry in
-every version that counts.
+every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 
@@ -1675,17 +1676,20 @@ Below it apply ordinary layout only when the planned printed measurement also
 remains strictly below 50000; otherwise retain the complete diagram and ending.
 Where ordinary layout would take a text below 50000 to more than 50000, the same
 difference appears: the input of the fixture, 49999 units, is drawn differently
-from its ordinary layout of 50001 units in every version that counts.
+from its ordinary layout of 50001 units in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: default-size-branches/size-below-planned-crossing]
 
 The complete text and ending stay as written with a restored host BOM. They also
 stay as written when indentation would grow the text, because that changes the
-drawing in every version that counts, with either layout. They stay as written
-when a final LF would grow the text or trimming would shrink it. Never remove
-authored comments to meet the limit. Frontmatter remains eligible for guarded
-YAML formatting; configured CR/LF conversion remains shared. An escaped test
-string covers the restored BOM; the corpus covers CRLF at the size boundary.
+drawing in every version that counts, with either layout (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+They stay as written when a final LF would grow the text or trimming would
+shrink it. Never remove authored comments to meet the limit. Frontmatter remains
+eligible for guarded YAML formatting; configured CR/LF conversion remains
+shared. An escaped test string covers the restored BOM; the corpus covers CRLF
+at the size boundary.
 
 [test: agentflow: size-bom-grow-unsafe] [corpus fixture:
 agentflow/comment-default-size-above-crlf]

@@ -6318,8 +6318,7 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 [test: a space before the colon of a cynefin diagram]
 
 treemap の見出しにはコロンを付けません。
-対象にするどの版も、`treemap:` と `treemap-beta:` を拒否し、
-コロンのない見出しは読んで描きます。
+mermaid.js は `treemap:` と `treemap-beta:` を拒否します。
 例は、見出しをコロンなしで 8 回、コロン付きで 0 回書くので、
 [規則 3](./printed-form.ja.md#3-綴り)がコロンのない見出しを与えます。
 
@@ -6738,8 +6737,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   C4 でブロックが空のブロックの隣にある行も、そのような行です。
   このようなブロックをコロンの形で印字するのは、ブロックが 1 行にあり、
   その行が文を同じ行に保つ行でない場合だけで、
-  flowchart では対象にする版の mermaid.js はどれも
-  `accDescr: %%{init: {}}%%a;b A` を、
+  flowchart では mermaid.js が `accDescr: %%{init: {}}%%a;b A` を、
   説明が `a;b A` で頂点 `A` がないものとして読み、
   `accDescr { %%{init: {}}%% a;b } A` なら説明が `a;b` で頂点 `A`
   があるためです。
@@ -6752,6 +6750,9 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   state、timeline、XY チャートの図と、ブロックが最後の文である class の図と、
   対象にする版のうち最も古い版が読む pie と gitGraph の図で、
   同じ行の `}` の後にコメントがある場合です。
+  詳しくは
+  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+  を参照してください。
   これらの図種は、コロンの形の本文の一部として `%%` を読むため、
   `accDescr: a %% c` の説明は `a %% c` ですが、
   ブロック `accDescr {a} %% c` の説明は `a` です。
@@ -9754,6 +9755,9 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   `accDescr {` の文は、ER 図と同じく 1 桁目を保ちます。
   字下げすると、対象にする版の一部では字句解析器が方向の行として読み、
   SVG からタイトルや説明が失われます。
+  詳しくは
+  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+  を参照してください。
 
   [fixture: requirement/accessibility-statements/first-column-kept]
 
@@ -9868,6 +9872,9 @@ mermaid.js は、timeline の period、event、section の名前の空白を保�
 - 行に `title` か `section` だけがあって period になるものの後ろの、
   指令だけの行。
   指令の前に空白を足すと対象にするどの版でも図が変わるので、1 列目に置きます。
+  詳しくは
+  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+  を参照してください。
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
 
@@ -9921,6 +9928,9 @@ timeline で対象にする最も古い版は、`#` で始まるタイトルも�
   読まない版では違って描かれます（期間 `td` と期間 `TD` を描きます）。
   そのため、mermaid.js の文書の例は `TD` と書きますが、
   `td` は `TD` と印字しません。
+  詳しくは
+  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+  を参照してください。
 
   [fixture: timeline/header-and-direction/direction-kept]
   [fixture: timeline/header-and-direction/direction-case-kept]
@@ -11347,10 +11357,8 @@ Markdown のホストの処理は、共有の経路を使います。
 空白で隔てられたディレクティブは、同じ行の根と一緒に移し、
 その後ろの隙間を [行内のディレクティブ](./ishikawa.ja.md#inline-directives)
 の根の字下げに数えます。
-残すと、除去後に見出しの行末に空白が残り、
-対象の版のどれもがそれを拒否するためです。
-`ishikawa %%{init: {}}%%` に、根と子を自分の行に置いたテキストは、
-対象にするどの版も拒否します。
+残すと、除去後に見出しの行末に空白が残り、mermaid.js がそれを拒否するためです。
+たとえば、`ishikawa %%{init: {}}%%` に、根と子を自分の行に置いたテキストです。
 根に接するディレクティブは見出しとの組全体を保ちます。
 同じ行に根がないディレクティブは、仕様の読みを保ちます。
 
