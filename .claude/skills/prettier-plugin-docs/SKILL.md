@@ -129,6 +129,14 @@ The wrong forms of this section are listed in
   sentence says "some of the versions that count" and points to a row of the
   table of forms kept for versions that count. Wrong: "every version that
   counts" for an info hidden YAML closer that 10.9.8 does not read.
+- A sentence of a rules document names no version. It says "every version that
+  counts" or "some of the versions that count" and points to the row of the
+  table of forms kept for versions that count, or to the record of the drawing,
+  and the row or the record names every version that the text was drawn in, also
+  where the claim holds for every version that counts. A claim without the names
+  cannot be checked again when a version begins or stops to count. Wrong: a row
+  taken out because its sentence says "every version that counts"; a table cell
+  that says "some of the versions that count" in place of the names.
 - The unit of one level of indentation (`useTabs` and `tabWidth`) is no rule: a
   sentence states it as the setting that the formatter follows, not as a form
   that rule 1 gives. Wrong: "the configured indentation of rule 1".
@@ -222,9 +230,10 @@ The wrong forms of this section are listed in
   links to holds both the sentence that keeps the form and its reason.
 - A row of that table: the diagram label is the name that the document test
   uses; a `|` inside a cell has a backslash before it; a Japanese row translates
-  every cell and links `./<type>.ja.md#…`; "every version that counts" is
-  written only where the run covered every counted version of that type, and
-  "some of the versions that count" otherwise.
+  every cell and links `./<type>.ja.md#…`; the cell of the versions names them,
+  all of them where every version that counts needs the form, and never says
+  "every version that counts" or "some of the versions that count" in their
+  place.
 - A fixture citation stays right after the sentence that it backs, also where a
   Japanese sentence is split for the line rule: it follows the claim, not the
   "see" sentence after it.
@@ -273,8 +282,10 @@ The wrong forms of this section are listed in
   `  └─ c` kept, where mermaid.js reads `b` and `c` as siblings.
 - A claim of a first version ("from 11.13.0") is checked by reading the grammar
   at the tags before the named version and at each boundary.
-- A sentence that states a fact of every version that counts has a record of a
-  run in each of them (a row of the table of kept forms, or a drawing result).
+- A sentence that states a fact of every version that counts points to a record
+  that names each of them: a row of the table of kept forms, or a record of the
+  drawing in `docs/compatibility.md`. A drawing result that no document names is
+  no record.
 - "Drawn the same" is backed by drawing both forms in each version and layout
   with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
   leaves out and the text runs that a kind of exception names normalized. Equal
