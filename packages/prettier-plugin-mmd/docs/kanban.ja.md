@@ -1278,7 +1278,8 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
 `x = 1; /* c */` と印字します）。
 そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-前に空白かタブがあるカードの各ディレクティブの前の空白 1 つと、
+形かデータブロックのあるカードの行では、
+前に空白かタブがある各ディレクティブの前の空白 1 つと、
 最後のディレクティブの後の空白とタブの除去を与えます。
 ディレクティブの後の、空白でもタブでもない空白文字（U+000B、U+000C、
 改行しない空白、U+1680、U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、
@@ -1290,11 +1291,13 @@ U+3000、U+FEFF）、裸の id のカードのディレクティブの後のテ�
 SVG の中のカードの node の `id` は、カードのテキストを空白ごと持ちます。
 そのため、`t %%{x}%% u` の `u` の後の空白 2 つを除くと、対象にするどの版でも、
 `id` が `t  u  ` から `t  u` に変わります。
+そのようなカードの行では、
 最初のディレクティブの前の U+00A0 と U+3000 はそのまま残し、
 最後のディレクティブの後の空白は除きます。
 Prettier は、行末の空白とタブを落とします。
 最初のディレクティブの前の U+00A0 や U+3000 が残るときも、
-カードの最後のディレクティブの後の空白とタブを落とす形は、
+形かデータブロックのあるカードの、
+最後のディレクティブの後の空白とタブを落とす形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 列の行と、裸の id のカードの行は、ディレクティブがあれば書かれたまま残ります。
 形のない列の要素の `id` は、裸の id のカードの `id` と同じく、
@@ -1333,8 +1336,16 @@ Prettier は、行末の空白とタブを落とします。
 [test: spaces after the directive on the line of a column with a shape]
 [test: spaces after the directive on the line of a column with a bare id]
 [test: a whitespace character that is no space or tab after the directive that ends the text of a card]
-[test: kanban: bare-trailing-kept] [test: kanban: closed-trailing-trim]
-[test: kanban: closed-whitespace-trim]
+[test: kanban: bare-trailing-kept]
+[test: kanban card id: a tab before the shape]
+[test: kanban card id: a trailing directive with U+2028 after its name]
+[test: kanban card id: a trailing directive with a semicolon]
+[test: kanban card id: a trailing directive with a line break]
+[test: kanban card id: a no-break space before a trailing directive]
+[test: kanban card id: trailing spaces before a comment line and another card]
+[test: kanban card id: trailing spaces without a final line break]
+[test: kanban card id: trailing spaces under a deeply indented column]
+[test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
 [fixture: trailing-whitespace/class-trailing-trim]
 [fixture: trailing-whitespace/lex-after-quoted-spaces]
 [fixture: trailing-whitespace/kept-line-kept]
@@ -1737,8 +1748,9 @@ Prettier は、テキストを改行 1 つで終えます。
 改行 1 つでテキストを終えます。
 `S[x] %%{unfinished` と空白 2 つは書かれたまま印字し、その後に改行が来ます。
 `S[x] %%{unfinished` の後に何もないときは変えません。
-カードの行にあるときは、ディレクティブの後の空白とタブを落とし、
-ほかの空白文字は残し、改行 1 つでテキストを終えます。
+形かデータブロックのあるカードの行にあるときは、
+ディレクティブの後の空白とタブを落とし、ほかの空白文字は残し、
+改行 1 つでテキストを終えます。
 `A[x] %%{unfinished` と空白 2 つは `A[x] %%{unfinished` と改行を印字し、
 `A[x] %%{unfinished` と U+00A0 は、U+00A0 とその後の改行を印字し、
 `A[x] %%{unfinished`、U+3000、空白 2 つは、そのまま印字して、
@@ -1746,6 +1758,9 @@ Prettier は、テキストを改行 1 つで終えます。
 Prettier は、テキストを改行 1 つで終えます。
 閉じていないディレクティブがある、最後のカードの行の後の改行も、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+裸の id のカードの行は、列と同じく、書かれたまま残ります。
+`A`、空白 2 つ、`%%{unfinished`、空白 2 つは、書かれたまま印字し、
+その後に改行が来ます。
 見出しの行か文の行のコメントの後で、改行が後ろになく、
 前に空行もない最後の空白だけの行（U+2028 と U+2029
 を含む行を除く）は落とします。

@@ -1829,7 +1829,8 @@ journey, except that a task whose description holds a directive stays as written
 (see [Task data](./journey.md#task-data)), and for the second description of a
 state alias. Trailing directives in [mindmap](./mindmap.md#directives) nodes
 print with one space where spaces or tabs preceded them and keep touching where
-none did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards.
+none did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards
+that have a shape or a data block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
 and tabs after the last directive, as at other line ends. The runs of spaces and
 tabs inside a date format or an axis format stay as written before the
@@ -4776,7 +4777,8 @@ data block that a directive ends, were drawn the same without the spaces.
 
 [fixture: kanban/shapes/card-id-before-shape-kept] [fixture:
 kanban/shapes/id-before-shape] [fixture:
-kanban/trailing-whitespace/directives-bare-id-kept]
+kanban/trailing-whitespace/directives-bare-id-kept] [fixture:
+kanban/trailing-whitespace/directives-end-blanks-dropped]
 
 The tests compare the Db of the printed text with the texts of the nodes
 restored from the Db of the written text (`mindmapDbForFormattingComparison` in

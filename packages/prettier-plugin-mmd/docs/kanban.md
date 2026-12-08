@@ -1181,20 +1181,21 @@ printed `A[x] %%{y}%% %%{z}%%`. A directive is a mark of the kind of a block
 comment, and Prettier prints a block comment that follows something on its line
 with one space before it and with nothing after the last one at the end of the
 line (`x = 1;   /* c */   ` is printed `x = 1; /* c */`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before each directive of a card that has spaces or tabs before it, and no spaces
-or tabs after the last one. A whitespace character that is no space or tab
-(U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
-U+202F, U+205F, U+3000, or U+FEFF) after a directive, text after a directive of
-a card with a bare id, and a comment after the last directive keep the line as
-written, the spaces after the directive included: `A[x] %%{y}%%`, U+3000, and
-two spaces, `t %%{x}%% u` and two spaces, and `A[x] %%{y}%%`, two spaces,
-`%% c`, and two spaces are not changed. The `id` of the node of a card in the
-SVG holds the text of the card with its spaces, so leaving out the two spaces
-after the `u` of `t %%{x}%% u` changes it, from `t  u  ` to `t  u`, in every
-version that counts. A no-break space or U+3000 before the first directive stays
-as it is, with the spaces after the last directive left out. Prettier omits
-spaces and tabs at the end of a line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, on the line of
+a card that has a shape or a data block, one space before each directive that
+has spaces or tabs before it, and no spaces or tabs after the last one. A
+whitespace character that is no space or tab (U+000B, U+000C, a no-break space,
+U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, or U+FEFF)
+after a directive, text after a directive of a card with a bare id, and a
+comment after the last directive keep the line as written, the spaces after the
+directive included: `A[x] %%{y}%%`, U+3000, and two spaces, `t %%{x}%% u` and
+two spaces, and `A[x] %%{y}%%`, two spaces, `%% c`, and two spaces are not
+changed. The `id` of the node of a card in the SVG holds the text of the card
+with its spaces, so leaving out the two spaces after the `u` of `t %%{x}%% u`
+changes it, from `t  u  ` to `t  u`, in every version that counts. On the line
+of such a card, a no-break space or U+3000 before the first directive stays as
+it is, with the spaces after the last directive left out. Prettier omits spaces
+and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes them
 after the last directive of a card that has a shape or a data block when a
 no-break space or U+3000 before the first directive stays. On the line of a
@@ -1231,8 +1232,15 @@ the end] [test: two spaces before the first directive of a bare card whose text
 follows it] [test: spaces after the directive on the line of a column with a
 shape] [test: spaces after the directive on the line of a column with a bare id]
 [test: a whitespace character that is no space or tab after the directive that
-ends the text of a card] [test: kanban: bare-trailing-kept] [test: kanban:
-closed-trailing-trim] [test: kanban: closed-whitespace-trim] [fixture:
+ends the text of a card] [test: kanban: bare-trailing-kept] [test: kanban card
+id: a tab before the shape] [test: kanban card id: a trailing directive with
+U+2028 after its name] [test: kanban card id: a trailing directive with a
+semicolon] [test: kanban card id: a trailing directive with a line break] [test:
+kanban card id: a no-break space before a trailing directive] [test: kanban card
+id: trailing spaces before a comment line and another card] [test: kanban card
+id: trailing spaces without a final line break] [test: kanban card id: trailing
+spaces under a deeply indented column] [test: kanban: closed-trailing-trim]
+[test: kanban: closed-whitespace-trim] [fixture:
 trailing-whitespace/class-trailing-trim] [fixture:
 trailing-whitespace/lex-after-quoted-spaces] [fixture:
 trailing-whitespace/kept-line-kept]
@@ -1603,48 +1611,51 @@ break after the retained U+2028 or U+2029 at the end of an unfinished directive.
 On the line of a column, the whitespace after the directive stays up to the
 first line break instead: `S[x] %%{unfinished` and two spaces print as written,
 with a line break after them, and `S[x] %%{unfinished` with nothing after it is
-not changed. On the line of a card, the spaces and tabs after the directive are
-dropped and any other whitespace character stays, and one line break ends the
-text: `A[x] %%{unfinished` and two spaces print `A[x] %%{unfinished` and a line
-break, and `A[x] %%{unfinished`, a no-break space, and nothing else print the
-no-break space after it and a line break, and `A[x] %%{unfinished`, U+3000, and
-two spaces print them as written, with a line break after them. Prettier ends a
-text with one line break, so
+not changed. On the line of a card that has a shape or a data block, the spaces
+and tabs after the directive are dropped and any other whitespace character
+stays, and one line break ends the text: `A[x] %%{unfinished` and two spaces
+print `A[x] %%{unfinished` and a line break, and `A[x] %%{unfinished`, a
+no-break space, and nothing else print the no-break space after it and a line
+break, and `A[x] %%{unfinished`, U+3000, and two spaces print them as written,
+with a line break after them. Prettier ends a text with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the final line
-break after a card line that holds an unfinished directive. After the comment of
-a statement or of the header line, a last line of whitespace that holds no
-U+2028 or U+2029, that has no line break after it and no empty line before it is
-left out (`S[x] %% c`, a line break, and a line of two spaces print `S[x] %% c`
-and a line break), while one that a line break follows stays, and so does one
-after an empty line, with a line break added after it (`S[x] %% c`, a line
-break, an empty line, and a line of two spaces print `S[x] %% c`, the empty
-line, and the line of two spaces with a line break after it). Prettier omits
-blank lines at the end of a text and leaves one final line break. For the
-whitespace-only line with no U+2028 or U+2029, no following line break, and no
-preceding empty line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-therefore gives the omission and the line break after the comment. A last line
-that holds a U+2028 or a U+2029, alone or beside whitespace, stays after the
-comment of the header line and of a statement, a column or a card, with a line
-break added after it where none follows (`S[x] %% c`, a line break, and a U+2028
-print the comment, the line of the U+2028, and a line break). A last line that
-holds only U+2028 or U+2029 stays as written there. Prettier ends a text with
-one line break. For a retained last line that holds U+2028 or U+2029 after a
-header or statement comment,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the missing
-final line break without replacing the retained character. After a comment line
-with text, every last line of whitespace is left out, one that holds a U+2028 or
-a U+2029 too (`S[x]`, a line break, `%% c`, a line break, and a U+2028 print
-`S[x]` and `%% c`, each followed by a line break), and after a line of `%%`
-only, a last line that holds a U+2028 or a U+2029, alone or beside whitespace,
-stays as written with the gap before it, and so does a last line of whitespace
-that a line break follows or an empty line precedes (the gap stays whole, see
-[Blank lines](#blank-lines)), while a last line of whitespace with neither is
-left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line break, and one
-space print `S[x]`, the `%%` aligned, and a line break). On the header line, an
-open directive that reaches the end of the text takes the rest as on a line of
-its own: `kanban %%{unfinished` and two spaces print `kanban %%{unfinished` and
-a line break. In Markdown, the indentation of the code fence or of its list item
-is the indentation of the host, and is not part of the indentation of the board.
+break after a card line that holds an unfinished directive. A card with a bare
+id keeps its line as written there, as a column does: `A`, two spaces,
+`%%{unfinished`, and two spaces print as written, with a line break after them.
+After the comment of a statement or of the header line, a last line of
+whitespace that holds no U+2028 or U+2029, that has no line break after it and
+no empty line before it is left out (`S[x] %% c`, a line break, and a line of
+two spaces print `S[x] %% c` and a line break), while one that a line break
+follows stays, and so does one after an empty line, with a line break added
+after it (`S[x] %% c`, a line break, an empty line, and a line of two spaces
+print `S[x] %% c`, the empty line, and the line of two spaces with a line break
+after it). Prettier omits blank lines at the end of a text and leaves one final
+line break. For the whitespace-only line with no U+2028 or U+2029, no following
+line break, and no preceding empty line,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore gives the
+omission and the line break after the comment. A last line that holds a U+2028
+or a U+2029, alone or beside whitespace, stays after the comment of the header
+line and of a statement, a column or a card, with a line break added after it
+where none follows (`S[x] %% c`, a line break, and a U+2028 print the comment,
+the line of the U+2028, and a line break). A last line that holds only U+2028 or
+U+2029 stays as written there. Prettier ends a text with one line break. For a
+retained last line that holds U+2028 or U+2029 after a header or statement
+comment, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+missing final line break without replacing the retained character. After a
+comment line with text, every last line of whitespace is left out, one that
+holds a U+2028 or a U+2029 too (`S[x]`, a line break, `%% c`, a line break, and
+a U+2028 print `S[x]` and `%% c`, each followed by a line break), and after a
+line of `%%` only, a last line that holds a U+2028 or a U+2029, alone or beside
+whitespace, stays as written with the gap before it, and so does a last line of
+whitespace that a line break follows or an empty line precedes (the gap stays
+whole, see [Blank lines](#blank-lines)), while a last line of whitespace with
+neither is left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line
+break, and one space print `S[x]`, the `%%` aligned, and a line break). On the
+header line, an open directive that reaches the end of the text takes the rest
+as on a line of its own: `kanban %%{unfinished` and two spaces print
+`kanban %%{unfinished` and a line break. In Markdown, the indentation of the
+code fence or of its list item is the indentation of the host, and is not part
+of the indentation of the board.
 
 [fixture: final-newline/accepted] [fixture: final-newline/no-final-lf] [fixture:
 final-newline/empty-board] [fixture: final-newline/open-directive-at-eof]

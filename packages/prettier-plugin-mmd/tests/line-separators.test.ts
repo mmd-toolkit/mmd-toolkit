@@ -47480,3 +47480,53 @@ describe("a directive that holds a U+2028 or U+2029 and that a closing follows e
     },
   )
 })
+
+/** The blanks in the id of a card stay as written (docs/kanban.md, Trailing whitespace). */
+const kanbanCardIdExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "kanban card id: a tab before the shape",
+    "kanban\n  S\n    A\t[y]\n",
+    "kanban\n  S\n    A\t[y]\n",
+  ],
+  [
+    "kanban card id: a trailing directive with U+2028 after its name",
+    "kanban\n  S\n    A  %%{x\u2028y}%%  \n",
+    "kanban\n  S\n    A  %%{x\u2028y}%%  \n",
+  ],
+  [
+    "kanban card id: a trailing directive with a semicolon",
+    "kanban\n  S\n    A  %%{init: {a;b}}%%  \n",
+    "kanban\n  S\n    A  %%{init: {a;b}}%%  \n",
+  ],
+  [
+    "kanban card id: a trailing directive with a line break",
+    "kanban\n  S\n    A  %%{init: {\n}}%%  \n",
+    "kanban\n  S\n    A  %%{init: {\n}}%%  \n",
+  ],
+  [
+    "kanban card id: a no-break space before a trailing directive",
+    "kanban\n  S\n    A\u00a0%%{x}%%  \n",
+    "kanban\n  S\n    A\u00a0%%{x}%%  \n",
+  ],
+  [
+    "kanban card id: trailing spaces before a comment line and another card",
+    "kanban\n  S\n    A  \n    %% comment\n    B\n",
+    "kanban\n  S\n    A  \n    %% comment\n    B\n",
+  ],
+  [
+    "kanban card id: trailing spaces without a final line break",
+    "kanban\n  S\n    A  ",
+    "kanban\n  S\n    A  \n",
+  ],
+  [
+    "kanban card id: trailing spaces under a deeply indented column",
+    "kanban\n      S\n          A  \n",
+    "kanban\n  S\n    A  \n",
+  ],
+]
+
+describe("the blanks in the id of a kanban card", () => {
+  it.each(kanbanCardIdExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
