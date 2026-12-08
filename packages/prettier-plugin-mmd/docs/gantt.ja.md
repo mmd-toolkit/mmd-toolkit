@@ -793,6 +793,9 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 
 半角空白とタブだけの日付書式は、書かれたままにします。
 後ろに何もない `dateFormat` は、対象にする版のどれもが拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: settings/format-blank-kept]
 
@@ -888,6 +891,9 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 `section A` の後の `section  A` は、そのまま残します。
 半角空白とタブだけのタイトルは、書かれたままにします。
 後ろに何もない `title` は、対象にする版のどれもが拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: titles-and-sections/title-padding-dropped]
 [fixture: titles-and-sections/title-blank-kept]
@@ -1000,6 +1006,9 @@ includes と excludes のリストの末尾にも、
 `includes`、空白 2 個、`%%{init: {}}%%` を残すのは、
 mermaid.js がリストを読む前にディレクティブを取り除き、
 対象にする版の mermaid.js のすべてが、空白 1 個の形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
 Prettier が `return  x` を `return x;` と印字するのと同じく、
 キーワードとそのテキストの間を空白 1 個とします。
@@ -1371,6 +1380,9 @@ Prettier は `x = {a   :   1}` を `x = { a: 1 };` と印字するので、
 `accDescr {d}%c` は `accDescr { d }%c` と印字します。
 コロンの形の `accDescr: d%c` は、`%c` を説明の中に持ち、
 数える版はどれも SVG に別の説明のテキストを書くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: accessibility-statements/block-text-on-opening-line]
 [fixture: accessibility-statements/block-then-percent-kept]
@@ -1469,6 +1481,9 @@ Prettier は、
 本文の字下げは [アクセシビリティの文](#アクセシビリティの文)に従います。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、これらのコメント行を、
 Db が字下げを持たないブロックの中の行として、ブロックの内側に 1 段深く置きます。
+説明ブロック内の単独のディレクティブ行は、開始行より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この段を与えます。
+Prettier が、ブロックの中の行を開始行より 1 段深く印字するためです。
 独立した閉じ括弧は文の段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 開始の `{` が文と同じ行にある場合に、
@@ -1558,6 +1573,9 @@ click 文では、この改行がリンク先を保ちます。
 `#y;` が符号化されたままのテキストにリンクします。
 同じ文を 1 行にすると、`x:#y#z` にリンクします。
 対象にする版はどれも同じです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 最終行の別の文にある `;` も、同じ判定をします。
 物理行を結ぶコメント領域とリスト区切りの U+FEFF も、元の配置を保ちます。
 物理行を結ぶコメント領域では、対象にする版はどれも、`accDescr`、U+2028、`%% c`、

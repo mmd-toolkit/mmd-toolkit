@@ -355,7 +355,8 @@ are printed in the case shown there, among them `<<CHOICE>>`, `<<FORK>>`, and
 `AS`, `END`, and `DIRECTION TB`. The position of a note, `LEFT OF` and
 `RIGHT OF`, stays as written. `LEFT OF` stays: after `state "x" AS y`, every
 version of mermaid.js that counts draws different geometry for
-`note left of y: left` than for `note LEFT OF y: left`.
+`note left of y: left` than for `note LEFT OF y: left` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: keyword-case/pseudo-states-one-form] [fixture:
 keyword-case/accessibility-alias-direction-one-form]
@@ -432,7 +433,8 @@ statements, and on a line of its own `b` would add the state b, which
 
 The same holds for the `""` that mermaid.js does not read in `state x "" y` and
 `state z ""`: on a line of its own, the `""` of `state z ""` is rejected or
-drawn as a state by every version that counts.
+drawn as a state by every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: statements-one-per-line/state-names-kept]
 
@@ -1090,14 +1092,16 @@ notes/markdown-unordered-list-kept]
 
 For a note whose body starts after a single-line header, with `end note`
 starting its own line, align every content line of a single paragraph one level
-inside the note. The drawing checks below establish where changing these margins
-preserves the note. Replace leading ASCII spaces with the body indentation; the
-first content line may also have leading tabs, which Mermaid trims. Later lines
-with a tab in their margin fall outside this paragraph rule. Preserve the
-remaining text, line breaks and trailing spaces. Empty and whitespace-only rows
-before or after the paragraph stay exactly as written. Use ASCII spaces even
-with `useTabs`, and no leading spaces at `tabWidth: 0`. Nesting and `tabWidth`
-determine the body level.
+inside the note, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the lines inside a block one level deeper than the line that opens it. The
+drawing checks below establish where changing these margins preserves the note.
+Replace leading ASCII spaces with the body indentation; the first content line
+may also have leading tabs, which Mermaid trims. Later lines with a tab in their
+margin fall outside this paragraph rule. Preserve the remaining text, line
+breaks and trailing spaces. Empty and whitespace-only rows before or after the
+paragraph stay exactly as written. Use ASCII spaces even with `useTabs`, and no
+leading spaces at `tabWidth: 0`. Nesting and `tabWidth` determine the body
+level.
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four] [fixture:
 notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
@@ -1794,6 +1798,10 @@ state/lex-acc-descr-block-unclosed]
 
 The lines of an unclosed block are aligned as those of a closed one, up to the
 end of the text, and no `}` is added.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the lines of an
+unclosed description block one level deeper than its opening line, as Prettier
+prints the lines of a nested YAML mapping one level deeper than its key, with no
+closing line.
 
 [fixture: multi-line-values/unclosed-block-aligned]
 
@@ -1922,7 +1930,8 @@ dropping it changes the SVG in every version that counts. In
 character, so the style that the Db holds, and the drawing, differ from those of
 `style A fill : #f00`; the semicolon stays too. The same holds for
 `style A fill: #f00;`: every version that counts draws another figure without
-the `;`, and the Db holds another style.
+the `;`, and the Db holds another style (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/db-classdef-semicolon-in-each-part] [corpus fixture:
 state/db-classdef-comma-only] [corpus fixture:
@@ -2015,10 +2024,14 @@ multi-line-statements/empty-line-inside-joined]
 A next-line `accTitle:` or `accDescr:` value keeps its line break and the usual
 continuation indentation when joining would make a direction statement:
 `direction` and a whitespace run followed by `TB`, `BT`, `RL` or `LR`, compared
-case-insensitively, even after other value text. This preserves the title or
-description instead of changing the diagram's direction. Thus
-`"accTitle:\n direction LR"` prints `"  accTitle:\n    direction LR"`;
-`direction TD` still joins because `TD` is not a state direction, and
+case-insensitively, even after other value text. Every version that counts reads
+the joined text as a direction statement, draws the diagram in that direction,
+and has no title or description (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so the line break preserves the title or description instead of changing the
+diagram's direction. Thus `"accTitle:\n direction LR"` prints
+`"  accTitle:\n    direction LR"`; `direction TD` still joins because `TD` is
+not a state direction, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 before a key colon and one space after it, on the line of the key.
 

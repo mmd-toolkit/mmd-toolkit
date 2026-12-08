@@ -240,6 +240,9 @@ mermaid.js はディレクティブを取り除き、行末の空白が、
 その文の最後の単位は、後ろの空白を読みません。
 `autonumber`、空白、`%%{wrap}%%`、`;` は受理され、`;` がないと、
 対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 ほかの文の最後の単位、つまりテキスト、id、`as` の後の説明は、
 後ろの空白を一緒に読みます（仕様の
 [文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈) と、
@@ -699,6 +702,9 @@ mermaid.js の正規表現が最後の `)` まで読むので、書かれたま�
 `rect` の `(` の直後と `)` の直前の空白も残します。
 対象にする版の mermaid.js のすべてが、
 `rect rgb( 1,2,3)` と `rect rgb(1,2,3 )` に別の `fill` 属性を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept]
@@ -1129,8 +1135,10 @@ sequenceDiagram
 
 ### タイトル
 
-`title` と `title:` の後には空白を 1 つ置き、
-行の残りは先頭と末尾の空白とタブを除いて書かれたまま残します。
+`title` と `title:` の後には空白を 1 つ置き、行の残りは、
+先頭の空白とタブを後の空白 1 つにまとめ、末尾の空白とタブは、
+行末に置かない[規則 1](./printed-form.ja.md#1-記号の横の空白)に従って除いて、
+書かれたまま残します。
 `title   My diagram  ` は `title My diagram` と印字します。
 テキストの中の空白とタブの連なりも、空白 1 つで印字します。
 `accDescr` も同じです。
@@ -1144,7 +1152,10 @@ sequenceDiagram
 
 半角空白とタブだけのタイトルは、書かれたままにします。
 テキストの終わりで `title` の後に空白 2 つ、タブ、空白 1 つが続く形を残すのは、
-対象にする版の mermaid.js はすべて、`title` だけの行を拒否するためです。
+対象にする版の mermaid.js はすべて、
+`title` だけの行を拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: title/title-blank-kept]
 
@@ -1170,6 +1181,8 @@ mermaid.js はそのように読みます。
 [fixture: title/tab-and-colon-line-break] [fixture: title/line-break-indented]
 
 タイトルの末尾の空白とタブは、後ろに `;` がある場合も除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+文を終える `;` の前にも行末にも空白を置かないからです。
 行のほかの文に引き金があるために、行の規則が無視する `;` も、
 その後ろの空白とともに、タイトルのテキストではありません。
 `accDescr {style:#x} title x;` の後に空白が 2 つ続くときは、
@@ -1233,6 +1246,9 @@ sequenceDiagram
 その次の行がタイトルです。
 空白 1 つの後に印字すると、コメントがキーワードの行に乗り、
 次の行が文として読まれて、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
 
@@ -1462,7 +1478,10 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 `end` が行に残るときは、書いたままにします。
 `accDescr {style:#x} end #a;` に空白 2 つが続いてテキストが終わる形を、
 1 行に残すのは、対象にする版の mermaid.js はすべて、
-`accDescr: style:#x` の後に `end #a;` を単独の行に置く形を拒否するためです。
+`accDescr: style:#x` の後に `end #a;`
+を単独の行に置く形を拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
 [fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
@@ -1486,7 +1505,9 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 テキストの終わりで `accDescr {style:#x} end #12; %%{init: {}}%%` を 1
 行に残すのは、対象にする版の mermaid.js はすべて、
 `accDescr: style:#x` の後に `end #12; %%{init: {}}%%`
-を単独の行に置く形を拒否するためです。
+を単独の行に置く形を拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: statements-one-per-line/end-comment-entity-before-directive]
 [fixture: statements-one-per-line/end-comment-no-entity-before-directive]
@@ -1593,7 +1614,9 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 `accDescr {style:#x}` の後の `end #a;` に空白、タブ、次の `else` 行が続くとき、
 `end #a;` を説明ブロックと同じ行に残すのは、対象にする版の mermaid.js はすべて、
 `accDescr: style:#x` の後に `end #a;` を `else`
-の前の単独の行に置く形を拒否するためです。
+の前の単独の行に置く形を拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-trailing-whitespace-before-a-divider]
 
@@ -1610,7 +1633,9 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 `accDescr {style:#x}else x#a;` の分かれ目を同じ行に残すのは、
 対象にする版の mermaid.js はすべて、
 `accDescr: style:#x` の後に `else x#a;` を単独の行に置くと、
-分かれ目のテキストを違って描くためです。
+分かれ目のテキストを違って描くためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: statements-one-per-line/end-touching-description-block-without-trigger]
 [fixture: statements-one-per-line/end-touching-description-block-with-trigger-entity]
@@ -1722,6 +1747,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   コメント行の次の行は字下げしません。
   mermaid.js はその行をメッセージのテキストとして読み、
   対象にするどの版も隙間を広く描くからです。
+  詳しくは
+  [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+  を参照してください。
   `#` のコメントはコメント行ではなく、行をつなぎません。
   その前の U+2028 と U+2029 は、文の後のコメントの前の空白とタブと同じく、
   空白 1 つで印字します（[コメント](#コメント)を参照）。
@@ -2106,6 +2134,9 @@ U+2028 を空白 1 つに替えると拒否するからです。
 最後の行の終わりを `;` が決める場合は、その改行を残します。
 `style ->>`、改行、`B: x:#y;` は、つなぐと、
 対象にするどの版も別のメッセージとして描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
@@ -2139,11 +2170,17 @@ Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` �
 [test: sequence Unicode and tab interiors]
 
 コメントやディレクティブがあるブロックの内容と改行は保ちます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+ブロック内のコメント行を説明のテキスト行と同じ段に置きます。
+Prettier がコメント行をその周りの行と同じ段に印字する形です。
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 `}` の後にコメントがある 1 行のブロックは、ブロックのまま残します。
 コロンの形にすると、対象にするどの版も、
 コメントを説明文の一部として読むからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 
@@ -2168,6 +2205,9 @@ mermaid.js は説明から行送り後の字下げを除きます。
 
 テキストがなく、コメント行だけを持つブロックは、値を持ちません。
 そのコメント行は、`accDescr` より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+このコメント行をブロックを開く行より 1 段深く置きます。
+Prettier がブロック内のコメント行を印字する形です。
 独立した行の `}` は文と同じ段に置きます。
 `{` が `accDescr` の行にあるときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。

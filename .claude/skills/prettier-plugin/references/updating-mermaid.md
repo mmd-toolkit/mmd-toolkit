@@ -29,4 +29,9 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
    printed; the published output changes, so a changeset goes with it. Write
    only the versions that still count for each diagram type into the rows that
    stay, and add a row, in the same change, for each new kind that the drawings
-   of the new versions show.
+   of the new versions show. Then go through the records of the drawings that
+   the sentences of the rules documents point to, each of which names the
+   versions that its text was drawn in: a record that lacks a version that
+   counts now is drawn again in that version before its names change, and where
+   that version draws the two forms differently, the form is kept as written and
+   gets a row.

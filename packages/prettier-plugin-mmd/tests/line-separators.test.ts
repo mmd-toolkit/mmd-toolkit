@@ -9897,6 +9897,126 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban\n  S[x]  %% c\n\u2028    End\n",
       "kanban\n  S[x] %% c\n    End\n",
     ],
+    [
+      "kanban: separator-then-comment-at-end-of-text",
+      "kanban\nTodo\u2028%% c\n",
+      "kanban\n  Todo\u2028%% c\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-comment-at-end-of-text",
+      "kanban\nTodo\u2029%% c\n",
+      "kanban\n  Todo\u2029%% c\n",
+    ],
+    [
+      "kanban: separator-then-comment-then-next-line",
+      "kanban\nTodo\u2028%% c\n  A\n",
+      "kanban\n  Todo\u2028%% c\n  A\n",
+    ],
+    [
+      "kanban: card-separator-then-comment-at-end-of-text",
+      "kanban\nTodo\n  A\u2028%% c\n",
+      "kanban\n  Todo\n    A\u2028%% c\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-comment-at-end-of-text",
+      "kanban\nTodo\n  A\u2029%% c\n",
+      "kanban\n  Todo\n    A\u2029%% c\n",
+    ],
+    [
+      "kanban: separator-then-semicolon-directive-at-end-of-text",
+      "kanban\nTodo\u2028%%{init: {a;b}}%%\n",
+      "kanban\n  Todo\u2028%%{init: {a;b}}%%\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-semicolon-directive-at-end-of-text",
+      "kanban\nTodo\u2029%%{init: {a;b}}%%\n",
+      "kanban\n  Todo\u2029%%{init: {a;b}}%%\n",
+    ],
+    [
+      "kanban: separator-then-semicolon-directive-and-comment-at-end-of-text",
+      "kanban\nTodo\u2028%%{init: {a;b}}%% %% c\n",
+      "kanban\n  Todo\u2028%%{init: {a;b}}%% %% c\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text",
+      "kanban\nTodo\u2029%%{init: {a;b}}%% %% c\n",
+      "kanban\n  Todo\u2029%%{init: {a;b}}%% %% c\n",
+    ],
+    [
+      "kanban: card-separator-then-semicolon-directive-and-comment-at-end-of-text",
+      "kanban\nTodo\n  A\u2028%%{init: {a;b}}%% %% c\n",
+      "kanban\n  Todo\n    A\u2028%%{init: {a;b}}%% %% c\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-semicolon-directive-at-end-of-text",
+      "kanban\nTodo\n  A\u2029%%{init: {a;b}}%%\n",
+      "kanban\n  Todo\n    A\u2029%%{init: {a;b}}%%\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-comment-then-next-line",
+      "kanban\nTodo\u2029%% c\n  A\n",
+      "kanban\n  Todo\u2029%% c\n  A\n",
+    ],
+    [
+      "kanban: card-separator-then-comment-then-next-line",
+      "kanban\nTodo\n  A\u2028%% c\n  B\n",
+      "kanban\n  Todo\n    A\u2028%% c\n  B\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-comment-then-next-line",
+      "kanban\nTodo\n  A\u2029%% c\n  B\n",
+      "kanban\n  Todo\n    A\u2029%% c\n  B\n",
+    ],
+    [
+      "kanban: card-separator-then-semicolon-directive-at-end-of-text",
+      "kanban\nTodo\n  A\u2028%%{init: {a;b}}%%\n",
+      "kanban\n  Todo\n    A\u2028%%{init: {a;b}}%%\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text",
+      "kanban\nTodo\n  A\u2029%%{init: {a;b}}%% %% c\n",
+      "kanban\n  Todo\n    A\u2029%%{init: {a;b}}%% %% c\n",
+    ],
+    [
+      "kanban: separator-then-semicolon-directive-then-card",
+      "kanban\nTodo\u2028%%{init: {a;b}}%%\n  A\n",
+      "kanban\n  Todo\u2028%%{init: {a;b}}%%\n    A\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-semicolon-directive-then-card",
+      "kanban\nTodo\u2029%%{init: {a;b}}%%\n  A\n",
+      "kanban\n  Todo\u2029%%{init: {a;b}}%%\n    A\n",
+    ],
+    [
+      "kanban: separator-then-semicolon-directive-and-comment-then-next-line",
+      "kanban\nTodo\u2028%%{init: {a;b}}%% %% c\n  A\n",
+      "kanban\n  Todo\u2028%%{init: {a;b}}%% %% c\n  A\n",
+    ],
+    [
+      "kanban: paragraph-separator-then-semicolon-directive-and-comment-then-next-line",
+      "kanban\nTodo\u2029%%{init: {a;b}}%% %% c\n  A\n",
+      "kanban\n  Todo\u2029%%{init: {a;b}}%% %% c\n  A\n",
+    ],
+    [
+      "kanban: card-separator-then-semicolon-directive-then-card",
+      "kanban\nTodo\n  A\u2028%%{init: {a;b}}%%\n  B\n",
+      "kanban\n  Todo\n    A\u2028%%{init: {a;b}}%%\n    B\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-semicolon-directive-then-card",
+      "kanban\nTodo\n  A\u2029%%{init: {a;b}}%%\n  B\n",
+      "kanban\n  Todo\n    A\u2029%%{init: {a;b}}%%\n    B\n",
+    ],
+    [
+      "kanban: card-separator-then-semicolon-directive-and-comment-then-next-line",
+      "kanban\nTodo\n  A\u2028%%{init: {a;b}}%% %% c\n  B\n",
+      "kanban\n  Todo\n    A\u2028%%{init: {a;b}}%% %% c\n  B\n",
+    ],
+    [
+      "kanban: card-paragraph-separator-then-semicolon-directive-and-comment-then-next-line",
+      "kanban\nTodo\n  A\u2029%%{init: {a;b}}%% %% c\n  B\n",
+      "kanban\n  Todo\n    A\u2029%%{init: {a;b}}%% %% c\n  B\n",
+    ],
   ]
 
 /**
@@ -40519,6 +40639,238 @@ describe("a text that ends with a directive after whitespace other than spaces a
 })
 
 /**
+ * Each example is a title of a diagram type of the table above other than
+ * usecase, with a U+2028 or a U+2029 in the run before the last directive: it
+ * is one space where no space or tab follows the last directive, and the line
+ * stays as written where one does. Each type that the tests of the radar chart,
+ * the architecture diagram, and the Wardley map do not hold has one example,
+ * and the last examples are the places around the directive where another rule
+ * meets it (docs/compatibility.md, Texts after a keyword that are drawn the
+ * same).
+ */
+const separatorBeforeDirectiveExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "pie title: U+2028 before the directive",
+    'pie\ntitle T\u2028%%{x}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "info title: U+2028 before the directive",
+    "info\ntitle T\u2028%%{x}%%\n",
+    "info\n  title T %%{x}%%\n",
+  ],
+  [
+    "packet title: U+2028 before the directive",
+    'packet-beta\ntitle T\u2028%%{x}%%\n0-7: "x"\n',
+    'packet-beta\n  title T %%{x}%%\n  0-7: "x"\n',
+  ],
+  [
+    "gitGraph title: U+2028 before the directive",
+    "gitGraph\ntitle T\u2028%%{x}%%\ncommit\n",
+    "gitGraph\n  title T %%{x}%%\n  commit\n",
+  ],
+  [
+    "treemap title: U+2028 before the directive",
+    'treemap\ntitle T\u2028%%{x}%%\n"A": 1\n',
+    'treemap\ntitle T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "treeView title: U+2028 before the directive",
+    'treeView-beta\ntitle T\u2028%%{x}%%\n"R"\n',
+    'treeView-beta\n  title T %%{x}%%\n  "R"\n',
+  ],
+  [
+    "cynefin title: U+2028 before the directive",
+    "cynefin-beta\ntitle T\u2028%%{x}%%\n",
+    "cynefin-beta\n  title T %%{x}%%\n",
+  ],
+  [
+    "railroad title: U+2028 before the directive",
+    'railroad-abnf-beta\ntitle T\u2028%%{x}%%\nr = "a";\n',
+    'railroad-abnf-beta\n  title T %%{x}%%\n  r = "a";\n',
+  ],
+  [
+    "pie title: U+2028 before two directives that touch each other",
+    'pie\ntitle T\u2028%%{x}%%%%{y}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%%%{y}%%\n  "A": 1\n',
+  ],
+  [
+    "radar title: U+2029 before three directives that touch each other",
+    "radar-beta\ntitle T\u2029%%{x}%%%%{y}%%%%{z}%%\naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  title T %%{x}%%%%{y}%%%%{z}%%\n  axis a, b\n  curve c{1, 2}\n",
+  ],
+  [
+    "pie title: U+2028 before two directives that touch each other, a tab after the last",
+    'pie\ntitle T\u2028%%{x}%%%%{y}%%\t\n"A": 1\n',
+    'pie\n  title T\u2028%%{x}%%%%{y}%%\t\n  "A": 1\n',
+  ],
+  [
+    "pie title: a space, U+2028, and a space before the directive",
+    'pie\ntitle T \u2028 %%{x}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "pie title: U+00A0 and U+2028 before the directive",
+    'pie\ntitle T\u00a0\u2028%%{x}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%\n  "A": 1\n',
+  ],
+  [
+    "pie title: a space, U+2028, and a space before the directive, two spaces after it",
+    'pie\ntitle T \u2028 %%{x}%%  \n"A": 1\n',
+    'pie\n  title T \u2028 %%{x}%%  \n  "A": 1\n',
+  ],
+  [
+    "pie title: U+2028 before the first of two directives, a space between them",
+    'pie\ntitle T\u2028%%{x}%% %%{y}%%\n"A": 1\n',
+    'pie\n  title T\u2028%%{x}%% %%{y}%%\n  "A": 1\n',
+  ],
+  [
+    "pie title: U+2028 between two directives",
+    'pie\ntitle T %%{x}%%\u2028%%{y}%%\n"A": 1\n',
+    'pie\n  title T %%{x}%%\u2028%%{y}%%\n  "A": 1\n',
+  ],
+]
+
+describe("a text that ends with a directive after a U+2028 or U+2029 that no fixture file holds", () => {
+  it.each(separatorBeforeDirectiveExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
+ * Each example is a title of a radar chart (and of a pie chart, for the
+ * membership of another type) with a directive that holds a U+2028, a U+2029, a
+ * line break, or a `;`, after a U+00A0 or two spaces: the line stays as written
+ * where the directive holds a U+2028 or a U+2029 and where it holds a line
+ * break or a `;` and another directive follows it after a space, and where it
+ * holds a line break or a `;` and spaces follow the last directive; it is
+ * printed as for a plain directive where nothing follows the last directive
+ * (docs/compatibility.md, Texts after a keyword that are drawn the same).
+ */
+const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
+  [
+    [
+      "radar title: a directive that holds a U+2028 after two spaces",
+      "radar-beta\ntitle T  %%{init: {\u2028}}%%\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T  %%{init: {\u2028}}%%\n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "radar title: a directive that holds a U+2029 after two spaces, with two spaces after it",
+      "radar-beta\ntitle T  %%{init: {\u2029}}%%  \naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T  %%{init: {\u2029}}%%  \n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "radar title: a directive that holds a line break after U+00A0, with two spaces after it",
+      "radar-beta\ntitle T\u00a0%%{init: {\n}}%%  \naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T\u00a0%%{init: {\n}}%%  \n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "radar title: a directive that holds a semicolon after U+00A0, with two spaces after it",
+      "radar-beta\ntitle T\u00a0%%{init: {a;b}}%%  \naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T\u00a0%%{init: {a;b}}%%  \n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "radar title: a directive, a space, and a directive that holds a semicolon",
+      "radar-beta\ntitle T  %%{x}%% %%{init: {a;b}}%%\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T %%{x}%% %%{init: {a;b}}%%\n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "radar title: a directive that holds a U+2028 and a directive after it, a space between them",
+      "radar-beta\ntitle T  %%{init: {\u2028}}%% %%{x}%%\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T  %%{init: {\u2028}}%% %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "pie title: a directive that holds a semicolon after U+00A0",
+      'pie\ntitle T\u00a0%%{init: {a;b}}%%\n"A": 1\n',
+      'pie\n  title T %%{init: {a;b}}%%\n  "A": 1\n',
+    ],
+  ]
+
+describe("a text that ends with a directive that holds a U+2028, a U+2029, a line break, or a semicolon", () => {
+  it.each(specialDirectiveExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
+ * Each example is a title of a Wardley map or a railroad diagram with a
+ * directive that holds a `;`: the line stays as written, wherever the directive
+ * stands and whatever stands before and between the directives, but for a run
+ * that ends with a U+2028 or a U+2029, which is one space where no space or tab
+ * follows the last directive (docs/compatibility.md, Texts after a keyword that
+ * are drawn the same).
+ */
+const wardleyRailroadSemicolonExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "wardley title: U+2028 and a space before a directive that holds a semicolon",
+    "wardley-beta\ntitle T\u2028 %%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T\u2028 %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "wardley title: U+00A0 and U+2028 before a directive that holds a semicolon",
+    "wardley-beta\ntitle T\u00a0\u2028%%{init: {a;b}}%%\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T %%{init: {a;b}}%%\n  component A [0.5, 0.5]\n",
+  ],
+  [
+    "railroad title: U+00A0 before a directive that holds a semicolon",
+    'railroad-abnf-beta\ntitle T\u00a0%%{init: {a;b}}%%\nr = "a";\n',
+    'railroad-abnf-beta\n  title T\u00a0%%{init: {a;b}}%%\n  r = "a";\n',
+  ],
+]
+
+describe("a text of a Wardley map or a railroad diagram that ends with a directive that holds a semicolon", () => {
+  it.each(wardleyRailroadSemicolonExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
+ * Each example is an `accTitle:` line of a usecase diagram whose last directive
+ * holds a U+2028: the run before the directives stays as written, and the
+ * spaces and tabs after the last directive are left out (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
+ */
+const usecaseSeparatorExamples: readonly (readonly [string, string, string])[] =
+  [
+    [
+      "usecase accTitle: U+00A0 before a directive that holds a U+2028",
+      "usecase-beta\naccTitle: T\u00a0%%{init: {\u2028}}%%\nactor a\n",
+      "usecase-beta\n  accTitle: T\u00a0%%{init: {\u2028}}%%\n  actor a\n",
+    ],
+    [
+      "usecase accTitle: U+00A0 before a directive that holds a U+2028, two spaces after it",
+      "usecase-beta\naccTitle: T\u00a0%%{init: {\u2028}}%%  \nactor a\n",
+      "usecase-beta\n  accTitle: T\u00a0%%{init: {\u2028}}%%\n  actor a\n",
+    ],
+  ]
+
+describe("a text of a usecase diagram that ends with a directive that holds a U+2028", () => {
+  it.each(usecaseSeparatorExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
  * A whitespace character that is no space or tab between the text of a value
  * and a comment: the oldest version that counts reads it as a part of the text
  * of the title of a pie chart and of an accDescr line of a pie chart and a
@@ -47061,4 +47413,80 @@ describe("the gaps after the colon of a timeline event whose next text holds a s
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
+})
+
+/**
+ * Each example is a title of a diagram type of the table above, with a
+ * directive that holds a U+2028 or a U+2029 and that a `}%%` closes (the
+ * separator does not cut it): the line stays as written where spaces follow
+ * the directive, and the directive is an ordinary one where it is the last of
+ * the line, or touches the last, and nothing follows it. A radar chart,
+ * an architecture diagram, and a Wardley map hold the cases in the tests of
+ * their own types (docs/compatibility.md, Texts after a keyword that are drawn
+ * the same).
+ */
+const closedSeparatorDirectiveExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "pie title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'pie\ntitle T  %%{x\u2028y}%%  \n"A": 1\n',
+    'pie\n  title T  %%{x\u2028y}%%  \n  "A": 1\n',
+  ],
+  [
+    "packet title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'packet-beta\ntitle T  %%{x\u2028y}%%  \n0-7: "x"\n',
+    'packet-beta\n  title T  %%{x\u2028y}%%  \n  0-7: "x"\n',
+  ],
+  [
+    "gitGraph title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    "gitGraph\ntitle T  %%{x\u2028y}%%  \ncommit\n",
+    "gitGraph\n  title T  %%{x\u2028y}%%  \n  commit\n",
+  ],
+  [
+    "cynefin title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    "cynefin-beta\ntitle T  %%{x\u2028y}%%  \n",
+    "cynefin-beta\n  title T  %%{x\u2028y}%%  \n",
+  ],
+  [
+    "treemap title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'treemap\ntitle T  %%{x\u2028y}%%  \n"A": 1\n',
+    'treemap\ntitle T  %%{x\u2028y}%%  \n  "A": 1\n',
+  ],
+  [
+    "treeView title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'treeView-beta\ntitle T  %%{x\u2028y}%%  \n"R"\n',
+    'treeView-beta\n  title T  %%{x\u2028y}%%  \n  "R"\n',
+  ],
+  [
+    "info title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    "info\ntitle T  %%{x\u2028y}%%  \n",
+    "info\n  title T  %%{x\u2028y}%%  \n",
+  ],
+  [
+    "railroad title: a closed directive that holds a U+2028, two spaces before it and two spaces after it",
+    'railroad-abnf-beta\ntitle T  %%{x\u2028y}%%  \nr = "a";\n',
+    'railroad-abnf-beta\n  title T  %%{x\u2028y}%%  \n  r = "a";\n',
+  ],
+  [
+    "pie title: a closed directive that holds a U+2028, two spaces before it and nothing after it",
+    'pie\ntitle T  %%{x\u2028y}%%\n"A": 1\n',
+    'pie\n  title T %%{x\u2028y}%%\n  "A": 1\n',
+  ],
+  [
+    "radar title: a closed directive that holds a U+2029, U+00A0 before it and nothing after it",
+    "radar-beta\ntitle T\u00a0%%{x\u2029y}%%\naxis a, b\ncurve c{1, 2}\n",
+    "radar-beta\n  title T %%{x\u2029y}%%\n  axis a, b\n  curve c{1, 2}\n",
+  ],
+]
+
+describe("a directive that holds a U+2028 or U+2029 and that a closing follows ends a title", () => {
+  it.each(closedSeparatorDirectiveExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
 })

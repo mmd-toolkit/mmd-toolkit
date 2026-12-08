@@ -75,6 +75,9 @@ U+2028 または U+2029 の後のコメント領域が分ける場合は、
 書かれた行と空白を保ちます。
 mermaid.js が、除いたコメントの前後の文字を結合するためです。
 その文字を改行にすると、対象にする版はどれも、その開く行を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: class: ls-comment-in-namespace-opening]
 [test: class: ps-comment-in-member-opening]
@@ -386,6 +389,8 @@ U+2028 と U+2029 は、そのまま残します。
 [fixture: whitespace-between-tokens/tabs-collapsed]
 
 クラス名だけの行は何も宣言しませんが、周りの文と同じ段に残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、ヘッダーの後の文は、
+ヘッダーより 1 段深く置きます（[字下げ](#字下げ)を参照してください）。
 
 [fixture: whitespace-between-tokens/collapsed]
 [fixture: whitespace-between-tokens/tabs-collapsed]
@@ -968,6 +973,9 @@ classDiagram
 その空白は行末にあり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)なら残しませんが、
 数える版のすべてが、コロンの後ろに何もない `A --> B :` と `A :` を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `A --> B : ` は関係に空の題を与えますが、`A --> B` は題を与えません。
 `A : ` はクラス A を足します。
 空白が行末にあるので、例は、`\n` を改行とする文字列で書きます。
@@ -1034,11 +1042,17 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にする版の mermaid.js はすべて、
 テキストと形状を違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 メソッドの名前・引数・戻り値の中身も、連なりを除いて保ちます。
 総称型のつづりと分類記号に伴う末尾も保ちます。
 引数 `a ,  b` のコンマの前の空白は残します。
 `a, b` では、対象にする版の mermaid.js はすべて、
 引数のテキストと図形の形状を違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: member-lines/runs-collapsed]
 [fixture: member-lines/percent-text-runs-collapsed]
@@ -1218,6 +1232,9 @@ mermaid.js は、文の後のコメントの後の改行をコメントの一部
 `classDiagram accDescr {} %% c` と `class A` の間の、
 空白 2 つの行を空行にすると、対象にする版の mermaid.js はすべて、
 その入力を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: comments/whitespace-line-kept]
 [fixture: comments/whitespace-line-after-header-comment-kept]
@@ -1402,8 +1419,9 @@ class 図の `style` 文のスタイルの色が対象で、
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 16 進数の色についての例外は、大小文字の変更だけを認めます。
-色を短くしたり、色でないテキストを変えたりすると、
-対象にするすべての版で SVG が変わるので、その文字は書かれたまま残します。
+`url(#ABC)` の `#ABC` のように要素を指す、色でない `#` は書かれたままにします。
+断片を小文字にすると、対象にするすべての版で、
+ブラウザーが計算する `fill` が変わります。
 
 [corpus fixture: class/db-style-spaces]
 
@@ -1861,6 +1879,9 @@ mermaid.js はそのコメント行を除き、
 各部分の間隔と後の行のインデントも含めて書かれたまま残します。
 その文字を改行にすると、対象にする版はどれも、`class A`、U+2028、コメント行、
 `B` を `AB` ではなくクラス `A` と読み、ラベルが次の行に立つ関係を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: class: ls-comment-in-class-statement]
 [test: class: ps-comment-in-relation-statement]

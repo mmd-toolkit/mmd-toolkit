@@ -1417,7 +1417,8 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 `u` は記号として扱い、書かれたまま残します。
 `many(0)` の中に空白を置いた形は、対象にするどの版も拒否します。
 逆の側に書かれた記号は、その側の記号として印字します。
-左の `o|` は `|o` です。
+左の `o|` は `|o` で、
+[規則 3](./printed-form.ja.md#3-綴り)がこれらの記号について与える例外です。
 
 [fixture: relationship-spacing/symbols-on-the-other-side]
 [corpus fixture: er/lex-many-space-before-parenthesis]

@@ -226,10 +226,11 @@ tabs at their ends: `::icon( fa fa-book )` is printed `::icon(fa fa-book)`, and
 `::: big red ` is printed `:::big red`. mermaid.js keeps them in the Db and
 draws the same node (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
-The whitespace inside the text stays, and a text of nothing but spaces and tabs
-is printed as one space, which is the least that keeps the text: an empty icon
-or class is rejected, and mermaid.js reads the same empty text for any number of
-them.
+The whitespace inside the text stays. An icon of nothing but spaces and tabs is
+printed as one space, which is the least that keeps it, since `::icon()` draws
+another SVG than `::icon( )` in every version that counts, and mermaid.js reads
+the same text for any number of spaces and tabs. A class of nothing but spaces
+and tabs is printed `:::` and one space.
 
 [fixture: decorations/padding-in-icon-and-class-dropped] [fixture:
 decorations/blank-icon-and-class-one-space]
@@ -290,12 +291,16 @@ mindmap
 
 ### Node text
 
-A node text is printed without the spaces and tabs at its end, and so is the id
-before a shape, which takes the space before the shape with it: `root` followed
-by three spaces is printed `root`, and `a (x)` is printed `a(x)`. The Db keeps
-the whitespace as part of the id, but the node is drawn the same: the id is not
-drawn where a shape stands, and the text of a node is drawn without the
-whitespace at its end (see
+A node text is printed without the spaces and tabs at its end, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
+end of a line, and so is the id before a shape, which takes the space before the
+shape with it: `root` followed by three spaces is printed `root`, and `a (x)` is
+printed `a(x)`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+no whitespace before the `(` of a call or the `[` of an index, as Prettier
+prints `f (a)` as `f(a);` and `x [ 0 ];` as `x[0];`, which is the gap between an
+id and a shape that opens with `(` or `[`. The Db keeps the whitespace as part
+of the id, but the node is drawn the same: the id is not drawn where a shape
+stands, and the text of a node is drawn without the whitespace at its end (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
 [fixture: node-text/trailing-whitespace-dropped] [fixture:
@@ -396,13 +401,16 @@ A shape may stand alone, without a node text.
 [fixture: shapes/shape-alone]
 
 The text of a shape is printed without the spaces and tabs at its ends: `a[ x ]`
-is printed `a[x]`. mermaid.js keeps them in the Db and draws the same node. A
-string is a string only right after the opener, so `a[ "x" ]` has the text `"x"`
-with its quotes, and `a["x"]` and `a[x]` have the same text, and a string whose
-text is plain is printed without its quotes (see [Quotes](#quotes)); the padding
-of a text that would start with a quote once it is gone stays. A markdown
-string, a string that is not plain, and a text over lines stay as written, and a
-text of nothing but spaces and tabs is printed as one space.
+is printed `a[x]`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives no padding inside brackets. mermaid.js keeps them in the Db and draws the
+same node. A string is a string only right after the opener, so `a[ "x" ]` has
+the text `"x"` with its quotes, and `a["x"]` and `a[x]` have the same text, and
+a string whose text is plain is printed without its quotes (see
+[Quotes](#quotes)); the padding of a text that would start with a quote once it
+is gone stays. A markdown string, a string that is not plain, and a text over
+lines stay as written (a markdown string for the reason that [Quotes](#quotes)
+gives), and a text of nothing but spaces and tabs is printed as one space, since
+every version that counts rejects an empty shape text (`a[]`).
 
 [fixture: shapes/inner-padding-dropped] [fixture: shapes/text-and-string-forms]
 [fixture: shapes/markdown-string] [fixture:
@@ -471,9 +479,11 @@ and a `-` before a `)` closes one); a string next to a dash of the dash form
 (`f(-"x"-)`, whose closer `-)` follows a string only); a text with padding or a
 line break; and an empty string. A string after the opener `(-` loses its
 quotes, since mermaid.js reads `f(-x)` as it reads `f(-"x")`. A markdown string
-stays as written. Directives between the string and the dash change nothing,
-since mermaid.js removes them before it reads the text: `f("x"%%{init: {}}%%-)`
-keeps its quotes, and `f(-%%{init: {}}%%"y z")` loses them.
+stays as written: removing the quotes from ``a["`z`"]`` changes the drawing in
+every version that counts, since the text is then no markdown string. Directives
+between the string and the dash change nothing, since mermaid.js removes them
+before it reads the text: `f("x"%%{init: {}}%%-)` keeps its quotes, and
+`f(-%%{init: {}}%%"y z")` loses them.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:
