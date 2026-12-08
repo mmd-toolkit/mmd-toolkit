@@ -52,7 +52,7 @@ Db は、ノードごとに、セクションかどうかと、どのセクシ�
 を参照）。
 パーサーは mermaid.js ではなく仕様に従うので、
 mermaid.js が受理する形も拒否します。
-空のアイコン（`::icon()`）、空のクラス行（`:::`）、
+空のアイコン（`::icon()`）、空のクラスの行（`:::`）、
 形の中の空の文字列と空の markdown 文字列（`S[""]`）です（既知の差異
 [`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.ja.md)）。
 印字はこれらを消しません。
@@ -521,10 +521,10 @@ mermaid.js は `:::` の後のテキストをノードのクラスとして持�
 [fixture: icons-and-classes/gram-whitespace-icon]
 [fixture: icons-and-classes/gram-whitespace-class]
 
-行のどこかにディレクティブがあるクラス行（`::: hot %%{x}%%`、`::: h%%{x}%%ot`、
-`%%{x}%%::: hot`）は、
+行のどこかにディレクティブがあるクラスの行（`::: hot %%{x}%%`、
+`::: h%%{x}%%ot`、`%%{x}%%::: hot`）は、
 書かれたまま印字します（[ディレクティブ](#ディレクティブ)を参照）。
-ただし、ディレクティブで終わるカードのクラス行の末尾は、
+ただし、ディレクティブで終わるカードのクラスの行の末尾は、
 [行末の空白](#行末の空白)のとおりに印字します。
 カードの `::: hot  %%{x}%%  ` は `::: hot %%{x}%%` と印字します。
 落とすのは空白とタブだけで、`:::` の後の空白と U+00A0 は、
@@ -1267,7 +1267,7 @@ Db が保ち、図がその空白に依存する所では残します。
 これは [mindmap](./mindmap.ja.md#ノードのテキスト) の区別で、
 データブロックを加え、列の id とカードの id は残します。
 保つ行でも同じです。
-形かデータブロックのあるカードの行と、カードのアイコンの行と class の行では、
+形かデータブロックのあるカードの行と、カードのアイコンの行と クラスの行では、
 最後のディレクティブの後の空白とタブを除き、
 各ディレクティブの前の空白とタブの連なりは空白 1 つにして印字します。
 ただし、行のディレクティブのどれかに改行か `;` があるときを除きます。
@@ -1275,7 +1275,7 @@ Db が保ち、図がその空白に依存する所では残します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `A[x]  %%{y}%%  ` は `A[x] %%{y}%%` と、
 `A[x] %%{y}%%  %%{z}%%  ` は `A[x] %%{y}%% %%{z}%%` と、
-カードの class の行 `:::c  %%{y}%%  ` は `:::c %%{y}%%` と印字します。
+カードの クラスの行 `:::c  %%{y}%%  ` は `:::c %%{y}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
 空白を 1 つ置き、
@@ -1292,7 +1292,7 @@ U+3000、U+FEFF）か、最後のディレクティブの後のコメントが�
 空白 2 つは、変えません。
 これらの行の最初のディレクティブの前の U+00A0 と U+3000 はそのまま残し、
 最後のディレクティブの後の空白は、そのときも除きます。
-列の行、列のアイコンの行と class の行、裸の id のカードの行は、
+列の行、列のアイコンの行と クラスの行、裸の id のカードの行は、
 ディレクティブがあれば書かれたまま残ります。
 形のない列の要素の `id` は、裸の id のカードの `id` と同じく、
 ディレクティブの周りの空白を含むテキストを持つので、それを除くと、
@@ -1313,6 +1313,12 @@ U+3000、U+FEFF）か、最後のディレクティブの後のコメントが�
 [test: kanban class line: a comment and spaces after the directive of a card]
 [test: kanban class line: a no-break space before the directive of a card]
 [test: kanban class line: a directive with a semicolon of a card]
+[test: kanban icon line: U+3000 and spaces after the directive of a card]
+[test: kanban icon line: a comment and spaces after the directive of a card]
+[test: kanban icon line: a no-break space before the directive of a card]
+[test: kanban icon line: a directive with a semicolon of a card]
+[test: kanban icon line: a directive with a line break of a card]
+[test: kanban class line: a directive with a line break of a card]
 [test: a tab after the directive that ends the text of a card]
 [test: a tab before the directive that ends the text of a card]
 [test: spaces before and after the directive that ends the text of a card]
@@ -1749,7 +1755,7 @@ Prettier は、テキストを改行 1 つで終えます。
 改行 1 つでテキストを終えます。
 `S[x] %%{unfinished` と空白 2 つは書かれたまま印字し、その後に改行が来ます。
 `S[x] %%{unfinished` の後に何もないときは変えません。
-形かデータブロックのあるカードの行と、カードのアイコンの行と class の行では、
+形かデータブロックのあるカードの行と、カードのアイコンの行と クラスの行では、
 ディレクティブの後の空白とタブを落とし、ほかの空白文字は残し、
 改行 1 つでテキストを終えます。
 `A[x] %%{unfinished` と空白 2 つは `A[x] %%{unfinished` と改行を印字し、
@@ -1759,7 +1765,7 @@ Prettier は、テキストを改行 1 つで終えます。
 Prettier は、テキストを改行 1 つで終えます。
 閉じていないディレクティブがある、最後のカードの行の後の改行も、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-裸の id のカードの行は、列の行と列のアイコンの行と class の行と同じく、
+裸の id のカードの行は、列の行と列のアイコンの行と クラスの行と同じく、
 書かれたまま残ります。
 `A`、空白 2 つ、`%%{unfinished`、空白 2 つは、書かれたまま印字し、
 その後に改行が来ます。
@@ -1856,6 +1862,8 @@ Markdown では、コードフェンスやリスト項目の字下げはホス�
 [test: an open directive on the line of a card with a bare id and followed by two spaces]
 [test: kanban class line: an open directive of a card followed by two spaces]
 [test: kanban class line: an open directive of a column followed by two spaces]
+[test: kanban icon line: an open directive of a card followed by two spaces]
+[test: kanban icon line: an open directive of a column followed by two spaces]
 [test: an open directive on the line of a column with a bare id and followed by two spaces]
 [test: an open directive on the line of a column and followed by U+2029]
 [test: an open directive on the line of a column and followed by U+3000]

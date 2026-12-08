@@ -47531,8 +47531,8 @@ describe("the blanks in the id of a kanban card", () => {
   })
 })
 
-/** The directives on the class line of a card or a column (docs/kanban.md, Trailing whitespace and Final newline). */
-const kanbanClassLineDirectiveExamples: readonly (readonly [
+/** The directives on the icon line and the class line of a card or a column (docs/kanban.md, Trailing whitespace and Final newline). */
+const kanbanDecorationDirectiveExamples: readonly (readonly [
   string,
   string,
   string,
@@ -47567,10 +47567,50 @@ const kanbanClassLineDirectiveExamples: readonly (readonly [
     "kanban\n  S\n  :::c %%{unfinished  ",
     "kanban\n  S\n  :::c %%{unfinished  \n",
   ],
+  [
+    "kanban icon line: U+3000 and spaces after the directive of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%\u3000  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%\u3000  \n",
+  ],
+  [
+    "kanban icon line: a comment and spaces after the directive of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
+  ],
+  [
+    "kanban icon line: a no-break space before the directive of a card",
+    "kanban\n  S\n    A\n    ::icon(z)\u00a0%%{wrap}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z)\u00a0%%{wrap}%%\n",
+  ],
+  [
+    "kanban icon line: a directive with a semicolon of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{init: {a;b}}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{init: {a;b}}%%  \n",
+  ],
+  [
+    "kanban icon line: a directive with a line break of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{init: {\n}}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{init: {\n}}%%  \n",
+  ],
+  [
+    "kanban class line: a directive with a line break of a card",
+    "kanban\n  S\n    A\n    :::c  %%{init: {\n}}%%  \n",
+    "kanban\n  S\n    A\n    :::c  %%{init: {\n}}%%  \n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by two spaces",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished  ",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
+  ],
+  [
+    "kanban icon line: an open directive of a column followed by two spaces",
+    "kanban\n  S\n  ::icon(z) %%{unfinished  ",
+    "kanban\n  S\n  ::icon(z) %%{unfinished  \n",
+  ],
 ]
 
-describe("the directives on the class line of a card or a column of a kanban board", () => {
-  it.each(kanbanClassLineDirectiveExamples)(
+describe("the directives on the icon line and the class line of a card or a column of a kanban board", () => {
+  it.each(kanbanDecorationDirectiveExamples)(
     "prints %s",
     async (_name, input, output) => {
       await expectKept(input, output)
