@@ -504,11 +504,12 @@ examples use none, rule 3 gives no form, and the spelling is kept as written
 The name of a header with and without `-beta` is an exception. Where every
 version that counts and has the diagram type reads both names and draws them the
 same, the name without `-beta` is printed: `treemap-beta` is printed `treemap`,
-and `ishikawa-beta` is printed `ishikawa`. The shorter name reads better, and it
-is the name that stays: mermaid.js took the suffix away from the block, sankey,
-xychart, and packet diagrams when they became stable, and the examples of its
-documentation write these four without it since
-([The names of a header](./compatibility.md#the-names-of-a-header)).
+and `ishikawa-beta` is printed `ishikawa` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The shorter name reads better, and it is the name that stays: mermaid.js took
+the suffix away from the block, sankey, xychart, and packet diagrams when they
+became stable, and the examples of its documentation write these four without it
+since ([The names of a header](./compatibility.md#the-names-of-a-header)).
 `block-beta` stays as written, because some of the versions that count read only
 that name.
 
@@ -539,8 +540,8 @@ left, and `o|`, `||`, `o{`, and `|{` on the right. `A o|--|o B` is printed
 `A |o--o| B`, and `A o{--}o B` is printed `A }o--o{ B`. mermaid.js reads a
 symbol on either side the same, and the two forms draw the same in every version
 that counts (see
-[The relationships of an ER diagram](./compatibility.md#the-relationships-of-an-er-diagram))
-(see
+[The relationships of an ER diagram](./compatibility.md#the-relationships-of-an-er-diagram)
+and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The table of cardinalities in the documentation of mermaid.js lists the symbols
 in this form, with `|o`, `||`, `}o`, and `}|` in the column of the left and

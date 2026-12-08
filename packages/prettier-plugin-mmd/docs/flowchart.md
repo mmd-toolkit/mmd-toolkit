@@ -1253,7 +1253,9 @@ and so does the escape after a backslash, since CSS reads it as part of the
 value: the hexadecimal digits (at most six) and the one space or tab that
 follows them, or else the next character. A run inside a comment that is not
 closed stays as written: `fill:red/* a   b` and `fill:red/* a b` differ in the
-Db and are drawn the same in every version that counts, and
+Db and are drawn the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and
 [the exception for styles](./compatibility.md#styles-that-are-drawn-the-same)
 names only the runs between the words of a style. The run after the escape is a
 run like any other: `font-family:a\   b` is printed `font-family: a\  b`,
@@ -3590,10 +3592,9 @@ the id of a subgraph, or from it, does not join the subgraph to the outside, and
 a `subgraph` in a label, an id, or a comment is no subgraph. Every other version
 that counts draws the figure the same with the two, with the layout that each
 version uses by default and with the other one where it has two (see
-[Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with)
+[Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with),
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count))
-(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The header keyword is kept as written too (see
 [The names of a header](./compatibility.md#the-names-of-a-header)).
@@ -4089,8 +4090,8 @@ that is only a part of a longer word, or stands after a `-`, a `_`, or a digit,
 does not keep a name in quotes: the versions of mermaid.js that count draw
 `x-end`, `x_end`, `x1click`, and `x_self` the same with and without quotes, so
 `subgraph "x_self"` is printed `subgraph x_self` (see
-[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count))
-(see
+[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)
+and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A name that a word touches on its line (`subgraph "S"accDescr {}`) and a name
 that a comment follows (`subgraph "C" %% note`) keep their quotes, since a text

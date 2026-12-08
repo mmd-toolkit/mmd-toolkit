@@ -457,7 +457,9 @@ is before it and what follows (`A:3`, `B["b"]:2`). Every version that counts
 rejects whitespace after it (`A: 3`, `A : 3`), and Prettier prints no colon with
 a space before it alone, so a space before it (`A :3`, which they read the same)
 is not printed either (see
-[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
+[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The `:` of `space:2` must touch.
 
 [fixture: shapes/shape-touches-the-id] [fixture:
@@ -640,9 +642,11 @@ is printed in its shortest form, also after the label of a link: `--->` is
 `-->`, `-----` is `---`, `<--->` is `<-->`, `-..->` is `-.->`, and `====>` is
 `==>`. The length of the line is not in the Db, and the versions that count draw
 the same figure from the shorter line (the versions that do not read a thick
-line reject both). The documentation of mermaid.js writes the arrow `-->` nine
-times and `--` once (the opening of the label of a link, `A-- "X" -->B`), and
-never a longer line of that kind (`--->`) (see
+line reject both; see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The documentation of mermaid.js writes the arrow `-->` nine times and `--` once
+(the opening of the label of a link, `A-- "X" -->B`), and never a longer line of
+that kind (`--->`) (see
 [The length of an arrow](./compatibility.md#the-length-of-an-arrow)), so rule 3
 gives the shortest form for it ([A spelling](./printed-form.md#3-a-spelling)).
 The lines `-----`, `-..->`, `====>`, `<--->`, and `-..-` are printed in their
@@ -720,7 +724,9 @@ and between values that follow one another (Prettier prints CSS
 use the spacing below; the value of a `class` is printed as written, except that
 a run of spaces and tabs inside a class name is printed as one space: the Db
 changes, but every version of mermaid.js that counts draws the same figure (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 `class A,B c1` stays, since every version of mermaid.js that counts draws
 `class A, B c1` differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -1102,7 +1108,9 @@ a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-an
 Joining comment regions retain their original layout. Every version that counts
 draws another figure when the U+2028 between `block: G` and `%% c` is an ASCII
 space (`%%` and `c` become two extra nodes in the composite), and the same
-figure when it is a line break. The U+2028 is kept as written.
+figure when it is a line break (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The U+2028 is kept as written.
 
 [test: block: ls-comment-after-composite-head-name]
 
@@ -1781,10 +1789,10 @@ and
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)
 define, and the drawings of every version that counts are the same; so are the
 drawings of the other rows of the table that drop the U+2028 after a style
-statement, and the record holds the row where nothing follows and twelve inputs
-of the others (one row holds two) (see
+statement (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-In a label they are characters and stay.
+The record holds the row where nothing follows and twelve inputs of the others
+(one row holds two). In a label they are characters and stay.
 
 [test: U+2028 between two statements of a row] [test: U+2029 between two
 statements of a row] [test: U+2028 around the arrow of an edge] [test: U+2028

@@ -58,8 +58,8 @@ examples in the documentation of mermaid.js use (10 times, and `TD` never; see
 [The direction of a header](./compatibility.md#the-direction-of-a-header)): the
 diagram type is later than the version of mermaid.js that made `TD` behave as
 `TB`, so every version that counts and reads it draws the two the same (see
-[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count))
-(see
+[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)
+and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
 printed as absent. Symbol directions stay written, a direction that stands after
@@ -1139,7 +1139,8 @@ lists or manufacture a trailing comma: a style target, a class suffix, a second
 class id or a vertex id that contains commas is one Identifier, and only the
 grammar's own id lists split at commas. `class A c` gets no comma, since
 `class A, c` looks like a list of two nodes and no class, though mermaid.js
-reads it as `class A c` and every version that counts draws the two alike;
+reads it as `class A c` and every version that counts draws the two alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 property operands are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:

@@ -692,7 +692,9 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 
 ここでは、スタイルの末尾のバックスラッシュの後の空白は読まれません。
 `style S1 stroke-width:3px\ ,stroke:#0f0` は、
-`style S1 stroke-width: 3px\, stroke: #0f0` と印字し、画素は同じでした。
+`style S1 stroke-width: 3px\, stroke: #0f0` と印字します。
+画素は 11.7.0、11.17.2、12.0.0、
+12.3.0 で同じでした（10.9.8 は両方を拒否します）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、コンマの前の空白をなくし、
 後ろに空白 1 つを置きます。
 Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
@@ -1414,7 +1416,8 @@ id が空の場合も同じです。
 `note ""floating" as N` の本文は `floating` で、
 `note "  floating   text  " as N` はそのまま残します。
 mermaid.js は、その空白によらず同じテキストを読み、同じノートを描きます。
-Db と画素が同じであることを確かめました。
+mermaid.js 12.3.0 の Db と、10.9.8、11.7.0、11.17.2、12.0.0、
+12.3.0 の画素が同じであることを確かめました。
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
@@ -2119,7 +2122,9 @@ Prettier が `x=a; /*c*/` を `x = a; /*c*/` と印字する形です。
 `;` が終わらせるスタイルのテキストがないので、通常どおり整形し、
 ディレクティブも残します。
 カンマの後に `;` を足すと、10.9.8 で図が変わるためです（詳しくは、
-[木](../../spec/docs/ast/state.ja.md#stateclassdefstatement)を参照）。
+[木](../../spec/docs/ast/state.ja.md#stateclassdefstatement)と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]
 

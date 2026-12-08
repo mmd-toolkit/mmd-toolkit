@@ -685,7 +685,7 @@ const recordTables = [
 ]
 
 /** The columns of the records, and those that name versions. */
-const RECORD_COLUMNS = 6
+const RECORD_COLUMNS = 5
 const DRAWN_IN_COLUMN = 3
 const RESULT_COLUMN = 4
 
@@ -965,21 +965,9 @@ function countedVersionsOf(diagram: string): string[] {
     .flatMap((group) => group.versions)
 }
 
-/**
- * The part of a cell that names versions for a diagram type: the part that
- * starts with the name and a colon, or the whole cell where no part does.
- */
-function partOf(cell: string, diagram: string): string {
-  const parts = cell.split(";")
-  const scoped = parts.find((part) =>
-    part.trimStart().startsWith(`${diagram}:`),
-  )
-  return scoped ?? cell
-}
-
 describe("the records of drawings by the versions that count", () => {
   it.each(recordTables)(
-    "name every version that counts for their diagram types, in $document",
+    "name one diagram type and every version that counts for it, in $document",
     async ({ document, heading }) => {
       const text = await readFile(new URL(document, packageRoot), "utf8")
       const rows = tableRowsOf(text.split("\n"), heading)
@@ -994,32 +982,28 @@ describe("the records of drawings by the versions that count", () => {
         expect
           .soft(end, `${document}: ${row} has no diagram link`)
           .toBeGreaterThan(1)
-        for (const diagram of keptDiagramsIn(link.slice(1, end))) {
-          const counted = countedVersionsOf(diagram)
+        const diagrams = diagramNamesIn(link.slice(1, end))
+        expect
+          .soft(diagrams, `${document}: ${row} must name one diagram type`)
+          .toHaveLength(1)
+        const diagram = diagrams[0] ?? ""
+        const counted = countedVersionsOf(diagram)
+        expect
+          .soft(
+            counted.length,
+            `${document}: ${row} names unknown diagram type ${diagram}`,
+          )
+          .toBeGreaterThan(0)
+        expect
+          .soft(
+            versionsIn(cells[DRAWN_IN_COLUMN] ?? "").toSorted(),
+            `${document}: ${row} must be drawn in the versions that count for ${diagram}: draw the text in the new version and change the names (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
+          )
+          .toEqual(counted.toSorted())
+        for (const version of versionsIn(cells[RESULT_COLUMN] ?? "")) {
           expect
-            .soft(
-              counted.length,
-              `${document}: ${row} names unknown diagram type ${diagram}`,
-            )
-            .toBeGreaterThan(0)
-          expect
-            .soft(
-              versionsIn(
-                partOf(cells[DRAWN_IN_COLUMN] ?? "", diagram),
-              ).toSorted(),
-              `${document}: ${row} must be drawn in the versions that count for ${diagram}: draw the text in the new version and change the names (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
-            )
-            .toEqual(counted.toSorted())
-          for (const version of versionsIn(
-            partOf(cells[RESULT_COLUMN] ?? "", diagram),
-          )) {
-            expect
-              .soft(
-                counted,
-                `${document}: ${row} names ${version} in its result`,
-              )
-              .toContain(version)
-          }
+            .soft(counted, `${document}: ${row} names ${version} in its result`)
+            .toContain(version)
         }
       }
     },

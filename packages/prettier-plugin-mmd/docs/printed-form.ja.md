@@ -553,7 +553,10 @@ ER 図の `"CUSTOMER" ||--o{ "ORDER" : places` は、
 `-beta` つきの名前と、なしの名前の両方を、
 その図種を持つ対象の版のすべてが両方を読み、同じに描くときは、
 `-beta` なしの名前で印字する。
-`treemap-beta` は `treemap` と、`ishikawa-beta` は `ishikawa` と印字する。
+`treemap-beta` は `treemap` と、
+`ishikawa-beta` は `ishikawa` と印字する（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 短い名前のほうが読みやすく、あとまで残る名前でもある。
 mermaid.js は、block、sankey、xychart、packet の 4 つの図種から、
 安定したときに `-beta` を外した。
@@ -591,9 +594,9 @@ ER 図の関係のカーディナリティの記号も例外である。
 `A o|--|o B` は `A |o--o| B`、`A o{--}o B` は `A }o--o{ B` と印字する。
 mermaid.js はどちらの側の記号も同じに読み、2 つの形は、
 対象にするすべての版で同じに描かれる（詳しくは
+[ER 図の関係](./compatibility.ja.md#er-図の関係) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-詳しくは [ER 図の関係](./compatibility.ja.md#er-図の関係) を参照。
 mermaid.js の文書のカーディナリティの表は、左の列に `|o`、`||`、`}o`、`}|`、
 右の列に `o|`、`||`、`o{`、`|{` を並べ、記号の外側の文字が最大、
 内側の文字が最小を表すと述べる。

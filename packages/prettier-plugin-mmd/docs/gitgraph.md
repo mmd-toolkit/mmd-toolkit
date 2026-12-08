@@ -556,8 +556,8 @@ beside it are printed as one space each. The `title` of a gitGraph is printed as
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives, whatever stands before a `%%` after it: the oldest version that counts
 rejects it (see
-[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end))
-(see
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
+and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a no-break space before a comment after the accDescr line of a gitGraph]
@@ -667,7 +667,8 @@ the value, and the oldest version that counts takes the `%%` line into the value
 that the drawing shows, while the pinned grammar reads it as a comment. A blank
 line, a directive line, or the end of the text after the region moves the line
 and the region onto lines of their own as before. The title of a gitGraph is not
-read so: the oldest version that counts rejects it.
+read so: the oldest version that counts rejects it (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: gitgraph/title-and-common-values/accdescr-ls-comment-at-end-moved] [test:
 gitgraph/title-and-common-values/acctitle-ls-comment-then-percent-line-kept]

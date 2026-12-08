@@ -64,11 +64,9 @@ mermaid.js の文書の例では、`TB` は 10 回、`TD` は 0 回使われて�
 mermaid.js が `TD` を `TB` と同じように扱うようになった版より後に加わったため、
 対象にする版のうち、これを読むすべての版が、
 2 つを同じに描きます（詳しくは
+[対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-詳しくは
-[対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版)
-を参照してください。
 agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
 方向の省略は書かれたまま印字します。
 記号の方向は書かれたまま、次の行の LR は頂点のままです。
@@ -1196,7 +1194,9 @@ IDの分割、並べ替え、末尾コンマの補完はしません。
 `class A c` にコンマは足しません。
 `class A, c` は、2 つのノードのリストで class がないように見えるためです。
 mermaid.js は `class A, c` を `class A c` と同じに読み、
-数える版はどちらも同じに描きます。
+数える版はどちらも同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 プロパティのオペランドはIdentifierであり、書き換える数値ではありません。
 
 [fixture: vertices-and-lists/class-list-holes]

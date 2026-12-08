@@ -995,8 +995,8 @@ needs a character at least, and that of the later versions does not), and so
 they reject a note and a `links`, `link`, `properties`, or `details` statement
 the same way (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Parsed in Chromium, the text without that character was rejected by some of the
-versions that count and read by the others.
+Parsed in Chromium by 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, the text
+without that character was rejected by some of them and read by the others.
 
 [fixture: colons/spaced] [fixture: colons/empty-text] [fixture:
 colons/whitespace-only-text] [fixture: colons/semicolon-after-whitespace-kept]
@@ -1024,11 +1024,12 @@ character as a space, so it would leave `A->>B:`, which such a version rejects:
 counts, and the text without the spaces is rejected by some of them. A space or
 a tab right after the `:` is the character that such a version needs, so the
 line is printed as usual and the rest is left out: `A->>B: %%{init: {}}%%`
-followed by two spaces is printed `A ->> B: %%{init: {}}%%`. The space
-immediately after `:` already supplies the character that mermaid.js needs. The
-spaces and tabs after the directive are then line-end whitespace, which Prettier
-removes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
-form.
+followed by two spaces is printed `A ->> B: %%{init: {}}%%` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The space immediately after `:` already supplies the character that mermaid.js
+needs. The spaces and tabs after the directive are then line-end whitespace,
+which Prettier removes;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form.
 
 [fixture: colons/directive-then-whitespace-kept] [test: U+00A0 as the entire
 text of a message] [test: U+3000 as the entire text of a note] [test: U+FEFF as
@@ -1727,7 +1728,8 @@ characters as escapes too (see
   mermaid.js reads the character, or the character and the `#` with what
   follows, as part of the unit, and the character stays as written
   (`autonumber 5`, U+2028 or U+2029, and a `#` comment is rejected by every
-  version of mermaid.js that counts and is not formatted):
+  version of mermaid.js that counts and is not formatted; see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
 
   - The id of a `participant` or an `actor`, also after `create`, that has no
     alias and no data block, and of a `destroy`, an `activate`, and a
