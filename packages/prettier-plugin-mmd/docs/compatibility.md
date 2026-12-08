@@ -9813,14 +9813,14 @@ or U+2029 at the end of the title of a user journey, of a period or an event of
 a timeline, because leaving them out changes the drawing in every version that
 counts; at the end of the text of a mindmap node because leaving them out
 changes the drawing in every version that counts with its default layout and
-with `dagre` in 12.0.0 and 12.3.0; and at the end of the text of a column or of
-a card of a kanban board because leaving them out changes the drawing in every
-version that counts. At the end of the name of an entity or of the label of a
-relationship of an ER diagram, the line stays as written because every version
-that counts rejects the form without the character, with its default layout and
-with `dagre` in 12.0.0 and 12.3.0. At the end of the value of a `style` of a
-swimlane diagram, the line stays as written because leaving the character out
-changes the drawing in some of the versions that count (see
+with `dagre`; and at the end of the text of a column or of a card of a kanban
+board because leaving them out changes the drawing in every version that counts.
+At the end of the name of an entity or of the label of a relationship of an ER
+diagram, the line stays as written because every version that counts rejects the
+form without the character, with its default layout and with `dagre`. At the end
+of the value of a `style` of a swimlane diagram, the line stays as written
+because leaving the character out changes the drawing in some of the versions
+that count (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count));
 at the end of the value of a `classDef` of a treemap, the line stays as written
 because the character goes into the value and CSS drops the declaration, so that
@@ -9829,13 +9829,13 @@ red in every version that counts where the written form draws it transparent
 (`classDef treemapNode fill: red`, U+2028, and `%% c`). At the end of the value
 of a `style` of a class diagram, the line stays as written because leaving the
 character out changes the SVG in every version that counts with its default
-layout and with `dagre` in 12.0.0 and 12.3.0, which then draw without the style.
-Where mermaid.js reads either character as a node of a treeView diagram, the
-line stays as written because leaving it out changes the drawing in some of the
-versions that count; after the label in quotes of a relationship of an ER
-diagram, where mermaid.js reads it as an entity, the line stays as written
-because every version that counts rejects the form without it, with its default
-layout and with `dagre` in 12.0.0 and 12.3.0 (see
+layout and with `dagre`, which then draw without the style. Where mermaid.js
+reads either character as a node of a treeView diagram, the line stays as
+written because leaving it out changes the drawing in some of the versions that
+count; after the label in quotes of a relationship of an ER diagram, where
+mermaid.js reads it as an entity, the line stays as written because every
+version that counts rejects the form without it, with its default layout and
+with `dagre` (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 So does the line where mermaid.js rejects the text without it: a title of a
 treemap that a line of whitespace only follows at the end of the text. The value
