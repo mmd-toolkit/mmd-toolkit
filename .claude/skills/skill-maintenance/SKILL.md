@@ -16,6 +16,11 @@ is used. This skill says how the skills are divided so that this works, and how
 a division is changed. What holds for every Markdown document (the English and
 Japanese pair, the wrapping, the document checks) is in the skill `conventions`.
 
+A skill whose name starts with `local-` is one person's, kept on their own
+machine for one piece of work and deleted when that work ends. `.gitignore`
+leaves it out of the repository and the document checks skip it; this skill,
+AGENTS.md, and the rules below do not cover it.
+
 ## Policies and criteria
 
 - The criterion: a session doing a piece of work loads the rules of that work,

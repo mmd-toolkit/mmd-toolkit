@@ -822,6 +822,9 @@ cynefin-beta
 閉じ記号の余白が LF を可視のまま残す場合もあります。
 余白がないと、対象の版の mermaid.js はどれも、次の行の文を、
 間にコメント行があっても拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 これは、mermaid.js が規則 1 の空白を許さない所の 1 つです。
 詳しくは
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
@@ -962,7 +965,10 @@ cynefin-beta
 によって残します。
 この規則は、対象にする版が別の形を異なって読むか描く場合に、元の形を残します。
 掃除すると無視された YAML が有効なフロントマターになり、
-対象にする版の mermaid.js のすべてで、title、設定、受理が変わり得るためです。
+対象にする版の mermaid.js のすべてで、title、設定、
+受理が変わり得るためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: cynefin/retained-prefix/prefix-retained-yaml]
 

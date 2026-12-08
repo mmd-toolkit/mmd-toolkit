@@ -704,7 +704,13 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/class-uppercase-digit-next-line]
 [fixture: styles-and-classes/class-over-lines-quoted-joined]
 
-それ以外のときは改行を残し、続きの行は 1 段深く置きます。
+それ以外のときは改行を残します。
+対象にする版の一部が、
+そのような名前をノード名と同じ行に置いた形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+続きの行は 1 段深く置きます。
 
 [fixture: styles-and-classes/class-over-lines-kept]
 
@@ -1565,6 +1571,9 @@ style の文脈の改行の後で続きます。
 値の中の空白と、各隙間の最初の改行の前の空白は保ちます。
 関係の `-` の後で、そのような改行の前にある空白は必要です。
 それがない `a -`、改行、`satisfies -> b` は、対象にする版のどれもが拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 コメントで結合される領域では、文全体を原文のまま残します。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、

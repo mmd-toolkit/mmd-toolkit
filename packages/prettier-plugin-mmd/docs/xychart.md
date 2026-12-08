@@ -327,16 +327,17 @@ of whitespace becomes one space. Units that touch keep touching, because whether
 they touch is in the reading: a keyword is a keyword only where no character of
 a word follows it, so `x-axis Title1 --> 5` has the title `Title` and the range,
 while every version of mermaid.js that counts rejects `x-axis Title 1 --> 5`,
-since `Title` is then a keyword; `x-axis a-1 --> 2` has the title `a` and a
-range from the number `-1`, and a space between the `-` and the `1` would make
-the word `-` and the number `1`, which is another chart. Units apart cannot be
-joined, either: `title ba r` is the title `bar`, which `title bar` is not, since
-`bar` is a keyword. So the printer changes the amount of whitespace and nothing
-else, and one space is the least that keeps the units apart. The same holds
-between the title of an axis and the data after it, and between the words of a
-category; for the axis title and its data,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between values that follow one another where they were written apart.
+since `Title` is then a keyword (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+`x-axis a-1 --> 2` has the title `a` and a range from the number `-1`, and a
+space between the `-` and the `1` would make the word `-` and the number `1`,
+which is another chart. Units apart cannot be joined, either: `title ba r` is
+the title `bar`, which `title bar` is not, since `bar` is a keyword. So the
+printer changes the amount of whitespace and nothing else, and one space is the
+least that keeps the units apart. The same holds between the title of an axis
+and the data after it, and between the words of a category; for the axis title
+and its data, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space between values that follow one another where they were written apart.
 
 [fixture: text-units/title-words-apart] [fixture:
 text-units/title-words-apart-by-a-tab] [fixture: text-units/words-touching-kept]
@@ -849,6 +850,10 @@ with standalone trivia one level inside and its closer at statement level. It
 stands on a line of its own, also after the header and after another statement.
 A block that is not closed, at the end of the text, is printed as `accDescr {`
 with no `}`, as in [Accessibility statements](#accessibility-statements).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts standalone
+comment and directive lines one level deeper than the line that opens the
+description block, and its closing `}` at the opening line's level, as Prettier
+prints the lines inside a block and its closing line.
 
 [fixture: empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:

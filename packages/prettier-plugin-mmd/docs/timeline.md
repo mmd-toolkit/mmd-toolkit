@@ -753,7 +753,8 @@ at its end included: two sections whose names differ by it are drawn apart, and
 would not be once it is left out. A title of spaces and tabs only stays as
 written. For `title` followed by two spaces, a tab and a space, that whitespace
 stays, since every version of mermaid.js that counts draws `title` with nothing
-after it differently.
+after it differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
@@ -1468,7 +1469,10 @@ blocks: timeline no-break-space-at-line-ends] [test: accessibility blocks:
 timeline whitespace-before-line-separators-kept]
 
 A hash comment inside the block is text and receives the same indentation; a
-`%%` comment line also aligns with the text.
+`%%` comment line also aligns with the text. Under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), the `%%` comment
+line stands at the level of the description text around it, as Prettier prints a
+comment line at the level of the lines around it.
 
 [fixture: multi-line-values/comment-line-inside-block-kept] [fixture:
 multi-line-values/description-percent-comment-line]
@@ -1479,6 +1483,9 @@ A directive keeps its complete contents, including its interior indentation.
 
 A block holding only comments or directives uses the same indentation, with its
 closer at statement level.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment or
+directive lines one level deeper than the opening line and the closer at that
+line's level, as Prettier prints the lines inside a block and its closing line.
 
 [fixture: multi-line-values/description-comment-only-lines] [fixture:
 multi-line-values/description-directive-only-lines]

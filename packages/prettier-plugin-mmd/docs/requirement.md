@@ -683,7 +683,10 @@ between the two lists, which are values that follow one another.
 styles-and-classes/class-uppercase-digit-next-line] [fixture:
 styles-and-classes/class-over-lines-quoted-joined]
 
-Otherwise the line break stays, and the later lines stand one level deeper.
+Otherwise the line break stays, since some of the versions that count reject
+such a name on the line of the node names (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and the later lines stand one level deeper.
 
 [fixture: styles-and-classes/class-over-lines-kept]
 
@@ -1539,11 +1542,12 @@ block headers, fields, relationships and other statements. The line that holds
 the name and the `{` of a block stands at the level of its statement. Whitespace
 inside values and before the first line break of each gap stays. After the `-`
 of a relation, before such a line break, it is needed: every version that counts
-rejects `a -`, a line break, and `satisfies -> b` without it. Joining regions
-keep their complete source. A line break stays where joining it, with one space
-or with nothing, could change which `;` the line rule ignores, and where a `;`
-ends the last line; any other line break is joined as usual, also in a statement
-that holds a `;`.
+rejects `a -`, a line break, and `satisfies -> b` without it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Joining regions keep their complete source. A line break stays where joining it,
+with one space or with nothing, could change which `;` the line rule ignores,
+and where a `;` ends the last line; any other line break is joined as usual,
+also in a statement that holds a `;`.
 
 [test: requirement/multi-line-statements/header-and-field-comment-regions-ls]
 [test: requirement/multi-line-statements/header-and-field-comment-regions-ps]

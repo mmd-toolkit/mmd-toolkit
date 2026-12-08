@@ -2808,6 +2808,10 @@ Prettier は、キーワードとそのブロックの `{` の間に空白を 1 
 [test: architecture/description-blocks/keyword-u2028-directive-then-spaces-and-brace-on-line]
 
 コメント・ディレクティブだけの内側を保ちます。
+説明ブロックの独立したディレクティブ行は、
+ブロックを開く行より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+Prettier がブロック内の各行をその深さに置くためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 コメント行だけのブロックでも、説明ブロックのコメント行を、
 ブロックの内側に 1 段深く置きます。
@@ -3161,7 +3165,9 @@ body}%%
 EOF も文を終えます。
 `service following` の前の `service space_suffix%%{}%%` に続く空白は、
 対象にする版の mermaid.js はすべて、
-同じ 2 行からその空白を除いた形を拒否するため保ちます。
+同じ 2 行からその空白を除いた形を拒否するため保ちます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 これは、mermaid.js が規則 1 の空白を許さない所の 1 つです。
 詳しくは
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
@@ -3329,6 +3335,9 @@ YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 不正な YAML の `---` の塊の前の LF を除くと、
 対象にする版の mermaid.js のすべてが、塊をフロントマターとして読み、
 テキストを拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
 

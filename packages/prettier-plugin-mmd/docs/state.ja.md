@@ -366,6 +366,9 @@ stateDiagram
 `LEFT OF` は残します。
 `state "x" AS y` の後では、対象にする版の mermaid.js のすべてが、
 `note LEFT OF y: left` と `note left of y: left` の形状を違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: keyword-case/pseudo-states-one-form]
 [fixture: keyword-case/accessibility-alias-direction-one-form]
@@ -449,6 +452,9 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 `state x "" y` と `state z ""` の、mermaid.js が読まない `""` も同じです。
 `state z ""` の `""` を自分の行に置くと、対象にするどの版も拒否するか、
 状態として描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: statements-one-per-line/state-names-kept]
 
@@ -1171,6 +1177,8 @@ mermaid.js がこれらのラベルに使う Markdown パーサー Marked でノ
 見出しが 1 行に収まり、本文がその次の行から始まり、
 `end note` が行頭の字下げに続くノートでは、単一の段落の内容がある各行を、
 ノートより 1 段深くそろえます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、ブロックの中の行を、
+それを開く行より 1 段深くするからです。
 下記の描画の確認が、この余白変更でノートを保てる範囲を示します。
 行頭の ASCII 空白を本文の字下げに置き換えます。
 内容がある最初の行だけは、Mermaid が取り除く行頭のタブも対象です。
@@ -1912,6 +1920,10 @@ agentflow、usecase に合わせます。
 
 閉じられていないブロックの行も、テキストの終わりまで、
 閉じたブロックと同じようにそろえ、`}` は加えません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+閉じていない説明ブロックの行を、開始行より 1 段深く置きます。
+Prettier が YAML の入れ子のマッピングの行を、閉じる行を設けず、
+そのキーより 1 段深く印字する形です。
 
 [fixture: multi-line-values/unclosed-block-aligned]
 
@@ -2050,6 +2062,9 @@ Db のスタイルも描画も、`style A fill : #f00` とは違います。
 この `;` も残します。
 `style A fill: #f00;` も同じで、対象にするどの版も、`;` を除くと別の図を描き、
 Db も別のスタイルを持ちます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [corpus fixture: state/db-classdef-semicolon-in-each-part]
 [corpus fixture: state/db-classdef-comma-only]
@@ -2145,7 +2160,12 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 判定するのは `direction`、空白の連続と、`TB`、`BT`、`RL`、`LR` のいずれかで、
 大文字小文字を区別しません。
 値の他のテキストの後にある場合も同じです。
-図の方向に変えず、タイトルや説明を保つためです。
+対象にするどの版も、結合したテキストを方向文として読み、図をその方向に描き、
+タイトルも説明もなくなります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+図の方向を変えず、タイトルや説明を保つためです。
 そのため `"accTitle:\n direction LR"` は `"  accTitle:\n    direction LR"`
 と印字します。
 `TD` は state の方向ではなく、

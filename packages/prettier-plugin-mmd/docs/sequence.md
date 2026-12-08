@@ -238,9 +238,10 @@ statements-one-per-line/directive-semicolon-after-multi-line-statement-aligned]
 mermaid.js removes the directive, and whitespace at the end of the line then
 hides the line break from the statement, which needs one, and whose last unit
 reads no whitespace: `autonumber`, a space, `%%{wrap}%%`, and `;` are accepted,
-while the same without the `;` is rejected by every version that counts. The
-last unit of the other statements, a text, an id, or a description after `as`,
-reads the whitespace with it (see the specification's
+while the same without the `;` is rejected by every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The last unit of the other statements, a text, an id, or a description after
+`as`, reads the whitespace with it (see the specification's
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
 and
 [Empty description blocks before a separator](../../spec/docs/diagrams/sequence.md#empty-description-blocks-before-a-separator)
@@ -1073,7 +1074,9 @@ sequenceDiagram
 ### Title
 
 `title` and `title:` are followed by one space, and the rest of the line is kept
-as written, except for the spaces and tabs at its start and at its end:
+as written, except for the spaces and tabs at its start, which join that one
+space, and at its end, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none:
 `title   My diagram  ` is printed `title My diagram`, and a run of spaces and
 tabs inside the text is printed as one space too. The `accDescr` follows, and
 the `accTitle` stays as written: the browser shows it as a tooltip, and a run of
@@ -1085,7 +1088,8 @@ title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
 
 A title of spaces and tabs only stays as written. At the end of the text,
 `title` followed by two spaces, a tab, and a space stays, since every version of
-mermaid.js that counts rejects a line of `title` alone.
+mermaid.js that counts rejects a line of `title` alone (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: title/title-blank-kept]
 
@@ -1110,9 +1114,11 @@ shows that the next line is the title: mermaid.js reads it so.
 title/tab-and-colon-line-break] [fixture: title/line-break-indented]
 
 The spaces and tabs at the end of a title are left out, also where a `;` follows
-it. A `;` that the line rule ignores, because a trigger stands in another
-statement of the line, is no text of the title either, with the whitespace after
-it: `accDescr {style:#x} title x;` followed by two spaces is printed
+it, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
+whitespace before a `;` that ends a statement and none at the end of a line. A
+`;` that the line rule ignores, because a trigger stands in another statement of
+the line, is no text of the title either, with the whitespace after it:
+`accDescr {style:#x} title x;` followed by two spaces is printed
 `accDescr: style:#x` and `title x`, as it is without the whitespace. It stays
 where the line holds another `;` of its own, such as the one of an entity
 (`#35;`) or one before it: the statements stay on their line, and without this
@@ -1172,7 +1178,8 @@ source, including the text's indentation (see
 before mermaid.js reads the text, so the line after it is the title; printed
 after the one space, the comment would stand on the line of the keyword, and the
 next line would be read as a statement, which is rejected by every version that
-counts.
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
 
@@ -1412,7 +1419,8 @@ its own, also in a block that stands before the `else` or `and` of the block
 around it, and it stays as written where the `end` stays on its line.
 `accDescr {style:#x} end #a;` with two trailing spaces at the end of the text
 stays on one line, since every version of mermaid.js that counts rejects
-`accDescr: style:#x` followed by `end #a;` on its own line.
+`accDescr: style:#x` followed by `end #a;` on its own line (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
@@ -1445,7 +1453,8 @@ comment, such as `end #12;`, or U+2028 follows it before an `and` divider;
 without an entity, `end #; %%{init: {}}%%` moves to its own line as usual. At
 the end of the text, `accDescr {style:#x} end #12; %%{init: {}}%%` stays on one
 line, since every version of mermaid.js that counts rejects `accDescr: style:#x`
-followed by `end #12; %%{init: {}}%%` on its own line.
+followed by `end #12; %%{init: {}}%%` on its own line (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: statements-one-per-line/end-comment-entity-before-directive] [fixture:
 statements-one-per-line/end-comment-no-entity-before-directive] [test: an
@@ -1581,7 +1590,8 @@ the next line stays on the line of its trigger, as it does at the end of the
 text. After `accDescr {style:#x}`, `end #a;` followed by a space, a tab, and an
 `else` line stays on the same line as the block, since every version of
 mermaid.js that counts rejects `accDescr: style:#x` followed by `end #a;` on its
-own line before `else`.
+own line before `else` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-trailing-whitespace-before-a-divider]
@@ -1599,7 +1609,8 @@ closed description block on a line of its own too. So is a divider:
 `accDescr {style:#x}else x#a;` stays on one line. In
 `accDescr {style:#x}else x#a;`, the divider stays on that line, since every
 version of mermaid.js that counts draws the divider text differently when
-`accDescr: style:#x` is followed by `else x#a;` on its own line.
+`accDescr: style:#x` is followed by `else x#a;` on its own line (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
 statements-one-per-line/end-touching-description-block-without-trigger]
@@ -1707,10 +1718,12 @@ characters as escapes too (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
   The line after the comment line takes no indentation: mermaid.js reads it into
   the text of the message, which is drawn with a wider gap in every version that
-  counts. A `#` comment is no comment line: it joins no line. U+2028 or U+2029
-  before it is printed as one space, like the spaces and tabs before a comment
-  after a statement (see [Comments](#comments)), except after the units below,
-  where mermaid.js reads the character, or the character and the `#` with what
+  counts (see
+  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+  A `#` comment is no comment line: it joins no line. U+2028 or U+2029 before it
+  is printed as one space, like the spaces and tabs before a comment after a
+  statement (see [Comments](#comments)), except after the units below, where
+  mermaid.js reads the character, or the character and the `#` with what
   follows, as part of the unit, and the character stays as written
   (`autonumber 5`, U+2028 or U+2029, and a `#` comment is rejected by every
   version of mermaid.js that counts and is not formatted):
@@ -2061,9 +2074,10 @@ A message that a comment line after U+2028 joins to the next line stays as
 written, for the reason that [Line separators](#line-separators) gives. A line
 break stays where joining it, with one space or with nothing, could change which
 `;` the line rule ignores (`style ->>`, a line break, and `B: x:#y;` is drawn
-with another message when joined in every version that counts), and where a `;`
-decides the end of the last line; any other line break is joined as usual, also
-in a statement that holds a `;`.
+with another message when joined in every version that counts; see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and where a `;` decides the end of the last line; any other line break is joined
+as usual, also in a statement that holds a `;`.
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept] [test: sequence
 keeps a comment region before a description opener]
@@ -2096,12 +2110,16 @@ printed `class A {}`).
 [fixture: multi-line-values/empty-whitespace-interiors] [test: sequence Unicode
 and tab interiors]
 
-Blocks with comments or directives keep their contents and line breaks.
+Blocks with comments or directives keep their contents and line breaks. Under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), a comment line
+inside the block aligns with the description text, as Prettier prints a comment
+line at the level of the lines around it.
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 A block on one line with a comment after its `}` stays a block: with a colon,
-every version that counts would read the comment as part of the description.
+every version that counts would read the comment as part of the description (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: multi-line-values/block-text-on-one-line-padded]
 
@@ -2124,11 +2142,13 @@ multi-line-values/accdescr-block-blank-and-comment-lines-kept] [fixture:
 multi-line-values/data-block-in-block-indented]
 
 A block without text, whose lines are only comment lines, holds no value: its
-comment lines stand one level deeper than the `accDescr`. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth when the `{` stands on the `accDescr` line: it puts the closing
-line at the level of the opening line, as Prettier prints the closing line of a
-block.
+comment lines stand one level deeper than the `accDescr`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
+lines one level deeper than the line that opens the block, as Prettier prints
+comment lines inside a block. A separate `}` aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
+the `{` stands on the `accDescr` line: it puts the closing line at the level of
+the opening line, as Prettier prints the closing line of a block.
 
 [fixture: multi-line-values/accdescr-block-comment-only] [fixture:
 multi-line-values/accdescr-block-without-text-kept]

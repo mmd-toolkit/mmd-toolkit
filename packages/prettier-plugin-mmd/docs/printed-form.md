@@ -174,13 +174,19 @@ label written over lines; the later lines of a description block inside a
 `subgraph` of a flowchart, a swimlane diagram, or an ER diagram, or inside a
 `flow` of an agentflow diagram, whose text mermaid.js also reads, without the
 whitespace at its ends, as a node of the subgraph or the flow, with the columns
-of its later lines; and the lines of the arguments of a `click` call written
-over lines outside the quotes, the line of its `)` among them, for which the
-function gets the same arguments. No kind of exception covers a change of them:
+of its later lines; and the lines of the arguments of a `click` call whose
+parentheses hold more than whitespace, written over lines outside the quotes,
+the line of its `)` among them, for which the function gets the same arguments.
+No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
-holds the arguments of a call on one line. These lines are kept as written. A
-line whose indentation does not change what mermaid.js draws is a line inside a
-block of this row, and it stands one level deeper than the line that opens the
+holds the arguments of a call on one line. These lines are kept as written. The
+lines of a call whose parentheses hold only whitespace are not among them: the
+Db gives such a call no arguments, as it gives `f()`.
+
+[corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
+
+A line whose indentation does not change what mermaid.js draws is a line inside
+a block of this row, and it stands one level deeper than the line that opens the
 block, whatever its written indentation, as every line inside a block does.
 Where putting the line there changes the Db, a kind of exception of
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
@@ -527,6 +533,29 @@ such tree has a box form, since mermaid.js rejects, in a box diagram, an
 indented line that goes on without a branch prefix, such as the second line of a
 name in quotes or an annotation on a line of its own.
 
+The symbols of the cardinalities of a relationship of an ER diagram are another
+exception. Each cardinality is printed as the symbol of its side, so that the
+two ends face each other across the line: `|o`, `||`, `}o`, and `}|` on the
+left, and `o|`, `||`, `o{`, and `|{` on the right. `A o|--|o B` is printed
+`A |o--o| B`, and `A o{--}o B` is printed `A }o--o{ B`. mermaid.js reads a
+symbol on either side the same, and the two forms draw the same in every version
+that counts (see
+[The relationships of an ER diagram](./compatibility.md#the-relationships-of-an-er-diagram)).
+The table of cardinalities in the documentation of mermaid.js lists the symbols
+in this form, with `|o`, `||`, `}o`, and `}|` in the column of the left and
+`o|`, `||`, `o{`, and `|{` in the column of the right, and says that the
+outermost character of a marker is the maximum and the innermost the minimum. In
+the printed form, the `|` or the `}` that stands next to the name of an entity
+is the maximum of its cardinality at both ends, and the two markers mirror each
+other. The examples write the symbols of both ends `o{` 18 times against `}o`
+once, `|{` 9 times against `}|` twice, and `o|` once against `|o` never, and the
+symbols of the left end `o{` twice against `}o` once, so that rule 3 gives `o{`
+at the left end too, by either count, and `|{` and `o|` where both ends are
+counted. In that form the markers of the two ends point the same way, and at the
+left end the minimum stands next to the name of the entity. This form corrects
+the form of rule 3, as AGENTS.md (item 4) says of a rule whose form reads worse
+than another form that draws the same.
+
 A string keeps its quotes where, without them, its text would look like another
 construct or would hide what the quotes show, also where mermaid.js reads the
 text the same without them:
@@ -633,20 +662,25 @@ or is drawn differently by one of them. Three such cases are:
 - the direction of the header of a flowchart that has a subgraph (`TB` and
   `TD`), which some of them draw differently.
 
-A case that only some of these versions need has a row in
+Every such case has a row in
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and the row names the versions that the form is kept for, the pinned version
-among them where it needs the form too. A case that every one of these versions
-needs has no row: the document of its diagram type says that every version that
-counts rejects the form that would be printed or draws it differently. A form
-that the pinned version itself rejects or draws differently stays whatever the
-other versions are. The versions that a form is kept for are named in that table
-only: the document of a diagram type gives the reason and points to the row, or
-says "every version that counts". A record of a check may say with how many
-versions, and with which, a text was drawn, since nothing changes there when a
-version stops counting. When the pinned version is raised and none of the
-versions of a row counts any longer, the rule is taken out, and the form is the
-one that the rules above give.
+among them where it needs the form too. A form that the pinned version itself
+rejects or draws differently stays whatever the other versions are. A sentence
+that gives the reason names no version: it says "every version that counts" or
+"some of the versions that count" and points to the row, so that the versions
+are written in one place. The row names the versions also where every version
+that counts needs the form. A sentence that says that every version that counts
+reads and draws two forms the same, which is why a form is printed alike, points
+in the same way to a record of the drawing, and the record names each version
+that the text was drawn in. Without the names, a version that begins to count
+when the pinned version is raised would join such a claim without having drawn
+the text, and nothing would show which claims to check again. When the pinned
+version is raised and none of the versions of a row counts any longer, the rule
+is taken out, and the form is the one that the rules above give. A record that
+lacks a version that counts now is drawn again in that version before its names
+change; where that version draws the two forms differently, the form is kept as
+written and gets a row.
 
 A version that reads the written form but stops with an error when it draws it,
 and draws the form that would be printed, does not count for that form. The

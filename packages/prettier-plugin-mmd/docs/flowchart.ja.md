@@ -120,6 +120,9 @@ flowchart LR
 方向の文として読みます。
 `accTitle: t;direction TB` はアクセシビリティのタイトルですが、
 同じ行を字下げすると方向 `TB` になります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: indentation/direction-text-values-kept]
 [fixture: indentation/direction-text-with-directive-kept]
@@ -854,10 +857,14 @@ flowchart LR
 行の最後の `;` の前の最後の `#` までです。
 `A[style]   -->   B[:#x;y]` の矢印の両側の隙間は、その範囲の外なので、
 ほかの隙間と同じに整えます。
-行の末尾の `;` は、直前のトークンに付けます。
+書かれたまま印字する行（行の規則が無視する `;` が U+2028 か U+2029
+の前にある行など）では、その隙間も書かれたまま残します。
+行の末尾でディレクティブの前に残る `;` は、その前に空白が書かれていれば、
+空白 1 つを前に置きます。
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching]
 [fixture: semicolons/ignored-semicolon-before-edge-id-spaced]
+[fixture: semicolons/kept-before-trailing-directive-spaced]
 [test: U+2028 after a `;` before an edge id]
 [test: U+2028 after a `;` and a space before an edge id]
 [test: U+2029 after a `;` before an edge id]
@@ -2070,6 +2077,9 @@ swimlane の Markdown ラベルも書かれた辺の形式を残し、
 `A -- "text" --> B` は `A -->|text| B` になります。
 swimlane 図の `I -- left|right --> J` は、そのまま残します。
 対象にする版の mermaid.js のすべてが、`I -->|left|right| J` を拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: link-label-form/swimlane-arrows-to-pipes]
 [fixture: link-label-form/swimlane-markdown-label-kept]
@@ -2239,6 +2249,9 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 書かれたテキストでは、タイトルが `direction` で、頂点が `TB` です。
 つないだテキストでは、タイトルが `direction TB` になり、図も変わります。
 対象にするどの版も、つないだテキストで別の図を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: accessibility-lines/direction-text-kept]
 [fixture: accessibility-lines/next-line-direction-kept]
@@ -2248,6 +2261,9 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 これらの設定でも保持の例外を保ちます。
 `accTitle : direction LR` は字下げしません。
 対象にする版の mermaid.js のすべてが、字下げすると方向 `LR` として読むためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: accessibility-lines/zero-width] [fixture: accessibility-lines/tabs]
 
@@ -2289,6 +2305,10 @@ LF に置き換えると対象にするすべての版でアクセシブルな�
 
 保持行の例外を優先し、複数行でコメント行か、
 自分の行にあるディレクティブを持つブロックは従来の配置を保ちます。
+トップレベルの説明ブロックでは、独立したディレクティブ行を、
+開始行より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+Prettier がブロック内の各行をその深さに置くためです。
 
 [fixture: accessibility-lines/empty-block-semicolon-kept]
 [fixture: accessibility-lines/empty-block-directive-line-kept]
@@ -2440,6 +2460,9 @@ mermaid.js は、2 行目以降が字下げされていると、その一部を�
 文字列の後の行を字下げすると、click のすることが変わります。
 対象にするどの版でも、`click C "x`、改行、`y"` のリンク先は `xy` で、
 `y"` の前に空白 4 つを置くと、`x`、空白 4 つ、`y` になります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 複数行に書いた呼び出しの引数の引用符の中の行は、数える版のすべてで、
 同じように別の引数を受け取ります。
 関数がその行の空白を引数と一緒に受け取るので、
@@ -2844,6 +2867,7 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 [fixture: data-blocks/closing-after-folded-keep-text]
 [fixture: data-blocks/closing-after-strip-text]
 [fixture: data-blocks/closing-after-keep-text]
+[fixture: data-blocks/closing-after-blank-line]
 
 次の条件をすべて満たす場合だけ動かし、満たさなければ書かれた桁を保ちます。
 
@@ -3226,6 +3250,10 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 
 そうしたブロックのコメントの内容も保ち、
 列は同じトップレベルまたは subgraph の規則に従います。
+トップレベルの説明ブロックでは、
+コメント行をブロックを開く行より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+Prettier がブロック内の各行をその深さに置くためです。
 subgraph の中では、mermaid.js はコメント行を字下げごと取り除くので、
 ノードはそれを持ちません。
 整形器はその列を残します。
@@ -3260,6 +3288,10 @@ U+2028 か U+2029 を含む隙間は書かれたまま残します。
 テキストがなく、コメント行だけを持つブロックは、値を持ちません。
 そのコメント行は、`accDescr` より 1 段深く置き、
 `}` は `accDescr` と同じ段に置きます。
+コメントだけの説明ブロックでは、
+コメント行をブロックを開く行より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+Prettier がブロック内の各行をその深さに置くためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 開始の `{` が文と同じ行にある場合に、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
@@ -3378,6 +3410,9 @@ mermaid.js は読みません。
 ほかに文字のないコメント行は、`%% ` を保ちます。
 対象にする版の mermaid.js のすべてが、`%%` を名前が `%%` の頂点として読み、
 別の図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: comments/trailing-whitespace-kept]
 [fixture: comments/leading-whitespace-kept]
@@ -4000,10 +4035,10 @@ markdown 文字列や swimlane 図でも同じで、
 ブロックは何のトークンも読まれず、その空白が名前の後に続くとみなされ、
 subgraph の id は `subGraph0` になり、空白がなければ `S` になります。
 最初のブロックの前、ブロックの間、最後のブロックと `;` の間の空白を除くと、
-対象にするどの版も、SVG が変わります。
-空白があることは残しますが、幅は、最初のブロックの前だけ、
-名前に続くものとして書かれたまま残し、ブロックの間や `;` の前の空白の連続は、
-空白 1 つにします。
+対象にするどの版も、各版の既定のレイアウト、12.0.0 と 12.3.0 の `dagre`、
+10.9.8 の同梱の ELK レイアウトで SVG が変わります。
+空白があることは残し、最初のブロックの前、ブロックの間、`;` の前の空白の連続は、
+それを保つ最小の空白 1 つにします。
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
@@ -4548,6 +4583,9 @@ mermaid.js がその空白を、
 `style A fill:red,%%{init: {}}%% ` の末尾の空白を保ちます。
 対象にする版の mermaid.js のすべてが、
 `style A fill:red,%%{init: {}}%%` を拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: style-trailing-whitespace/whitespace-only-value-after-directive-kept]
 [fixture: style-trailing-whitespace/whitespace-only-value-after-ignored-semicolon-kept]

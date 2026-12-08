@@ -4,8 +4,10 @@
 // U+00AD, U+1680, U+2000..U+200F, U+2028, U+2029, U+202F, U+205F, U+3000 and
 // U+FEFF (the set named in packages/spec/docs/index.md). The fixtures of the
 // conformance corpus under packages/tests/fixtures/ intentionally contain such
-// characters and are skipped, as are generated and third-party directories and
-// the git worktrees under .claude/worktrees/. The fixtures and snapshots of the
+// characters and are skipped, as are generated and third-party directories,
+// the git worktrees under .claude/worktrees/, and the skills under
+// .claude/skills/ whose names start with local- (one person's, left out of the
+// repository by .gitignore). The fixtures and snapshots of the
 // other packages are checked: a test that needs such a character writes it as
 // an escape.
 import { readdirSync, readFileSync, statSync } from "node:fs"
@@ -23,6 +25,12 @@ const skipDirs = new Set([
   "playwright-report",
 ])
 const corpusFixtures = path.join(root, "packages", "tests", "fixtures")
+// The folders of skills: .agents/skills is a link to .claude/skills, and both
+// are walked.
+const skillDirs = new Set([
+  path.join(root, ".claude", "skills"),
+  path.join(root, ".agents", "skills"),
+])
 const extensions = new Set([
   ".ts",
   ".vue",
@@ -50,7 +58,9 @@ function walk(dir, out) {
   for (const name of readdirSync(dir)) {
     const full = path.join(dir, name)
     if (statSync(full).isDirectory()) {
-      if (!skipDirs.has(name) && full !== corpusFixtures) walk(full, out)
+      const localSkill = skillDirs.has(dir) && name.startsWith("local-")
+      if (!skipDirs.has(name) && full !== corpusFixtures && !localSkill)
+        walk(full, out)
     } else if (extensions.has(path.extname(name))) {
       out.push(full)
     }

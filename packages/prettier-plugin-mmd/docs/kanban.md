@@ -329,8 +329,9 @@ A label is printed bare (`A[x y]`; a plain string `B["x y"]` loses its quotes,
 see [Quotes](#quotes)) or as markdown (`C["`x y`"]`). The whitespace inside a
 label stays as written; whitespace-only labels (`S[ ]`, `A[" "]`) stay because
 removing their space is rejected in every version that counts. The spaces and
-tabs at the ends of a bare label are dropped: `S[  x  ]` is printed `S[x]`,
-since mermaid.js draws the same node without them (see
+tabs at the ends of a bare label are dropped: `S[ x ]` is printed `S[x]`, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no padding
+inside brackets, and mermaid.js draws the same node without them (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A quote is the start of a string only right after the opener, so `D[ "x" ]` has
 the bare text `"x"` with its quotes and the spaces around it, and the printer
@@ -401,10 +402,12 @@ padding or a line break. A string after the opener `(-` loses its quotes, since
 mermaid.js reads `card8(-x)` as it reads `card8(-"x")`. A label with a `:` and a
 `;` keeps its quotes by the correction of
 [rule 3](./printed-form.md#3-a-spelling): without them, `A[aStyle:#x;yb]` looks
-like a card that holds a style. A markdown string stays as written. Directives
-between the string and the dash change nothing, since mermaid.js removes them
-before it reads the text: `card7("x"%%{init: {}}%%-)` keeps its quotes, and
-`card9(-%%{init: {}}%%"y z")` loses them.
+like a card that holds a style. A markdown string stays as written: removing the
+quotes from ``C["`x y`"]`` changes the drawing in every version that counts,
+since the label is then no markdown string. Directives between the string and
+the dash change nothing, since mermaid.js removes them before it reads the text:
+`card7("x"%%{init: {}}%%-)` keeps its quotes, and `card9(-%%{init: {}}%%"y z")`
+loses them.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:
@@ -1191,34 +1194,39 @@ spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes them
 after the last directive of a card when a no-break space or U+3000 before the
 first directive stays. On the line of a column, the line stays as written where
-it holds a directive: `A[x] %%{y}%%` and two spaces, `A %%{y}%%` and two spaces,
-and the same with a tab are not changed.
+it holds a directive. The `id` of the element of a column without a shape holds
+its text with the whitespace around a directive, as that of a card does, so
+leaving it out changes it in every version that counts: `col  %%{init: {}}%%`
+and two spaces has the id `col    `, and `col %%{init: {}}%%` has the id `col `.
+`A[x] %%{y}%%` and two spaces, `A %%{y}%%` and two spaces, and the same with a
+tab are not changed.
 
-[fixture: trailing-whitespace/directives-end-blanks-dropped] [test: a tab after
-the directive that ends the text of a card] [test: a tab before the directive
-that ends the text of a card] [test: spaces before and after the directive that
-ends the text of a card] [test: a no-break space before the directive that ends
-the text of a card] [test: U+3000 before the directive that ends the text of a
-card] [test: a no-break space after the directive that ends the text of a card]
-[test: U+3000 after the directive that ends the text of a card] [test: tabs
-around the directive that ends the bare id of a card] [test: U+2003 after the
-directive that ends the text of a card] [test: U+2002 after the directive that
-ends the text of a card] [test: U+2028 after the directive that ends the text of
-a card] [test: a comment and spaces after the directive of a card] [test: a tab
-after the directive on the line of a column] [test: U+3000 before the first
-directive that ends the text of a card, with spaces after the last] [test: a
-no-break space between two directives that end the text of a card] [test: U+3000
-between two directives that end the text of a card] [test: U+3000 after the last
-of two directives that end the text of a card] [test: U+3000 and spaces after
-the directive of a card] [test: text after the directive of a bare card, with
-spaces at the end] [test: text between two directives of a bare card, with
-spaces at the end] [test: two spaces before the first directive of a bare card
-whose text follows it] [test: spaces after the directive on the line of a column
-with a shape] [test: spaces after the directive on the line of a column with a
-bare id] [test: a whitespace character that is no space or tab after the
-directive that ends the text of a card] [test: kanban: bare-trailing-trim]
-[test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
-[fixture: trailing-whitespace/class-trailing-trim] [fixture:
+[fixture: trailing-whitespace/directives-end-blanks-dropped] [fixture:
+trailing-whitespace/column-directive-spaces-kept] [test: a tab after the
+directive that ends the text of a card] [test: a tab before the directive that
+ends the text of a card] [test: spaces before and after the directive that ends
+the text of a card] [test: a no-break space before the directive that ends the
+text of a card] [test: U+3000 before the directive that ends the text of a card]
+[test: a no-break space after the directive that ends the text of a card] [test:
+U+3000 after the directive that ends the text of a card] [test: tabs around the
+directive that ends the bare id of a card] [test: U+2003 after the directive
+that ends the text of a card] [test: U+2002 after the directive that ends the
+text of a card] [test: U+2028 after the directive that ends the text of a card]
+[test: a comment and spaces after the directive of a card] [test: a tab after
+the directive on the line of a column] [test: U+3000 before the first directive
+that ends the text of a card, with spaces after the last] [test: a no-break
+space between two directives that end the text of a card] [test: U+3000 between
+two directives that end the text of a card] [test: U+3000 after the last of two
+directives that end the text of a card] [test: U+3000 and spaces after the
+directive of a card] [test: text after the directive of a bare card, with spaces
+at the end] [test: text between two directives of a bare card, with spaces at
+the end] [test: two spaces before the first directive of a bare card whose text
+follows it] [test: spaces after the directive on the line of a column with a
+shape] [test: spaces after the directive on the line of a column with a bare id]
+[test: a whitespace character that is no space or tab after the directive that
+ends the text of a card] [test: kanban: bare-trailing-trim] [test: kanban:
+closed-trailing-trim] [test: kanban: closed-whitespace-trim] [fixture:
+trailing-whitespace/class-trailing-trim] [fixture:
 trailing-whitespace/lex-after-quoted-spaces] [fixture:
 trailing-whitespace/kept-line-kept]
 
@@ -1313,6 +1321,54 @@ selected-comment-line-then-directive-item] [test: kanban:
 comment-line-then-directive-section] [test: kanban:
 comment-line-then-directive-section-tabs] [test: kanban:
 comment-line-then-directive-section-zero]
+
+A U+2028 or U+2029 that ends the text of a column or of a card, with a comment
+right after it, stays as written with the comment touching it: `Todo`, U+2028,
+and `%% c` are printed as they stand. The character is a character of the text,
+as above, and the comment starts after it. With a space in its place, mermaid.js
+reads `%% c` as part of the text, which then reads `Todo %% c`, and with a line
+feed in its place, it takes the character out of the text, which then reads
+`Todo`, so the label that it draws differs in every version that counts. The
+comment ends at the line feed that ends its line, and mermaid.js removes it with
+that line feed, so a line after it goes on in the same text and is no card:
+`Todo`, U+2028, `%% c`, and a line of two spaces and `A` are one column, whose
+label holds `Todo`, the character, the two spaces, and `A`. That line stays as
+written, with the whitespace at its start, which belongs to the label: without
+that whitespace the label that is drawn differs in every version that counts,
+and another width of it draws the same (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A directive that holds a `;` after the character stays as written on the line of
+the column or of the card too (see
+[Line rule and kept lines](#line-rule-and-kept-lines)): with a comment after it,
+at the end of the text and before a line that goes on in the text, and without
+the comment, at the end of the text and before a card.
+
+[test: kanban: separator-then-comment-at-end-of-text] [test: kanban:
+paragraph-separator-then-comment-at-end-of-text] [test: kanban:
+card-separator-then-comment-at-end-of-text] [test: kanban:
+card-paragraph-separator-then-comment-at-end-of-text] [test: kanban:
+separator-then-comment-then-next-line] [test: kanban:
+paragraph-separator-then-comment-then-next-line] [test: kanban:
+card-separator-then-comment-then-next-line] [test: kanban:
+card-paragraph-separator-then-comment-then-next-line] [test: kanban:
+separator-then-semicolon-directive-at-end-of-text] [test: kanban:
+paragraph-separator-then-semicolon-directive-at-end-of-text] [test: kanban:
+separator-then-semicolon-directive-and-comment-at-end-of-text] [test: kanban:
+paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text] [test:
+kanban: card-separator-then-semicolon-directive-at-end-of-text] [test: kanban:
+card-paragraph-separator-then-semicolon-directive-at-end-of-text] [test: kanban:
+card-separator-then-semicolon-directive-and-comment-at-end-of-text] [test:
+kanban:
+card-paragraph-separator-then-semicolon-directive-and-comment-at-end-of-text]
+[test: kanban: separator-then-semicolon-directive-then-card] [test: kanban:
+paragraph-separator-then-semicolon-directive-then-card] [test: kanban:
+separator-then-semicolon-directive-and-comment-then-next-line] [test: kanban:
+paragraph-separator-then-semicolon-directive-and-comment-then-next-line] [test:
+kanban: card-separator-then-semicolon-directive-then-card] [test: kanban:
+card-paragraph-separator-then-semicolon-directive-then-card] [test: kanban:
+card-separator-then-semicolon-directive-and-comment-then-next-line] [test:
+kanban:
+card-paragraph-separator-then-semicolon-directive-and-comment-then-next-line]
 
 ### Semicolons
 

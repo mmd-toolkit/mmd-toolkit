@@ -393,11 +393,12 @@ Keep string/reference padding, internal spaces, tabs, physical lines, Unicode,
 case, escapes, HTML and entities. Empty values remain leaves. These spellings
 can change identity, lookup and tag values: two commits whose ids differ only by
 a run of spaces are two commits, and with the run printed as one space every
-version that counts draws one. U+FEFF in a commit id stays as written; U+2028,
-U+2029 and NBSP in a commit id stay because changing them changes the drawing in
-every version that counts. Do not reconstruct string or reference values from
-converted Db values or decode escapes as JavaScript. Physical CR conversion is
-handled separately by the host.
+version that counts draws one (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+U+FEFF in a commit id stays as written; U+2028, U+2029 and NBSP in a commit id
+stay because changing them changes the drawing in every version that counts. Do
+not reconstruct string or reference values from converted Db values or decode
+escapes as JavaScript. Physical CR conversion is handled separately by the host.
 
 [fixture: gitgraph/authored-values/inner-padding-change] [fixture:
 gitgraph/authored-values/ids-differing-by-a-run-kept] [fixture:

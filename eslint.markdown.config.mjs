@@ -16,6 +16,9 @@ export default [
       "**/lib/",
       "packages/tests/fixtures/",
       ".claude/worktrees/",
+      // Skills that one person keeps on their own machine, which .gitignore
+      // leaves out of the repository.
+      ".claude/skills/local-*/",
       ".work/",
     ],
   },
