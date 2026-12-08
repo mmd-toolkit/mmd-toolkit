@@ -174,13 +174,19 @@ label written over lines; the later lines of a description block inside a
 `subgraph` of a flowchart, a swimlane diagram, or an ER diagram, or inside a
 `flow` of an agentflow diagram, whose text mermaid.js also reads, without the
 whitespace at its ends, as a node of the subgraph or the flow, with the columns
-of its later lines; and the lines of the arguments of a `click` call written
-over lines outside the quotes, the line of its `)` among them, for which the
-function gets the same arguments. No kind of exception covers a change of them:
+of its later lines; and the lines of the arguments of a `click` call whose
+parentheses hold more than whitespace, written over lines outside the quotes,
+the line of its `)` among them, for which the function gets the same arguments.
+No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
-holds the arguments of a call on one line. These lines are kept as written. A
-line whose indentation does not change what mermaid.js draws is a line inside a
-block of this row, and it stands one level deeper than the line that opens the
+holds the arguments of a call on one line. These lines are kept as written. The
+lines of a call whose parentheses hold only whitespace are not among them: the
+Db gives such a call no arguments, as it gives `f()`.
+
+[corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
+
+A line whose indentation does not change what mermaid.js draws is a line inside
+a block of this row, and it stands one level deeper than the line that opens the
 block, whatever its written indentation, as every line inside a block does.
 Where putting the line there changes the Db, a kind of exception of
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
@@ -526,6 +532,29 @@ a tree written with indentation, which rule 3 prints with indentation: not every
 such tree has a box form, since mermaid.js rejects, in a box diagram, an
 indented line that goes on without a branch prefix, such as the second line of a
 name in quotes or an annotation on a line of its own.
+
+The symbols of the cardinalities of a relationship of an ER diagram are another
+exception. Each cardinality is printed as the symbol of its side, so that the
+two ends face each other across the line: `|o`, `||`, `}o`, and `}|` on the
+left, and `o|`, `||`, `o{`, and `|{` on the right. `A o|--|o B` is printed
+`A |o--o| B`, and `A o{--}o B` is printed `A }o--o{ B`. mermaid.js reads a
+symbol on either side the same, and the two forms draw the same in every version
+that counts (see
+[The relationships of an ER diagram](./compatibility.md#the-relationships-of-an-er-diagram)).
+The table of cardinalities in the documentation of mermaid.js lists the symbols
+in this form, with `|o`, `||`, `}o`, and `}|` in the column of the left and
+`o|`, `||`, `o{`, and `|{` in the column of the right, and says that the
+outermost character of a marker is the maximum and the innermost the minimum. In
+the printed form, the `|` or the `}` that stands next to the name of an entity
+is the maximum of its cardinality at both ends, and the two markers mirror each
+other. The examples write the symbols of both ends `o{` 18 times against `}o`
+once, `|{` 9 times against `}|` twice, and `o|` once against `|o` never, and the
+symbols of the left end `o{` twice against `}o` once, so that rule 3 gives `o{`
+at the left end too, by either count, and `|{` and `o|` where both ends are
+counted. In that form the markers of the two ends point the same way, and at the
+left end the minimum stands next to the name of the entity. This form corrects
+the form of rule 3, as AGENTS.md (item 4) says of a rule whose form reads worse
+than another form that draws the same.
 
 A string keeps its quotes where, without them, its text would look like another
 construct or would hide what the quotes show, also where mermaid.js reads the

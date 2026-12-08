@@ -3709,11 +3709,13 @@ mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. A directive line among
 the lines of a block with text stands there too, one level inside the statement,
 as [quadrant](./quadrant.md#titles-and-accessibility-statements) indents the
-body of such a block. Keep line breaks and interior blank lines, and the
-whitespace at the end of each line of text except the last one; a line of
-whitespace only becomes an empty line. The formatter keeps the spaces and tabs
-at the end of each line of text except the last one as written also in the
-places where they meet another rule, which
+body of such a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a directive line at the level of the lines around it, as Prettier prints
+every line inside a block at one level, whatever it holds. Keep line breaks and
+interior blank lines, and the whitespace at the end of each line of text except
+the last one; a line of whitespace only becomes an empty line. The formatter
+keeps the spaces and tabs at the end of each line of text except the last one as
+written also in the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
@@ -3727,11 +3729,14 @@ end of the block as written. The whitespace at the end of the last line of text
 is dropped where the closer stands on a line of its own, and is printed as one
 space where the closer follows it on that line. Directives and shared removed
 comment regions keep their complete source, including in a block that contains
-only a directive, and trivia keeps its shared continuation layout.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
-lines of a description block one level inside the block, also in a block that
-holds only comment lines, as lines inside a block whose indentation the Db does
-not hold. A separate `}` stands at the level of the `accDescr`.
+only a directive, and trivia keeps its shared continuation layout. In a block
+holding only a directive,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the directive
+line one level deeper than the opening line, as Prettier prints the lines inside
+a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+comment lines of a description block one level inside the block, also in a block
+that holds only comment lines, as lines inside a block whose indentation the Db
+does not hold. A separate `}` stands at the level of the `accDescr`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment

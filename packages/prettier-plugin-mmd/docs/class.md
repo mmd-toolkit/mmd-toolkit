@@ -364,7 +364,10 @@ whitespace-between-tokens/words-collapsed] [fixture:
 whitespace-between-tokens/tabs-collapsed]
 
 A line that holds only a class name, which declares nothing, is kept at the
-level of the statements around it.
+level of the statements around it, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: the statements
+after the header stand one level deeper than the header (see
+[Indentation](#indentation)).
 
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/tabs-collapsed]
@@ -1311,9 +1314,10 @@ A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the
 value of a style; it is never shortened, and a text that is no color stays as
 written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The exception for hexadecimal colors changes only their case. Shortening a color
-or changing text that is not a color changes the SVG in every version that
-counts, so those characters stay as written.
+The exception for hexadecimal colors changes only their case. A `#` that is no
+color, such as the `#ABC` of `url(#ABC)`, which refers to an element, stays as
+written: lowercasing its fragment changes the `fill` that the browser computes
+in every version that counts.
 
 [corpus fixture: class/db-style-spaces]
 

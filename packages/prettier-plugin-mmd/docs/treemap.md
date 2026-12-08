@@ -56,13 +56,15 @@ step. This chooses consistent depths from equivalent widths.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts ordinary roots,
 common statements, and class definitions one configured step below the header,
 as Prettier prints the lines inside a block. A child stands deeper, since
-indentation determines parentage, one step below its parent. Use at least one
-character per step at tabWidth zero because indentation determines parentage. A
-title or an accessibility statement that was not written indented is the
-exception and is printed at the start of its line (see [Title](#title)). A
-styleless, unterminated class definition touching a row keeps that contact; in
-such a diagram every root uses baseline zero, so later roots cannot become
-children accidentally.
+indentation determines parentage, one step below its parent.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a child one
+level below its parent, as Prettier prints the lines of a nested YAML mapping
+one level below their key. Use at least one character per step at tabWidth zero
+because indentation determines parentage. A title or an accessibility statement
+that was not written indented is the exception and is printed at the start of
+its line (see [Title](#title)). A styleless, unterminated class definition
+touching a row keeps that contact; in such a diagram every root uses baseline
+zero, so later roots cannot become children accidentally.
 
 [fixture: treemap/indentation/irregular]
 
@@ -570,9 +572,8 @@ comment, and the parentheses of `url(` stay.
 
 The style stays as written where printing it could change more than the
 whitespace around the names and the values. An empty style between two commas,
-or after the last one, stays because removing it changes the SVG in every
-version that counts. A style that holds a `;`, or that has a directive on its
-line, stays too (a comment after the last style does not keep it: it is
+or after the last one, stays. A style that holds a `;`, or that has a directive
+on its line, stays too (a comment after the last style does not keep it: it is
 formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 a `;` there may be ignored by the line rule of mermaid.js, which reads the
@@ -1369,8 +1370,12 @@ identifiers start at column one because spaces/tabs there reject; leaf
 separator/number continuations align with their statement unless an earlier
 native-comment gap already supplies an indentation run, when no second run is
 added. Standalone trivia marks inside these component gaps start at column one
-except in the class style separator described in [Style gaps](#style-gaps).
-Comments between statements follow [Comments](#comments).
+except in the class style separator described in [Style gaps](#style-gaps). A
+directive there stays at column one, because mermaid.js removes a directive but
+not the spaces or tabs before it: in the printed layout, where the statement and
+its parts are indented, an indented one leaves a line of spaces between them,
+which every version that counts rejects. Comments between statements follow
+[Comments](#comments).
 
 [corpus fixture: treemap/comment-value-selector-gap]
 

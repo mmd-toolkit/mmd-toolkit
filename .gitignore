@@ -150,6 +150,10 @@ test-results/
 # per-session git worktrees created by the Claude app
 .claude/worktrees/
 
+# skills that one person keeps on their own machine for a piece of work, deleted
+# when it ends; their names start with local-
+.claude/skills/local-*/
+
 # the pinned mermaid.js checkout that fixtures:collect reads (.work/mermaid), not committed
 .work/
 

@@ -3890,7 +3890,10 @@ architecture/description-blocks/keyword-u2028-directive-touching-brace-on-line]
 [test:
 architecture/description-blocks/keyword-u2028-directive-then-spaces-and-brace-on-line]
 
-Keep comment/directive-only interiors.
+Keep comment/directive-only interiors. Standalone directive lines stand one
+level deeper than the line that opens the description block under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+every line inside a block at that level.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
 lines of a description block one level inside the block, also in a block that
 holds only comment lines, as lines inside a block whose indentation the Db does

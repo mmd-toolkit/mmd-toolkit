@@ -299,8 +299,9 @@ and `classDef` statements of a use case diagram are printed so. A color is a `#`
 and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a style;
 it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-Changing the case of a text that is no color changes the SVG in every version
-that counts.
+A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
+element, stays as written: lowercasing its fragment changes the `fill` that the
+browser computes in every version that counts.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:
@@ -759,11 +760,16 @@ usecase-beta
 
 Native metadata is parsed, validated syntax. Format only structural whitespace:
 tight target/`@{`, no gap before a property colon, one after it, comma-space on
-one line and one space inside inline braces, including `@{ }`. Preserve
-integer-looking text, booleans, order, duplicates, separate updates, separators
-and trailing commas; the quotes of a key and of a scalar are printed as
-[Quotes](#quotes) says. Duplicates stay because they can change the final
-geometry or reject conflicts: reordering the repeated `icon` of
+one line and one space inside inline braces, including `@{ }`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the gaps of a
+property that has a value: none before the colon of a key and one space after
+it, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`; one space after a comma
+and none before it, as it prints `f(a,b)` as `f(a, b);`; and one space inside
+braces that hold names with their values, as it prints `x = {a:1}` as
+`x = { a: 1 };`. Preserve integer-looking text, booleans, order, duplicates,
+separate updates, separators and trailing commas; the quotes of a key and of a
+scalar are printed as [Quotes](#quotes) says. Duplicates stay because they can
+change the final geometry or reject conflicts: reordering the repeated `icon` of
 `U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the final icon and so
 the drawing in every version that counts, and `business: "true"` is rejected
 where Mermaid requires a boolean. `@{` stays one touching opener because `@ {`
@@ -771,7 +777,8 @@ is rejected, and no newline is inserted inside a key, colon and value, because a
 physical newline between the colon and the value is rejected in every version
 that counts.
 
-[fixture: native-metadata/metadata-key-multiline-directive] [fixture:
+[fixture: native-metadata/metadata-inline] [fixture:
+native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive]
 
 Neither YAML nor opaque flowchart/Agentflow metadata supplies a formatting model

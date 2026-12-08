@@ -2808,6 +2808,10 @@ Prettier は、キーワードとそのブロックの `{` の間に空白を 1 
 [test: architecture/description-blocks/keyword-u2028-directive-then-spaces-and-brace-on-line]
 
 コメント・ディレクティブだけの内側を保ちます。
+説明ブロックの独立したディレクティブ行は、
+ブロックを開く行より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+Prettier がブロック内の各行をその深さに置くためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 コメント行だけのブロックでも、説明ブロックのコメント行を、
 ブロックの内側に 1 段深く置きます。

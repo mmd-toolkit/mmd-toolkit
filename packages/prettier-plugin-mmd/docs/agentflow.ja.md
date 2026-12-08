@@ -470,6 +470,10 @@ connector の見出しのときも同じです。
 ディレクティブの後に空白があるときは、
 空白があってもなくてもエンティティができず、
 ディレクティブの前の空白は書かれたまま残します。
+空白 1 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+ディレクティブはブロックコメントと同じ種類の印なので、2 つの単位の間では、
+表の「2 つのものの間にあるコメント」の行が与える空白を使います（Prettier は
+`x = a/*c*/+b;` を `x = a /*c*/ + b;` と印字します）。
 `flow F%% style:#x %%{init: {}}%% %%{a}%%;;` と
 `flow F%% style:#x %%{init: {}}%% ;;` は変わらず、
 `accDescr {style:#x} flow F %%{init: {}}%% %%{a}%%;;` も同じです。
@@ -488,9 +492,11 @@ connector の見出しのときも同じです。
 [fixture: names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
 空白を除いてもエンティティにならない場合は、通常どおり末尾の空白を除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+文を終える `;` の前に空白を置かず、Prettier は `a ;` を `a;` と印字します。
 `accDescr {style:#x} flow F ;;` の `flow F ;;` は、`flow F;;` と印字します。
-`accDescr {style:#x} flow F %%{init: {}}%%;;` は `flow F%%{init: {}}%%;;`
-と印字します。
+`accDescr {style:#x} flow F %%{init: {}}%%;;` の `flow F %%{init: {}}%%;;` は
+`flow F%%{init: {}}%%;;` と印字します。
 
 [fixture: names-and-headings/heading-nonentity-gap-before-kept-semicolons]
 [fixture: names-and-headings/heading-nonentity-gap-before-directive-and-kept-semicolons]
@@ -1713,7 +1719,7 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 
 未満でも、印字計画の長さが50000未満に収まるときだけ通常配置を適用し、
 それ以外は全文と末尾を保ちます。
-通常の配置で 50000 未満の文が 50000 以上になる場合も、同じ差が現れます。
+通常の配置で 50000 未満の文が 50000 を超える場合も、同じ差が現れます。
 対象にするどの版でも、この fixture の 49999 単位の入力と、
 通常の配置の 50001 単位の文は異なる図になります。
 
@@ -2017,6 +2023,10 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 どちらの配置でもアクセシブルなテキストが変わるため、未閉鎖の形を保ちます。
 flowchart と異なり、コメントに見える説明行も値であり、
 字下げは同じブロックの文脈の規則に従います。
+トップレベルの閉じた説明ブロックでは、コメントに見えるテキスト行も、
+開始行より 1 段深く置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
+Prettier がブロック内の各行をその深さに置くためです。
 文法が割り当てる閉じた空の説明文は別の文で、Nameとclick内ではIgnoredTextです。
 空のstyleと後続の空の説明ブロックは行の保持に従って同じ行に保ちます。
 文の先頭にある、消される空の文字列、空のmarkdown文字列、空のcallは文ではなく、
@@ -2350,6 +2360,8 @@ flow のタイトルと形のラベルも、例と同じく引用符つきで印
 ただし、2 つの矢印の間のラベルに `--` があるときは、
 字句解析器がそこでテキストを終えるので、
 引用符を残します（`A -- "a--b" --> B`）。
+`%%` を含むラベルは、書かれたままにします（`A -->|"a%%b"| B`、
+`A -- "x%%y" --> D`、`E -- p%%q --> F`）。
 テキストを引用符で囲む条件は、connector のタイトルと同じです。
 コメント行の後、単独の行にあるディレクティブの後、U+2028 や U+2029 の後など、
 行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
@@ -2363,6 +2375,7 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 [fixture: quotes/labels-after-a-comment-line]
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
+[fixture: quotes/edge-labels-with-percent-kept]
 
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):

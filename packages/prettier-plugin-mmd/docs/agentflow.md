@@ -443,7 +443,12 @@ directive, and without it the text is rejected by mermaid.js, whether one
 directive, directives that touch each other, or three semicolons stand there,
 and in a connector heading as well. Where whitespace follows the directive, no
 entity forms with or without the space before it, and that space stays as
-written: `flow F%% style:#x %%{init: {}}%% %%{a}%%;;` and
+written; one space is the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives beside a
+directive between two units, since a directive is the same kind of mark as a
+block comment (the row A comment between two things, as Prettier prints
+`x = a/*c*/+b;` as `x = a /*c*/ + b;`):
+`flow F%% style:#x %%{init: {}}%% %%{a}%%;;` and
 `flow F%% style:#x %%{init: {}}%% ;;` are unchanged, as is
 `accDescr {style:#x} flow F %%{init: {}}%% %%{a}%%;;`.
 
@@ -471,7 +476,9 @@ names-and-headings/heading-entity-gap-before-directive-and-space-and-kept-semico
 [fixture:
 names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
-Where removing the whitespace forms no entity, the usual trimming still applies:
+Where removing the whitespace forms no entity, the usual trimming still applies.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+before a `;` that ends a statement, as Prettier prints `a ;` as `a;`, so
 `accDescr {style:#x} flow F ;;` is printed with `flow F;;`, and
 `accDescr {style:#x} flow F %%{init: {}}%%;;` with `flow F%%{init: {}}%%;;`.
 
@@ -1653,7 +1660,7 @@ every version that counts.
 
 Below it apply ordinary layout only when the planned printed measurement also
 remains strictly below 50000; otherwise retain the complete diagram and ending.
-Where ordinary layout would take a text below 50000 to 50000 or more, the same
+Where ordinary layout would take a text below 50000 to more than 50000, the same
 difference appears: the input of the fixture, 49999 units, is drawn differently
 from its ordinary layout of 50001 units in every version that counts.
 
@@ -1946,12 +1953,15 @@ Keep unclosed block contents and EOF ending as written, without adding a brace
 or newline. An unclosed description block stays open because adding `}` changes
 the accessible text in every version that counts, with either layout. Unlike
 flowchart, comment-looking description lines are real values; their indentation
-follows the same block-context rule. Closed empty descriptions stay separate
-statements where the grammar places them; Name/click placements stay
-IgnoredText, and style statements with a final empty style stay with following
-empty description blocks under Kept lines. An erased empty string, empty
-markdown string or empty call where a statement starts is not a statement: it is
-rejected as `tokenless-empty-forms`.
+follows the same block-context rule. In a closed top-level description block,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these text lines
+one level deeper than the line that opens it, as Prettier prints the lines
+inside a block. Closed empty descriptions stay separate statements where the
+grammar places them; Name/click placements stay IgnoredText, and style
+statements with a final empty style stay with following empty description blocks
+under Kept lines. An erased empty string, empty markdown string or empty call
+where a statement starts is not a statement: it is rejected as
+`tokenless-empty-forms`.
 
 [corpus fixture: agentflow/db-accessibility-unclosed-block] [corpus fixture:
 agentflow/db-accessibility-block]
@@ -2261,18 +2271,21 @@ The label of a link is printed without quotes, as the examples write the 2
 labels: `A -->|"text"| B` is printed `A -- text --> B` (see
 [Link label form](./flowchart.md#link-label-form)), except that a label with a
 `--` between two arrows keeps its quotes (`A -- "a--b" --> B`), since the lexer
-ends the text there. The text is put in quotes under the conditions of the title
-of a connector, and a label that is the first unit of its line, as after a
-comment line, a directive on a line of its own, or a U+2028 or U+2029, stays as
-written, since mermaid.js rejects a string there. mermaid.js reads `A["x"]` as a
-string and `A[x]` as a text, and its Db holds the `labelType` `string` for the
-first and `text` for the second, but it draws the same figure (see
+ends the text there. A label with a `%%` stays as written (`A -->|"a%%b"| B`,
+`A -- "x%%y" --> D`, and `E -- p%%q --> F`). The text is put in quotes under the
+conditions of the title of a connector, and a label that is the first unit of
+its line, as after a comment line, a directive on a line of its own, or a U+2028
+or U+2029, stays as written, since mermaid.js rejects a string there. mermaid.js
+reads `A["x"]` as a string and `A[x]` as a text, and its Db holds the
+`labelType` `string` for the first and `text` for the second, but it draws the
+same figure (see
 [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)).
 
 [fixture: quotes/flow-titles-in-quotes] [fixture: quotes/labels-in-quotes]
 [fixture: quotes/labels-after-a-comment-line] [fixture:
 quotes/labels-after-a-directive-line] [fixture:
-quotes/edge-labels-with-two-dashes]
+quotes/edge-labels-with-two-dashes] [fixture:
+quotes/edge-labels-with-percent-kept]
 
 Input
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):

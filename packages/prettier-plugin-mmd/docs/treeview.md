@@ -820,8 +820,11 @@ In indentation mode read the forest from AST children, including file parents.
 Print roots at one configured step and children one step beyond their parent.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the roots one
 configured level below the header, as Prettier prints the lines inside a block.
-A child stands deeper, since indentation determines parentage. A space step is
-`max(1, tabWidth)`; useTabs uses one tab.
+A child stands deeper, since indentation determines parentage.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a child one
+level below its parent, as Prettier prints the lines of a nested YAML mapping
+one level below their key. A space step is `max(1, tabWidth)`; useTabs uses one
+tab.
 
 [fixture: treeview/indentation/indent-irregular]
 
@@ -1543,24 +1546,27 @@ treeView-beta
 ### Annotation lines
 
 In indentation mode keep later-line annotations separate and align them with
-their owner, retaining positive leading whitespace. In box mode move a
-branch-prefixed annotation onto its owner's line, in source order with one
-separating space, only when no earlier description and no intervening comment,
-directive, selected semicolon or comment region prevents it. Retain the whole
-body otherwise, including when joining exposes a branch in a value, changes
-value tabs or loses box mode. An annotation moved after an existing `##`
-description would be read as description text; a comment between it and the node
-must keep its place. When an annotation starts a retained physical line after a
-joining comment region or removed directive, align its leading spaces with the
-owner's name column, with a minimum of one space. That positive width is
-required for Mermaid to read class, icon and description markers as annotations
-rather than name text, even when the physical LF disappears from its logical
-line. A truly separate indentation-only logical line in a box diagram is
-rejected. Joining removes a false child branch: an annotation on its own line
-needs a branch in a box diagram, although it adds no child node; replacing it
-with a vertical guide creates a vertical-bar node. Preserve all repeated
-classes, icons and descriptions. Swapping two branch-prefixed class annotations
-of one node changes the SVG in some of the versions that count (see
+their owner, retaining positive leading whitespace. For a root's later-line
+annotation, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+this alignment one level below the header, as Prettier prints all lines inside a
+block at that level. In box mode move a branch-prefixed annotation onto its
+owner's line, in source order with one separating space, only when no earlier
+description and no intervening comment, directive, selected semicolon or comment
+region prevents it. Retain the whole body otherwise, including when joining
+exposes a branch in a value, changes value tabs or loses box mode. An annotation
+moved after an existing `##` description would be read as description text; a
+comment between it and the node must keep its place. When an annotation starts a
+retained physical line after a joining comment region or removed directive,
+align its leading spaces with the owner's name column, with a minimum of one
+space. That positive width is required for Mermaid to read class, icon and
+description markers as annotations rather than name text, even when the physical
+LF disappears from its logical line. A truly separate indentation-only logical
+line in a box diagram is rejected. Joining removes a false child branch: an
+annotation on its own line needs a branch in a box diagram, although it adds no
+child node; replacing it with a vertical guide creates a vertical-bar node.
+Preserve all repeated classes, icons and descriptions. Swapping two
+branch-prefixed class annotations of one node changes the SVG in some of the
+versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Swapping two branch-prefixed description annotations of one node changes the
 drawing in some of the versions that count (see

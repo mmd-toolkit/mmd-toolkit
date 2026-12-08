@@ -1090,14 +1090,16 @@ notes/markdown-unordered-list-kept]
 
 For a note whose body starts after a single-line header, with `end note`
 starting its own line, align every content line of a single paragraph one level
-inside the note. The drawing checks below establish where changing these margins
-preserves the note. Replace leading ASCII spaces with the body indentation; the
-first content line may also have leading tabs, which Mermaid trims. Later lines
-with a tab in their margin fall outside this paragraph rule. Preserve the
-remaining text, line breaks and trailing spaces. Empty and whitespace-only rows
-before or after the paragraph stay exactly as written. Use ASCII spaces even
-with `useTabs`, and no leading spaces at `tabWidth: 0`. Nesting and `tabWidth`
-determine the body level.
+inside the note, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the lines inside a block one level deeper than the line that opens it. The
+drawing checks below establish where changing these margins preserves the note.
+Replace leading ASCII spaces with the body indentation; the first content line
+may also have leading tabs, which Mermaid trims. Later lines with a tab in their
+margin fall outside this paragraph rule. Preserve the remaining text, line
+breaks and trailing spaces. Empty and whitespace-only rows before or after the
+paragraph stay exactly as written. Use ASCII spaces even with `useTabs`, and no
+leading spaces at `tabWidth: 0`. Nesting and `tabWidth` determine the body
+level.
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four] [fixture:
 notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
@@ -1794,6 +1796,10 @@ state/lex-acc-descr-block-unclosed]
 
 The lines of an unclosed block are aligned as those of a closed one, up to the
 end of the text, and no `}` is added.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the lines of an
+unclosed description block one level deeper than its opening line, as Prettier
+prints the lines of a nested YAML mapping one level deeper than its key, with no
+closing line.
 
 [fixture: multi-line-values/unclosed-block-aligned]
 
@@ -2015,10 +2021,14 @@ multi-line-statements/empty-line-inside-joined]
 A next-line `accTitle:` or `accDescr:` value keeps its line break and the usual
 continuation indentation when joining would make a direction statement:
 `direction` and a whitespace run followed by `TB`, `BT`, `RL` or `LR`, compared
-case-insensitively, even after other value text. This preserves the title or
-description instead of changing the diagram's direction. Thus
-`"accTitle:\n direction LR"` prints `"  accTitle:\n    direction LR"`;
-`direction TD` still joins because `TD` is not a state direction, and
+case-insensitively, even after other value text. Every version that counts reads
+the joined text as a direction statement, draws the diagram in that direction,
+and has no title or description (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so the line break preserves the title or description instead of changing the
+diagram's direction. Thus `"accTitle:\n direction LR"` prints
+`"  accTitle:\n    direction LR"`; `direction TD` still joins because `TD` is
+not a state direction, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 before a key colon and one space after it, on the line of the key.
 

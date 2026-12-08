@@ -386,6 +386,8 @@ U+2028 と U+2029 は、そのまま残します。
 [fixture: whitespace-between-tokens/tabs-collapsed]
 
 クラス名だけの行は何も宣言しませんが、周りの文と同じ段に残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、ヘッダーの後の文は、
+ヘッダーより 1 段深く置きます（[字下げ](#字下げ)を参照してください）。
 
 [fixture: whitespace-between-tokens/collapsed]
 [fixture: whitespace-between-tokens/tabs-collapsed]
@@ -1402,8 +1404,9 @@ class 図の `style` 文のスタイルの色が対象で、
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 16 進数の色についての例外は、大小文字の変更だけを認めます。
-色を短くしたり、色でないテキストを変えたりすると、
-対象にするすべての版で SVG が変わるので、その文字は書かれたまま残します。
+`url(#ABC)` の `#ABC` のように要素を指す、色でない `#` は書かれたままにします。
+断片を小文字にすると、対象にするすべての版で、
+ブラウザーが計算する `fill` が変わります。
 
 [corpus fixture: class/db-style-spaces]
 

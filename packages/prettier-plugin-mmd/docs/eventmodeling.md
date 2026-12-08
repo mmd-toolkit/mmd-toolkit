@@ -97,13 +97,14 @@ decides, as [sequence](./sequence.md#indentation) and
 [state](./state.md#indentation) stand the statements of a block one level deeper
 than the line that opens it, and [flowchart](./flowchart.md#indentation) does
 the same for a subgraph inside a subgraph: a clause stands one step deeper than
-its `gwt`. Ordinary structural continuation lines, including a line completing a
-`data` or `note` header, stand one step deeper than their statement, as under
-[Long lines](#long-lines). A safely indented block body uses one further step
-inside that continued header line (see [Data blocks](#data-blocks)). Columns do
-not define parents, so `tabWidth: 0` adds no spaces; `useTabs` adds one tab per
-step even at width zero. The width of one level is what Prettier's `tabWidth`
-and `useTabs` options say: [flowchart](./flowchart.md#indentation),
+its `gwt`, and an item one step deeper than its clause. Ordinary structural
+continuation lines, including a line completing a `data` or `note` header, stand
+one step deeper than their statement, as under [Long lines](#long-lines). A
+safely indented block body uses one further step inside that continued header
+line (see [Data blocks](#data-blocks)). Columns do not define parents, so
+`tabWidth: 0` adds no spaces; `useTabs` adds one tab per step even at width
+zero. The width of one level is what Prettier's `tabWidth` and `useTabs` options
+say: [flowchart](./flowchart.md#indentation),
 [sequence](./sequence.md#indentation), [state](./state.md#indentation),
 [class](./class.md#indentation), and [er](./er.md#indentation) take a level from
 them, and [wardley](./wardley.md#indentation) and
@@ -1727,8 +1728,11 @@ their spacing rules, while trivia continuations retain structural depth. A line
 break next to a comment or a directive stays. The later lines of a statement and
 the comment or directive lines between them stand one level deeper than the
 statement, and the `}` that closes a block whose `{` stands on a later line
-stands at the level of the statement. A later line that another rule keeps as
-written does not move:
+stands at the level of the statement. The eventmodeling form of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts this closing `}`
+at column one, at the level of its statement, since every version of mermaid.js
+that counts rejects an indented `data` or `note` closer. A later line that
+another rule keeps as written does not move:
 
 - a line inside a value or a hidden form, whose contents stay as said below;
 - the line after a hidden form, whose gap stays as written (see
