@@ -91,17 +91,18 @@ given under [Shapes](#shapes).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between `block:` and its node, as Prettier prints `return  x` as `return x;`.
 mermaid.js reads `block: G` and `block:G` alike, and so do all the versions that
-count, so none needs the touching form. Every version that counts rejects a
-space before the colon (`block : G`), so the printer never writes it. Whitespace
-may stand after `block:`, line feeds included, and a gap of spaces, tabs, or a
-line break is printed as the one space: `block:`, a line break, and `G` become
-`block: G`. A directive in that gap stands after the space and touches the node
-(see [Directives](#directives)). The first statement after the head, and the
-statement after `end`, go to lines of their own, also where the composite was
-written on one line (`block:G a b end`), so that every composite is laid out in
-the same way and the indentation shows its body:
-[state diagrams](./state.md#composite-states) split a nonempty body written on
-one line too;
+count, so none needs the touching form (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Every version that counts rejects a space before the colon (`block : G`), so the
+printer never writes it. Whitespace may stand after `block:`, line feeds
+included, and a gap of spaces, tabs, or a line break is printed as the one
+space: `block:`, a line break, and `G` become `block: G`. A directive in that
+gap stands after the space and touches the node (see [Directives](#directives)).
+The first statement after the head, and the statement after `end`, go to lines
+of their own, also where the composite was written on one line
+(`block:G a b end`), so that every composite is laid out in the same way and the
+indentation shows its body: [state diagrams](./state.md#composite-states) split
+a nonempty body written on one line too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this layout. `end` stands on a line of its own, at the level of its `block:`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end` at the
@@ -647,10 +648,12 @@ gives the shortest form for it ([A spelling](./printed-form.md#3-a-spelling)).
 The lines `-----`, `-..->`, `====>`, `<--->`, and `-..-` are printed in their
 shortest form. A line that starts with `<` is shortened whatever it ends in,
 since the versions that count draw it the same: `<---x` is `<--x`, and `<====`
-is `<===`. A line without the `<` that ends in `x` or `o` stays as written,
-since some of the versions that count draw `---x` and `--x`, and `---o` and
-`--o`, differently. So does a thick line that does not end in `>` (`====`),
-which some of them read as ids that differ with the length (see
+is `<===` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A line without the `<` that ends in `x` or `o` stays as written, since some of
+the versions that count draw `---x` and `--x`, and `---o` and `--o`,
+differently. So does a thick line that does not end in `>` (`====`), which some
+of them read as ids that differ with the length (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A line of `~` stays as written too: every version reads it as an id, and its
 length is the text of that id, which the Db keeps.
@@ -879,7 +882,8 @@ definition of one line, the color stays as written]
 The class name of a `class` statement is read as words: a run of spaces and tabs
 inside it is printed as one space, so `class A c   d` is printed `class A c d`,
 for the reason given at the start of this section: the Db changes, but every
-version of mermaid.js that counts draws the same figure.
+version of mermaid.js that counts draws the same figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed] [fixture:
 styles/class-name-runs-collapsed] [fixture: styles/trailing-whitespace-dropped]
@@ -1780,7 +1784,9 @@ and
 define, and the drawings of every version that counts are the same; so are the
 drawings of the other rows of the table that drop the U+2028 after a style
 statement, and the record holds the row where nothing follows and twelve inputs
-of the others (one row holds two). In a label they are characters and stay.
+of the others (one row holds two) (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+In a label they are characters and stay.
 
 [test: U+2028 between two statements of a row] [test: U+2029 between two
 statements of a row] [test: U+2028 around the arrow of an edge] [test: U+2028

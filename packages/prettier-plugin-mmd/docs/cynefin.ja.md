@@ -49,7 +49,9 @@ mermaid.js がディレクティブを後ろの改行ごと取り除き、
 空白で離れたコロンは修復せず、拒否します。
 `cynefin-beta %%{x}%%:`、`cynefin-beta%%{x}%% :`、`cynefin-beta :` は、
 対象にするどの版にも拒否されます。
-コロンのない `cynefin-beta %%{x}%%` は変えません。
+コロンのない `cynefin-beta %%{x}%%` は変えません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: cynefin/header/directive-no-colon-space-kept]
 [test: a space before a directive between the header and the colon of a cynefin diagram]
@@ -666,7 +668,9 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 テキストの最後の行の行末の空白とタブは落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません。
+それらがなくても変わりません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
 整形器はそれを書かれたまま残し、最後の行の行末では落とします。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、

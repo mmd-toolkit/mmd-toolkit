@@ -363,8 +363,9 @@ printed `-->` whatever its length (`--->` is `-->`): the length is not in the
 Db, an axis with no second text holds the same text with `--->` and with `-->`,
 and the
 [versions that count for quadrant charts](./compatibility.md#versions-of-mermaidjs-that-count)
-draw the same figure. The documentation of mermaid.js writes `-->` six times and
-no longer arrow.
+draw the same figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The documentation of mermaid.js writes `-->` six times and no longer arrow.
 
 [fixture: axes/arrow-touching] [fixture: axes/arrow-with-more-whitespace]
 [fixture: axes/arrow-touching-on-one-side] [fixture: axes/arrow-length-shortest]
@@ -1014,9 +1015,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops other whitespace at the end of the last line
-of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops other whitespace at the end of the last line of text, such
+as a no-break space; at the end of another line of text, a no-break space and a
+U+3000 change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab] [fixture:

@@ -1170,7 +1170,8 @@ whitespace-between-tokens/link-style-fill-colon-gap-swimlane-default-spaced]
 whitespace-between-tokens/link-style-fill-colon-gap-swimlane-default-kept]
 
 No version that counts reads an agentflow diagram so, and its `linkStyle` uses
-the one form.
+the one form (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: agentflow/single-space-gaps/link-style-fill-colon-gap-spaced]
 
@@ -1248,10 +1249,7 @@ whitespace-between-tokens/subgraph-quoted-name-runs-collapsed]
 In a `style`, `classDef`, or `linkStyle` statement, the whitespace before the
 first style, which the statement rule of mermaid.js reads, becomes one space,
 which stands before a directive there, as under [Directives](#directives):
-`style A %%{init: {}}%% fill:red` is printed `style A %%{init: {}}%%fill:red`;
-removing the spaces after the directive changes the SVG in some of the versions
-that count with the default layout and the bundled ELK layout (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`style A %%{init: {}}%% fill:red` is printed `style A %%{init: {}}%%fill:red`.
 The first style follows one space in [ER](./er.md#styles-and-classes) and
 [requirement](./requirement.md#styles-and-classes) diagrams, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -2303,9 +2301,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space. At the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space. At the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: accessibility-lines/block-trailing-whitespace] [fixture:
 accessibility-lines/block-trailing-tab] [fixture:
@@ -3606,7 +3606,9 @@ that counts draws the figure the same with the two, with the layout that each
 version uses by default and with the other one where it has two (see
 [Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with)
 and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count))
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The header keyword is kept as written too (see
 [The names of a header](./compatibility.md#the-names-of-a-header)).
 
@@ -3660,9 +3662,10 @@ A `direction` statement is kept as written: mermaid.js keeps the `TD` of a
 change the diagram. The header of a swimlane diagram is printed with `TB` for
 `TD`, as the header of an agentflow diagram is (see
 [Header](./agentflow.md#header)); both diagram types are later than the version
-that made `TD` behave as `TB`. A `TD` that stands after a directive which
-follows the header is printed `TB` too (`swimlane-beta%%{init: {}}%% TD` becomes
-`swimlane-beta %%{init: {}}%%TB`).
+that made `TD` behave as `TB` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `TD` that stands after a directive which follows the header is printed `TB`
+too (`swimlane-beta%%{init: {}}%% TD` becomes `swimlane-beta %%{init: {}}%%TB`).
 
 [fixture: direction/swimlane-header-td-one-form] [fixture:
 direction/swimlane-header-td-one-form-after-directive]
@@ -4099,7 +4102,9 @@ that is only a part of a longer word, or stands after a `-`, a `_`, or a digit,
 does not keep a name in quotes: the versions of mermaid.js that count draw
 `x-end`, `x_end`, `x1click`, and `x_self` the same with and without quotes, so
 `subgraph "x_self"` is printed `subgraph x_self` (see
-[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
+[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count))
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A name that a word touches on its line (`subgraph "S"accDescr {}`) and a name
 that a comment follows (`subgraph "C" %% note`) keep their quotes, since a text
 without quotes would take the word or the comment into itself, as does a name of
@@ -4141,11 +4146,13 @@ which a `.` ends, and a `--` in a label between two solid arrows
 outside a label loses its quotes like any other: the versions that count draw a
 `-` at the end (`("go-")`), an arrow (`"a---b"`, `"a.-b"`), `:::`, `_self`,
 `click` or `call` before a space, and `accTitle` the same with and without
-quotes. Any other text stays in quotes (`"x (y)"`, `"a/b"`, `"a & b"`, `"_x"`,
-`"x "`, `" x"`), and so does a markdown string, and a label on a line that the
-printer writes as it is, such as a line that the line rule of mermaid.js reads
-whole (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A
-label written without quotes stays without them.
+quotes (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Any other text stays in quotes (`"x (y)"`, `"a/b"`, `"a & b"`, `"_x"`, `"x "`,
+`" x"`), and so does a markdown string, and a label on a line that the printer
+writes as it is, such as a line that the line rule of mermaid.js reads whole
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A label
+written without quotes stays without them.
 
 [fixture: quotes/shape-labels-without-quotes] [fixture:
 quotes/link-labels-without-quotes] [fixture:

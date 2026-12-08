@@ -405,7 +405,8 @@ rest of the line, as a comment. A statement after it that starts with a `%` word
 is a comment on a line of its own as well, so `%a %b` is split and `%a b %c`
 stays. A `%` inside a word (`a%b c`), inside the braces of a composite state,
 and with nothing after it (`%a --> b`) is read the same by every version that
-counts, and its statements go to lines of their own.
+counts, and its statements go to lines of their own (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 `click A href "a:b" accDescr {}` is a click and an empty description block to
 the pinned version, and the oldest version that counts has no click statement
 and reads the `:` as the start of a description that runs on over the rest of
@@ -1861,9 +1862,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. Other whitespace at the end of the last line of text, such as a
-no-break space, is dropped; at the end of another line of text, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Other whitespace at the end of the last line of text, such as a no-break space,
+is dropped; at the end of another line of text, a no-break space and a U+3000
+change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -2263,7 +2266,8 @@ In a state diagram, these characters bound the text in which mermaid.js looks
 for a pseudostate mark, a direction line, and a second name before a `{`:
 `state a`, U+2028, and `b <<fork>>` is the name `a` and the fork `b`, while with
 a space in place of the U+2028, it is the fork `a b`, which has another id and
-label in the Db, while every version that counts draws the same figure.
+label in the Db, while every version that counts draws the same figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 

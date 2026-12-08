@@ -289,8 +289,9 @@ a run of spaces and tabs there is printed as one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side, as Prettier prints
 `x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form is drawn
-the same in every version that counts. Hidden gaps and global trivia keep their
-protected boundaries.
+the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Hidden gaps and global trivia keep their protected boundaries.
 
 [fixture: eventmodeling/source-references/arrows-touching]
 
@@ -323,7 +324,8 @@ becomes is the form that
 prints `x = a +`, a line break, and `b;` as `x = a + b;`. Preserve hidden forms
 and trivia in their owned gaps, and never qualify a single reference name: a
 reference holds one identifier, and a dot with another segment is rejected in
-every version that counts.
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/data-references/reference-padded]
 
@@ -359,19 +361,20 @@ before it becomes one space, also right after the opening backtick.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side, as Prettier prints
 `x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the touching form is drawn
-the same in every version that counts. A run of spaces and tabs after a comment
-inside the tag becomes one space too, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before the next
-type word as one side of a comment between two things, while the gaps between
-the parts of the tag itself stay tight, whichever whitespace they hold (spaces,
-tabs, a no-break space, U+3000, U+2028, or U+2029). A wide space, a U+2028, or a
-U+2029 (see [Comments](#comments)) before a comment inside the tag, right after
-the opening backtick, after a comment inside the tag, and before and after a
-comment that follows the tag also becomes one space; each of these places has a
-row for a no-break space, U+3000, U+2028, and U+2029. Before a comment,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-for a wide space, as under [Comments](#comments). For a wide space after a
-comment, and for U+2028 and U+2029, one space is printed.
+the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A run of spaces and tabs after a comment inside the tag becomes one space too,
+which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before
+the next type word as one side of a comment between two things, while the gaps
+between the parts of the tag itself stay tight, whichever whitespace they hold
+(spaces, tabs, a no-break space, U+3000, U+2028, or U+2029). A wide space, a
+U+2028, or a U+2029 (see [Comments](#comments)) before a comment inside the tag,
+right after the opening backtick, after a comment inside the tag, and before and
+after a comment that follows the tag also becomes one space; each of these
+places has a row for a no-break space, U+3000, U+2028, and U+2029. Before a
+comment, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+one space for a wide space, as under [Comments](#comments). For a wide space
+after a comment, and for U+2028 and U+2029, one space is printed.
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
 
@@ -1841,12 +1844,13 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 ### Quotes
 
 The printer neither adds nor removes quotes. A name has no form in quotes:
-`tf 01 evt "Alpha"` is rejected in every version that counts. A quote in the
-body of the data of a frame, in braces on the line or in a block of a `data`
-declaration, stays because removing it changes the drawing in every version that
-counts; quotes in a title stay as written, and quotes in an accessibility value
-stay because removing them changes the accessible text in every version that
-counts.
+`tf 01 evt "Alpha"` is rejected in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A quote in the body of the data of a frame, in braces on the line or in a block
+of a `data` declaration, stays because removing it changes the drawing in every
+version that counts; quotes in a title stay as written, and quotes in an
+accessibility value stay because removing them changes the accessible text in
+every version that counts.
 
 [fixture: quotes/quotes-as-written]
 
