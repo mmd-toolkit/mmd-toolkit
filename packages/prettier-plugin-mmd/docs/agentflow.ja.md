@@ -880,7 +880,11 @@ linkStyleの後とinterpolate名の前のタブは、
 
 `class`、`click`、`linkStyle` の文の `,` は、後ろに空白を置かず、
 書かれたまま残します。
-mermaid.js が `class A, B c` のような空白のある形を拒否するからです。
+対象にする版の mermaid.js のすべてが、
+`class A, B c` や `class A, , B c` のような空白のある形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `classDef` の名前の間の `,` の後ろに空白を置くと、
 その後ろの名前がスタイルに移ります。
 たとえば `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付けます。
@@ -1184,6 +1188,9 @@ agentflow-beta TB
 ID、形、:::、データの接触、プロパティのIdentifier、
 実際のコンマ区切りリストの穴と空の両端、コンマを含む単一ID、
 出現と順序を保ちます。
+`class` のリストは、空の項目の隣でも、
+`,` の後に空白を置きません（`class ,A,,B, c`）。
+詳しくは [Single space gaps](#single-space-gaps) を参照してください。
 agentflow の文法は、ID、形、`:::` の class 接尾辞、データの接尾辞を、
 空白で区切ると拒否するので、それらを接して印字します。
 IDの分割、並べ替え、末尾コンマの補完はしません。
@@ -1197,6 +1204,7 @@ mermaid.js は `class A, c` を `class A c` と同じに読み、
 プロパティのオペランドはIdentifierであり、書き換える数値ではありません。
 
 [fixture: vertices-and-lists/class-list-holes]
+[fixture: vertices-and-lists/class-list-holes-between-and-at-ends]
 [fixture: vertices-and-lists/class-id-no-comma-added]
 [fixture: vertices-and-lists/groups-suffixes]
 
