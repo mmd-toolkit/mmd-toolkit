@@ -856,10 +856,12 @@ grammar's required single whitespace character; both remain written.
 single-space-gaps/interpolate-required-tab]
 
 The `,` of a `class`, `click`, and `linkStyle` statement stays as written,
-without a space after it, since mermaid.js rejects `class A, B c`,
-`class A, , B c`, and the like. In a `classDef`, a space after the `,` between
-the names would move the name after it into the style (`classDef a, b fill:red`
-gives `a` the style `b fill:red`), so those names stay as written too (see
+without a space after it, since every version of mermaid.js that counts rejects
+`class A, B c`, `class A, , B c`, and the like (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+In a `classDef`, a space after the `,` between the names would move the name
+after it into the style (`classDef a, b fill:red` gives `a` the style
+`b fill:red`), so those names stay as written too (see
 [Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
 
 [fixture: single-space-gaps/comma-lists-without-space-kept]
@@ -1141,6 +1143,7 @@ looks like a list of two nodes and no class, though mermaid.js reads it as
 are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
+vertices-and-lists/class-list-holes-between-and-at-ends] [fixture:
 vertices-and-lists/class-id-no-comma-added] [fixture:
 vertices-and-lists/groups-suffixes]
 
