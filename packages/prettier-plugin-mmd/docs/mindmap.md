@@ -600,7 +600,9 @@ reads a diagram comment together with the whitespace before it (known divergence
 empty line after a diagram comment in the places that the divergence lists. The
 printer does not repair the second kind. The empty lines after the header are
 dropped, like the whitespace at the end of the header line, because keeping an
-empty line directly after the header is rejected in every version that counts.
+empty line directly after the header is rejected in every version that counts
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: blank-lines/after-the-header-dropped] [fixture:
 blank-lines/header-trailing-whitespace-dropped] [fixture:
