@@ -1719,31 +1719,32 @@ line break and spaces] [test: an open directive on the line of a column and
 followed by U+2028] [test: an open directive on the line of a column and
 followed by U+2028 and a space] [test: an open directive on the line of a card
 with nothing after it] [test: an open directive on the line of a card followed
-by two spaces] [test: an open directive on the line of a card followed by a tab]
-[test: an open directive on the line of a card followed by a no-break space]
-[test: an open directive on the line of a card followed by U+3000] [test: an
-open directive on the line of a card followed by U+3000 and two spaces] [test:
-an open directive on the line of a card followed by two spaces and U+3000]
-[test: an open directive on the line of a card followed by U+2003] [test: an
-open directive on the line of a card followed by spaces and a line break] [test:
-an open directive on the line of a card followed by a line break and spaces]
-[test: an open directive on the line of a card followed by a line break and
-U+3000] [test: an open directive on the line of a card followed by CR and LF]
-[test: an open directive on the line of a card followed by CR] [test: an open
-directive on the line of a card followed by empty lines] [test: an open
-directive on the line of a card followed by U+2028] [test: an open directive on
-the line of a card followed by U+2028 and two spaces] [test: an open directive
-on the line of a card followed by U+2029] [test: an open directive on the line
-of a card followed by U+0085] [test: an open directive on the line of a card
-followed by U+0085 and two spaces] [test: an open directive on the line of a
-card with a bare id and followed by two spaces] [test: an open directive on the
-line of a card with a bare id after two spaces and followed by two spaces]
-[test: kanban class line: an open directive of a card followed by two spaces]
-[test: kanban class line: an open directive of a column followed by two spaces]
-[test: kanban icon line: an open directive of a card followed by two spaces]
-[test: kanban icon line: an open directive of a column followed by two spaces]
-[test: kanban class line: an open directive of a card followed by a tab] [test:
-kanban class line: an open directive of a card followed by U+3000 and two
+by two spaces] [test: an open directive on the line of a card with a data block
+and no shape followed by two spaces] [test: an open directive on the line of a
+card followed by a tab] [test: an open directive on the line of a card followed
+by a no-break space] [test: an open directive on the line of a card followed by
+U+3000] [test: an open directive on the line of a card followed by U+3000 and
+two spaces] [test: an open directive on the line of a card followed by two
+spaces and U+3000] [test: an open directive on the line of a card followed by
+U+2003] [test: an open directive on the line of a card followed by spaces and a
+line break] [test: an open directive on the line of a card followed by a line
+break and spaces] [test: an open directive on the line of a card followed by a
+line break and U+3000] [test: an open directive on the line of a card followed
+by CR and LF] [test: an open directive on the line of a card followed by CR]
+[test: an open directive on the line of a card followed by empty lines] [test:
+an open directive on the line of a card followed by U+2028] [test: an open
+directive on the line of a card followed by U+2028 and two spaces] [test: an
+open directive on the line of a card followed by U+2029] [test: an open
+directive on the line of a card followed by U+0085] [test: an open directive on
+the line of a card followed by U+0085 and two spaces] [test: an open directive
+on the line of a card with a bare id and followed by two spaces] [test: an open
+directive on the line of a card with a bare id after two spaces and followed by
+two spaces] [test: kanban class line: an open directive of a card followed by
+two spaces] [test: kanban class line: an open directive of a column followed by
+two spaces] [test: kanban icon line: an open directive of a card followed by two
+spaces] [test: kanban icon line: an open directive of a column followed by two
+spaces] [test: kanban class line: an open directive of a card followed by a tab]
+[test: kanban class line: an open directive of a card followed by U+3000 and two
 spaces] [test: a whitespace character that is no space or tab after an open
 directive of a kanban class line] [test: kanban icon line: an open directive of
 a card followed by a tab] [test: kanban icon line: an open directive of a card
@@ -1751,13 +1752,25 @@ followed by U+3000 and two spaces] [test: kanban icon line: an open directive of
 a card with nothing after it] [test: kanban class line: an open directive of a
 card with nothing after it] [test: kanban icon line: an open directive of a card
 followed by a line break and U+3000] [test: kanban class line: an open directive
-of a card followed by a line break and U+3000] [test: a whitespace character
-that is no space or tab after an open directive of a kanban icon line] [test: an
-open directive on the line of a column with a bare id and followed by two
-spaces] [test: an open directive on the line of a column and followed by U+2029]
-[test: an open directive on the line of a column and followed by U+3000] [test:
-an open directive on the line of a column and followed by U+FEFF] [test: an open
-directive on the line of a column and followed by U+2003] [test: an open
+of a card followed by a line break and U+3000] [test: kanban icon line: an open
+directive of a card followed by CR and LF] [test: kanban icon line: an open
+directive of a card followed by CR] [test: kanban icon line: an open directive
+of a card followed by empty lines] [test: kanban icon line: an open directive of
+a card followed by U+2028 and two spaces] [test: kanban icon line: an open
+directive of a card followed by U+0085] [test: kanban icon line: an open
+directive of a card followed by U+0085 and two spaces] [test: kanban class line:
+an open directive of a card followed by CR and LF] [test: kanban class line: an
+open directive of a card followed by CR] [test: kanban class line: an open
+directive of a card followed by empty lines] [test: kanban class line: an open
+directive of a card followed by U+2028 and two spaces] [test: kanban class line:
+an open directive of a card followed by U+0085] [test: kanban class line: an
+open directive of a card followed by U+0085 and two spaces] [test: a whitespace
+character that is no space or tab after an open directive of a kanban icon line]
+[test: an open directive on the line of a column with a bare id and followed by
+two spaces] [test: an open directive on the line of a column and followed by
+U+2029] [test: an open directive on the line of a column and followed by U+3000]
+[test: an open directive on the line of a column and followed by U+FEFF] [test:
+an open directive on the line of a column and followed by U+2003] [test: an open
 directive on the line of a column and followed by a vertical tab] [test: an open
 directive on the line of a column and followed by a form feed] [test: an open
 directive on the line of a column and followed by CR and LF] [test: an open

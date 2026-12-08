@@ -1783,9 +1783,9 @@ Prettier は、テキストを改行 1 つで終えます。
 ディレクティブが U+2028 か U+2029 で終わるときは、
 改行 1 つでテキストを終えます。
 `A[x] %%{unfinished` と空白 2 つは `A[x] %%{unfinished` と改行を印字し、
-`A[x] %%{unfinished` と U+00A0 は、U+00A0 とその後の改行を印字し、
-`A[x] %%{unfinished`、U+3000、空白 2 つは、そのまま印字して、
-その後に改行を足します。
+`A[x] %%{unfinished` と U+00A0 の後に何もないときは、
+U+00A0 とその後の改行を印字し、`A[x] %%{unfinished`、U+3000、空白 2 つは、
+そのまま印字して、その後に改行を足します。
 Prettier は、テキストを改行 1 つで終えます。
 そのため、この改行は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 そのほかのときは、改行を足しません。
@@ -1875,6 +1875,7 @@ Markdown では、コードフェンスやリスト項目の字下げはホス�
 [test: an open directive on the line of a column and followed by U+2028 and a space]
 [test: an open directive on the line of a card with nothing after it]
 [test: an open directive on the line of a card followed by two spaces]
+[test: an open directive on the line of a card with a data block and no shape followed by two spaces]
 [test: an open directive on the line of a card followed by a tab]
 [test: an open directive on the line of a card followed by a no-break space]
 [test: an open directive on the line of a card followed by U+3000]
@@ -1907,6 +1908,18 @@ Markdown では、コードフェンスやリスト項目の字下げはホス�
 [test: kanban class line: an open directive of a card with nothing after it]
 [test: kanban icon line: an open directive of a card followed by a line break and U+3000]
 [test: kanban class line: an open directive of a card followed by a line break and U+3000]
+[test: kanban icon line: an open directive of a card followed by CR and LF]
+[test: kanban icon line: an open directive of a card followed by CR]
+[test: kanban icon line: an open directive of a card followed by empty lines]
+[test: kanban icon line: an open directive of a card followed by U+2028 and two spaces]
+[test: kanban icon line: an open directive of a card followed by U+0085]
+[test: kanban icon line: an open directive of a card followed by U+0085 and two spaces]
+[test: kanban class line: an open directive of a card followed by CR and LF]
+[test: kanban class line: an open directive of a card followed by CR]
+[test: kanban class line: an open directive of a card followed by empty lines]
+[test: kanban class line: an open directive of a card followed by U+2028 and two spaces]
+[test: kanban class line: an open directive of a card followed by U+0085]
+[test: kanban class line: an open directive of a card followed by U+0085 and two spaces]
 [test: a whitespace character that is no space or tab after an open directive of a kanban icon line]
 [test: an open directive on the line of a column with a bare id and followed by two spaces]
 [test: an open directive on the line of a column and followed by U+2029]
