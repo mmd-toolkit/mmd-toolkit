@@ -192,17 +192,16 @@ this form: two statements on one line are printed on lines of their own in a
 [flowchart](./flowchart.md#statements-one-per-line) and in an
 [ER diagram](./er.md#statements-one-per-line), where a statement after the `}`
 of an attribute block also stands on the next line. Swapping two `title` lines
-after a closed description changes the drawing in every version that counts.
-Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
-after a closed description changes the accessible text in every version that
-counts. Keep an empty unterminated class name touching its next quoted row,
-including intervening directives: whitespace would consume that row as style. A
-completed class definition has no such contact requirement; semicolon protection
-still takes precedence, since changing only the first leaf's colon to
-`"style:#red;": 2` in a body that it keeps would give the same kind of separator
-two forms beside `"Following":3` and `"Child":4`. Its colon spacing stays
-consistent with those leaves. Text already owned by a title or class style is
-one value, not a new statement.
+after a closed description changes the drawing. Swapping two `accTitle` lines,
+two `accDescr` lines, or two `accDescr` blocks after a closed description
+changes the accessible text. Keep an empty unterminated class name touching its
+next quoted row, including intervening directives: whitespace would consume that
+row as style. A completed class definition has no such contact requirement;
+semicolon protection still takes precedence, since changing only the first
+leaf's colon to `"style:#red;": 2` in a body that it keeps would give the same
+kind of separator two forms beside `"Following":3` and `"Child":4`. Its colon
+spacing stays consistent with those leaves. Text already owned by a title or
+class style is one value, not a new statement.
 
 [fixture: treemap/statements-one-per-line/adjacent]
 
@@ -272,9 +271,9 @@ treemap
 Print `"section":::class` and `"leaf": value:::class`: putting the marker and
 class name on lines of their own at column one separates the selector from the
 indented section or leaf it modifies. Join trivia-free marker/name newlines and
-add no spaces around `:::`: adding a space before the marker is rejected in
-every version that counts. Keep selector spelling and presence, including
-one-character and keyword-like identifiers.
+add no spaces around `:::`: adding a space before the marker is rejected. Keep
+selector spelling and presence, including one-character and keyword-like
+identifiers.
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -307,13 +306,11 @@ is printed in the shortest form: no zero at the end of the fraction and a `0`
 before a `.` at the start (`1.50` is `1.5`, and `.5` is `0.5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 Every other source span stays as written: a sign and a `.` at the end stay;
-separators stay because reprinting them changes the SVG in every version that
-counts; underscores, a second dot, a zero at the start of the integer part, and
-more than 15 digits stay. Do not reprint its numeric value. Mermaid reads
-`1_000` as 1; other spellings can round, become NaN, overflow or underflow. A
-spelling whose value is NaN or overflows stays because some of the versions that
-count reject the reprinted value; an underflowing spelling stays as written (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+separators stay; underscores, a second dot, a zero at the start of the integer
+part, and more than 15 digits stay. Do not reprint its numeric value. Mermaid
+reads `1_000` as 1; other spellings can round, become NaN, overflow or
+underflow. A spelling whose value is NaN or overflows stays because mermaid.js
+rejects the reprinted value; an underflowing spelling stays as written.
 
 [fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
 [fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
@@ -356,14 +353,14 @@ Keep complete StringLiteral source spans: empty names, padding, backslashes,
 HTML, entities, percent text and physical continuation columns, with a run of
 spaces and tabs inside the name printed as one space, so a name of spaces and
 tabs only becomes one space. An empty quoted name stays because deleting its
-occurrence changes the drawing in every version that counts. Padding at the ends
-of a name is name text: the exception for runs of whitespace shortens a run to
-one space and never deletes the last space. Removing HTML from a name, or
-replacing an entity by the text it decodes to, changes the name that mermaid.js
-stores. A pair of percent signs inside a quoted name is name text too, and
-treating it as a comment would change the name or leave the string unclosed. A
-name between `'` is printed between `"`, unless it holds a `'`, a `"`, a
-backslash, a line break, a backquote, `&`, `#`, or `<` (see
+occurrence changes the drawing. Padding at the ends of a name is name text: the
+exception for runs of whitespace shortens a run to one space and never deletes
+the last space. Removing HTML from a name, or replacing an entity by the text it
+decodes to, changes the name that mermaid.js stores. A pair of percent signs
+inside a quoted name is name text too, and treating it as a comment would change
+the name or leave the string unclosed. A name between `'` is printed between
+`"`, unless it holds a `'`, a `"`, a backslash, a line break, a backquote, `&`,
+`#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 the `"`: the examples in the documentation of mermaid.js write 408 of the 409
@@ -619,7 +616,7 @@ that count draw `#ABCDEF` and `#abcdef` the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
 element, stays as written. Lowercasing the fragment of `url(#ABC)` changes the
-SVG in every version that counts.
+SVG.
 
 [fixture: colors/colors-in-lower-case]
 
@@ -718,23 +715,25 @@ style-gaps/css-comment-terminator-dropped]
 
 The `;` stays after a `classDef` without a style, and before another statement
 on the same line. Dropping the semicolon after a styleless `classDef` before a
-leaf on the next line changes the drawing in every version that counts.
+leaf on the next line changes the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons/terminator] [fixture:
 semicolons/class-terminator-before-row-kept]
 
 It stays too when a comment follows it on its line: without the `;`, the
-`<style>` of the SVG holds no rule of the class in every version that counts. It
-stays too when a directive follows it on its line, when a directive stands right
-before the `;` that is a unit of the statement, with or without whitespace
+`<style>` of the SVG holds no rule of the class in every version that counts
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+It stays too when a directive follows it on its line, when a directive stands
+right before the `;` that is a unit of the statement, with or without whitespace
 between, when it is part of the style, as in `classDef zz fill: #f00;`, where
 `#f00;` is an entity, and when another `;` is beside it, with a directive
 between the two or not. Where it is part of the style, as in
-`classDef zz fill: #f00;`, dropping it changes the SVG in every version that
-counts: the `<style>` of `fill: #f00` holds a rule of the class that the
-`<style>` of `fill: #f00;` does not, and the `style` attribute of the leaf holds
-`#f00` for `classDef zz fill #f00` where it holds `&f00;` for
-`classDef zz fill #f00;`.
+`classDef zz fill: #f00;`, dropping it changes the SVG: the `<style>` of
+`fill: #f00` holds a rule of the class that the `<style>` of `fill: #f00;` does
+not, and the `style` attribute of the leaf holds `#f00` for
+`classDef zz fill #f00` where it holds `&f00;` for `classDef zz fill #f00;`.
 
 [fixture: semicolons/class-terminator-comment-kept] [fixture:
 semicolons/class-terminator-directive-run-moved] [fixture:
@@ -757,10 +756,11 @@ Dropping the `;` alone draws the same in every version that counts.
 The `;` stays too, with the character, where a U+2028 or U+2029 stands before
 it, with whitespace between them if any, and a comment line follows its line,
 directive lines between them included: removing the `;` changes the drawing in
-every version that counts. Where the end of the text follows the comment line,
-nothing continues, and the `;` stays only where whitespace that is no space or
-tab stands between the character and the `;`: the comment line takes that
-whitespace with it (see
+every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the end of the text follows the comment line, nothing continues, and the
+`;` stays only where whitespace that is no space or tab stands between the
+character and the `;`: the comment line takes that whitespace with it (see
 [Semicolons at the end of a style statement](./er.md#semicolons-at-the-end-of-a-style-statement)).
 
 [test: treemap style terminators kept after U+2028 and U+2029 before comments]
@@ -899,15 +899,15 @@ spaces and tabs only prints bare `title`. The formatter prints a run of spaces
 and tabs inside the text as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 without rewriting quote-looking text. Quotes in title text stay because removing
-them changes the drawing in every version that counts. Never take a value from
-the next physical line, across comments or directives. Trivia-bearing values
-retain their written boundaries. A directive between touching parts of a title
-disappears before mermaid.js reads the text, so `title A%%{init: {}}%%B` is the
-title `AB`. Adding whitespace beside that directive would change the title to
-`A B`, so the touching boundaries stay. Where only directives follow the text of
-a title, they are printed with one space before each that has spaces or tabs
-before it, and the spaces and tabs after the last one are left out, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
+them changes the drawing. Never take a value from the next physical line, across
+comments or directives. Trivia-bearing values retain their written boundaries. A
+directive between touching parts of a title disappears before mermaid.js reads
+the text, so `title A%%{init: {}}%%B` is the title `AB`. Adding whitespace
+beside that directive would change the title to `A B`, so the touching
+boundaries stay. Where only directives follow the text of a title, they are
+printed with one space before each that has spaces or tabs before it, and the
+spaces and tabs after the last one are left out, unless a directive of the line
+holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -1177,11 +1177,11 @@ of a line. Trivia retains boundaries and no next-line value is joined. An
 accessibility value ends at a line terminator or at the first `%%`, so a
 statement on the next line is not part of it: mermaid.js reads `accTitle:`
 followed by a leaf line as an empty title and a separate leaf. Joining the leaf
-to the value changes the accessible text in every version that counts, so the
-line boundary stays. Where only directives follow the text of the value, they
-are printed with one space before each that has spaces or tabs before it, and
-the spaces and tabs after the last one are left out, unless a directive of the
-line holds a line break, a `;`, a U+2028, or a U+2029 (see
+to the value changes the accessible text, so the line boundary stays. Where only
+directives follow the text of the value, they are printed with one space before
+each that has spaces or tabs before it, and the spaces and tabs after the last
+one are left out, unless a directive of the line holds a line break, a `;`, a
+U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -1341,14 +1341,10 @@ treemap whitespace-before-line-separators-kept]
 
 ### Long lines
 
-Do not wrap names at printWidth; do not wrap numbers because some of the
-versions that count reject the inserted line break (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Styles stay unwrapped, and common values stay unwrapped because some of the
-versions that count reject the inserted line break (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep authored value line breaks rather than treating them as layout
-opportunities.
+Do not wrap names at printWidth; do not wrap numbers because mermaid.js rejects
+the inserted line break. Styles stay unwrapped, and common values stay unwrapped
+because mermaid.js rejects the inserted line break. Keep authored value line
+breaks rather than treating them as layout opportunities.
 
 [fixture: treemap/long-lines/name-and-number]
 
@@ -1373,17 +1369,18 @@ Join trivia-free leaf name/separator/number and selector component newlines into
 ordinary spacing. These component boundaries admit equivalent layouts. Keep gaps
 containing comments/directives and their required newlines. A selector after a
 native comment keeps the line feed in front of it because removing it changes
-the drawing in every version that counts. Separate selector markers and
-identifiers start at column one because spaces/tabs there reject; leaf
-separator/number continuations align with their statement unless an earlier
-native-comment gap already supplies an indentation run, when no second run is
-added. Standalone trivia marks inside these component gaps start at column one
-except in the class style separator described in [Style gaps](#style-gaps). A
-directive there stays at column one, because mermaid.js removes a directive but
-not the spaces or tabs before it: in the printed layout, where the statement and
-its parts are indented, an indented one leaves a line of spaces between them,
-which every version that counts rejects. Comments between statements follow
-[Comments](#comments).
+the drawing. Separate selector markers and identifiers start at column one
+because spaces/tabs there reject; leaf separator/number continuations align with
+their statement unless an earlier native-comment gap already supplies an
+indentation run, when no second run is added. Standalone trivia marks inside
+these component gaps start at column one except in the class style separator
+described in [Style gaps](#style-gaps). A directive there stays at column one,
+because mermaid.js removes a directive but not the spaces or tabs before it: in
+the printed layout, where the statement and its parts are indented, an indented
+one leaves a line of spaces between them, which every version that counts
+rejects (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Comments between statements follow [Comments](#comments).
 
 [corpus fixture: treemap/comment-value-selector-gap]
 
@@ -1461,7 +1458,9 @@ gives.
 Between statements, keep a line of only `%%`, a line starting with `%%{` without
 being a directive, and a standalone directive at column one: indenting the final
 standalone directive in this mixed run at EOF is rejected in every version that
-counts. Keep this distinction in mixed runs and at EOF.
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep this distinction in mixed runs and at EOF.
 
 [fixture: treemap/comments/native-bare] [fixture:
 treemap/comments/native-nonword] [fixture: treemap/comments/unclosed-directive]
@@ -1492,7 +1491,7 @@ Use the AST hierarchy rather than whitespace already removed with common comment
 regions. Native comments retain LS/PS as content. Mermaid.js reads the text
 after a U+2028 or U+2029 inside a native comment as part of the comment.
 Replacing U+2028 or U+2029 with a line feed would expose that text as diagram
-syntax and change the drawing in every version that counts.
+syntax and change the drawing.
 
 [corpus fixture: treemap/comment-ls] [corpus fixture: treemap/comment-ps]
 
@@ -1532,18 +1531,18 @@ treemap
 ### Directives
 
 Keep Root directive text, order and component/value ownership (swapping two
-`init` directives that set the same option changes the drawing in every version
-that counts); standalone directives start at column one so removal leaves no
-extra indentation run, except in [Style gaps](#style-gaps). For directives
-inside a row-leading unit, count spaces/tabs on both sides. Use shared
-leading-gap placement: retain following gaps while they fit, shorten excess from
-the last gap, then supply the remaining configured indentation before the first
-directive. Earlier-line carried units move once instead. Keep necessary class
-keyword/name whitespace and never use a directive as its substitute. Mermaid.js
-requires whitespace between `classDef` and its class name after the directives
-are removed. A directive supplies no separating whitespace, so removing both
-gaps around it would leave the rejected form `classDefzz`; at least one
-whitespace character stays.
+`init` directives that set the same option changes the drawing); standalone
+directives start at column one so removal leaves no extra indentation run,
+except in [Style gaps](#style-gaps). For directives inside a row-leading unit,
+count spaces/tabs on both sides. Use shared leading-gap placement: retain
+following gaps while they fit, shorten excess from the last gap, then supply the
+remaining configured indentation before the first directive. Earlier-line
+carried units move once instead. Keep necessary class keyword/name whitespace
+and never use a directive as its substitute. Mermaid.js requires whitespace
+between `classDef` and its class name after the directives are removed. A
+directive supplies no separating whitespace, so removing both gaps around it
+would leave the rejected form `classDefzz`; at least one whitespace character
+stays.
 
 A directive that is not closed takes the whitespace after its argument, line
 breaks included, so the next row goes on its line (see
@@ -1779,15 +1778,10 @@ Preserve every body occurrence and ordered sibling/root, including
 empty/duplicate names and sections, unused/repeated classes, forward or
 unresolved selectors and empty common assignments. Do not sort, merge or remove
 them: class accumulation, resets, order or parentage can change. Swapping two
-`classDef` statements of one class changes the drawing in some of the versions
-that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Swapping two `classDef` statements of one class that set the same property
-changes the drawing in every version that counts. Swapping two `title` lines
-changes the drawing in every version that counts. Swapping two `accTitle` lines,
-two `accDescr` lines, or two `accDescr` blocks changes the accessible text in
-every version that counts. Print authored syntax rather than rebuilding it from
-the normalized Db.
+`classDef` statements of one class that set the same property changes the
+drawing. Swapping two `title` lines changes the drawing. Swapping two `accTitle`
+lines, two `accDescr` lines, or two `accDescr` blocks changes the accessible
+text. Print authored syntax rather than rebuilding it from the normalized Db.
 
 [fixture: treemap/source-order/repetitions]
 

@@ -216,7 +216,8 @@ printed as under [Global directives](#global-directives), and a gap that holds a
 hidden form keeps its written contact (see [Hidden forms](#hidden-forms)):
 removing the two spaces between `%%{!x}%%` and the comma in
 `axis North %%{!x}%%  , South` makes every version that counts draw the chart
-without the `South` axis.
+without the `South` axis (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: radar/groups-and-commas/axis-comma]
 
@@ -585,8 +586,8 @@ Never take a value from the next physical line, including across comments or
 directives. A `;` after the text of a title or of an accessibility line stays.
 Where the line rule of mermaid.js does not apply to the line, as in `title T;`
 and `title T;;` alone on their lines, the text holds the `;`, and the text with
-and without it differs in the Db and in the drawn text of every version that
-counts. Where the rule applies to the line (see
+and without it differs in the Db of the pinned version and in the drawn text.
+Where the rule applies to the line (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), it ignores a
 single `;`, which the text does not hold and which stays all the same
 (`title style:#red;`); where two `;` follow, it ignores the last, and removing
@@ -2337,10 +2338,10 @@ tooltip. Braces after a colon remain line text. A `;` after the text of a title
 or of an accessibility line stays. Where the line rule of mermaid.js does not
 apply to the line, as in `accTitle: a;` and `accTitle: a;;` alone on their
 lines, the text holds the `;`, and the text with and without it differs in the
-Db and in the drawn text of every version that counts. Where the rule applies to
-the line (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)),
-it ignores a single `;`, which the text does not hold and which stays all the
-same (`accTitle: style:#red;`); where two `;` follow, it ignores the last, and
+Db of the pinned version and in the drawn text. Where the rule applies to the
+line (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), it
+ignores a single `;`, which the text does not hold and which stays all the same
+(`accTitle: style:#red;`); where two `;` follow, it ignores the last, and
 removing one makes it ignore another (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Where a value
 has text and no directive stands before its text or inside it, and no U+2028 or
@@ -3575,8 +3576,8 @@ radar-beta
 
 Do not wrap at printWidth. Keep physical label continuation lines, columns and
 internal blank lines. Description bodies use the shared indentation above. Long
-axis groups stay unwrapped because every version that counts rejects a line
-break after the comma of an axis group; entry lists also stay unwrapped.
+axis groups stay unwrapped because mermaid.js rejects a line break after the
+comma of an axis group; entry lists also stay unwrapped.
 
 [fixture: radar/multiline-values/long-axis-no-wrap]
 
@@ -3603,24 +3604,22 @@ last"]
 ### Source order
 
 Keep body, axis/curve/option groups and entry order with every occurrence: for
-the named entries `North: 4` and `North: 6`, every version that counts of this
-diagram type draws the value `4` on each `North` axis, and deleting the earlier
-entry changes the drawn value to `6`. Preserve forward references, duplicate
-axes/curves/entries, extra named entries, zero-first matches, prototype-shaped
-names and empty common assignments. Different curves may use different entry
-forms; never convert positional and named lists. Body order stays as written;
-axis and curve group order stay because reordering them changes the drawing in
-every version that counts; option group order stays as written; entry order and
-forward references stay as written; duplicate axes and curves stay because
-deleting them changes the drawing in every version that counts; duplicate named
+the named entries `North: 4` and `North: 6`, mermaid.js draws the value `4` on
+each `North` axis, and deleting the earlier entry changes the drawn value to
+`6`. Preserve forward references, duplicate axes/curves/entries, extra named
+entries, zero-first matches, prototype-shaped names and empty common
+assignments. Different curves may use different entry forms; never convert
+positional and named lists. Body order stays as written; axis and curve group
+order stay because reordering them changes the drawing; option group order stays
+as written; entry order and forward references stay as written; duplicate axes
+and curves stay because deleting them changes the drawing; duplicate named
 entries and extra named entries stay as written; zero-first matches stay because
-changing them changes the SVG in every version that counts; prototype-shaped
-names and empty common assignments stay because deleting them changes the
-drawing in every version that counts. Swapping two names of an `axis` statement,
-two curves of a `curve` statement, two positional entries of a curve, or two
-`title` lines changes the drawing in every version that counts. Swapping two
+changing them changes the SVG; prototype-shaped names and empty common
+assignments stay because deleting them changes the drawing. Swapping two names
+of an `axis` statement, two curves of a `curve` statement, two positional
+entries of a curve, or two `title` lines changes the drawing. Swapping two
 `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts.
+accessible text.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -3701,12 +3700,12 @@ radar-beta
 
 Keep Root directive content, order and ownership, including
 component/value-internal directives. Swapping two `init` directives that set the
-same option changes the drawing in every version that counts. Within a printed
-line, place a directive as under [Directives](./flowchart.md#directives). When
-formatting splits units that were on the same line, a directive in their gap
-moves with the following unit: its right boundary stays touching or separated,
-while its left contact is broken. Ordinary standalone starts use one body step;
-multiline interiors and EOF-reaching unfinished endings remain written.
+same option changes the drawing. Within a printed line, place a directive as
+under [Directives](./flowchart.md#directives). When formatting splits units that
+were on the same line, a directive in their gap moves with the following unit:
+its right boundary stays touching or separated, while its left contact is
+broken. Ordinary standalone starts use one body step; multiline interiors and
+EOF-reaching unfinished endings remain written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Never format these as JSON or gather them elsewhere: removal
@@ -3756,11 +3755,9 @@ empty bodies, three fences forming one match, separate matches, later qualifying
 closers and internal global/comment cuts. Ordinary body openers may indent;
 interiors and closers keep their columns. For the body YAML with `not: [yaml` as
 its only interior line, that line and the closing `---` stay at column one,
-since every version of mermaid.js that counts rejects the form with both
-indented two spaces (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Never invent a newline before a hidden form. Strings/common values retain their
-hidden-looking content, and failed native forms remain comments.
+since mermaid.js rejects the form with both indented two spaces. Never invent a
+newline before a hidden form. Strings/common values retain their hidden-looking
+content, and failed native forms remain comments.
 
 [fixture: radar/hidden-forms/axis-hidden-members]
 
@@ -3895,8 +3892,9 @@ When textBeforeHeader is present, keep the complete prefix through the header
 keyword: leading LF, comment columns, passed bare-line trivia, second-scan forms
 and real/hidden YAML order, since every version that counts draws the title
 `Ignored title`, where the written form draws none, when the leading LF before
-the hidden YAML with `title: Ignored title` is removed. Ordinary comment-only
-prefixes still use root formatting.
+the hidden YAML with `title: Ignored title` is removed (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Ordinary comment-only prefixes still use root formatting.
 
 [fixture: radar/retained-prefix/retained-leading-lf]
 

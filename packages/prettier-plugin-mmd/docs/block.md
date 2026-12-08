@@ -9,9 +9,8 @@ by statements that need no separator: a line break is whitespace like a space,
 so any number of statements may stand on a line, and a statement may run over
 several lines. Ordinary whitespace is formatted as the rules below state;
 block-arrow direction whitespace stays as written because changing it changes
-the drawing in every version that counts, `style` whitespace is formatted as its
-rule states, and `class` id whitespace stays as written because changing it
-changes the drawing in every version that counts.
+the drawing, `style` whitespace is formatted as its rule states, and `class` id
+whitespace stays as written because changing it changes the drawing.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -93,16 +92,16 @@ between `block:` and its node, as Prettier prints `return  x` as `return x;`.
 mermaid.js reads `block: G` and `block:G` alike, and so do all the versions that
 count, so none needs the touching form (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Every version that counts rejects a space before the colon (`block : G`), so the
-printer never writes it. Whitespace may stand after `block:`, line feeds
-included, and a gap of spaces, tabs, or a line break is printed as the one
-space: `block:`, a line break, and `G` become `block: G`. A directive in that
-gap stands after the space and touches the node (see [Directives](#directives)).
-The first statement after the head, and the statement after `end`, go to lines
-of their own, also where the composite was written on one line
-(`block:G a b end`), so that every composite is laid out in the same way and the
-indentation shows its body: [state diagrams](./state.md#composite-states) split
-a nonempty body written on one line too;
+mermaid.js rejects a space before the colon (`block : G`), so the printer never
+writes it. Whitespace may stand after `block:`, line feeds included, and a gap
+of spaces, tabs, or a line break is printed as the one space: `block:`, a line
+break, and `G` become `block: G`. A directive in that gap stands after the space
+and touches the node (see [Directives](#directives)). The first statement after
+the head, and the statement after `end`, go to lines of their own, also where
+the composite was written on one line (`block:G a b end`), so that every
+composite is laid out in the same way and the indentation shows its body:
+[state diagrams](./state.md#composite-states) split a nonempty body written on
+one line too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this layout. `end` stands on a line of its own, at the level of its `block:`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end` at the
@@ -364,8 +363,8 @@ block-beta
 
 A block diagram reads its words in lower case only: `COLUMNS`, `SPACE`, `STYLE`,
 and `CLASSDEF` are ids, not keywords, and stay as written: changing `SPACE` to
-lower case changes the drawing in every version that counts. The header is the
-exception (see [Header](#header)).
+lower case changes the drawing. The header is the exception (see
+[Header](#header)).
 
 [fixture: keyword-case/keywords-kept]
 
@@ -396,7 +395,7 @@ the colon, and none stands before it either (`a :2` is printed `a:2`) (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A `space` statement and a `columns` statement are never moved to another place:
 the last `columns` statement of a block is its columns, wherever it stands, and
-moving a `space` statement changes the drawing in every version that counts.
+moving a `space` statement changes the drawing.
 
 [fixture: columns-and-space/one-space-after-columns] [fixture:
 columns-and-space/tab-after-columns] [fixture:
@@ -457,7 +456,9 @@ is before it and what follows (`A:3`, `B["b"]:2`). Every version that counts
 rejects whitespace after it (`A: 3`, `A : 3`), and Prettier prints no colon with
 a space before it alone, so a space before it (`A :3`, which they read the same)
 is not printed either (see
-[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
+[Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace))
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The `:` of `space:2` must touch.
 
 [fixture: shapes/shape-touches-the-id] [fixture:
@@ -492,24 +493,23 @@ printed with the space.
 A comment line or a directive there keeps its line, and a U+2028 or U+2029 stays
 where it is, as it does in a gap inside a statement (see
 [Line separators](#line-separators)). A line break next to a comment or a
-directive stays: every version that counts rejects `c<["c"]>(right, %% c`
-followed by `down)` on the next line, where the comment has moved onto the
-direction's line. Before the first direction, before a `,`, and before the `)`,
-a comment line or a directive line stays where it is written, at column one or
-indented, and the next line is not indented; after a `,`, the comment line or
-the directive line and the next line stand one level deeper. After the `(`,
-before a `,`, and before the `)`, a directive on the direction line keeps its
-surrounding padding, and a touching directive stays touching, because removing
-that padding or separating the touching directive changes the drawing in every
-version that counts; a separated directive keeps its written gap
-(`(right %%{x}%%, down)` and `(right%%{x}%%, down)` stay). After a `,` the gap
-is printed as without the directive, and the directive stands after its space
-and touches the unit that follows it, as under [Directives](#directives):
-`(right,  %%{x}%%  down)` and `(right,%%{x}%%down)` are printed
-`(right, %%{x}%%down)`. Where the gap holds a U+2028 or U+2029, it stays as
-written, a directive in it included: `(right,`, U+2028, and ` %%{x}%% down)`
-stay. Where a line break follows a directive after a `,`, the whitespace before
-it stays as written and the next line stands one level deeper:
+directive stays: mermaid.js rejects `c<["c"]>(right, %% c` followed by `down)`
+on the next line, where the comment has moved onto the direction's line. Before
+the first direction, before a `,`, and before the `)`, a comment line or a
+directive line stays where it is written, at column one or indented, and the
+next line is not indented; after a `,`, the comment line or the directive line
+and the next line stand one level deeper. After the `(`, before a `,`, and
+before the `)`, a directive on the direction line keeps its surrounding padding,
+and a touching directive stays touching, because removing that padding or
+separating the touching directive changes the drawing; a separated directive
+keeps its written gap (`(right %%{x}%%, down)` and `(right%%{x}%%, down)` stay).
+After a `,` the gap is printed as without the directive, and the directive
+stands after its space and touches the unit that follows it, as under
+[Directives](#directives): `(right,  %%{x}%%  down)` and `(right,%%{x}%%down)`
+are printed `(right, %%{x}%%down)`. Where the gap holds a U+2028 or U+2029, it
+stays as written, a directive in it included: `(right,`, U+2028, and
+` %%{x}%% down)` stay. Where a line break follows a directive after a `,`, the
+whitespace before it stays as written and the next line stands one level deeper:
 `(right,  %%{x}%%` and a line break stay. A run of spaces or tabs before the
 directive stays too.
 
@@ -668,9 +668,8 @@ edges/edge-over-lines-joined] [fixture: edges/width-before-the-arrow] [fixture:
 edges/edge-with-shapes]
 
 A chain of links, `A --> B --> C`, is one statement and is printed on one line:
-splitting it into `A --> B` and `B --> C` changes the drawing in every version
-that counts. The printer does not read the chain better than mermaid.js does;
-that is for a lint rule.
+splitting it into `A --> B` and `B --> C` changes the drawing. The printer does
+not read the chain better than mermaid.js does; that is for a lint rule.
 
 [fixture: edges/chain-on-one-line] [fixture: edges/chain-over-lines-joined]
 
@@ -910,10 +909,9 @@ between `style` and its ID, as Prettier prints `return  x` as `return x;`.
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
 
 When the first style is only whitespace, as in `classDef c ,fill:#f00`, the
-empty first style stays because removing it changes the SVG in some of the
-versions that count; the whitespace before the `,` becomes one space, and the
-`,` and what follows are printed as written (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+empty first style stays because removing it changes the SVG; the whitespace
+before the `,` becomes one space, and the `,` and what follows are printed as
+written.
 
 [fixture: styles/styles-with-a-leading-comma] [corpus fixture:
 block/db-class-def-leading-comma]
@@ -977,8 +975,7 @@ block-beta
 ```
 
 A `class` with several class names is printed as written: `class A x,y` stays,
-because inserting a space after the comma changes the drawing in every version
-that counts (see
+because inserting a space after the comma changes the drawing (see
 [Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
 
 [fixture: styles/class-names-without-space-kept]
@@ -1026,8 +1023,7 @@ this form.
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
 Keep `classDef c fill:red;;` and `style A fill:red;`: removing the last
-semicolon changes the SVG in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+semicolon changes the SVG.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1041,7 +1037,8 @@ style.
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
 An ignored `;` beside another `;` is kept because removing it changes the
-drawing in every version that counts.
+drawing in every version that counts that reads the statement (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -1085,16 +1082,16 @@ width, and edge parts, `columns` statements, class and style heads, and
 composite heads. A comment takes the rest of its line, as a line comment does in
 Prettier (`x = a +`, a line comment, and `b;` are printed with `b` on a line
 after the comment), so the part after it stands on the next line; with the part
-after it on its line, every version that counts draws another figure for
+after it on its line, mermaid.js draws another figure for
 `block: %% head G["group"]`, `columns %% count 2`, `A %% shape ["x"]`,
 `A --> %% target B`, and `A %% w :2`, and rejects `class %% ids A hot`,
 `style %% styled id A fill:red`, and `classDef %% class name hot fill:blue`.
 Place later parts and standalone trivia one continuation level inside the
 statement, also within rows and composites. A text in quotes that spreads over
 several lines stays on its lines: `["first`, a line break, and ` raw"]` draws
-another figure than `["first raw"]` in every version that counts. Preserve first
-gap-line tails and complete directive interiors; block-arrow directions remain
-as written, except for the whitespace after a `,`.
+another figure than `["first raw"]`. Preserve first gap-line tails and complete
+directive interiors; block-arrow directions remain as written, except for the
+whitespace after a `,`.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 multi-line-statements/comment-line-before-width-kept] [test: block:
@@ -1108,10 +1105,10 @@ a-tab-after-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
 [test: block:
 a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-line-break-join-is-lower-case]
 
-Joining comment regions retain their original layout. Every version that counts
-draws another figure when the U+2028 between `block: G` and `%% c` is an ASCII
-space (`%%` and `c` become two extra nodes in the composite), and the same
-figure when it is a line break. The U+2028 is kept as written.
+Joining comment regions retain their original layout. mermaid.js draws another
+figure when the U+2028 between `block: G` and `%% c` is an ASCII space (`%%` and
+`c` become two extra nodes in the composite), and the same figure when it is a
+line break. The U+2028 is kept as written.
 
 [test: block: ls-comment-after-composite-head-name]
 

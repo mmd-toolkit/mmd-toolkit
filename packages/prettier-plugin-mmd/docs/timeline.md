@@ -198,12 +198,14 @@ statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 A line that holds a `;` keeps its statements together: the line rule of
 mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
 and a `#` after that, and, in every version that counts, moving a statement to a
-line of its own changes the drawing or is rejected. After
-`accDescr { style:#x }`, `a;b : e` is the period `ab `, while `a;b : e` on a
-line of its own is the period `a;b `. In every version that counts, moving the
+line of its own changes the drawing or is rejected (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+After `accDescr { style:#x }`, `a;b : e` is the period `ab `, while `a;b : e` on
+a line of its own is the period `a;b `. In every version that counts, moving the
 statements of such a line to lines of their own changes the drawing or is
 rejected, so they stay on their line, with the whitespace between them formatted
-as anywhere else, and the `;` stays as written.
+as anywhere else, and the `;` stays as written (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -395,16 +397,16 @@ of them have a space before them, and none touches the text; counted as under
 `2004: Facebook: Google` is printed `2004 : Facebook : Google`. A colon that no
 whitespace follows is a character of the text and stays where it is. After a
 period that is the word `title` or `section`, in any case, the colon keeps
-touching it, since the lexer reads `title` and whitespace as the keyword of a
-title: `title: x` is a period with the event `x`, and `title : x` is a title
-with the text `: x`. A directive between the text and the colon keeps the gap as
-written (see [Directives](#directives)). An event that a line break separates
-from the next colon ends its line too: in `2020 : e1  ` followed by a line
-`: e2`, the whitespace after `e1` is left out. The directives that end such an
-event are printed with one space before each that has spaces or tabs before it,
-and the spaces and tabs after the last one are left out: `2020 : e1   %%{x}%%  `
-is printed `2020 : e1 %%{x}%%`, unless a directive of the line holds a U+2028 or
-a U+2029, which keeps the run of spaces before the directive while the spaces
+touching it. The lexer reads `title` and whitespace as the keyword of a title:
+`title: x` is a period with the event `x`, and `title : x` is a title with the
+text `: x`. A directive between the text and the colon keeps the gap as written
+(see [Directives](#directives)). An event that a line break separates from the
+next colon ends its line too: in `2020 : e1  ` followed by a line `: e2`, the
+whitespace after `e1` is left out. The directives that end such an event are
+printed with one space before each that has spaces or tabs before it, and the
+spaces and tabs after the last one are left out: `2020 : e1   %%{x}%%  ` is
+printed `2020 : e1 %%{x}%%`, unless a directive of the line holds a U+2028 or a
+U+2029, which keeps the run of spaces before the directive while the spaces
 after the last directive are still left out (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
@@ -522,10 +524,11 @@ The word `title` or `section` alone on a line is a period, because no text
 follows it. When a line of only a directive follows it, with comment lines
 between them or without, that line is empty once mermaid.js removes the
 directive; whitespace before the directive would be the text of a title or a
-section, and change the drawing in every version that counts. After an empty
-line the whitespace is not read. The printer does not tell the two apart: every
-line of only a directive in the gap before the next statement stands at the
-first column, which is one rule instead of two.
+section, and change the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+After an empty line the whitespace is not read. The printer does not tell the
+two apart: every line of only a directive in the gap before the next statement
+stands at the first column, which is one rule instead of two.
 
 [fixture: periods-and-events/title-word-then-directive-line] [fixture:
 periods-and-events/section-word-then-directive-line] [fixture:
@@ -1026,10 +1029,11 @@ A block over several lines keeps its lines, since those versions draw each line
 of it as the text of a period: its text lines are indented as in any block, its
 `}` stands at the indentation of the statement, a block without text keeps a
 line break between its braces (`accDescr {` and `}`), where the printed `{}`
-would join the lines, and a blank line in it stays as one. The statements after
-the `}` stay on its line, one after another, and the gaps between them are
-printed in the same form: the closing brace already marks the end of the block,
-so a wider gap before the following period adds no boundary.
+would join the lines, and a blank line in it stays as one (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The statements after the `}` stay on its line, one after another, and the gaps
+between them are printed in the same form: the closing brace already marks the
+end of the block, so a wider gap before the following period adds no boundary.
 
 [fixture:
 header-and-direction/description-block-over-lines-on-the-header-line-formatted]
@@ -1288,9 +1292,9 @@ later structural parts and standalone trivia one continuation level inside the
 statement, also under a section. A comment takes the rest of its line, as a line
 comment does in Prettier, so the part after it stands on the next line; with the
 part after it on its line, `accDescr %% colon : D` is drawn with `accDescr` as a
-period in every version that counts. Preserve each first gap-line tail and
-complete directive interiors. A line break next to a comment or a directive
-stays, and so does the whitespace before it, as
+period. Preserve each first gap-line tail and complete directive interiors. A
+line break next to a comment or a directive stays, and so does the whitespace
+before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -1328,10 +1332,10 @@ semicolon] [test: timeline: a comment line between the colon of an event and its
 text that holds a semicolon]
 
 After the colon of an event, removing the event-text whitespace before the
-directive leaves a form rejected in every version that counts, so the event is
-printed on the line of the colon, with that whitespace, and the directive after
-it. The indentation of a directive-only event line is event text beyond the
-colon's separator. Removing it leaves no event text after mermaid.js removes the
+directive leaves a form that mermaid.js rejects, so the event is printed on the
+line of the colon, with that whitespace, and the directive after it. The
+indentation of a directive-only event line is event text beyond the colon's
+separator. Removing it leaves no event text after mermaid.js removes the
 directive, and mermaid.js rejects that form, so the whitespace stays.
 
 [corpus fixture: timeline/lex-event-line-feed-directive-line] [corpus fixture:
@@ -1939,7 +1943,8 @@ line stays as written because splitting it changes the drawing: `# c`, U+2028,
 `%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on lines of their
 own as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
-gives, are drawn differently in every version that counts.
+gives, are drawn differently in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a
 comment, and two comment lines after it] [test: timeline: a hash comment line,

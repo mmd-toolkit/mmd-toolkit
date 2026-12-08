@@ -651,9 +651,7 @@ styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
 A `;` at the end of a style that the line rule does not ignore is a character of
-the style; it stays because removing it changes the SVG in some of the versions
-that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+the style; it stays because removing it changes the SVG.
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1254,12 +1252,11 @@ A text written on a later line is printed after the `:` on one line. A comment
 line before the text, between the keyword and the colon or between the colon and
 the text, keeps the line breaks of the statement, and the comment and the later
 lines stand one level deeper. A comment takes the rest of its line, as a line
-comment does in Prettier, so what follows it stands on the next line: in every
-version that counts, `accTitle: %% c T` has the title `%% c T`, and
-`accTitle %% c : T`, `accTitle %% c` followed by a line with `: T`, and
-`accTitle: %% c` followed by a line with `T` are rejected. The colon of
-`accTitle` and `accDescr` is the colon of a key (the title and the description
-of a diagram in
+comment does in Prettier, so what follows it stands on the next line:
+`accTitle: %% c T` has the title `%% c T`, and `accTitle %% c : T`,
+`accTitle %% c` followed by a line with `: T`, and `accTitle: %% c` followed by
+a line with `T` are rejected. The colon of `accTitle` and `accDescr` is the
+colon of a key (the title and the description of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
 `accTitle: text`: no whitespace before the colon and one space after it, also
@@ -1482,10 +1479,8 @@ is dropped.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-A semicolon that the line rule does not ignore is a style character and stays in
-`classDef c fill:red;` and `style r fill:red;`, because removing it changes the
-SVG in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A semicolon that the line rule does not ignore is a style character, so it stays
+in `classDef c fill:red;` and `style r fill:red;`: removing it changes the SVG.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -2133,7 +2128,8 @@ the colon of accTitle] [test: U+2028 inside an accessibility text]
 A string that a U+2028 or U+2029 follows right away keeps its quotes where a
 comment after the character removes the line feed that ends the line, so that
 the line is read with the next one and printed as written: removing the quotes
-is rejected in every version that counts.
+is rejected in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 and a comment after the target in quotes of a relationship, with a
 statement after the comment] [test: U+2028 and a comment after a value in
