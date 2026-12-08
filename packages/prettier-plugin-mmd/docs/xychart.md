@@ -850,6 +850,10 @@ with standalone trivia one level inside and its closer at statement level. It
 stands on a line of its own, also after the header and after another statement.
 A block that is not closed, at the end of the text, is printed as `accDescr {`
 with no `}`, as in [Accessibility statements](#accessibility-statements).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts standalone
+comment and directive lines one level deeper than the line that opens the
+description block, and its closing `}` at the opening line's level, as Prettier
+prints the lines inside a block and its closing line.
 
 [fixture: empty-description-blocks/inner-whitespace-collapsed] [fixture:
 empty-description-blocks/touching-kept] [fixture:

@@ -1495,6 +1495,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 
 ブロック内の `#` コメントはテキストなので、同じ字下げを使います。
 `%%` のコメント行もテキストにそろえます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、`%%` のコメント行を、
+その周りの説明のテキスト行と同じ段に置きます。
+Prettier がコメント行をその周りの行と同じ段に印字する形です。
 
 [fixture: multi-line-values/comment-line-inside-block-kept]
 [fixture: multi-line-values/description-percent-comment-line]
@@ -1504,6 +1507,10 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [fixture: multi-line-values/description-directive-lines]
 
 コメントか指令だけのブロックも同じ字下げを使い、閉じる括弧は文の段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+このコメント行や指令行を開始行より 1 段深く置き、
+閉じる括弧を開始行と同じ段に置きます。
+Prettier がブロック内の行と閉じる行を印字する形です。
 
 [fixture: multi-line-values/description-comment-only-lines]
 [fixture: multi-line-values/description-directive-only-lines]

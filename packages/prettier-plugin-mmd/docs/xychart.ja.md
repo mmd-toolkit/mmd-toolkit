@@ -906,6 +906,10 @@ Prettier は中身のない `{}` の内側に、空白を置きません。
 テキストの最後で閉じていないブロックは、
 `}` を足さずに `accDescr {` と印字します（詳しくは、
 [アクセシビリティの文](#アクセシビリティの文)を参照）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+説明ブロック内の独立したコメント行とディレクティブ行を開始行より 1 段深く、
+閉じる `}` を開始行と同じ段に置きます。
+Prettier がブロック内の行と、ブロックを閉じる行を印字する形です。
 
 [fixture: empty-description-blocks/inner-whitespace-collapsed]
 [fixture: empty-description-blocks/touching-kept]
