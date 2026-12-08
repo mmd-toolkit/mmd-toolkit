@@ -113,7 +113,8 @@ A line that holds `direction` followed by whitespace and `TB`, `BT`, `RL`, `LR`,
 or `TD`, but is not a direction statement, is kept as written, with its
 indentation. Every version of mermaid.js that counts reads an indented line that
 holds such a text as a direction statement: `accTitle: t;direction TB` is an
-accessibility title, and the same line indented is the direction `TB`.
+accessibility title, and the same line indented is the direction `TB` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: indentation/direction-text-values-kept] [fixture:
 indentation/direction-text-with-directive-kept] [fixture:
@@ -1987,7 +1988,8 @@ written link form too: ``A -- "`text`" --> B`` and ``A -->|"`text`"| B`` are
 printed as written. A swimlane label whose quotes can be removed is printed
 between `|` by the same rule 3: `A -- "text" --> B` becomes `A -->|text| B`. In
 a swimlane diagram, `I -- left|right --> J` stays, since every version of
-mermaid.js that counts rejects `I -->|left|right| J`.
+mermaid.js that counts rejects `I -->|left|right| J` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: link-label-form/swimlane-arrows-to-pipes] [fixture:
 link-label-form/swimlane-markdown-label-kept]
@@ -2157,7 +2159,8 @@ priority. Joining `accTitle:direction`, a comment line, and `TB` into the one
 line `accTitle: direction TB` changes the Db: the written text has the title
 `direction` and a vertex `TB`, and the joined text has the title `direction TB`;
 the figures differ too: every version that counts draws another figure for the
-joined text.
+joined text (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: accessibility-lines/direction-text-kept] [fixture:
 accessibility-lines/next-line-direction-kept] [fixture:
@@ -2166,7 +2169,8 @@ accessibility-lines/direction-text-after-comment-kept]
 Configured indentation, including its minimum at `tabWidth: 0` and `useTabs`,
 applies to ordinary lines; those options also retain these exceptions.
 `accTitle : direction LR` stays unindented, since every version of mermaid.js
-that counts reads it indented as the direction `LR`.
+that counts reads it indented as the direction `LR` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: accessibility-lines/zero-width] [fixture: accessibility-lines/tabs]
 
@@ -2354,8 +2358,9 @@ arguments, is part of that value (a comment or a directive there included),
 which is printed as written, and no later line of the statement is indented.
 Indenting a later line inside a string would change what a click does: in every
 version that counts, the link of `click C "x`, a line break, and `y"` goes to
-`xy`, and with four spaces before `y"` to `x`, four spaces, and `y`. A line
-inside the quotes of an argument of a call written over lines changes the
+`xy`, and with four spaces before `y"` to `x`, four spaces, and `y` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A line inside the quotes of an argument of a call written over lines changes the
 argument in the same way in every version that counts: the function gets the
 whitespace of the line with the argument, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps that line as
@@ -3236,7 +3241,8 @@ comment and the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. An otherwise empty
 comment line keeps `%% `, since every version of mermaid.js that counts reads
-`%%` as a vertex named `%%` and draws a different figure.
+`%%` as a vertex named `%%` and draws a different figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: comments/trailing-whitespace-kept] [fixture:
 comments/leading-whitespace-kept] [fixture: comments/statement-text-kept]
@@ -4353,7 +4359,8 @@ The same holds for a style that is all whitespace after a directive or after a
 `;` that mermaid.js ignores, as in `style A fill:red,%%{init: {}}%% ` and
 `style A fill:#f00,; `. The final space in `style A fill:red,%%{init: {}}%% `
 stays, since every version of mermaid.js that counts rejects
-`style A fill:red,%%{init: {}}%%`.
+`style A fill:red,%%{init: {}}%%` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: style-trailing-whitespace/whitespace-only-value-after-directive-kept]
 [fixture:

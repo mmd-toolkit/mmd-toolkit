@@ -31,6 +31,9 @@ GWT は閉じ記号を作らず、範囲で終わる子の本文を 2 つ使い�
 対象にする版の mermaid.js のすべてが、`eventmodeling title Heading`、
 `eventmodeling accTitle: Heading`、
 `eventmodeling accDescr: Description` の文を次の行に移した形を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 その前置の空白も書かれたままにします。
 詳しくは [Common boundaries](#common-boundaries) を参照してください。
 
@@ -86,6 +89,9 @@ mermaid.js はブロックを閉じる行を第 1 列に要するため、その
 Prettier が `if (a) {\n  f();\n}` の `}` を `if` にそろえるのと同じです。
 改行の後の `title` とブロックの `}` も、第 1 列に置きます。
 対象にする版の mermaid.js のすべてが、字下げした形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 対象の版の mermaid.js はどれも、
 `data` と `note` の閉じ波括弧の前の空白を受理しないため、
@@ -128,6 +134,9 @@ Prettier が JavaScript に行うのと同じです。
 第 1 列に残します。
 対象にする版の mermaid.js のすべてが、
 2 つの空白で字下げした形を拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: eventmodeling/data-blocks/block-closer-indent-unsafe]
 [fixture: eventmodeling/qualified-names/hidden-before-title-segment-keep-no-prefix-space]
@@ -209,12 +218,18 @@ note 01 {
 `eventmodeling accDescr {}  title Next` は 1 行のまま残します。
 対象にする版の mermaid.js のすべてが、
 `title Next` を自分の行にした形を拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 後続の文字を取り込む行内データの中の見かけの文は、その値の一部のままです。
 閉じた説明ブロックの後の普通の文は、新しい行へ分けます。
 `eventmodeling tf 01 evt Alpha {x} tf 02 evt Beta {y}` の `tf 02 evt Beta {y}`
 は、値の中に残します。
 対象にする版の mermaid.js のすべてが、
 それを自分の行にすると違う図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: eventmodeling/statements-one-per-line/adjacent-frame-reset-entity]
 [fixture: eventmodeling/statements-one-per-line/description-followed-by-common]
@@ -583,6 +598,9 @@ Prettier は、ブロックを開く `{` の前に空白 1 個を置きます。
 `eventmodeling data`、改行、`title {` は、そのまま残します。
 対象にする版の mermaid.js のすべてが、
 `eventmodeling data title {` を 1 行にした形を拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: eventmodeling/declarations-and-notes/entity-ordinary]
 [fixture: eventmodeling/declarations-and-notes/entity-break-after-whitespace-and-empty-line]
@@ -640,6 +658,9 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 `title then cmd accTitle tf 02 evt Alpha` は、そのまま残します。
 対象にする版の mermaid.js のすべてが、
 改行を空白 1 つにした形を拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: eventmodeling/gwt-clauses-and-items/given-when-then-nested]
 [fixture: eventmodeling/gwt-clauses-and-items/gwt-title-identifier-keep-lf]
@@ -745,6 +766,9 @@ Db のどの欄にもなく、mermaid.js はそのどこも描きません。
 `useTabs` でも空白を使います。
 `tabWidth: 0` では本文を書かれたまま残します。
 余白は 0 個で、後の行の余白を除くと、対象にするどの版も別の図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 本文が 1 行のものと、後の行のどれにも余白がない本文は、書かれたまま残します。
 本文をデータ項目に分けて解析したり、JSON やコードとして整形したりはせず、
 原文の字下げの差は保ちません。
@@ -785,6 +809,9 @@ Db のどの欄にもなく、mermaid.js はそのどこも描きません。
 全行に余白を置くと、後の行に初めて空白を加えます。
 それは描画するラベルを変える場合があり、
 対象にするどの版も別のテキストと形状を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 ノートと、フレームが読まない `data` ブロックは何も描かないので、
 この理由はそれらには当たりません（上を参照）。
 先頭が空行でも、その次の行が第 1 物理行になるわけではありません。
@@ -1093,6 +1120,9 @@ tf 01 evt Alpha
 `accTitle` と `:` の間が空白 1 個とタブ 1 個のときは、その隙間を保ちます。
 対象にする版の mermaid.js のすべてが、
 隙間をなくすとアクセシビリティのテキストを違って描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 空本文でも終端トークンは空ではなく、コロン形式をブロックへ変えません。
 行の値の LS・PS は内容のままです。
 
@@ -1134,6 +1164,9 @@ tf 01 evt Alpha accTitle:
 対象にする版の mermaid.js のすべてが、
 空白だけの説明に使う圧縮形 `accDescr {}` では、
 アクセシビリティのテキストを違って描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]
 
@@ -1177,6 +1210,9 @@ Prettier も、ブロックコメントの 2 行目以降を、
 `eventmodeling`、`%%{{x}}%%`、` accDescr: D` を各行に置いた形は、
 `accDescr` の前の空白 1 つも残します。
 対象にする版の mermaid.js のすべてが、その空白のない形を拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 代替の扱いのパーセントコメントはコメントのままです。
 
 本文境界の形が保つ行は、GWT 節と項目の開きでも保ちます。
@@ -1621,10 +1657,16 @@ tf %%{wrap}%%01 evt Alpha %%{wrap}%%->> %%{wrap}%%02
 第 1 列に残します。
 対象にする版の mermaid.js のすべてが、
 2 つの空白で字下げした形を拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 必須の識別子と共通値の空白は構造上の字下げより優先します。
 `eventmodeling data D {`、`x`、
 `}` の後の ` accDescr: style:#x;` の先頭の空白は、残します。
 対象にする版の mermaid.js のすべてが、その空白のない形を拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 子の本文の開始境界も保護行に残し、次の整形で分かれ方が変わるのを防ぎます。
 文法上のセミコロンがないため `verbatimStyleLines` は `false` です。
 `style` や `classDef` だけでは行全体を固定しません。

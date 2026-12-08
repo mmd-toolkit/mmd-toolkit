@@ -401,6 +401,9 @@ score は書かれたまま印字します。
 名前が空白の連なりだけ違う 2 人は 2 人で、
 連なりを空白 1 つにすると 1 人になります。
 対象にする版はどれも、凡例に描く人が 1 人減ります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: task-data/people-inner-whitespace-kept]
 [fixture: task-data/people-differing-by-a-run-kept]
@@ -582,7 +585,9 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 半角空白とタブだけのタイトルは、書かれたままにします。
 `title` の後ろに半角空白 2 つ、タブ、半角空白 1 つがある形では、
 対象にする版の mermaid.js はすべて、
-それらを取り除いた `title` だけの形を拒否します。
+それらを取り除いた `title` だけの形を拒否します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください）。
 
 [fixture: titles-and-sections/title-padding-dropped]
 [fixture: titles-and-sections/title-blank-kept]
@@ -1123,7 +1128,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 ブロックのまま残します。
 コロンの形の `accDescr` では、
 mermaid.js が後ろの `#` とコメントも説明として読み、Db も、
-対象にするどの版の SVG の説明も変わるからです。
+対象にするどの版の SVG の説明も変わるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください）。
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/one-line-description-block-then-hash-comment-kept]

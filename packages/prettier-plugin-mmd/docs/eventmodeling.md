@@ -27,8 +27,9 @@ the header line is kept, its first statement stays on that line. A first common
 statement retains its original connection: moving it to line start can make
 identifier win and reject the input. Every version of mermaid.js that counts
 rejects `eventmodeling title Heading`, `eventmodeling accTitle: Heading`, and
-`eventmodeling accDescr: Description` with the statement on the next line. Its
-padding stays as written too (see [Common boundaries](#common-boundaries)).
+`eventmodeling accDescr: Description` with the statement on the next line (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Its padding stays as written too (see [Common boundaries](#common-boundaries)).
 
 [fixture: eventmodeling/header/ordinary-frame]
 
@@ -79,7 +80,8 @@ Start ordinary top-level statements at column one: frames, model entities,
 block closers at column one, so their opening lines and peer statements stand
 there too, as Prettier aligns `}` with `if` in `if (a) {\n  f();\n}`. A `title`
 after a line break and the `}` of a block stand at column one too, since every
-version that counts rejects them indented.
+version that counts rejects them indented (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 Every version of mermaid.js that counts requires `data` and `note` block closers
 at column one; the formatter aligns their headers there and keeps peer
@@ -115,7 +117,8 @@ boundaries retain their authored columns, apart from the block-body margin
 adjustment in [Data blocks](#data-blocks). A `title` after
 `eventmodeling tf 01 evt Alpha.%%{{native}}%%` and a line break stays at column
 one, since every version of mermaid.js that counts rejects it indented by two
-spaces.
+spaces (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/data-blocks/block-closer-indent-unsafe] [fixture:
 eventmodeling/qualified-names/hidden-before-title-segment-keep-no-prefix-space]
@@ -193,12 +196,14 @@ lines, or two `accDescr` blocks changes the accessible text in every version
 that counts. The grammar needs no visible EOL between complete units, so this
 does not change the Db. A common successor keeps its connection to the preceding
 unit. `eventmodeling accDescr {}  title Next` stays on one line, since every
-version of mermaid.js that counts rejects `title Next` on a line of its own.
+version of mermaid.js that counts rejects `title Next` on a line of its own (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Apparent statements inside greedy inline data remain part of that single value;
 a closed description can instead be followed by an ordinary new statement. In
 `eventmodeling tf 01 evt Alpha {x} tf 02 evt Beta {y}`, `tf 02 evt Beta {y}`
 stays in the value, since every version of mermaid.js that counts draws a
-different diagram when it stands on a line of its own.
+different diagram when it stands on a line of its own (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/statements-one-per-line/adjacent-frame-reset-entity]
 [fixture: eventmodeling/statements-one-per-line/description-followed-by-common]
@@ -554,7 +559,8 @@ it was written touching its header or on the next line (`class A{}` and
 Values and closing boundaries follow the data rules. A required name `title`
 keeps its safe preceding boundary, as for frames. `eventmodeling data`, a line
 break and `title {` stay, since every version of mermaid.js that counts rejects
-`eventmodeling data title {` on one line.
+`eventmodeling data title {` on one line (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/declarations-and-notes/entity-ordinary] [fixture:
 eventmodeling/declarations-and-notes/entity-break-after-whitespace-and-empty-line]
@@ -608,7 +614,8 @@ between a keyword and what it takes (Prettier prints `return  x` as
 opening edges take precedence. `eventmodeling gwt 01 given evt`, a line break
 and `title then cmd accTitle tf 02 evt Alpha` stay, since every version of
 mermaid.js that counts rejects the same text with a space in place of the line
-break.
+break (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/gwt-clauses-and-items/given-when-then-nested] [fixture:
 eventmodeling/gwt-clauses-and-items/gwt-title-identifier-keep-lf]
@@ -710,10 +717,11 @@ lines of a directive stay as written. Native hidden header forms retain their
 boundary columns and use the ordinary one-step body rule. Use spaces even with
 `useTabs`. At `tabWidth: 0`, keep the body as written, since the margin there is
 none, and removing the margin of a later line draws a different diagram in every
-version that counts. A body of one line, and a body none of whose later lines
-has a margin, is kept as written. This does not parse the body into data fields
-or format it as JSON or code; authored indentation differences are not
-preserved.
+version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A body of one line, and a body none of whose later lines has a margin, is kept
+as written. This does not parse the body into data fields or format it as JSON
+or code; authored indentation differences are not preserved.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -751,9 +759,11 @@ Every later nonblank physical line must have at least one leading ASCII space
 both before and after the change. Otherwise keep the complete body as written: a
 margin on every line would add the first space to a later line, which can change
 the rendered label: every version that counts draws different text and geometry
-for it. A note and a `data` block that no frame reads draw nothing, so this
-reason does not hold for them (above). A leading empty line does not make the
-next line the first physical line.
+for it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A note and a `data` block that no frame reads draw nothing, so this reason does
+not hold for them (above). A leading empty line does not make the next line the
+first physical line.
 
 [fixture: eventmodeling/data-blocks/body-first-line-zero-margin]
 
@@ -1074,8 +1084,10 @@ of an `accTitle` line is part of the value: the accessible name differs with and
 without it in every version that counts, so it stays. For the `accTitle` line
 with a space and a tab before `:`, that gap stays, since every version of
 mermaid.js that counts draws different accessibility text when the gap is
-removed. An empty payload is still a nonempty terminal; the colon form is not
-converted into a description block. LS/PS inside line values remain content.
+removed (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+An empty payload is still a nonempty terminal; the colon form is not converted
+into a description block. LS/PS inside line values remain content.
 
 [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
 
@@ -1113,7 +1125,8 @@ diagram-local empty-block normalization replaces it. For `accDescr {` followed
 by a space, a tab, LF and `  }`, that whitespace stays, since every version of
 mermaid.js that counts draws different accessibility text for `accDescr {}`, the
 compact form used for whitespace-only descriptions in flowchart and class
-diagrams.
+diagrams (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
 eventmodeling/description-blocks/description-whitespace-literal-retained]
@@ -1156,7 +1169,9 @@ as written where they do not all start with `*` (in a block, `    /* x` and
 successors keep their authored boundaries. `eventmodeling`, `%%{{x}}%%` and
 ` accDescr: D` on lines of their own stay, with one space before `accDescr`,
 since every version of mermaid.js that counts rejects the line without that
-space. A fallback percent comment stays a comment.
+space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A fallback percent comment stays a comment.
 
 Forms at authored body boundaries keep their line through GWT clause and item
 openings too. The header and nested bodies share that decision so moving an item
@@ -1598,13 +1613,17 @@ The first protected body line aligns with its body; contents and later columns
 remain authored. A `title` that follows
 `eventmodeling gwt 01 given evt %%{{native}}%%` and a line break stays at column
 one, since every version of mermaid.js that counts rejects it indented by two
-spaces. Required identifier and common-value padding takes precedence over
-structural indentation. The leading space of ` accDescr: style:#x;` after
+spaces (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Required identifier and common-value padding takes precedence over structural
+indentation. The leading space of ` accDescr: style:#x;` after
 `eventmodeling data D {`, `x` and `}` stays, since every version of mermaid.js
-that counts rejects the line without that space. Keep a child body's opening
-edge on the protected line too, so a second formatting cannot split it
-differently. This grammar has no grammatical semicolon, so `verbatimStyleLines`
-is false: a `style` or `classDef` word alone does not freeze the whole line.
+that counts rejects the line without that space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep a child body's opening edge on the protected line too, so a second
+formatting cannot split it differently. This grammar has no grammatical
+semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
+does not freeze the whole line.
 
 A line that holds a `;` keeps its statements together, also where the `;` stands
 in the last line of a description block over several lines and a statement

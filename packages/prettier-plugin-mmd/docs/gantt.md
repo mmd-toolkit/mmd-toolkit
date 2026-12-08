@@ -767,7 +767,8 @@ prints `return  x;` and three spaces as `return x;`.
 [fixture: settings/format-padding-dropped]
 
 A date format of spaces and tabs only stays as written: every version that
-counts rejects `dateFormat` with nothing after it.
+counts rejects `dateFormat` with nothing after it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: settings/format-blank-kept]
 
@@ -862,7 +863,8 @@ The name of a `section` is printed as written, the whitespace at its start and
 at its end included: two sections whose names differ by it are drawn apart, and
 would not be once it is left out. `section  A` after `section A` stays so. A
 title of spaces and tabs only stays as written. Every version that counts
-rejects `title` with nothing after it.
+rejects `title` with nothing after it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
@@ -973,7 +975,8 @@ list text after the whitespace that follows the keyword, so two whitespace
 characters stay after the keyword, as written. The same holds where a directive
 follows the whitespace: `includes`, two spaces, and `%%{init: {}}%%` stay, since
 mermaid.js takes the directive out before it reads the list, and every version
-of mermaid.js that counts rejects the form with one space.
+of mermaid.js that counts rejects the form with one space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and its text, as Prettier prints `return  x` as `return x;`;
 the rejected one-space form is why these two spaces stay.
@@ -1338,7 +1341,8 @@ A block on one line follows
 A single `%` after its `}` stays after the block: `accDescr {d}%c` is printed
 `accDescr { d }%c`, since the form with the colon, `accDescr: d%c`, holds the
 `%c` in the description, and every version of mermaid.js that counts puts
-another description text in the SVG.
+another description text in the SVG (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: accessibility-statements/block-text-on-opening-line] [fixture:
 accessibility-statements/block-then-percent-kept]
@@ -1524,9 +1528,11 @@ other line break is joined as usual, also in a statement that holds a `;`. In a
 click statement, such a line break keeps the link: `click style`, a line break,
 and `href "x:#y;#z"` link a task `style` to a text in which `#y;` stays encoded,
 while the statement on one line links it to `x:#y#z`, in every version that
-counts. The same decision applies to a `;` in another statement on its final
-line. A joining comment region or a U+FEFF list separator also keeps the
-original layout. In a joining comment region, every version that counts accepts
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The same decision applies to a `;` in another statement on its final line. A
+joining comment region or a U+FEFF list separator also keeps the original
+layout. In a joining comment region, every version that counts accepts
 `accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text
 with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).

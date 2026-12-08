@@ -242,9 +242,11 @@ holds the id with the whitespace as written, and mermaid.js rejects a pipeline
 whose name differs from its component's by a tab for a space. The figures differ
 too for two components whose names differ by a run: every version of mermaid.js
 that counts draws two components where the names keep their runs, and one where
-the runs become alike. A string of a name between `'` is printed between `"`
-unless its text holds a `'`, a `"`, a backslash, a line break, U+2028, U+2029, a
-backquote, `&`, `#`, or `<` (see
+the runs become alike (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A string of a name between `'` is printed between `"` unless its text holds a
+`'`, a `"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or
+`<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 `"`: the examples in the documentation of mermaid.js write 408 of the 409
@@ -549,8 +551,9 @@ backslash is an ordinary character in the label and no escape is read, so
 changes the drawing in every version that counts. A label over several lines
 stays as written. Root directives between its complete components retain their
 source boundaries. Ordinary inserted spaces reject the composite unit: every
-version of mermaid.js that counts rejects `Alpha+ ' F  G\n\q ' >Beta`. Keep both
-ports and the semicolon label even when flow precedence hides them.
+version of mermaid.js that counts rejects `Alpha+ ' F  G\n\q ' >Beta` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep both ports and the semicolon label even when flow precedence hides them.
 
 [test: wardley/flows/unicode-flow] [fixture: wardley/flows/flow-forward]
 
@@ -587,10 +590,12 @@ everything after it through the physical line end as its source span. The `;` is
 printed touching what precedes it (`Alpha ->Beta ;label` is printed
 `Alpha -> Beta;label`). Do not add padding or trim it: ; followed by space is
 accepted with a whitespace-only label, whereas bare ; rejects in every version
-of mermaid.js that counts. Further semicolons use shared prefix protection;
-native-looking forms and percent text remain label text. A run of spaces and
-tabs inside the label of a link, after the `;` or between the quotes of a flow,
-is printed as one space (see
+of mermaid.js that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Further semicolons use shared prefix protection; native-looking forms and
+percent text remain label text. A run of spaces and tabs inside the label of a
+link, after the `;` or between the quotes of a flow, is printed as one space
+(see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while the names of the components stay.
 
@@ -3837,7 +3842,9 @@ counts rejects the text without it; closer padding can instead keep the first LF
 visible. This is one of the places where mermaid.js decides against the
 whitespace of rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)
-). Only the header's own forms use its no-visible-EOL exception, even when the
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Only the header's own forms use its no-visible-EOL exception, even when the
 first statement remains on its line. Pipeline openers and children require their
 visible LF too; forms after visible EOL belong to body. Preserve multiple
 suffixes and YAML boundaries without adding indentation inside protected text.
@@ -4110,8 +4117,9 @@ JavaScript, CSS, and YAML, and [radar](./radar.md#trailing-whitespace),
 statement. Decide by owner: preserve link-label tails, string/flow contents,
 comments, directives, hidden interiors, required closer padding and protected
 stretches. Trimming every physical line rejects a whitespace-only link label in
-every version of mermaid.js that counts. A space or a tab at the end of a line
-inside a quoted note stays as written.
+every version of mermaid.js that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A space or a tab at the end of a line inside a quoted note stays as written.
 
 [fixture: wardley/trailing-whitespace/trailing-exterior]
 
@@ -4274,12 +4282,13 @@ split); the indented fences stay as written. YAML uses the shared positive
 indentation minimum at tabWidth zero. Its indentation carries block scalars and
 nested values: at zero width every version that counts rejects a block scalar
 and draws a diagram differently where a nested `config` value is no longer
-nested (see [Frontmatter](./compatibility.md#frontmatter) ). If textBeforeHeader
-is present, keep the complete prefix, including leading LF, passed trivia,
-second-scan forms and real/retained order. The shared keepsPrefix rule prevents
-ignored YAML from becoming effective frontmatter and changing configuration or
-title. Swapping the real frontmatter block and a retained block after it changes
-the drawing in every version that counts.
+nested (see [Frontmatter](./compatibility.md#frontmatter) and the rows of
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+If textBeforeHeader is present, keep the complete prefix, including leading LF,
+passed trivia, second-scan forms and real/retained order. The shared keepsPrefix
+rule prevents ignored YAML from becoming effective frontmatter and changing
+configuration or title. Swapping the real frontmatter block and a retained block
+after it changes the drawing in every version that counts.
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 

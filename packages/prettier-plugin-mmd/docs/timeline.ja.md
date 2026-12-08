@@ -772,7 +772,9 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 半角空白とタブだけのタイトルは、書かれたままにします。
 `title` の後ろに空白 2 つ、タブ、空白 1 つがある形は残します。
 対象にする版の mermaid.js はすべて、
-`title` の後ろに何もない形を違って描くためです。
+`title` の後ろに何もない形を違って描くためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください）。
 
 [fixture: titles-and-sections/title-padding-dropped]
 [fixture: titles-and-sections/title-blank-kept]

@@ -347,6 +347,9 @@ title は `Twowords`）。
 `x-axis Title1 --> 5` の title は `Title` で、その後ろが範囲ですが、
 `x-axis Title 1 --> 5` は、`Title` がキーワードになるので、
 対象にする版の mermaid.js のすべてが拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `x-axis a-1 --> 2` の title は `a` で、範囲は数 `-1` から始まります。
 `-` と `1` の間に空白を置くと、単語 `-` と数 `1` になり、別の図になります。
 離れている単位も、つなげません。

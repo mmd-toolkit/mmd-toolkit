@@ -355,7 +355,8 @@ are printed in the case shown there, among them `<<CHOICE>>`, `<<FORK>>`, and
 `AS`, `END`, and `DIRECTION TB`. The position of a note, `LEFT OF` and
 `RIGHT OF`, stays as written. `LEFT OF` stays: after `state "x" AS y`, every
 version of mermaid.js that counts draws different geometry for
-`note left of y: left` than for `note LEFT OF y: left`.
+`note left of y: left` than for `note LEFT OF y: left` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: keyword-case/pseudo-states-one-form] [fixture:
 keyword-case/accessibility-alias-direction-one-form]
@@ -432,7 +433,8 @@ statements, and on a line of its own `b` would add the state b, which
 
 The same holds for the `""` that mermaid.js does not read in `state x "" y` and
 `state z ""`: on a line of its own, the `""` of `state z ""` is rejected or
-drawn as a state by every version that counts.
+drawn as a state by every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: statements-one-per-line/state-names-kept]
 
@@ -1928,7 +1930,8 @@ dropping it changes the SVG in every version that counts. In
 character, so the style that the Db holds, and the drawing, differ from those of
 `style A fill : #f00`; the semicolon stays too. The same holds for
 `style A fill: #f00;`: every version that counts draws another figure without
-the `;`, and the Db holds another style.
+the `;`, and the Db holds another style (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/db-classdef-semicolon-in-each-part] [corpus fixture:
 state/db-classdef-comma-only] [corpus fixture:

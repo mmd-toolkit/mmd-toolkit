@@ -366,6 +366,9 @@ stateDiagram
 `LEFT OF` は残します。
 `state "x" AS y` の後では、対象にする版の mermaid.js のすべてが、
 `note LEFT OF y: left` と `note left of y: left` の形状を違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: keyword-case/pseudo-states-one-form]
 [fixture: keyword-case/accessibility-alias-direction-one-form]
@@ -449,6 +452,9 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 `state x "" y` と `state z ""` の、mermaid.js が読まない `""` も同じです。
 `state z ""` の `""` を自分の行に置くと、対象にするどの版も拒否するか、
 状態として描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: statements-one-per-line/state-names-kept]
 
@@ -2056,6 +2062,9 @@ Db のスタイルも描画も、`style A fill : #f00` とは違います。
 この `;` も残します。
 `style A fill: #f00;` も同じで、対象にするどの版も、`;` を除くと別の図を描き、
 Db も別のスタイルを持ちます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [corpus fixture: state/db-classdef-semicolon-in-each-part]
 [corpus fixture: state/db-classdef-comma-only]

@@ -391,10 +391,11 @@ between `columns` and what it takes, as Prettier prints `return  x` as
 `return x;`. `space:2` is printed with the `:` touching, by the rule of
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace):
 every version of mermaid.js that counts rejects `space: 2`, so no space follows
-the colon, and none stands before it either (`a :2` is printed `a:2`). A `space`
-statement and a `columns` statement are never moved to another place: the last
-`columns` statement of a block is its columns, wherever it stands, and moving a
-`space` statement changes the drawing in every version that counts.
+the colon, and none stands before it either (`a :2` is printed `a:2`) (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `space` statement and a `columns` statement are never moved to another place:
+the last `columns` statement of a block is its columns, wherever it stands, and
+moving a `space` statement changes the drawing in every version that counts.
 
 [fixture: columns-and-space/one-space-after-columns] [fixture:
 columns-and-space/tab-after-columns] [fixture:
@@ -718,7 +719,9 @@ a run of spaces and tabs inside a class name is printed as one space: the Db
 changes, but every version of mermaid.js that counts draws the same figure (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 `class A,B c1` stays, since every version of mermaid.js that counts draws
-`class A, B c1` differently. Terminators follow
+`class A, B c1` differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Terminators follow
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement).
 In a `style` and a `class` the whitespace is in the Db.
 `style A fill:#f00 , stroke:#333` has a style `fill:#f00 ` and a style

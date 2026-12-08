@@ -393,7 +393,8 @@ The score is printed as written; whitespace inside a person's name stays because
 changing it changes the drawing in every version that counts. Two people whose
 names differ only by a run of spaces are two people, and with the run printed as
 one space they would be one: every version that counts draws one person fewer in
-the legend.
+the legend (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: task-data/people-inner-whitespace-kept] [fixture:
 task-data/people-differing-by-a-run-kept] [fixture: task-data/score-forms-kept]
@@ -569,7 +570,8 @@ is printed as written, the whitespace at its start and at its end included: two
 sections whose names differ by it are drawn apart, and would not be once it is
 left out. A title of spaces and tabs only stays as written. For `title` followed
 by two spaces, a tab, and a space, every version of mermaid.js that counts
-rejects `title` with nothing after it.
+rejects `title` with nothing after it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
@@ -1098,7 +1100,8 @@ before a comment that stands after something on its line, as Prettier prints
 a Gantt chart. A one-line block followed by a hash comment stays a block: in the
 colon form of `accDescr`, mermaid.js reads the `#` and its comment after the
 colon as part of the accessible description, which changes the Db and the
-description in the SVG of every version that counts.
+description in the SVG of every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/one-line-description-block-then-hash-comment-kept] [fixture:

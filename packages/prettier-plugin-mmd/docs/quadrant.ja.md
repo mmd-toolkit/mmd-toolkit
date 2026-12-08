@@ -941,7 +941,9 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [1 行 1 文](#1-行-1-文)を参照してください。
 `\n` を改行として表すと、`style \n: [0.2, 0.7]; title x:#y;` を残すのは、
 対象にする版の mermaid.js はすべて `  style: [0.2, 0.7]; title x:#y;` では、
-異なる title のテキストを描くためです。
+異なる title のテキストを描くためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
@@ -1340,7 +1342,9 @@ U+00A0、U+3000、U+FEFF は、テキスト、名前、クラスの名前の中�
 そのまま残ります。
 `\u00a0` を U+00A0 として表すと、`quadrant-1 a\u00a0b` を残すのは、
 対象にする版の mermaid.js はすべて `  quadrant-1 a b` では、
-異なるテキストを描くためです。
+異なるテキストを描くためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 ただし、点の `:`、角括弧、コンマの周りと、
 アクセシビリティの文のコロンと括弧の周りでは、mermaid.js が空白として読むので、
 その場所に空白を印字します。

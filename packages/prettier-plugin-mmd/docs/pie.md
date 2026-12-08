@@ -465,8 +465,9 @@ across line breaks. Protected trivia and semicolon layouts keep their gaps.
 Plain whitespace before the opener can join, including across physical or
 Unicode line boundaries; a real comment/directive keeps its break. The form with
 `accDescr`, `%% c`, and `{D}` on separate lines stays, since every version that
-counts rejects the form with `accDescr %% c` and `{D}` on separate lines. Empty
-whitespace-only interiors print `{}` because no text needs surrounding
+counts rejects the form with `accDescr %% c` and `{D}` on separate lines (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Empty whitespace-only interiors print `{}` because no text needs surrounding
 whitespace. Prettier prints empty braces without interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `{}` for a
 description block whose interior contains only whitespace. Keep comment-only
@@ -474,11 +475,12 @@ blocks with comments one level inside. In `accDescr {%% c` followed by `}` or
 `D}` on the next line, `%% c` stays after `{` as description text, since moving
 it to its own line one level inside the block, with `D` and `}` also on separate
 lines in the second case, makes every version that counts read it as a comment,
-leaving the description empty or just `D`, respectively. Ordinary later-line
-text and standalone comment lines align one level inside the statement. Keep
-line breaks and interior blank lines, and the whitespace at the end of each line
-of text except the last one. The spaces and tabs at the end of a line of text
-stay as written (see
+leaving the description empty or just `D`, respectively (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Ordinary later-line text and standalone comment lines align one level inside the
+statement. Keep line breaks and interior blank lines, and the whitespace at the
+end of each line of text except the last one. The spaces and tabs at the end of
+a line of text stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 They stay also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a
@@ -570,13 +572,14 @@ statement. Removing a form exposes the line feed that it consumed. Where the
 form follows a statement on its line and the next statement stands on the next
 line, also with comment lines between, removing the closing space lets the form
 consume the line feed that the next statement needs, and every version of
-mermaid.js that counts and reads such a form rejects that statement; for a form
-on lines of its own, after the header or its `showData`, before an empty line or
-a directive line, or at the end of the text, no version that counts needs the
-closing space. The closing fence of a hidden YAML block also stays at column
-one: it is the closer only there, and an indented closing fence is rejected.
-Ordinary opener padding can compact and a body opener can be indented; its
-interior and unindented closer keep their columns. Already-started
+mermaid.js that counts and reads such a form rejects that statement (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+for a form on lines of its own, after the header or its `showData`, before an
+empty line or a directive line, or at the end of the text, no version that
+counts needs the closing space. The closing fence of a hidden YAML block also
+stays at column one: it is the closer only there, and an indented closing fence
+is rejected. Ordinary opener padding can compact and a body opener can be
+indented; its interior and unindented closer keep their columns. Already-started
 string/title/block text retains priority.
 
 [fixture: pie/hidden-yaml/yaml-after-space-comment-line] [fixture:
@@ -774,10 +777,12 @@ so that a tab does not make the gap depend on the editor's tab setting, and the
 rest of the segment follows the ordinary rules of this diagram. Text that no
 part of the layout holds stays as written. For example, changing
 `accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes the description text
-every version that counts draws. A statement over several lines whose lines,
-joined with one space or with nothing, could change which `;` the line rule
-ignores keeps the text of each segment, up to its last kept `;`, as written; any
-other statement over several lines is formatted like one on a single line.
+every version that counts draws (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A statement over several lines whose lines, joined with one space or with
+nothing, could change which `;` the line rule ignores keeps the text of each
+segment, up to its last kept `;`, as written; any other statement over several
+lines is formatted like one on a single line.
 
 [fixture: directives-and-semicolons/stretch-kept-rest-formatted] [fixture:
 directives-and-semicolons/no-stretch-formatted] [fixture:

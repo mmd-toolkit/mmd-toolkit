@@ -4232,8 +4232,10 @@ closing padding needs one spare LF before its successor: removing that spare LF
 is rejected in every version that counts; EOF also ends a statement. Before
 `service following`, the space after `service space_suffix%%{}%%` stays, since
 every version of mermaid.js that counts rejects the same lines without that
-space. This is one of the places where mermaid.js decides against the whitespace
-of rule 1 (see
+space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+This is one of the places where mermaid.js decides against the whitespace of
+rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 Only the header's own hidden forms need no spare LF. A statement retained on the
 header line still has a statement boundary after its suffix. Keep multiple
@@ -4395,7 +4397,8 @@ retain the complete prefix, including leading LF, comments, passed bare trivia,
 second-scan forms and real/hidden order: cleanup could promote ignored YAML into
 effective data. Without the line feed before a `---` block of invalid YAML,
 every version of mermaid.js that counts reads the block as frontmatter and
-rejects the text.
+rejects the text (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
 

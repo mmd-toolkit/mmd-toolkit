@@ -674,7 +674,9 @@ A U+00A0, U+2028, U+2029, U+3000, U+000B (a vertical tab), or U+FEFF before the
 read it as whitespace, so it ends the last style, and every version of
 mermaid.js that counts draws another figure without it (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)
-). Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
 such character. Thus `classDef zz fill:red`, U+00A0, `;` is printed
 `classDef zz fill: red`, U+00A0, and `classDef zz fill:red`, U+2028, a space,
 `;` is printed `classDef zz fill:red`, U+2028. A line that holds a U+2028 or
@@ -744,7 +746,9 @@ printed as written. The character is no whitespace of the line rule and the
 comment line is removed, so the character is part of the style: with it, the
 `<style>` of the SVG that every version of mermaid.js that counts draws holds no
 rule of the class that CSS reads, and without it every one holds the rule, so it
-stays. Dropping the `;` alone draws the same in every version that counts.
+stays (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Dropping the `;` alone draws the same in every version that counts.
 
 [test: treemap/semicolons/class-terminator-after-separator-and-comment-kept]
 
@@ -927,10 +931,11 @@ space does not. A U+2028 or U+2029 before a comment that joins the next line
 line as written, as the comment starts after the character: every version that
 counts reads the row after the comment as the text of the title, so the title is
 `"A":1` and there is no leaf, while with one space before the comment the title
-is empty and the row is a leaf. The one whitespace character after the keyword
-is part of the keyword to mermaid.js, so a title with no text ends at its
-keyword, and that character is a gap of the line like the whitespace after a
-title with text.
+is empty and the row is a leaf (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The one whitespace character after the keyword is part of the keyword to
+mermaid.js, so a title with no text ends at its keyword, and that character is a
+gap of the line like the whitespace after a title with text.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
@@ -1478,12 +1483,13 @@ the spaces and tabs at the end of a line as the indentation of the next row (the
 specification's
 [Headers and indentation](../../spec/docs/diagrams/treemap.md#headers-and-indentation)),
 so the next row would have two runs of it, or the text would end with a run that
-no row uses, and every version that counts rejects both. Use the AST hierarchy
-rather than whitespace already removed with common comment regions. Native
-comments retain LS/PS as content. Mermaid.js reads the text after a U+2028 or
-U+2029 inside a native comment as part of the comment. Replacing U+2028 or
-U+2029 with a line feed would expose that text as diagram syntax and change the
-drawing in every version that counts.
+no row uses, and every version that counts rejects both (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Use the AST hierarchy rather than whitespace already removed with common comment
+regions. Native comments retain LS/PS as content. Mermaid.js reads the text
+after a U+2028 or U+2029 inside a native comment as part of the comment.
+Replacing U+2028 or U+2029 with a line feed would expose that text as diagram
+syntax and change the drawing in every version that counts.
 
 [corpus fixture: treemap/comment-ls] [corpus fixture: treemap/comment-ps]
 
@@ -1542,11 +1548,13 @@ breaks included, so the next row goes on its line (see
 and the rows on that line are read from the indentation before the first of
 them. `"A" %%{x: w`, a line break, and `  "B": 1` make `B` a child of `A`, and
 with `A` indented by two spaces `B` is its sibling in every version of
-mermaid.js that counts. A body with such a line is printed as written, as it is
-for a kept line that constrains a row boundary (see [Semicolons](#semicolons)).
-The same holds for two rows on one line with a directive that is not closed
-between them, since the directive takes the whitespace after its argument, which
-is the indentation of the second row.
+mermaid.js that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A body with such a line is printed as written, as it is for a kept line that
+constrains a row boundary (see [Semicolons](#semicolons)). The same holds for
+two rows on one line with a directive that is not closed between them, since the
+directive takes the whitespace after its argument, which is the indentation of
+the second row.
 
 [fixture: treemap/directives/unclosed-directive-joins-rows-kept] [fixture:
 treemap/directives/unclosed-directive-between-rows-kept] [fixture:
@@ -1715,12 +1723,15 @@ space before and one after mapping key colons, and one space inside braces
 holding named values. Keep indented fences, closing padding, malformed YAML,
 HTML quote hazards and bodies that formatting could turn into fences as written.
 The frontmatter line `title: "<a b=\"c\">"` stays, since every version of
-mermaid.js that counts rejects `title: '<a b="c">'`. YAML nested values and
-block scalars use at least one space at tabWidth zero. At zero width, every
-version of mermaid.js that counts rejects a block scalar and draws the diagram
-differently when a nested `config` value is no longer nested (see
-[Frontmatter](./compatibility.md#frontmatter) ). These guards preserve
-preprocessing and values while ordinary safe YAML gets consistent spacing.
+mermaid.js that counts rejects `title: '<a b="c">'` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+YAML nested values and block scalars use at least one space at tabWidth zero. At
+zero width, every version of mermaid.js that counts rejects a block scalar and
+draws the diagram differently when a nested `config` value is no longer nested
+(see [Frontmatter](./compatibility.md#frontmatter) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+These guards preserve preprocessing and values while ordinary safe YAML gets
+consistent spacing.
 
 [fixture: treemap/frontmatter-yaml/safe]
 

@@ -95,6 +95,9 @@ usecase では字下げが読みを決めないので、`tabWidth: 0` は 0 の�
 YAML は共有の最小幅 1 を保ちます。
 対象にする版の mermaid.js のすべてが、幅 0 のブロックスカラーを拒否し、
 幅 0 の入れ子の `config` の値を違って描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 値とディレクティブの継続行は書かれた列を保ち、
 対象となる JSON の余白は [JSON の表](#json-tables) に従います。
 
@@ -236,8 +239,14 @@ HTML の除去によって対象にするすべての版で、どちらの配置
 両端に改行しない空白があるラベルは、その空白を除いたラベルとは SVG が違います。
 バックスラッシュを 2 つ含むラベル、`A("a &amp; b")`、`A("<b>x</b>")` は、
 バックスラッシュなし、文字参照を展開、HTML を除いた同じラベルとは図が違います。
+その行は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+にあります。
 markdown ラベルのバッククォートの内側の余白は、書かれたまま残します。
 その余白を除くと、対象にするどの版も、SVG に別のラベルのテキストを書くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 通常のラベルは、例で使われている形で印字します（[引用符](#quotes) を参照）。
 裸のラベルを構成する単位の外側にある ASCII の水平空白だけを除きます。
 内部の空白、Unicode の余白、バックスラッシュ、文字参照、HTML は保ちます。
@@ -249,6 +258,9 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 `singleQuote` は読みません。
 `"` を含む文字列は、`'` で囲んだまま残します。
 対象にする版の mermaid.js のすべてが、`B("a"b")` を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [corpus fixture: usecase/lex-actor-label-unicode-padding]
 [corpus fixture: usecase/lex-plain-backslash]
@@ -265,6 +277,9 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 を参照してください。
 引用符で囲むと、閉じの引用符がその文字とコメントの間に入り、
 `%%` がラベルのテキストになって、対象にするどの版も拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 そのような文字の前にあるテキストも同じです。
 コメントのある行は、次の行と合わせて読まれるので、
@@ -518,6 +533,9 @@ Mermaid は内部の両端を除き、`<<` の前の空白は構造上の空白�
 actor のステレオタイプでは、`<<service  user>>` を保ちます。
 対象にする版の mermaid.js はすべて、
 `<<service user>>` では図に異なるアクセシビリティ属性を与えるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 LS、PS、NBSP は内部の内容になれます。
 外側の共通空白は余白の規則に従います。
 
@@ -563,6 +581,9 @@ usecase-beta
 空の境界や空の引用名も同じです。
 `end` を開始文の行に置いた空の境界（`systemBoundary S end`）は、
 対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `end` は境界の開始文と同じ段に置きます。
@@ -606,6 +627,9 @@ usecase の id には `:` を書けず、
 U+2028 や U+2029 を含む空白は、書かれたまま残します。
 区切り文字を除くと、Db が持つ境界のタイトルが変わり、対象にするどの版も、
 境界の描画が変わるからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: system-boundaries/boundary-title-directive-or-semicolon]
 [fixture: system-boundaries/boundary-title-padding-after-directive-colon]
@@ -1237,6 +1261,9 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 アクセシビリティのタイトルでは、`accTitle: first  last` を保ちます。
 対象にする版の mermaid.js はすべて、
 `accTitle: first last` では異なるタイトルのテキストを描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 複数行の `accDescr` ブロックで、最後を除くテキスト行の末尾の空白は、
 書かれたまま残します。
 空と空白だけの行は、値のないコロン形式にします。
@@ -1665,6 +1692,9 @@ JSON の表の文字列は、
 末尾の文字を除くと対象にする版のすべてで SVG が変わるので残します。
 markdown のラベルは、
 末尾の文字を除くと対象にする版のすべてで図が変わるので残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: trailing-whitespace/trailing-values]
 [fixture: trailing-whitespace/opaque-and-metadata-lines]

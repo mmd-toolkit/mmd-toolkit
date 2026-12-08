@@ -909,7 +909,8 @@ of it stays. The same decision applies to a `;` in another statement on its
 final line (see [Statements one per line](#statements-one-per-line)). The form
 `style \n: [0.2, 0.7]; title x:#y;` (with `\n` for a line break) stays instead
 of `  style: [0.2, 0.7]; title x:#y;`, since every version of mermaid.js that
-counts draws different title text for the latter.
+counts draws different title text for the latter (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
@@ -1292,15 +1293,16 @@ Inside a text, a string, and an accessibility text they are characters and stay.
 U+00A0, U+3000, and U+FEFF are characters of a word and stay in a text, a name,
 and the name of a class. The form `quadrant-1 a\u00a0b` (with `\u00a0` for
 U+00A0) stays instead of `  quadrant-1 a b`, since every version of mermaid.js
-that counts draws different text for the latter. Around the `:`, the brackets,
-and the comma of a point, however, and around the colon and the brace of an
-accessibility statement, mermaid.js reads them as whitespace, and a space is
-printed in their place. Every version of mermaid.js that counts draws the same
-figure from the whitespace that is printed there as from them (both texts of the
-tests below on the colon, the brackets, the comma, and the brace were drawn in
-each of them: the SVG was the same, or both were rejected). The whitespace that
-is printed is the one that [Points](#points) gives for the `:`, the brackets,
-and the comma of a point, and that
+that counts draws different text for the latter (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Around the `:`, the brackets, and the comma of a point, however, and around the
+colon and the brace of an accessibility statement, mermaid.js reads them as
+whitespace, and a space is printed in their place. Every version of mermaid.js
+that counts draws the same figure from the whitespace that is printed there as
+from them (both texts of the tests below on the colon, the brackets, the comma,
+and the brace were drawn in each of them: the SVG was the same, or both were
+rejected). The whitespace that is printed is the one that [Points](#points)
+gives for the `:`, the brackets, and the comma of a point, and that
 [Titles and accessibility statements](#titles-and-accessibility-statements) and
 [Empty description blocks](#empty-description-blocks) give for the colon and the
 brace of an accessibility statement. An accessibility statement gives the
