@@ -272,14 +272,16 @@ in the places where they meet another rule, which
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written, and drops it at the end of the last line
-of text. Rule 1 keeps the line breaks between the lines of text, as it keeps
-each line inside a block on a line of its own. The formatter keeps a run of
-empty lines and the empty lines at the start and the end of the block as
-written. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
+of the pinned version and the figure of every version that counts that reads it
+are the same without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text, as it keeps each line
+inside a block on a line of its own. The formatter keeps a run of empty lines
+and the empty lines at the start and the end of the block as written. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
 their complete source. Quotes and backslashes do not protect the first closing
 brace.

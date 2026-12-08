@@ -926,8 +926,9 @@ are messages. Ids such as `1a`, `1.234`, or `titles` are spaced as any other.
 Every version that counts rejects `1 ->> 2: x` and `1 ->>2: x`, and draws
 another figure for `title ->> B: x` and `title ->>B: x`, which are titles. A
 space after the arrow alone, as in `1->> 2: x` and `title->> B: x`, is accepted
-and drawn the same by every version that counts, and it is not printed. The
-arrow cannot have the space before it, and
+and drawn the same by every version that counts, and it is not printed (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The arrow cannot have the space before it, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
 two things a space on each side, as Prettier prints `x = 1+ 2` and `x = 1 +2` as
 `x = 1 + 2;`, and none on one side only. So where mermaid.js rejects the space
@@ -2290,9 +2291,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops other whitespace at the end of the last line
-of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops other whitespace at the end of the last line of text, such
+as a no-break space; at the end of another line of text, a no-break space and a
+U+3000 change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:

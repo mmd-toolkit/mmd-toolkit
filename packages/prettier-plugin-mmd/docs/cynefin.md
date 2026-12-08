@@ -42,7 +42,8 @@ neighbors and protected lines use their shared rules: a kept header line also
 keeps its domain and item openings on that line. A spaced colon is rejected
 rather than repaired: `cynefin-beta %%{x}%%:`, `cynefin-beta%%{x}%% :`, and
 `cynefin-beta :` are rejected by every version that counts, and
-`cynefin-beta %%{x}%%` with no colon is not changed.
+`cynefin-beta %%{x}%%` with no colon is not changed (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: cynefin/header/directive-no-colon-space-kept] [test: a space before a
 directive between the header and the colon of a cynefin diagram] [test: a space
@@ -636,13 +637,15 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps the other whitespace at the end of a line of
-text, such as a no-break space, as written, and drops it at the end of the last
-line of text. A block description's line breaks form part of its value in
-mermaid.js. The whitespace at the end of the last line of text is dropped where
-the closer stands on a line of its own, and is printed as one space where the
-closer follows it on that line. Directives and shared removed comment regions
-keep their complete source. Comments/directives inside empty blocks retain their
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text. A
+block description's line breaks form part of its value in mermaid.js. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Directives and shared removed comment regions keep
+their complete source. Comments/directives inside empty blocks retain their
 shared layout. Native-looking text inside a value remains value text.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]

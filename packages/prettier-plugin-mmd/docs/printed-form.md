@@ -176,7 +176,9 @@ label written over lines; the later lines of a description block inside a
 whitespace at its ends, as a node of the subgraph or the flow, with the columns
 of its later lines; and the lines of the arguments of a `click` call whose
 parentheses hold more than whitespace, written over lines outside the quotes,
-the line of its `)` among them, for which the function gets the same arguments.
+the line of its `)` among them, for which the function gets the same arguments
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
 holds the arguments of a call on one line. These lines are kept as written. The
@@ -540,7 +542,9 @@ left, and `o|`, `||`, `o{`, and `|{` on the right. `A o|--|o B` is printed
 `A |o--o| B`, and `A o{--}o B` is printed `A }o--o{ B`. mermaid.js reads a
 symbol on either side the same, and the two forms draw the same in every version
 that counts (see
-[The relationships of an ER diagram](./compatibility.md#the-relationships-of-an-er-diagram)).
+[The relationships of an ER diagram](./compatibility.md#the-relationships-of-an-er-diagram))
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The table of cardinalities in the documentation of mermaid.js lists the symbols
 in this form, with `|o`, `||`, `}o`, and `}|` in the column of the left and
 `o|`, `||`, `o{`, and `|{` in the column of the right, and says that the
