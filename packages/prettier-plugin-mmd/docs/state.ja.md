@@ -1534,12 +1534,17 @@ mermaid.js の文書の例に 2 つ目の説明を書くものがなく、
 コロンは 2 つのものの間に置く記号として印字するからです。
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 3 を参照してください。
-2 つ目の説明、つまり `:` の後のテキストは、末尾の空白を除き、
+2 つ目の説明、つまり `:` の後のテキストは、末尾の空白とタブを除き、
 書かれたまま残します。
 mermaid.js は、それを両端の空白ごと読むので、
 `:short` と `: short` は違う説明になります。
-図では、末尾の空白を除いて描きます。
+図では、末尾の空白とタブを除いて描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+末尾のノーブレークスペースは残します。
+除くと、対象にするどの版でも図が変わるからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
 ただし、行のディレクティブのどれかに `;`、U+2028、U+2029 があるときを除きます。
@@ -1568,6 +1573,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: aliases/second-description-trailing-whitespace-dropped]
 [fixture: aliases/second-description-blank-kept]
 [fixture: aliases/second-description-semicolon-kept]
+[test: a no-break space at the end of the second description of a state with an alias]
 
 `:` の前の空白は空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、

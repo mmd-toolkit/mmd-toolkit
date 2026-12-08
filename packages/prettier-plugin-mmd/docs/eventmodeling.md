@@ -718,10 +718,11 @@ boundary columns and use the ordinary one-step body rule. Use spaces even with
 `useTabs`. At `tabWidth: 0`, keep the body as written, since the margin there is
 none, and removing the margin of a later line draws a different diagram in every
 version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A body of one line, and a body none of whose later lines has a margin, is kept
-as written. This does not parse the body into data fields or format it as JSON
-or code; authored indentation differences are not preserved.
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
+a later line at column one against two spaces in). A body of one line, and a
+body none of whose later lines has a margin, is kept as written. This does not
+parse the body into data fields or format it as JSON or code; authored
+indentation differences are not preserved.
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -1169,9 +1170,7 @@ as written where they do not all start with `*` (in a block, `    /* x` and
 successors keep their authored boundaries. `eventmodeling`, `%%{{x}}%%` and
 ` accDescr: D` on lines of their own stay, with one space before `accDescr`,
 since every version of mermaid.js that counts rejects the line without that
-space (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A fallback percent comment stays a comment.
+space. A fallback percent comment stays a comment.
 
 Forms at authored body boundaries keep their line through GWT clause and item
 openings too. The header and nested bodies share that decision so moving an item
@@ -1618,12 +1617,10 @@ spaces (see
 Required identifier and common-value padding takes precedence over structural
 indentation. The leading space of ` accDescr: style:#x;` after
 `eventmodeling data D {`, `x` and `}` stays, since every version of mermaid.js
-that counts rejects the line without that space (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep a child body's opening edge on the protected line too, so a second
-formatting cannot split it differently. This grammar has no grammatical
-semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
-does not freeze the whole line.
+that counts rejects the line without that space. Keep a child body's opening
+edge on the protected line too, so a second formatting cannot split it
+differently. This grammar has no grammatical semicolon, so `verbatimStyleLines`
+is false: a `style` or `classDef` word alone does not freeze the whole line.
 
 A line that holds a `;` keeps its statements together, also where the `;` stands
 in the last line of a description block over several lines and a statement

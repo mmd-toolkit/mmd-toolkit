@@ -1430,11 +1430,14 @@ description after it as written: no example in the documentation of mermaid.js
 writes a second description, so the colon is printed as a mark that stands
 between two things (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The second
-description, the text after the `:`, is kept as written, except for the
-whitespace at its end: mermaid.js reads it with the whitespace at its ends, so
+description, the text after the `:`, is kept as written, except for the spaces
+and tabs at its end: mermaid.js reads it with the whitespace at its ends, so
 `:short` and `: short` give different descriptions, and draws it without the
-whitespace at its end (see
+spaces and tabs at its end (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+A no-break space at its end stays, since removing it changes the drawing in
+every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
 out, unless a directive of the line holds a `;`, a U+2028, or a U+2029 (see
@@ -1459,7 +1462,8 @@ aliases/second-description-trailing-directive-blanks-dropped] [fixture:
 aliases/second-description-two-directives-trailing-blanks-dropped] [fixture:
 aliases/second-description-trailing-whitespace-dropped] [fixture:
 aliases/second-description-blank-kept] [fixture:
-aliases/second-description-semicolon-kept]
+aliases/second-description-semicolon-kept] [test: a no-break space at the end of
+the second description of a state with an alias]
 
 The whitespace before the `:` becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this colon one
