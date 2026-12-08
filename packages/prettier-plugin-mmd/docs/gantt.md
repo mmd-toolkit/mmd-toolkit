@@ -1439,7 +1439,10 @@ with body indentation under
 [Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
 lines one level inside the block, as lines inside a block whose indentation the
-Db does not hold. A separate closer stands at statement level.
+Db does not hold. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a standalone directive line in a description block one level deeper than
+the line that opens it, as Prettier prints the lines inside a block. A separate
+closer stands at statement level.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level where the opening `{` stands on the statement's line, as Prettier prints
 the closing line at the level of the line that opens a block.

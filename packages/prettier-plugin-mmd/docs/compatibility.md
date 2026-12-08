@@ -227,6 +227,7 @@ too.
 | [state](./state.md#descriptions-and-labels)                                                                                                     | two spaces in a description or a transition label long enough to wrap                                                                                                        | one space                                                                        | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw a wider gap; 12.3.0 changes the Db's states and transitions                                        | [fixture: state/descriptions-and-labels/long-text-kept]                                                                                                                               |
 | [state](./state.md#notes)                                                                                                                       | two spaces in the text of a note long enough to wrap                                                                                                                         | one space                                                                        | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw a wider gap; 12.3.0 changes the Db's notes                                                         | [fixture: state/notes/long-text-kept]                                                                                                                                                 |
 | [state](./state.md#notes)                                                                                                                       | `note left of%%x A`                                                                                                                                                          | `note left of %%x A`                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                           | [fixture: state/notes/kept]                                                                                                                                                           |
+| [state](./state.md#multi-line-statements)                                                                                                       | `accTitle:` or `accDescr:`, a line break, and `direction LR`                                                                                                                 | `accTitle: direction LR` or `accDescr: direction LR`                             | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 read the joined text as a direction statement and draw the diagram with no title or description | [fixture: state/multi-line-statements/next-line-direction-title] [fixture: state/multi-line-statements/next-line-direction-description]                                               |
 | [flowchart, swimlane](./flowchart.md#label-inner-whitespace)                                                                                    | `A[ user@example.com ]`                                                                                                                                                      | `A[user@example.com]`                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | flowchart: 11.7.0, 11.17.2, 12.0.0; swimlane: 11.16.1, 11.17.2, 12.0.0; they reject the tight form                                         | [fixture: flowchart/label-inner-whitespace/leading-whitespace-at-sign-kept]                                                                                                           |
 | [flowchart, swimlane](./flowchart.md#arrow-spacing)                                                                                             | `A@{ shape: circle }e1@--> B`                                                                                                                                                | `A@{ shape: circle } e1@--> B`                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | flowchart: 11.7.0, 11.17.2, 12.0.0; swimlane: 11.16.1, 11.17.2, 12.0.0; they reject the form with a space                                  | [fixture: flowchart/arrow-spacing/edge-id-after-data-block-touches]                                                                                                                   |
 | [flowchart](./flowchart.md#arrow-spacing)                                                                                                       | `A[x] e1@--> B`                                                                                                                                                              | `A[x]e1@--> B`                                                                   | none                                                                 | 11.7.0, 11.17.2 and 12.0.0 reject the touching form                                                                                        | [fixture: flowchart/arrow-spacing/edge-id-not-arrow-like-gets-one-space]                                                                                                              |
@@ -286,8 +287,10 @@ too.
 | [C4](./c4.md#comments)                                                                                                                          | a trailing comment, U+2028, and a comment on the line of a statement                                                                                                         | the first comment on a line of its own                                           | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                           | [test: c4: overlapping-comment-fragments]                                                                                                                                             |
 | [block](./block.md#columns-and-space)                                                                                                           | `space:2`                                                                                                                                                                    | `space: 2`                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 reject `space: 2`                                                                                                         | [fixture: block/columns-and-space/space-width-touching]                                                                                                                               |
 | [block](./block.md#styles)                                                                                                                      | `class A,B c1`                                                                                                                                                               | `class A, B c1`                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different classes; 12.3.0 changes `B`'s `classes` in the Db                                                          | [fixture: block/styles/class-ids-as-written]                                                                                                                                          |
+| [block](./block.md#styles)                                                                                                                      | `style A color :red` on a node that is no block arrow, printed `style A color : red`                                                                                         | `style A color: red`                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 take the label colour and alignment from a style that starts with `color:` or `text-align:`                              | [fixture: block/styles/style-color-plain-node-kept]                                                                                                                                   |
 | [requirement](./requirement.md#colors)                                                                                                          | `style r fill: #ABCDE, stroke: #ABCDEF1`, words that are no color                                                                                                            | `style r fill: #abcde, stroke: #abcdef1`                                         | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0, 11.17.2, 12.0.0, 12.3.0 write another style text in the SVG; 12.3.0 changes the Db                                                 | [fixture: requirement/colors/words-that-are-not-colors-as-written]                                                                                                                    |
 | [requirement](./requirement.md#multi-line-statements)                                                                                           | `a -`, two spaces, a line break, a directive line, and `satisfies -> b`                                                                                                      | `a -` without the spaces                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                           | [fixture: requirement/multi-line-statements/relation-dash-space-kept]                                                                                                                 |
+| [requirement](./requirement.md#styles-and-classes)                                                                                              | `class r`, a line break, and a name that is no `style-word` (`c d`, `c.d`, `c#d`)                                                                                            | `class r c d`                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                   | [fixture: requirement/styles-and-classes/class-over-lines-kept]                                                                                                                       |
 | [sequence](./sequence.md#colons)                                                                                                                | `A->>B: ` (one whitespace character after the `:`)                                                                                                                           | `A->>B:`                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 rejects a `:` with nothing after it                                                                                                 | [fixture: sequence/colons/whitespace-only-text]                                                                                                                                       |
 | [sequence](./sequence.md#colons)                                                                                                                | `A->>B:%%{init: {}}%%` and two spaces, or a no-break space after the `:`                                                                                                     | the line without the whitespace                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 rejects the line without the whitespace                                                                                             | [fixture: sequence/colons/directive-then-whitespace-kept]                                                                                                                             |
 | [sequence](./sequence.md#arrow-spacing)                                                                                                         | `A () ->> () B`                                                                                                                                                              | `A() ->> ()B`                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 read `()` as part of a name                                                                                              | [fixture: sequence/arrow-spacing/parentheses-touching]                                                                                                                                |
@@ -455,6 +458,7 @@ too.
 | [treeView](./treeview.md#title)                                                                                                                 | `title T`, U+2028, U+0085, and `%%{x}%%%% c` on one line                                                                                                                     | `title T` and a line that starts with U+0085                                     | none                                                                 | 11.14.0 rejects the other form; 11.17.2, 12.0.0, 12.3.0 draw another figure; 12.3.0 adds a node to the Db                                  | [test: treeview: a U+2028 or U+2029 and a U+0085 around the last directive of a title, with the text ending]                                                                          |
 | [treeView](./treeview.md#comments)                                                                                                              | a standalone directive at column one between two nodes of a tree written with indentation, alone on its line and before no comment line                                      | the directive one level in                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.14.0, 11.17.2, 12.0.0 and 12.3.0 read the next node as a child in the other form, or reject it after a title                            | [fixture: treeview/comments/standalone-directive-column-one]                                                                                                                          |
 | [treeView](./treeview.md#annotation-gaps)                                                                                                       | `R   text :::hot`, a run of spaces inside a name that is not quoted                                                                                                          | `R text :::hot`                                                                  | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) | 11.17.2, 12.0.0 and 12.3.0 draw another figure; 11.14.0 rejects both forms                                                                 | [fixture: treeview/annotation-gaps/annotation-bare-owned-gap]                                                                                                                         |
+| [treeView](./compatibility.md#treeview-modes-and-authored-values)                                                                               | `root` and its first-generation branch `└── child` at column one                                                                                                             | both lines one level in                                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 reject the other form; 11.14.0 rejects both forms                                                               | [fixture: treeview/modes/box-root-and-first-branch-column-one]                                                                                                                        |
 | [Venn](./venn.md#colors)                                                                                                                        | padding of `rgba( 1 ,2 ,3 ,.5 )` in `style A color:`                                                                                                                         | `rgba(1, 2, 3, .5)` in `style A color:`                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 12.3.0 builds a different Db `color` value                                                                                                 | [fixture: venn/colors/function-padding-kept]                                                                                                                                          |
 | [Venn](./venn.md#title)                                                                                                                         | `title` with two spaces, a tab and a space                                                                                                                                   | `title` with nothing after it                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.13.0, 11.17.2, 12.0.0, and 12.3.0 reject `title` alone                                                                                  | [fixture: venn/title/title-blank-kept]                                                                                                                                                |
 | [Venn](./venn.md#title)                                                                                                                         | a title with a no-break space or U+3000 at its start or end                                                                                                                  | the title without them                                                           | none                                                                 | 11.13.0 to 12.3.0 draw different text, and different geometry for a no-break space; 12.3.0 changes the end of the title in the Db          | [test: a no-break space and U+3000 at both ends of the title of a Venn diagram]                                                                                                       |
@@ -553,15 +557,23 @@ flowchart/data-blocks/one-line-separate-blocks-padded]
 In flowchart, agentflow and kanban, a data block on one line whose line is
 longer than `printWidth` prints on lines, one entry on each, where every entry
 is a simple key and value: only the whitespace, the line breaks and the `,`
-between its entries change, and the characters of the keys and values stay. The
-conditions are in [Data blocks](./flowchart.md#data-blocks).
+between its entries change, and the characters of the keys and values stay. This
+is a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)),
+where the lines read better than the one line. The conditions are in
+[Data blocks](./flowchart.md#data-blocks).
 
 [fixture: flowchart/data-blocks/long-split]
 
 Eligible multiline data blocks in flowchart, agentflow, kanban and sequence, and
 usecase JSON tables, move their body lines by one uniform number of ASCII
 spaces, preserving relative indentation and trailing whitespace; a separate `}`
-aligns with its statement. Inline-opening blocks, leading non-space whitespace,
+aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
+that separate closing `}` when the block opens on the statement's line: the
+closing line stands at the level of the opening line, as Prettier prints the
+closing line of a block. Inline-opening blocks, leading non-space whitespace,
 embedded directives, column-zero YAML markers, kept lines, blocks after the
 statement's first line and `tabWidth: 0` prevent movement; with `useTabs` the
 statement that holds the block is printed as written instead. Sequence
@@ -570,6 +582,7 @@ whole block. The conditions and their reasons are in
 [Data blocks](./flowchart.md#data-blocks); other blocks keep their columns.
 
 [fixture: flowchart/data-blocks/deep-nested-yaml] [fixture:
+flowchart/data-blocks/closing-after-blank-line] [fixture:
 flowchart/data-blocks/scalar-blank-lines] [fixture:
 sequence/multi-line-values/data-multiple-lines-kept] [fixture:
 usecase/json-tables/tab-statement-space-body]
@@ -1458,12 +1471,19 @@ same result for `style K color :red` and `style L fill:#ff0,text-align:left` on
 a block arrow with a label of two lines. So in a `style` of a block diagram a
 style that starts with `color:` or `text-align:` keeps whether whitespace stands
 before it, and a name `color` or `text-align` keeps whether whitespace stands
-between it and the `:`, a run of whitespace becoming one space. The other shapes
-of a block diagram make the style of their label again from their styles with
-`styles2String`, which takes the whitespace away, and the pixels of both
-spellings were the same for them and for a `classDef`.
+between it and the `:`, a run of whitespace becoming one space. In 11.17.2 and
+the later versions that count, the other shapes of a block diagram make the
+style of their label again from their styles with `styles2String`, which takes
+the whitespace away, and the pixels of both spellings were the same for them.
+10.9.8 and 11.7.0 take such a style of the other shapes as the style of the
+label too, as every version that counts does for a block arrow, and draw the two
+spellings with different pixels (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+The pixels of both spellings of a `classDef` were the same in every version that
+counts.
 
-[fixture: block/styles/style-label-styles-kept]
+[fixture: block/styles/style-label-styles-kept] [fixture:
+block/styles/style-color-plain-node-kept]
 
 Some of the versions that count read the `style` of a flowchart and of a class
 diagram so too, and the others do not (see
@@ -1831,7 +1851,8 @@ lines of a usecase diagram, where a U+2028 or a U+2029 is printed so too:
 ordinary ASCII space removes a lookalike no-break space from the gap: a no-break
 space looks the same but is a different character.
 
-[test: pie title: U+00A0 before the directive]
+[test: pie title: U+00A0 before the directive] [test: a radar chart: a U+2029
+between the text and a directive that ends a title]
 
 In the title of a Gantt chart, a user journey, a timeline, a sequence diagram, a
 Venn diagram, and a C4 diagram the character stays as written. The character
@@ -1942,6 +1963,20 @@ are for a title that a statement follows directly or after which the text ends.
 | `%%{x}%%  %% c `               | as written                      | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
 | `\t%%{x}%%%% c`                | `%%{x}%%%% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | as written            |
 | `T  %%{init: {a;b}}%%  `       | as written                      | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%` |
+
+[test: Langium types: a U+2028 between the text and a directive that ends a
+title, in each type] [test: a radar chart: a U+2028 between the text and a
+directive that ends a line, with the text ending after it] [test: a radar chart:
+a U+2028 and spaces after the last directive of a line, with the text ending
+after it] [test: a radar chart: a U+2029 and spaces after the last directive of
+a line, with the text ending after it] [test: a radar chart: a U+2028 after the
+text of a line, with the text ending after it] [test: a radar chart: spaces and
+a U+2028 after the text of a line, with the text ending after it] [test: a radar
+chart: a U+2029 after the text of a line, with the text ending after it] [test:
+a radar chart: a U+2028 and spaces after the text of a line, with the text
+ending after it] [test: a radar chart: a U+2028 before a directive that is the
+whole title, with the text ending after it] [test: a radar chart: a U+2029
+before a directive that is the whole title, with the text ending after it]
 
 In the Langium types, a `%%` after the text of a title starts a comment, and the
 text of the comment, the runs of whitespace inside it included, stays as written
@@ -2389,6 +2424,18 @@ an accDescr: line]
 | `T\u2028  `                                | `T`                                                                  | `T`                                                 |
 | `\u2028T`                                  | `T`                                                                  | as written                                          |
 | `\u2029T`                                  | `T`                                                                  | as written                                          |
+
+[test: Langium types: a U+2028 between the text and a directive that ends an
+accessibility line, in each type] [test: a radar chart: a U+2028 between the
+text and a directive that ends a line, with the text ending after it] [test: a
+radar chart: a U+2028 and spaces after the last directive of a line, with the
+text ending after it] [test: a radar chart: a U+2029 and spaces after the last
+directive of a line, with the text ending after it] [test: a radar chart: a
+U+2028 after the text of a line, with the text ending after it] [test: a radar
+chart: spaces and a U+2028 after the text of a line, with the text ending after
+it] [test: a radar chart: a U+2029 after the text of a line, with the text
+ending after it] [test: a radar chart: a U+2028 and spaces after the text of a
+line, with the text ending after it]
 
 A directive that is not closed in a title takes the text after it as in
 [A line that a directive that is not closed joins](#a-line-that-a-directive-that-is-not-closed-joins):
@@ -2843,16 +2890,50 @@ directive. This holds where only spaces and tabs stand between the directives
 and after the last of them, and in a usecase diagram where only whitespace
 stands there, a U+2028 or U+2029 included: `accTitle: T`, U+2028, and `%%{x}%%`
 is printed `accTitle: T %%{x}%%`. In the diagram types named here other than
-usecase, whitespace other than a space or a tab between two directives or after
-the last directive stays as written, with the spaces and tabs after it:
-`title T`, a space, `%%{x}%%`, U+00A0, `%%{y}%%`, and a space is printed as it
-is, and so is `title T`, a space, `%%{x}%%`, U+00A0, and a space. Directives
-that touch each other count as one directive: `title T`, U+00A0, `%%{x}%%`, and
-`%%{y}%%` is printed `title T %%{x}%%%%{y}%%`, with or without spaces and tabs
-after the last. The run before a directive that another directive follows after
-a space or a tab keeps whitespace other than spaces and tabs as written, and so
-does U+0085, which is no whitespace to mermaid.js: `title T`, U+00A0, `%%{x}%%`,
-a space, and `%%{y}%%` is printed as it is.
+usecase, a U+2028 or a U+2029 in that run is the exception where no directive of
+the line is cut by one, as `%%{init: {`, a U+2028, and `}}%%` is cut, which
+leaves `}}%%` in the text: it is printed as one space only where no space or tab
+follows the last directive and none separates two directives, and the line stays
+as written where one does. `title T`, U+2028, and `%%{x}%%` is printed
+`title T %%{x}%%`, and the same line with two spaces after the directive is
+printed as it is. In the diagram types named here other than usecase, a
+directive that a U+2028 or a U+2029 cuts keeps the line as written, wherever it
+stands in the line, and a directive that has a line break or a `;` inside it,
+when no directive of the line is cut by one, keeps the line as written where
+another directive follows it after a space or a tab; where none does, it leaves
+the line as printed above only where no space or tab follows the last directive,
+and keeps it as written where one does (see
+[Directives that hold a line break or a semicolon](#directives-that-hold-a-line-break-or-a-semicolon)):
+`title T`, U+00A0, and `%%{init: {a;b}}%%` is printed
+`title T %%{init: {a;b}}%%`, and the same line with two spaces after the
+directive is printed as it is. A directive that holds a U+2028 or a U+2029 and
+that a `}%%` closes, such as `%%{x`, a U+2028, and `y}%%`, is not cut by it. In
+the diagram types named here other than usecase, where no directive of the line
+is cut or holds a line break or a `;`, it keeps the line as written, as a cut
+one does, unless it is the last directive of the line, or touches it, and no
+space or tab follows: it is then an ordinary directive. `title T`, two spaces,
+and that directive is printed `title T %%{x`, a U+2028, and `y}%%`, and the same
+line with two spaces after the directive is printed as it is. In a usecase
+diagram, where a U+2028 or a U+2029 cuts the last directive, the run before the
+directives stays as written and the spaces and tabs after the last directive are
+left out: `accTitle: T`, U+00A0, `%%{init: {`, a U+2028, and `}}%%` is printed
+as it is. In the diagram types named here other than usecase, whitespace other
+than a space or a tab between two directives or after the last directive stays
+as written, with the spaces and tabs after it: `title T`, a space, `%%{x}%%`,
+U+00A0, `%%{y}%%`, and a space is printed as it is, and so is `title T`, a
+space, `%%{x}%%`, U+00A0, and a space. Directives that touch each other count as
+one directive: `title T`, U+00A0, `%%{x}%%`, and `%%{y}%%` is printed
+`title T %%{x}%%%%{y}%%`, with or without spaces and tabs after the last. The
+run before a directive that another directive follows after a space or a tab
+keeps whitespace other than spaces and tabs as written, and so does U+0085,
+which is no whitespace to mermaid.js: `title T`, U+00A0, `%%{x}%%`, a space, and
+`%%{y}%%` is printed as it is. In a Wardley map and a railroad diagram, a
+directive that has a `;` inside it, when no directive of the line is cut by a
+U+2028 or a U+2029, instead keeps the line as written, wherever it stands in the
+line and whatever stands before and between the directives, but for a run before
+the directives that ends with a U+2028 or a U+2029, which is printed as said
+above for such a run: `title T`, U+00A0, and `%%{init: {a;b}}%%` is printed as
+it is.
 
 The diagram types named here are those that this paragraph changes. mermaid.js
 draws the text of their lines the same with whitespace at its end as without it,
@@ -2862,14 +2943,26 @@ lines were drawn with the versions that count for the diagram type (see
 U+00A0, U+3000, U+2003, a form feed, U+000B, U+FEFF, U+1680, and U+202F before
 the directive in each type, and with U+2000 to U+200A, U+205F, U+0085, a space
 and a U+00A0 in one run, and a tab and a U+00A0 in one run in a pie chart, a
-radar chart, a treemap, and a usecase diagram; with U+2028 and U+2029 in a
-usecase diagram; with a U+00A0 between two directives in a usecase diagram; and
-with two and three directives that touch each other, after a U+00A0, a U+3000, a
-tab and a U+00A0, or a U+2028 (a usecase diagram only), in a pie chart, a radar
-chart, an info diagram, a treemap, and a usecase diagram. The Db and the SVG
-were the same, in all versions that accept the text; 10.9.8 rejects both texts
-of an info diagram and of the title of a gitGraph. A U+00A0 inside a title is
-drawn: the same texts differ there, in a pie chart and a radar chart.
+radar chart, a treemap, and a usecase diagram; with U+2028 and U+2029 in each
+type, and before a directive that holds a `;` (`%%{init: {a;b}}%%`) in each type
+but a usecase diagram; with U+00A0 and U+3000 before a directive that holds a
+`;` or a line break, in the `title` of each type but a Wardley map, a railroad
+diagram, and a usecase diagram; with a U+00A0 and a U+2028 in one run before a
+directive that holds a `;` in the three lines of a Wardley map and a railroad
+diagram; with a U+00A0 or two spaces before a directive that a U+2028 cuts, and
+two spaces after it, in the two lines of a usecase diagram; with U+00A0 or two
+spaces before a directive that holds a U+2028 or a U+2029 and that a `}%%`
+closes, nothing after it, in the `title` of each type but a usecase diagram, and
+in the `accTitle:` line of a usecase diagram, and the same directive before or
+after an ordinary directive that touches it, in a pie chart and a radar chart;
+with a U+00A0 between two directives in a usecase diagram; and with two and
+three directives that touch each other, after a U+00A0, a U+3000, a tab and a
+U+00A0, or a U+2028 (a usecase diagram only), in a pie chart, a radar chart, an
+info diagram, a treemap, and a usecase diagram, and after a U+2028 or a U+2029
+in a pie chart, a radar chart, an info diagram, and a treemap. The Db and the
+SVG were the same, in all versions that accept the text; 10.9.8 rejects both
+texts of an info diagram and of the title of a gitGraph. A U+00A0 inside a title
+is drawn: the same texts differ there, in a pie chart and a radar chart.
 
 [test: radar title: U+00A0 before the directive] [test: architecture title:
 U+00A0 before the directive] [test: wardley title: U+00A0 before the directive]
@@ -2954,7 +3047,71 @@ usecase accTitle: U+00A0 before two directives that touch each other] [test:
 usecase accTitle: U+2028 before two directives that touch each other] [test:
 usecase accDescr: U+00A0 before three directives that touch each other] [test:
 usecase accTitle: a space, a directive, U+00A0, and two directives that touch
-each other]
+each other] [test: pie title: U+2028 before the directive] [test: info title:
+U+2028 before the directive] [test: packet title: U+2028 before the directive]
+[test: gitGraph title: U+2028 before the directive] [test: treemap title: U+2028
+before the directive] [test: treeView title: U+2028 before the directive] [test:
+cynefin title: U+2028 before the directive] [test: railroad title: U+2028 before
+the directive] [test: pie title: U+2028 before two directives that touch each
+other] [test: radar title: U+2029 before three directives that touch each other]
+[test: pie title: U+2028 before two directives that touch each other, a tab
+after the last] [test: pie title: a space, U+2028, and a space before the
+directive] [test: pie title: U+00A0 and U+2028 before the directive] [test: pie
+title: a space, U+2028, and a space before the directive, two spaces after it]
+[test: pie title: U+2028 before the first of two directives, a space between
+them] [test: pie title: U+2028 between two directives] [test: radar title: a
+directive that holds a U+2028 after two spaces] [test: radar title: a directive
+that holds a U+2029 after two spaces, with two spaces after it] [test: radar
+title: a directive that holds a line break after U+00A0, with two spaces after
+it] [test: radar title: a directive that holds a semicolon after U+00A0, with
+two spaces after it] [test: radar title: a directive, a space, and a directive
+that holds a semicolon] [test: radar title: a directive that holds a U+2028 and
+a directive after it, a space between them] [test: pie title: a directive that
+holds a semicolon after U+00A0] [test: wardley title: U+2028 and a space before
+a directive that holds a semicolon] [test: wardley title: U+00A0 and U+2028
+before a directive that holds a semicolon] [test: railroad title: U+00A0 before
+a directive that holds a semicolon] [test: usecase accTitle: U+00A0 before a
+directive that holds a U+2028] [test: usecase accTitle: U+00A0 before a
+directive that holds a U+2028, two spaces after it] [test: U+2028 before the
+directive that ends a title of a radar chart] [test: U+2029 before the directive
+that ends a title of a radar chart] [test: a U+2028 before a directive that
+spaces follow, in a title of a radar chart] [test: a U+2028 before a directive
+that spaces follow, U+2029 before the first directive, in a title of a radar
+chart] [test: U+2028 before the directive that ends a title of an architecture
+diagram] [test: U+2028 before the directive that ends a title of a Wardley map]
+[test: a line break inside the directive that ends a title, a no-break space
+before it, of a radar chart] [test: a semicolon inside the directive that ends a
+title, a no-break space before it, of a radar chart] [test: a semicolon inside
+the first of two directives that end a title, a space between them, of a radar
+chart] [test: a semicolon inside the first of two directives that touch in a
+title, spaces before them, of a radar chart] [test: a semicolon inside the only
+directive that ends a title, spaces before it, of a Wardley map] [test: a
+semicolon inside the directive that ends a title, a no-break space before it, of
+a Wardley map] [test: a semicolon inside the directive that ends a title, U+2028
+before it, of a Wardley map] [test: a U+2028 before a directive that spaces
+follow, the first directive holds a `;` inside, in a title of a Wardley map]
+[test: a semicolon inside the last of two directives that end a title, spaces
+before both, of a Wardley map] [test: a semicolon inside the first of two
+directives that touch in a title, spaces before them, of a Wardley map] [test: a
+U+2028 inside the directive that ends a title, spaces before it, of a radar
+chart] [test: a U+2028 inside the directive that ends a title, spaces after it,
+of a radar chart] [test: a U+2028 inside the first of two directives that spaces
+separate, in a title of a radar chart] [test: a U+2028 inside the first of two
+directives that touch, spaces before them, in a title of a radar chart] [test:
+pie title: a closed directive that holds a U+2028, two spaces before it and two
+spaces after it] [test: packet title: a closed directive that holds a U+2028,
+two spaces before it and two spaces after it] [test: gitGraph title: a closed
+directive that holds a U+2028, two spaces before it and two spaces after it]
+[test: cynefin title: a closed directive that holds a U+2028, two spaces before
+it and two spaces after it] [test: treemap title: a closed directive that holds
+a U+2028, two spaces before it and two spaces after it] [test: treeView title: a
+closed directive that holds a U+2028, two spaces before it and two spaces after
+it] [test: info title: a closed directive that holds a U+2028, two spaces before
+it and two spaces after it] [test: railroad title: a closed directive that holds
+a U+2028, two spaces before it and two spaces after it] [test: pie title: a
+closed directive that holds a U+2028, two spaces before it and nothing after it]
+[test: radar title: a closed directive that holds a U+2029, U+00A0 before it and
+nothing after it]
 
 mermaid.js reads one whitespace character after the keyword and keeps the rest
 in the Db, so the Db of the printed text differs from the Db of the written
@@ -4558,8 +4715,11 @@ are printed without the spaces and tabs at their ends: `a (x)` is printed
 `::: big ` is printed `:::big`. Prettier prints no padding inside brackets or
 parentheses, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 removes the spaces and tabs just inside the brackets of a mindmap shape and the
-parentheses of an icon where those margins draw the same. The whitespace inside
-a text stays, since a node that wraps draws its runs (see
+parentheses of an icon where those margins draw the same.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also gives no
+whitespace before the `(` of a call or the `[` of an index, which is the gap
+between the id of a node and a shape that opens with `(` or `[`. The whitespace
+inside a text stays, since a node that wraps draws its runs (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 11.17.2, 12.0.0, and 12.3.0 draw a long node text with a run otherwise than with
 one space, and 10.9.8 and 11.7.0, which draw the text as SVG text split at its
@@ -4571,7 +4731,11 @@ text over lines, and a line with a comment or a directive in it or after it stay
 as written, except that the directives that end the text of a node, of a class,
 or of a card are printed as in
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same).
-A text of nothing but spaces and tabs is printed as one space.
+The text of a shape of nothing but spaces and tabs is printed as one space,
+since every version that counts rejects an empty shape text (`a[]`), and so is
+an icon, since `::icon()` draws another SVG than `::icon( )` in every version
+that counts. A class of nothing but spaces and tabs is printed `:::` and one
+space.
 
 [fixture: mindmap/node-text/directives-end-blanks-dropped] [fixture:
 kanban/trailing-whitespace/directives-end-blanks-dropped] [fixture:
@@ -5204,10 +5368,17 @@ a venn label whose Db differs in a run of spaces or tabs (see
 3 pairs of a use case diagram and 2 pairs of an agentflow diagram whose Db
 differs in the whitespace of a style, and 2 pairs of a C4 diagram whose Db
 differs in a run of spaces or tabs in a text. The printer does not rewrite a
-range of a packet diagram next to a hidden YAML block, a colon that a `;` or the
-`---` of a hidden YAML block touches, or the label of a link with a `%%` in it.
-When the pinned mermaid.js is updated, the examples are counted again and each
-kind is compared again.
+range of a packet diagram that has a hidden YAML block between its ends, the
+colon of a cynefin or radar header that a `;` or the `---` of a hidden YAML
+block touches, or the label of a link with a `%%` in it. A range whose ends are
+written the same and that has no hidden YAML block between them is printed as
+the position alone, also where a hidden YAML block follows it. When the pinned
+mermaid.js is updated, the examples are counted again and each kind is compared
+again.
+
+[fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
+[fixture: packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
+cynefin/header/colon-semicolon-kept] [fixture: radar/header/colon-yaml-kept]
 
 ### Keywords in one case
 
@@ -5458,13 +5629,19 @@ and `one or zero` are `|o` on the left and `o|` on the right; `zero or more`,
 `zero or many`, `many`, `many(0)`, and `0+` are `}o` on the left and `o{` on the
 right; `one or more`, `one or many`, `many(1)`, and `1+` are `}|` on the left
 and `|{` on the right. A symbol written on the other side is printed as the
-symbol of its side: `o|` on the left is `|o`, and `o{` on the left is `}o`. The
-line `to` is `--`, and the lines `optionally to`, `.-`, and `-.` are `..`. The
-cardinality `u` has no symbol and stays as written, and so does a relationship
-with a directive between its units. The examples write the symbols 84 times and
-the words and the other forms 6 times (`only one` once, `zero or more` twice,
-`many(0)` once, `0+` once, and `1` once), and the line as `--` 39 times against
-`to` twice and as `..` 3 times against `optionally to` once.
+symbol of its side: `o|` on the left is `|o`, and `o{` on the left is `}o`, the
+exception to [rule 3](./printed-form.md#3-a-spelling) that it gives for these
+symbols. The line `to` is `--`, and the lines `optionally to`, `.-`, and `-.`
+are `..`. The cardinality `u` has no symbol and stays as written, and so does a
+relationship with a directive between its units. The examples write the symbols
+84 times and the words and the other forms 6 times (`only one` once,
+`zero or more` twice, `many(0)` once, `0+` once, and `1` once), and the line as
+`--` 39 times against `to` twice and as `..` 3 times against `optionally to`
+once. Drawn in Chromium by 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, the last
+two also with the layout `dagre`, `A o|--|o B : x` and `A o{--}o B : y` gave the
+same SVG as `A |o--o| B : x` and `A }o--o{ B : y`, which are printed, and the
+printed forms gave the same SVG as `A o|--o| B : x` and `A o{--o{ B : y`, the
+forms of the other side at both ends, and `A }|--|{ B : x` as `A |{--|{ B : x`.
 
 [fixture: er/relationship-spacing/words-to-symbols] [fixture:
 er/relationship-spacing/cardinality-words-case-one-form] [fixture:
@@ -5534,13 +5711,18 @@ A cynefin or a radar diagram reads `cynefin-beta:` and `radar-beta:` as the
 header without the colon. The examples write the header without the colon 3
 times in each, and with it never, so the colon is removed, and what follows it
 on the line goes to the next line as it does after a header without the colon.
-The colon stays where a `;`, the `---` of a hidden YAML block, or a directive
-that is not closed touches it, and where a directive that is closed stands
-between the keyword and the colon: `cynefin-beta%%{x}%%:` and
-`radar-beta%%{x}%%:` are not changed. A bare `radar-beta` header must end before
-`%%`, specification whitespace, or the end of the text. Removing the colon
-before a touching hidden YAML block would put `---` against that bare header,
-which the versions that count reject (see
+The colon stays where a `;` or the `---` of a hidden YAML block touches it,
+where a directive that is not closed touches it and a line with a statement or a
+comment follows, and where a directive that is closed stands between the keyword
+and the colon: `cynefin-beta%%{x}%%:` and `radar-beta%%{x}%%:` are not changed.
+Where nothing but blank lines follows a directive that is not closed, or the
+text ends, the colon is removed: `radar-beta:%%{x y` is printed
+`radar-beta%%{x y`. Without the colon, a statement on the line after a directive
+that is not closed is rejected by the versions that count (`radar-beta:%%{x y`
+and a line `axis North`, `cynefin-beta:%%{x y` and a line `complex "A"`). A bare
+`radar-beta` header must end before `%%`, specification whitespace, or the end
+of the text. Removing the colon before a touching hidden YAML block would put
+`---` against that bare header, which the versions that count reject (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 so the colon stays. A radar header with spaces or tabs before that directive,
 before the colon, or on both sides is printed without them:
@@ -5563,6 +5745,12 @@ cynefin/header/colon-semicolon-kept] [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-yaml-kept] [fixture:
 cynefin/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
+radar/header/colon-unclosed-directive-end-removed] [fixture:
+cynefin/header/colon-unclosed-directive-end-removed] [fixture:
+radar/header/colon-unclosed-directive-blank-lines-removed] [fixture:
+cynefin/header/colon-unclosed-directive-blank-lines-removed] [fixture:
+radar/header/colon-unclosed-directive-comment-kept] [fixture:
+cynefin/header/colon-unclosed-directive-comment-kept] [fixture:
 radar/header/colon-spaces-before-removed] [fixture:
 radar/header/colon-after-directive-kept] [fixture:
 cynefin/header/colon-after-directive-kept] [fixture:
@@ -8805,8 +8993,10 @@ the empty lines that mermaid.js rejects and this specification accepts. See
 mermaid.js keeps the whitespace in the periods, events, and section names of a
 timeline, and reads a few lines by the place they stand in, so formatting keeps
 them as they are written, except for the spaces and tabs at the ends of a title,
-at the end of the last event of a line, and the space that a colon gets before
-it. See [Periods and events](./timeline.md#periods-and-events),
+at the end of the last event of a line, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
+end of a line, and the space that a colon gets before it. See
+[Periods and events](./timeline.md#periods-and-events),
 [Event statements](./timeline.md#event-statements), and
 [Statements one per line](./timeline.md#statements-one-per-line).
 
@@ -9419,7 +9609,14 @@ with a `;`, a space, U+2028, a directive, two spaces, a comment, and an empty
 line] [test: treemap: a title that ends with a `;`, a space, U+2029, a
 directive, two spaces, a comment, and an empty line] [test: treemap: an accTitle
 that ends with a `;`, U+2028, a directive, two spaces, a comment, and an empty
-line]
+line] [test: a radar chart: a title, U+2028 or U+2029, a comment, an empty line,
+and a statement] [test: a radar chart: a title, U+2028 or U+2029, a comment, and
+a statement with no empty line between] [test: a radar chart: a title that ends
+with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line
+between] [test: a radar chart: a title that ends with a `;`, U+2029, a comment,
+and an empty line] [test: a radar chart: a title that ends with a `;`, U+2029,
+and a comment at the end of the text] [test: a radar chart: a U+2028 or U+2029
+before a comment at the end of the text, after a title or an accessibility line]
 
 Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
 is left out, and the comment line and each line after it stand as on a plain
@@ -9436,31 +9633,31 @@ or U+2029 at the end of the title of a user journey, of a period or an event of
 a timeline, because leaving them out changes the drawing in every version that
 counts; at the end of the text of a mindmap node because leaving them out
 changes the drawing in every version that counts with its default layout and
-with `dagre` in 12.0.0 and 12.3.0; and at the end of the text of a kanban card
-because leaving them out changes the drawing in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0. At the end of the name of an entity or of the label of a relationship of
-an ER diagram, the line stays as written because every version that counts
-rejects the form without the character, with its default layout and with `dagre`
-in 12.0.0 and 12.3.0. At the end of the value of a `style` of a swimlane
-diagram, the line stays as written because leaving the character out changes the
-drawing in 11.17.2, 12.0.0, and 12.3.0; at the end of the value of a `classDef`
-of a treemap, the line stays as written because the character goes into the
-value and CSS drops the declaration, so that the comment on a line of its own,
-without the character, draws the leaf filled red in every version that counts
-where the written form draws it transparent (`classDef treemapNode fill: red`,
-U+2028, and `%% c`). At the end of the value of a `style` of a class diagram,
-the line stays as written because leaving the character out changes the SVG in
-every version that counts with its default layout and with `dagre` in 12.0.0 and
-12.3.0, which then draw without the style. Where mermaid.js reads either
-character as a node of a treeView diagram, the line stays as written because
-leaving it out changes the drawing in 11.17.2, 12.0.0, and 12.3.0; after the
-label in quotes of a relationship of an ER diagram, where mermaid.js reads it as
-an entity, the line stays as written because every version that counts rejects
-the form without it, with its default layout and with `dagre` in 12.0.0 and
-12.3.0. So does the line where mermaid.js rejects the text without it: a title
-of a treemap that a line of whitespace only follows at the end of the text. The
-value of a `style` of a flowchart keeps it as well, since a version that counts
-draws the style otherwise without it (see
+with `dagre` in 12.0.0 and 12.3.0; and at the end of the text of a column or of
+a card of a kanban board because leaving them out changes the drawing in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0. At the end of the name of an entity or of the label
+of a relationship of an ER diagram, the line stays as written because every
+version that counts rejects the form without the character, with its default
+layout and with `dagre` in 12.0.0 and 12.3.0. At the end of the value of a
+`style` of a swimlane diagram, the line stays as written because leaving the
+character out changes the drawing in 11.17.2, 12.0.0, and 12.3.0; at the end of
+the value of a `classDef` of a treemap, the line stays as written because the
+character goes into the value and CSS drops the declaration, so that the comment
+on a line of its own, without the character, draws the leaf filled red in every
+version that counts where the written form draws it transparent
+(`classDef treemapNode fill: red`, U+2028, and `%% c`). At the end of the value
+of a `style` of a class diagram, the line stays as written because leaving the
+character out changes the SVG in every version that counts with its default
+layout and with `dagre` in 12.0.0 and 12.3.0, which then draw without the style.
+Where mermaid.js reads either character as a node of a treeView diagram, the
+line stays as written because leaving it out changes the drawing in 11.17.2,
+12.0.0, and 12.3.0; after the label in quotes of a relationship of an ER
+diagram, where mermaid.js reads it as an entity, the line stays as written
+because every version that counts rejects the form without it, with its default
+layout and with `dagre` in 12.0.0 and 12.3.0. So does the line where mermaid.js
+rejects the text without it: a title of a treemap that a line of whitespace only
+follows at the end of the text. The value of a `style` of a flowchart keeps it
+as well, since a version that counts draws the style otherwise without it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
@@ -9476,35 +9673,36 @@ the text] [test: a user journey title that ends with U+2028 before a comment
 line at the end of the text] [test: a timeline event that ends with U+2028
 before a comment line at the end of the text] [test: a mindmap node that ends
 with U+2028 before a comment line at the end of the text] [test: a kanban card
-that ends with U+2028 before a comment line at the end of the text] [test: an ER
-entity name that ends with U+2028 before a comment line at the end of the text]
-[test: a treeView node, U+2028, and a comment line at the end of the text]
-[test: a timeline period that ends with U+2028 before a comment line at the end
-of the text] [test: an ER relationship label that ends with U+2028 before a
-comment line at the end of the text] [test: an ER relationship label in quotes,
-U+2028, and a comment line at the end of the text] [test: a treemap title,
-U+2028, a comment line, and a line of whitespace only at the end of the text]
-[test: a class style that ends with U+2028 before a comment line at the end of
-the text] [test: a class style that ends with U+2028 before a comment line and a
-directive line at the end of the text] [test: a class style that ends with
+that ends with U+2028 before a comment line at the end of the text] [test:
+kanban: separator-then-comment-at-end-of-text] [test: an ER entity name that
+ends with U+2028 before a comment line at the end of the text] [test: a treeView
+node, U+2028, and a comment line at the end of the text] [test: a timeline
+period that ends with U+2028 before a comment line at the end of the text]
+[test: an ER relationship label that ends with U+2028 before a comment line at
+the end of the text] [test: an ER relationship label in quotes, U+2028, and a
+comment line at the end of the text] [test: a treemap title, U+2028, a comment
+line, and a line of whitespace only at the end of the text] [test: a class style
+that ends with U+2028 before a comment line at the end of the text] [test: a
+class style that ends with U+2028 before a comment line and a directive line at
+the end of the text] [test: a class style that ends with U+2028 before two
+comment lines and a directive line at the end of the text] [test: a class style
+that ends with U+2028 before a comment line, an empty line, and a statement]
+[test: a flowchart style that ends with U+2028 before a comment line and a
+directive line at the end of the text] [test: a flowchart style that ends with
 U+2028 before two comment lines and a directive line at the end of the text]
-[test: a class style that ends with U+2028 before a comment line, an empty line,
-and a statement] [test: a flowchart style that ends with U+2028 before a comment
-line and a directive line at the end of the text] [test: a flowchart style that
-ends with U+2028 before two comment lines and a directive line at the end of the
-text] [test: a flowchart style that ends with U+2028 before a comment line, an
-empty line, and a statement] [test: a swimlane style that ends with U+2028
-before a comment line at the end of the text] [test: a swimlane style that ends
-with U+2028 before a comment line and a directive line at the end of the text]
-[test: a swimlane style that ends with U+2028 before two comment lines and a
-directive line at the end of the text] [test: a swimlane style that ends with
-U+2028 before a comment line, an empty line, and a statement] [test: a treemap
-classDef that ends with U+2028 before a comment line at the end of the text]
-[test: a treemap classDef that ends with U+2028 before a comment line and a
-directive line at the end of the text] [test: a treemap classDef that ends with
-U+2028 before a comment line, an empty line, and a statement] [test: a treemap
-classDef of the node class that ends with U+2028 before two comment lines and a
-directive line]
+[test: a flowchart style that ends with U+2028 before a comment line, an empty
+line, and a statement] [test: a swimlane style that ends with U+2028 before a
+comment line at the end of the text] [test: a swimlane style that ends with
+U+2028 before a comment line and a directive line at the end of the text] [test:
+a swimlane style that ends with U+2028 before two comment lines and a directive
+line at the end of the text] [test: a swimlane style that ends with U+2028
+before a comment line, an empty line, and a statement] [test: a treemap classDef
+that ends with U+2028 before a comment line at the end of the text] [test: a
+treemap classDef that ends with U+2028 before a comment line and a directive
+line at the end of the text] [test: a treemap classDef that ends with U+2028
+before a comment line, an empty line, and a statement] [test: a treemap classDef
+of the node class that ends with U+2028 before two comment lines and a directive
+line]
 
 In an ER diagram, what else the formatter prints on a statement of such a line,
 as the colors of a style, the words of a relationship, and the quotes of a name
@@ -10131,9 +10329,12 @@ c4/boundary-bodies/empty-beforebody-comment-columns]
 Colon accessibility forms keep trivia line breaks while ordinary exterior tokens
 and standalone trivia use continuation indentation; they stand one level deeper
 than the statement. Own-line directives in description blocks align with the
-body, keeping directive contents and contact unchanged. Native `title` and
-`accDescription` value prefixes, direction-text lines, semicolon protections and
-joining comment regions retain their separate preservation rules.
+body, keeping directive contents and contact unchanged. Own-line directives
+stand one level deeper than the line that opens the description block under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+every line inside a block at that level. Native `title` and `accDescription`
+value prefixes, direction-text lines, semicolon protections and joining comment
+regions retain their separate preservation rules.
 
 [fixture: c4/accessibility-lines/colon-trivia-continuations] [fixture:
 c4/description-blocks/block-directive-lines] [fixture:
@@ -10338,21 +10539,24 @@ agentflow/db-data-block-invalid-yaml]
 
 At/above 50000 normalized UTF-16 units after frontmatter/directive removal,
 retain the complete diagram text and ending. Below it, ordinary layout is
-applied only if its planned measurement stays strictly below 50000. The body
-indentation of
+applied only if its planned measurement stays strictly below 50000. mermaid.js
+keeps a comment-looking line inside a label in a text of 50000 units or fewer
+and removes it from a longer text, which changes the text and the geometry of
+the label: a text of exactly 50000 units keeps it, and one unit more does not.
+The body indentation of
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), taken
-from the indentation of a flowchart, can carry a diagram across that boundary,
-and mermaid.js reads a comment-looking line inside a label differently on the
-two sides of it, which changes the text and the geometry of the label; so the
-complete diagram stays as written at the boundary and where the indentation
-would reach it. This keeps Mermaid's comment-preservation branch stable despite
+from the indentation of a flowchart, can carry a diagram across that limit, so
+the complete diagram stays as written where the indentation would carry it
+there. This keeps Mermaid's comment-preservation branch stable despite
 indentation, final LF, trimming and the host's restored BOM. Frontmatter keeps
 its shared YAML guards; CR/LF and Markdown retain their shared host handling,
 including final code-block-line trimming that can reject a null style.
 
 [fixture: agentflow/default-size-branches/size-preserving-to-fallback-unsafe]
-[fixture: agentflow/default-size-branches/size-below-planned-crossing] [test:
-agentflow Markdown: null style host limitation]
+[fixture: agentflow/default-size-branches/size-below-planned-crossing] [corpus
+fixture: agentflow/comment-default-size-equal] [corpus fixture:
+agentflow/comment-default-size-above-crlf] [test: agentflow Markdown: null style
+host limitation]
 
 ## Usecase native syntax and authored values
 
@@ -11164,11 +11368,16 @@ and drawn from the tree they say what mermaid.js reads. Light strokes, two
 dashes and four-column cells give one form to branches and guides that are
 already being drawn anew; keeping only authored weights would mix two ways of
 drawing. Mixed or prefixed roots all receive root branches; otherwise roots and
-first-generation branches start at column one. This deliberately replaces
-misleading source columns, sibling marks, heavy strokes and dash counts with the
-tree Mermaid reads. Nodes sharing a physical line also split in source order and
-receive their branches from that tree. Swapping two quoted nodes on one physical
-line in box mode changes the drawing in 11.17.2, 12.0.0, and 12.3.0.
+first-generation branches start at column one, since some of the versions that
+count reject a root that stands one level in (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+This deliberately replaces misleading source columns, sibling marks, heavy
+strokes and dash counts with the tree Mermaid reads. Nodes sharing a physical
+line also split in source order and receive their branches from that tree.
+Swapping two quoted nodes on one physical line in box mode changes the drawing
+in 11.17.2, 12.0.0, and 12.3.0.
+
+[fixture: treeview/modes/box-root-and-first-branch-column-one]
 
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
