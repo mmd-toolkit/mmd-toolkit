@@ -148,6 +148,9 @@ Prettier は、呼び出しの `(` の前にも、添字の `[` の前にも空�
 アイコンの `(` の前に隠れた形があるとき、その後の隙間を保ちます。
 `service a  %%{!x}%%  (cloud)[A]` で `(` を隠れた形に接すると、
 対象にするどの版でも、node がラベル `A` のない図になるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: architecture/global-directives/global-both-separated]
 [fixture: architecture/declaration-spacing/icon-hidden-form-gap-kept]
@@ -189,8 +192,7 @@ architecture-beta
 Prettier は `[G]in p` を `[G] in p`、`a  in   b` を `a in b` と印字し、
 2 つのものの間の印は、どれも前後に空白を 1 個ずつ置きます。
 親を解決するために宣言を移動したり、所属を本文の入れ子へ変えたりしません。
-`group` の宣言とその親 `group` の宣言の入れ替えは、
-対象にするどの版でも拒否されます。
+`group` の宣言とその親 `group` の宣言の入れ替えは、拒否されます。
 
 [fixture: architecture/parent-references/group-parent]
 
@@ -576,6 +578,9 @@ architecture-beta
 書かれたまま残します。
 隠れた形にコロンが接する形（`a %%{!x}%%:R`）は、
 対象にするどの版でも拒否されるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: architecture/port-colons/port-colons-tight]
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
@@ -721,10 +726,7 @@ Prettier が CSS の `margin: 1px    2px;` を印字すると、
 `margin: 1px 2px;` になるのと同じです。
 `a   b` と、`a`、タブ、`b` は `a b` と印字されます。
 列揃え、構成要素の並べ替え、繰り返す制約の統合、折り返しはしません。
-整列制約の 2 つの構成要素を入れ替えると、対象にする版の一部で SVG が変わります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+整列制約の 2 つの構成要素を入れ替えると、SVG が変わります。
 作者が書いた順序を変えず、可視の改行を加えずに隙間を統一します。
 
 [fixture: architecture/alignment/alignment-row-and-column]
@@ -2912,12 +2914,9 @@ architecture-beta
 ### Multiline values
 
 `printWidth` で折り返しません。
-通常の部品間の可視 LF は、対象にするどの版も拒否します。
+通常の部品間の可視 LF は、mermaid.js は拒否します。
 文字アイコンの物理行は書かれたまま残します。
-ラベルの物理行をつなぐと、対象にする版の一部で描画が変わります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+ラベルの物理行をつなぐと、描画が変わります。
 作者が書いたラベルと文字アイコンの物理行、継続列と内部空行を保ちます。
 説明本文は前述の共有の字下げを使います。
 
@@ -3002,8 +3001,7 @@ architecture-beta
 ### Global directives
 
 `Root` ディレクティブの内容・順序・所有位置を保ちます。
-同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、
-対象にするどの版でも図が変わります。
+同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 元は同じ行にあった単位を別の行へ分けるときは、
@@ -3163,7 +3161,7 @@ body}%%
 共有の消費済み LF と閉じの余白の規則を使います。
 これらの境界が次の文の可視 EOL を決めるためです。
 閉じの余白がない文末の後置部分は、次の文までに予備の LF が1個必要です。
-この予備の LF を除いた形は、対象にするどの版でも拒否されます。
+この予備の LF を除いた形は、拒否されます。
 EOF も文を終えます。
 `service following` の前の `service space_suffix%%{}%%` に続く空白は、
 対象にする版の mermaid.js はすべて、
@@ -3447,16 +3445,10 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 選択されたセミコロン、2 回の走査、style・classDef の条件を満たす語、
 条件を満たさない語、entity を保ちます。
 選択されたセミコロンを削除したり、条件を満たす語を動かしたりすると、
-対象にする版の一部で図が変わるためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+図が変わるためです。
 値の物理行は書かれたまま残します。
-大域的な除去で結合する条件を満たす語は、
-動かすと対象にする版の一部で図が変わるため、そのまま残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+大域的な除去で結合する条件を満たす語は、動かすと図が変わるため、
+そのまま残します。
 
 [fixture: architecture/semicolons/native-service-value]
 
@@ -3619,21 +3611,13 @@ architecture-beta
 すべての文、参照、整列指定の構成要素、繰り返す辺・制約、
 空の代入を原文順に保ちます。
 Db から木を再構成したり、公開順に宣言を並べたりしません。
-`junction` と `service` の 2 つの宣言を入れ替えると、
-対象にする版の一部で図が変わります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 2 つの `group` 宣言、2 つの `service` 宣言、2 つの `junction` 宣言、
-または辺の 2 つの端点参照を入れ替えると、対象にするどの版でも SVG が変わります。
-2 つの辺を入れ替えると、対象にするどの版でも図が変わります。
-整列指定の 2 つの構成要素を入れ替えると、対象にする版の一部で SVG が変わります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+または辺の 2 つの端点参照を入れ替えると、SVG が変わります。
+2 つの辺を入れ替えると、図が変わります。
+整列指定の 2 つの構成要素を入れ替えると、SVG が変わります。
 2 つの `accTitle` 行、2 つの `accDescr` 行、
 または 2 つの `accDescr` ブロックを入れ替えると、
-対象にするどの版でもアクセシビリティのテキストが変わります。
+アクセシビリティのテキストが変わります。
 空の代入の削除は最終値を変え得ます。
 数値に見える ID も書かれた文字のままです。
 

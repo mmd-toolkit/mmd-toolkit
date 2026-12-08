@@ -669,10 +669,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 行の規則が無視しないスタイル末尾の `;` は、スタイルの文字です。
-削除すると対象にする版の一部で SVG が変わるので、残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+削除すると SVG が変わるので、残します。
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1277,8 +1274,8 @@ requirementDiagram
 コロンとテキストの間でも、改行を残し、コメントと後ろの行を 1 段深く置きます。
 コメントは行の終わりまでを取るので、その後ろは次の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します。
-数える版のすべてで、`accTitle: %% c T` の題は `%% c T` になり、
-`accTitle %% c : T`、`accTitle %% c` の次の行に `: T`、
+`accTitle: %% c T` の題は `%% c T` になり、`accTitle %% c : T`、
+`accTitle %% c` の次の行に `: T`、
 `accTitle: %% c` の次の行に `T` を置いた形は拒否されます。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が `accTitle: text`
@@ -1511,10 +1508,7 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 行の規則が無視しないセミコロンは、スタイルの文字として、
 `classDef c fill:red;` と `style r fill:red;` に残します。
-削除すると対象にする版の一部で SVG が変わるためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+削除すると SVG が変わるためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -2180,6 +2174,9 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 行を終える改行を取り除く所では、引用符を保ちます。
 その行は次の行と合わせて読まれるので、書かれたまま印字します。
 引用符を外すと、対象にするどの版もその形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: U+2028 and a comment after the target in quotes of a relationship, with a statement after the comment]
 [test: U+2028 and a comment after a value in quotes, with a statement after the comment]

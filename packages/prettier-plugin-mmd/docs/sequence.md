@@ -459,11 +459,7 @@ mermaid.js takes the whole text as the name of the box.
 whitespace-between-tokens/box-text-runs-collapsed]
 
 The data block of a participant, `@{ ... }`, touches its id, also where a
-no-break space, an ideographic space or a byte order mark stood between them:
-some of the versions that count reject `participant A` followed by a no-break
-space and `@{ "type": "queue" }`, but accept `participant A@{ "type": "queue" }`
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+no-break space, an ideographic space or a byte order mark stood between them.
 
 [test: no-break space between the id of a participant and its data block] [test:
 byte order mark between the id of a participant and its data block] [test:
@@ -828,8 +824,8 @@ arrow-spacing/touching-beside-directive]
 
 A line break in the gap is joined as in
 [Multi-line statements](#multi-line-statements), and the whitespace goes with
-it; a comment line keeps the lines, since every version that counts rejects
-`A ->> + %% c` followed by `B: a` on the next line.
+it; a comment line keeps the lines, since mermaid.js rejects `A ->> + %% c`
+followed by `B: a` on the next line.
 
 [fixture: arrow-spacing/touching-over-line-breaks-joined] [fixture:
 arrow-spacing/touching-with-comment-line-kept]
@@ -924,9 +920,11 @@ and one or two digits, which must be followed by whitespace or `%%`; and
 rejected, and `title ->> B: x` is a title, while `1->>2: x` and `title->>B: x`
 are messages. Ids such as `1a`, `1.234`, or `titles` are spaced as any other.
 Every version that counts rejects `1 ->> 2: x` and `1 ->>2: x`, and draws
-another figure for `title ->> B: x` and `title ->>B: x`, which are titles. A
-space after the arrow alone, as in `1->> 2: x` and `title->> B: x`, is accepted
-and drawn the same by every version that counts, and it is not printed (see
+another figure for `title ->> B: x` and `title ->>B: x`, which are titles (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A space after the arrow alone, as in `1->> 2: x` and `title->> B: x`, is
+accepted and drawn the same by every version that counts, and it is not printed
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The arrow cannot have the space before it, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
@@ -1178,9 +1176,7 @@ source, including the text's indentation (see
 [Multi-line statements](#multi-line-statements)). The comment line is removed
 before mermaid.js reads the text, so the line after it is the title; printed
 after the one space, the comment would stand on the line of the keyword, and the
-next line would be read as a statement, which is rejected by every version that
-counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+next line would be read as a statement, which is rejected by mermaid.js.
 
 [fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
 
@@ -1344,7 +1340,8 @@ while the statements stand on one line: on a line of its own, the message has no
 trigger, and mermaid.js reads `#a;` as an entity of its text. So the line stays
 together, with the `;`, whether or not whitespace follows it, and the same holds
 for a `loop` header, since moving the header to a line of its own changes the
-drawing in every version that counts.
+drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
@@ -1625,8 +1622,10 @@ statements-one-per-line/else-touching-description-block-with-trigger-entity]
 `links A: {…} #a;` stays on one line with the trigger in the same way as a
 message does: moving it to a line of its own changes the SVG in every version
 that counts, since the popup menu with the link of the participant is no longer
-drawn. So does a `participant` with a data block and `as`, whose drawing changes
-in some of the versions that count when it moves to a line of its own
+drawn (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+So does a `participant` with a data block and `as`, whose drawing changes in
+some of the versions that count when it moves to a line of its own
 (`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`) (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `details A: https://example.com #a;` and `properties A: {…} #a;` also stay on
@@ -1685,8 +1684,7 @@ characters as escapes too (see
 - At the end of the text of a `box`, after the whitespace that may stand before
   them. A box whose text holds such a character has the fill `transparent` in
   the Db, and without it `box red` has the fill `red`; the fill of the drawing
-  differs in every version that counts. Rule 1 names no mark for the end of a
-  text of a `box`, so
+  differs. Rule 1 names no mark for the end of a text of a `box`, so
   [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
   decides, as [journey](./journey.md#line-separators) at the end of a title, and
   [timeline](./timeline.md#line-separators) at the end of a title and of the
@@ -1705,9 +1703,9 @@ characters as escapes too (see
   diagram comment goes on past such a comment line to the next line, so a line
   break in place of the character would turn the text after it into a statement,
   and a space would keep the comment line in the text before it: `A->>B: x`,
-  U+2028, `%% c`, a line break, and `C->>D: y` are one message, and every
-  version that counts draws another figure when a space or a line break stands
-  in place of the U+2028.
+  U+2028, `%% c`, a line break, and `C->>D: y` are one message, and mermaid.js
+  draws another figure when a space or a line break stands in place of the
+  U+2028.
 
   [corpus fixture: sequence/lex-hash-comment-across-comment-line]
 
@@ -1718,16 +1716,13 @@ characters as escapes too (see
   indentation and without formatting the whitespace between them (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
   The line after the comment line takes no indentation: mermaid.js reads it into
-  the text of the message, which is drawn with a wider gap in every version that
-  counts (see
-  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-  A `#` comment is no comment line: it joins no line. U+2028 or U+2029 before it
-  is printed as one space, like the spaces and tabs before a comment after a
-  statement (see [Comments](#comments)), except after the units below, where
-  mermaid.js reads the character, or the character and the `#` with what
-  follows, as part of the unit, and the character stays as written
-  (`autonumber 5`, U+2028 or U+2029, and a `#` comment is rejected by every
-  version of mermaid.js that counts and is not formatted):
+  the text of the message, which is drawn with a wider gap. A `#` comment is no
+  comment line: it joins no line. U+2028 or U+2029 before it is printed as one
+  space, like the spaces and tabs before a comment after a statement (see
+  [Comments](#comments)), except after the units below, where mermaid.js reads
+  the character, or the character and the `#` with what follows, as part of the
+  unit, and the character stays as written (`autonumber 5`, U+2028 or U+2029,
+  and a `#` comment is rejected by mermaid.js and is not formatted):
 
   - The id of a `participant` or an `actor`, also after `create`, that has no
     alias and no data block, and of a `destroy`, an `activate`, and a
@@ -1736,8 +1731,7 @@ characters as escapes too (see
     the value.
   - A `title`, and a `box` that has a text: the text holds the character. The
     character at the end of a title stays as written; in the color text of a box
-    it stays as written because replacing it with a space changes the drawing in
-    every version that counts.
+    it stays as written because replacing it with a space changes the drawing.
 
   [test: a `#` comment after U+2028, which joins no lines] [test: a `%%` comment
   line after U+2028, which joins the next line] [test: a `%%` comment line after
@@ -2067,9 +2061,9 @@ multi-line-statements/autonumber-comment-continuation] [fixture:
 multi-line-statements/autonumber-directive-continuation]
 
 A title with trivia between its keyword and text keeps its complete source,
-since its text includes indentation. Joining regions also stay as written: every
-version that counts accepts `accDescr`, U+2028, `%% c`, a line break, and
-`{ D }`, but rejects the same text with a space in place of U+2028 (see
+since its text includes indentation. Joining regions also stay as written:
+mermaid.js accepts `accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but
+rejects the same text with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A message that a comment line after U+2028 joins to the next line stays as
 written, for the reason that [Line separators](#line-separators) gives. A line
@@ -2162,7 +2156,7 @@ and its body lines stand one level inside the statement as in a closed block; no
 this level: mermaid.js reads these lines without their indentation, so they are
 lines inside a block, one level deeper than the line that opens it. An
 unfinished description block receives no `}` because closing it changes the
-accessible text in every version that counts, even when its body contains text.
+accessible text, even when its body contains text.
 
 [corpus fixture: sequence/db-acc-descr-block-unclosed] [corpus fixture:
 sequence/db-acc-descr-block-after-message]
@@ -2220,9 +2214,7 @@ multi-line-values/data-zero-width-kept]
 Comments, directives, blank lines and empty description blocks around the data
 keep their own rules. CRLF and CR follow `endOfLine`; Unicode separators inside
 values remain characters: with a line feed in the place of the U+2028 in
-`participant A@{ "type":`, U+2028, `"queue" }`, some of the versions that count
-reject the block (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`participant A@{ "type":`, U+2028, `"queue" }`, mermaid.js rejects the block.
 
 [fixture: multi-line-values/data-surrounding-trivia] [test: data blocks:
 sequence U+2028] [test: data blocks: sequence U+2028 between a key and its
@@ -2334,7 +2326,7 @@ because changing it would change the diagram or the input would be rejected:
 The case of the keywords that the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 does not list stays as written; changing the case of the header keyword
-`sequenceDiagram` is rejected in every version that counts. The space before a
-comment is given by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-as described in [Comments](#comments). A comment that touches stays touching.
-After `autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.
+`sequenceDiagram` is rejected. The space before a comment is given by
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as described in
+[Comments](#comments). A comment that touches stays touching. After
+`autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.

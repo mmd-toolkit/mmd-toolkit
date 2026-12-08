@@ -4,7 +4,7 @@ Japanese version: [agentflow.ja.md](./agentflow.ja.md)
 
 These rules format `agentflow-beta` from its written AST. They keep the
 specified reading, occurrence order and embedded source. These swaps change the
-drawing in every version that counts:
+drawing:
 
 - swapping two top-level node statements
 - swapping two top-level link statements
@@ -17,13 +17,12 @@ drawing in every version that counts:
 
 Swapping two top-level `style` statements that set the same property of one
 node, or two top-level `classDef` statements of one class that set the same
-property, changes the drawing in every version that counts. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts. Shared flowchart rules are linked
-with their reasons; the differences below belong to Agentflow. Inputs are shown
-as escaped JSON strings so missing final newlines and padding stay visible.
-Output blocks copy the fixed fixtures. Unicode/control cases use escaped test
-strings.
+property, changes the drawing. Swapping two `accTitle` lines, two `accDescr`
+lines, or two `accDescr` blocks changes the accessible text. Shared flowchart
+rules are linked with their reasons; the differences below belong to Agentflow.
+Inputs are shown as escaped JSON strings so missing final newlines and padding
+stay visible. Output blocks copy the fixed fixtures. Unicode/control cases use
+escaped test strings.
 
 [fixture: single-space-gaps/same-property-style-statements] [fixture:
 single-space-gaps/same-property-classdef-statements]
@@ -104,11 +103,11 @@ level of its opener, as Prettier prints the lines inside a block. Give
 connectors no body. `useTabs` uses one tab per level. Agentflow uses the shared
 significant indentation width: even with `tabWidth: 0`, each body step is at
 least one space. Indented lines such as `accTitle: direction LR` are direction
-statements; moving them to column one changes the accessible text in every
-version that counts, with either layout. Style-prefixed direction lines keep
-their indentation: every version that counts rejects `style A direction LR` at
-column one, with either layout. Non-direction lines whose reading depends on
-their columns keep their written indentation under Direction.
+statements; moving them to column one changes the accessible text, with either
+layout. Style-prefixed direction lines keep their indentation: mermaid.js
+rejects `style A direction LR` at column one, with either layout. Non-direction
+lines whose reading depends on their columns keep their written indentation
+under Direction.
 
 [fixture: indentation/indent-direction-unsafe] [fixture:
 indentation/indent-nested] [fixture: indentation/indent-tabs] [fixture:
@@ -134,7 +133,7 @@ Reuse flowchart [Indentation](./flowchart.md#indentation) and
 [Statements one per line](./flowchart.md#statements-one-per-line): an opening,
 body and closing line, as in the other diagram types. Keep named and unnamed
 flows, globals, empty and mixed nested bodies, and statement order. These swaps
-inside one `flow` change the drawing in every version that counts:
+inside one `flow` change the drawing:
 
 - swapping two node statements
 - swapping two link statements
@@ -148,13 +147,12 @@ inside one `flow` change the drawing in every version that counts:
 
 Swapping two `style` statements that set the same property of one node, or two
 `classDef` statements of one class that set the same property, inside one `flow`
-changes the drawing in every version that counts. Swapping two `accTitle` lines,
-two `accDescr` lines, or two `accDescr` blocks inside one `flow` changes the
-accessible text in every version that counts. Globals affect membership despite
-emitting no container, so they remain blocks. Never manufacture a name or data.
-Agentflow end/global consume only ASCII spaces/tabs; they do not absorb LF into
-a name. A semicolon after end is a separate EmptyStatement at the containing
-depth.
+changes the drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two
+`accDescr` blocks inside one `flow` changes the accessible text. Globals affect
+membership despite emitting no container, so they remain blocks. Never
+manufacture a name or data. Agentflow end/global consume only ASCII spaces/tabs;
+they do not absorb LF into a name. A semicolon after end is a separate
+EmptyStatement at the containing depth.
 
 [fixture: containers/containers-empty] [fixture: containers/containers-one-line]
 [fixture: containers/end-name-not-greedy] [fixture:
@@ -224,8 +222,7 @@ A name of several parts, with an erased `click` or an empty string in it, is
 kept as written from its first part to its last, the whitespace before the title
 included, as under the rules below. After `click`, that whitespace ends the
 click id, so changing `flow F click [T]` to `flow F click[T]` changes the
-drawing in every version that counts; after an empty string, the name stays as
-written.
+drawing; after an empty string, the name stays as written.
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
@@ -248,7 +245,9 @@ whether it holds whitespace, as in flowchart. Without the space, the title of
 the flow changes: `flow style: [#x;]` and `flow style:[#x;]` are drawn
 differently in every version that counts, and so are the same two spellings of a
 `connector` that a statement follows (see
-[Semicolons](./flowchart.md#semicolons) for the line rule that reads the `;`).
+[Semicolons](./flowchart.md#semicolons) for the line rule that reads the `;`,
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
@@ -497,9 +496,10 @@ ignores at the end of a comment. `flow Front#fin ;  %%{x}%%` is printed
 and one or more word characters forms the entity wherever the `#` stands
 (`Fr#ont`, `F#r#ont`, `Front #fin`, `Front#38`), in a connector heading, and in
 a flow in a flow. The whitespace before the `;` is printed as written, a tab
-included, since removing it is rejected in every version that counts. Where a
-comment follows the `;`, or nothing does, the printer drops the `;` and the
-whitespace before it, as it does after any name: `flow Front#fin ;  %% c` is
+included, since removing it is rejected in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where a comment follows the `;`, or nothing does, the printer drops the `;` and
+the whitespace before it, as it does after any name: `flow Front#fin ;  %% c` is
 printed `flow Front#fin %% c`. The statement-ending semicolon follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as in
 [flowchart](./flowchart.md#semicolons), and
@@ -605,16 +605,18 @@ names-and-headings/directive-after-erased-string]
 After name text read as a click id, exactly one whitespace character ends that
 reading. Keep that character, including a tab or LF: removing it at the end of a
 click-id name line changes the drawing in every version that counts, with either
-layout. Before a title, removing it changes the drawing in every version that
-counts with the default layout `elk`, and each version rejects the changed form
-with the layout `dagre`; before data, every version that counts rejects the
-changed form, with either layout; before a following statement, including one
-after a `;` that becomes a line break, removing it changes the drawing in every
-version that counts, with either layout. Drop a space or tab where nothing
-follows it but whitespace, line breaks, and separators: the text then ends the
-id, as at EOF without the character, and the Db and the figure are the same.
-When only whitespace, line breaks, and separators follow a click id, its exit
-space or tab ends the printed line, so
+layout (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Before a title, removing it changes the drawing with the default layout `elk`,
+and mermaid.js rejects the changed form with the layout `dagre`; before data,
+mermaid.js rejects the changed form, with either layout; before a following
+statement, including one after a `;` that becomes a line break, removing it
+changes the drawing in every version that counts, with either layout (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Drop a space or tab where nothing follows it but whitespace, line breaks, and
+separators: the text then ends the id, as at EOF without the character, and the
+Db and the figure are the same. When only whitespace, line breaks, and
+separators follow a click id, its exit space or tab ends the printed line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes it. A `;`
 that the line rule ignores leaves no following text for this decision.
 
@@ -717,10 +719,10 @@ expected can reject. Tabs used as that character remain tabs. Preserve
 first-style leading whitespace even across directives, empty style-list items,
 escaped classDef commas, order and repetition. Swapping two styles that set the
 same property in a `style` list, in a `classDef` list, in a numbered `linkStyle`
-list, or in a `linkStyle default` list changes the drawing in every version that
-counts. The first-style whitespace does not collapse as in flowchart. Each style
-has no whitespace before its first `:` and one space after it where the value is
-not empty. The colon gives a style its value, so
+list, or in a `linkStyle default` list changes the drawing. The first-style
+whitespace does not collapse as in flowchart. Each style has no whitespace
+before its first `:` and one space after it where the value is not empty. The
+colon gives a style its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it no space
 before and one after, as Prettier prints `fill :#f00` in CSS as `fill: #f00;`.
 The `,` between styles has no whitespace before it and one space after it:
@@ -762,7 +764,8 @@ single-space-gaps/link-style-fill-opacity-after-comma-kept]
 
 A `linkStyle`, with link numbers or `default`, keeps it for a style that starts
 with `stroke:` too, since adding a space before `stroke:` changes the SVG in
-every version that counts where the look is `handDrawn`.
+every version that counts where the look is `handDrawn` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: single-space-gaps/link-style-stroke-after-comma-kept]
 
@@ -817,9 +820,9 @@ stands after it, a run of whitespace becoming its first character, as in
 
 In a `classDef` a `,` after a backslash is part of its style, and a space
 between the backslash and the `,` stays, since taking it away changes the
-drawing in every version that counts; in a `style` and a `linkStyle` the `,`
-ends a style whatever stands before it. A space after a backslash before the `:`
-stays as well, and the whitespace after that space goes, as in
+drawing; in a `style` and a `linkStyle` the `,` ends a style whatever stands
+before it. A space after a backslash before the `:` stays as well, and the
+whitespace after that space goes, as in
 [flowchart](./flowchart.md#whitespace-between-tokens).
 
 [fixture: single-space-gaps/style-escaped-space-before-comma] [fixture:
@@ -888,11 +891,11 @@ One exterior space stands on each side of an arrow, as
 mark between two things (Prettier prints `x = a+b` as `x = a + b;`). An edge id
 touches its @ and arrow. Keep directive touching and exact dash/dot counts,
 including counts beyond the Db cap. Below the cap, shortening or lengthening an
-arrow changes the drawing in every version that counts with the layout `dagre`
-(`A---->B` printed as `A --> B`); beyond the cap an arrow is not shortened.
-Agentflow has only sequence `-->`, failure `--x`, and reference `-.-`, with
-their extensions. Reference length counts dots. A following x may be vertex
-text; no unsupported arrow family is introduced.
+arrow changes the drawing with the layout `dagre` (`A---->B` printed as
+`A --> B`); beyond the cap an arrow is not shortened. Agentflow has only
+sequence `-->`, failure `--x`, and reference `-.-`, with their extensions.
+Reference length counts dots. A following x may be vertex text; no unsupported
+arrow family is introduced.
 
 [fixture: arrows/arrow-cap-spelling] [fixture:
 arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths] [fixture:
@@ -951,7 +954,8 @@ Any other label keeps the pipe/split form it is written in, since split text can
 contain a pipe, a label with a `|` or a `%%`, a string, and a Markdown label
 cannot be printed between the arrows, a label of blanks only is rejected between
 the arrows in every version that counts, and only the arrows `-->` and `--x` can
-have a label between two arrows.
+have a label between two arrows (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: edge-labels/blank-pipe-label-kept]
 
@@ -1041,10 +1045,9 @@ Reuse [Label inner whitespace](./flowchart.md#label-inner-whitespace) for the
 rest: internal and quoted/markdown label text stays, and a label of spaces and
 tabs only is printed as one space. A run of spaces inside a quoted label stays:
 mermaid.js holds it in the text of the vertex, and a label long enough to wrap
-is drawn with the run wider than one space in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep one leading/trailing space for slash, backslash, dash, quote characters,
-and when `@` in the first word would make it read as an edge id (see
+is drawn with the run wider than one space. Keep one leading/trailing space for
+slash, backslash, dash, quote characters, and when `@` in the first word would
+make it read as an edge id (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace));
 put no space before slanted ?]/=] closers. For a slash label, `A[ /x/ ]` keeps
 its spaces, since every version of mermaid.js that counts reads `A[/x/]` as a
@@ -1468,9 +1471,11 @@ after the inner `end` of nested flows, before a statement and the last `end`]
 Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
 `direction`: replacing the separating semicolon with a line break changes the
-drawing in every version that counts. Keep a style statement whose final style
-is empty together with following empty description blocks that start on its
-line.
+drawing or gives a text that mermaid.js rejects. Every version that counts
+rejects `call` and `B` on lines of their own (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep a style statement whose final style is empty together with following empty
+description blocks that start on its line.
 
 [fixture: kept-lines/word-separator-kept] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]
@@ -1478,9 +1483,9 @@ agentflow/gram-empty-description-splits-interpolate-spaces]
 A semicolon that terminates an unclosed directive stays where written. Keep
 complete values and comments when they cross a kept line, and keep U+2028/U+2029
 where they delimit the text on which the semicolon rule operates, since
-replacing U+2028 with a space changes the drawing in every version that counts.
-Agentflow's `end` and `global` do not consume LF, and its real comments need
-none of flowchart's handling of percent text read as a vertex.
+replacing U+2028 with a space changes the drawing. Agentflow's `end` and
+`global` do not consume LF, and its real comments need none of flowchart's
+handling of percent text read as a vertex.
 
 [fixture: kept-lines/open-directive-semicolon] [corpus fixture:
 agentflow/lex-style-trigger-ls-segment]
@@ -1505,11 +1510,10 @@ blanks, including inside flows/globals.
 prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. Preserve blanks inside values, metadata and
 directives. An empty line inside a quoted label stays as written because
-removing it changes the drawing in every version that counts, with either
-layout. The empty lines inside a metadata block and inside a directive change
-nothing that is drawn. Agentflow comments leave LF and do not consume following
-blanks; no blank-line-pairing divergence applies. Default size branches override
-ordinary blank layout.
+removing it changes the drawing, with either layout. The empty lines inside a
+metadata block and inside a directive change nothing that is drawn. Agentflow
+comments leave LF and do not consume following blanks; no blank-line-pairing
+divergence applies. Default size branches override ordinary blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
 
@@ -1718,12 +1722,14 @@ direction/direction-lowercase-value] [fixture: direction/direction-title-column]
 Keep the source columns of non-direction lines when indentation would make
 `direction` followed by whitespace and `TB`, `BT`, `RL`, `LR` or `TD` a
 direction statement, since indenting `accDescr: direction TD` changes the
-accessible text in every version that counts. Check this text after directive
-removal and after joining an accessibility keyword to its next-line value;
-lowercase lookalikes do not qualify. Conversely, actual direction statements
-retain a positive body step at `tabWidth: 0`, since removing this step before a
-direction statement with a style prefix is rejected in every version that
-counts.
+accessible text in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Check this text after directive removal and after joining an accessibility
+keyword to its next-line value; lowercase lookalikes do not qualify. Conversely,
+actual direction statements retain a positive body step at `tabWidth: 0`, since
+removing this step before a direction statement with a style prefix is rejected
+in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: direction/planned-title-direction] [fixture:
 direction/planned-description-direction] [fixture:
@@ -1746,8 +1752,10 @@ a U+2029 and a comment line]
 This includes a line that stays as written because an ignored `;` stands next to
 another `;`: `accDescr {style:#x} direction LR;;` stays at the first column,
 also in a `flow`, since indenting it changes the accessible text in every
-version that counts. Without the `;`, or with only one, the description and the
-direction move to lines of their own, following
+version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Without the `;`, or with only one, the description and the direction move to
+lines of their own, following
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [flowchart](./flowchart.md#statements-one-per-line),
 [state](./state.md#statements-one-per-line), and
@@ -1852,7 +1860,9 @@ same `useTabs` step; both options keep the exceptions. Zero indentation would
 change what mermaid.js reads. A line that is a direction statement when it is
 indented, such as `accTitle: direction LR` or `accDescr: direction LR`, is the
 title or the description of the figure at the first column, and
-`style A fill:red direction LR` is rejected there, in every version that counts.
+`style A fill:red direction LR` is rejected there, in every version that counts
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 So the minimum stays whatever `tabWidth` says (see [Direction](#direction)).
 
 [fixture: accessibility/zero-width] [fixture: accessibility/tabs] [fixture:
@@ -1865,13 +1875,13 @@ flowchart rule, for the same reasons. Prettier prints a key colon touching its
 key with one ASCII space after it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form to
 accepted exterior gaps beside an accessibility colon. Internal NBSP, U+2028 and
-U+2029 stay because replacing them with spaces changes the accessible text in
-every version that counts, with either layout, including beside a retained
-semicolon: the title of `accTitle : one`, a no-break space, `;`, U+2028, and
-`two` is drawn with the no-break space, and with a space in its place it is
-another title. U+2028 and U+2029 also delimit the text read by the semicolon
-rule, as [Kept lines](./agentflow.md#kept-lines) describes. These cases use
-escaped tests.
+U+2029 stay because replacing them with spaces changes the accessible text, with
+either layout, including beside a retained semicolon: the title of
+`accTitle : one`, a no-break space, `;`, U+2028, and `two` is drawn with the
+no-break space, and with a space in its place it is another title. U+2028 and
+U+2029 also delimit the text read by the semicolon rule, as
+[Kept lines](./agentflow.md#kept-lines) describes. These cases use escaped
+tests.
 
 [corpus fixture: agentflow/lex-acctitle-u2028] [corpus fixture:
 agentflow/lex-accdescr-u2029] [corpus fixture:
@@ -1957,9 +1967,9 @@ The same empty-block and closer rules apply with the minimum body step at
 
 Keep unclosed block contents and EOF ending as written, without adding a brace
 or newline. An unclosed description block stays open because adding `}` changes
-the accessible text in every version that counts, with either layout. Unlike
-flowchart, comment-looking description lines are real values; their indentation
-follows the same block-context rule. In a closed top-level description block,
+the accessible text, with either layout. Unlike flowchart, comment-looking
+description lines are real values; their indentation follows the same
+block-context rule. In a closed top-level description block,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these text lines
 one level deeper than the line that opens it, as Prettier prints the lines
 inside a block. Closed empty descriptions stay separate statements where the
@@ -2075,10 +2085,10 @@ Keep those raw value lines, including LS/PS/VT/FF/NBSP, and never align an
 opaque data closer as an accessibility closer. mermaid.js keeps those later
 blank lines, and the spaces that start the line after them, in the text of the
 vertex: the label `"a}  \n\n  b"`, written with escapes, has the text
-`a}\n\n  b`. Removing those blank lines changes the drawing in every version
-that counts, with either layout; the spaces that start the following line stay
-as written. A U+2028 inside a quoted label stays as written: replacing it with a
-line feed changes the drawing in every version that counts, with either layout.
+`a}\n\n  b`. Removing those blank lines changes the drawing, with either layout;
+the spaces that start the following line stay as written. A U+2028 inside a
+quoted label stays as written: replacing it with a line feed changes the
+drawing, with either layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [corpus fixture:
 agentflow/lex-quoted-u2028]
@@ -2113,13 +2123,12 @@ block on one line whose line is wider than `printWidth` prints on lines under
 the conditions of [Metadata blocks](#metadata-blocks), a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form); keep
 explicit split statements, repetitions and source order, with repeated edges
-kept because every version that counts of this diagram type draws two edges for
-two `A --> B` statements, and deleting either leaves only one. Agentflow
-routing, generated ids and completion-order containers make that order
-observable. Swapping two link statements, two node declaration or update
-statements, or two `flow` blocks changes the drawing in every version that
-counts. Domain shapes, numeric/prototype operands, entities, HTML and
-diagnostic-related spelling remain authored even when a Db-normalized
+kept because mermaid.js draws two edges for two `A --> B` statements, and
+deleting either leaves only one. Agentflow routing, generated ids and
+completion-order containers make that order observable. Swapping two link
+statements, two node declaration or update statements, or two `flow` blocks
+changes the drawing. Domain shapes, numeric/prototype operands, entities, HTML
+and diagnostic-related spelling remain authored even when a Db-normalized
 alternative exists.
 
 [fixture: chains-and-line-wrapping/long-chain] [fixture:
@@ -2252,7 +2261,8 @@ mermaid.js write them, 17 and 2 times without quotes and never in quotes (see
 `flow my-team`, and `connector "Join"` is printed `connector Join`. A name that
 is more than one label (`connector I "" J`) stays as written, and so does a name
 that ends with `direction`, since removing its quotes is rejected in every
-version that counts (`flow "xdirection"` followed by a line `TB --> B`).
+version that counts (`flow "xdirection"` followed by a line `TB --> B`; see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: quotes/names-next-to-a-direction-line]
 
@@ -2530,11 +2540,11 @@ call parentheses belongs to its name. Normalize the harmless first click-keyword
 gap; keep the id/list/value suffix and multiline columns, including href/call
 presence, targets, punctuation/numeric/prototype ids, holes, URL/tooltip
 whitespace and a second call supplying arguments. A tooltip keeps its internal
-runs of whitespace. A callback and a tooltip that touch stay touching: in every
-version that counts, `click A cb"tip"` is a callback named `cb"tip"` with no
-tooltip, so a click calls the function `cb"tip"` and the SVG has no `title`
-attribute, where `click A cb "tip"`, in the versions and the layouts that draw
-it, calls `cb` and has `title="tip"`. Agentflow retains each erased click/empty
+runs of whitespace. A callback and a tooltip that touch stay touching:
+`click A cb"tip"` is a callback named `cb"tip"` with no tooltip, so a click
+calls the function `cb"tip"` and the SVG has no `title` attribute, where
+`click A cb "tip"`, in the versions and the layouts that draw it, calls `cb` and
+has `title="tip"`. Agentflow retains each erased click/empty
 description/string/markdown/call in textBeforeUrl/textBeforeTooltip with its
 exact source gaps, including either side of href. It has no prefix field before
 a callback name or target. The single whitespace characters required before
@@ -2583,10 +2593,10 @@ mermaid.js reads both spellings as the same call. The parentheses follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which gives them no
 space inside, as Prettier prints `f( )` as `f();`. `f ()`, with whitespace
 before the `(`, stays, because the name takes that whitespace. The space belongs
-to the callback name: a click on `f ()` calls `window["f "]` in every version
-that counts, so removing it, as Prettier prints JavaScript `f ()` as `f();`,
-would call another function. The whitespace after the `)` stays written, since
-one more whitespace character there can reject.
+to the callback name: a click on `f ()` calls `window["f "]`, so removing it, as
+Prettier prints JavaScript `f ()` as `f();`, would call another function. The
+whitespace after the `)` stays written, since one more whitespace character
+there can reject.
 
 [fixture: click-statements/callback-blank-parentheses-touch] [test: agentflow:
 U+2028 between the parentheses of a blank callback] [test: agentflow: U+2029

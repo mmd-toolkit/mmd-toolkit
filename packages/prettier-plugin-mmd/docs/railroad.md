@@ -206,8 +206,8 @@ before it (`a ;` is printed `a;`). All four dialects require the last terminator
 too. ABNF terminators must be followed immediately by LF or EOF: `; note` is a
 comment and cannot replace a terminator. Keep such a comment and the real
 terminator on their original sides of the line break: joining the comment to the
-real terminator on one line is rejected in every version that counts. Shared
-semicolon protection takes precedence.
+real terminator on one line is rejected. Shared semicolon protection takes
+precedence.
 
 [fixture: railroad/statements-one-per-line/abnf-terminator]
 
@@ -349,8 +349,7 @@ each side under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
 Prettier prints an operator between two things: `a|b;` as `a | b;` and `a/b;` as
 `a / b;`. Keep their order and hierarchy; IR choice calls follow Calls. Swapping
 two EBNF choice alternatives, two ABNF choice alternatives, two PEG choice
-alternatives, or two arguments of an IR `choice` call changes the drawing in
-every version that counts.
+alternatives, or two arguments of an IR `choice` call changes the drawing.
 
 [fixture: railroad/choices/abnf-slashes]
 
@@ -494,11 +493,10 @@ railroad-peg-beta
 
 Attach AST postfix `?`, `*` and `+` to their operand in EBNF and PEG. Keep the
 EBNF chain order and the single PEG suffix. Swapping two successive EBNF postfix
-operators changes the drawing in every version that counts. EBNF
-special-sequence priority is already represented by the AST: question marks
-inside its raw leaf are not reinterpreted as postfixes. Attached operators stay,
-without replacing them with calls or groups. In EBNF the postfix `?` is printed
-as written too.
+operators changes the drawing. EBNF special-sequence priority is already
+represented by the AST: question marks inside its raw leaf are not reinterpreted
+as postfixes. Attached operators stay, without replacing them with calls or
+groups. In EBNF the postfix `?` is printed as written too.
 
 [fixture: railroad/postfixes/ebnf-chain]
 
@@ -605,8 +603,8 @@ one space after it (`f(a,b)` is printed `f(a, b);`). mermaid.js rejects a space
 before the `(` of a call in a C4 diagram (see
 [Rejected inputs](./c4.md#rejected-inputs)). Call layout follows
 [Long lines](#long-lines). Retain empty quoted arguments, nested calls and
-singleton sequence/choice calls. Trailing commas are not added because every
-version that counts rejects the changed form.
+singleton sequence/choice calls. Trailing commas are not added because
+mermaid.js rejects the changed form.
 
 [fixture: railroad/calls/ir-all]
 
@@ -648,9 +646,8 @@ railroad-beta
 
 EBNF exception `-` has one ordinary space on each side. Preserve left
 association and the right primary. A hyphen already inside an Identifier stays
-there: adding spaces around it changes the drawing in every version that counts.
-Removing the spaces around the exception hyphen changes the drawing in every
-version that counts.
+there: adding spaces around it changes the drawing. Removing the spaces around
+the exception hyphen changes the drawing.
 
 [fixture: railroad/exceptions/ebnf-hyphenated-name]
 
@@ -696,8 +693,7 @@ space. The name of a rule holds no whitespace, so a nonterminal whose string
 holds a run refers to no rule, and the string is printed like any other. An
 empty quoted IR argument is a value and mermaid.js rejects an empty call, so the
 empty string stays. Characters that look like hidden forms or comments stay in
-string values, because removing them changes the drawing in every version that
-counts.
+string values, because removing them changes the drawing.
 
 [corpus fixture: railroad/ir-db-empty-strings] [corpus fixture:
 railroad/ir-error-empty-call] [corpus fixture:
@@ -789,10 +785,8 @@ Put the arguments of `sequence`, `choice`, `optional`, `oneOrMore` and
 the closing parenthesis at the call's level. Apply this to every nested call,
 including short and singleton calls, independently of `printWidth` and authored
 padding line breaks. This consistently shows the grammar hierarchy. Add no
-trailing commas. Every version of mermaid.js that counts rejects a comma with no
-argument after it in an IR call, so multiline calls end their last argument
-without a trailing comma (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+trailing commas. mermaid.js rejects a comma with no argument after it in an IR
+call, so multiline calls end their last argument without a trailing comma.
 
 [corpus fixture: railroad/ir-choice-trailing-comma]
 
@@ -939,9 +933,9 @@ assignment/choice/sequence/complete-repeat/primary/group; PEG
 assignment/choice/sequence/prefix/suffix/group. Use each gap's ordinary spacing
 rule, with IR calls laid out structurally as in [Long lines](#long-lines). Do
 not split names, compound assignments, repeat components or numeric values.
-Comments keep their original breaks because every version that counts rejects
-the changed form when they are joined; directives, hidden boundaries and
-semicolon protection keep their original breaks.
+Comments keep their original breaks because mermaid.js rejects the changed form
+when they are joined; directives, hidden boundaries and semicolon protection
+keep their original breaks.
 
 [fixture: railroad/component-newlines/abnf-components]
 
@@ -1087,19 +1081,18 @@ empty value prints bare `title`. Keep quote-looking content and escape spelling,
 and print a run of spaces and tabs inside the value as one space. Do not read a
 value from the next physical line: `title`, a line break, and `r=terminal("x");`
 joined as `title r=terminal("x");` make the rule `r` the text of the title: the
-Db of the pinned version and the figure of every version that counts change (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A bare title prefix followed by a rule becomes two statements, keeping the rule
-out of the title. The two stand on lines of their own as every statement does
-(see [Statements one per line](#statements-one-per-line)), and
+Db of the pinned version and the figure change. A bare title prefix followed by
+a rule becomes two statements, keeping the rule out of the title. The two stand
+on lines of their own as every statement does (see
+[Statements one per line](#statements-one-per-line)), and
 `title x=terminal("title prefix");` on one line would make
 `x=terminal("title prefix");` the text of the title, and the Db that mermaid.js
-builds in the pinned version and the figure of every version that counts change.
-The comparison Db of the tests omits body titles, which gives no permission to
-rewrite their contents. Where only directives follow the text of a title, they
-are printed with one space before each that has spaces or tabs before it, and
-the spaces and tabs after the last one are left out, unless a directive of the
-line holds a line break, a `;`, a U+2028, or a U+2029 (see
+builds in the pinned version and the figure change. The comparison Db of the
+tests omits body titles, which gives no permission to rewrite their contents.
+Where only directives follow the text of a title, they are printed with one
+space before each that has spaces or tabs before it, and the spaces and tabs
+after the last one are left out, unless a directive of the line holds a line
+break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -1215,12 +1208,10 @@ and that of an `accTitle` stays as written, since the browser shows it as a
 tooltip. Keep next-line values separate: `accTitle:`, a line break, and
 `r=terminal("x");` joined as `accTitle: r=terminal("x");` make the rule `r` the
 text of the title, and so it is for `accDescr`: the Db of the pinned version and
-the figure of every version that counts change (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where only directives follow the text of the value, they are printed with one
-space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
+the figure change. Where only directives follow the text of the value, they are
+printed with one space before each that has spaces or tabs before it, and the
+spaces and tabs after the last one are left out, unless a directive of the line
+holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -1372,8 +1363,10 @@ A block that a comment of the diagram type's own kind follows on its line stays
 a block (`accDescr { d } ; c` in an ABNF diagram, `(* c *)` or `/* c */` in an
 EBNF diagram, `# c` in a PEG diagram, `/* c */` in a railroad diagram): changing
 the block to the form with the colon changes the accessible text in every
-version that counts. A comment that starts with a `%%` ends the text, and the
-block becomes `accDescr: d %% c`.
+version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A comment that starts with a `%%` ends the text, and the block becomes
+`accDescr: d %% c`.
 
 [fixture: railroad/description-blocks/abnf-comment-after-block-kept] [fixture:
 railroad/description-blocks/ebnf-iso-comment-after-block-kept] [fixture:
@@ -1461,14 +1454,12 @@ inside a block. Outside ordinary IR calls, inline comments keep their side and
 their line. An inline comment that touches stays touching. Preserve marks, text,
 tails, block continuation columns and source order. A line comment leaves its
 following operand or terminator on the next line. For the terminator of an ABNF
-rule, every version of mermaid.js that counts rejects `r="comment"; note ;`,
-since the comment takes the terminator (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Every dialect has `%%`; IR also has `/* */`, EBNF `/* */` and `(* *)`, ABNF `;`
-line comments, and PEG `#` line comments. Bare ABNF `;` is punctuation; `//` is
-not a native comment. Text owned by a value stays in that value. These choices
-preserve ownership and prevent a line comment from taking code.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+rule, mermaid.js rejects `r="comment"; note ;`, since the comment takes the
+terminator. Every dialect has `%%`; IR also has `/* */`, EBNF `/* */` and
+`(* *)`, ABNF `;` line comments, and PEG `#` line comments. Bare ABNF `;` is
+punctuation; `//` is not a native comment. Text owned by a value stays in that
+value. These choices preserve ownership and prevent a line comment from taking
+code. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. The text of a comment is kept as written, with
 the whitespace at its end: mermaid.js does not read it. The first column reads
@@ -1654,8 +1645,10 @@ it as the whitespace at the end of a line, as Prettier prints `a = 1; ` as
 stood between the `;` and the character, one space stands after the `;`, the one
 space of a separated gap above. A bare `;` is punctuation, and every version of
 mermaid.js that counts rejects it where a comment is meant, so a `;` printed
-without that whitespace would give a text that the second formatting cannot
-read. Where the text of the comment holds more than the `;`, as in `; %%{x}%%`,
+without that whitespace would give a text that the second formatting cannot read
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the text of the comment holds more than the `;`, as in `; %%{x}%%`,
 nothing is added. This holds also where the comment line ends with a `;`
 (`%% style:#x;`, `%% c;`), and where the comment stands inside a rule, after an
 atom or on a line of its own.
@@ -2182,9 +2175,9 @@ railroad/semicolons/peg-word-unclosed-directive-lines]
 Here a line is the complete range that mermaid.js reads as one line. A comment
 line after U+2028 or U+2029 can join text before or after the line containing
 the word, or on both sides: keep all the connected source lines too: joining a
-comment line after U+2028 to the following source line is rejected in every
-version that counts. The first source line uses one body indentation step; the
-contents and the columns of later source lines remain written.
+comment line after U+2028 to the following source line is rejected. The first
+source line uses one body indentation step; the contents and the columns of
+later source lines remain written.
 
 [test: railroad/semicolons/ir-style-comment-before-ls] [test:
 railroad/semicolons/ir-style-comment-after-ls] [test:
@@ -3089,13 +3082,13 @@ configured LF, CRLF or CR, even inside values, hidden text and frontmatter.
 Leading BOM follows the host removal/restoration limit. LS/PS/NBSP/BOM are not
 ordinary native gap whitespace; retain them where strings, special sequences or
 native line comments own them. In strings, replacing NBSP with an ordinary space
-changes the SVG in every version that counts, and replacing BOM changes the
-drawing in every version that counts. Shared common-value edges still trim
-Notation whitespace. This follows native lexical ownership rather than
-converting Unicode separators into structural newlines. For a nonempty one-line
-accessibility value, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space after the key colon, and removes the spaces and tabs at the end
-of the line, so the value loses its trailing padding.
+changes the SVG, and replacing BOM changes the drawing. Shared common-value
+edges still trim Notation whitespace. This follows native lexical ownership
+rather than converting Unicode separators into structural newlines. For a
+nonempty one-line accessibility value,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space after
+the key colon, and removes the spaces and tabs at the end of the line, so the
+value loses its trailing padding.
 
 [corpus fixture: railroad/ebnf-line-string-values] [corpus fixture:
 railroad/ir-space-string-values]
@@ -3149,8 +3142,8 @@ Output (escaped): `"railroad-ebnf-beta\n  r = ? cr\n continuation ?;\n"`.
 Keep source order and every occurrence: rules, alternatives, duplicate names,
 forward/undefined references, repeated metadata and empty resets. Keep calls,
 groups, repeats and complete predicate operands from the AST. Sorting the rules
-changes the drawing in every version that counts; deleting an empty metadata
-reset changes the accessible text in every version that counts.
+changes the drawing; deleting an empty metadata reset changes the accessible
+text.
 
 [fixture: railroad/source-order/abnf-duplicates]
 

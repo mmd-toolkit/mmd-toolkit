@@ -617,7 +617,7 @@ Prettier は、行末の空白とタブを落とすので、タスクのデー�
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags]
 [fixture: task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
-空の項目は、そのコンマを除くと対象にするどの版でも SVG が変わるので残します。
+空の項目は、そのコンマを除くと SVG が変わるので残します。
 `,` は残り、空の項目は何も印字しないので、`a :,1d` は `a : , 1d` になり、
 `a : 1d,` は `,` を保ちます。
 
@@ -1148,7 +1148,7 @@ mermaid.js はどの大文字小文字でも読み、Db は同じです。
 ヘッダーの `gantt` は小文字だけが検出され、タスクのタグは `active`、`done`、
 `crit`、`milestone`、`vert` の大文字小文字のとおりに読まれるので、
 `Done` はタグではなく、書かれたまま保ちます。
-`done` に変えると、対象にするどの版でも図が変わるためです。
+`done` に変えると、図が変わるためです。
 
 [fixture: keyword-case/tags-case-kept]
 
@@ -1211,8 +1211,10 @@ click 文は、`click`、ID、部分の間に空白 1 つを置いて 1 行に�
 ID の間の `,` は両側の ID に接します。
 コンマの後に空白を加えた形は、対象にするどの版も拒否するためです。
 空の ID は残します。
-click 呼び出しの ID のテキストにある空の項目は、
-除くと対象にするどの版でも図が変わるので残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+click 呼び出しの ID のテキストにある空の項目は、除くと図が変わるので残します。
 空の ID は、ID が空のタスクを指すこともあります。
 
 [corpus fixture: gantt/db-click-call-ids-empty-id]
@@ -1578,8 +1580,8 @@ click 文では、この改行がリンク先を保ちます。
 を参照してください。
 最終行の別の文にある `;` も、同じ判定をします。
 物理行を結ぶコメント領域とリスト区切りの U+FEFF も、元の配置を保ちます。
-物理行を結ぶコメント領域では、対象にする版はどれも、`accDescr`、U+2028、`%% c`、
-改行、`{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
+物理行を結ぶコメント領域では、mermaid.js は、`accDescr`、U+2028、`%% c`、改行、
+`{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
@@ -1596,7 +1598,7 @@ click 文では、この改行がリンク先を保ちます。
 値をその行の先頭に置きます。
 `weekday` の値のように 1 段内側には置きません。
 `tickInterval` は全体で 1 つとして読まれ、1 段内側に置くと値の前に付く空白で、
-対象にするどの版も目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
+目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
 [test: gantt keeps a comment region between a tickInterval and its value]
@@ -2236,9 +2238,9 @@ U+2028 と U+2029 は空白やタブではなくテキストの文字なので�
 に従って除いても、図が変わらないので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、行末から落とす形を与えます。
 タイトルの末尾の U+2028 や U+2029 の前の空白 1 つは、
-除くと対象にするすべての版で図が変わるので残します。
+除くと図が変わるので残します。
 日付書式では、その空白は書かれたまま残します。
-軸の書式では、除くと対象にするすべての版で図が変わるので残します。
+軸の書式では、除くと図が変わるので残します。
 
 [test: U+2028 and spaces at the end of a title]
 [test: U+2029 and spaces at the end of a date format]

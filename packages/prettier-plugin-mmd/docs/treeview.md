@@ -31,7 +31,9 @@ line of its own;
 treeView the same body layout. Empty bodies stay empty; attached directives
 retain their boundary. A directive that touches the header stays touching it,
 because every version that counts rejects a space before it (see
-[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: directives/header-touching-kept] [fixture:
 directives/header-only-touching-kept]
@@ -57,9 +59,7 @@ treeView-beta
 ### Keyword case
 
 The annotation `icon(` is read in lower case only: `ICON(logos:react)` stays as
-written, since lowercasing it changes the drawing in some of the versions that
-count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+written, since lowercasing it changes the drawing.
 
 [fixture: keyword-case/icon-kept]
 
@@ -318,9 +318,8 @@ treeview/statements-one-per-line/review159-box-quoted-unprefixed-leading-ps]
 A branch whose name is a `;` alone is a node: nothing follows its prefix, and
 the prefix is drawn like any other. The treeview specification reads the `;`
 after a branch prefix as the node's bare name. Removing its only branch prefix
-would move that node to the top level and change the drawing in some of the
-versions that count, so the prefix remains (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+would move that node to the top level and change the drawing, so the prefix
+remains.
 
 [fixture: treeview/branch-prefixes/branch-semicolon-name]
 
@@ -1079,11 +1078,9 @@ that the line rule ignores, as in `"a" ## style:#x; %% c`, stays as written with
 the `─` line after it, and so does a line where a directive and a comment end
 the text with no node after them: `├── "a" %%{x}%%` and `%% c` print
 `└── "a" %%{x}%%` and `%% c`. Joining the comment to the line, as
-`└── "a" %%{x}%%%% c`, is rejected by some of the versions that count, so the
-comment stays on a line of its own (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The node is the last child, so its `├` is redrawn as `└`, as the exception of a
-treeView to [rule 3](./printed-form.md#3-a-spelling) says.
+`└── "a" %%{x}%%%% c`, is rejected by mermaid.js, so the comment stays on a line
+of its own. The node is the last child, so its `├` is redrawn as `└`, as the
+exception of a treeView to [rule 3](./printed-form.md#3-a-spelling) says.
 
 [fixture:
 treeview/carried-indentation/box-redraw-run-before-comment-and-decoration]
@@ -1206,16 +1203,14 @@ a
 
 Split ordinary nodes into separate lines in source order in both modes, using
 AST children to read their parents. Swapping two quoted root nodes in
-indentation mode changes the drawing in every version that counts. Swapping two
-quoted sibling nodes on the same physical line in box mode changes the drawing
-in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-In box mode redraw their branches from that forest, including several quoted
-nodes on one physical line; this makes the visible parentage match the reading
-rather than preserving a misleading shared row. Quote-looking text inside a bare
-name stays name text. Retain the body when shared source row boundaries or
-changed value tabs, tails or newly exposed leading Unicode whitespace prevent
-safe splitting, as described in Branch prefixes.
+indentation mode changes the drawing. Swapping two quoted sibling nodes on the
+same physical line in box mode changes the drawing. In box mode redraw their
+branches from that forest, including several quoted nodes on one physical line;
+this makes the visible parentage match the reading rather than preserving a
+misleading shared row. Quote-looking text inside a bare name stays name text.
+Retain the body when shared source row boundaries or changed value tabs, tails
+or newly exposed leading Unicode whitespace prevent safe splitting, as described
+in Branch prefixes.
 
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
@@ -1319,12 +1314,11 @@ root
 ```
 
 Preserve the directive order for a run of multiple directives. Swapping two
-`init` directives that set the same option changes the SVG in every version that
-counts. The same placement applies with or without spaces on either side of the
-run; breaks inside a directive stay inside that directive. On a directive-only
-line created by such a split, remove spaces and tabs between directives: putting
-a space between the directives is rejected in some of the versions that count
-(see
+`init` directives that set the same option changes the SVG. The same placement
+applies with or without spaces on either side of the run; breaks inside a
+directive stay inside that directive. On a directive-only line created by such a
+split, remove spaces and tabs between directives: putting a space between the
+directives is rejected in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where the directive touches the unit on each side, mermaid.js puts the unit
 after it at the top level (in `root`, `├── "a"%%{x}%%"b"`, and `└── c`, the node
@@ -1512,9 +1506,7 @@ treeView-beta
 
 Keep every class, icon and description occurrence in order, including
 overwritten assignments and empty resets. Moving a later class, icon or
-description annotation into a description changes the drawing in some of the
-versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+description annotation into a description changes the drawing.
 
 [fixture: treeview/repeated-annotations/repeat-class]
 
@@ -1566,12 +1558,8 @@ line in a box diagram is rejected. Joining removes a false child branch: an
 annotation on its own line needs a branch in a box diagram, although it adds no
 child node; replacing it with a vertical guide creates a vertical-bar node.
 Preserve all repeated classes, icons and descriptions. Swapping two
-branch-prefixed class annotations of one node changes the SVG in some of the
-versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Swapping two branch-prefixed description annotations of one node changes the
-drawing in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+branch-prefixed class annotations of one node changes the SVG. Swapping two
+branch-prefixed description annotations of one node changes the drawing.
 
 [test: treeview/annotation-lines/empty-description-after-unrelated-region-ls]
 
@@ -1818,10 +1806,8 @@ trimmed by mermaid.js without changing the figure, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects a line
 without that tail. Percent text and annotation-looking text after `##` stay in
 the description because treating them as separate comments or annotations
-changes the drawing in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Null stays null. Internal whitespace changes can change the description. The gap
-before `##` follows Annotation gaps.
+changes the drawing. Null stays null. Internal whitespace changes can change the
+description. The gap before `##` follows Annotation gaps.
 
 [corpus fixture: treeview/tail-description-comment] [corpus fixture:
 treeview/db-description-absorbs-annotations]
@@ -1862,19 +1848,15 @@ backslashes, internal whitespace, the whitespace inside quotes, HTML/entity
 spelling and directory slashes; only the spaces and tabs at the end of a bare
 name at the end of a line go (see [Trailing whitespace](#trailing-whitespace)).
 Empty quoted names, literal backslashes, HTML and entity spellings remain in
-node names because removing or rewriting them changes the drawing in every
-version that counts, and whitespace inside quotes remains because removing it
-changes the drawing in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A bare name's final slash selects a directory, so dropping it selects a file.
-Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and
-tabs at the end of a bare name's line are removed, where mermaid.js already
-trims them without changing the figure. For a bare name, `A   B` stays instead
-of `A B`, since some of the versions of mermaid.js that count give the two forms
-different names in the Db and draw them differently (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
-a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+node names because removing or rewriting them changes the drawing, and
+whitespace inside quotes remains because removing it changes the drawing. A bare
+name's final slash selects a directory, so dropping it selects a file. Under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
+the end of a bare name's line are removed, where mermaid.js already trims them
+without changing the figure. For a bare name, `A   B` stays instead of `A B`,
+since mermaid.js draws the two forms differently. A string between `'` is
+printed between `"`, unless its text holds a `'`, a `"`, a backslash, a line
+break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Quoting a padded bare directory can change its
 name and file/directory type. A name in quotes keeps its quotes, since some
@@ -2003,10 +1985,9 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 
 Keep common statements in their preamble and source order. Swapping two
 `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks in the preamble
-changes the accessible text in every version that counts. Use shared
-`title value` with trimmed exterior common whitespace, or bare `title` for
-null/whitespace-only values, printing a run of spaces and tabs inside the text
-as one space (see
+changes the accessible text. Use shared `title value` with trimmed exterior
+common whitespace, or bare `title` for null/whitespace-only values, printing a
+run of spaces and tabs inside the text as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Where only directives follow the text of a title, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
@@ -2167,22 +2148,21 @@ and up to the comment, keeps the line as written (with nothing after the line,
 the run between the directive and the comment is printed as that paragraph
 says). The specification treats U+0085 after a title's first U+2028 or U+2029,
 outside directives and before the comment, as text rather than whitespace.
-Splitting that line would move U+0085 to the start of a node line: every version
-that counts rejects that text or draws another figure, and the Db of the pinned
-version gains a node, so the title line stays as written (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-For a title line with a directive and a comment after it, with a statement
-directly after the title or after a comment line, with a line of spaces after it
-(with nothing after the line of spaces, or then a statement), with a line of a
-directive with nothing after it, or with a line of a directive after a space
-(with nothing after it, or then a statement), the title stays as written, the
-whitespace between the directive and the comment included. Where an empty line,
-or a line of a directive that stands alone at the first column, lies between the
-next statement and a title, an `accTitle:` line, or an `accDescr:` line that
-holds a U+2028 or a U+2029 with a directive and a comment, the whitespace around
-the separators and between the directive and the comment is printed in forms
-that depend on each character beside each separator, and an `accDescr:` line
-differs from the other two.
+Splitting that line would move U+0085 to the start of a node line: mermaid.js
+rejects that text or draws another figure, and the Db of the pinned version
+gains a node, so the title line stays as written. For a title line with a
+directive and a comment after it, with a statement directly after the title or
+after a comment line, with a line of spaces after it (with nothing after the
+line of spaces, or then a statement), with a line of a directive with nothing
+after it, or with a line of a directive after a space (with nothing after it, or
+then a statement), the title stays as written, the whitespace between the
+directive and the comment included. Where an empty line, or a line of a
+directive that stands alone at the first column, lies between the next statement
+and a title, an `accTitle:` line, or an `accDescr:` line that holds a U+2028 or
+a U+2029 with a directive and a comment, the whitespace around the separators
+and between the directive and the comment is printed in forms that depend on
+each character beside each separator, and an `accDescr:` line differs from the
+other two.
 
 Where the last directive holds a line break or a `;` (`%%{init: {`, a line
 break, and `}}%%`, or `%%{init: {a;b}}%%`), the table gives the forms with
@@ -2294,10 +2274,9 @@ space, and `%%{init: {}}%%` is printed as it is, and `title`, three spaces, and
 `%%{init: {}}%%` as the first. A U+2028 or U+2029 before a comment that joins
 the next line (`title`, two spaces, the character, and `%% c`, with a row after
 it) keeps the line as written, since replacing U+2028 with an ASCII space
-changes the drawing in every version that counts. The one whitespace character
-after the keyword is part of the keyword to mermaid.js, so a title with no text
-ends at its keyword, and that character is a gap of the line like the whitespace
-after a title with text.
+changes the drawing. The one whitespace character after the keyword is part of
+the keyword to mermaid.js, so a title with no text ends at its keyword, and that
+character is a gap of the line like the whitespace after a title with text.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
@@ -2380,13 +2359,10 @@ but not that of an `accTitle`, which the browser shows as a tooltip, and retain
 brace-looking line values and trivia boundaries. The common converter permits
 these equivalent outer gaps. An `accDescr` run of spaces and tabs becomes one
 space. Braces after `accDescr:` stay as description characters because reading
-them as block delimiters changes the accessible text in some of the versions
-that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Never borrow text from the next line. Where only directives follow the text of
-an `accTitle:` or `accDescr:` line, they are printed as after the text of a
-title, unless a directive of the line holds a line break, a `;`, a U+2028, or a
-U+2029 (see
+them as block delimiters changes the accessible text. Never borrow text from the
+next line. Where only directives follow the text of an `accTitle:` or
+`accDescr:` line, they are printed as after the text of a title, unless a
+directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
@@ -2751,9 +2727,7 @@ minimum step at tabWidth zero. Comments follow the statement indentation of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier indents
 `// before child` and `b();` alike inside `if (a) { … }`. The positive minimum
 step keeps a child below its parent: `R` and `C` written without indentation are
-two roots, drawn apart from the tree of `R` with its child `C` in some of the
-versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+two roots, drawn apart from the tree of `R` with its child `C`.
 
 [fixture: treeview/comments/aligned-tabs] [fixture:
 treeview/comments/aligned-zero]
@@ -2812,7 +2786,8 @@ A comment that touches the closing quote of a name stays touching it. Every
 version of mermaid.js that counts reads whitespace between the quote and the
 `%%` as the indentation of the next node, also after an empty line, so that this
 node becomes a child of the name; it rejects the text where no node follows and
-where the next node is indented.
+where the next node is indented (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treeview/comments/comment-quoted-inline] [fixture:
 treeview/comments/comment-quoted-inline-final] [fixture:
@@ -2932,11 +2907,10 @@ treeView-beta
 ### Directives
 
 Keep directive text and order. Swapping two `init` directives that set the same
-option changes the SVG in every version that counts. mermaid.js removes a
-directive and reads the text on its two sides joined, so a directive that
-touches a name stays touching (`A%%{init: {}}%%B` is the name `AB`, and
-`A%%{init: {}}%% B` is the name `A B`) (see
-[Directives between tokens](./compatibility.md#directives-between-tokens)).
+option changes the SVG. mermaid.js removes a directive and reads the text on its
+two sides joined, so a directive that touches a name stays touching
+(`A%%{init: {}}%%B` is the name `AB`, and `A%%{init: {}}%% B` is the name `A B`)
+(see [Directives between tokens](./compatibility.md#directives-between-tokens)).
 Within one printed line a directive in the gap of a title, an accessibility
 statement, or the class after `:::` is placed as under
 [Directives](./flowchart.md#directives); in the other gaps it retains contact or
@@ -3369,11 +3343,9 @@ lines]
 At the end of a name or a description, U+2028 and U+2029 are characters of the
 text and no spaces or tabs: the spaces after one are left out, and the spaces
 before it stay. A name retains U+2028 and U+2029 and the spaces before them
-because removing them changes the drawing in some of the versions that count
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), only the
-spaces and tabs after the separator at the end of the line are removed.
+because removing them changes the drawing. Under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), only the spaces and
+tabs after the separator at the end of the line are removed.
 
 [corpus fixture: treeview/boundary-bare-ls] [corpus fixture:
 treeview/boundary-bare-ps] [corpus fixture: treeview/db-bare-internal-space]
@@ -3470,8 +3442,7 @@ tails are not shown in code blocks.
 
 Do not wrap at printWidth. Nodes, annotations, descriptions and common values
 keep authored line breaks. Breaking a bare node name onto two lines changes the
-drawing in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+drawing.
 
 [fixture: treeview/long-lines/long-bare-kept]
 
@@ -3552,15 +3523,13 @@ Use shared host EOL handling: CR and CRLF reach the printer as LF, and output
 follows endOfLine, including in quotes, blocks and directives. Keep LS/PS as
 value or native-comment characters and Unicode spaces as authored text rather
 than ASCII indentation. Unicode spaces in a bare name stay as written because
-replacing one with an ASCII space changes the drawing in some of the versions
-that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-At the start of a name the ASCII space is indentation, so the name and its
-parent change. Inside a name the picture changes too, except for a no-break
-space, which draws the same picture and another text in the SVG. At the end of a
-name the text of the node and the width of the figure change (its `viewBox` and
-`max-width`), and with U+1680 the picture changes too. The host removes/restores
-a leading BOM with the shared frontmatter limitation.
+replacing one with an ASCII space changes the drawing. At the start of a name
+the ASCII space is indentation, so the name and its parent change. Inside a name
+the picture changes too, except for a no-break space, which draws the same
+picture and another text in the SVG. At the end of a name the text of the node
+and the width of the figure change (its `viewBox` and `max-width`), and with
+U+1680 the picture changes too. The host removes/restores a leading BOM with the
+shared frontmatter limitation.
 
 [corpus fixture: treeview/space-indent-nbsp]
 
@@ -3659,20 +3628,19 @@ in source order, including duplicates, empty values and overwritten assignments,
 with standalone directives at column one: for `treeView-beta`, a comment line,
 `%%{x}%%`, and `R` on successive lines, every version that counts that accepts
 the written text rejects the text when the directive is indented two spaces with
-the comment and the node. See [Comments](#comments) for the column-one rule.
-Repeated names stay in source order and a duplicate stays, because swapping two
-sibling names changes the drawing in every version that counts, and dropping a
-duplicate changes the drawing in some of the versions that count (see
+the comment and the node (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-An empty final common assignment suppresses the earlier value, so it stays even
-though its value is empty. A line containing only `│` does not select box mode:
-mermaid.js reads it as a node in indentation mode, so the line stays because
-dropping it changes the drawing in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Redraw only structural box forms and relocate eligible prefixed annotations and
-their decoration as described above. Preserve arbitrary prefix text and
-value-owned box spellings. Structural weight, dash count, sibling marks and
-ordinary outer decoration are deliberately reselected to show the read forest.
+See [Comments](#comments) for the column-one rule. Repeated names stay in source
+order and a duplicate stays, because swapping two sibling names changes the
+drawing, and dropping a duplicate changes the drawing. An empty final common
+assignment suppresses the earlier value, so it stays even though its value is
+empty. A line containing only `│` does not select box mode: mermaid.js reads it
+as a node in indentation mode, so the line stays because dropping it changes the
+drawing. Redraw only structural box forms and relocate eligible prefixed
+annotations and their decoration as described above. Preserve arbitrary prefix
+text and value-owned box spellings. Structural weight, dash count, sibling marks
+and ordinary outer decoration are deliberately reselected to show the read
+forest.
 
 [corpus fixture: treeview/db-duplicate-names] [corpus fixture:
 treeview/common-repeat-empty]

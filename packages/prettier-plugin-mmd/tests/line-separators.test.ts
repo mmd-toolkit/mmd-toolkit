@@ -1573,6 +1573,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "treeView-beta\n  title t\u2028%% c\n\n  ;\n",
   ],
   [
+    "U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart",
+    "flowchart TD\nsubgraph S;\u2028%% c\nA\nend\n",
+    "flowchart TD\n  subgraph S;\u2028%% c\nA\n  end\n",
+  ],
+  [
+    "U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart",
+    "flowchart TD\nsubgraph S;\u2029%% c\nA\nend\n",
+    "flowchart TD\n  subgraph S;\u2029%% c\nA\n  end\n",
+  ],
+  [
     "U+2028 after `end ;` of a subgraph on a kept line, then a statement, in a flowchart",
     "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028C\n",
     "flowchart TD\n  subgraph S; A[x;] --> B; end ; C\n",

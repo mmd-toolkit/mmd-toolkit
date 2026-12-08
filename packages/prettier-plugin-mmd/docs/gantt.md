@@ -594,9 +594,9 @@ and `Done` is no tag.
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags] [fixture:
 task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
-An empty item is kept, since removing the comma of an empty item changes the SVG
-in every version that counts: the commas stay, and an empty item prints nothing,
-so `a :,1d` is printed `a : , 1d` and `a : 1d,` keeps its comma.
+An empty item is kept, since removing the comma of an empty item changes the
+SVG: the commas stay, and an empty item prints nothing, so `a :,1d` is printed
+`a : , 1d` and `a : 1d,` keeps its comma.
 
 [fixture: task-data/empty-items]
 
@@ -1115,7 +1115,7 @@ keyword-case/click-keywords-kept]
 The header `gantt` is detected in lower case only, and the tags of a task are
 read in exactly the case of `active`, `done`, `crit`, `milestone`, and `vert`,
 so `Done` is no tag; it stays as written because changing it to `done` changes
-the drawing in every version that counts.
+the drawing.
 
 [fixture: keyword-case/tags-case-kept]
 
@@ -1175,9 +1175,10 @@ prints `a  in   b` as `a in b`).
 click-statements/parts-over-lines-joined]
 
 A `,` between ids touches the ids on both sides, since every version that counts
-rejects a space after the comma, and an empty id stays. Empty items in the id
-text of a click call stay because removing them changes the drawing in every
-version that counts; an empty id can name a task whose id is empty.
+rejects a space after the comma, and an empty id stays (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Empty items in the id text of a click call stay because removing them changes
+the drawing; an empty id can name a task whose id is empty.
 
 [corpus fixture: gantt/db-click-call-ids-empty-id] [corpus fixture:
 gantt/db-click-empty-id]
@@ -1532,9 +1533,9 @@ counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region or a U+FEFF list separator also keeps the original
-layout. In a joining comment region, every version that counts accepts
-`accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text
-with a space in place of U+2028 (see
+layout. In a joining comment region, mermaid.js accepts `accDescr`, U+2028,
+`%% c`, a line break, and `{ D }`, but rejects the same text with a space in
+place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
@@ -1548,8 +1549,8 @@ before a description opener]
 A `tickInterval` whose value stands on a line after a comment line keeps the
 value at the start of that line, and not one level inside as the value of a
 `weekday` stands. `tickInterval` is read as a whole, so the whitespace that one
-level inside puts before the value turns its ticks into the default ones, in
-every version that counts (see [Settings](#settings)).
+level inside puts before the value turns its ticks into the default ones (see
+[Settings](#settings)).
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept] [test:
 gantt keeps a comment region between a tickInterval and its value]
@@ -2170,9 +2171,9 @@ unchanged under
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those spaces
 and tabs at the line end. A single space before U+2028 or U+2029 at the end of a
-title stays because removing it changes the drawing in every version that
-counts; in a date format, that space stays as written; in an axis format, it
-stays because removing it changes the drawing in every version that counts.
+title stays because removing it changes the drawing; in a date format, that
+space stays as written; in an axis format, it stays because removing it changes
+the drawing.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format]
