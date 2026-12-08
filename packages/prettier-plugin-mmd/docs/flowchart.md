@@ -849,10 +849,14 @@ diagram stays as written, because diagram detection reads the text before the
 not). The stretch that the rule reads runs from the first `:` after `style` to
 the last `#` before the last `;` of the line, so the gaps around the arrow of
 `A[style]   -->   B[:#x;y]` stand outside it and are printed like any other gap.
-A `;` at the end of a line stands against the token before it.
+On a line that is printed as written, such as one with an ignored `;` before a
+U+2028 or U+2029, they stay as written too. A `;` that stays at the end of a
+line, before a directive, keeps whether whitespace stands before it, as one
+space.
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching] [fixture:
-semicolons/ignored-semicolon-before-edge-id-spaced] [test: U+2028 after a `;`
+semicolons/ignored-semicolon-before-edge-id-spaced] [fixture:
+semicolons/kept-before-trailing-directive-spaced] [test: U+2028 after a `;`
 before an edge id] [test: U+2028 after a `;` and a space before an edge id]
 [test: U+2029 after a `;` before an edge id] [test: U+2029 after a `;` and a
 space before an edge id]
@@ -2192,7 +2196,10 @@ prints no whitespace inside its braces.
 [test: accessibility blocks: flowchart empty-block-unicode]
 
 Kept-line exceptions still take priority, and a block of several lines that
-holds comment lines, or a directive on a line of its own, retains its layout.
+holds comment lines, or a directive on a line of its own, retains its layout. At
+the top level, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line one level deeper than the line that opens the block,
+as Prettier prints the lines inside a block.
 
 [fixture: accessibility-lines/empty-block-semicolon-kept] [fixture:
 accessibility-lines/empty-block-directive-line-kept] [fixture:
@@ -2715,7 +2722,8 @@ data-blocks/closing-after-folded-text] [fixture:
 data-blocks/closing-after-folded-strip-text] [fixture:
 data-blocks/closing-after-folded-keep-text] [fixture:
 data-blocks/closing-after-strip-text] [fixture:
-data-blocks/closing-after-keep-text]
+data-blocks/closing-after-keep-text] [fixture:
+data-blocks/closing-after-blank-line]
 
 Move a block only when all these conditions hold; otherwise keep its columns as
 written:
@@ -3070,8 +3078,11 @@ the opening line, as Prettier prints the closing line of a block.
 multi-line-values/accdescr-block-closing-brace-aligned]
 
 Comment contents inside such a block are kept, with their columns following the
-same top-level or subgraph rule. Inside a subgraph, mermaid.js removes a comment
-line with its indentation, so the node does not hold it. The formatter keeps its
+same top-level or subgraph rule. At the top level,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
+lines one level deeper than the line that opens the block, as Prettier prints
+the lines inside a block. Inside a subgraph, mermaid.js removes a comment line
+with its indentation, so the node does not hold it. The formatter keeps its
 column.
 
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-kept]
@@ -3102,6 +3113,8 @@ and empty blocks without trivia follow
 [Accessibility lines](#accessibility-lines). A block without text, whose lines
 are only comment lines, holds no value: its comment lines stand one level deeper
 than the `accDescr`, and its `}` at the level of the `accDescr`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these comment
+lines one level inside the block, as Prettier prints the lines inside a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level where the opening `{` stands on the statement's line, as Prettier prints
 the closing line at the level of the line that opens a block.
@@ -3816,9 +3829,8 @@ the id `subGraph0`, and the id `S` without it. Removing whitespace before the
 first block, between two blocks, or between the last block and a `;` changes the
 SVG in every version that counts, with each version's default layout, with
 `dagre` in 12.0.0 and 12.3.0, and with the bundled ELK layout in 10.9.8. That
-the whitespace is there is kept; how wide it is, only before the first block,
-where it follows the name as written, and a run between two blocks or before a
-`;` becomes one space.
+the whitespace is there is kept, and a run of it before the first block, between
+two blocks, or before a `;` becomes one space, the least that keeps it.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 

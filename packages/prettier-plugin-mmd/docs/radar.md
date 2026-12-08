@@ -122,6 +122,9 @@ zero. Prettier prints a nested block of JavaScript with no indentation at
 `--tab-width 0`, and with one tab per level at `--use-tabs`, also at
 `--tab-width 0`. Entry continuation lines use two steps; written value columns,
 hidden interiors/closers and retained prefixes keep their own rules.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts entry
+continuation lines one level deeper than the line that opens their braced list,
+two levels below the header, as Prettier prints the lines inside a block.
 
 [fixture: radar/indentation/indent-two]
 
@@ -3483,13 +3486,16 @@ printed in the form with the colon: the formatter, run on a flowchart, prints
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)
 states for every diagram type that accepts a block, and keeps the line break
 after a directive that stands between them. Preserve comment/directive-only
-interiors. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
-comment lines of a description block one level inside the block, also in a block
-that holds only comment lines, as lines inside a block whose indentation the Db
-does not hold. A separate `}` stands at the level of the `accDescr`. The
-contents and line breaks of a block that holds a directive are kept as written.
-Ordinary description body and standalone comment lines align one level inside
-the statement: the Db removes indentation after LF, so
+interiors. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line in a description block one level deeper than the line
+that opens it, as Prettier prints the lines inside a block.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment
+lines of a description block one level inside the block, also in a block that
+holds only comment lines, as lines inside a block whose indentation the Db does
+not hold. A separate `}` stands at the level of the `accDescr`. The contents and
+line breaks of a block that holds a directive are kept as written. Ordinary
+description body and standalone comment lines align one level inside the
+statement: the Db removes indentation after LF, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that level, as
 it gives the lines inside a block whose indentation the Db does not hold. Keep
 line breaks and interior blank lines, and the whitespace at the end of each line

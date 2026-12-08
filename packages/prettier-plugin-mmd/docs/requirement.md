@@ -680,7 +680,10 @@ between the two lists, which are values that follow one another.
 styles-and-classes/class-uppercase-digit-next-line] [fixture:
 styles-and-classes/class-over-lines-quoted-joined]
 
-Otherwise the line break stays, and the later lines stand one level deeper.
+Otherwise the line break stays, since some of the versions that count reject
+such a name on the line of the node names (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and the later lines stand one level deeper.
 
 [fixture: styles-and-classes/class-over-lines-kept]
 
