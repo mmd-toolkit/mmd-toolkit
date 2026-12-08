@@ -129,14 +129,16 @@ The wrong forms of this section are listed in
   sentence says "some of the versions that count" and points to a row of the
   table of forms kept for versions that count. Wrong: "every version that
   counts" for an info hidden YAML closer that 10.9.8 does not read.
-- A sentence of a rules document names no version. It says "every version that
+- A sentence that gives a reason names no version. It says "every version that
   counts" or "some of the versions that count" and points to the row of the
-  table of forms kept for versions that count, or to the record of the drawing,
-  and the row or the record names every version that the text was drawn in, also
-  where the claim holds for every version that counts. A claim without the names
-  cannot be checked again when a version begins or stops to count. Wrong: a row
-  taken out because its sentence says "every version that counts"; a table cell
-  that says "some of the versions that count" in place of the names.
+  table of forms kept for versions that count, or to the record of the drawing.
+  The row names every version that counts and needs the kept form, also where
+  every version that counts needs it. The record names every version that the
+  text was drawn in, also where the claim holds for every version that counts. A
+  claim without the names cannot be checked again when a version begins or stops
+  to count. Wrong: a row taken out because its sentence says "every version that
+  counts"; a table cell that says "some of the versions that count" in place of
+  the names.
 - The unit of one level of indentation (`useTabs` and `tabWidth`) is no rule: a
   sentence states it as the setting that the formatter follows, not as a form
   that rule 1 gives. Wrong: "the configured indentation of rule 1".
