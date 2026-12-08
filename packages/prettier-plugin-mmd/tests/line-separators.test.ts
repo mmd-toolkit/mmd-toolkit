@@ -10100,6 +10100,20 @@ describe("each whitespace character that is no space or tab after a directive th
     }
   })
 
+  it("a whitespace character that is no space or tab after an open directive of a kanban class line", async () => {
+    for (const character of whitespaceThatIsNoSpaceOrTab) {
+      const text = `kanban\n  S\n    A\n    :::c %%{unfinished${character}`
+      await expectKept(text, `${text}\n`)
+    }
+  })
+
+  it("a whitespace character that is no space or tab after an open directive of a kanban icon line", async () => {
+    for (const character of whitespaceThatIsNoSpaceOrTab) {
+      const text = `kanban\n  S\n    A\n    ::icon(z) %%{unfinished${character}`
+      await expectKept(text, `${text}\n`)
+    }
+  })
+
   it("an open directive on the line of a card followed by U+3000 and two spaces", async () => {
     await expectKept(
       "kanban\n  S\n    A[x] %%{unfinished\u3000  ",
@@ -47660,6 +47674,26 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
     "kanban icon line: two directives of a card",
     "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %%{x}%%  \n",
     "kanban\n  S\n    A\n    ::icon(z) %%{wrap}%% %%{x}%%\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by a tab",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\t",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by U+3000 and two spaces",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u3000  ",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u3000  \n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by a tab",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\t",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by U+3000 and two spaces",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u3000  ",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u3000  \n",
   ],
 ]
 
