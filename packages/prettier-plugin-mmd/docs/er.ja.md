@@ -449,8 +449,7 @@ Prettier が CSS の `margin: 1px    2px;` を、
 キーは、前に空白を置かない `,` と空白 1 つで区切ります。
 mermaid.js が一覧を同じに読む所では、Prettier がコンマをそう印字するからです。
 詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
-キーは、大文字小文字を変えると対象にするすべての版で図が変わるため、
-書かれた大文字小文字を保ちます。
+キーは、大文字小文字を変えると図が変わるため、書かれた大文字小文字を保ちます。
 
 [fixture: attribute-spacing/keys-comma-space]
 [fixture: attribute-spacing/keys-case-kept]
@@ -462,8 +461,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 
 [fixture: attribute-spacing/comment-one-space]
 
-型のテキストは、内側の余白を除くと対象にするすべての版で図が変わるため、
-書かれたまま残します。
+型のテキストは、内側の余白を除くと図が変わるため、書かれたまま残します。
 ただし、チルダの語の中の空白とタブの連なりは、空白 1 つにして印字します。
 名前は、バッククォートの語の中の空白とタブの連なりを空白 1 つにするほかは、
 書かれたまま残します。
@@ -737,6 +735,9 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 `"style:#x" end;` の `end` は、前の実体と同じ行に、大文字でも残します。
 `end;` を独立した行に置くと、対象にするどの版も拒否します。
 `end` だけなら、どの版も受け入れます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `class` や `subgraph` と最初の名前の間に無視される `;` があるときは、
 隙間全体を書かれたまま残します。
 `class;-A a`、`subgraph;-x`、`subgraph;é` は、
@@ -1259,7 +1260,7 @@ erDiagram
 を参照してください。
 `CLASS`、`CLASSDEF`、`STYLE` は、書かれた大文字小文字を保ちます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
-属性のキーは、大文字小文字を変えると対象にするすべての版で図が変わるため、
+属性のキーは、大文字小文字を変えると図が変わるため、
 書かれた大文字小文字を保ちます。
 関係の語は記号として印字します（[関係の空白](#関係の空白)を参照）。
 
@@ -1455,7 +1456,7 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 [corpus fixture: er/lex-one-space-letter]
 
 実体 `only` は、`one` で始まるカーディナリティの前でも実体のままです。
-その間の空白 2 つを空白 1 つに変えた形は、対象にするどの版も拒否します。
+間を空白 1 つにした `only one to one B` は、mermaid.js が拒否します。
 カーディナリティは、その記号として印字します。
 `only  one to one B` は `only ||--|| B` と印字します。
 
@@ -2896,6 +2897,9 @@ Prettier が読めない YAML、字下げされた `---` の行、
 整形後の YAML の行が `---` の行になる場合、および、`<` の後に文字、数字、
 `_` が続く YAML は、書かれたまま残します。
 二重引用符を一重引用符に変えた形は、対象にするどの版も拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/indented-delimiters-kept]
@@ -3705,12 +3709,9 @@ mermaid.js がコメント行とその前の空白を除き、
 後続の行を区切り文字の前のテキストにつなぐためです。
 また、U+2028 のある実体ヘッダーで、
 コメント前の区切り文字を含む隙間全体を ASCII 空白 1 個に置き換えると、
-対象にする版の mermaid.js はどれも拒否します。
+mermaid.js は拒否します。
 区切り文字を改行にすると、後続の行が独立した行になり、
-数える版の mermaid.js はそのテキストを拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+mermaid.js はそのテキストを拒否します。
 
 [test: a comment line after U+2028 in an ER entity header]
 [test: a comment line after U+2029 in an ER entity header]

@@ -104,10 +104,7 @@ mermaid.js は引用符の隣の空白も拒否するので、
 リンクの元と先の欄では、空白はノードの名前の一部です。
 名前が空白の連なりだけ違う 2 つの元は 2 つのノードです。
 連なりを空白 1 つにすると、1 つのノードになります。
-対象にする版はどれも、描くノードが 1 つ減ります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+mermaid.js は、描くノードが 1 つ減ります。
 
 [fixture: commas/spaces-around-commas-dropped]
 [fixture: commas/space-after-comma-dropped]
@@ -130,7 +127,10 @@ mermaid.js は引用符の隣の空白を拒否するので、文字列はコン
 空の欄は拒否されるので、空白 1 つにして印字します。
 空白の数は Db に入らず、1 つが欄を保つ最小だからです。
 空白だけの値が別の記録の前にあるときは、その空白で行が終わります。
-対象にするどの版も、その空白を除いた形を拒否します。
+空白のある形を読む対象の版はどれも、その空白を除いた形を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: commas/spaces-only-field-is-one-space]
 [fixture: commas/spaces-only-value-before-another-record]
@@ -241,7 +241,7 @@ mermaid.js の文書の例では、始点と値はすべて引用符なしで、
 テキストが平易でない欄は、引用符を残します。
 引用符のない欄には書けないコンマや二重の引用符がある欄、改行、`;`、`#`、`%%`、
 その他の文字を含む欄、中に指令がある文字列です。
-対象にするどの版も、コンマを含む欄の引用符を除いた形を拒否します。
+mermaid.js は、コンマを含む欄の引用符を除いた形を拒否します。
 
 [fixture: quotes/plain-text-without-quotes]
 [fixture: quotes/symbols-without-quotes]

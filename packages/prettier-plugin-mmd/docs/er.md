@@ -476,8 +476,7 @@ touches the type, however it was written.
 The keys are separated by a `,` followed by one space, with no space before it,
 as Prettier prints a comma where mermaid.js reads the list the same
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and keep the case
-in which they are written, because changing it changes the drawing in every
-version that counts.
+in which they are written, because changing it changes the drawing.
 
 [fixture: attribute-spacing/keys-comma-space] [fixture:
 attribute-spacing/keys-case-kept]
@@ -491,9 +490,9 @@ between values that follow one another, as Prettier prints the CSS
 [fixture: attribute-spacing/comment-one-space]
 
 The text of a type is kept as written because trimming its inner padding changes
-the drawing in every version that counts, except that a run of spaces and tabs
-inside a tilde word is printed as one space. A name stays as written except that
-a run of spaces and tabs inside a backquoted word is printed as one space (see
+the drawing, except that a run of spaces and tabs inside a tilde word is printed
+as one space. A name stays as written except that a run of spaces and tabs
+inside a backquoted word is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and the text of a comment stays as written. Rule 1 does not decide the inside of
 a tilde word or a backquoted word
@@ -792,14 +791,15 @@ were on the same line (see [Directives](#directives)).
 An ignored `;` keeps the line that makes the line rule ignore it: in
 `"style:#x" end;`, the `end` stays with the entity before it, also in upper
 case. On a line of its own, `end;` is rejected by every version that counts, and
-`end` alone is accepted by all of them. An ignored `;` between `class` or
-`subgraph` and its first name keeps the complete gap as written: `class;-A a`,
-`subgraph;-x`, and `subgraph;é` keep their contacts after the `;` is removed by
-the line rule. This also applies when U+2028 or U+2029 precedes the subgraph
-name. mermaid.js removes the `;` before it reads the text, so the keyword and
-the name touch there, and the text with a space between them is rejected or
-drawn differently by some versions that count (see
-[Whitespace between tokens](#whitespace-between-tokens) and
+`end` alone is accepted by all of them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+An ignored `;` between `class` or `subgraph` and its first name keeps the
+complete gap as written: `class;-A a`, `subgraph;-x`, and `subgraph;é` keep
+their contacts after the `;` is removed by the line rule. This also applies when
+U+2028 or U+2029 precedes the subgraph name. mermaid.js removes the `;` before
+it reads the text, so the keyword and the name touch there, and the text with a
+space between them is rejected or drawn differently by some versions that count
+(see [Whitespace between tokens](#whitespace-between-tokens) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: an end; on a line of its own in a subgraph of an ER diagram] [fixture:
@@ -1309,12 +1309,12 @@ whitespace-between-tokens/touching-kept]
 `SUBGRAPH` and `END` keep their written case because lowercasing them changes
 the drawing in some of the versions that count; `DIRECTION` keeps its written
 case because lowercasing it changes the drawing in some of the versions that
-count; `CLASS`, `CLASSDEF` and `STYLE` keep their written case (see
+count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+`CLASS`, `CLASSDEF` and `STYLE` keep their written case (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)); the keys of an
-attribute keep their written case because changing it changes the drawing in
-every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The words of a relationship are printed as symbols (see
+attribute keep their written case because changing it changes the drawing. The
+words of a relationship are printed as symbols (see
 [Relationship spacing](#relationship-spacing)).
 
 [fixture: whitespace-between-tokens/keyword-case-kept] [fixture:
@@ -1496,9 +1496,9 @@ printed as a symbol has a space before it: `1one to one B` is printed
 er/lex-one-space-letter]
 
 And the entity `only` stays an entity before a cardinality that starts with
-`one`: replacing the two spaces before `one` with one space is rejected in every
-version that counts, and the cardinality is printed as its symbol:
-`only  one to one B` is printed `only ||--|| B`.
+`one`. mermaid.js rejects `only one to one B`, with one space there, and the
+cardinality is printed as its symbol: `only  one to one B` is printed
+`only ||--|| B`.
 
 [fixture: relationship-spacing/entity-only-before-one-kept] [fixture:
 relationship-spacing/entity-only-before-cardinality] [corpus fixture:
@@ -2950,7 +2950,8 @@ frontmatter-yaml/closing-delimiter-whitespace-kept]
 The YAML is kept as written when Prettier cannot read it, when the `---` lines
 are indented, and when a line of the formatted YAML would be a `---` line, and
 also when it holds a `<` followed by a letter, a digit, or `_`, where changing
-the double quotes to single quotes is rejected in every version that counts.
+the double quotes to single quotes is rejected in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: frontmatter-yaml/malformed-kept] [fixture:
 frontmatter-yaml/indented-delimiters-kept] [fixture:
@@ -3892,13 +3893,12 @@ attribute name]
 An entity header, a subgraph header, or a class definition with a comment line
 after U+2028 or U+2029 keeps the whitespace and the line breaks of that span as
 written: mermaid.js removes the comment line and its preceding whitespace,
-joining the continuation to the text before the separator, and every version
-that counts rejects replacing the separator-containing gap before the comment
-with one ASCII space in the U+2028 entity-header case. With a line feed in place
-of the separator, the continuation stands on a line of its own, and the versions
-of mermaid.js that count reject the text (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The colors of a class definition on it are printed as under [Colors](#colors).
+joining the continuation to the text before the separator, and mermaid.js
+rejects replacing the separator-containing gap before the comment with one ASCII
+space in the U+2028 entity-header case. With a line feed in place of the
+separator, the continuation stands on a line of its own, and mermaid.js rejects
+the text. The colors of a class definition on it are printed as under
+[Colors](#colors).
 
 [test: a comment line after U+2028 in an ER entity header] [test: a comment line
 after U+2029 in an ER entity header] [test: a comment line after U+2028 in an ER

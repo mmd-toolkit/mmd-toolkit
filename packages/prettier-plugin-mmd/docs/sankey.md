@@ -99,8 +99,7 @@ record two shapes, a space before a field without quotes and none before a
 string. The whitespace inside a field stays. In the source and the target of a
 link it is part of the name of a node: two sources whose names differ only by a
 run of spaces are two nodes, which the run printed as one space would make one.
-Every version that counts draws one node fewer (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+mermaid.js draws one node fewer.
 
 [fixture: commas/spaces-around-commas-dropped] [fixture:
 commas/space-after-comma-dropped] [fixture: commas/spaces-inside-fields-kept]
@@ -122,7 +121,8 @@ A field of spaces only is a field with an empty text, and an empty field is
 rejected, so it is printed as one space: the number of the spaces is not in the
 Db, and one is the least that keeps the field. A value of spaces only before
 another record ends its line with that space: removing it is rejected in every
-version that counts.
+version that counts that reads the text with it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: commas/spaces-only-field-is-one-space] [fixture:
 commas/spaces-only-value-before-another-record] [fixture:
@@ -229,7 +229,7 @@ is printed `a,b,1`, `"a b"` is `a b`, and `" a "` is `a`. A field with a text
 that is not plain stays in quotes: a comma or a doubled quote, which a field
 without quotes cannot hold, a line break, a `;`, a `#`, a `%%`, or any other
 character, and a string with a directive in it. Removing the quotes from a field
-containing a comma is rejected in every version that counts.
+containing a comma is rejected.
 
 [fixture: quotes/plain-text-without-quotes] [fixture:
 quotes/symbols-without-quotes] [fixture:

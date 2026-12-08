@@ -83,10 +83,10 @@ after a line break and the `}` of a block stand at column one too, since every
 version that counts rejects them indented (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-Every version of mermaid.js that counts requires `data` and `note` block closers
-at column one; the formatter aligns their headers there and keeps peer
-statements at the same level to avoid suggesting a hierarchy, and so that each
-closer stands at the column of the line that opens its block, as
+mermaid.js requires `data` and `note` block closers at column one; the formatter
+aligns their headers there and keeps peer statements at the same level to avoid
+suggesting a hierarchy, and so that each closer stands at the column of the line
+that opens its block, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for an
 eventmodeling diagram. Reconsider this choice if the pinned Mermaid later
 accepts whitespace before block closers, checking that raw body values and
@@ -190,20 +190,19 @@ decides, as [er](./er.md#statements-one-per-line),
 of its own, where no other rule keeps it as written (a common successor and
 greedy inline data, below; a line that holds a hidden form or a `;`, see
 [Hidden forms](#hidden-forms) and [Semicolons](#semicolons)). Swapping two
-top-level `tf` statements or two top-level `rf` statements changes the drawing
-in every version that counts. Swapping two `accTitle` lines, two `accDescr`
-lines, or two `accDescr` blocks changes the accessible text in every version
-that counts. The grammar needs no visible EOL between complete units, so this
-does not change the Db. A common successor keeps its connection to the preceding
-unit. `eventmodeling accDescr {}  title Next` stays on one line, since every
-version of mermaid.js that counts rejects `title Next` on a line of its own (see
+top-level `tf` statements or two top-level `rf` statements changes the drawing.
+Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
+changes the accessible text. The grammar needs no visible EOL between complete
+units, so this does not change the Db. A common successor keeps its connection
+to the preceding unit. `eventmodeling accDescr {}  title Next` stays on one
+line, since every version of mermaid.js that counts rejects `title Next` on a
+line of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Apparent statements inside greedy inline data remain part of that single value;
 a closed description can instead be followed by an ordinary new statement. In
 `eventmodeling tf 01 evt Alpha {x} tf 02 evt Beta {y}`, `tf 02 evt Beta {y}`
-stays in the value, since every version of mermaid.js that counts draws a
-different diagram when it stands on a line of its own (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+stays in the value, since mermaid.js draws a different diagram when it stands on
+a line of its own.
 
 [fixture: eventmodeling/statements-one-per-line/adjacent-frame-reset-entity]
 [fixture: eventmodeling/statements-one-per-line/description-followed-by-common]
@@ -446,12 +445,13 @@ Prettier prints a member access written with a space, a line break, a no-break
 space, or U+3000 around the dot as `a.b` in JavaScript (`x = a . b;` is printed
 `x = a.b;`). The dot connects the existing identifier segments rather than
 starting another component. Keep each complete identifier's spelling because
-changing it changes the drawing in every version that counts; a comment or a
-hidden form beside the dot keeps whether whitespace stands before it, and a
-comment keeps whether whitespace stands after it: a run of spaces and tabs there
-is printed as one space, and the whitespace after a hidden form stays as
-written. After a hidden consumed LF, a `title` segment gains no new padding,
-since every version that counts rejects the padded form.
+changing it changes the drawing; a comment or a hidden form beside the dot keeps
+whether whitespace stands before it, and a comment keeps whether whitespace
+stands after it: a run of spaces and tabs there is printed as one space, and the
+whitespace after a hidden form stays as written. After a hidden consumed LF, a
+`title` segment gains no new padding, since every version that counts rejects
+the padded form (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: eventmodeling/qualified-names/qualified-padded]
 
@@ -609,8 +609,8 @@ Put `gwt 99` at column one, each clause keyword one step deeper, for the reason
 under [Indentation](#indentation), and every item another step deeper. This
 shows the authored clause/item relationship without inventing closing
 punctuation. Keep required given/then, optional when, item order, repetition and
-type words. Swapping two clauses of one `gwt` statement is rejected in every
-version that counts. Ordinary item components use one space, as
+type words. Swapping two clauses of one `gwt` statement is rejected. Ordinary
+item components use one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and what it takes (Prettier prints `return  x` as
 `return x;`). Required `title` boundaries, hidden forms, trivia and protected
@@ -784,11 +784,12 @@ every character after each line's leading margin. In a `data` block that a frame
 reads, they are characters of the value that the Db holds for the frame, which
 the margin exception below alone changes. The closing brace stays at column one.
 `eventmodeling tf 01 evt Alpha [[D]] data D {`, `x` and `}` stay, since every
-version of mermaid.js that counts rejects `}` indented by two spaces. Preserve
-apparent statements, text containing braces and an adjacent closing-looking line
-when the block's body-present rule reads through it to a later closer, since in
-a `data` block that a frame reads they are characters of the value that the Db
-holds for the frame.
+version of mermaid.js that counts rejects `}` indented by two spaces (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Preserve apparent statements, text containing braces and an adjacent
+closing-looking line when the block's body-present rule reads through it to a
+later closer, since in a `data` block that a frame reads they are characters of
+the value that the Db holds for the frame.
 
 [fixture: eventmodeling/data-blocks/body-whitespace-kept] [fixture:
 eventmodeling/data-blocks/block-closer-indent-unsafe]
@@ -897,14 +898,15 @@ as under [Statements one per line](#statements-one-per-line). LS/PS lookahead
 remains outside the terminal rather than becoming LF, for the same reason: an LF
 there would be consumed by the block. Before a common successor, retain the
 first LF or its absence, the complete leading run and its connection to the
-prior unit, even at width zero. Adding a spare LF, removing the leading
-indentation, or removing the tab before a same-line common successor is rejected
-by every version that counts. Closing padding before the first LF stays as
-written. EOF's logical LF may become one explicit final LF: mermaid.js appends a
-LF to the text before it reads it (see
-[End of text](../../spec/docs/common.md#end-of-text)), so the explicit LF is a
-character that it already reads, and Prettier ends a file with one line break
-(see [Final newline](#final-newline)).
+prior unit, even at width zero. mermaid.js rejects the text with a spare LF
+added or with the tab before a same-line common successor removed, and every
+version that counts rejects it with the leading indentation removed (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Closing padding before the first LF stays as written. EOF's logical LF may
+become one explicit final LF: mermaid.js appends a LF to the text before it
+reads it (see [End of text](../../spec/docs/common.md#end-of-text)), so the
+explicit LF is a character that it already reads, and Prettier ends a file with
+one line break (see [Final newline](#final-newline)).
 
 [fixture: eventmodeling/data-boundaries/block-eof-logical-lf-kept]
 
@@ -994,10 +996,9 @@ spaces and tabs before the mark belongs to the value, and so does a wide space
 written.
 
 The run stays as written in an `accTitle:`, with a `%%`, a `//`, or a `/* */`
-after it: collapsing it changes the Db and the text that mermaid.js draws in
-every version that counts. The formatter keeps `title T  %% c`, `title T  // c`,
-`title T  /* c */`, `accDescr: T  %% c`, `accDescr: T  // c`, and
-`accDescr: T  /* c */` as written.
+after it: collapsing it changes the Db and the text that mermaid.js draws. The
+formatter keeps `title T  %% c`, `title T  // c`, `title T  /* c */`,
+`accDescr: T  %% c`, `accDescr: T  // c`, and `accDescr: T  /* c */` as written.
 
 [fixture: eventmodeling/title/header-line-title-run-before-percent-comment-kept]
 [fixture:
@@ -1081,14 +1082,13 @@ Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
 text. The padding between the header and an `accTitle` or an `accDescr` stays as
 written. The padding after the colon of an `accTitle` stays as written, since
-the browser shows the title as a tooltip with the padding in it and every
-version that counts draws it so. The padding after the colon of an `accDescr`,
-and at the end of an `accDescr` line, stays as written. The padding at the end
-of an `accTitle` line is part of the value: the accessible name differs with and
-without it in every version that counts, so it stays. For the `accTitle` line
-with a space and a tab before `:`, that gap stays, since every version of
-mermaid.js that counts draws different accessibility text when the gap is
-removed (see
+the browser shows the title as a tooltip with the padding in it and mermaid.js
+draws it so. The padding after the colon of an `accDescr`, and at the end of an
+`accDescr` line, stays as written. The padding at the end of an `accTitle` line
+is part of the value: the accessible name differs with and without it, so it
+stays. For the `accTitle` line with a space and a tab before `:`, that gap
+stays, since every version of mermaid.js that counts draws different
+accessibility text when the gap is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An empty payload is still a nonempty terminal; the colon form is not converted
 into a description block. LS/PS inside line values remain content.
@@ -1173,7 +1173,9 @@ as written where they do not all start with `*` (in a block, `    /* x` and
 successors keep their authored boundaries. `eventmodeling`, `%%{{x}}%%` and
 ` accDescr: D` on lines of their own stay, with one space before `accDescr`,
 since every version of mermaid.js that counts rejects the line without that
-space. A fallback percent comment stays a comment.
+space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A fallback percent comment stays a comment.
 
 Forms at authored body boundaries keep their line through GWT clause and item
 openings too. The header and nested bodies share that decision so moving an item
@@ -1302,10 +1304,11 @@ written. Boundaries needed for metadata or a required `title` take precedence:
 in `entity/*anchor*/title`, the form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, one space on
 each side of the comment (`entity /*anchor*/ title`), is rejected in every
-version that counts, so the comment stays touching the `title`. Slash comments
-are not moved before the header, where detection would reject them. A comment
-line before the header stands at column one. The first column reads better than
-the written indentation, for the reasons that
+version that counts, so the comment stays touching the `title` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Slash comments are not moved before the header, where detection would reject
+them. A comment line before the header stands at column one. The first column
+reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1620,10 +1623,12 @@ spaces (see
 Required identifier and common-value padding takes precedence over structural
 indentation. The leading space of ` accDescr: style:#x;` after
 `eventmodeling data D {`, `x` and `}` stays, since every version of mermaid.js
-that counts rejects the line without that space. Keep a child body's opening
-edge on the protected line too, so a second formatting cannot split it
-differently. This grammar has no grammatical semicolon, so `verbatimStyleLines`
-is false: a `style` or `classDef` word alone does not freeze the whole line.
+that counts rejects the line without that space (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep a child body's opening edge on the protected line too, so a second
+formatting cannot split it differently. This grammar has no grammatical
+semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
+does not freeze the whole line.
 
 A line that holds a `;` keeps its statements together, also where the `;` stands
 in the last line of a description block over several lines and a statement
@@ -1847,10 +1852,9 @@ The printer neither adds nor removes quotes. A name has no form in quotes:
 `tf 01 evt "Alpha"` is rejected in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A quote in the body of the data of a frame, in braces on the line or in a block
-of a `data` declaration, stays because removing it changes the drawing in every
-version that counts; quotes in a title stay as written, and quotes in an
-accessibility value stay because removing them changes the accessible text in
-every version that counts.
+of a `data` declaration, stays because removing it changes the drawing; quotes
+in a title stay as written, and quotes in an accessibility value stay because
+removing them changes the accessible text.
 
 [fixture: quotes/quotes-as-written]
 

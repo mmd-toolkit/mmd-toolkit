@@ -17,9 +17,8 @@ between `info` and its flag, as Prettier prints `return  x` as `return x;`;
 never add or remove the flag. Comments, global directives, hidden forms and
 protected segments keep their boundaries instead of being crossed. A comment
 takes the rest of its line, as a line comment does in Prettier, so `showInfo`
-after a comment line stays on the next line: some of the versions that count
-reject `info %% c showInfo`, where the comment takes the flag (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+after a comment line stays on the next line: in `info %% c showInfo` the comment
+would take the flag.
 
 [fixture: info/header/header-only]
 
@@ -248,10 +247,9 @@ whitespace before its opening brace the one-space gap that Prettier prints
 between a keyword and what it takes. Real opener trivia keeps its break and uses
 the shared continuation indentation. For example, `accDescr`, `%% c` and `{D}`
 on successive lines stay separate, since mermaid.js rejects `accDescr %% c`
-followed by `{D}` on the next line (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Empty whitespace-only blocks print `{}` because no text needs surrounding
-spaces. Prettier prints empty braces without interior whitespace, so
+followed by `{D}` on the next line. Empty whitespace-only blocks print `{}`
+because no text needs surrounding spaces. Prettier prints empty braces without
+interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a
 whitespace-only description block the form `{}`. Comment-only blocks keep their
 comments one level inside. A separate `}` aligns with its statement.
@@ -564,15 +562,15 @@ info
 Keep opaque Root directive source and order because common removal joins the
 surrounding text, and because the later of two `init` directives that set the
 same key decides the figure: reversing `theme: dark` and `theme: default` draws
-another figure in every version that counts. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken; where the written directive touches the header, leaving it
-there, as in `info%%{wrap}%%`, joins its marker directly to the header word.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+another figure. Within a printed line, place a directive as under
+[Directives](./flowchart.md#directives). When formatting splits units that were
+on the same line, a directive in their gap moves with the following unit: its
+right boundary stays touching or separated, while its left contact is broken;
+where the written directive touches the header, leaving it there, as in
+`info%%{wrap}%%`, joins its marker directly to the header word. Where a space
+separates the directive from the preceding header word, or the directive follows
+a `}`, the directive moves with the following unit, keeping its right-side
+contact or separation and breaking its left contact.
 
 [fixture: info/global-directives/header-to-body]
 
@@ -806,13 +804,14 @@ Keep the complete prefix whenever textBeforeHeader holds a hidden form,
 including leading LF, comment columns, passed bare-line trivia, second-scan
 forms and real/hidden order: every version that counts that accepts the written
 text rejects removing the leading LF from a hidden YAML block whose body is
-`x: [`, but a prefix containing only a directive is also kept complete. Real
-frontmatter supplies YAML properties to mermaid.js and a following hidden YAML
-block does not, so the blocks keep their order. If the hidden block contains
-configuration, swapping the blocks would enable previously ignored settings.
-Passed percent-brace/unclosed lines remain shared Comments without duplicate
-printing. A prefix containing only ordinary passed comments uses the shared root
-path.
+`x: [` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+but a prefix containing only a directive is also kept complete. Real frontmatter
+supplies YAML properties to mermaid.js and a following hidden YAML block does
+not, so the blocks keep their order. If the hidden block contains configuration,
+swapping the blocks would enable previously ignored settings. Passed
+percent-brace/unclosed lines remain shared Comments without duplicate printing.
+A prefix containing only ordinary passed comments uses the shared root path.
 
 [fixture: info/retained-prefix/prefix-leading-lf-kept]
 
