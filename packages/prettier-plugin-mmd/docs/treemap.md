@@ -853,8 +853,8 @@ Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line
 constrains a row boundary, preserve the body as written rather than fixing some
 row indents and normalizing others. Indenting a section while keeping its
-child's source column changes the drawing in every version that counts, so
-preserving the body takes precedence over ordinary line and spacing choices.
+child's source column makes mermaid.js draw another figure, so preserving the
+body takes precedence over ordinary line and spacing choices.
 
 [fixture: treemap/semicolons/terminator]
 

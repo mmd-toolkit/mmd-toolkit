@@ -5,8 +5,8 @@ Japanese version: [gantt.ja.md](./gantt.ja.md)
 How prettier-plugin-mmd formats a Gantt chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. Many values of a Gantt chart keep the
-whitespace at their ends because removing it changes the drawing in every
-version that counts; the rules say which whitespace is formatted.
+whitespace at their ends because mermaid.js draws another figure without it; the
+rules say which whitespace is formatted.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -522,12 +522,14 @@ task-data/colon-touching-name-ending-with-directive-kept]
 A task named by a word that starts a statement once whitespace follows it keeps
 the whitespace before its colon too, and the others are not aligned with it:
 `title:T` is a task, and `title :T` is a title. Adding whitespace before that
-colon changes the drawing in every version that counts, so no whitespace is set
-before it, and its data is printed as any other (`title:T` becomes `title: T`).
-The words are `dateFormat`, `axisFormat`, `tickInterval`, `includes`,
-`excludes`, `todayMarker`, `title`, `accDescription`, `section`, `click`, and
-`call`, in any case, and with the directives in the name taken out, as
-mermaid.js reads it (`ti%%{init: {}}%%tle:T` is the task `title`; see
+colon changes the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so no whitespace is set before it, and its data is printed as any other
+(`title:T` becomes `title: T`). The words are `dateFormat`, `axisFormat`,
+`tickInterval`, `includes`, `excludes`, `todayMarker`, `title`,
+`accDescription`, `section`, `click`, and `call`, in any case, and with the
+directives in the name taken out, as mermaid.js reads it
+(`ti%%{init: {}}%%tle:T` is the task `title`; see
 [Keywords and what follows them](../../spec/docs/diagrams/gantt.md#the-statement-context)).
 
 [fixture: task-data/colon-touching-keyword-name-kept] [fixture:

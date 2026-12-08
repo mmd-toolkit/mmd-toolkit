@@ -70,7 +70,8 @@ organized and checked is described in
 With spaces, one configured indentation level is at least one character, even
 with `tabWidth: 0`; `useTabs` still supplies a tab. One character is the
 smallest indentation width; removing it changes the drawing in every version
-that counts.
+that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: kanban/indentation/tab-width-0] [fixture:
 kanban/indentation/tab-width-0-use-tabs]

@@ -80,6 +80,9 @@ fixture の置き方と確かめ方は、
 `useTabs` はタブのままです。
 字下げの最小の幅は 1 文字で、それを除くと、
 対象にするどの版でも描画が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: kanban/indentation/tab-width-0]
 [fixture: kanban/indentation/tab-width-0-use-tabs]

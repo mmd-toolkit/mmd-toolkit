@@ -601,7 +601,7 @@ ABNF の数値は原文範囲全体を保ちます。
 基数を示す文字の大小、数字、先頭ゼロ、ドット、ハイフンと、
 指定した基数に合わない数字も対象です。
 基数を示す文字や十六進の数字の大小、または先頭ゼロを変えると、
-対象にするどの版でも図が変わります。
+mermaid.js は別の図を描きます。
 範囲外の後続参照は `%x42 Z` のように別構成要素にします。
 
 [fixture: railroad/numeric-values/abnf-spellings]
@@ -742,8 +742,7 @@ IR、EBNF、PEG は両方の引用符とバックスラッシュエスケープ�
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 ABNF は二重引用符だけを認め、バックスラッシュを普通の文字として読みます。
-ABNF のバックスラッシュをエスケープとして扱うと、
-対象にするどの版でも図が変わります。
+ABNF のバックスラッシュをエスケープとして扱うと、mermaid.js は別の図を描きます。
 
 [fixture: railroad/quotes/ir-single-quote-sensitive-kept]
 [fixture: railroad/quotes/ebnf-single-quote-sensitive-kept]

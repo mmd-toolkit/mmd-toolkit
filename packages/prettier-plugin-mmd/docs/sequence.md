@@ -459,7 +459,11 @@ mermaid.js takes the whole text as the name of the box.
 whitespace-between-tokens/box-text-runs-collapsed]
 
 The data block of a participant, `@{ ... }`, touches its id, also where a
-no-break space, an ideographic space or a byte order mark stood between them.
+no-break space, an ideographic space or a byte order mark stood between them:
+some of the versions that count reject `participant A` followed by a no-break
+space and `@{ "type": "queue" }`, but accept `participant A@{ "type": "queue" }`
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: no-break space between the id of a participant and its data block] [test:
 byte order mark between the id of a participant and its data block] [test:

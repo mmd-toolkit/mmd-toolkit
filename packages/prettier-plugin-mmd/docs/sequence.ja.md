@@ -474,6 +474,12 @@ sequenceDiagram
 
 参加者のデータブロック `@{ ... }` は id に接し、間に NBSP、全角空白、
 BOM が書かれていても同じです。
+対象にする版の一部は、
+`participant A` の後に NBSP と `@{ "type": "queue" }` を置いた形を拒否し、
+`participant A@{ "type": "queue" }` は受理するためです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [test: no-break space between the id of a participant and its data block]
 [test: byte order mark between the id of a participant and its data block]

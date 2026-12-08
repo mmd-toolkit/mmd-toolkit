@@ -57,6 +57,9 @@ YAML には共有の正の最小幅を使います。
 理由は[フロントマター](./compatibility.ja.md#フロントマター)と同じで、
 対象にする版のすべてが、
 本文の行を字下げしないブロックスカラーを拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 たとえば、`---`、`title: |`、`T`、`---`、`info` の各行です。
 
 [fixture: info/indentation/indent-default]

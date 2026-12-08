@@ -2937,12 +2937,9 @@ node line wherever the author wrote them shallower than it.
 
 A block without body text, whose lines are empty or hold spaces only, has no
 shallowest text line, so there is no distance to move its lines by, and it stays
-as written. mermaid.js rejects such a block over several lines (some of the
-versions that count stop with `Cannot read properties of null (reading 'shape')`
-on a flowchart, and every version that counts on a swimlane diagram; the other
-versions that count for a flowchart read no data block), while it accepts the
-block `@{ }` on one line. A block on one line is therefore not printed for it:
-mermaid.js would draw a figure from a text that it rejects.
+as written. mermaid.js rejects such a block over several lines, while it accepts
+the block `@{ }` on one line. A block on one line is therefore not printed for
+it: mermaid.js would draw a figure from a text that it rejects.
 
 [fixture: usecase/json-tables/empty-body-kept] [fixture:
 data-blocks/empty-body-kept] [fixture: data-blocks/empty-body-kept-swimlane]
@@ -4097,16 +4094,20 @@ does not keep a name in quotes: the versions of mermaid.js that count draw
 [Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count))
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A name that a word touches on its line (`subgraph "S"accDescr {}`) and a name
-that a comment follows (`subgraph "C" %% note`) keep their quotes, since a text
-without quotes would take the word or the comment into itself, as does a name of
-two spaces in a subgraph that has a title, since there the name is an id, and
-two ids that differ by a run are two ids (see
+A name that a word touches on its line (`subgraph "S"accDescr {}`) keeps its
+quotes, since a text without quotes would take the word into itself, as does a
+name of two spaces in a subgraph that has a title, since there the name is an
+id, and two ids that differ by a run are two ids (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A `;` or a directive after a name takes nothing into it, so a name that is
-printed without quotes loses them there: `subgraph "D"%%{init: {}}%%` is printed
-`subgraph D%%{init: {}}%%`. A name that keeps its quotes keeps them there too:
-`subgraph "f.g"%%{init: {}}%%` stays as written.
+A name that is only partly in quotes is printed as written: `subgraph "A" B` has
+the name `A B`, and `subgraph "C" %% note` the name `C %% note`, where `%% note`
+is a part of the name and no comment. mermaid.js reads the same name without the
+quotes, so [rule 3](./printed-form.md#3-a-spelling) gives `subgraph A B` and
+`subgraph C %% note`. A `;` or a directive after a name takes nothing into it,
+so a name that is printed without quotes loses them there:
+`subgraph "D"%%{init: {}}%%` is printed `subgraph D%%{init: {}}%%`. A name that
+keeps its quotes keeps them there too: `subgraph "f.g"%%{init: {}}%%` stays as
+written.
 
 [fixture: quotes/subgraph-names-without-quotes] [fixture:
 quotes/subgraph-names-with-hyphens] [fixture:

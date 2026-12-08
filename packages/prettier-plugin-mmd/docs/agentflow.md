@@ -906,10 +906,13 @@ An edge id after a data block touches it: a vertex statement takes no whitespace
 after a data block except the one that an arrow reads, so
 `A@{ shape: rect }e1@-->B` is accepted and `A@{ shape: rect } e1@-->B` is
 rejected. A directive or an ignored `;` between the block and the edge id
-touches both the block and the edge id; adding a space after the directive is
-rejected in every version that counts: `A@{ shape: rect }%%{x}%%e1@-->B` is
-printed `A@{ shape: rect }%%{x}%%e1@--> B`, and `A@{ shape: rect };e1@-->B`
-keeps its `;` against the block and the edge id.
+touches both the block and the edge id:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a directive
+between two units a space on each side, which every version that counts rejects
+here (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`A@{ shape: rect }%%{x}%%e1@-->B` is printed `A@{ shape: rect }%%{x}%%e1@--> B`,
+and `A@{ shape: rect };e1@-->B` keeps its `;` against the block and the edge id.
 
 [fixture: arrows/edge-id-after-data-block-touches] [fixture:
 arrows/edge-id-after-data-block-directive] [fixture:
@@ -1824,9 +1827,8 @@ A directive inside the statement declines ordinary joining and keeps the
 previous multiline statement layout: continuation and directive lines stand one
 level deeper than the keyword, with their text and authored line breaks
 retained. A line break next to a comment or a directive and the whitespace
-before it stay; text with its whitespace also stays as written, and a later line
-stays where it is because every version that counts, with either layout, rejects
-moving it.
+before it stay; text with its whitespace also stays as written, and so does the
+place of a later line that mermaid.js rejects once it is moved.
 
 [fixture: accessibility/inline-directive-kept] [fixture:
 accessibility/next-line-directive-kept] [fixture:
@@ -2276,7 +2278,10 @@ before a quote; a title with another character, such as `[a/b]`, `[ /x/ ]`,
 ``[`md`]``, and `[日本語]`, stays as written. A title is put in quotes before a
 comment, a `;`, or a directive, which a string does not join:
 `connector C3 [T]%%{init: {}}%%` is printed `connector C3["T"]%%{init: {}}%%`. A
-name that a comment follows keeps its quotes.
+name that a comment follows keeps its quotes. mermaid.js reads the same name
+without them where a space stands before the comment, so
+[rule 3](./printed-form.md#3-a-spelling) gives `flow C %% note` for
+`flow "C" %% note`.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes] [fixture:

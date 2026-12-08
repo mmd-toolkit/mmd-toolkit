@@ -2144,10 +2144,9 @@ A text written on a later line is printed after the `:` on one line, as rule 1
 gives below, and a comment line before it keeps the line breaks of the
 statement, and the comment and the text stand one level deeper. A comment takes
 the rest of its line, as a line comment does in Prettier, so the text after it
-stands on the next line: `accTitle: %% a comment line T` has the title
-`%% a comment line T` in the SVG of every version that counts. The colon of
-`accTitle` and `accDescr` is the colon of a key (the title and the description
-of a diagram in
+stands on the next line: mermaid.js gives `accTitle: %% a comment line T` the
+SVG title `%% a comment line T`. The colon of `accTitle` and `accDescr` is the
+colon of a key (the title and the description of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
 `accTitle: text`: no whitespace before the colon and one space after it, also

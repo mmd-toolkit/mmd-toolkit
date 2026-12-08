@@ -247,7 +247,8 @@ where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
 `x = a + b;`. A required identifier exactly `title` keeps its successful
 boundary: an ordinary LF remains a continuation, while padding after a hidden
 form's consumed LF stays exact. Adding padding before the required `title` after
-a hidden form's consumed LF is rejected in every version that counts.
+a hidden form's consumed LF is rejected in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 
@@ -517,7 +518,8 @@ next to the comment or directive stays. Where the data-body rules allow margin
 changes, put the body one further level inside that opening line. Keep the
 written order, value continuations and required hidden boundaries. The closer
 still stays at column one, since every version of mermaid.js that counts rejects
-it indented (see [Data blocks](#data-blocks)).
+it indented (see [Data blocks](#data-blocks) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -664,8 +666,8 @@ Print each inline body from its complete source span, retaining braces or
 quotes, backslashes, padding, empty forms and native-looking text. `singleQuote`
 does not rewrite these terminals. The lexer takes the last matching same-line
 closer: apparent later frames inside that span are data, not statements.
-Trimming or splitting that text changes the drawing in every version that
-counts; its quotes stay as written.
+Trimming or splitting that text makes mermaid.js draw another figure; its quotes
+stay as written.
 
 [fixture: eventmodeling/inline-data/inline-braces-unchanged]
 
@@ -1755,8 +1757,9 @@ statement, and the `}` that closes a block whose `{` stands on a later line
 stands at the level of the statement. The eventmodeling form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts this closing `}`
 at column one, at the level of its statement, since every version of mermaid.js
-that counts rejects an indented `data` or `note` closer. A later line that
-another rule keeps as written does not move:
+that counts rejects an indented `data` or `note` closer (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A later line that another rule keeps as written does not move:
 
 - a line inside a value or a hidden form, whose contents stay as said below;
 - the line after a hidden form, whose gap stays as written (see

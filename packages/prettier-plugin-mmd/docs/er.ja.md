@@ -2144,7 +2144,7 @@ erDiagram
 コメントとテキストを 1 段深く置きます。
 コメントは行の終わりまでを取るので、その後ろのテキストは次の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します。
-数える版のすべてで、
+mermaid.js では、
 `accTitle: %% a comment line T` の SVG の題は `%% a comment line T` になります。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が `accTitle: text`

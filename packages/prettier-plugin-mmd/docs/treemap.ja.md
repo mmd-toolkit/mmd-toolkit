@@ -902,9 +902,8 @@ style のない `classDef` でも同じです。
 複数行にわたる文の保護区間は元の列を保ち、内部の行に字下げを足しません。
 保持する行が行の境界を拘束する場合は、本文を原文保持します。
 一部の行の字下げだけを固定して残りをそろえません。
-子の原文の桁を保ったまま節を字下げすると、
-対象にするどの版でも図が変わるためです。
-普通の改行や空白の選択より優先します。
+子の原文の桁を保ったまま節を字下げすると、mermaid.js は別の図を描くため、
+本文の保持を、普通の改行や空白の選択より優先します。
 
 [fixture: treemap/semicolons/terminator]
 
@@ -1492,6 +1491,9 @@ Prettier は `if (a) { … }` の中で、
 正の最小幅は親子を保ちます。
 `"TabsChild"` を字下げなしで書くと独立した根になり、対象にするどの版でも、
 `"TabsRoot"` の子として描かれるものと異なる図になります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: treemap/comments/aligned-tabs]
 [fixture: treemap/comments/aligned-zero]

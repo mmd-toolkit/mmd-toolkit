@@ -942,8 +942,12 @@ vertex 文は、矢印が読む空白を除き、データブロックの後に�
 `A@{ shape: rect } e1@-->B`は拒否されます。
 ブロックと辺IDの間のディレクティブや、行の規則が無視する `;` は、
 ブロックと辺IDの両方に接します。
-ディレクティブの後に空白を足すと、
-対象にするどの版も変更後の形を拒否するためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は 2
+つの単位の間のディレクティブの両側に空白を与えますが、対象にするどの版も、
+ここではその形を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `A@{ shape: rect }%%{x}%%e1@-->B` は `A@{ shape: rect }%%{x}%%e1@--> B`
 と印字し、`A@{ shape: rect };e1@-->B` の `;` もブロックと辺IDに接したままです。
 
@@ -1910,8 +1914,7 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 文字と著者の改行を保ちます。
 コメントやディレクティブの隣の改行と、その前の空白を残します。
 空白を含むテキストも書かれたまま残します。
-後続の行を動かす形は、対象にするすべての版が、どちらの配置でも拒否するため、
-その行を元の位置に残します。
+動かすと mermaid.js が拒否する後続の行は、元の位置に残します。
 
 [fixture: accessibility/inline-directive-kept]
 [fixture: accessibility/next-line-directive-kept]
@@ -2391,6 +2394,9 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 `connector C3 [T]%%{init: {}}%%` を印字すると、
 `connector C3["T"]%%{init: {}}%%` になります。
 コメントが続く名前は引用符を保ちます。
+mermaid.js は、コメントの前に空白があれば引用符がなくても同じ名前を読むので、
+[規則 3](./printed-form.ja.md#3-綴り)は `flow "C" %% note` に `flow C %% note`
+を与えます。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes]
