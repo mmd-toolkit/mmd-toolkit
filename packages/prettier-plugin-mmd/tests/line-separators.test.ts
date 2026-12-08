@@ -42091,6 +42091,21 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "kanban\n  S\n    A[x] %%{unfinished\n",
   ],
   [
+    "an open directive on the line of a card followed by CR and LF",
+    "kanban\n  S\n    A[x] %%{unfinished\r\n",
+    "kanban\n  S\n    A[x] %%{unfinished\n",
+  ],
+  [
+    "an open directive on the line of a card followed by CR",
+    "kanban\n  S\n    A[x] %%{unfinished\r",
+    "kanban\n  S\n    A[x] %%{unfinished\n",
+  ],
+  [
+    "an open directive on the line of a card followed by empty lines",
+    "kanban\n  S\n    A[x] %%{unfinished\n\n",
+    "kanban\n  S\n    A[x] %%{unfinished\n",
+  ],
+  [
     "an open directive on the line of a card followed by U+2028",
     "kanban\n  S\n    A[x] %%{unfinished\u2028",
     "kanban\n  S\n    A[x] %%{unfinished\u2028\n",
@@ -42109,6 +42124,11 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "an open directive on the line of a card followed by U+0085",
     "kanban\n  S\n    A[x] %%{unfinished\u0085",
     "kanban\n  S\n    A[x] %%{unfinished\u0085",
+  ],
+  [
+    "an open directive on the line of a card followed by U+0085 and two spaces",
+    "kanban\n  S\n    A[x] %%{unfinished\u0085  ",
+    "kanban\n  S\n    A[x] %%{unfinished\u0085\n",
   ],
   [
     "an open directive on the line of a card with a bare id and followed by two spaces",
@@ -47739,6 +47759,16 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
     "kanban class line: an open directive of a card with nothing after it",
     "kanban\n  S\n    A\n    :::c %%{unfinished",
     "kanban\n  S\n    A\n    :::c %%{unfinished",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by a line break and U+3000",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n\u3000",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by a line break and U+3000",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n\u3000",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
   ],
 ]
 
