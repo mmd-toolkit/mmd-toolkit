@@ -226,7 +226,8 @@
   違うテーマを指定する本文が、同じに描くと報告された。
 - 残す形の表の行が引く固定入力が、行の述べる違いを示せない。
   その入力は描画されないからである。
-  requirement の関係で、`requirement` も `element` も定義していない名前を結ぶと、
+  requirement の関係で、
+  `requirement` も `element` も定義していない名前を結ぶと、
   書かれた本文も結合した本文も、すべての版が拒否する。
   flowchart、swimlane、agentflow の `classDef c fill:a\ ,stroke:b` は、
   クラスを使う節点がないと、どちらの形でも同じ SVG を描く。
