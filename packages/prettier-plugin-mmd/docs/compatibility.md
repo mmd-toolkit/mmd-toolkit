@@ -270,7 +270,7 @@ The table also names the pinned version where it needs the kept form.
 | [class](./class.md#member-lines)                                                                                                                | `<< y z >>` in a body                                                                                                                                                        | `<<y z>>`                                                                        | none                                                                 | 10.9.8 to 12.3.0 draw different text and geometry; 12.3.0 changes the Db's `classes[0].annotations[0]`                                     | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.md#member-lines)                                                                                                                | a run of spaces and tabs in an annotation inside a body                                                                                                                      | the annotation with one space in place of the run                                | none                                                                 | 11.7.0 and 11.17.2 draw a long annotation differently; 10.9.8 draws `<<inter   face>>` differently with `flowchart.htmlLabels: false`      | [fixture: class/member-lines/long-annotation-runs-kept] [fixture: class/member-lines/annotation-runs-html-labels-false-kept]                                                          |
 | [class](./class.md#member-lines)                                                                                                                | a run of spaces and tabs in an annotation inside a body, with `themeVariables.fontSize` of 28px                                                                              | the annotation with one space in place of the run                                | none                                                                 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the runs of `<< alpha  beta >>`                                                                   | [fixture: class/member-lines/annotation-runs-font-size-kept]                                                                                                                          |
-| [class](./class.md#member-lines)                                                                                                                | a run of spaces and tabs in an annotation after the `:` of a class name that mermaid.js draws as text, with `themeVariables.fontSize` of 40px                                | the annotation with one space in place of the run                                | none                                                                 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the runs of `A : << inter   face >>`                                                              | [fixture: class/member-lines/colon-annotation-spaced-font-size-kept] [fixture: class/member-lines/colon-annotation-spaced-tabs-font-size-kept]                                        |
+| [class](./class.md#member-lines)                                                                                                                | a run of spaces and tabs in an annotation after the `:` of a class name that mermaid.js draws as text, with `themeVariables.fontSize` of 40px                                | the annotation with one space in place of the run                                | none                                                                 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the runs of `A : << inter   face >>`                                                              | [fixture: class/member-lines/colon-annotation-spaced-font-size-40px-kept] [fixture: class/member-lines/colon-annotation-spaced-tabs-font-size-40px-kept]                              |
 | [class](./class.md#member-lines)                                                                                                                | `+foo(a , b) int$`                                                                                                                                                           | `+foo(a, b) int$`                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different text and geometry                                                                                          | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.md#comments)                                                                                                                    | `classDiagram accDescr {} %% c`, a line of two spaces, then `class A`                                                                                                        | the same with an empty line                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 reject the empty-line form                                                                                                | [fixture: class/comments/whitespace-line-after-header-comment-kept]                                                                                                                   |
 | [class](./class.md#member-bodies)                                                                                                               | `class A { }`                                                                                                                                                                | `class A {}`                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 reject the other form                                                                                                    | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
@@ -3693,7 +3693,8 @@ packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/range-label-runs-kept] [fixture:
 packet/label-content/count-label-runs-kept] [fixture:
 packet/label-content/count-one-label-runs-kept] [fixture:
-venn/labels/union-label-runs-collapsed]
+venn/labels/union-label-runs-collapsed] [fixture:
+requirement/class-lists/runs-collapsed]
 
 These stay as written:
 
@@ -4478,7 +4479,7 @@ These stay as written:
   runs, and 10.9.8 draws it on one line, the same for both. With
   `flowchart.htmlLabels: false`, 10.9.8 draws a short one as SVG text that keeps
   the runs. An annotation line after the `:` of a class name that mermaid.js
-  draws as text, `A : << inter   face >>`, was drawn with a run of two spaces,
+  draws as text, `A : << inter   face >>`, was drawn with a run of three spaces,
   with a run of two tabs, and with a space, a tab, and a space, each against one
   space. With no setting and with `themeVariables.fontSize` of 28px, every
   version that counts draws it the same in both forms. With
@@ -4495,8 +4496,15 @@ These stay as written:
   class/member-lines/annotation-runs-font-size-kept] [fixture:
   class/member-lines/annotation-runs-html-labels-false-kept] [fixture:
   class/member-lines/annotation-tabs-kept] [fixture:
-  class/member-lines/colon-annotation-spaced-font-size-kept] [fixture:
-  class/member-lines/colon-annotation-spaced-tabs-font-size-kept]
+  class/member-lines/colon-annotation-spaced-font-size-40px-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-tabs-font-size-40px-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-mixed-font-size-40px-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-runs-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-font-size-28px-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-tabs-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-tabs-font-size-28px-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-mixed-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
 - The second description of an alias definition, and the descriptions of a state
   that has two or more, in a state diagram. Where `flowchart.htmlLabels` is
@@ -9906,7 +9914,10 @@ them as they are written. See [Names](./requirement.md#names),
   [fixture: requirement/names/inner-whitespace-kept] [fixture:
   requirement/fields/value-inner-runs-kept] [fixture:
   requirement/class-lists/classes-with-spaces] [fixture:
-  requirement/class-lists/runs-collapsed]
+  requirement/class-lists/runs-collapsed] [fixture:
+  requirement/class-lists/element-classes-runs-kept] [fixture:
+  requirement/styles-and-classes/class-names-over-lines-runs-kept] [fixture:
+  requirement/styles-and-classes/class-names-strings-runs-kept]
 
 - A `#` or a `%` after an unquoted name or value. Moving `#c` in `id: 1 #c` to a
   comment line changes the drawing in every version that counts, so the comment

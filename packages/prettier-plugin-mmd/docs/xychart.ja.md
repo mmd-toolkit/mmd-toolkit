@@ -640,6 +640,7 @@ bar の title は、文書の例にないので書かれたまま残します。
 プロットの title、データの前の軸の title、値のラベルです。
 
 [fixture: quotes/strings-runs-collapsed]
+[fixture: quotes/title-ends-runs-collapsed]
 [fixture: quotes/title-with-line-break-runs-kept]
 [fixture: quotes/axis-and-plot-titles-runs-kept]
 [fixture: quotes/category-and-label-runs-kept]
