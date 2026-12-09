@@ -705,13 +705,6 @@ mermaid.js の正規表現が最後の `)` まで読むので、書かれたま�
 関数のほかにテキストがある `rect` も、書かれたままです。
 コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、書かれたままです。
 
-`rect` の `(` の直後と `)` の直前の空白も残します。
-対象にする版の mermaid.js のすべてが、
-`rect rgb( 1,2,3)` と `rect rgb(1,2,3 )` に別の `fill` 属性を描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept]
 [fixture: colors/rect-open-paren-padding-kept]

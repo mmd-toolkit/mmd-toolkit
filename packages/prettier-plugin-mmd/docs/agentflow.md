@@ -224,7 +224,7 @@ A name of several parts, with an erased `click` or an empty string in it, is
 kept as written from its first part to its last, the whitespace before the title
 included, as under the rules below. After `click`, that whitespace ends the
 click id, so changing `flow F click [T]` to `flow F click[T]` changes the
-drawing in every version that counts (see
+drawing in every version that counts with the default layout `elk` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 after an empty string, the name stays as written.
 
