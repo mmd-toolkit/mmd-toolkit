@@ -869,8 +869,10 @@ separator: er/statements-one-per-line/R74-er-LS-g-directive]
 
 A statement that starts with such a character also stays with its following
 statements when some versions that count read the text from the end of the
-whitespace as a `class` statement or as a direction line: splitting it after the
-first name is rejected by some of the versions that count (see
+whitespace as a `class` statement or as a direction line: putting the second
+name of the `class` statement on a line of its own is rejected by some of the
+versions that count, and putting the statement after the value of the direction
+line on a line of its own is drawn differently by some of them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `class A a` goes on over the line there, with two names after the keyword. The
 whitespace before either name can continue across line feeds when it starts with
