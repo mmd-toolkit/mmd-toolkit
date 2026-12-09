@@ -136,6 +136,7 @@ mermaid.js は両方を同じに読み、文書の例は位置だけを 7 回使
 [fixture: packet/block-forms-and-order/equal-range-yaml-after-single]
 [fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/equal-range-label-runs-white-space-kept]
+[fixture: packet/label-content/equal-range-label-runs-directive-kept]
 
 同じラベルと空の共通代入を含め、全出現を順に残します。
 文を再構成したり併合したりしません。
