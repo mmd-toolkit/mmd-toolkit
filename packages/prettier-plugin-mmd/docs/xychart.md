@@ -816,10 +816,12 @@ closes on the line, at the end of the text on the line of the `{`, and before a
 U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+of the pinned version and the figure of every version that counts that reads it
+are the same without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space; at the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:

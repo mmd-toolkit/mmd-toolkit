@@ -1207,7 +1207,9 @@ swimlane 図では、そのスタイルがあれば、内容を問いません�
 [fixture: whitespace-between-tokens/link-style-fill-colon-gap-swimlane-default-kept]
 
 agentflow 図をそう読む、対象にする版はないので、
-その `linkStyle` は 1 つの形で印字します。
+その `linkStyle` は 1 つの形で印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: agentflow/single-space-gaps/link-style-fill-colon-gap-spaced]
 
@@ -1294,8 +1296,6 @@ mermaid.js の文の規則が読むものなので、空白 1 つにします。
 その空白をディレクティブの前に置きます。
 `style A %%{init: {}}%% fill:red` は、
 `style A %%{init: {}}%%fill:red` と印字します。
-ディレクティブの後の空白を除くと、
-10.9.8 の既定のレイアウトと同梱の ELK レイアウトで SVG が変わります。
 最初のスタイルの前は、
 [ER](./er.ja.md#スタイルとクラス) と
 [requirement](./requirement.ja.md#スタイルとクラス) の図でも空白 1 つです。
@@ -1316,8 +1316,9 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 または 16 進数字が続かないときの次の 1 文字です。
 閉じていないコメントの中の連続は、書かれたまま残します。
 `fill:red/* a   b` と `fill:red/* a b` は、Db では違いますが、
-数えるどの版でも同じに描かれ、
-[スタイルの例外](./compatibility.ja.md#同じに描かれるスタイル)は、
+数えるどの版でも同じに描かれ（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）、[スタイルの例外](./compatibility.ja.md#同じに描かれるスタイル)は、
 スタイルの語と語の間の連続だけを挙げています。
 エスケープの後ろの連続は、ほかと同じ連続です。
 `font-family:a\   b` は `font-family: a\  b` と印字します。
@@ -1883,7 +1884,9 @@ mermaid.js が、その空白と `?` や `=` をテキストとして読むか�
 最初の語の `@` は、mermaid.js の版によって読み方が違います。
 固定した版は、辺の id の並びを括弧類と `|` で止めるので、
 `A[user@example.com]` と `A-->|x@|B` を、
-空白があるときと同じラベルとして読みます。
+空白があるときと同じラベルとして読みます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 対象にする版の一部は、そこで止めません。
 空白と `"` 以外の文字の並びの後に、
 `{` も `"` も続かない `@` が来ると辺の id として読むので、
@@ -2393,7 +2396,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 テキストの最後の行の行末の空白とタブは落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません。
+それらがなくても変わりません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -3768,10 +3773,12 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 subgraph の id への接続、id からの接続は、その subgraph を外につなぎません。
 ラベル、id、コメントにある `subgraph` は subgraph ではありません。
 ほかの対象にする版は、2 つで同じに描きます。
-各版の既定の配置と、配置が 2 つある版ではもう一方の配置で確かめました。
-詳しくは [描画に使った配置](./compatibility.ja.md#描画に使った配置) と
+各版の既定の配置と、
+配置が 2 つある版ではもう一方の配置で確かめました（詳しくは
+[描画に使った配置](./compatibility.ja.md#描画に使った配置)、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 ヘッダーのキーワードも書かれたまま残します。
 詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
 を参照してください。
@@ -3828,7 +3835,9 @@ mermaid.js は subgraph の中の `direction` の文の `TD` を、
 swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 `TD` を `TB` と印字します（[ヘッダー](./agentflow.ja.md#header)を参照）。
 どちらの図種も、
-`TD` が `TB` と同じように振る舞うようになった版より後のものです。
+`TD` が `TB` と同じように振る舞うようになった版より後のものです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 ヘッダーに続くディレクティブの後にある `TD` も、`TB` と印字します。
 `swimlane-beta%%{init: {}}%% TD` は `swimlane-beta %%{init: {}}%%TB`
 になります。
@@ -4306,10 +4315,10 @@ mermaid.js はどちらの形も同じ名前として読みます。
 名前の引用符を残す理由になりません。
 対象にする mermaid.js の版は、`x-end`、`x_end`、`x1click`、`x_self` を、
 引用符の有無によらず同じに描くので、
-`subgraph "x_self"` は `subgraph x_self` と印字します。
-詳しくは
-[対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版)
-を参照してください。
+`subgraph "x_self"` は `subgraph x_self` と印字します（詳しくは
+[対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版) と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 同じ行で語が接する名前（`subgraph "S"accDescr {}`）と、
 コメントが続く名前（`subgraph "C" %% note`）は、
 引用符なしのテキストが語やコメントを取り込んでしまうため、引用符を保ちます。
@@ -4356,7 +4365,9 @@ Db の `labelType` に前者では `string`、後者では `text` を持ちま�
 ほかのテキストと同じく引用符を失います。
 対象にする版は、末尾の `-`（`("go-")`）、矢印（`"a---b"`、`"a.-b"`）、`:::`、
 `_self`、空白が続く `click` と `call`、`accTitle` を含むテキストを、
-引用符の有無によらず同じに描くためです。
+引用符の有無によらず同じに描くためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 それ以外のテキスト（`"x (y)"`、`"a/b"`、`"a & b"`、`"_x"`、`"x "`、`" x"`）と、
 markdown 文字列は引用符を残します。
 mermaid.js の行の規則が丸ごと読む行など、

@@ -413,7 +413,9 @@ state 図には文を区切るものがなく、
 `%a %b` は分け、`%a b %c` は残します。
 語の中の `%`（`a%b c`）、複合状態の波括弧の中の `%`、
 後ろに何もない `%`（`%a --> b`）は、対象にする版のどれも同じに読むので、
-その文は自分の行に移します。
+その文は自分の行に移します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `click A href "a:b" accDescr {}` は、
 固定した版では click と空の説明ブロックです。
 最も古い対象の版には click 文がなく、`:` を、
@@ -690,7 +692,10 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 
 ここでは、スタイルの末尾のバックスラッシュの後の空白は読まれません。
 `style S1 stroke-width:3px\ ,stroke:#0f0` は、
-`style S1 stroke-width: 3px\, stroke: #0f0` と印字し、画素は同じでした。
+`style S1 stroke-width: 3px\, stroke: #0f0` と印字します。
+画素は同じでした（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、コンマの前の空白をなくし、
 後ろに空白 1 つを置きます。
 Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
@@ -1265,6 +1270,10 @@ fixture が参照先の状態を宣言していない場合は、その状態を
 生成された id を除いた SVG と画素は同じでした。
 ただし、`notes/over-lines-empty-id-kept` のノートは空の id を参照しており、
 固定版の mermaid.js はどちらの形でも描けません。
+最初の行の余白が違うノートと、後続行の余白が違うノートは、
+対象にする版でも同じに描きました（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 テストは、印字したテキストの Db に、
 書かれたテキストの Db からノートの余白を戻して比べます。
 `tests/state-note-margins.ts` の関数、
@@ -1420,8 +1429,12 @@ id が空の場合も同じです。
 木が丸ごと持つテキストは、その中を書かれたまま印字するからです。
 `note ""floating" as N` の本文は `floating` で、
 `note "  floating   text  " as N` はそのまま残します。
-mermaid.js は、その空白によらず同じテキストを読み、同じノートを描きます。
-Db と画素が同じであることを確かめました。
+記録した `note "  floating   text  " as N` と `note "floating text" as N`
+の対では、対象にするどの版でも、mermaid.js は同じテキストを読み、
+同じノートを描きます。
+Db と画素が同じであることを確かめました（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
@@ -1993,7 +2006,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 テキストの最後の行の行末の空白とタブは落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません。
+それらがなくても変わりません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 テキストの最後の行の行末にあるほかの空白（たとえば no-break space）は、
 落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2133,7 +2148,9 @@ Prettier が `x=a; /*c*/` を `x = a; /*c*/` と印字する形です。
 `;` が終わらせるスタイルのテキストがないので、通常どおり整形し、
 ディレクティブも残します。
 カンマの後に `;` を足すと、10.9.8 で図が変わるためです（詳しくは、
-[木](../../spec/docs/ast/state.ja.md#stateclassdefstatement)を参照）。
+[木](../../spec/docs/ast/state.ja.md#stateclassdefstatement)と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]
 
@@ -2410,7 +2427,10 @@ state 図では、mermaid.js が擬似状態の印、方向の行、
 `{` の前の 2 つ目の名前を探す範囲を、これらの文字が区切るからです。
 `state a`、U+2028、`b <<fork>>` は名前 `a` とフォーク `b` ですが、
 U+2028 の代わりに空白を置くと、フォーク `a b` になり、
-Db では id とラベルも違い、対象にする版のすべてで描画は同じです。
+Db では id とラベルも違い、
+対象にする版のすべてで描画は同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 

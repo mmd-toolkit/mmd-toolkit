@@ -148,6 +148,16 @@ const dropsCharacters: readonly Case[] = [
     "block-beta\n  A B\n  style A fill: #f00\n",
   ],
   [
+    "the classDef of a block diagram",
+    "block-beta\nA\nclassDef c fill:red@\nclass A c\n",
+    "block-beta\n  A\n  classDef c fill: red\n  class A c\n",
+  ],
+  [
+    "the style of a state diagram",
+    "stateDiagram-v2\nA\nstyle A fill:red@\n",
+    "stateDiagram-v2\n  A\n  style A fill: red\n",
+  ],
+  [
     "the classDef of a state diagram",
     "stateDiagram-v2\nA --> B\nclassDef k fill:red@\n",
     "stateDiagram-v2\n  A --> B\n  classDef k fill: red\n",
@@ -370,6 +380,64 @@ describe("the whitespace at the end of a style", () => {
     expect(
       await formatMermaid("classDiagram\nclass A\nstyle A fill:red\u000c\n"),
     ).toBe("classDiagram\n  class A\n  style A fill: red\n")
+  })
+
+  it("rejects whitespace other than a space and a tab at the end of a style where mermaid.js rejects it", async () => {
+    // The pinned version rejects a no-break space, U+3000, a vertical tab, and
+    // a byte order mark in a requirement diagram, a use case diagram, and a
+    // Venn diagram, and all of them but a vertical tab in a quadrant chart.
+    const requirement =
+      "requirementDiagram\nrequirement r {\nid: 1\ntext: t\nrisk: low\nverifymethod: test\n}\n"
+    const statements: readonly (readonly [string, string])[] = [
+      [
+        "the style of a requirement diagram",
+        `${requirement}style r fill:#f00@\n`,
+      ],
+      [
+        "the classDef of a requirement diagram",
+        `${requirement}classDef c fill:#f00@\nclass r c\n`,
+      ],
+      [
+        "the style of a use case diagram",
+        "usecase-beta\nactor A\nstyle A fill:#f00@\n",
+      ],
+      [
+        "the classDef of a use case diagram",
+        "usecase-beta\nactor A:::c\nclassDef c fill:#f00@\n",
+      ],
+      ["the style of a Venn diagram", "venn-beta\nset A\nstyle A fill:#f00@\n"],
+    ]
+    const quadrant =
+      "quadrantChart\nx-axis L --> R\nQ:::c1: [0.6, 0.3]\nclassDef c1 color: #f00@\n"
+    const rejected: [string, string][] = []
+    for (const [name, character] of unusualWhitespace) {
+      for (const [title, input] of statements) {
+        rejected.push([
+          `${name} at the end of ${title}`,
+          input.replace("@", character),
+        ])
+      }
+      if (character !== "\u000b") {
+        rejected.push([
+          `${name} at the end of the classDef of a quadrant chart`,
+          quadrant.replace("@", character),
+        ])
+      }
+    }
+    for (const [title, input] of rejected) {
+      const error: unknown = await formatMermaid(input).catch((e: unknown) => e)
+      expect(error, title).toBeInstanceOf(SyntaxError)
+    }
+  })
+
+  it("leaves out a vertical tab at the end of the classDef of a quadrant chart", async () => {
+    const quadrant =
+      "quadrantChart\nx-axis L --> R\nQ:::c1: [0.6, 0.3]\nclassDef c1 color: #f00@\n"
+    const formatted = await formatMermaid(quadrant.replace("@", "\u000b"))
+    expect(formatted).toBe(
+      "quadrantChart\n  x-axis L --> R\n  Q:::c1: [0.6, 0.3]\n  classDef c1 color: #f00\n",
+    )
+    expect(await formatMermaid(formatted), "twice").toBe(formatted)
   })
 
   it("leaves out the spaces and tabs at the end of a style", async () => {

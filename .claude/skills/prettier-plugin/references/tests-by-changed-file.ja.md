@@ -120,4 +120,7 @@
 - `index.ts`、`parser.ts`、`printer.ts`、`root.ts`、
   `frontmatter-yaml.ts`: `dispatch`、`failure`、`markdown`、`plugin`と、
   図種ごとのファイル。
-- `tests/db-reading.ts`、`tests/helpers.ts`: それを import するすべてのテスト。
+- `tests/db-reading.ts`、`tests/db-comparison.ts`、
+  `tests/helpers.ts`: それを import するすべてのテスト。
+- `tests/read-fixtures-with-mermaid.ts`: テストファイルはない。
+  [updating-mermaid.ja.md](updating-mermaid.ja.md) の手順 3 のとおりに走らせる。

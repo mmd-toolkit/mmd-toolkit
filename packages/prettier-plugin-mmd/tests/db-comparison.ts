@@ -1,4 +1,6 @@
+import { isDeepStrictEqual } from "node:util"
 import type { DbSummary } from "@mmd-toolkit/tests"
+import type { MermaidOutcome } from "@mmd-toolkit/tests/mermaid"
 import { parse } from "@mmd-toolkit/parser"
 import {
   clickCallDbForFormattingComparison,
@@ -48,38 +50,169 @@ export function dbForFormattingComparison(
   beforeSource: string,
   afterSource: string,
 ): DbSummary | null {
+  return restoreDifferences(before, after, beforeSource, afterSource, undefined)
+}
+
+/** The Db of a formatted text with its differences restored, and the kinds of the differences. */
+export interface ComparedDb {
+  readonly db: DbSummary | null
+  /**
+   * The kinds of exception whose restoring changed the Db, in the order in
+   * which they are applied, each as the section of `docs/` that defines it
+   * (`compatibility.md#styles-that-are-drawn-the-same`).
+   */
+  readonly kinds: readonly string[]
+}
+
+/**
+ * {@link dbForFormattingComparison}, also naming the kinds of exception that
+ * it restored.
+ */
+export function comparedDbForFormatting(
+  before: DbSummary | null,
+  after: DbSummary | null,
+  beforeSource: string,
+  afterSource: string,
+): ComparedDb {
+  const kinds: string[] = []
+  const db = restoreDifferences(before, after, beforeSource, afterSource, kinds)
+  return { db, kinds }
+}
+
+/** How mermaid.js read the two texts of a formatting pair, when it read them differently. */
+export type ReadingDifference =
+  | { readonly kind: "explained"; readonly kinds: readonly string[] }
+  | { readonly kind: "only the output is accepted" }
+  | { readonly kind: "only the input is accepted" }
+  | { readonly kind: "another diagram type" }
+  | { readonly kind: "no Db summary" }
+  | { readonly kind: "not explained by a kind of exception" }
+  | { readonly kind: "the comparison failed"; readonly message: string }
+
+/**
+ * How mermaid.js read the written and the printed text, or null when it read
+ * both alike: both rejected, or both accepted with the same Db. A Db that
+ * differs is explained when the kinds of exception make it the same.
+ */
+export function compareReadings(
+  written: MermaidOutcome,
+  printed: MermaidOutcome,
+  writtenSource: string,
+  printedSource: string,
+): ReadingDifference | null {
+  if (!written.accepted && !printed.accepted) return null
+  if (!written.accepted) return { kind: "only the output is accepted" }
+  if (!printed.accepted) return { kind: "only the input is accepted" }
+  if (written.diagramType !== printed.diagramType)
+    return { kind: "another diagram type" }
+  if (written.db === null || printed.db === null)
+    return { kind: "no Db summary" }
+  if (isDeepStrictEqual(written.db, printed.db)) return null
+  try {
+    const { db, kinds } = comparedDbForFormatting(
+      written.db,
+      printed.db,
+      writtenSource,
+      printedSource,
+    )
+    return isDeepStrictEqual(db, written.db)
+      ? { kind: "explained", kinds }
+      : { kind: "not explained by a kind of exception" }
+  } catch (error) {
+    return {
+      kind: "the comparison failed",
+      message: error instanceof Error ? error.message : String(error),
+    }
+  }
+}
+
+/**
+ * Applies the functions of the kinds of exception that the diagram type of the
+ * text has, in the order that they must be applied. When `kinds` is given, a
+ * kind whose function changed the Db is added to it.
+ */
+function restoreDifferences(
+  before: DbSummary | null,
+  after: DbSummary | null,
+  beforeSource: string,
+  afterSource: string,
+  kinds: string[] | undefined,
+): DbSummary | null {
   const type = parse(beforeSource).diagramType
-  if (type === "eventmodeling")
-    return eventmodelingDbForFormattingComparison(before, after)
   let compared = after
+
+  /** Takes the Db that the function of `kind` restored. */
+  function restored(kind: string, db: DbSummary | null): void {
+    if (kinds !== undefined && !isDeepStrictEqual(db, compared))
+      kinds.push(kind)
+    compared = db
+  }
+
+  if (type === "eventmodeling") {
+    restored(
+      "eventmodeling.md#data-blocks",
+      eventmodelingDbForFormattingComparison(before, after),
+    )
+    return compared
+  }
   if (type === "stateDiagram")
-    compared = stateDbForFormattingComparison(
-      before,
-      compared,
-      beforeSource,
-      afterSource,
+    restored(
+      "state.md#notes",
+      stateDbForFormattingComparison(
+        before,
+        compared,
+        beforeSource,
+        afterSource,
+      ),
     )
   // The runs come first: a text that lost its ends and its runs is restored
   // to the written runs, and then to the written ends.
   if (textRunDiagramTypes.has(type))
-    compared = textRunDbForFormattingComparison(before, compared, type)
+    restored(
+      "compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same",
+      textRunDbForFormattingComparison(before, compared, type),
+    )
   if (keywordTextDiagramTypes.has(type))
-    compared = keywordTextDbForFormattingComparison(before, compared, type)
+    restored(
+      "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
+      keywordTextDbForFormattingComparison(before, compared, type),
+    )
   // The colors come before the whitespace: a style that has both differences
   // takes the written case of its colors, and then the written whitespace.
   if (colorFormDiagramTypes.has(type))
-    compared = colorCaseDbForFormattingComparison(before, compared, type)
+    restored(
+      "compatibility.md#colors-that-are-drawn-the-same",
+      colorCaseDbForFormattingComparison(before, compared, type),
+    )
   if (styleDiagramTypes.has(type))
-    compared = styleDbForFormattingComparison(before, compared, type)
+    restored(
+      "compatibility.md#styles-that-are-drawn-the-same",
+      styleDbForFormattingComparison(before, compared, type),
+    )
   if (type === "er")
-    compared = styleEndSeparatorDbForFormattingComparison(before, compared)
+    restored(
+      "compatibility.md#styles-that-are-drawn-the-same",
+      styleEndSeparatorDbForFormattingComparison(before, compared),
+    )
   if (clickCallDiagramTypes.has(type))
-    compared = clickCallDbForFormattingComparison(before, compared)
+    restored(
+      "compatibility.md#call-arguments-that-are-drawn-the-same",
+      clickCallDbForFormattingComparison(before, compared),
+    )
   if (mindmapTextDiagramTypes.has(type))
-    compared = mindmapDbForFormattingComparison(before, compared)
+    restored(
+      "compatibility.md#mindmap-texts-that-are-drawn-the-same",
+      mindmapDbForFormattingComparison(before, compared),
+    )
   if (kanbanTextDiagramTypes.has(type))
-    compared = kanbanDbForFormattingComparison(before, compared)
+    restored(
+      "compatibility.md#mindmap-texts-that-are-drawn-the-same",
+      kanbanDbForFormattingComparison(before, compared),
+    )
   if (labelTypeDiagramTypes.has(type))
-    compared = labelTypeDbForFormattingComparison(before, compared)
+    restored(
+      "compatibility.md#labels-that-are-drawn-the-same",
+      labelTypeDbForFormattingComparison(before, compared),
+    )
   return compared
 }
