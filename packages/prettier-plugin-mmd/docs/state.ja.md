@@ -1004,9 +1004,6 @@ stateDiagram-v2
 
 説明と遷移のラベルのテキストは、連なりも含めて書かれたまま残します。
 折り返すラベルは連なりを描くからです。
-説明を 2 つ以上持つ状態でも、空白の連なりは残します。
-`flowchart.htmlLabels` が `false` のとき、10.9.8 と 11.7.0 は、
-連なりの空白をすべて描くからです。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 と
@@ -1015,6 +1012,14 @@ stateDiagram-v2
 
 [fixture: descriptions-and-labels/text-kept]
 [fixture: descriptions-and-labels/long-text-kept]
+
+説明を 2 つ以上持つ状態でも、空白の連なりは残します。
+`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
+連なりの空白をすべて描くからです。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+
 [fixture: descriptions-and-labels/several-descriptions-runs-kept]
 
 空白だけの説明は、`:` の後の空白を残します。
@@ -1531,10 +1536,10 @@ mermaid.js の文書の例に 2 つ目の説明を書くものがなく、
 mermaid.js は、説明を末尾のスペースとタブを除いて描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 説明の中の空白の連なりは残します。
-`flowchart.htmlLabels` が `false` のとき、10.9.8 と 11.7.0 は、
+`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
 連なりの空白をすべて描くからです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
