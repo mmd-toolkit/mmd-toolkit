@@ -24,10 +24,22 @@ Contents:
 - "A space after each comma would give one record two shapes" (sankey), the
   reason of the comma that touches the fields. It is a reason of readability,
   which section 4 of the printed-form document lets stand only where every
-  disinterested reader picks the form, and the forms decided under rule 4 do not
-  name the sankey comma. Rule 3 gives the form: none of the 87 lines with a
-  comma in the examples of the pinned documentation has a space or a tab beside
-  a comma that separates fields.
+  disinterested reader picks the form. Three readers on different models, who
+  were not told which form is printed, picked the form with a space after the
+  comma for records without a quoted field (3 of 3) and for records with quoted
+  fields (2 of 3).
+- "The rows are CSV, in which the spaces beside a comma are part of the field
+  (RFC 4180)" (sankey), given as the reason that rule 1 gives the comma no form.
+  mermaid.js reads a field without the whitespace at its ends, so what the
+  standard says of the spaces is no reading of mermaid.js. Rule 1 gives the
+  comma one space after it, and none before a string, since mermaid.js rejects a
+  space before a quote.
+- "Rule 3 gives the form" for the whitespace beside a comma (sankey), from the
+  count of the lines with a comma in the examples of the documentation. Rule 3
+  is the rule of spellings (the case of a keyword, the quotes of a string, the
+  digits of a number, the direction of a header); the whitespace beside a mark
+  is rule 1, and a count of examples decides only the whitespace before a colon
+  of the kind that the printed-form document names.
 - The reason of the packet range `0-15` taken out because one reader preferred
   `0 - 15`. That reader read `-` as a subtraction, which is not how mermaid.js
   reads it.

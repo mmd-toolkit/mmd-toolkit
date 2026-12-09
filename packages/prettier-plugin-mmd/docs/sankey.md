@@ -87,26 +87,11 @@ d,e,2
 A field without quotes is read without the whitespace at its ends, so the Db is
 the same wherever the spaces around a comma stand, except between a `:` and a
 later `#` of a line that the line rule reads (see below). The comma touches the
-fields on both sides, and the whitespace around them is dropped. The rows are
-CSV, in which the spaces beside a comma are part of the field (RFC 4180, section
-2, item 4; the documentation of mermaid.js says that the diagram implements that
-standard), so the comma is not a mark beside which Prettier prints a space, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no form. No
-other diagram type has a row of this kind, so
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-none either (see
-[Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
-[Rule 3](./printed-form.md#3-a-spelling) gives the form: of the 87 lines with a
-comma in the examples of the documentation of the pinned mermaid.js, none has a
-space or a tab beside a comma that separates fields, and the 4 lines that have a
-space after a comma have it inside a quoted field. The examples are counted as
-[The examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)
-counts them. mermaid.js also rejects a space next to a quote, so a string can
-have no space before it (`a, "b",1` is rejected). The whitespace inside a field
-stays. In the source and the target of a link it is part of the name of a node:
-two sources whose names differ only by a run of spaces are two nodes, which the
-run printed as one space would make one. Every version that counts draws one
-node fewer (see
+fields on both sides, and the whitespace around them is dropped. The whitespace
+inside a field stays. In the source and the target of a link it is part of the
+name of a node: two sources whose names differ only by a run of spaces are two
+nodes, which the run printed as one space would make one. Every version that
+counts draws one node fewer (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: commas/spaces-around-commas-dropped] [fixture:
