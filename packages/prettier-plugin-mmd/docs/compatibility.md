@@ -3670,7 +3670,8 @@ flowchart/accessibility-lines/swimlane-description-runs-collapsed] [fixture:
 packet/label-content/label-padding] [fixture:
 packet/label-content/range-label-runs-kept] [fixture:
 packet/label-content/count-label-runs-kept] [fixture:
-packet/label-content/count-one-label-runs-kept]
+packet/label-content/count-one-label-runs-kept] [fixture:
+venn/labels/union-label-runs-collapsed]
 
 These stay as written:
 
@@ -3711,13 +3712,21 @@ These stay as written:
   (`<pre>`), and every text of a diagram that can set `white-space`. A diagram
   can set `white-space` when it holds the word anywhere, also when a directive
   or a `;` that the line rule ignores splits it, which a `style` or a `classDef`
-  can use to keep the runs of a label; when a line that names `style` or
-  `classDef` holds a `\`, with which CSS can write any character of the word
-  (`white\-space`); or when its frontmatter or a directive holds a `\`.
-  mermaid.js reads the frontmatter as YAML and a directive as JSON, where a `\`
-  can write any character of a key or a value (`"white\u002dspace"`), so their
-  text does not show what they set. A `\` before a quotation mark writes the
-  mark alone and does not count.
+  can use to keep the runs of a label; when a line that holds `style` or
+  `classDef`, in any case and also inside another word (`linkStyle`), holds a
+  `\`, with which CSS can write any character of the word (`white\-space`), or
+  an entity (`#`, the name or the decimal digits of a character, and `;`) that
+  writes a character of the word or a `\` (`white#45;space`, `white#92;-space`,
+  `white#bsol;-space`), which 11.7.0 turns into that character in the style
+  sheet of a block diagram, where the label then draws the runs; or when its
+  frontmatter or a directive holds a `\`. mermaid.js reads the frontmatter as
+  YAML and a directive as JSON, where a `\` can write any character of a key or
+  a value (`"white\u002dspace"`), so their text does not show what they set. A
+  `\` before a quotation mark does not count: it writes the mark, is no escape,
+  or stays a `\`, and none of these is a letter or a hyphen, so it cannot write
+  a character of a key or a value that a setting names. An entity of another
+  character (`#46;`, `#hyphen;`) does not count either, and neither does the
+  number of a color that ends a style (`fill:#333;`).
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept] [fixture:
   pie/title/white-space-property-kept] [fixture:
@@ -3727,7 +3736,33 @@ These stay as written:
   block/shapes/escaped-classdef-runs-kept] [fixture:
   block/shapes/escaped-style-runs-kept] [fixture:
   block/shapes/quote-only-escape-runs-collapsed] [fixture:
-  block/shapes/label-backslash-runs-collapsed]
+  block/shapes/label-backslash-runs-collapsed] [fixture:
+  block/shapes/escaped-frontmatter-title-runs-kept] [fixture:
+  block/shapes/escaped-initialize-directive-runs-kept] [fixture:
+  block/shapes/escaped-other-directive-runs-kept] [fixture:
+  block/shapes/escaped-unclosed-directive-runs-kept] [fixture:
+  block/shapes/escaped-inline-directive-runs-kept] [fixture:
+  flowchart/accessibility-lines/escaped-linkstyle-runs-kept] [fixture:
+  flowchart/accessibility-lines/white-space-split-by-directive-runs-kept]
+  [fixture:
+  flowchart/accessibility-lines/white-space-split-by-ignored-semicolon-runs-kept]
+  [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-kept]
+  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-kept]
+  [fixture: state/whitespace-between-tokens/style-without-escape-runs-collapsed]
+  [fixture: block/shapes/escaped-apostrophe-frontmatter-runs-collapsed]
+  [fixture: block/shapes/escaped-apostrophe-classdef-runs-collapsed] [fixture:
+  block/shapes/entity-classdef-runs-kept] [fixture:
+  block/shapes/entity-style-runs-kept] [fixture:
+  block/shapes/entity-letter-classdef-runs-kept] [fixture:
+  block/shapes/entity-uppercase-classdef-runs-kept] [fixture:
+  block/shapes/entity-other-character-runs-collapsed] [fixture:
+  block/shapes/entity-hex-color-runs-collapsed] [fixture:
+  block/shapes/entity-without-semicolon-runs-collapsed] [fixture:
+  block/shapes/entity-in-label-runs-collapsed] [fixture:
+  block/shapes/entity-backslash-classdef-runs-kept] [fixture:
+  block/shapes/entity-named-backslash-classdef-runs-kept] [fixture:
+  block/shapes/entity-leading-zeros-classdef-runs-kept] [fixture:
+  block/shapes/entity-named-other-character-runs-collapsed]
 
 - The labels that mermaid.js draws as HTML: the nodes and the edges of a
   flowchart and an agentflow diagram, the descriptions, transitions, and notes
@@ -4858,11 +4893,11 @@ and element field values, flowchart subgraph titles, and the names that other
 statements refer to are not in them, so a change of a run between their words
 fails; the Db of 12.3.0 holds none of the runs at the ends that the formatter
 changes in a class member or a subgraph title. The block-label place remains in
-the list because its runs are collapsed when the text does not name
-`htmlLabels`; exact-output fixtures check that a text that names it keeps the
-runs between the words. When the pinned mermaid.js is updated, draw both texts
-of each kind again, with a short text and a long one, and compare the SVG and
-the pixels before the exception stays.
+the list because its runs are collapsed unless the diagram can name `htmlLabels`
+or can set `white-space`, both as defined above; exact-output fixtures check
+that a diagram that can keeps the runs between the words. When the pinned
+mermaid.js is updated, draw both texts of each kind again, with a short text and
+a long one, and compare the SVG and the pixels before the exception stays.
 
 ## Call arguments that are drawn the same
 
