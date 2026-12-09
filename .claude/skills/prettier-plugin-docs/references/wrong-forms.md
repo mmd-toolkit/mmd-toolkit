@@ -234,8 +234,9 @@ Contents:
   diagrams), the `class` attribute of a mindmap node and of its icon, and the
   `id` of a state fork. Such a row says "the same pixels; the SVG differs only
   in …". They were found by drawing every row that says "drawn the same" and
-  comparing the SVG element by element; the pixels, and the SVG with its runs of
-  whitespace normalized, do not show them.
+  comparing the SVG element by element; the pixels, and a comparison of the SVG
+  that normalizes the whitespace of the `class` attributes and of the texts, do
+  not show them.
 - "a space before `!important`" for a style sheet that holds a form feed there
   (class and flowchart in 11.7.0, treemap in 11.8.1): the characters of the
   drawn SVG are read, not taken from the written form.
