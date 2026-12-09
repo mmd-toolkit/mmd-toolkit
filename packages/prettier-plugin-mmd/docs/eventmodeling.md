@@ -838,9 +838,13 @@ start of the first line draw as none. Both texts of each case were drawn with
 mermaid.js 12.3.0 in Chromium, and the SVG, without the generated ids, and the
 pixels were the same for a margin of another length on every line and for a
 margin added to the first line; a margin added to a later line that had none
-changed the figure, which is why such a body stays as written. The tests compare
-the Db of the printed text with the margins of the bodies restored from the Db
-of the written text (`eventmodelingDbForFormattingComparison` in
+changed the figure, which is why such a body stays as written (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The tests compare the Db of the printed text with the margins of the bodies
+restored from the Db of the written text
+(`eventmodelingDbForFormattingComparison` in
 `tests/eventmodeling-data-margins.ts`). When the pinned mermaid.js is updated,
 draw both texts of each case again before the exception stays.
 
