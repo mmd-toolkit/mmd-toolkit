@@ -2143,6 +2143,13 @@ without the whitespace at its ends (for the description, see
 [fixture: accessibility-statements/title-and-description] [corpus fixture:
 er/db-acc-title-trailing-space] [corpus fixture: er/db-acc-title-spaces]
 
+The runs of spaces and tabs inside the value of an `accTitle` stay as written,
+since the browser shows the title as a tooltip and mermaid.js draws the runs in
+it (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: accessibility-statements/title-runs-kept]
+
 A text written on a later line is printed after the `:` on one line, as rule 1
 gives below, and a comment line before it keeps the line breaks of the
 statement, and the comment and the text stand one level deeper. A comment takes

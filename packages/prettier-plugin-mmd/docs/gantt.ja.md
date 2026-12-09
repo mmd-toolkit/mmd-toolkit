@@ -1425,11 +1425,17 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-kept]
 
-テキストの中の空白とタブの連なりは、空白 1 つで印字します。
+`accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+`accTitle` の値の中の連なりは、書かれたまま残します。
+ブラウザがタイトルをツールチップとして表示し、
+mermaid.js がその連なりを描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: accessibility-statements/block-inner-runs-collapsed]
 [fixture: accessibility-statements/accessibility-lines-runs-collapsed]
+[fixture: accessibility-statements/title-runs-kept]
 
 キーワードとコロンや波括弧の間と、その後のディレクティブはその位置に残し、
 波括弧の隣にディレクティブがある 1 行のブロックは、コロンを先に書く形にします。
