@@ -369,6 +369,7 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 [fixture: names/plain-names-without-quotes]
 [fixture: names/names-that-need-quotes]
 [fixture: names/names-next-to-a-direction-line]
+[fixture: names/name-in-quotes-before-a-direction-line-kept]
 
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
@@ -1397,6 +1398,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 行は、ディレクティブとコメント行を除いて字句解析器が読むとおりに判断します。
 
 [fixture: accessibility-statements/first-column-kept]
+[fixture: accessibility-statements/first-column-description-kept]
 
 後の行に書かれたテキストは `:` の後ろに寄せるので、`accTitle:`、改行、
 `direction LR` は、`accTitle:` が字下げの後に書かれていた場合も、

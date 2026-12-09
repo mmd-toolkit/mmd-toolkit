@@ -573,6 +573,7 @@ mermaid.js がクラスのスタイルを書かれたまま `;` でつなぎ、
 を参照してください。
 
 [fixture: whitespace-between-tokens/style-color-touching-kept]
+[fixture: whitespace-between-tokens/style-color-touching-only-kept]
 [fixture: whitespace-between-tokens/style-color-spaced]
 [fixture: whitespace-between-tokens/style-text-align-touching-kept]
 [fixture: whitespace-between-tokens/style-label-name-colon-gap-after-comma-spaced]
@@ -1431,6 +1432,7 @@ class 図の `style` 文のスタイルの色が対象で、
 [corpus fixture: class/db-style-spaces]
 
 [fixture: colors/colors-in-lower-case]
+[fixture: class/colors/class-def-capitals-kept]
 [fixture: class/colors/color-directive-after-digits-kept]
 [fixture: class/colors/color-directive-before-hash-kept]
 [fixture: class/colors/color-directive-in-digits-kept]

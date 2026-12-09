@@ -116,13 +116,13 @@ The wrong forms of this section are listed in
 - An accessibility text differs only where what reaches a reader differs: the
   accessible name and description that the browser computes for the figure and
   for each of its elements, and the text of the `<title>`, which the browser
-  shows as a tooltip. A name or a description computed from the `<title>` or the
-  `<desc>` of the SVG drops the whitespace at its ends and collapses its runs; a
-  name computed from the `aria-label` of an element can keep its ends. Both
-  forms are drawn in every version that counts and read from Chromium's
-  accessibility tree. Wrong: "leaving out the spaces at the end of a line of an
-  `accDescr` block draws another description", where both forms give the
-  computed description `x y`.
+  shows as a tooltip. A description computed from the `<desc>` of the SVG drops
+  the whitespace at its ends and collapses its runs; a name computed from the
+  `<title>` or from the `aria-label` of an element collapses its runs and keeps
+  one space at each end that has whitespace. Both forms are drawn in every
+  version that counts and read from Chromium's accessibility tree. Wrong:
+  "leaving out the spaces at the end of a line of an `accDescr` block draws
+  another description", where both forms give the computed description `x y`.
 - "Every version that counts" holds only where each version that counts for the
   diagram type rejects the other form or draws it differently. A version that
   rejects the written form, or both forms, does not need the kept form, so the
