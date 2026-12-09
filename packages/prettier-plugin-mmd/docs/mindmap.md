@@ -333,7 +333,7 @@ the width setting, which the formatter does not know. mermaid.js draws a long
 node text with a run otherwise than with one space.
 
 [fixture: node-text/inner-whitespace-kept] [fixture:
-node-text/long-text-run-kept]
+node-text/long-text-run-kept] [fixture: node-text/long-text-runs-kept]
 
 A node text holds `]`, `:`, `#`, `"`, `%%`, and `:::` as characters, and a line
 that starts with a single `%` is a node text, not a comment.
@@ -825,13 +825,14 @@ before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is printed
 `a[t] %%{x}%% %% c`.
 
-Where a directive of the line holds a line break, a `;`, a U+2028, or a U+2029,
-and spaces or tabs follow the last directive, the line stays as written, with
-the spaces and tabs before each directive as well. A node text long enough to
-wrap is drawn otherwise with the spaces and tabs after the last directive than
-without them, and, with them, otherwise with a run of spaces before a directive
-than with one space, in 11.17.2, 12.0.0, and 12.3.0; a tab after the last
-directive does so in 11.7.0 too, and 10.9.8 draws the forms the same (see
+After a bare node or the root text, where a directive of the line holds a line
+break, a `;`, a U+2028, or a U+2029, and spaces or tabs follow the last
+directive, the line stays as written, with the spaces and tabs before each
+directive as well. A node text long enough to wrap is drawn otherwise with the
+spaces and tabs after the last directive than without them, and, with them,
+otherwise with a run of spaces before a directive than with one space, in
+11.17.2, 12.0.0, and 12.3.0; a tab after the last directive does so in 11.7.0
+too, and 10.9.8 draws the forms the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 A comment that touches the last directive stays touching. `a[t] %%{x}%%%% c` is

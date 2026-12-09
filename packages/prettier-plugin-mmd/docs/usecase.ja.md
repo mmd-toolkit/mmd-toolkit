@@ -272,7 +272,7 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 [corpus fixture: usecase/html-all-texts]
 
 [fixture: labels/single-quote-sensitive-kept]
-[fixture: labels/label-quote-kinds]
+[fixture: labels/label-quote-kinds] [fixture: labels/long-label-run-kept]
 
 引用符で囲んでいないラベルのテキストが U+2028 か U+2029 で終わり、その後に、
 空白、改行、ディレクティブだけを挟んでコメントが続くときは、引用符で囲みません。
@@ -612,9 +612,15 @@ mermaid.js が括弧内の両端の空白を除くからです。
 区切りの内側の空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 Prettier は `f( a );` を `f(a);`、`x = [ a ];` を `x = [a];` と印字します。
+タイトルの引用符の内側の余白は残します（`S[" x "]` は変えません）。
+use case diagram で対象にする版の 12.0.0 と 12.3.0 は、
+その余白がない形と違う名前を境界に付けるからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: system-boundaries/boundary-title-padding-dropped]
 [fixture: system-boundaries/boundary-title-opener-touches-id]
+[fixture: system-boundaries/boundary-title-quoted-padding-kept]
 
 タイトルの端にディレクティブがあれば、隙間に空白を置かないので、
 括弧とタイトルに接します（`S[ %%{x}%% T ]` は `S[%%{x}%%"T"]` になります）。
@@ -1267,6 +1273,9 @@ class の[ラベル](./class.ja.md#ラベル)と C4
 コロンをキーワードに接し、両端の空白を除いた値の前を空白 1 個にします。
 Db が同じになる外側の空白を、兄弟の図種と同じ形に揃えるためです。
 内部の文字と空白、コメント、ディレクティブ、パーセントとセミコロンを保ちます。
+ただし、`accDescr:` の行のテキストの中の空白とタブの連なりは、
+テキストの中にディレクティブがないときは、空白 1 つで印字します。
+値を終えるディレクティブについての後の文が、この形を述べています。
 アクセシビリティのタイトルでは、`accTitle: first  last` を保ちます。
 対象にするどの版も、
 `accTitle: first last` では異なるタイトルのテキストを描くためです（詳しくは
