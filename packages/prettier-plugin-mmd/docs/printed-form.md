@@ -314,18 +314,19 @@ the mark of a hard line break, and not whitespace at the end of a line: Prettier
 prints two of them, and drops any other whitespace at the end of a line (`a `
 and a line break is printed `a` and a line break). The start of a line is no
 place of this rule, except for the lines inside a block, which the row of that
-name gives. The row gives the indentation of a line that starts with spaces and
-tabs or with no whitespace. A line that starts with another character of the
-list above is not printed alike by every language: a form feed is replaced by
-the indentation in JavaScript, CSS, and HTML, stays in YAML (`a:`, a line break,
-a form feed, and `b: 1` stay as written), and is dropped in Markdown with no
-indentation; a vertical tab, a no-break space, U+3000, U+2003, U+FEFF, U+2028,
-and U+2029 are dropped in JavaScript and stay in CSS, YAML, Markdown, and HTML.
-No rule gives the indentation of such a line. Where a statement stands
-otherwise, [rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have) decides it.
-Neither the row nor rule 2 places a line that a comment line after U+2028 or
-U+2029 joins to the line before it, and the sentences on indentation of a
-diagram type do not apply to it:
+name gives. The row gives the indentation of a line whose leading whitespace, if
+any, is spaces and tabs only. A line whose leading whitespace holds another
+character of the list above is not printed alike by every language: a form feed
+is replaced by the indentation in JavaScript, CSS, and HTML, stays in YAML
+(`a:`, a line break, a form feed, and `b: 1` stay as written), and is dropped in
+Markdown with no indentation; a vertical tab, a no-break space, U+3000, U+2003,
+U+FEFF, U+2028, and U+2029 are dropped in JavaScript and stay in CSS, YAML,
+Markdown, and HTML. No rule gives the indentation of such a line. Where a
+statement stands otherwise,
+[rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have) decides it. Neither the
+row nor rule 2 places a line that a comment line after U+2028 or U+2029 joins to
+the line before it, and the sentences on indentation of a diagram type do not
+apply to it:
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 gives what is printed there, for every diagram type. What Prettier does by an
 option or by itself, and not by the kind of mark or place, is no rule here: the

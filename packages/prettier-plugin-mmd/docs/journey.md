@@ -39,8 +39,8 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept. The depth of a line that
-starts with spaces and tabs or with no whitespace follows the Lines inside a
+The indentation written in the input is not kept. The depth of a line whose
+leading whitespace, if any, is spaces and tabs only follows the Lines inside a
 block row of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
 Prettier indents `x();` two spaces between `if (a) {` and `}`. Whitespace at the
 start of a line is nothing to mermaid.js, so the printer chooses the indentation

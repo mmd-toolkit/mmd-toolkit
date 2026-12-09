@@ -41,7 +41,7 @@ default.
 
 The indentation written in the input is not kept. The Lines inside a block row
 of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) determines these
-levels of a line that starts with spaces and tabs or with no whitespace, as
+levels of a line whose leading whitespace, if any, is spaces and tabs only, as
 Prettier indents `x();` two spaces between `if (a) {` and `}`. Whitespace at the
 start of a line is nothing to mermaid.js, so the printer chooses the indentation
 from the structure alone, and one rule per level prints the same text whatever

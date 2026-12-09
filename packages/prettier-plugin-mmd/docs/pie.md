@@ -133,7 +133,8 @@ pie
 
 Keep complete quoted source spans, with the whitespace inside the quotes: a
 label is the name of a slice, and two labels that differ by a run, such as
-`"A  b"` and `"A b"`, are two slices, and one slice once the run is gone (see
+`"A  b"` and `"A b"`, are two slices, and one slice once the run is one space
+(see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Preserve escapes without decoding, empty and whitespace-only labels,
 entities/HTML and hidden-looking percent text; a string between `'` is printed

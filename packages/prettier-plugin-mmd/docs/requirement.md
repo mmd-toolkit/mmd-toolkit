@@ -1059,11 +1059,12 @@ end of the diagram and of a body are dropped.
 prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. A line of spaces and tabs only is an empty line
 after the header, in a body, between statements, around a comment line, and at
-the end of the text. Prettier prints a whitespace-only line as an empty line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form,
-where no other rule keeps the whitespace as written (the lines of a value or of
-a block of text, and the like). A line that holds only a form feed, a vertical
-tab, U+00A0, U+3000, U+2028, or U+2029 is an empty line in the same places.
+the end of the text. Prettier prints a line of spaces and tabs only as an empty
+line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
+form, where no other rule keeps the whitespace as written (the lines of a value
+or of a block of text, and the like). A line that holds only a form feed, a
+vertical tab, U+00A0, U+3000, U+2028, or U+2029 is an empty line in the same
+places.
 
 [fixture: blank-lines/collapsed] [fixture: blank-lines/between-fields-collapsed]
 [fixture: blank-lines/header-and-end-of-text-dropped] [fixture:

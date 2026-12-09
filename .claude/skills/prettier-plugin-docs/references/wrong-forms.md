@@ -115,9 +115,10 @@ Contents:
   holds a form feed alone is not.
 - A rule 1 reason for the indentation of a line whose leading whitespace holds a
   form feed, a vertical tab, a no-break space, U+3000, U+2003, or U+FEFF (gantt,
-  journey, state, timeline). The row gives the indentation of a line that starts
-  with spaces and tabs or with no whitespace; for a line that starts with
-  another character the form is printed with no reason of rule 1.
+  journey, state, timeline). The row gives the indentation of a line whose
+  leading whitespace, if any, is spaces and tabs only; for a line whose leading
+  whitespace holds another character the form is printed with no reason of
+  rule 1.
 - A sentence "spaces, tabs, and line breaks there are joined into that space:"
   followed by the reason of rule 1 (treemap `classDef`), and a line break
   between the parts of an eventmodeling frame (`tf`, a line break, and
@@ -128,8 +129,13 @@ Contents:
 - The list of the places where rule 1 prints a line break as a space lacking a
   place that another document credits to rule 1: the `(` of a call (railroad). A
   sentence and the list name the same places.
-- A scope sentence for a row of rule 1 that says "spaces and tabs" where the row
-  also covers a line that starts with no whitespace (the lines inside a block).
+- A scope sentence for the row of rule 1 for the lines inside a block that says
+  "a line that starts with spaces and tabs". The scope is the leading
+  whitespace, spaces and tabs only if there is any: a line with none is covered,
+  and so is not a line of spaces followed by a form feed.
+- A drawn fact written as "once the run is gone" where the record compares the
+  run with one space (pie `"A  b"` and `"A b"`). The sentence says what the
+  record draws.
 - "A form feed is whitespace in CSS and the figure is the same" as the reason
   for leaving a form feed out at the end of a line. A figure that is the same
   makes both forms printable and picks neither.

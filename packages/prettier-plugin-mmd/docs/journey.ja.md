@@ -40,7 +40,7 @@ Prettier がブロックの中の行を印字する形です。
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれたインデントは残しません。
-ブロックの中にある、空白とタブで始まる行と空白で始まらない行は、
+ブロックの中にある、行頭に空白があっても空白とタブだけの行は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が深さを与えます。
 Prettier は、`if (a) {` と `}` の間の `x();` を空白 2 つで字下げします。
 行頭の空白は mermaid.js にとって無だからです。
