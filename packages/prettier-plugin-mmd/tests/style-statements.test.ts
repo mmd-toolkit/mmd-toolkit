@@ -45,9 +45,9 @@ const reachesText = new Set([
  * and that formatting collapses (`textsOfStyledDiagrams`) written with a run of
  * spaces and with one space, in every version of the diagram type that counts
  * (10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, with dagre and with ELK for
- * 12.x, and with the ELK renderer for a flowchart of 10.9.8; a treemap, a Venn
- * diagram, and an ER diagram only in the versions that read them): the drawing
- * is the same. The same statements changed the drawing of the runs between the
+ * 12.x, and with the ELK renderer for a flowchart of 10.9.8; a treemap also in
+ * 11.8.1, a Venn diagram also in 11.13.0, and each type only in the versions
+ * that have it): the drawing is the same. The same statements changed the drawing of the runs between the
  * words of a text of the same kind with the word written plainly, which
  * formatting never changes, so that each statement was live. The accessibility
  * texts are not among them: the browser computes the accessible description

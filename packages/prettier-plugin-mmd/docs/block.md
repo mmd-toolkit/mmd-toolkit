@@ -583,11 +583,15 @@ shapes/white-space-collapse-classdef-runs-kept] [fixture:
 shapes/white-space-split-by-directive-classdef-runs-kept] [fixture:
 shapes/white-space-split-by-ignored-semicolon-classdef-runs-kept] [fixture:
 shapes/white-space-semicolon-second-classdef-runs-collapsed] [fixture:
+shapes/white-space-comment-in-name-classdef-runs-kept] [fixture:
+shapes/white-space-value-classdef-runs-collapsed] [fixture:
+shapes/white-space-longer-property-classdef-runs-collapsed] [fixture:
 shapes/white-space-style-runs-kept] [fixture:
 shapes/white-space-second-style-runs-kept] [fixture:
 shapes/white-space-space-before-colon-style-runs-kept] [fixture:
 shapes/white-space-split-by-directive-style-runs-kept] [fixture:
 shapes/white-space-style-in-composite-runs-kept] [fixture:
+shapes/white-space-classdef-in-composite-runs-kept] [fixture:
 shapes/white-space-style-other-shape-runs-collapsed] [fixture:
 shapes/white-space-style-composite-runs-collapsed] [fixture:
 shapes/white-space-uppercase-style-runs-collapsed] [fixture:
@@ -597,6 +601,7 @@ shapes/white-space-normal-classdef-runs-kept] [fixture:
 shapes/white-space-normal-style-runs-kept] [fixture:
 shapes/white-space-class-two-words-runs-kept] [fixture:
 shapes/white-space-class-id-after-space-runs-collapsed] [fixture:
+shapes/white-space-class-id-before-comma-runs-kept] [fixture:
 shapes/white-space-class-ids-comma-runs-kept] [fixture:
 shapes/white-space-redefined-classdef-runs-kept] [fixture:
 shapes/white-space-class-before-classdef-runs-kept] [fixture:

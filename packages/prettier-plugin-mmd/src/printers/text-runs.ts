@@ -123,10 +123,13 @@ const settingsBySource = new WeakMap<Source, string>()
 /**
  * The text of the frontmatter and of the directives of the diagram with the
  * escapes of its strings replaced by the characters they write, as mermaid.js
- * reads a key or a value there (`"html\u004cabels"` is `htmlLabels`). The
- * parser does not read YAML and JSON (common.md, `embedded-data-opaque`), so
- * a setting that the text of the diagram does not spell can be read only here
- * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * reads a key or a value in a double-quoted string (`"html\u004cabels"` is
+ * `htmlLabels`). The parser does not read YAML and JSON (common.md,
+ * `embedded-data-opaque`), so a setting that the text of the diagram does not
+ * spell can be read only here, and the formatter does not read which kind of
+ * scalar a string of the frontmatter is: it replaces the escapes wherever they
+ * stand, also in a plain, a single-quoted, or a block scalar, where YAML has
+ * none (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same).
  */
 export function readSettings(source: Source): string {
@@ -163,13 +166,15 @@ const settingsDeclarationBySource = new WeakMap<Source, boolean>()
  * `declaresWhiteSpaceProperty`), however it is spelled. The theme CSS that a
  * setting holds is a style sheet, which reads the escapes of a JSON or YAML
  * string first (`readSettings`) and then its own (`decodeCssEscapes`). A
- * directive is JSON, whose values are all strings; the frontmatter is YAML,
- * whose scalars of a block, and plain ones, are no string and keep each `\` for
- * CSS, so its text as written is read with the escapes of CSS only as well. The
- * formatter does not read which key holds a string: a value of any setting can
- * reach the style sheet (`themeCSS`, a value of `themeVariables`), so a string
- * that declares the property counts wherever it stands, and the word without
- * a `:` after it, such as the value of a `title` or the name of a key, does not
+ * directive is JSON, whose strings have escapes; the frontmatter is YAML, where
+ * only a double-quoted scalar has them and a plain, a single-quoted, or a block
+ * scalar keeps each `\` for CSS, so its text as written is read with the
+ * escapes of CSS only as well. The formatter does not read which key holds a
+ * string, nor which kind of scalar it is, nor whether mermaid.js reads the
+ * directive that holds it: a value of any setting can reach the style sheet
+ * (`themeCSS`, a value of `themeVariables`), so a string that declares the
+ * property counts wherever it stands, and the word without a `:` after it, such
+ * as the value of a `title` or the name of a key, does not
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same). The declaration reaches every text that the diagram draws; the styles
  * of a statement reach some texts only (see `findStyledTexts`), and no

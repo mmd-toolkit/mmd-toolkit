@@ -141,9 +141,12 @@ Contents:
   as the only one is false where another clause counts it too.
 - A keep given to every text of a diagram because one of its statements (a
   `classDef`, a `linkStyle`) spells a property. The statement reaches some texts
-  only: the label of a shape of a block diagram that has its class, and no text
-  that formatting collapses in the other diagram types. The sentence names, for
-  each statement, the text it reaches, in a table.
+  only: the label of a shape of a block diagram, the title of a flow of an
+  agentflow diagram, the type of an attribute of an ER diagram, and the name of
+  a section or a leaf of a treemap, in the shapes, flows, entities, and nodes
+  that it is written for; the statements of the other diagram types reach no
+  text that formatting collapses. The sentence names, for each statement, the
+  text it reaches, in a table.
 - "A diagram that can set `white-space`" as the condition that keeps every text
   of a diagram, read from the word anywhere in it: a title, a label, or a
   comment that mentions the word kept the runs of every other text, though only

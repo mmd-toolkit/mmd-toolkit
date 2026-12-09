@@ -200,6 +200,9 @@ containers/white-space-class-with-comma-flow-title-runs-collapsed] [fixture:
 containers/white-space-default-classdef-flow-title-runs-collapsed] [fixture:
 containers/white-space-vertex-class-flow-title-runs-collapsed] [fixture:
 containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-value-classdef-flow-title-runs-collapsed]
+[fixture:
+containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
 [fixture: containers/white-space-style-other-flow-title-runs-collapsed]
 [fixture: containers/white-space-uppercase-style-flow-title-runs-collapsed]
 [fixture: containers/white-space-collapse-style-flow-title-runs-collapsed]

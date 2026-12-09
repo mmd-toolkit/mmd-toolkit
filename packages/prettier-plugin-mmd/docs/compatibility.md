@@ -3750,23 +3750,27 @@ These stay as written:
   formatter does not read which key holds the string, so a `themeCSS` and a
   value of `themeVariables` count alike: `.slice { white-space: pre }`,
   `WHITE-SPACE: pre`, `white-space-collapse: preserve`, `white-space : pre`,
-  `* { color: red; white-space: pre }`, and `white/* x */-space: pre` declare
-  the property. 11.7.0 reads the last as the property and the other versions
-  that count read no property there, so the runs stay as 11.7.0 counts. The word
-  with no `:` after it, the name of another property that holds it
-  (`white-space-x: pre`, `x-white-space: pre`), the word in a value
-  (`font-family: white-space`), the word in a comment (`/* white-space */`), the
-  word in the `title` of the frontmatter with no `:` after it, and the word as a
-  key of a directive (`{"white-space": "pre"}`) declare nothing: the figure was
-  the same with a run in a label and with one space, in every version that
-  counts.
+  `white-space/* x */: pre`, `* { color: red; white-space: pre }`, and
+  `white/* x */-space: pre` declare the property. 11.7.0 reads the last as the
+  property and the other versions that count read no property there, so the runs
+  stay as 11.7.0 counts. A directive that is not closed counts as one that is,
+  since mermaid.js reads it (`%%{init: {"themeCSS": "* { white-space: pre }"}`
+  at the end of the text). The word with no `:` after it, the name of another
+  property that holds it (`white-space-x: pre`, `x-white-space: pre`), the word
+  in a value (`font-family: white-space`), the word in a comment
+  (`/* white-space */`), the word in the `title` of the frontmatter with no `:`
+  after it, and the word as a key of a directive (`{"white-space": "pre"}`)
+  declare nothing: the figure was the same with a run in a label and with one
+  space, in every version that counts.
 
   [fixture: pie/title/white-space-property-kept] [fixture:
   pie/title/uppercase-white-space-property-kept] [fixture:
   pie/title/white-space-collapse-property-kept] [fixture:
   pie/title/white-space-space-before-colon-property-kept] [fixture:
+  pie/title/white-space-comment-before-colon-property-kept] [fixture:
   pie/title/white-space-comment-in-name-property-kept] [fixture:
   block/shapes/white-space-second-declaration-theme-css-runs-kept] [fixture:
+  block/shapes/white-space-unclosed-directive-theme-css-runs-kept] [fixture:
   c4/argument-forms/white-space-theme-css-runs-kept] [fixture:
   pie/title/white-space-longer-property-runs-collapsed] [fixture:
   pie/title/white-space-font-family-runs-collapsed] [fixture:
@@ -3783,19 +3787,22 @@ These stay as written:
   directives is read with each escape of a string replaced by the character it
   writes (`\n`, `\t`, `\"`, `\\`, `\x`, `\u`, and `\U` with their digits, and
   the others of JSON and YAML), then with each escape of CSS replaced in the
-  same way; a `\` that writes nothing in a string is left for CSS, as in a
-  single-quoted scalar of YAML, which has no escape. The frontmatter as written
-  is read with the escapes of CSS alone as well, since a block scalar of YAML is
-  no string. The settings declare the property when one of these readings does.
-  `white\u002dspace`, `white\x2dspace`, `white\U0000002dspace`, `white\\-space`,
-  `w\\68 ite-space`, and, in a block scalar or a single-quoted scalar of the
-  frontmatter, `white\-space` spell it. A `\` before a quotation mark (`it\'s`,
-  `\"Courier New\"`) writes the mark, is no escape, or stays a `\`, and a `\`
-  that writes another character (`\u0041`, `\t`, `\u0074hemeCSS` for `themeCSS`)
-  is no letter of the word, so none of them spells it: the figure was the same
-  with a run in a label and with one space, in every version that counts. An
-  entity of mermaid.js (`#45;`) is read in neither the frontmatter nor a
-  directive.
+  same way; a `\` that writes nothing in a string is left for CSS. The formatter
+  does not read which kind of scalar a string of the frontmatter is, so it reads
+  the escapes of a double-quoted scalar in every scalar, also in a plain, a
+  single-quoted, and a block scalar, which have none and keep each `\` for CSS.
+  The frontmatter as written is read with the escapes of CSS alone as well, for
+  those scalars. The settings declare the property when one of these readings
+  does. `white\u002dspace`, `white\x2dspace`, `white\U0000002dspace`,
+  `white\\-space`, `w\\68 ite-space`, and, in a block scalar or a single-quoted
+  scalar of the frontmatter, `white\-space` spell it. A `\` before a quotation
+  mark (`it\'s`, `\"Courier New\"`) writes the mark, is no escape, or stays a
+  `\`, and a `\` that writes another character (`\u0041`, `\t`, `\u0074hemeCSS`
+  for `themeCSS`, a `\n` inside the word) is no letter of the word, so none of
+  them spells it: the figure was the same with a run in a label and with one
+  space, in every version that counts. A `\n` between the name and the `:` is
+  whitespace of CSS, so `white-space\n: pre` declares the property. An entity of
+  mermaid.js (`#45;`) is read in neither the frontmatter nor a directive.
 
   [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
   [fixture: block/shapes/escaped-directive-theme-css-runs-kept] [fixture:
@@ -3806,6 +3813,7 @@ These stay as written:
   block/shapes/escaped-block-scalar-theme-css-runs-kept] [fixture:
   block/shapes/escaped-long-unicode-frontmatter-runs-kept] [fixture:
   block/shapes/escaped-single-quoted-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-newline-before-colon-theme-css-runs-kept] [fixture:
   requirement/fields/string-value-tabs-escaped-white-space-kept] [fixture:
   gantt/task-data/colon-touching-name-escaped-white-space-kept] [fixture:
   block/shapes/escaped-frontmatter-title-runs-collapsed] [fixture:
@@ -3822,22 +3830,34 @@ These stay as written:
   block/shapes/entity-frontmatter-theme-css-runs-collapsed] [fixture:
   block/shapes/escaped-letter-directive-runs-collapsed] [fixture:
   block/shapes/escaped-tab-frontmatter-runs-collapsed] [fixture:
+  block/shapes/escaped-newline-theme-css-runs-collapsed] [fixture:
   block/shapes/escaped-theme-css-key-runs-collapsed]
 
   The formatter reads neither the key that holds a declaration, nor its
-  selector, nor its value. A declaration that reaches no text, or that
-  mermaid.js reads in no style sheet, keeps the runs too, though the figure was
-  the same: one for a selector that no text of the diagram has
-  (`.nothere { white-space: pre }`), one in the `fontFamily` of the theme
-  variables, in a key under `config:` of the frontmatter, or in its `title`, and
-  one with the value `normal`.
+  selector, nor its value, nor the kind of scalar or the directive that holds
+  it. A declaration that reaches no text, or that mermaid.js reads in no style
+  sheet, keeps the runs too, though the figure was the same: one for a selector
+  that no text of the diagram has (`.nothere { white-space: pre }`), one in the
+  `fontFamily` of the theme variables, in a key under `config:` of the
+  frontmatter, or in its `title`, one with the value `normal`, one in a
+  directive that mermaid.js does not read (a name other than `init` and
+  `initialize`, and a text that is no JSON, such as a string with
+  `white\-space`, which JSON has no escape for), and one that a plain, a
+  single-quoted, or a block scalar of the frontmatter holds with an escape of a
+  double-quoted string (`'* { white\x2dspace: pre }'`), which mermaid.js reads
+  as it is written.
 
   [fixture: block/shapes/white-space-other-selector-theme-css-runs-kept]
   [fixture: block/shapes/white-space-font-family-declaration-runs-kept]
   [fixture: block/shapes/white-space-config-key-runs-kept] [fixture:
   block/shapes/white-space-frontmatter-title-declaration-runs-kept] [fixture:
   block/shapes/white-space-normal-theme-css-runs-kept] [fixture:
-  er/attribute-spacing/white-space-normal-theme-css-type-runs-kept]
+  er/attribute-spacing/white-space-normal-theme-css-type-runs-kept] [fixture:
+  block/shapes/escaped-single-quoted-hex-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-plain-hex-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-block-scalar-hex-theme-css-runs-kept] [fixture:
+  block/shapes/white-space-other-directive-theme-css-runs-kept] [fixture:
+  block/shapes/white-space-invalid-json-directive-runs-kept]
 
   The runs of an accessibility text, the `accDescr`, are not kept by any style
   or setting: it is a `desc` element, and the browser computes the accessible
@@ -3926,6 +3946,21 @@ These stay as written:
   | `classDef` and `style` of an ER diagram | the runs of the type of an attribute            | an entity that has the class, or that `default` names, and the entities that `style` names | plain, `white-space` in lowercase                                                      |
   | `classDef` of a treemap                 | the runs of the name of a section and of a leaf | a section or a leaf that writes the class                                                  | plain, `white-space` in lowercase                                                      |
 
+  [fixture: block/shapes/white-space-classdef-runs-kept] [fixture:
+  block/shapes/white-space-uppercase-classdef-runs-kept] [fixture:
+  block/shapes/white-space-collapse-classdef-runs-kept] [fixture:
+  block/shapes/escaped-classdef-runs-kept] [fixture:
+  block/shapes/entity-classdef-runs-kept] [fixture:
+  block/shapes/white-space-style-runs-kept] [fixture:
+  agentflow/containers/white-space-classdef-flow-title-runs-kept] [fixture:
+  agentflow/containers/white-space-uppercase-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-collapse-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-style-flow-title-runs-kept]
+  [fixture: er/attribute-spacing/white-space-classdef-type-runs-kept] [fixture:
+  er/attribute-spacing/white-space-style-type-runs-kept] [fixture:
+  treemap/names/white-space-classdef-runs-kept]
+
   Every other statement that gives styles reaches no text that formatting
   changes, whatever its spelling: the figure was the same with a run in the text
   and with one space. They are the `classDef`, `style`, `linkStyle`, and
@@ -3961,9 +3996,13 @@ These stay as written:
   requirement/accessibility-statements/white-space-classdef-runs-collapsed]
   [fixture:
   requirement/accessibility-statements/white-space-style-runs-collapsed]
-  [fixture: venn/labels/white-space-style-runs-collapsed] [fixture:
+  [fixture: requirement/class-lists/white-space-classdef-runs-collapsed]
+  [fixture: requirement/class-lists/white-space-style-runs-collapsed] [fixture:
+  venn/labels/white-space-style-runs-collapsed] [fixture:
   c4/argument-forms/white-space-update-element-style-runs-collapsed] [fixture:
   c4/argument-forms/white-space-update-rel-style-runs-collapsed] [fixture:
+  c4/argument-forms/white-space-update-element-style-description-runs-collapsed]
+  [fixture: usecase/labels/label-quote-kinds] [fixture:
   flowchart/subgraph-header/escaped-classdef-title-end-runs-collapsed] [fixture:
   flowchart/subgraph-header/escaped-style-title-end-runs-collapsed] [fixture:
   flowchart/subgraph-header/escaped-linkstyle-title-end-runs-collapsed]
@@ -4003,20 +4042,39 @@ These stay as written:
   `white-space-collapse` where the table names it. A statement reads its styles
   one by one, separated at a `,` that no `\` escapes: the `classDef` of a
   treemap holds them as one text and splits it the same way, so
-  `classDef k fill:red,white-space:pre` names the property. A `;` ends no style:
-  `fill:red;white-space:pre` is one style, whose property is `fill`, wherever
-  mermaid.js accepts it (an ER diagram and a treemap reject it). The word in a
-  value and the word after a longer name do not name the property. A style that
-  names it with a value that collapses the runs (`white-space:normal`) stays as
-  written too, since the formatter does not read the value, though the figure
-  was the same.
+  `classDef k fill:red,white-space:pre` names the property. A `;` ends no style
+  in a block diagram: `fill:red;white-space:pre` is one style, whose property is
+  `fill`. An ER diagram and a treemap reject it, and in an agentflow diagram the
+  `;` ends the statement, so that the `white-space:pre` after it is a statement
+  of its own, which gives no style. The word in a value
+  (`font-family:white-space`) and the word after a longer name
+  (`white-space-x:pre`) do not name the property. A style that names it with a
+  value that collapses the runs (`white-space:normal`) stays as written too,
+  since the formatter does not read the value, though the figure was the same.
 
-  [test: a no-break space before the colon of a block classDef] [test: a
-  no-break space before the colon of a block style] [test: a no-break space
-  before the colon of an agentflow classDef] [test: a no-break space before the
-  colon of an agentflow style] [test: a no-break space before the colon of an ER
-  classDef] [test: a no-break space before the colon of an ER style] [test: a
-  no-break space before the colon of a treemap classDef]
+  [fixture: block/shapes/white-space-semicolon-second-classdef-runs-collapsed]
+  [fixture: block/shapes/white-space-semicolon-second-style-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+  [corpus fixture: er/gram-white-space-semicolon-second-classdef] [corpus
+  fixture: er/gram-white-space-semicolon-second-style] [corpus fixture:
+  treemap/gram-white-space-semicolon-second-classdef] [fixture:
+  block/shapes/white-space-value-classdef-runs-collapsed] [fixture:
+  block/shapes/white-space-longer-property-classdef-runs-collapsed] [fixture:
+  agentflow/containers/white-space-value-classdef-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-value-classdef-type-runs-collapsed]
+  [fixture:
+  er/attribute-spacing/white-space-longer-property-classdef-type-runs-collapsed]
+  [fixture: treemap/names/white-space-value-classdef-runs-collapsed] [fixture:
+  treemap/names/white-space-longer-property-classdef-runs-collapsed] [test: a
+  no-break space before the colon of a block classDef] [test: a no-break space
+  before the colon of a block style] [test: a no-break space before the colon of
+  an agentflow classDef] [test: a no-break space before the colon of an
+  agentflow style] [test: a no-break space before the colon of an ER classDef]
+  [test: a no-break space before the colon of an ER style] [test: a no-break
+  space before the colon of a treemap classDef]
 
   The `classDef` of a block diagram reaches the label of a shape that has its
   class, and the `style` of a block diagram the label of the shape whose id it
@@ -4048,6 +4106,7 @@ These stay as written:
   block/shapes/white-space-space-before-colon-style-runs-kept] [fixture:
   block/shapes/white-space-split-by-directive-style-runs-kept] [fixture:
   block/shapes/white-space-style-in-composite-runs-kept] [fixture:
+  block/shapes/white-space-classdef-in-composite-runs-kept] [fixture:
   block/shapes/white-space-style-other-shape-runs-collapsed] [fixture:
   block/shapes/white-space-style-composite-runs-collapsed] [fixture:
   block/shapes/white-space-uppercase-style-runs-collapsed] [fixture:
@@ -4072,6 +4131,7 @@ These stay as written:
   block/shapes/entity-style-runs-collapsed] [fixture:
   block/shapes/white-space-class-two-words-runs-kept] [fixture:
   block/shapes/white-space-class-id-after-space-runs-collapsed] [fixture:
+  block/shapes/white-space-class-id-before-comma-runs-kept] [fixture:
   block/shapes/white-space-class-ids-comma-runs-kept] [fixture:
   block/shapes/white-space-redefined-classdef-runs-kept] [fixture:
   block/shapes/white-space-class-before-classdef-runs-kept] [fixture:
@@ -4208,29 +4268,29 @@ These stay as written:
   by its character first. `white\-space`, `WHITE\-SPACE`, `w\hite-space`,
   `\77hite-space`, `\0057 hite-space`, `\000077hite-space`, `\77` with a tab
   before `hite-space`, `white\2dspace`, `white\2Dspace`,
-  `white\-space-collapse`, `/* x */white\-space`, `white\-space ` before the
-  colon, and the same after spaces at the start of the style, and in the second
-  style of a `classDef` (`fill:red,white\-space:pre`) name it, and so do
-  `white#45;space`, `#119;hite-space`, `white#92;-space`, and
-  `white#bsol;-space`. `stroke\-width`, `fill:red\,x`, `fill:red\ ,stroke:blue`,
-  `fill:red\\`, `fill:red\31 ,stroke:blue`, `w\xhite-space`, `whit\e-space` and
-  `white-spac\e` (the escape takes the hexadecimal letter `e` and writes
-  U+000E), `\77` with a no-break space before `hite-space` (a no-break space is
-  no whitespace of CSS, so it does not end the escape), `\0000077hite-space`
-  (the escape takes six of the seven digits), `\77  hite-space` (the escape
-  takes one of the two spaces), `font-family:\'Courier\'`, a `\` at the end of
-  the styles, an entity of another character (`#46;`, `#hyphen;`), an entity
-  without its `;`, the number of a color that ends a style (`fill:#333;`),
-  another property that starts with the word (`white\-space-x`), the word in a
-  value (`font-family:white\-space`), a declaration after a `;`
-  (`fill:red;white\-space:pre`), and a colon that an escape writes
-  (`white\-space\3a pre:pre`) do not: the figure was the same with a run in a
-  label and with one space, in every version that counts. A directive inside the
-  styles is read away, so `white\%%{init: {}}%%-space` names it. The label of a
-  shape that has the class was drawn differently with a run and with one space
-  when the `\` spells the word in every version that counts, and when an entity
-  spells it in 11.7.0 alone; the runs stay for both spellings, since 11.7.0
-  counts.
+  `white\-space-collapse`, `/* x */white\-space`, `white/* x */-space`,
+  `white\-space ` before the colon, and the same after spaces at the start of
+  the style, and in the second style of a `classDef`
+  (`fill:red,white\-space:pre`) name it, and so do `white#45;space`,
+  `#119;hite-space`, `white#92;-space`, and `white#bsol;-space`.
+  `stroke\-width`, `fill:red\,x`, `fill:red\ ,stroke:blue`, `fill:red\\`,
+  `fill:red\31 ,stroke:blue`, `w\xhite-space`, `whit\e-space` and `white-spac\e`
+  (the escape takes the hexadecimal letter `e` and writes U+000E), `\77` with a
+  no-break space before `hite-space` (a no-break space is no whitespace of CSS,
+  so it does not end the escape), `\0000077hite-space` (the escape takes six of
+  the seven digits), `\77  hite-space` (the escape takes one of the two spaces),
+  `font-family:\'Courier\'`, a `\` at the end of the styles, an entity of
+  another character (`#46;`, `#hyphen;`), an entity without its `;`, the number
+  of a color that ends a style (`fill:#333;`), another property that starts with
+  the word (`white\-space-x`), the word in a value (`font-family:white\-space`),
+  a declaration after a `;` (`fill:red;white\-space:pre`), and a colon that an
+  escape writes (`white\-space\3a pre:pre`) do not: the figure was the same with
+  a run in a label and with one space, in every version that counts. A directive
+  inside the styles is read away, so `white\%%{init: {}}%%-space` names it. The
+  label of a shape that has the class was drawn differently with a run and with
+  one space when the `\` spells the word in every version that counts, and when
+  an entity spells it, or a comment stands inside the word, in 11.7.0 alone; the
+  runs stay for these spellings, since 11.7.0 counts.
 
   [fixture: block/shapes/escaped-classdef-runs-kept] [fixture:
   block/shapes/escaped-uppercase-classdef-runs-kept] [fixture:
@@ -4244,6 +4304,7 @@ These stay as written:
   block/shapes/escaped-collapse-classdef-runs-kept] [fixture:
   block/shapes/escaped-space-before-colon-classdef-runs-kept] [fixture:
   block/shapes/escaped-comment-classdef-runs-kept] [fixture:
+  block/shapes/white-space-comment-in-name-classdef-runs-kept] [fixture:
   block/shapes/escaped-leading-spaces-classdef-runs-kept] [fixture:
   block/shapes/escaped-second-style-classdef-runs-kept] [fixture:
   block/shapes/escaped-directive-in-name-classdef-runs-kept] [fixture:
@@ -4346,7 +4407,9 @@ These stay as written:
   quadrant/gram-white-space-backslash-classdef] [corpus fixture:
   quadrant/gram-white-space-entity-classdef] [corpus fixture:
   venn/gram-grid-backslash-style-key] [corpus fixture:
-  venn/gram-grid-entity-style-key]
+  venn/gram-grid-entity-style-key] [corpus fixture:
+  venn/gram-white-space-backslash-style] [corpus fixture:
+  venn/gram-white-space-entity-style]
 
   A `\` or an entity in a label or in a comment does not count as a style:
   mermaid.js reads no statement in a comment, and a label is no style.
