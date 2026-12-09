@@ -22,7 +22,6 @@ import {
   isPlainLine,
   printPaddedLiteral,
   printShapeWithoutPadding,
-  trimBlanksEnd,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
@@ -161,8 +160,11 @@ export function kanbanLines(source: Source): readonly KanbanLine[] {
  * after the last: the class text is only a class name for the rendering, so
  * ` hot ` and `hot` name the same class (docs/kanban.md, Icons and classes). A
  * class of only whitespace is printed as one space. The spaces and tabs at the
- * ends of the text of a card, of the text of its shape, and of an icon go too
- * (see `printKanbanText`).
+ * ends of the text of the shape of a card and of an icon go too (see
+ * `printKanbanText`). The id of a card is read with the whitespace at its end,
+ * which the `id` of the card in the SVG holds, so the whitespace in the id of a
+ * card stays as written, as the whitespace in the id of a column does
+ * (docs/kanban.md, Trailing whitespace).
  */
 export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
@@ -170,10 +172,11 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   if (cssClass === null) {
     const printed = printKanbanText(source, line)
     if (printed === undefined) {
-      // The id of a column is read with the whitespace at its end, which the
-      // figure depends on (see `printKanbanText`), so only a card prints the
-      // end of its text.
-      return line.depth === 2
+      // The id of a column or of a card with a bare id is read with the
+      // whitespace at its end, which the figure depends on (see
+      // `printKanbanText`), so only a card whose text ends after its id prints
+      // the end of its text.
+      return line.depth === 2 && !holdsBareId(line.node)
         ? keptWithDirectiveEnd(source, start, line.range[1])
         : keptAsWritten(start, line.range[1])
     }
@@ -219,16 +222,30 @@ export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
 }
 
 /**
+ * Whether the node is a card or a column whose text is its id alone, with no
+ * shape and no data block after it: the id then runs to the end of the line.
+ */
+function holdsBareId(node: KanbanLine["node"]): boolean {
+  return (
+    node.type === "KanbanNode" &&
+    node.id !== null &&
+    node.shape === null &&
+    node.data.length === 0
+  )
+}
+
+/**
  * The text of a line of a card, a column, or an icon without the spaces and
- * tabs at the ends of its texts, which mermaid.js keeps in the Db and draws
- * without (docs/compatibility.md, Mindmap texts that are drawn the same);
- * undefined where the line stays as written: a line that starts with a
- * directive, one over lines or with a comment or a directive in it or after it,
- * a node with a data block, and the texts that `printShapeWithoutPadding` and
- * `printPaddedLiteral` leave. The text of a column before its shape stays as
- * written, with the space before the shape: mermaid.js tells two columns apart
- * by it, so `todo [A]` and `todo[B]` are two columns, and not once the space is
- * gone.
+ * tabs at the ends of the text of its shape and of its icon, which mermaid.js
+ * keeps in the Db and draws without (docs/compatibility.md, Mindmap texts that
+ * are drawn the same); undefined where the line stays as written: a line that
+ * starts with a directive, one over lines or with a comment or a directive in
+ * it or after it, a node with a data block or a bare id, and the texts that
+ * `printShapeWithoutPadding` and `printPaddedLiteral` leave. The id of a card
+ * and of a column stays as written, with the whitespace before its shape and at
+ * its end: mermaid.js tells two columns apart by it, so `todo [A]` and
+ * `todo[B]` are two columns, and not once the space is gone, and the `id` of
+ * the node of a card in the SVG holds it.
  */
 function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   const { node } = line
@@ -239,18 +256,11 @@ function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   if (node.type === "KanbanClassStatement" || node.data.length > 0)
     return undefined
   const { id, shape } = node
-  const written = id === null ? "" : source.text.slice(...id.range)
-  const head = line.depth === 2 ? trimBlanksEnd(written) : written
-  if (shape === null) {
-    return line.depth === 2 && head !== "" ? head : undefined
-  }
+  if (shape === null) return undefined
   // The text runs to the shape: a `;` that the line rule ignores between them
   // stays, as every `;` of a line does (docs/kanban.md, Semicolons).
   const text = id === null ? "" : source.text.slice(id.range[0], shape.range[0])
-  return (
-    (line.depth === 2 ? trimBlanksEnd(text) : text) +
-    printShapeWithoutPadding(source, shape)
-  )
+  return text + printShapeWithoutPadding(source, shape)
 }
 
 /**

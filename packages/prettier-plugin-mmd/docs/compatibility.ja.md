@@ -1927,7 +1927,7 @@ info、railroad の図のタイトル、
 `accDescr:` の行、mindmap、treeView のノードのテキスト、
 ishikawa 図のノードのテキスト（連なりが書かれたままになる場合は除く。
 [Inline directives](./ishikawa.ja.md#inline-directives)を参照）、
-kanban ボードのカードのテキスト（図が依存する列の id は除く）、
+kanban ボードのカードのテキスト（図が依存する列とカードの id は除く）、
 Gantt 図の日付書式と軸の書式、C4 図の `accDescription`、
 timeline の行の最後の event と、period およびコロンの前の event が足す空白、
 user journey
@@ -1937,7 +1937,8 @@ user journey
 [mindmap](./mindmap.ja.md#ディレクティブ)
 のノードのテキストの末尾のディレクティブは、
 前に空白かタブがあれば空白 1 つを置き、接していれば接したままにします。
-[kanban](./kanban.ja.md#行末の空白) のカードも同じです。
+[kanban](./kanban.ja.md#行末の空白) の、形かデータブロックのあるカードと、
+カードのアイコンの行とクラスの行も同じです。
 最後のディレクティブの後の空白とタブは、ほかの行末と同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
 日付書式や軸の書式の中の空白とタブの連続は、ディレクティブの前でも、
@@ -4810,11 +4811,19 @@ Prettier は、角括弧と丸括弧の内側に余白を置きません。
 列の id は例外で、mermaid.js はそれで 2 つの列を区別します。
 `todo [A]` と `todo[B]` は別々に描かれる 2 つの列で、
 空白を除くと描かれ方が異なりました。
-カードの id は比べないので、`id1 [x]` と `id1[x]` は同じに描かれ、
-変更で 2 つのカードの id が同じになる場合も同じでした。
+カードの id も例外で、
+SVG の中のカードの node の `id` 属性が id を空白ごと持つので、
+`id1 [x]` と `id1[x]`、`A   ` と `A` は、11.7.0、11.17.2、12.0.0、
+12.3.0（12.x は両方のレイアウト）で `id` 属性が違って描かれ、
+SVG のほかの部分は同じでした。
+形のラベルの後に空白があるカードと、
+形かデータブロックのあるカードをディレクティブが終えるときは、
+空白を除いても同じに描かれました。
 
-[fixture: kanban/shapes/card-id-before-shape-dropped]
+[fixture: kanban/shapes/card-id-before-shape-kept]
 [fixture: kanban/shapes/id-before-shape]
+[fixture: kanban/trailing-whitespace/directives-bare-id-kept]
+[fixture: kanban/trailing-whitespace/directives-end-blanks-dropped]
 
 テストは、印字したテキストの Db に、
 書かれたテキストの Db からノードのテキストを戻して比べます。
@@ -10419,8 +10428,7 @@ Markdown では、コードブロックを Prettier に任せます。
 Prettier がブロックの中の行を印字する形です。
 ラベル、アイコン、class のテキストの中の空白の連なりは値として残します。
 裸のラベル、アイコン、class のテキストの末尾の空白とタブは落とし、
-カードの裸の id の後の空白とタブも落としますが、
-列の裸の id の後の空白は残します。
+カードと列の裸の id の後の空白とタブは残します。
 空白とタブだけの裸のラベル、アイコン、class のテキストは、
 空白 1 つを残します（`A[ ]`）。
 空のラベル `S[]` は数える版のすべてが拒否するためです。
@@ -10431,8 +10439,9 @@ Prettier がブロックの中の行を印字する形です。
 詳しくは [Trailing whitespace](./kanban.ja.md#行末の空白) を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 角括弧の内側と行末に余白を置きません。
-裸の kanban ラベルの両端の対象となる空白とタブと、
-裸のカードの id の後の外側の空白とタブは、その余白として除きます。
+裸の kanban ラベルの両端の対象となる空白とタブは、その余白として除きます。
+同じ規則は、カードや列の id の一部でない行末の空白も除きます。
+裸のカードの id の後の空白は残ります。
 装飾の行は、そのセクションのブロックの中の行で、規則 1 は、ブロックの中の行を、
 何を持っていても周りの行と同じ段に置きます。
 そのため装飾はノードの桁に揃え、インラインディレクティブの行は、
