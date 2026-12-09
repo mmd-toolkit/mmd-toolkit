@@ -1394,8 +1394,7 @@ U+2028 と U+2029 は、journey の単位の間の空白であり、
 なければ空白を置きません。
 Prettier は、`/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-ディレクティブとコメントの間に空白かタブが書かれていた所は、
-空白 1 つにします。
+ディレクティブとコメントの間に空白かタブが書かれていた所は、空白 1 つにします。
 
 [test: journey: a hash comment line, U+2028, a directive, two spaces, a comment, and a line of whitespace only after it]
 [test: journey: a hash comment line, U+2028, a directive, two spaces, and a comment]

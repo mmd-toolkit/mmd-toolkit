@@ -2248,8 +2248,7 @@ U+2028 と U+2029 は空白やタブではなくテキストの文字なので�
 なければ空白を置きません。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-ディレクティブとコメントの間に空白かタブが書かれている所を、
-空白 1 つにします。
+ディレクティブとコメントの間に空白かタブが書かれている所を、空白 1 つにします。
 
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment at the end of the text]
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment]
