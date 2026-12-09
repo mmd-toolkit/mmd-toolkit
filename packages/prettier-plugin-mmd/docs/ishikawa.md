@@ -22,8 +22,9 @@ without `-beta`, whatever case and name it was written in: `IsHiKaWa-BeTa` and
 `ISHIKAWA` become `ishikawa`. [Rule 3](./printed-form.md#3-a-spelling) gives the
 lowercase spelling, since the documentation of mermaid.js has one lowercase
 `ishikawa-beta` example and none in another case. It also gives the header name
-without `-beta`. Every version of mermaid.js that counts and has the diagram
-reads the names in any case and draws them the same (see
+without `-beta`. In the recorded pairs, every version of mermaid.js that counts
+and has the diagram reads the names `IsHiKaWa-BeTa`, `ISHIKAWA`, `IsHiKaWa`, and
+`ishikawa-beta` and draws them the same as `ishikawa` (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A header at column one is easier to find than an indented one.

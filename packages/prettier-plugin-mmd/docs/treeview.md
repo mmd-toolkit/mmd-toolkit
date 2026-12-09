@@ -3313,8 +3313,11 @@ of the name or the description, whose spaces and tabs stay as written:
 `R  %%{init: {`, a line break, `}}%%`, a space, and `%%{x}%%` is printed with
 its two spaces, without the spaces and tabs after the last directive. A no-break
 space or a line separator after such a directive is a character of the text and
-stays as written, and a directive that holds a U+2028 or U+2029 holds no line
-break: the line stays as written, apart from the spaces and tabs at its end.
+stays as written, and a directive that a U+2028 or U+2029 cuts holds no line
+break: the line stays as written, apart from the spaces and tabs at its end. A
+directive that holds a U+2028 or U+2029 and that a `}%%` closes is removed
+whole, and the line is printed as with an ordinary directive (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: trailing-whitespace/directive-semicolon-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-unclosed-end-runs-collapsed] [fixture:
@@ -3338,7 +3341,8 @@ after a directive with a `;` stays] [test: treeview: U+00A0 after a directive
 over lines stays after a description] [test: treeview: U+2028 after a directive
 over lines stays] [test: treeview: a directive that holds U+2028 is no directive
 over lines] [test: treeview: a directive that holds U+2029 is no directive over
-lines]
+lines] [test: treeView node: two spaces before a closed directive that holds a
+U+2028, two spaces after it]
 
 At the end of a name or a description, U+2028 and U+2029 are characters of the
 text and no spaces or tabs: the spaces after one are left out, and the spaces
