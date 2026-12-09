@@ -271,6 +271,9 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 普通の LF は継続行にし、隠れた形が消費する LF の後の空白は原文どおりです。
 隠れた形が消費する LF の後で必須の `title` の前に空白を加えると、
 対象にするどの版でも拒否されます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 
@@ -553,7 +556,9 @@ data 本文の規則が余白の変更を許す場合、
 原文の順序、値の継続行、必須の隠れた形の境界を保ちます。
 閉じ波括弧は引き続き第 1 列に置きます。
 対象にする版の mermaid.js のすべてが、字下げした閉じ波括弧を拒否するためです。
-詳しくは [Data blocks](#data-blocks) を参照してください。
+詳しくは [Data blocks](#data-blocks) と
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -712,7 +717,7 @@ tf 01 evt End
 `singleQuote` では終端トークンを書き直しません。
 字句解析器は同じ行の最後の対応する閉じまで読むため、
 その範囲の見かけの後続フレームは data であり、文ではありません。
-両端の空白を除いたり分割したりすると、対象にするどの版でも図が変わります。
+両端の空白を除いたり分割したりすると、mermaid.js は別の図を描きます。
 引用符は書かれたまま残します。
 
 [fixture: eventmodeling/inline-data/inline-braces-unchanged]
@@ -746,7 +751,10 @@ tf 01 evt Alpha { 	 x  }
 空でない本文行をすべて `tabWidth` 個の ASCII 空白（U+0020）で字下げします。
 フレームが読む `data` ブロックの本文は、Db がそのフレームに持つ値で、
 各行の字下げも含みますが、下の条件が許す所では、mermaid.js は、
-数えるどの版でも、字下げによらず同じに描きます。
+数えるどの版でも、
+字下げによらず同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 その行をブロックの中の行として、ブロックを開く行より 1 段深く置きます。
 ノートの本文と、フレームが読まない `data` ブロックの本文は、
@@ -1809,6 +1817,9 @@ entity Shop.Buy
 字下げした `data` と `note` の閉じ波括弧を拒否するため、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の eventmodeling の形では、
 この `}` を文と同じ第 1 列に置きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 ほかの規則が書かれたまま残す後続の行は、動かしません。
 次の行がそれです。
 
@@ -1938,7 +1949,8 @@ YAML の入れ子は幅 0 でも正の最小字下げを使います。
 `tabWidth` が 0 のとき、対象にする版の mermaid.js のすべてが、
 字下げのないブロックスカラーを拒否し、
 入れ子の `config` の値が入れ子でなくなると、図を別に描きます。
-詳しくは [フロントマター](./compatibility.ja.md#フロントマター)
+詳しくは [フロントマター](./compatibility.ja.md#フロントマター) と
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 `textBeforeHeader` があれば見出しまでの前置部分全体を保ちます。
 図固有の YAML や `DIRECTIVE` を本物のフロントマター・設定へ昇格させると、

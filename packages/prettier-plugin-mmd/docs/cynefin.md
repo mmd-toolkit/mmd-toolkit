@@ -790,10 +790,11 @@ This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 Where an empty line or a directive line stands before the next statement, and at
-the end of the text, no version that counts needs the padding. Domains and items
-need no visible EOL. Only the header’s own hidden forms use its ordinary
-edge-break exception; a first statement’s suffix remains its suffix on the
-header line. Preserve multiple suffixes and body forms after visible EOL.
+the end of the text, no version that counts needs the padding (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Domains and items need no visible EOL. Only the header’s own hidden forms use
+its ordinary edge-break exception; a first statement’s suffix remains its suffix
+on the header line. Preserve multiple suffixes and body forms after visible EOL.
 
 [fixture:
 cynefin/hidden-boundaries/boundary-suffix-directive-space-comment-line]

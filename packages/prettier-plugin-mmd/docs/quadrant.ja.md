@@ -551,7 +551,10 @@ mermaid.js は、`classDef` の後ろの空白を除いた形を拒否します�
 名前と最初のスタイルは続く値なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が間に空白 1 つを置きます。
 Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-空白が 2 つ以上あっても、同じ図を描きます。
+空白が 2 つ以上あっても、
+対象にするどの版も同じ図を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs]
@@ -1347,7 +1350,10 @@ mermaid.js は `  quadrant-1 a b` では、異なるテキストを描くため�
 書かれた文字で描いたのと同じ図になります。
 下のテストのうち、コロン、角括弧、コンマ、波括弧の例の両方のテキストを、
 それぞれの版で描きました。
-SVG は同じか、両方とも拒否されました。
+SVG は同じか、
+両方とも拒否されました（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 印字する空白は、点の `:`、角括弧、コンマについては[点](#点)が、
 アクセシビリティの文のコロンと括弧については
 [title とアクセシビリティの文](#title-とアクセシビリティの文)と

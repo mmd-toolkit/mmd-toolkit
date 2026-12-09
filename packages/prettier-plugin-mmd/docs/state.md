@@ -331,6 +331,9 @@ written, like the name of any other header (see
 [The names of a header](./compatibility.md#the-names-of-a-header)): the examples
 in the documentation of mermaid.js use `stateDiagram-v2` 17 times and
 `stateDiagram` 5 times, and pinned mermaid.js draws both with the same diagram.
+Where `state.defaultRenderer` is `dagre-d3`, one of the versions that count
+draws the two differently, so neither is rewritten to the other (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 
@@ -656,7 +659,8 @@ any further whitespace before the key colon.
 
 A space after a backslash that ends a style is read as nothing here:
 `style S1 stroke-width:3px\ ,stroke:#0f0` is printed
-`style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same.
+`style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma no
 preceding whitespace and one following space, as Prettier prints CSS
 `font-family:a\ ,b` as `font-family: a\, b;`.
@@ -1314,7 +1318,8 @@ inside ([rule 1](./printed-form.md#a-text-that-the-tree-holds-whole)):
 `note ""floating" as N` has the text `floating`, and
 `note "  floating   text  " as N` stays. mermaid.js reads the same text and
 draws the same note whatever the whitespace there; the Db and the pixels were
-the same.
+the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
@@ -1985,7 +1990,9 @@ semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 A statement whose styles are all empty, such as `style A ,%%{init: {}}%%`, has
 no style text that a `;` could end, so it formats as usual and keeps its
 directive (see
-[StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)).
+[StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]
 

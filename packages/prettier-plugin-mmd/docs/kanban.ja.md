@@ -80,6 +80,9 @@ fixture の置き方と確かめ方は、
 `useTabs` はタブのままです。
 字下げの最小の幅は 1 文字で、それを除くと、
 対象にするどの版でも描画が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: kanban/indentation/tab-width-0]
 [fixture: kanban/indentation/tab-width-0-use-tabs]
@@ -1469,6 +1472,7 @@ mermaid.js は、その改行とともにコメントを取り除きます。
 空白の幅を変えても、描かれるラベルは同じです。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 その文字の後ろに `;` を含むディレクティブがあるときも、
 列やカードの行に書かれたまま残します。
