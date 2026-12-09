@@ -58,7 +58,9 @@ examples in the documentation of mermaid.js use (10 times, and `TD` never; see
 [The direction of a header](./compatibility.md#the-direction-of-a-header)): the
 diagram type is later than the version of mermaid.js that made `TD` behave as
 `TB`, so every version that counts and reads it draws the two the same (see
-[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
+[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
 printed as absent. Symbol directions stay written, a direction that stands after
 a directive which follows the header is printed like any other (`TD` as `TB`,
@@ -1141,8 +1143,9 @@ manufacture a trailing comma: a style target, a class suffix, a second class id
 or a vertex id that contains commas is one Identifier, and only the grammar's
 own id lists split at commas. `class A c` gets no comma, since `class A, c`
 looks like a list of two nodes and no class, though mermaid.js reads it as
-`class A c` and every version that counts draws the two alike; property operands
-are Identifiers, not numbers to rewrite.
+`class A c` and every version that counts draws the two alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+property operands are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
 vertices-and-lists/class-list-holes-between-and-at-ends] [fixture:
@@ -2054,9 +2057,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space; at the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: accessibility/block-trailing-whitespace] [fixture:
 accessibility/block-trailing-tab] [fixture:

@@ -172,8 +172,7 @@ them, as the rules of [Notes](./state.md#notes) and of
 does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 allows. The alignment is not the form that this row gives. Three kinds of lines
-hold their indentation in the Db, and every version that counts and accepts them
-draws them the same whatever it is: the later lines of a string of a flowchart
+hold their indentation in the Db: the later lines of a string of a flowchart
 label written over lines; the later lines of a description block inside a
 `subgraph` of a flowchart, a swimlane diagram, or an ER diagram, or inside a
 `flow` of an agentflow diagram, whose text mermaid.js also reads, without the
@@ -181,6 +180,12 @@ whitespace at its ends, as a node of the subgraph or the flow, with the columns
 of its later lines; and the lines of the arguments of a `click` call whose
 parentheses hold more than whitespace, written over lines outside the quotes,
 the line of its `)` among them, for which the function gets the same arguments.
+In the recorded pairs, which change the indentation of a label string of a
+flowchart, of a description block inside a `subgraph` of a flowchart, a swimlane
+diagram, or an ER diagram and inside a `flow` of an agentflow diagram, and of
+the lines of a `click` call of a flowchart, every version that counts and
+accepts them draws the pair the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
 holds the arguments of a call on one line. These lines are kept as written. The
@@ -505,11 +510,12 @@ examples use none, rule 3 gives no form, and the spelling is kept as written
 The name of a header with and without `-beta` is an exception. Where every
 version that counts and has the diagram type reads both names and draws them the
 same, the name without `-beta` is printed: `treemap-beta` is printed `treemap`,
-and `ishikawa-beta` is printed `ishikawa`. The shorter name reads better, and it
-is the name that stays: mermaid.js took the suffix away from the block, sankey,
-xychart, and packet diagrams when they became stable, and the examples of its
-documentation write these four without it since
-([The names of a header](./compatibility.md#the-names-of-a-header)).
+and `ishikawa-beta` is printed `ishikawa` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The shorter name reads better, and it is the name that stays: mermaid.js took
+the suffix away from the block, sankey, xychart, and packet diagrams when they
+became stable, and the examples of its documentation write these four without it
+since ([The names of a header](./compatibility.md#the-names-of-a-header)).
 `block-beta` stays as written, because some of the versions that count read only
 that name.
 
@@ -540,7 +546,9 @@ left, and `o|`, `||`, `o{`, and `|{` on the right. `A o|--|o B` is printed
 `A |o--o| B`, and `A o{--}o B` is printed `A }o--o{ B`. mermaid.js reads a
 symbol on either side the same, and the two forms draw the same in every version
 that counts (see
-[The relationships of an ER diagram](./compatibility.md#the-relationships-of-an-er-diagram)).
+[The relationships of an ER diagram](./compatibility.md#the-relationships-of-an-er-diagram)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The table of cardinalities in the documentation of mermaid.js lists the symbols
 in this form, with `|o`, `||`, `}o`, and `}|` in the column of the left and
 `o|`, `||`, `o{`, and `|{` in the column of the right, and says that the
@@ -666,16 +674,46 @@ or is drawn differently by one of them. Three such cases are:
 
 Every such case has a row in
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
-and the row names the versions that the form is kept for, the pinned version
-among them where it needs the form too. A form that the pinned version itself
-rejects, reads, or draws differently stays whatever the other versions are, and
-its row is run again when the pinned version is raised or the versions that
-count change. The versions that a form is kept for are named in that table only:
-the document of a diagram type gives the reason and points to the row. A record
-of a check may say with how many versions, and with which, a text was drawn,
-since nothing changes there when a version stops counting. When the pinned
-version is raised and none of the versions of a row counts any longer, the rule
-is taken out, and the form is the one that the rules above give.
+and the row names the versions that the form is kept for: of the versions that
+counted when the form was drawn, those that need it, the pinned version among
+them where it needs it too. A form that the pinned version itself rejects,
+reads, or draws differently stays whatever the other versions are. A sentence
+that gives the reason names no version and points to the row, so that the
+versions are written in one place; it says in its own words whether the form is
+needed by every version that counts or by some of them. The row names the
+versions also where every version that counts needs the form, and says "every
+version that counts" before them. A sentence that says that the versions that
+count read and draw two forms the same, which is why a form is printed alike,
+names no version either and points in the same way to a record of the drawing,
+and the record names each version that the text was drawn in. Without the names,
+a version that begins to count when the pinned version is raised would join such
+a claim without having drawn the text, and nothing would show which claims to
+check again.
+
+When the pinned version is raised, the rows are gone through for one diagram
+type at a time, since a row can name several:
+
+- A row that says "every version that counts" and does not name a version that
+  counts now loses the words, and the reason in the section that the row links
+  to claims some of the versions that count where it claimed every version that
+  counts. Nothing is drawn for this: the row is drawn in that version only when
+  it is about to be taken out, as the next point says.
+- Where none of the versions that a row names for a diagram type counts any
+  longer, the written form and the other form of the row are drawn in every
+  version that counts for that diagram type before anything is taken out. Where
+  one of them needs the form, the row names it and stays; the reason claims some
+  of the versions that count or every version that counts, as the drawings show.
+- Only where none of them needs it is the rule taken out for that diagram type:
+  the form is the one that the rules above give, and the reason in the section
+  that the row linked to is taken out, or states the form that is now printed.
+  Where the rule column of the row says none, the rules above give no form: the
+  form that is printed is decided as
+  [section 4](#4-where-none-of-these-rules-gives-a-form) says, and the row stays
+  until it is decided.
+
+A record that lacks a version that counts now is drawn again in that version
+before its names change; where that version draws the two forms differently, the
+form is kept as written and gets a row.
 
 A version that reads the written form but stops with an error when it draws it,
 and draws the form that would be printed, does not count for that form. The

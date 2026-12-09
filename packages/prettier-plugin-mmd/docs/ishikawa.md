@@ -22,10 +22,12 @@ without `-beta`, whatever case and name it was written in: `IsHiKaWa-BeTa` and
 `ISHIKAWA` become `ishikawa`. [Rule 3](./printed-form.md#3-a-spelling) gives the
 lowercase spelling, since the documentation of mermaid.js has one lowercase
 `ishikawa-beta` example and none in another case. It also gives the header name
-without `-beta`. Every version of mermaid.js that counts and has the diagram
-reads the names in any case and draws them the same (see
-[The names of a header](./compatibility.md#the-names-of-a-header)). A header at
-column one is easier to find than an indented one.
+without `-beta`. In the recorded pairs, every version of mermaid.js that counts
+and has the diagram reads the names `IsHiKaWa-BeTa`, `ISHIKAWA`, `IsHiKaWa`, and
+`ishikawa-beta` and draws them the same as `ishikawa` (see
+[The names of a header](./compatibility.md#the-names-of-a-header) and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A header at column one is easier to find than an indented one.
 
 [fixture: ishikawa/header/header-column] [fixture:
 ishikawa/header/header-stable] [fixture:
@@ -108,7 +110,9 @@ from the written text, and the later ones draw both the same (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A node that follows a comment-ending separator on its line is left to the
 ordinary rules, and a root that does so leaves the whole diagram to them: every
-version that counts rejects such a root, so the indentation decides no drawing.
+version that counts rejects such a root, so the indentation decides no drawing
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: ishikawa: header-spaced-directive-comment-ls] [fixture:
 ishikawa/indentation/indent-clamped] [fixture:
@@ -122,7 +126,8 @@ ishikawa/root-on-header-line/header-root-kept]
 
 Spaces use `Math.max(1, tabWidth)` characters per step, including `tabWidth: 0`;
 `useTabs` uses one tab per step. Using a zero-width indentation step changes the
-drawing in every version that counts.
+drawing in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: ishikawa/indentation/indent-four] [fixture:
 ishikawa/indentation/indent-tabs] [fixture: ishikawa/indentation/indent-zero]
@@ -1041,7 +1046,9 @@ the next node's chosen depth and supplying only the remaining characters.
 Mermaid counts U+2028 or U+2029 ending a diagram comment as one character of the
 next node's indentation, so the printed total must be the node's chosen depth
 indentation: a shallower total makes the node a sibling of the previous cause
-instead of its child, which changes the drawing in every version that counts.
+instead of its child, which changes the drawing in every version that counts
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The separator is kept rather than replaced with a line feed, which keeps the
 tree too. An LF comment ending instead starts a new line without contributing an
 indentation character.
@@ -1098,7 +1105,8 @@ input character once, including tabs, VT/FF, NBSP, BOM and ideographic space;
 visual tab expansion is never a parenting rule: Mermaid counts each indentation
 character once, so expanding a tab to visual columns would make a later line
 deeper than Mermaid reads it, and the following lines become children of `A` and
-change the drawing in every version that counts.
+change the drawing in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: ishikawa/lex-space-positions] [corpus fixture:
 ishikawa/lex-tab-positions] [fixture:
