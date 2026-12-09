@@ -360,9 +360,9 @@ A style, class definition, or link style statement that is followed on its line
 by empty description blocks and a `;` stays on its line with the blocks and the
 `;`, on every line they lie on. The blocks read no token, so the whitespace
 before them ends the last unit of the statement, and the whitespace after them
-is a last style that is all whitespace. Moving the empty description block and
-the `;` after `classDef c` to a separate line is rejected in every version that
-counts (see
+is a last style that is all whitespace. Moving the empty description blocks
+after `classDef c` to lines of their own, where the `;` is dropped, is rejected
+in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 mermaid.js also rejects `style A`, `classDef c`, and
 `linkStyle 0 interpolate basis`, each followed by a space and a line break.

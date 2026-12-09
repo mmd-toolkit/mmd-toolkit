@@ -31,11 +31,6 @@ mermaid.js は `radar-beta:` と `radar-beta` を同じ見出しとして読み�
 コロンを残します。
 `radar-beta%%{wrap}%%:axis North` は、文を次の行に移し、
 コロンを残して印字します。
-文を同じ行に置いた `radar-beta%%{wrap}%%axis North` は、
-フォーマッタが印字しない形で、対象にする版の mermaid.js のすべてが拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 閉じたディレクティブの前、コロンの前、またはその両側にある空白とタブは、
 印字から除きます。
 `radar-beta %%{x}%%:`、`radar-beta%%{x}%% :`、

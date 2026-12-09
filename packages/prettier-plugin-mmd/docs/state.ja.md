@@ -344,6 +344,11 @@ accDescr {}
 （[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)を参照）。
 mermaid.js の文書の例は `stateDiagram-v2` を 17 回、`stateDiagram` を 5 回使い、
 固定版の mermaid.js はどちらも同じ図に描きます。
+`state.defaultRenderer` が `dagre-d3` のとき、
+対象にする版の 1 つは 2 つを違って描くので、一方を他方に書き換えません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 

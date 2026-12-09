@@ -4669,6 +4669,9 @@ empty assignment in source order. Do not rebuild the tree from the Db or sort
 declarations into publication order. Swapping two `group` declarations, two
 `service` declarations, two `junction` declarations, or the two endpoint
 references of an edge changes the SVG. Swapping two edges changes the drawing.
+Swapping a `junction` declaration and a `service` declaration changes the
+drawing in a version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Swapping two alignment members changes the SVG. Swapping two `accTitle` lines,
 two `accDescr` lines, or two `accDescr` blocks changes the accessible text.
 Deleting an empty assignment can change the final value. Numeric-looking IDs

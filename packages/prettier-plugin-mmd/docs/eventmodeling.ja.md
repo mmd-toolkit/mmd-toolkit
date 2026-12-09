@@ -272,7 +272,7 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 隠れた形が消費する LF の後で必須の `title` の前に空白を加えると、
 対象にするどの版でも拒否されます。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]

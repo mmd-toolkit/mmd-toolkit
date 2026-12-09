@@ -331,6 +331,9 @@ written, like the name of any other header (see
 [The names of a header](./compatibility.md#the-names-of-a-header)): the examples
 in the documentation of mermaid.js use `stateDiagram-v2` 17 times and
 `stateDiagram` 5 times, and pinned mermaid.js draws both with the same diagram.
+Where `state.defaultRenderer` is `dagre-d3`, one of the versions that count
+draws the two differently, so neither is rewritten to the other (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 

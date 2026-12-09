@@ -248,7 +248,7 @@ where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
 boundary: an ordinary LF remains a continuation, while padding after a hidden
 form's consumed LF stays exact. Adding padding before the required `title` after
 a hidden form's consumed LF is rejected in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 

@@ -378,9 +378,12 @@ outside the range and closing padding, including at EOF: deleting required
 boundaries can remove EOL and reject the next statement. Exterior spare LF and
 edge blanks follow [Blank lines](#blank-lines). Never insert a break before a
 form or format its opaque body as YAML. Ordinary opener indentation can change;
-interiors and unindented closers retain columns. Empty bodies, multiple forms,
-nonqualifying earlier closers and global cuts retain their written extent.
-Earlier line/block values keep priority over hidden-looking text.
+interiors and unindented closers retain columns. An indented `---` closes no
+hidden yaml, so indenting a closer gets the text rejected (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Empty bodies, multiple forms, nonqualifying earlier closers and global cuts
+retain their written extent. Earlier line/block values keep priority over
+hidden-looking text.
 
 [fixture: info/hidden-yaml/yaml-before-flag]
 
