@@ -18,9 +18,7 @@ the first statement its line, as
 [sequence](./sequence.md#statements-one-per-line) and
 [ER](./er.md#statements-one-per-line) diagrams move a statement written on the
 line of their header. A header at column one is easier to find than an indented
-one. Hidden predecessors of the flag retain their position and consumed breaks;
-moving them below the header is rejected in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+one. Hidden predecessors of the flag retain their position and consumed breaks.
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent] [fixture:
 pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
