@@ -4982,6 +4982,26 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  dateFormat X  \u2029\n",
   ],
   [
+    "U+2028 inside a Gantt date format with a run on each side",
+    "gantt\ndateFormat DD  \u2028  MM YYYY\nsection S\nA : a1, 13  \u2028  01 2024, 3d\n",
+    "gantt\n  dateFormat DD  \u2028  MM YYYY\n  section S\n    A : a1, 13  \u2028  01 2024, 3d\n",
+  ],
+  [
+    "U+2029 inside a Gantt date format with a run on each side",
+    "gantt\ndateFormat DD  \u2029  MM YYYY\nsection S\nA : a1, 13  \u2029  01 2024, 3d\n",
+    "gantt\n  dateFormat DD  \u2029  MM YYYY\n  section S\n    A : a1, 13  \u2029  01 2024, 3d\n",
+  ],
+  [
+    "U+2028 in a directive inside a Gantt date format with a run on each side",
+    "gantt\ndateFormat DD  %%{init: {\u2028}}%%  MM YYYY\nsection S\nA : a1, 13  }}%%  01 2024, 3d\n",
+    "gantt\n  dateFormat DD  %%{init: {\u2028}}%%  MM YYYY\n  section S\n    A : a1, 13  }}%%  01 2024, 3d\n",
+  ],
+  [
+    "U+2029 in a directive inside a Gantt date format with a run on each side",
+    "gantt\ndateFormat DD  %%{init: {\u2029}}%%  MM YYYY\nsection S\nA : a1, 13  }}%%  01 2024, 3d\n",
+    "gantt\n  dateFormat DD  %%{init: {\u2029}}%%  MM YYYY\n  section S\n    A : a1, 13  }}%%  01 2024, 3d\n",
+  ],
+  [
     "Gantt: a task that a comment after U+2028 joins to the next line, and a section with padding after it",
     "gantt\n  section A\n    Task A                    :a1, 2014-01-01, 3d \u2028 %%{x}%%  %% c  \n\n    Task B long               :a2, after a1, 2d\n  section B\n    Other                     :a3, after a2, 1d\n",
     "gantt\n  section A\n    Task A                    :a1, 2014-01-01, 3d \u2028 %%{x}%%  %% c  \n\n    Task B long : a2, after a1, 2d\n  section B\n    Other : a3, after a2, 1d\n",
