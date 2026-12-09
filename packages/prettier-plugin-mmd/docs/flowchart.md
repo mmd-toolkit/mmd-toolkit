@@ -2964,15 +2964,10 @@ and [Multi-line values](./sequence.md#multi-line-values).
 
 Space-only lines move by the same amount, becoming empty if the movement removes
 all their spaces; empty lines stay empty. The whitespace at the end of a body
-line stays as written. The body is a text that the tree holds whole, which
-[rule 1](./printed-form.md#a-text-that-the-tree-holds-whole) prints as written
-inside, apart from what this section defines. A literal block scalar (`|`) keeps
-the whitespace at the end of its lines and the width of its blank lines in its
-value: the lines `label: |` and `Alpha` followed by three spaces give the value
-`Alpha` followed by the three spaces and a line feed, and the same lines without
-them give `Alpha` and a line feed. The printer does not read the YAML, so it
-cannot tell such a line from a line of a plain scalar, where the whitespace at
-the end carries no meaning, and it keeps both.
+line stays as written, in a literal block scalar (`|`) and in a plain scalar
+alike: the lines `label: |` and `Alpha` followed by three spaces stay with the
+three spaces, and so does `h: 60` followed by two spaces. The body stays as
+written inside, apart from what this section defines.
 
 [fixture: data-blocks/scalar-blank-lines] [fixture:
 data-blocks/scalar-blank-lines-outdent] [fixture:

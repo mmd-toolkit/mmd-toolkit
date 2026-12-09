@@ -131,17 +131,20 @@ pie
 
 ### Labels
 
-Keep complete quoted source spans:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints a text that
-the tree holds whole as written inside. Preserve escapes without decoding, empty
-and whitespace-only labels, entities/HTML and hidden-looking percent text; a
-string between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+Keep complete quoted source spans, with the whitespace inside the quotes: a
+label is the name of a slice, and two labels that differ by a run, such as
+`"A  b"` and `"A b"`, are two slices, and one slice once the run is gone (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+Preserve escapes without decoding, empty and whitespace-only labels,
+entities/HTML and hidden-looking percent text; a string between `'` is printed
+between `"`, unless its text holds a `'`, a `"`, a backslash, a line break,
+U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Keep converted-label collisions as separate
 occurrences; the resolved Map is not source.
 
 [fixture: pie/labels/single-quote-sensitive-kept] [fixture:
+pie/labels/label-names-differing-in-whitespace] [fixture:
 pie/labels/label-quotes] [fixture: pie/labels/label-escapes] [fixture:
 pie/labels/label-inner-trim-kept] [fixture: pie/labels/label-quote-one-form]
 [fixture: pie/labels/label-hidden-looking] [fixture: pie/labels/div-c4-label]

@@ -35,14 +35,17 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 入力に書かれた字下げは保ちません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-各行の段をブロックの深さから決めます。
+空白とタブで始まる行と空白で始まらない行の段を、ブロックの深さから決めます。
 Prettier が `if (a) { ... }` の中の `x();` を、
 書かれた字下げによらず字下げするのと同じです。
 文の行頭の空白は、Mermaid による図の解釈に影響しないためです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
+先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、
+U+FEFF のどれかがある行も、同じ字下げで印字し、その文字は残しません。
 
 [fixture: indentation/written-tabs-dropped]
+[test: state indentation written with another whitespace character]
 
 入力
 ([indentation/composite-states-input.mmd](../tests/fixtures/state/indentation/composite-states-input.mmd)):
@@ -1427,16 +1430,8 @@ id が空の場合も同じです。
 
 独立したノートの引用符は書かれたまま残します。
 その間の本文は、空白ごと残します。
-[規則 1](./printed-form.ja.md#木が丸ごと持つテキスト)により、
-木が丸ごと持つテキストは、その中を書かれたまま印字するからです。
 `note ""floating" as N` の本文は `floating` で、
 `note "  floating   text  " as N` はそのまま残します。
-記録した `note "  floating   text  " as N` と `note "floating text" as N`
-の対では、対象にするどの版でも、mermaid.js は同じテキストを読み、
-同じノートを描きます。
-Db と画素が同じであることを確かめました（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 

@@ -3899,12 +3899,12 @@ Prettier はファイルを改行 1 つで終えるので、
 未完ディレクティブの末尾の空白を除いた後の最後の改行 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 `%%{unfinished` と空白 2 つは `%%{unfinished` と改行を、
-`%%{unfinished` と U+2028 は `%%{unfinished`、U+2028、改行を、
 `"R"%%{unfinished` と空白 2 つは `"R"%%{unfinished` と改行を印字します。
 Prettier はファイルを改行 1 つで終えるので、
 引用名に接する未完ディレクティブの後の、最後の改行 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 U+2028 か U+2029 で終わる未完ディレクティブの後にも、最後の改行 1 つが続きます。
+`%%{unfinished` と U+2028 は `%%{unfinished`、U+2028、改行を印字します。
 拒否される未使用の字下げの連なりは、両端の空白を除いて受理させません。
 
 [fixture: treeview/final-newline/eof-node]

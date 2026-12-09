@@ -41,14 +41,18 @@ default.
 
 The indentation written in the input is not kept. The Lines inside a block row
 of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) determines these
-levels, as Prettier indents `x();` two spaces between `if (a) {` and `}`.
-Whitespace at the start of a line is nothing to mermaid.js, so the printer
-chooses the indentation from the structure alone, and one rule per level prints
-the same text whatever the input was indented with, and a period that is
-indented more than the one before it is another period (diagrams/timeline.md,
-Lexical structure).
+levels of a line that starts with spaces and tabs or with no whitespace, as
+Prettier indents `x();` two spaces between `if (a) {` and `}`. Whitespace at the
+start of a line is nothing to mermaid.js, so the printer chooses the indentation
+from the structure alone, and one rule per level prints the same text whatever
+the input was indented with, and a period that is indented more than the one
+before it is another period (diagrams/timeline.md, Lexical structure). A line
+whose leading whitespace holds a form feed, a vertical tab, a no-break space,
+U+3000, U+2003, or U+FEFF is printed with the same indentation, and the
+character is not kept.
 
-[fixture: indentation/written-indentation-dropped]
+[fixture: indentation/written-indentation-dropped] [test: timeline indentation
+written with another whitespace character]
 
 The header stands at the first column, also where whitespace was written before
 it. A header at the first column is easier to find than an indented one.

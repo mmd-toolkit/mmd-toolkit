@@ -408,13 +408,13 @@ treemap
 ### Class definitions
 
 Use one ordinary ASCII space between `classDef` and its authored class name.
-Spaces, tabs, and line breaks there are joined into that space:
+Spaces and tabs there are joined into that space:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space after
 a keyword before what it takes for spaces and tabs, as Prettier prints
-`return  x` as `return x;`. Unicode whitespace there is joined into the space
-too. mermaid.js needs whitespace there and does not keep its width. Do not
-reinterpret names beginning with `title`; class names require at least two
-characters, unlike selectors.
+`return  x` as `return x;`. A line break there and Unicode whitespace there are
+joined into the space too. mermaid.js needs whitespace there and does not keep
+its width. Do not reinterpret names beginning with `title`; class names require
+at least two characters, unlike selectors.
 
 [fixture: treemap/class-definitions/keyword-space]
 

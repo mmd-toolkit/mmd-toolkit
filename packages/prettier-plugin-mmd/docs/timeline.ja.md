@@ -44,14 +44,17 @@ Prettier がブロックの中の行を印字する形です。
 入力に書かれた字下げは残しません。
 Prettier は `if (a) {` と `}` の間の `x();` を空白 2 つで字下げするので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)のブロックの中の行の決まりが、
-これらの段を与えます。
+空白とタブで始まる行と空白で始まらない行について、これらの段を与えます。
 行頭の空白は mermaid.js にとって何の意味も持たず、
 前の period より深く書いた period も別の period です（diagrams/timeline.md、
 字句構造）。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
+先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、
+U+FEFF のどれかがある行も、同じ字下げで印字し、その文字は残しません。
 
 [fixture: indentation/written-indentation-dropped]
+[test: timeline indentation written with another whitespace character]
 
 ヘッダーは、前に空白が書かれていても 1 列目に置きます。
 1 列目のヘッダーは、字下げしたヘッダーより見つけやすくなります。

@@ -1068,14 +1068,14 @@ requirementDiagram
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は空行の連なりを 1 つにし、
 ファイルやブロックの初めと終わりの空行を落とします。
-空白だけの行は、見出しの後、本体の中、文と文の間、コメント行の周り、
+空白とタブだけの行は、見出しの後、本体の中、文と文の間、コメント行の周り、
 テキストの末尾で、空行です。
-空白文字の種類は問わず、改ページ、垂直タブ、U+00A0、U+3000、U+2028、
-U+2029 も同じです。
-Prettier は、空白だけの行を空行として印字するので、空白とタブだけの行には、
+Prettier は、空白だけの行を空行として印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 ほかの規則が空白を書かれたまま残す所は別で、
 値やテキストのブロックの行などがそうです。
+改ページ、垂直タブ、U+00A0、U+3000、U+2028、U+2029 だけの行も、
+同じ所で空行です。
 
 [fixture: blank-lines/collapsed] [fixture: blank-lines/between-fields-collapsed]
 [fixture: blank-lines/header-and-end-of-text-dropped]

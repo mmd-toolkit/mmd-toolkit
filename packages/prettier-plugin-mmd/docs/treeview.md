@@ -3874,13 +3874,13 @@ character and it is no U+2028 or U+2029. Prettier ends a file with one line
 break, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 final line break that follows an unfinished directive once its trailing
 whitespace is removed. `%%{unfinished` and two spaces print `%%{unfinished` and
-a line break, `%%{unfinished` and U+2028 print `%%{unfinished`, U+2028, and a
-line break, and `"R"%%{unfinished` and two spaces print `"R"%%{unfinished` and a
-line break. Prettier ends a file with one line break, so
+a line break, and `"R"%%{unfinished` and two spaces print `"R"%%{unfinished` and
+a line break. Prettier ends a file with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the final line
 break after an unfinished directive that touches a quoted node name. The final
 line break follows an unfinished directive that ends in U+2028 or U+2029 as
-well. Rejected unused indentation runs are not trimmed into accepted input.
+well: `%%{unfinished` and U+2028 print `%%{unfinished`, U+2028, and a line
+break. Rejected unused indentation runs are not trimmed into accepted input.
 
 [fixture: treeview/final-newline/eof-node] [fixture:
 treeview/final-newline/eof-open-directive] [fixture:

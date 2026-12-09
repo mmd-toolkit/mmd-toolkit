@@ -42,12 +42,16 @@ Prettier がブロックの中の行を印字する形です。
 
 入力に書かれたインデントは残しません。
 Prettier は `function f(){\na();\n}` の `a();` を関数より 1 段深く印字するので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により、構造が各段を決めます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、空白とタブで始まる行と、
+空白で始まらない行の各段は、構造が決めます。
 行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
+先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、
+U+FEFF のどれかがある行も、同じ字下げで印字し、その文字は残しません。
 
 [fixture: indentation/written-indentation-dropped]
+[test: gantt indentation written with another whitespace character]
 
 ヘッダーは、前に空白が書かれていても 1 桁目に置きます。
 1 桁目のヘッダーは、字下げしたヘッダーより見つけやすくなります。

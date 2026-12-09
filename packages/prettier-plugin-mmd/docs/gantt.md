@@ -41,12 +41,17 @@ default.
 
 The indentation written in the input is not kept. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), the structure
-determines each level, as Prettier prints `function f(){\na();\n}` with `a();`
-one level inside the function. Whitespace at the start of a line is nothing to
-mermaid.js, so the printer chooses the indentation from the structure alone, and
-one rule per level prints the same text whatever the input was indented with.
+determines each level of a line that starts with spaces and tabs or with no
+whitespace, as Prettier prints `function f(){\na();\n}` with `a();` one level
+inside the function. Whitespace at the start of a line is nothing to mermaid.js,
+so the printer chooses the indentation from the structure alone, and one rule
+per level prints the same text whatever the input was indented with. A line
+whose leading whitespace holds a form feed, a vertical tab, a no-break space,
+U+3000, U+2003, or U+FEFF is printed with the same indentation, and the
+character is not kept.
 
-[fixture: indentation/written-indentation-dropped]
+[fixture: indentation/written-indentation-dropped] [test: gantt indentation
+written with another whitespace character]
 
 The header stands at the first column, also where whitespace was written before
 it. A header at the first column is easier to find than an indented one.

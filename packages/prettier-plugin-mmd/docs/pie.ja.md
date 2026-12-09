@@ -141,9 +141,13 @@ pie
 
 ### Labels
 
-引用符を含む範囲全体を保ちます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-木が丸ごと持つテキストの中を書かれたまま印字します。
+引用符を含む範囲全体を、引用符の中の空白も含めて保ちます。
+ラベルはスライスの名前で、
+連なりだけが違う 2 つのラベル（`"A  b"` と `"A b"` など）は、
+2 つのスライスになり、
+連なりをなくすと 1 つのスライスになります（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 エスケープは復号せず、空・空白だけのラベル、
 実体参照・HTML・隠れた形に見えるパーセントの文字列を残します。
 `'` で囲まれた文字列は、内容に `'`、`"`、バックスラッシュ、改行、U+2028、
@@ -154,6 +158,7 @@ U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` 
 解決後の `Map` は原文ではないためです。
 
 [fixture: pie/labels/single-quote-sensitive-kept]
+[fixture: pie/labels/label-names-differing-in-whitespace]
 [fixture: pie/labels/label-quotes] [fixture: pie/labels/label-escapes]
 [fixture: pie/labels/label-inner-trim-kept]
 [fixture: pie/labels/label-quote-one-form]

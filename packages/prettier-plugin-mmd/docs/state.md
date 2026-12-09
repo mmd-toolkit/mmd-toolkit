@@ -34,13 +34,17 @@ default.
 [fixture: indentation/use-tabs] [fixture: indentation/tab-width-4]
 
 The indentation written in the input is not kept.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) assigns each line its
-block level, as Prettier indents `x();` inside `if (a) { ... }` regardless of
-its written indentation. Whitespace at the start of a line is nothing to
-mermaid.js, so the printer chooses the indentation from the structure alone, and
-one rule per level prints the same text whatever the input was indented with.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) assigns each line
+that starts with spaces and tabs or with no whitespace its block level, as
+Prettier indents `x();` inside `if (a) { ... }` regardless of its written
+indentation. Whitespace at the start of a line is nothing to mermaid.js, so the
+printer chooses the indentation from the structure alone, and one rule per level
+prints the same text whatever the input was indented with. A line whose leading
+whitespace holds a form feed, a vertical tab, a no-break space, U+3000, U+2003,
+or U+FEFF is printed with the same indentation, and the character is not kept.
 
-[fixture: indentation/written-tabs-dropped]
+[fixture: indentation/written-tabs-dropped] [test: state indentation written
+with another whitespace character]
 
 Input
 ([indentation/composite-states-input.mmd](../tests/fixtures/state/indentation/composite-states-input.mmd)):
@@ -1325,14 +1329,8 @@ nothing after it, whose text is the `:` alone.
 [fixture: notes/blank-text-kept]
 
 The quotes of a floating note are kept as written. The text between them is kept
-with its whitespace, as a text that the tree holds whole is printed as written
-inside ([rule 1](./printed-form.md#a-text-that-the-tree-holds-whole)):
-`note ""floating" as N` has the text `floating`, and
-`note "  floating   text  " as N` stays. for the recorded pair
-`note "  floating   text  " as N` and `note "floating text" as N`, mermaid.js
-reads the same text and draws the same note in every version that counts; the Db
-and the pixels were the same (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+with its whitespace: `note ""floating" as N` has the text `floating`, and
+`note "  floating   text  " as N` stays.
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 

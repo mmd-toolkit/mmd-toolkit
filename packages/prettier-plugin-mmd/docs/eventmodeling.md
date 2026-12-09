@@ -242,15 +242,11 @@ lines (`01 evt`). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives one space for spaces and tabs between a keyword and what it takes, as
 Prettier prints `return  x` as `return x;`, and between values that follow one
 another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`. A
-line break between two components is one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it between the
-components that follow the frame keyword, which follow one another as values do,
-as Prettier prints CSS `margin: 1px`, a line break, and `2px;` as
-`margin: 1px 2px;`. A line break after the frame keyword is one space as well. A
-required identifier exactly `title` keeps its successful boundary: an ordinary
-LF remains a continuation, while padding after a hidden form's consumed LF stays
-exact. Adding padding before the required `title` after a hidden form's consumed
-LF is rejected in every version that counts.
+line break between two components, and one after the frame keyword, is one
+space. A required identifier exactly `title` keeps its successful boundary: an
+ordinary LF remains a continuation, while padding after a hidden form's consumed
+LF stays exact. Adding padding before the required `title` after a hidden form's
+consumed LF is rejected in every version that counts.
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 

@@ -118,13 +118,14 @@ CSS, and `a:`, a line break, two spaces, and `b` are printed `a: b` in YAML),
 inside parentheses and square brackets (`f(`, a line break, and `a);` are
 printed `f(a);`, and `f(`, a line break, and `);` are printed `f();` in
 JavaScript), after a comma (`f(a,`, a line break, and `b);` are printed
-`f(a, b);`), around the dot of a member access, between two things that a mark
-joins (`x = a +`, a line break, and `b;` are printed `x = a + b;`), and between
-values that follow one another (`margin: 1px`, a line break, and `2px;` are
-printed `margin: 1px 2px;` in CSS). Rule 1 gives a line break no form after a
-keyword before what it takes (JavaScript prints `return`, a line break, and `x;`
-as `return;` and `x;`, and YAML rejects a line break after `%YAML`), at a
-keyword between two things (TypeScript prints `a`, a line break, `as`, a line
+`f(a, b);`), around the dot of a member access, before the `(` of a call (`f`, a
+line break, and `(a);` are printed `f(a);` in JavaScript), between two things
+that a mark joins (`x = a +`, a line break, and `b;` are printed `x = a + b;`),
+and between values that follow one another (`margin: 1px`, a line break, and
+`2px;` are printed `margin: 1px 2px;` in CSS). Rule 1 gives a line break no form
+after a keyword before what it takes (JavaScript prints `return`, a line break,
+and `x;` as `return;` and `x;`, and YAML rejects a line break after `%YAML`), at
+a keyword between two things (TypeScript prints `a`, a line break, `as`, a line
 break, and `b` as three statements), or before the colon of a key (YAML rejects
 it). A plain scalar of YAML, a paragraph of Markdown, and the text of a link in
 Markdown are texts whose line breaks Prettier keeps, so they are no place of
@@ -314,17 +315,17 @@ prints two of them, and drops any other whitespace at the end of a line (`a `
 and a line break is printed `a` and a line break). The start of a line is no
 place of this rule, except for the lines inside a block, which the row of that
 name gives. The row gives the indentation of a line that starts with spaces and
-tabs. A line that starts with another character of the list above is not printed
-alike by every language: a form feed is replaced by the indentation in
-JavaScript, CSS, and HTML, stays in YAML (`a:`, a line break, a form feed, and
-`b: 1` stay as written), and is dropped in Markdown with no indentation; a
-vertical tab, a no-break space, U+3000, U+2003, U+FEFF, U+2028, and U+2029 are
-dropped in JavaScript and stay in CSS, YAML, Markdown, and HTML. No rule gives
-the indentation of such a line. Where a statement stands otherwise,
-[rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have) decides it. Neither the
-row nor rule 2 places a line that a comment line after U+2028 or U+2029 joins to
-the line before it, and the sentences on indentation of a diagram type do not
-apply to it:
+tabs or with no whitespace. A line that starts with another character of the
+list above is not printed alike by every language: a form feed is replaced by
+the indentation in JavaScript, CSS, and HTML, stays in YAML (`a:`, a line break,
+a form feed, and `b: 1` stay as written), and is dropped in Markdown with no
+indentation; a vertical tab, a no-break space, U+3000, U+2003, U+FEFF, U+2028,
+and U+2029 are dropped in JavaScript and stay in CSS, YAML, Markdown, and HTML.
+No rule gives the indentation of such a line. Where a statement stands
+otherwise, [rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have) decides it.
+Neither the row nor rule 2 places a line that a comment line after U+2028 or
+U+2029 joins to the line before it, and the sentences on indentation of a
+diagram type do not apply to it:
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 gives what is printed there, for every diagram type. What Prettier does by an
 option or by itself, and not by the kind of mark or place, is no rule here: the
