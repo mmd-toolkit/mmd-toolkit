@@ -247,7 +247,8 @@ where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
 `x = a + b;`. A required identifier exactly `title` keeps its successful
 boundary: an ordinary LF remains a continuation, while padding after a hidden
 form's consumed LF stays exact. Adding padding before the required `title` after
-a hidden form's consumed LF is rejected in every version that counts.
+a hidden form's consumed LF is rejected in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 
@@ -517,7 +518,8 @@ next to the comment or directive stays. Where the data-body rules allow margin
 changes, put the body one further level inside that opening line. Keep the
 written order, value continuations and required hidden boundaries. The closer
 still stays at column one, since every version of mermaid.js that counts rejects
-it indented (see [Data blocks](#data-blocks)).
+it indented (see [Data blocks](#data-blocks) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -664,8 +666,8 @@ Print each inline body from its complete source span, retaining braces or
 quotes, backslashes, padding, empty forms and native-looking text. `singleQuote`
 does not rewrite these terminals. The lexer takes the last matching same-line
 closer: apparent later frames inside that span are data, not statements.
-Trimming or splitting that text changes the drawing in every version that
-counts; its quotes stay as written.
+Trimming or splitting that text makes mermaid.js draw another figure; its quotes
+stay as written.
 
 [fixture: eventmodeling/inline-data/inline-braces-unchanged]
 
@@ -698,8 +700,9 @@ closed by LF followed by `}`, align every nonblank body line to `tabWidth` ASCII
 spaces (U+0020) where the conditions below permit it. The body of a `data` block
 that a frame reads is the value that the Db holds for the frame, with the
 indentation of each line, but where the conditions below permit it, mermaid.js
-draws the same whatever the indentation in every version that counts, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts its lines as
+draws the same whatever the indentation in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts its lines as
 lines inside a block, one level deeper than the line that opens the block. The
 body of a note, and of a `data` block that no frame reads, is in no field of the
 Db, and mermaid.js draws nothing of it, so rule 1 puts its lines in the same
@@ -1755,8 +1758,9 @@ statement, and the `}` that closes a block whose `{` stands on a later line
 stands at the level of the statement. The eventmodeling form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts this closing `}`
 at column one, at the level of its statement, since every version of mermaid.js
-that counts rejects an indented `data` or `note` closer. A later line that
-another rule keeps as written does not move:
+that counts rejects an indented `data` or `note` closer (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A later line that another rule keeps as written does not move:
 
 - a line inside a value or a hidden form, whose contents stay as said below;
 - the line after a hidden form, whose gap stays as written (see
@@ -1892,9 +1896,11 @@ a fence stay written under the existing guards. YAML nesting uses a positive
 minimum indentation even at width zero. At `tabWidth: 0` every version of
 mermaid.js that counts rejects a block scalar without indentation, and draws the
 diagram differently when a nested `config` value is no longer nested (see
-[Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-retain the complete prefix through the header: promoting native YAML or
-DIRECTIVE into real frontmatter/configuration can change acceptance.
+[Frontmatter](./compatibility.md#frontmatter) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+If textBeforeHeader is present, retain the complete prefix through the header:
+promoting native YAML or DIRECTIVE into real frontmatter/configuration can
+change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/safe-real-yaml]
 

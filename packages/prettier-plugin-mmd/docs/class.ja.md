@@ -151,6 +151,9 @@ CSS クラスの後では、本体にメンバーの行が要り、空白だけ�
 対象にする版の mermaid.js はすべて、`class C:::c {}` を拒否し、
 `class C:::c { }` を受理します。
 `{ }` は、どこでも成り立つ形です。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: member-bodies/empty-unified]
 [corpus fixture: class/gram-class-css-class-empty-body]
@@ -373,7 +376,7 @@ mermaid.js の文書は、両方の置き場所をこの空白で書いていま
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
 本体の中の注釈の行は、この種類の注釈ではありません。
-内側の余白を除くと、対象にするどの版でも、描画が変わるため、
+内側の余白を除くと、mermaid.js がテキストと形状を違って描くため、
 書かれたままにします。
 [メンバーの行](#メンバーの行)を参照してください。
 U+2028 と U+2029 は、そのまま残します。

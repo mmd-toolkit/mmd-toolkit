@@ -27,23 +27,19 @@ header without the colon 3 times against none (see
 colon stays where a hidden form or a global directive lies between it and the
 word, and where a `;`, the `---` of a hidden YAML block, or a directive that is
 not closed touches it. For `radar-beta%%{wrap}%%:axis North`, the formatter
-prints the statement on the next line and keeps the colon. The text with the
-statement on the same line, `radar-beta%%{wrap}%%axis North`, which the
-formatter does not print, is rejected by every version of mermaid.js that counts
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Spaces or tabs before a closed directive that stands before the colon, before
-the colon, or on both sides are printed away: `radar-beta %%{x}%%:`,
-`radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are printed
-`radar-beta%%{x}%%:`, as are the same headers with a tab, and
-`radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta%%{x}%%%%{y}%%:`. A space
-or a tab between two directives goes the same way: `radar-beta%%{x}%% %%{y}%%:`
-is printed `radar-beta%%{x}%%%%{y}%%:`. With no colon the spaces stay:
-`radar-beta %%{x}%%` and `radar-beta%%{x}%% %%{y}%%` are not changed. The gaps
-are printed as under [Directives](./flowchart.md#directives): mermaid.js removes
-a directive before it reads the text, so a gap is printed as its ordinary rule
-prints it without the directive, and the directive stands after the space of
-that rule. For the kind of the colon after a header, see
+prints the statement on the next line and keeps the colon. Spaces or tabs before
+a closed directive that stands before the colon, before the colon, or on both
+sides are printed away: `radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and
+`radar-beta %%{x}%% :` are printed `radar-beta%%{x}%%:`, as are the same headers
+with a tab, and `radar-beta %%{x}%% %%{y}%% :` is printed
+`radar-beta%%{x}%%%%{y}%%:`. A space or a tab between two directives goes the
+same way: `radar-beta%%{x}%% %%{y}%%:` is printed `radar-beta%%{x}%%%%{y}%%:`.
+With no colon the spaces stay: `radar-beta %%{x}%%` and
+`radar-beta%%{x}%% %%{y}%%` are not changed. The gaps are printed as under
+[Directives](./flowchart.md#directives): mermaid.js removes a directive before
+it reads the text, so a gap is printed as its ordinary rule prints it without
+the directive, and the directive stands after the space of that rule. For the
+kind of the colon after a header, see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). Nothing is
 printed between the header word, a directive and the colon. Two directives touch
 each other before a colon, and with no colon keep whether whitespace separates
@@ -422,9 +418,11 @@ gives the spacing of `A: 1`, as Prettier prints JavaScript `x = {A :1};` as
 between the name and value in `A 1`, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`. `North 4` and `North: 4` give the
 same Db and figure in the versions that count, and the formatter adds and
-removes no colon. Adding a colon is unsafe for axis names `accTitle` and
-`accDescr`: common composite tokens would take priority, and every version of
-mermaid.js that counts rejects `curve c{accTitle: 1, accDescr 2}` (see
+removes no colon (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Adding a colon is unsafe for axis names `accTitle` and `accDescr`: common
+composite tokens would take priority, and every version of mermaid.js that
+counts rejects `curve c{accTitle: 1, accDescr 2}` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: radar/named-entries/named-colon-gap]
@@ -3508,19 +3506,21 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written, and drops it at the end of the last line
-of text. Rule 1 keeps the line breaks between the lines of text. The formatter
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written. The whitespace at the end of the last line of text is dropped
-where the closer stands on a line of its own, and is printed as one space where
-the closer follows it on that line. Align a separate opener or closer with the
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-closer that level, as Prettier prints the closing line at the level of the line
-that opens a block: the line that holds the `{` is the statement's line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Directives and shared removed comment regions keep their
-complete source. The first closing brace still ends the value.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
+run of empty lines and the empty lines at the start and the end of the block as
+written. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Align a separate opener or closer with the statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
+level, as Prettier prints the closing line at the level of the line that opens a
+block: the line that holds the `{` is the statement's line or, where a comment
+or a directive stands before the `{`, a later line at the level of the
+statement. Directives and shared removed comment regions keep their complete
+source. The first closing brace still ends the value.
 
 [fixture: radar/description-blocks/blank-lines-at-the-ends-kept] [fixture:
 radar/description-blocks/blank-line-run-kept] [fixture:

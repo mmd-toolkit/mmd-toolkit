@@ -595,11 +595,9 @@ gitGraph の `title` は、後ろの `%%` の前に何があっても、
 のとおりに印字します。
 対象にする版のうち最も古い版が、
 それを拒否するからです（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
-詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
-を参照してください。
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: a no-break space before a comment after the accDescr line of a gitGraph]
 [test: U+3000 before a comment after the accDescr line of a gitGraph]
@@ -688,6 +686,8 @@ Prettier は、何も入っていない波括弧を、
 書かれたまま残します。
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+と
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 コロン後の波括弧は行値のままです。
 同じ意味の外端だけを詰め、説明の内容と字句上の所有は変えません。
@@ -724,7 +724,9 @@ mermaid.js はコメントの領域を、それを終える改行と一緒に取
 領域の後に空行かディレクティブの行が続くとき、またはテキストが終わるときは、
 これまでどおり、その行と領域を独立した行に移します。
 gitGraph の title はそう読まれません。
-数える版のうち最も古い版が拒否するからです。
+数える版のうち最も古い版が拒否するからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: gitgraph/title-and-common-values/accdescr-ls-comment-at-end-moved]
 [test: gitgraph/title-and-common-values/acctitle-ls-comment-then-percent-line-kept]

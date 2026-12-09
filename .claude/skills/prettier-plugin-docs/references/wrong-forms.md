@@ -220,6 +220,10 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A drawing tool that passed one options object to `initialize()` again: 10.9.8
+  had written `themeVariables` into it, so theme directives and the theme of the
+  frontmatter had no effect, and texts that set different themes were reported
+  as drawn the same.
 
 ## 4. Reviewing a change of these documents
 

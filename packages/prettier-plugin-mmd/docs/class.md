@@ -137,7 +137,8 @@ member-bodies/in-namespace-indented]
 
 After a CSS class, the body needs a member line, and a line of only whitespace
 is one, so every version of mermaid.js that counts rejects `class C:::c {}` and
-accepts `class C:::c { }`: `{ }` is the form that holds everywhere.
+accepts `class C:::c { }`: `{ }` is the form that holds everywhere (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: member-bodies/empty-unified] [corpus fixture:
 class/gram-class-css-class-empty-body] [corpus fixture:
@@ -349,8 +350,8 @@ A directive in the gap is placed as under [Directives](#directives).
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
 The annotation line in a body is not an annotation of this kind: it stays as
-written because removing its inner margins changes the drawing in every version
-that counts (see [Member lines](#member-lines)). A U+2028 or U+2029 stays where
+written because removing its inner margins makes mermaid.js draw different text
+and geometry (see [Member lines](#member-lines)). A U+2028 or U+2029 stays where
 it is.
 
 [test: U+2028 before the `<<` of a class annotation]
