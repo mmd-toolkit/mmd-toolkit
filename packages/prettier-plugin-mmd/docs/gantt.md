@@ -4,9 +4,11 @@ Japanese version: [gantt.ja.md](./gantt.ja.md)
 
 How prettier-plugin-mmd formats a Gantt chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
-kept as written, and the rule says where. Many values of a Gantt chart keep the
-whitespace at their ends because mermaid.js draws another figure without it; the
-rules say which whitespace is formatted.
+kept as written, and the rule says where. The whitespace at the ends of the name
+of a `section` stays as written, because every version that counts draws another
+figure without it where another section has the same name without it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+the rules say which other whitespace stays.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -881,10 +883,11 @@ inside the title is printed as one space, so `title Plan  of   work` is printed
 `title Plan of work` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The name of a `section` is printed as written, the whitespace at its start and
-at its end included: two sections whose names differ by it are drawn apart, and
-would not be once it is left out. `section  A` after `section A` stays so. A
-title of spaces and tabs only stays as written. Every version that counts
-rejects `title` with nothing after it (see
+at its end included: every version that counts draws two sections whose names
+differ by it apart, and as one section once it is left out (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`section  A` after `section A` stays so. A title of spaces and tabs only stays
+as written. Every version that counts rejects `title` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
@@ -1136,7 +1139,8 @@ keyword-case/click-keywords-kept]
 The header `gantt` is detected in lower case only, and the tags of a task are
 read in exactly the case of `active`, `done`, `crit`, `milestone`, and `vert`,
 so `Done` is no tag; it stays as written because changing it to `done` changes
-the drawing.
+the drawing in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: keyword-case/tags-case-kept]
 
@@ -1389,8 +1393,8 @@ space (see
 [fixture: accessibility-statements/block-inner-runs-collapsed] [fixture:
 accessibility-statements/accessibility-lines-runs-collapsed]
 
-The runs inside the value of an `accTitle` stay as written, since the browser
-shows the title as a tooltip and mermaid.js draws the runs in it (see
+The runs inside the value of an `accTitle` stay as written, since every version
+that counts draws them in the title that the browser shows as a tooltip (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: accessibility-statements/title-runs-kept] [test: gantt accTitle runs

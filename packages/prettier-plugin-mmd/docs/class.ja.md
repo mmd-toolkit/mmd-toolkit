@@ -57,7 +57,10 @@ namespace が 1 行に書かれていても同じです。
 そのため、
 幅 0 では `"class Zero {\n  [*]\n}"` を `" class Zero {\n  [*]\n }"`
 と印字します。
-メンバー行の字下げをなくすと、拒否されます。
+メンバー行の字下げをなくすと、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `useTabs` は 1 段にタブ 1 つを使います。
 
 [fixture: indentation/member-edge-state-zero-width]
@@ -379,9 +382,11 @@ mermaid.js の文書は、両方の置き場所をこの空白で書いていま
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
 本体の中の注釈の行は、この種類の注釈ではありません。
-内側の余白を除くと、mermaid.js がテキストと形状を違って描くため、
+内側の余白を除くと、対象にするどの版もテキストと形状を違って描くため、
 書かれたままにします。
-[メンバーの行](#メンバーの行)を参照してください。
+[メンバーの行](#メンバーの行)と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 U+2028 と U+2029 は、そのまま残します。
 
 [test: U+2028 before the `<<` of a class annotation]
@@ -923,8 +928,9 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します（詳しくは
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
@@ -1126,7 +1132,11 @@ classDiagram
 ### ジェネリック型
 
 ジェネリック型は、最初の `~` から 2 つ目の `~` まで書かれたまま残します。
-`List~ T ~` の `T` の周りの空白を除くと、描画が変わるためです。
+`List~ T ~` の `T` の周りの空白を除くと、
+対象にするどの版でも描画が変わるためです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: generic-types/kept] [fixture: generic-types/class-with-body-kept]
 [fixture: generic-types/in-member-and-note-kept]

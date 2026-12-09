@@ -234,7 +234,10 @@ mermaid.js の文書の例では、始点と値はすべて引用符なしで、
 テキストが平易でない欄は、引用符を残します。
 引用符のない欄には書けないコンマや二重の引用符がある欄、改行、`;`、`#`、`%%`、
 その他の文字を含む欄、中に指令がある文字列です。
-mermaid.js は、コンマを含む欄の引用符を除いた形を拒否します。
+対象にするどの版も、コンマを含む欄の引用符を除いた形を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: quotes/plain-text-without-quotes]
 [fixture: quotes/symbols-without-quotes]

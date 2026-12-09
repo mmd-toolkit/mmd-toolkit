@@ -669,7 +669,10 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 行の規則が無視しないスタイル末尾の `;` は、スタイルの文字です。
-削除すると SVG が変わるので、残します。
+削除すると対象にする版の一部で SVG が変わるので、残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1294,8 +1297,9 @@ requirementDiagram
 テキストの両端の空白は落とします。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します（詳しくは
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
@@ -1549,7 +1553,10 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 行の規則が無視しないセミコロンは、スタイルの文字として、
 `classDef c fill:red;` と `style r fill:red;` に残します。
-削除すると SVG が変わるためです。
+削除すると、対象にする版の一部で SVG が変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 

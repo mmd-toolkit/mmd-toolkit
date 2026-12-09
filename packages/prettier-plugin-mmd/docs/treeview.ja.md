@@ -62,7 +62,10 @@ treeView-beta
 
 注釈の `icon(` は小文字でだけ読まれます。
 `ICON(logos:react)` は書かれたままにします。
-これを小文字にすると、図が変わります。
+対象にする版の一部が、`icon` に変えた形を拒否するからです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: keyword-case/icon-kept]
 

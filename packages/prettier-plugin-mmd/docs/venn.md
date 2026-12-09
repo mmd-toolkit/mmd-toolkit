@@ -110,9 +110,12 @@ with `tabWidth: 0`; `useTabs` still supplies a tab. Removing the last
 indentation character from implicit text is rejected in every version that
 counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Only implicit text needs that positive marker: removing the space between its
-leading directives is rejected; the other statements stand at the level that
-`tabWidth` gives them, which is none with `tabWidth: 0`.
+Only implicit text needs that positive marker: every version that counts rejects
+it without the space between its leading directives, where nothing else indents
+it (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+the other statements stand at the level that `tabWidth` gives them, which is
+none with `tabWidth: 0`.
 
 [fixture: venn/indentation/tab-width-0] [fixture:
 venn/indentation/tab-width-0-leading-directive] [fixture:
@@ -655,11 +658,13 @@ A zero at the start of the integer part and signed zero retain their spelling.
 An overflowing decimal size has the numeric value `Infinity` in the Db, but
 mermaid.js rejects `Infinity` written as a size. The overflowing size therefore
 keeps its decimal spelling. Numeric text ids also retain their spelling because
-rewriting them changes the drawing; the numbers of a `text` or `style` statement
-(`text A 1.50`, `opacity:0.50`) retain their spelling too. Absent size and
-written zero remain distinct written forms. A set without a size has Db size 10
-in mermaid.js, while a set with `: 0` has size 0. The omitted size and written
-zero stay distinct because replacing one with the other changes the drawing.
+rewriting them changes the drawing in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+the numbers of a `text` or `style` statement (`text A 1.50`, `opacity:0.50`)
+retain their spelling too. Absent size and written zero remain distinct written
+forms. A set without a size has Db size 10 in mermaid.js, while a set with `: 0`
+has size 0. The omitted size and written zero stay distinct because replacing
+one with the other changes the drawing.
 
 [corpus fixture: venn/db-form-set] [corpus fixture: venn/db-size-zero]
 
@@ -732,9 +737,10 @@ runs of whitespace inside it stay as written:
 written, as Prettier prints `//    spaced   text` as written. Whole rgb/rgba
 tokens, including their component gaps, stay as written; a quoted value is
 printed without quotes as [Quotes](#quotes) says; key case stays because
-changing it changes the drawing; repetitions and separate statements stay as
-written. A kept prefix overrides punctuation spacing so colon-to-hash gaps
-cannot change semicolon selection.
+changing it changes the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+repetitions and separate statements stay as written. A kept prefix overrides
+punctuation spacing so colon-to-hash gaps cannot change semicolon selection.
 
 [corpus fixture: venn/div-c4-bare-style-value] [corpus fixture:
 venn/db-style-case-and-order] [corpus fixture:
@@ -1077,7 +1083,8 @@ venn/directives/function-as-written-directive-kept]
 An internal gap, including between two leading directives, already supplies the
 positive marker. Only where no internal gap supplies it does an implicit line
 gain a configured step before the first directive, on ordinary and kept lines
-alike, because mermaid.js rejects the text without that step.
+alike, because every version that counts rejects the text without that step (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 On a header or statement line, a directive stays with the preceding text when
 the following statement moves to a new line; its written gap before the

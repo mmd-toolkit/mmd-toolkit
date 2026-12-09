@@ -651,7 +651,9 @@ styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
 A `;` at the end of a style that the line rule does not ignore is a character of
-the style; it stays because removing it changes the SVG.
+the style; it stays because removing it changes the SVG in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1273,8 +1275,8 @@ The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it; the text has no whitespace at its ends. A run of spaces and tabs inside the
 text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip (see
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
@@ -1520,7 +1522,9 @@ is dropped.
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 A semicolon that the line rule does not ignore is a style character, so it stays
-in `classDef c fill:red;` and `style r fill:red;`: removing it changes the SVG.
+in `classDef c fill:red;` and `style r fill:red;`: removing it changes the SVG
+in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 

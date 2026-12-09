@@ -682,8 +682,8 @@ line, and rule 1 gives the same removal at the end of the text of `accTitle` and
 `accDescr`. A run of spaces and tabs inside the text of an `accDescr` is printed
 as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip (see
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The Db keeps the runs of the title too (`accTitle: a  b` has the title `a  b`
 and is printed `accTitle: a  b`). A text written on a later line, a colon

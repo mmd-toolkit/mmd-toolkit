@@ -412,7 +412,8 @@ In a name, `end` takes the whitespace after it, line feeds included, so
 a line feed, and `A`, and no members, while `subgraph Front end ;` has the
 member A. The `;` stays where it is when it stands on a later line, with the
 whitespace before it as written, as part of the `subgraph` line, since removing
-the `;` changes the drawing.
+the `;` changes the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: flowchart/semicolon-after-end-name-2a3a795c] [fixture:
 statements-one-per-line/name-semicolon-after-directive-line]
@@ -983,7 +984,9 @@ exception for every such place. Where whitespace already separates `&` from both
 vertices, `&` stands between two things;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
 each side. A `&` that touches a vertex stays touching, since `A&B` is one vertex
-and `A & B` two, which mermaid.js draws differently, with either layout.
+and `A & B` two, which every version that counts draws differently, with either
+layout (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: arrow-spacing/ampersand-spacing-kept] [fixture:
 whitespace-between-tokens/compat-empty-description-block-own-line] [fixture:
@@ -1495,10 +1498,11 @@ callback, and the tooltip are those of values that follow one another, as
 Prettier prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A callback
 and a tooltip that touch stay touching: `click A cb"tip"` is a callback named
 `cb"tip"` with no tooltip, so a click calls the function `cb"tip"` and the SVG
-has no `title` attribute, where `click A cb "tip"`, in the versions and the
-layouts that draw it, calls `cb` and has `title="tip"`. A no-break space between
-the parts is printed as one space, and a U+2028 or U+2029 stays where it is,
-with the whitespace beside it.
+has no `title` attribute, where `click A cb "tip"` calls `cb` and has
+`title="tip"` in every version that counts, with either layout (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A no-break space between the parts is printed as one space, and a U+2028 or
+U+2029 stays where it is, with the whitespace beside it.
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed] [fixture:
 whitespace-between-tokens/click-without-call-touching-kept] [fixture:
@@ -2097,8 +2101,8 @@ and [usecase](./usecase.md#direction-and-accessibility).
 A run of spaces and tabs inside the value of an `accDescr` is printed as one
 space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip (see
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 inline `%%` and `#` remain value text.
 
