@@ -3413,10 +3413,16 @@ Each reason is written into the rules of the diagram type, with its fixture, and
 the form leaves this list. A form is added here after a search finds its
 unwritten reason.
 
-0 forms have a reason that no rules document states yet.
+6 forms have a reason that no rules document states yet.
 
-| Diagram | Rules document | Written form |
-| ------- | -------------- | ------------ |
+| Diagram   | Rules document                                                                                                                         | Written form                                                                                                                                                                                      |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| class     | [Kept as written (class.md)](./docs/class.md#kept-as-written) "the text of a value: a string, a backquoted name, the text of a label," | `classDiagram\nclass A\ncallback A \"  alpha beta\"\n`                                                                                                                                            |
+| class     | [Kept as written (class.md)](./docs/class.md#kept-as-written) "the text of a value: a string, a backquoted name, the text of a label," | `classDiagram\nclass A\ncallback A \"alpha  beta\"\n`                                                                                                                                             |
+| class     | [Kept as written (class.md)](./docs/class.md#kept-as-written) "the text of a value: a string, a backquoted name, the text of a label," | `classDiagram\nclass A\ncallback A \"alpha beta  \"\n`                                                                                                                                            |
+| flowchart | [Data blocks (flowchart.md)](./docs/flowchart.md#data-blocks) "without formatting its YAML or changing its keys and values."           | `flowchart TD\nA@{ shape: rect, label: \"  alpha bravo charlie delta echo foxtrot golf hotel india juliet beta kilo lima mike november oscar papa quebec romeo sierra tango uniform victor\" }\n` |
+| flowchart | [Data blocks (flowchart.md)](./docs/flowchart.md#data-blocks) "without formatting its YAML or changing its keys and values."           | `flowchart TD\nA@{ shape: rect, label: \"alpha bravo charlie delta echo foxtrot golf hotel india juliet  beta kilo lima mike november oscar papa quebec romeo sierra tango uniform victor\" }\n`  |
+| flowchart | [Data blocks (flowchart.md)](./docs/flowchart.md#data-blocks) "without formatting its YAML or changing its keys and values."           | `flowchart TD\nA@{ shape: rect, label: \"alpha bravo charlie delta echo foxtrot golf hotel india juliet beta kilo lima mike november oscar papa quebec romeo sierra tango uniform victor  \" }\n` |
 
 ## Forms whose reason is still being searched for, or that have not been run
 

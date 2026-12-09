@@ -3428,10 +3428,16 @@ xychartである。
 それぞれの理由は、fixture とともに図種の規則に書き、その形はこの一覧から外す。
 理由を探し、まだ書かれていない理由が見つかった形をこの節に足す。
 
-0件の形は、規則の文書にまだ書かれていない理由を持つ。
+6件の形は、規則の文書にまだ書かれていない理由を持つ。
 
-| 図種 | 規則の文書 | 書かれた形 |
-| ---- | ---------- | ---------- |
+| 図種      | 規則の文書                                                                                                                                        | 書かれた形                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| class     | [書かれたまま残すもの（class.ja.md）](./docs/class.ja.md#書かれたまま残すもの) 「値のテキスト。文字列、バッククォートの名前、ラベルのテキスト、」 | `classDiagram\nclass A\ncallback A \"  alpha beta\"\n`                                                                                                                                            |
+| class     | [書かれたまま残すもの（class.ja.md）](./docs/class.ja.md#書かれたまま残すもの) 「値のテキスト。文字列、バッククォートの名前、ラベルのテキスト、」 | `classDiagram\nclass A\ncallback A \"alpha  beta\"\n`                                                                                                                                             |
+| class     | [書かれたまま残すもの（class.ja.md）](./docs/class.ja.md#書かれたまま残すもの) 「値のテキスト。文字列、バッククォートの名前、ラベルのテキスト、」 | `classDiagram\nclass A\ncallback A \"alpha beta  \"\n`                                                                                                                                            |
+| flowchart | [データブロック（flowchart.ja.md）](./docs/flowchart.ja.md#データブロック) 「YAML の整形やキーと値の変更はしません。」                            | `flowchart TD\nA@{ shape: rect, label: \"  alpha bravo charlie delta echo foxtrot golf hotel india juliet beta kilo lima mike november oscar papa quebec romeo sierra tango uniform victor\" }\n` |
+| flowchart | [データブロック（flowchart.ja.md）](./docs/flowchart.ja.md#データブロック) 「YAML の整形やキーと値の変更はしません。」                            | `flowchart TD\nA@{ shape: rect, label: \"alpha bravo charlie delta echo foxtrot golf hotel india juliet  beta kilo lima mike november oscar papa quebec romeo sierra tango uniform victor\" }\n`  |
+| flowchart | [データブロック（flowchart.ja.md）](./docs/flowchart.ja.md#データブロック) 「YAML の整形やキーと値の変更はしません。」                            | `flowchart TD\nA@{ shape: rect, label: \"alpha bravo charlie delta echo foxtrot golf hotel india juliet beta kilo lima mike november oscar papa quebec romeo sierra tango uniform victor  \" }\n` |
 
 ## まだ理由を探しているか、走らせていない形
 
