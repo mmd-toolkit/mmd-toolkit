@@ -138,8 +138,9 @@ Contents:
 - A sentence that keeps the reason of a row of the table of kept forms after the
   row is gone: "removing the last `;` from `style A fill:#f00;;` changes the
   drawing in every version that counts", where the row compared the written text
-  with a form that no rule prints and every counted version draws the two the
-  same.
+  with a form that no rule prints (`fill:#f00;`, which every version that draws
+  both draws differently), while the form that the rules print (`fill: #f00;`)
+  is drawn the same as the written text.
 - A sentence about the rows of the table that says "where the rule column of the
   row says none", written after the last row with that value was taken out.
 - A paragraph that gives "changes the SVG" as the reason to keep the whitespace
@@ -149,6 +150,12 @@ Contents:
   difference (the cluster is clickable only in the form without the whitespace),
   except with the header `flowchart-elk` of 10.9.8, where only the id of a node
   differs.
+- A paragraph that gives "changes the SVG" as the reason to keep the blocks of a
+  subgraph header on its line, limited to "where whitespace follows a block",
+  where the id is generated also with whitespace before the first block
+  (`subgraph "S" accDescr {}`), and which holds for every block, where
+  `subgraph "T"accDescr {}` (no whitespace, nothing after it) draws the same SVG
+  on a line of its own in every version that counts.
 - A row of the table of kept forms whose form cell has another whitespace run
   than its fixture: `: A` with one space after the colon, and ` }` with one
   space before the closing brace, in eventmodeling rows, and
@@ -300,9 +307,11 @@ Contents:
   together, where the row says that 11.7.0 rejects the `class` line and draws
   the direction line differently; and a sentence that says that moving the empty
   description blocks of a subgraph header to a line of their own "changes the
-  SVG or is rejected in every version that counts", where the row says that the
-  SVGs differ with a `click U` after the subgraph and no version rejects the
-  form.
+  SVG or is rejected in every version that counts", where the row compares the
+  blocks on a line of their own without the `;`, whose SVG differs in every
+  version that counts with a `click U` after the subgraph and which no version
+  rejects, while the sentence was about the blocks moved with their `;`, a form
+  that 10.9.8 stops on when it draws it.
 - Two rows of the table of kept forms that cite the same two fixtures, where
   each fixture shows the difference of one row only: the requirement rows for a
   line with a kept `;` and for a statement over lines cite
@@ -317,6 +326,17 @@ Contents:
   cited a fixture with `color:"#a;b"`, an invalid color in both cases. Each
   fixture of a row is drawn in both forms in every version and layout that the
   row names.
+- A fixture cited by rows of the table of kept forms whose statements set the
+  same node, so that replacing one statement by its form changes nothing that is
+  drawn: the ER fixture gave the node `A` the class `c` and a later
+  `STYLE A …,fill:#f00;`, and the requirement fixture gave `A` the class `c`
+  with the same fill as `STYLE A fill:#f00 ;`. The statement of each row sets a
+  node of its own.
+- A paragraph that states what every version that counts draws for a `click S`
+  after a subgraph header (the cluster is clickable only in the form without the
+  whitespace, in each layout, and with the header `flowchart-elk` of 10.9.8 only
+  the id differs) with no row of the table of records, where the section that it
+  cites describes layouts only.
 - `[test: …]` citations in a Japanese document only, for tests that do not exist
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English
