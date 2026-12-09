@@ -551,7 +551,12 @@ shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
 written with the line breaks inside it; a run of spaces and tabs inside it is
-printed as one space (see
+printed as one space, except where the diagram text names the exact,
+case-sensitive key `htmlLabels` anywhere. There the runs between the words stay
+as written: `flowchart.htmlLabels: false` makes some of the versions of
+mermaid.js that count draw them, so collapsing them changes the drawing. A run
+at an end of the label, which none of them draws, is printed as one space there
+too (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A line break inside the quotes is a character of the label, not whitespace
 between words: a label with a line break between `a` and `b` is another label in
@@ -559,7 +564,10 @@ the Db than `a b`, and the pinned version draws the first on two lines and the
 second on one, so the line break stays. The quotes are part of the syntax:
 mermaid.js rejects a label without them.
 
-[fixture: shapes/label-runs-collapsed]
+[fixture: shapes/label-runs-collapsed] [fixture:
+shapes/html-labels-directive-runs-kept] [fixture:
+shapes/html-labels-frontmatter-runs-kept] [fixture:
+shapes/html-labels-label-end-runs-collapsed]
 
 Input
 ([shapes/shape-touches-the-id-input.mmd](../tests/fixtures/block/shapes/shape-touches-the-id-input.mmd)):

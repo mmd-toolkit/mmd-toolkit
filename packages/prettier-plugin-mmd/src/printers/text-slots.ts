@@ -12,8 +12,8 @@ import type { TextSlots } from "./text-runs.ts"
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same). The names that other statements refer to are left out: two names that
  * differ by a run are two things. So is the `accTitle`, which the browser shows
- * as a tooltip, and the title of a subgraph, which mermaid.js draws as an HTML
- * label. A type belongs to one diagram type.
+ * as a tooltip, and a text whose runs some version draws once it wraps (see
+ * `endTextSlots` and `keptTextSlots`). A type belongs to one diagram type.
  */
 export const textSlots: TextSlots = {
   // flowchart
@@ -22,9 +22,6 @@ export const textSlots: TextSlots = {
   AgentflowAccDescrStatement: ["value"],
   // class
   ClassAccDescrStatement: ["value"],
-  ClassAnnotation: ["name"],
-  ClassAttribute: ["name"],
-  ClassMethod: ["name", "parameters"],
   // state
   StateAccDescrStatement: ["value"],
   // er
@@ -54,9 +51,7 @@ export const textSlots: TextSlots = {
   RequirementAccDescrBlockStatement: ["value"],
   RequirementAccDescrStatement: ["value"],
   RequirementClassShorthandStatement: ["cssClasses"],
-  RequirementElementField: ["value"],
   RequirementRequirementStatement: ["cssClasses"],
-  RequirementValueField: ["value"],
   // c4
   C4AccDescrBlockStatement: ["value"],
   C4AccDescrStatement: ["value"],
@@ -111,6 +106,31 @@ export const textSlots: TextSlots = {
   UsecaseAccDescrBlockStatement: ["value"],
   UsecaseAccDescrStatement: ["value"],
   XychartAccDescrBlockStatement: ["value"],
+}
+
+/**
+ * The fields of a text whose runs between words stay, since some version of
+ * mermaid.js draws them once the text wraps, and whose runs at the ends are
+ * printed as one space, since none draws them (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same). The title of a subgraph of a
+ * flowchart is such a text too (see `collectSubgraphTexts`).
+ */
+export const endTextSlots: TextSlots = {
+  // class
+  ClassAttribute: ["name"],
+  ClassMethod: ["name"],
+}
+
+/**
+ * The fields of a text whose runs stay as written, those at its ends too, since
+ * some version of mermaid.js draws them once the text wraps, and which
+ * mermaid.js draws the same with and without quotes (docs/requirement.md,
+ * Fields): a decision about its quotes reads each run as one space.
+ */
+export const keptTextSlots: TextSlots = {
+  // requirement
+  RequirementElementField: ["value"],
+  RequirementValueField: ["value"],
 }
 
 /**

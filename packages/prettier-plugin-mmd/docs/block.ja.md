@@ -592,8 +592,22 @@ mermaid.js は向きの後の空白と、
 
 ラベルは文字列で、文法の引用符の間にあり、
 中の改行を含めて書かれたまま印字しますが、中の空白とタブの連なりは、
+図のテキストのどこかに、大文字小文字も一致するキー `htmlLabels` がない限り、
 空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+`htmlLabels` があれば、語の間の連なりは書かれたまま残します。
+`flowchart.htmlLabels: false` では、
+対象にする版の mermaid.js の一部が連なりを描くので、
+空白 1 つにすると図が変わるためです。
+ラベルの端の連なりは、どの版も描かないので、そこでも空白 1 つにして印字します。
+
+[fixture: shapes/label-runs-collapsed]
+[fixture: shapes/html-labels-directive-runs-kept]
+[fixture: shapes/html-labels-frontmatter-runs-kept]
+[fixture: shapes/html-labels-label-end-runs-collapsed]
+
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 引用符の中の改行は、語の間の空白ではなくラベルの文字です。
 `a` と `b` の間に改行を書いたラベルは、Db で `a b` のラベルと違います。
 固定した版は、前者を 2 行に、後者を 1 行に描きます。

@@ -43509,18 +43509,18 @@ const commentEndsOtherTextExamples: readonly {
     input:
       "requirementDiagram\nrequirement r {\nid: 1\ntext: A  b  %% c\nrisk: low\nverifymethod: test\n}\n",
     output:
-      "requirementDiagram\n  requirement r {\n    id: 1\n    text: A b %% c\n    risk: low\n    verifymethod: test\n  }\n",
+      "requirementDiagram\n  requirement r {\n    id: 1\n    text: A  b  %% c\n    risk: low\n    verifymethod: test\n  }\n",
   },
   {
     name: "runs before a comment that ends the type field of a requirement diagram",
     input: "requirementDiagram\nelement e {\ntype: A  b  %% c\n}\n",
-    output: "requirementDiagram\n  element e {\n    type: A b %% c\n  }\n",
+    output: "requirementDiagram\n  element e {\n    type: A  b  %% c\n  }\n",
   },
   {
     name: "runs before a comment that ends the docRef field of a requirement diagram",
     input: "requirementDiagram\nelement e {\ntype: t\ndocRef: A  b  %% c\n}\n",
     output:
-      "requirementDiagram\n  element e {\n    type: t\n    docRef: A b %% c\n  }\n",
+      "requirementDiagram\n  element e {\n    type: t\n    docRef: A  b  %% c\n  }\n",
   },
   {
     name: "runs before a comment that ends the link text of a Wardley map",
@@ -43557,17 +43557,17 @@ const commentEndsOtherTextExamples: readonly {
   {
     name: "runs before a comment that ends a member of a class diagram",
     input: "classDiagram\nclass A {\n  +x  y  %% c\n}\n",
-    output: "classDiagram\n  class A {\n    +x y %% c\n  }\n",
+    output: "classDiagram\n  class A {\n    +x  y  %% c\n  }\n",
   },
   {
     name: "runs before a comment that ends a member line of a class diagram",
     input: "classDiagram\nA : +x  y  %% c\n",
-    output: "classDiagram\n  A : +x y %% c\n",
+    output: "classDiagram\n  A : +x  y  %% c\n",
   },
   {
     name: "runs before a comment that ends the title of a subgraph of a flowchart",
     input: "flowchart LR\nsubgraph A  b  %% c\nA-->B\nend\n",
-    output: "flowchart LR\n  subgraph A b %% c\n    A --> B\n  end\n",
+    output: "flowchart LR\n  subgraph A  b  %% c\n    A --> B\n  end\n",
   },
   {
     name: "runs before a comment that ends the label of a relation of a class diagram",
@@ -43905,17 +43905,17 @@ const directiveAtTheStartExamples: readonly (readonly [
   [
     "runs after a directive at the start of the text field of a requirement diagram",
     "requirementDiagram\nrequirement r {\nid: 1\ntext: %%{x}%% A  b\nrisk: low\nverifymethod: test\n}\n",
-    "requirementDiagram\n  requirement r {\n    id: 1\n    text: %%{x}%%A b\n    risk: low\n    verifymethod: test\n  }\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n    text: %%{x}%%A  b\n    risk: low\n    verifymethod: test\n  }\n",
   ],
   [
     "runs after a directive at the start of the type field of a requirement diagram",
     "requirementDiagram\nelement e {\ntype: %%{x}%% A  b\n}\n",
-    "requirementDiagram\n  element e {\n    type: %%{x}%%A b\n  }\n",
+    "requirementDiagram\n  element e {\n    type: %%{x}%%A  b\n  }\n",
   ],
   [
     "runs after a directive at the start of the docRef field of a requirement diagram",
     "requirementDiagram\nelement e {\ntype: t\ndocRef: %%{x}%% A  b\n}\n",
-    "requirementDiagram\n  element e {\n    type: t\n    docRef: %%{x}%%A b\n  }\n",
+    "requirementDiagram\n  element e {\n    type: t\n    docRef: %%{x}%%A  b\n  }\n",
   ],
   [
     "runs after a directive at the start of the link text of a Wardley map",
@@ -43945,17 +43945,17 @@ const directiveAtTheStartExamples: readonly (readonly [
   [
     "runs after a directive at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%% +x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
   ],
   [
     "runs after a directive at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%% +x  y\n",
-    "classDiagram\n  A : %%{x}%%+x y\n",
+    "classDiagram\n  A : %%{x}%%+x  y\n",
   ],
   [
     "runs after a directive at the start of the title of a subgraph of a flowchart",
     "flowchart LR\nsubgraph %%{x}%% A  b\nA-->B\nend\n",
-    "flowchart LR\n  subgraph %%{x}%%A b\n    A --> B\n  end\n",
+    "flowchart LR\n  subgraph %%{x}%%A  b\n    A --> B\n  end\n",
   ],
   [
     "runs after a directive at the start of the label of a relation of a class diagram",
@@ -44043,7 +44043,7 @@ const withoutTheDirectiveAtTheStartExamples: readonly (readonly [
   [
     "the member line of a class diagram without the directive at its start",
     "classDiagram\nA :  +x  y\n",
-    "classDiagram\n  A : +x y\n",
+    "classDiagram\n  A : +x  y\n",
   ],
   [
     "the label of a relation of a class diagram without the directive at its start",
@@ -44357,65 +44357,65 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
   [
     "a member in the body of a class diagram that starts with a directive and a space, and the same text without the directive",
     "classDiagram\nclass A {\n  %%{x}%% +x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
     "classDiagram\nclass A {\n   +x  y\n}\n",
-    "classDiagram\n  class A {\n    +x y\n  }\n",
+    "classDiagram\n  class A {\n    +x  y\n  }\n",
   ],
   [
     "a member in the body of a class diagram that starts with a directive and two spaces, and the same text without the directive",
     "classDiagram\nclass A {\n  %%{x}%%  +x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
     "classDiagram\nclass A {\n    +x  y\n}\n",
-    "classDiagram\n  class A {\n    +x y\n  }\n",
+    "classDiagram\n  class A {\n    +x  y\n  }\n",
   ],
   [
     "a member in the body of a class diagram that starts with a directive and a tab, and the same text without the directive",
     "classDiagram\nclass A {\n  %%{x}%%\t+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
     "classDiagram\nclass A {\n  \t+x  y\n}\n",
-    "classDiagram\n  class A {\n    +x y\n  }\n",
+    "classDiagram\n  class A {\n    +x  y\n  }\n",
   ],
   [
     "a member in the body of a class diagram that starts with a directive and a no-break space, and the same text without the directive",
     "classDiagram\nclass A {\n  %%{x}%%\u00a0+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
     "classDiagram\nclass A {\n  \u00a0+x  y\n}\n",
-    "classDiagram\n  class A {\n    +x y\n  }\n",
+    "classDiagram\n  class A {\n    +x  y\n  }\n",
   ],
   [
     "a member in the body of a class diagram that starts with a directive and a U+2028, and the same text without the directive",
     "classDiagram\nclass A {\n  %%{x}%%\u2028+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
     "classDiagram\nclass A {\n  \u2028+x  y\n}\n",
-    "classDiagram\n  class A {\n    +x y\n  }\n",
+    "classDiagram\n  class A {\n    +x  y\n  }\n",
   ],
   [
     "a member in the body of a class diagram that starts with two directives with a space between them, and the same text without the directive",
     "classDiagram\nclass A {\n  %%{x}%% %%{y}%% +x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% %%{y}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% %%{y}%% +x  y\n  }\n",
     "classDiagram\nclass A {\n    +x  y\n}\n",
-    "classDiagram\n  class A {\n    +x y\n  }\n",
+    "classDiagram\n  class A {\n    +x  y\n  }\n",
   ],
   [
     "a member in the body of a class diagram that starts with a directive that holds a line break, and the same text without the directive",
     "classDiagram\nclass A {\n  %%{init: {\n}}%% +x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{init: {\n}}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{init: {\n}}%% +x  y\n  }\n",
     "classDiagram\nclass A {\n   +x  y\n}\n",
-    "classDiagram\n  class A {\n    +x y\n  }\n",
+    "classDiagram\n  class A {\n    +x  y\n  }\n",
   ],
   [
     "a member in the body of a class diagram that starts with a directive that holds a semicolon, and the same text without the directive",
     "classDiagram\nclass A {\n  %%{init: {a;b}}%% +x  y\n}\n",
     "classDiagram\n  class A {\n    %%{init: {a;b}}%% +x  y\n  }\n",
     "classDiagram\nclass A {\n   +x  y\n}\n",
-    "classDiagram\n  class A {\n    +x y\n  }\n",
+    "classDiagram\n  class A {\n    +x  y\n  }\n",
   ],
   [
     "a member line of a class diagram that starts with a directive that holds a semicolon, and the same text without the directive",
     "classDiagram\nA : %%{init: {a;b}}%% +x  y\n",
     "classDiagram\n  A : %%{init: {a;b}}%%+x  y\n",
     "classDiagram\nA :  +x  y\n",
-    "classDiagram\n  A : +x y\n",
+    "classDiagram\n  A : +x  y\n",
   ],
   [
     "the title of a radar chart that starts with a directive and a U+2028, and the same text without the directive",
@@ -46161,47 +46161,47 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two spaces after a directive at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%  +x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
   ],
   [
     "a tab after a directive at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%\t+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
   ],
   [
     "a no-break space after a directive at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%\u00a0+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
   ],
   [
     "a U+2028 after a directive at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%\u2028+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
   ],
   [
     "a U+2029 after a directive at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%\u2029+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
   ],
   [
     "no whitespace after a directive at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%%+x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%%+x  y\n  }\n",
   ],
   [
     "two directives with a space between them at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%% %%{y}%% +x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% %%{y}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% %%{y}%% +x  y\n  }\n",
   ],
   [
     "two directives that touch at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%%%{y}%%+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%%%%{y}%%+x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%%%%{y}%%+x  y\n  }\n",
   ],
   [
     "a directive that holds a line break at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{init: {\n}}%% +x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{init: {\n}}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{init: {\n}}%% +x  y\n  }\n",
   ],
   [
     "a directive that holds a semicolon at the start of a member of a class diagram",
@@ -46211,47 +46211,47 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two spaces after a directive at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%%  +x  y\n",
-    "classDiagram\n  A : %%{x}%%+x y\n",
+    "classDiagram\n  A : %%{x}%%+x  y\n",
   ],
   [
     "a tab after a directive at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%%\t+x  y\n",
-    "classDiagram\n  A : %%{x}%%+x y\n",
+    "classDiagram\n  A : %%{x}%%+x  y\n",
   ],
   [
     "a no-break space after a directive at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%%\u00a0+x  y\n",
-    "classDiagram\n  A : %%{x}%%+x y\n",
+    "classDiagram\n  A : %%{x}%%+x  y\n",
   ],
   [
     "a U+2028 after a directive at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%%\u2028+x  y\n",
-    "classDiagram\n  A : %%{x}%%\u2028+x y\n",
+    "classDiagram\n  A : %%{x}%%\u2028+x  y\n",
   ],
   [
     "a U+2029 after a directive at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%%\u2029+x  y\n",
-    "classDiagram\n  A : %%{x}%%\u2029+x y\n",
+    "classDiagram\n  A : %%{x}%%\u2029+x  y\n",
   ],
   [
     "no whitespace after a directive at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%%+x  y\n",
-    "classDiagram\n  A : %%{x}%%+x y\n",
+    "classDiagram\n  A : %%{x}%%+x  y\n",
   ],
   [
     "two directives with a space between them at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%% %%{y}%% +x  y\n",
-    "classDiagram\n  A : %%{x}%%%%{y}%%+x y\n",
+    "classDiagram\n  A : %%{x}%%%%{y}%%+x  y\n",
   ],
   [
     "two directives that touch at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%%%%{y}%%+x  y\n",
-    "classDiagram\n  A : %%{x}%%%%{y}%%+x y\n",
+    "classDiagram\n  A : %%{x}%%%%{y}%%+x  y\n",
   ],
   [
     "a directive that holds a line break at the start of a member line of a class diagram",
     "classDiagram\nA : %%{init: {\n}}%% +x  y\n",
-    "classDiagram\n  A : %%{init: {\n}}%%+x y\n",
+    "classDiagram\n  A : %%{init: {\n}}%%+x  y\n",
   ],
   [
     "a directive that holds a semicolon at the start of a member line of a class diagram",
@@ -46426,13 +46426,13 @@ const directiveAtTheStartLikeANoBreakSpaceExamples: readonly (readonly [
   [
     "the other whitespace characters that are like a no-break space after a directive at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%\u00a0+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% +x y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
     whitespaceLikeANoBreakSpace,
   ],
   [
     "the other whitespace characters that are like a no-break space after a directive at the start of a member line of a class diagram",
     "classDiagram\nA : %%{x}%%\u00a0+x  y\n",
-    "classDiagram\n  A : %%{x}%%+x y\n",
+    "classDiagram\n  A : %%{x}%%+x  y\n",
     whitespaceLikeANoBreakSpace,
   ],
   [
