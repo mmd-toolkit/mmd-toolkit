@@ -60,3 +60,7 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
    of Iconify, in the numbers in the ids of the nodes of a class diagram, and in
    the numbers in the ids of the lines of the participants of a sequence
    diagram, and item 4 of AGENTS.md leaves generated ids out of the comparison.
+   A Gantt chart draws a line for the present moment, whose position follows the
+   clock: two drawings made a moment apart can differ by 1 in the `x1` and `x2`
+   of the line with the class `today`, and a pair that differs only there is
+   drawn again.
