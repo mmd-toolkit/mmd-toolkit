@@ -1426,9 +1426,7 @@ writes a second description, so the colon is printed as a mark that stands
 between two things (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The second
 description, the text after the `:`, is kept as written, except for the
-whitespace at its end: mermaid.js reads it with the whitespace at its ends, so
-`:short` and `: short` give different descriptions, and draws it without the
-whitespace at its end (see
+whitespace at its end: mermaid.js draws the description without it (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
@@ -2307,9 +2305,8 @@ diagram or the input would be rejected:
   [fixture: whitespace-between-tokens/style-string-runs-kept] [fixture:
   descriptions-and-labels/acc-text-runs-collapsed] [fixture: aliases/id-kept]
 
-- what follows the id of a note on one line, the second description of an alias
-  definition, and the whitespace after the `:` of a description of only
-  whitespace;
+- what follows the id of a note on one line, and the whitespace after the `:` of
+  a description of only whitespace;
 
 - the names and the `""` after `state`, on the line of `state`;
 
