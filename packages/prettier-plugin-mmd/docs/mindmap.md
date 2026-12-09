@@ -794,8 +794,8 @@ with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
 printed `x = 1; /* c */`), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before each directive that has spaces or tabs before it, and removes the spaces
-and tabs after the last one. mermaid.js rejects a directive that holds a U+2028
-or a U+2029 everywhere in a mindmap but after a character of the text of a shape
+and tabs after the last one. mermaid.js rejects a directive that a U+2028 or a
+U+2029 cuts everywhere in a mindmap but after a character of the text of a shape
 (`a[t %%{init: {`, a U+2028, and `}}%% u]` are not changed) and on a class line,
 where the line stays as written, whatever stands before and after the directive
 (spaces, a tab, a no-break space, a comment, another directive, or text):

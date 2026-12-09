@@ -3627,6 +3627,47 @@ kanban のカードのテキスト、user journey のタスクの説明、
 [test: a card of a kanban board and a node of a mindmap whose last directive holds a line break, with spaces after it]
 [test: a title whose last directive holds a semicolon, with spaces after it, in each group]
 
+U+2028 か U+2029 を持ち、`}%%` が閉じるディレクティブは、持たないものと同じく、
+mermaid.js が丸ごと取り除きます（詳しくは
+[ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)
+を参照）。
+`%%{x`、U+2028、`y}%%` がその例です。
+use case 図の `accTitle:` と `accDescr:` の行と、
+ishikawa と treeView の節点のテキストでは、持たないものと同じに印字します。
+行は、そのディレクティブを `%%{x}%%` に置き換えた同じ行と同じに印字し、
+ディレクティブは書かれたまま残すので、2 回目の整形は 1 回目の印字を変えません。
+`accTitle: T`、タブ、`%%{x`、U+2029、`y}%%`、空白 2 つは、`accTitle: T`、タブ、
+`%%{x}%%`、空白 2 つを `accTitle: T %%{x}%%` と印字するのと同じに、
+`accTitle: T %%{x`、U+2029、`y}%%` と印字します。
+U+2028 か U+2029 が切るディレクティブは、丸ごとは取り除かれません。
+mermaid.js の読み方は、次の段落にあります。
+その行の印字は、use case 図については、
+[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
+を参照してください。
+ishikawa と treeView については、
+[ishikawa の Trailing whitespace](./ishikawa.ja.md#trailing-whitespace) と、
+[treeView の Trailing whitespace](./treeview.ja.md#trailing-whitespace)
+を参照してください。
+
+[test: usecase accTitle: a tab before a closed directive that holds a U+2029, two spaces after it]
+[test: usecase accTitle: U+00A0 before a closed directive that holds a U+2028, a tab after it]
+[test: usecase accDescr: a tab before a closed directive that holds a U+2029, two spaces after it]
+[test: usecase accTitle: two spaces before a closed directive whose closing follows a U+2028, two spaces after it]
+[test: usecase accTitle: two spaces before a closed directive whose name follows a U+2028, two spaces after it]
+[test: ishikawa root node: two spaces before a closed directive that holds a U+2028, two spaces after it]
+[test: ishikawa child node: two spaces before a closed directive that holds a U+2029, a tab after it]
+[test: treeView node: two spaces before a closed directive that holds a U+2028, two spaces after it]
+[test: usecase accTitle: two spaces before a directive that a U+2028 cuts, two spaces after it]
+[test: ishikawa root node: two spaces before a directive that a U+2028 cuts, two spaces after it]
+[test: usecase accTitle: a directive that a U+2028 cuts, a tab, a closed directive that holds a U+2029, two spaces after it]
+[test: ishikawa root node: a closed directive that holds a U+2028, a space, a directive that holds a semicolon, two spaces after it]
+[test: treeView node: a closed directive that holds a U+2029, a tab, a directive that holds a line break, two spaces after it]
+[test: usecase accDescr: a closed directive that holds a U+2028, a space, a directive that holds a semicolon, a tab after it]
+[test: usecase accTitle: two spaces before a closed directive that holds a U+2028, two spaces, an ordinary directive, two spaces after it]
+[test: ishikawa root node: two spaces before a closed directive that holds a U+2028, two spaces, an ordinary directive, two spaces after it]
+[test: treeView node: two spaces before a closed directive that holds a U+2029, a tab, an ordinary directive, two spaces after it]
+[test: treeview: a directive that holds U+2028 is no directive over lines]
+
 U+2028 か U+2029 がディレクティブの引数の中にあるとき、
 mermaid.js はそこで引数を終え、その後ろの空白までで、`}%%` が続かなければ、
 ディレクティブも終えます。
