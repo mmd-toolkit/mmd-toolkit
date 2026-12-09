@@ -2746,7 +2746,10 @@ sequence/title/title-blank-kept] [fixture: venn/title/text-padding-dropped]
 c4/title-and-accdescription/title] [fixture:
 c4/title-and-accdescription/accdescription] [fixture:
 c4/title-and-accdescription/title-white-only] [fixture:
-state/aliases/second-description-trailing-whitespace-dropped]
+state/aliases/second-description-trailing-whitespace-dropped] [fixture:
+state/aliases/second-description-trailing-tab-dropped] [fixture:
+state/aliases/second-description-kept] [fixture:
+state/aliases/second-description-leading-tab-kept]
 
 In the title of a Gantt chart, a user journey, a timeline, a sequence diagram, a
 Venn diagram, and a C4 diagram, in the `accDescription` of a C4 diagram, and in

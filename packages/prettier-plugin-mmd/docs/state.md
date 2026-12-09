@@ -1435,8 +1435,15 @@ between two things (step 3 of
 description, the text after the `:`, is kept as written, except for the spaces
 and tabs at its end: mermaid.js draws the description without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-A run of spaces inside it stays: where `flowchart.htmlLabels` is `false`, some
-of the versions that count draw every space of the run (see
+
+[fixture: aliases/second-description-kept] [fixture:
+aliases/second-description-trailing-whitespace-dropped] [fixture:
+aliases/second-description-trailing-tab-dropped] [fixture:
+aliases/second-description-leading-tab-kept]
+
+A run of spaces inside the second description stays: where
+`flowchart.htmlLabels` is `false`, some of the versions that count draw every
+space of the run (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
@@ -1457,12 +1464,9 @@ spaces are removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/db-alias-colon-spaces-second] [fixture:
-aliases/second-description-kept] [fixture:
 aliases/second-description-inner-run-kept] [fixture:
 aliases/second-description-trailing-directive-blanks-dropped] [fixture:
 aliases/second-description-two-directives-trailing-blanks-dropped] [fixture:
-aliases/second-description-trailing-whitespace-dropped] [fixture:
-aliases/second-description-trailing-tab-dropped] [fixture:
 aliases/second-description-blank-kept] [fixture:
 aliases/second-description-semicolon-kept]
 

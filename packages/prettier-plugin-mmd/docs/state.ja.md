@@ -1535,7 +1535,13 @@ mermaid.js の文書の例に 2 つ目の説明を書くものがなく、
 書かれたまま残します。
 mermaid.js は、説明を末尾のスペースとタブを除いて描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
-説明の中の空白の連なりは残します。
+
+[fixture: aliases/second-description-kept]
+[fixture: aliases/second-description-trailing-whitespace-dropped]
+[fixture: aliases/second-description-trailing-tab-dropped]
+[fixture: aliases/second-description-leading-tab-kept]
+
+2 つ目の説明の中の空白の連なりは残します。
 `flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
 連なりの空白をすべて描くからです。
 詳しくは
@@ -1563,12 +1569,9 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 を参照してください。
 
 [corpus fixture: state/db-alias-colon-spaces-second]
-[fixture: aliases/second-description-kept]
 [fixture: aliases/second-description-inner-run-kept]
 [fixture: aliases/second-description-trailing-directive-blanks-dropped]
 [fixture: aliases/second-description-two-directives-trailing-blanks-dropped]
-[fixture: aliases/second-description-trailing-whitespace-dropped]
-[fixture: aliases/second-description-trailing-tab-dropped]
 [fixture: aliases/second-description-blank-kept]
 [fixture: aliases/second-description-semicolon-kept]
 

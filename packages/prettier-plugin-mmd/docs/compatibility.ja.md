@@ -2844,6 +2844,9 @@ second description of a state with an alias]
 [fixture: c4/title-and-accdescription/accdescription]
 [fixture: c4/title-and-accdescription/title-white-only]
 [fixture: state/aliases/second-description-trailing-whitespace-dropped]
+[fixture: state/aliases/second-description-trailing-tab-dropped]
+[fixture: state/aliases/second-description-kept]
+[fixture: state/aliases/second-description-leading-tab-kept]
 
 書かれたままになるテキストは、
 同じに描かれるテキスト中の空白の連なりの
