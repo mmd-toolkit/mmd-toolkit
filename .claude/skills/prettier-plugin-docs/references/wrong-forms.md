@@ -46,7 +46,8 @@ Contents:
 - "Every version that counts" for an info hidden YAML closer that 10.9.8 does
   not read, and the same for a timeline header form that 10.9.8 rejects. A
   version that rejects the written form, or both forms, does not need the kept
-  form: the sentence says "some of the versions that count" and points to a row.
+  form: the sentence claims only some of the versions that count and points to a
+  row.
 - "The configured indentation of rule 1" (compatibility.md). The unit of one
   level of indentation is the setting that the formatter follows, not a rule.
 - Sentences that name a rule, added in ER and requirement next to sentences of
@@ -240,6 +241,32 @@ Contents:
   vertical tab there and keeps the line joined, and the line drawn from that
   print is the same as the written line in every version that counts; a test
   that expected the character kept failed.
+- A row of the records of drawings with the result "drawn the same" where the
+  SVG differs in something that the preface of the table does not leave out: the
+  `class` attribute of a block node (`c\t\td` against `c d`), the `id` and the
+  text of the label of a kanban column, the text of a mindmap node (`a` and a
+  tab against `a`), the whitespace at the ends of a text (`title   Plan  `
+  against `title Plan` in Gantt, user journey, timeline, sequence, C4, and Venn
+  diagrams), the `class` attribute of a mindmap node and of its icon, and the
+  `id` of a state fork. Such a row says "the same pixels; the SVG differs only
+  in …". They were found by drawing every row that says "drawn the same" and
+  comparing the SVG element by element; the pixels, and a comparison of the SVG
+  that normalizes the whitespace of the `class` attributes and of the texts, do
+  not show them.
+- "a space before `!important`" for a style sheet that holds a form feed there
+  (class and flowchart in 11.7.0, treemap in 11.8.1): the characters of the
+  drawn SVG are read, not taken from the written form.
+- "No railroad diagram was drawn; those were compared by Db only." beside rows
+  that record the drawing of railroad texts in every version that counts.
+- "The margin of both lines of a plain-text body" for a record whose second line
+  has the margin that the printed form gives (eventmodeling `sku: SHIRT` and
+  `  quantity: 2`): a pair that changes both margins is drawn too.
+- "Every version that counts rejects `STYLE` there" for the requirement diagram,
+  taken from the texts that end the line with the `;` (`STYLE A fill:#f00;`):
+  with a space before the `;` (`STYLE A fill:#f00 ;`), 11.7.0, 11.17.2, 12.0.0,
+  and 12.3.0 accept both cases and draw them with another SVG. Where a form is
+  ruled out from the rejection of one text, the neighbours of that text, a space
+  before the `;` among them, are drawn too.
 
 ## 4. Reviewing a change of these documents
 
