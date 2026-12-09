@@ -1,4 +1,22 @@
 requirementDiagram
+requirement "style:#q" {
+id: 1
+text: t
+risk: low
+verifymethod: test
+}
+element "b" {
+type: t
+}
+element e {
+type: t
+}
+element "f;g" {
+type: t
+}
+element fg {
+type: t
+}
 "style:#q" - satisfies 
 -> "b" e - satisfies -> f;g
 "style:#q" - satisfies 

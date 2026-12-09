@@ -1249,8 +1249,8 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 `classDef` では、バックスラッシュの後の `,` はスタイルの一部です。
 バックスラッシュと `,` の間の空白は、除くと、
 対象にする版の一部で図が変わるので残します。
-`classDef c fill:a\ ,stroke:b` は、
-`classDef c fill: a\ , stroke: b` と印字します。
+`classDef c fill:#f00\ ,stroke:#00f` は、
+`classDef c fill: #f00\ , stroke: #00f` と印字します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -4120,6 +4120,7 @@ end
 subgraph "V"accDescr {} %%{init: {}}%%;
 D
 end
+click U href "https://example.com"
 ```
 
 出力
@@ -4139,6 +4140,7 @@ flowchart LR
   subgraph "V"accDescr {} %%{init: {}}%%;
     D
   end
+  click U href "https://example.com"
 ```
 
 入力

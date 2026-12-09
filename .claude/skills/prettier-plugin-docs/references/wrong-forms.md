@@ -224,6 +224,22 @@ Contents:
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
   as drawn the same.
+- A fixture cited by a row of the table of kept forms that cannot show the
+  difference the row states, because the text never draws: a requirement
+  relationship between names that no `requirement` or `element` defines is
+  rejected by every version, the written text and the joined text alike; a
+  flowchart, swimlane, or agentflow `classDef c fill:a\ ,stroke:b` with no node
+  that uses the class draws the same SVG in both forms; a flowchart
+  `subgraph "U"accDescr {} ;` with nothing that names `U` differs only in a
+  generated id, and a `click U` after it shows the difference.
+- A test cited by a row for a form that its input does not hold: `class-A a` (an
+  entity name) cited for a `class` statement and a `direction` line, and
+  `timeline lR` cited for `timeline td` and `timeline TD title T`.
+- A claim about a character before a direction line of an ER diagram drawn from
+  the compared text only: the formatter drops a no-break space, a U+3000, and a
+  vertical tab there and keeps the line joined, and the line drawn from that
+  print is the same as the written line in every version that counts; a test
+  that expected the character kept failed.
 
 ## 4. Reviewing a change of these documents
 

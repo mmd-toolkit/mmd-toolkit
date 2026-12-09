@@ -1086,8 +1086,14 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
-`classDef c fill:red;;` と `style A fill:red;` は、
-最後のセミコロンを削除すると SVG が変わるので、残します。
+`classDef c fill:red;;` と `style A fill:red;` は残します。
+`classDef c fill:red;;` の最後のセミコロンを削除すると、
+対象にするどの版でも SVG が変わります。
+`style A fill:red;` では、対象にする版の一部で SVG が変わり、
+ほかの版では空の宣言が抜けるだけです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1100,11 +1106,7 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-無視される `;` が別の `;` の隣にある場合は、削除すると、
-その文を読む対象の版のどれでも図が変わるため残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+無視される `;` が別の `;` の隣にある場合は、残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
