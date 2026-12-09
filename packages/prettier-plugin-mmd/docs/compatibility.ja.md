@@ -251,6 +251,14 @@ ELK の配置のパッケージのどのリリースも、
 | [state](./state.ja.md#行区切り文字)                                                                                                   | `state a b`、U+2028、`{`                                                                                                                 | `state a b {`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                             | [test: U+2028 before the brace of a composite statement]                                                                                                                              |
 | [state](./state.ja.md#説明とラベル)                                                                                                   | 折り返すほど長い説明か遷移のラベルの中の空白 2 つ                                                                                        | 空白 1 つ                                                                 | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が隙間を広く描く。12.3.0 は Db の states と transitions も変える                         | [fixture: state/descriptions-and-labels/long-text-kept]                                                                                                                               |
 | [state](./state.ja.md#ノート)                                                                                                         | 折り返すほど長いノートの本文の中の空白 2 つ                                                                                              | 空白 1 つ                                                                 | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が隙間を広く描く。12.3.0 は Db の notes も変える                                         | [fixture: state/notes/long-text-kept]                                                                                                                                                 |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 折り返す長さの属性名の空白 2 つ                                                                                                          | 空白 1 つ                                                                 | なし                                                  | 11.7.0 と 11.17.2 が設定なしで連なりを描き、10.9.8 も `flowchart.htmlLabels: false` で連なりを描く                       | [fixture: class/member-lines/long-attribute-runs-kept]                                                                                                                                |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 折り返す長さのメソッド名の空白 2 つ                                                                                                      | 空白 1 つ                                                                 | なし                                                  | 11.7.0 と 11.17.2 が設定なしで連なりを描き、10.9.8 も `flowchart.htmlLabels: false` で連なりを描く                       | [fixture: class/member-lines/long-method-runs-kept]                                                                                                                                   |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 折り返す長さのメソッドの引数の空白 2 つ                                                                                                  | 空白 1 つ                                                                 | なし                                                  | 11.7.0 と 11.17.2 が設定なしで連なりを描き、10.9.8 も `flowchart.htmlLabels: false` で連なりを描く                       | [fixture: class/member-lines/long-method-runs-kept]                                                                                                                                   |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | `flowchart.htmlLabels: false` を使う属性の、可視性記号の後の空白の連なり                                                                 | 空白 1 つ                                                                 | なし                                                  | 10.9.8 が連なりを描く                                                                                                    | [fixture: class/member-lines/html-labels-mark-run-attribute-kept]                                                                                                                     |
+| [requirement](./requirement.ja.md#フィールド)                                                                                         | 折り返す長さの requirement か element のフィールドの値の空白 2 つ                                                                        | 空白 1 つ                                                                 | なし                                                  | 10.9.8、11.7.0、11.17.2 が、設定なしでも `flowchart.htmlLabels: false` でも連なりを描く                                  | [fixture: requirement/fields/long-text-runs-kept] [fixture: requirement/fields/long-element-type-runs-kept]                                                                           |
+| [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | メンバーのある subgraph の、折り返す長さの題や名前の空白 2 つ                                                                            | 空白 1 つ                                                                 | なし                                                  | 11.7.0 が設定なしで連なりを描き、10.9.8 が ELK レンダラーでも `flowchart.htmlLabels: false` で連なりを描く               | [fixture: flowchart/subgraph-header/long-title-with-member-runs-kept]                                                                                                                 |
+| [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | 空の subgraph の長い題の空白 2 つ                                                                                                        | 空白 1 つ                                                                 | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、設定なしで dagre の配置を使うと連なりを描く                                          | [fixture: flowchart/subgraph-header/long-empty-title-runs-kept]                                                                                                                       |
+| [block](./block.ja.md#形)                                                                                                             | `flowchart.htmlLabels: false` を使う形のラベルの、語の間の空白 2 つ                                                                      | 空白 1 つ                                                                 | なし                                                  | 10.9.8 と 11.7.0 が、composite block の中でも、短いラベルと長いラベルの連なりを描く                                      | [fixture: block/shapes/html-labels-directive-runs-kept] [fixture: block/shapes/html-labels-frontmatter-runs-kept]                                                                     |
 | [state](./state.ja.md#ノート)                                                                                                         | `note left of%%x A`                                                                                                                      | `note left of %%x A`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                             | [fixture: state/notes/kept]                                                                                                                                                           |
 | [state](./state.ja.md#複数行の文)                                                                                                     | `accTitle:` か `accDescr:`、改行、`direction LR`                                                                                         | `accTitle: direction LR` か `accDescr: direction LR`                      | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、結合したテキストを方向文として読み、タイトルや説明なしで、その方向に図を描く | [fixture: state/multi-line-statements/next-line-direction-title] [fixture: state/multi-line-statements/next-line-direction-description]                                               |
 | [flowchart、swimlane](./flowchart.ja.md#ラベルの内側の空白)                                                                           | `A[ user@example.com ]`                                                                                                                  | `A[user@example.com]`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | flowchart: 11.7.0、11.17.2、12.0.0; swimlane: 11.16.1、11.17.2、12.0.0 が、空白のない形を拒否する                        | [fixture: flowchart/label-inner-whitespace/leading-whitespace-at-sign-kept]                                                                                                           |
@@ -280,8 +288,8 @@ ELK の配置のパッケージのどのリリースも、
 | [class](./class.ja.md#メンバーの行)                                                                                                   | `+<タブ>int x`（属性の記号の後のタブ）                                                                                                   | `+int x`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、タブを名前の一部として読む                                                                                    | [fixture: class/member-lines/visibility-tab-kept]                                                                                                                                     |
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00 %%{x}%% ,color:white`                                                                                                 | `style A fill: #f00 %%{x}%%, color: white`                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 がスタイルを違って描く                                                                                            | [fixture: class/whitespace-between-tokens/style-comma-beside-directive-kept]                                                                                                          |
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00`、U+2028、`,color:white`                                                                                              | `style A fill: #f00`、U+2028、`, color: white`                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が別の図を描く                                                                                                    | [test: class: U+2028 inside a style statement] [test: class: U+2029 inside a style statement] [test: U+2028 before the comma of a class style statement]                              |
-| [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の `<< y z >>`                                                                                                                     | `<<y z>>`                                                                 | なし                                                  | 10.9.8 から 12.3.0 がテキストと形状を違って描き、12.3.0 は Db の `annotations[0]` も変わる                               | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
-| [class](./class.ja.md#メンバーの行)                                                                                                   | `+foo(a , b) int$`                                                                                                                       | `+foo(a, b) int$`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がテキストと形状を違って描く                                                                          | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の `<< y z >>`                                                                                                                     | `<<y z>>`                                                                 | なし                                                  | 10.9.8 から 12.3.0 がテキストと形状を違って描き、12.3.0 は Db の `annotations[0]` も変わる                               | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | `+foo(a , b) int$`                                                                                                                       | `+foo(a, b) int$`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がテキストと形状を違って描く                                                                          | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.ja.md#コメント)                                                                                                       | `classDiagram accDescr {} %% c`、空白 2 つの行、`class A`                                                                                | 空白だけの行を空行にした形                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が空行にした形を拒否する                                                                              | [fixture: class/comments/whitespace-line-after-header-comment-kept]                                                                                                                   |
 | [class](./class.ja.md#メンバーの本体)                                                                                                 | `class A { }`                                                                                                                            | `class A {}`                                                              | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 がもう一方の形を拒否する                                                                                | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
 | [class](./class.ja.md#メンバーの本体)                                                                                                 | `class C:::c { }`                                                                                                                        | `class C:::c {}`                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がもう一方の形を拒否する                                                                              | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
@@ -3712,14 +3720,15 @@ mermaid.js がその連なりを描かずにテキストを描く場合に、空
 `B` は `accDescr: A B` と印字し、
 `quadrant-1 a    b` は `quadrant-1 a b` と印字します。
 対象は、すべての図種の `title` と `accDescr` と、
-次の図種が SVG のテキストとして描くテキストです。
-architecture 図、ブロック図、象限チャート、radar チャートのラベル、
-ブロック図のクラス名、flowchart の subgraph と agentflow 図の flow の題、
-class 図のメンバーと注釈、ER 図の属性の型、
-requirement 図のフィールドとクラスの並び、sequence 図のテキスト（メッセージ、
-ノート、ブロック、box、`as` の後の説明）、C4 図の引数のうち label、technology、
-type、description、Cynefin 図と ishikawa 図のリテラル、
-packet 図と Venn 図のラベル、Wardley マップのリンク、treemap の名前、
+次の図種が連なりなしで描くテキストです。
+architecture 図のグループとサービスのラベルとアイコンのテキスト、
+象限チャートと radar チャートのラベル、
+テキストに `htmlLabels` がないブロック図のラベル、ブロック図のクラス名、
+下記の例外を除く agentflow 図の flow の題、ER 図の属性の型、
+requirement 図のクラスの並び、sequence 図のテキスト（メッセージ、ノート、
+ブロック、box、`as` の後の説明）、C4 図の引数のうち label、technology、type、
+description、Cynefin 図と ishikawa 図のリテラル、packet 図の 1 ビットのラベル、
+Venn 図の `set` と `union` のラベル、Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
 `["   "]` は `[" "]` と印字します。
@@ -3729,10 +3738,8 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: pie/accessibility-lines/accessibility-inner-tab]
 [fixture: quadrant/keywords-and-texts/inner-runs-collapsed]
 [fixture: sequence/whitespace-between-tokens/values-runs-collapsed]
-[fixture: class/member-lines/runs-collapsed]
 [fixture: block/shapes/label-runs-collapsed]
 [fixture: er/attribute-spacing/tilde-word-runs-collapsed]
-[fixture: requirement/fields/value-inner-runs-collapsed]
 [fixture: radar/quotes/padding-label]
 [fixture: railroad/quotes/ebnf-empty-and-text]
 [fixture: radar/quotes/whitespace-only-labels]
@@ -3815,62 +3822,118 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: usecase/labels/label-interior-kept] [fixture: class/labels/spaced]
   [fixture: flowchart/label-inner-whitespace/long-label-run-kept]
 
-- flowchart の subgraph と agentflow 図の `flow` の題のうち、
-  mermaid.js が subgraph の幅つきで描いて折り返すもの。
+- class のメンバーの属性名、メソッド名、引数と、
+  requirement と element のフィールドの値。
+  対象にする一部の版が、テキストを折り返すと連なりを描くので、
+  どの長さでも連なりを残します。
+  フォーマッターは、折り返す幅を知らないからです。
+  class のメンバーは、
+  設定なしでは 11.7.0 と 11.17.2 が長いテキストの連なりを描き、
+  `flowchart.htmlLabels: false` では 10.9.8、11.7.0、
+  11.17.2 が長いテキストの連なりを描きます。
+  この設定の 10.9.8 は短いテキストの連なりも描きます。
+  requirement と element のフィールドの値は、設定なしでも、
+  `flowchart.htmlLabels: false` でも、10.9.8、11.7.0、
+  11.17.2 が長いテキストの連なりを描きます。
+  引用符で囲んだ値の先頭の連なりも同じで、
+  末尾の連なりは 11.7.0 と 11.17.2 が描きます。
+  メンバーの可視性記号の後の空白は、空白 1 つで印字します。
+  メソッドの記号の後の連なりは、対象にするどの版も描きません。
+  属性の記号の後の連なりを描くのは `flowchart.htmlLabels: false` の 10.9.8
+  だけなので、`htmlLabels` と書く図では、そこを残します。
+
+  [fixture: class/member-lines/long-attribute-runs-kept]
+  [fixture: class/member-lines/long-method-runs-kept]
+  [fixture: requirement/fields/long-text-runs-kept]
+  [fixture: requirement/fields/long-element-type-runs-kept]
+  [fixture: requirement/fields/string-value-end-runs-kept]
+  [fixture: class/member-lines/visibility-tab-kept]
+  [fixture: class/member-lines/html-labels-mark-run-attribute-kept]
+
+- flowchart の subgraph の題（題になる名前を含みます）の、語の間の連なり。
+  対象にする一部の版が、題を折り返すと連なりを描くので、どの長さでも残します。
+  メンバーのある subgraph では、設定なしの 11.7.0 が長い題の連なりを描きます。
+  `flowchart.htmlLabels: false` の 10.9.8 は、ELK レンダラーでも、
+  短い題と長い題の連なりを描きます。
+  空の subgraph では、設定なしで dagre の配置を使う 11.7.0、11.17.2、12.0.0、
+  12.3.0 が長い題の連なりを描きます。
+  題の端の連なりは、その設定でも、対象にするどの版も空白 1 つと同じに描くので、
+  空白 1 つで印字します。
+  Markdown の題、データブロックがある subgraph の題、
+  `swimlane` と書く図のすべての題は、書かれたまま残します。
+
+  [fixture: flowchart/subgraph-header/long-title-with-member-runs-kept]
+  [fixture: flowchart/subgraph-header/long-empty-title-runs-kept]
+  [fixture: flowchart/whitespace-between-tokens/subgraph-name-runs-kept]
+  [fixture: flowchart/whitespace-between-tokens/subgraph-quoted-name-runs-kept]
+  [fixture: flowchart/subgraph-header/title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/name-trailing-run-collapsed]
+  [fixture: flowchart/subgraph-header/markdown-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-title-runs-kept]
+  [fixture: flowchart/subgraph-header/swimlane-title-runs-kept]
+  [fixture: flowchart/subgraph-header/layout-swimlane-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-quoted-name-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-markdown-name-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-spaced-name-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-generated-id-title-runs-kept]
+  [fixture: flowchart/subgraph-header/long-markdown-title-runs-kept]
+
+- テキストのどこかに `htmlLabels` と書くブロック図の形のラベルの、
+  語の間の連なり。
+  mermaid.js がキーを大文字小文字を区別して読むので、
+  完全に一致するものを探します。
+  `flowchart.htmlLabels: false` では、10.9.8 と 11.7.0 が、
+  composite block の中でも、短いラベルと長いラベルの連なりを描きます。
+  設定は `%%{init: ...}%%`、`%%{initialize: ...}%%`、
+  フロントマターの `config:` で描きました。
+  最上位の `htmlLabels: false` は、どの結果も変えませんでした。
+  そのようなラベルの端の連なりは、どの版も描かないので、空白 1 つで印字します。
+  図のテキストの外の設定は読みません。
+
+  [fixture: block/shapes/html-labels-directive-runs-kept]
+  [fixture: block/shapes/html-labels-frontmatter-runs-kept]
+  [fixture: block/shapes/html-labels-label-end-runs-collapsed]
+
+- agentflow 図の `flow` の題のうち、
+  mermaid.js が flow の幅つきで描いて折り返すもの。
   題が Markdown 文字列の場合は、`rect` と `createContainerGroup` が、
   Markdown の題を幅つきの `createText` に渡し、
   それ以外の題は幅を渡さない `createLabel` に渡します。
   （[`rect`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters.js#L40-L50)、
   [`createContainerGroup`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters.js#L555-L564)、
   [`createLabel`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/createLabel.js#L38-L50)）。
-  subgraph にデータブロックがある場合は、`S@{ view: collapsed }` が、
-  subgraph を折り畳んだグループとして描き、
+  flow にデータブロックがある場合は、`S@{ view: collapsed }` が、
+  flow を折り畳んだグループとして描き、
   `labelHelper` が題を幅つきの `createText` に渡します。
-  flowchart の `getData` と agentflow 図の `getData` が、その形を選びます。
+  `getData` が、その形を選びます。
   （[`labelHelper`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/shapes/util.ts#L89-L104)、
-  [flowchart の `getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/flowchart/flowDb.ts#L1288-L1301)、
-  [agentflow 図の `getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1794-L1815)）。
-  図がレーンを描く場合は、ヘッダー `swimlane-beta`、
-  またはフロントマターとディレクティブに書ける設定 `layout: swimlane` で、
+  [`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1794-L1815)）。
+  図がレーンを描く場合は、
+  フロントマターとディレクティブに書ける設定 `layout: swimlane` で、
   すべてのグループの形がレーンになり、`swimlane` が幅つきで描きます。
   （[すべてのグループの形をレーンにする](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/swimlanes/helpers.ts#L174)、
   [`swimlane`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters/swimlane.js#L50-L55)）。
-  各場合で、連なりがある題とない題を描き比べると、どの場合も画素が異なりました。
-  長い markdown の題は、subgraph の名前でも、id の後の角括弧の中でも、10.9.8、
-  11.7.0、11.17.2、12.0.0、12.3.0 が、連なりのある形を違う形に描きました。
-  詳しくは
-  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-  を参照してください。
-  それ以外の題は、通常の subgraph の 9 つの場合（長い題、
-  小さい `wrappingWidth`、`htmlLabels: false`、`layout: elk`、`look: neo`、
-  入れ子の subgraph、辺、キーワード `graph`）と agentflow の `flow` で、
-  同じに描かれたので、空白 1 つで印字します。
+  この 3 種類の長い題は、どれも、12.0.0 と 12.3.0 が、
+  連なりのある形を空白 1 つの形と違う形に描きました。
+  それ以外の題は、短いものと長いもののどちらも、
+  設定なしでも `flowchart.htmlLabels: false` でも、
+  連なりの有無で同じに描かれたので、空白 1 つで印字します。
   データブロックのキーは読みません。
-  subgraph の id に書かれたブロックは、
-  どれも題を書かれたままにし（文字列で名前を書く subgraph や flow の id は、
+  flow の id に書かれたブロックは、どれも題を書かれたままにします。
+  文字列で名前を書く flow の id は、
   引用符の間の文字から両端の空白を除いたもので、
   Markdown 文字列ではバッククォートの間の文字です。
-  `subgraph "S"` も `subgraph " S "` も id は `S`）、
-  mermaid.js が空白を含む名前の subgraph に付ける `subGraph0` のような id に、
-  ブロックが書かれた場合も同じです。
-  どこかに `swimlane` を書く図は、すべての題を書かれたままにします。
+  `subGraph0` のような生成された id
+  にブロックが書かれた場合も題を書かれたままにし、
+  図のどこかに `swimlane` と書く場合は、すべての題を書かれたままにします。
   mermaid.js を使う側の設定は、テキストの外にあるので読みません。
 
-  [fixture: flowchart/subgraph-header/markdown-title-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-title-runs-kept]
-  [fixture: flowchart/subgraph-header/swimlane-title-runs-kept]
-  [fixture: flowchart/subgraph-header/layout-swimlane-title-runs-kept]
   [fixture: agentflow/containers/flow-title-runs-collapsed]
   [fixture: agentflow/containers/flow-title-collapsed-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-quoted-name-title-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-markdown-name-title-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-spaced-name-title-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-generated-id-title-runs-kept]
   [fixture: agentflow/containers/flow-quoted-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-spaced-quoted-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-markdown-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-two-part-name-title-collapsed-runs-kept]
-  [fixture: flowchart/subgraph-header/long-markdown-title-runs-kept]
 
 - `accTitle`。
   mermaid.js は SVG の `title` 要素に入れ、
@@ -3927,13 +3990,13 @@ railroad 図の文字列と特殊シーケンスです。
 | ノート                                                                                            | sequence                                                                                                                                                                                                                                                                                                                                                                              | `Note over A: A  b  %% c`                                               | `Note over A: A b %% c`                                           |
 | `loop`、`alt`、`else`、`opt`、`par`、`and`、`critical`、`option`、`break`、`rect`、`box` のラベル | sequence                                                                                                                                                                                                                                                                                                                                                                              | `loop A  b  %% c`                                                       | `loop A b %% c`                                                   |
 | `as` の後の名前                                                                                   | sequence                                                                                                                                                                                                                                                                                                                                                                              | `participant A as A  b  %% c`                                           | `participant A as A b %% c`                                       |
-| `text` のフィールド                                                                               | requirement                                                                                                                                                                                                                                                                                                                                                                           | `text: A  b  %% c`                                                      | `text: A b %% c`                                                  |
-| `type:` と `docRef:` のフィールド                                                                 | requirement                                                                                                                                                                                                                                                                                                                                                                           | `type: A  b  %% c`、`docRef: A  b  %% c`                                | `type: A b %% c`、`docRef: A b %% c`                              |
+| `text` のフィールド                                                                               | requirement                                                                                                                                                                                                                                                                                                                                                                           | `text: A  b  %% c`                                                      | `text: A  b  %% c`                                                |
+| `type:` と `docRef:` のフィールド                                                                 | requirement                                                                                                                                                                                                                                                                                                                                                                           | `type: A  b  %% c`、`docRef: A  b  %% c`                                | `type: A  b  %% c`、`docRef: A  b  %% c`                          |
 | リンクのテキスト                                                                                  | Wardley map                                                                                                                                                                                                                                                                                                                                                                           | `A -> B; A  b  %% c`                                                    | `A -> B; A b %% c`                                                |
 | `title`                                                                                           | block diagram                                                                                                                                                                                                                                                                                                                                                                         | `title A  b  %% c`                                                      | `title A b %% c`                                                  |
 | 象限のラベル、軸のラベル                                                                          | quadrant                                                                                                                                                                                                                                                                                                                                                                              | `quadrant-1 A  b  %% c`、`x-axis A  b  %% c`、`x-axis L --> A  b  %% c` | `quadrant-1 A b %% c`、`x-axis A b %% c`、`x-axis L --> A b %% c` |
-| メンバー                                                                                          | class                                                                                                                                                                                                                                                                                                                                                                                 | `+x  y  %% c`                                                           | `+x y %% c`                                                       |
-| subgraph のタイトル                                                                               | flowchart                                                                                                                                                                                                                                                                                                                                                                             | `subgraph A  b  %% c`                                                   | `subgraph A b %% c`                                               |
+| メンバー                                                                                          | class                                                                                                                                                                                                                                                                                                                                                                                 | `+x  y  %% c`                                                           | `+x  y  %% c`                                                     |
+| subgraph のタイトル                                                                               | flowchart                                                                                                                                                                                                                                                                                                                                                                             | `subgraph A  b  %% c`                                                   | `subgraph A  b  %% c`                                             |
 | リテラル                                                                                          | ishikawa                                                                                                                                                                                                                                                                                                                                                                              | `A  b  %% c`                                                            | `A b %% c`                                                        |
 | ノード                                                                                            | mindmap、treeView                                                                                                                                                                                                                                                                                                                                                                     | `A  b  %% c`                                                            | 書かれたまま                                                      |
 | カード                                                                                            | kanban                                                                                                                                                                                                                                                                                                                                                                                | `A  b  %% c`                                                            | 書かれたまま                                                      |
@@ -4037,23 +4100,24 @@ quadrant chart の象限、軸、
 軸の右端のラベルの先頭のディレクティブの後ろにあるタブ、垂直タブ、
 フォームフィードは mermaid.js が拒否するので、整形は構文エラーを報告します。
 
-| テキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b` | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b` | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | ------------- | ---------------------- | -------------------- | ----------------------- | ------------------------ |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram の `title`                                                                                                                                                                                                                                                                                                                                                           | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | 書かれたまま           | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| Wardley map と railroad diagram の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | 書かれたまま           | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%% A b`  |
-| quadrant chart の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | 書かれたまま            | `%%{init: {a;b}}%%A b`   |
-| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%%A b`  | –                      | `%%{x}%%%%{y}%%A b`  | 書かれたまま            | `%%{init: {a;b}}%%A b`   |
-| sequence diagram の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | 書かれたまま        | 書かれたまま        | 書かれたまま  | `%%{x}%%%%{y}%%A  b`   | 書かれたまま         | 書かれたまま            | `%%{init: {a;b}}%%A  b`  |
-| Venn diagram と C4 diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram、ishikawa diagram、use case diagram の `accDescr:` の行、Wardley map のリンクのテキスト、mindmap のノードのテキスト                                                                                                                                                                            | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま  | 書かれたまま           | 書かれたまま         | 書かれたまま            | 書かれたまま             |
-| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`  | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま  | 書かれたまま           | 書かれたまま         | 書かれたまま            | 書かれたまま             |
-| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | 書かれたまま  | 書かれたまま           | 書かれたまま         | 書かれたまま            | 書かれたまま             |
-| block diagram の `title`、flowchart、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram、agentflow diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル、participant の `as` の後の名前、requirement diagram の `text:`、`type:`、`docRef:`、flowchart の subgraph のタイトル | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | 書かれたまま        | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%%A b`   | `%%{x}%%A b`    | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | 書かれたまま            | `%%{init: {a;b}}%%A b`   |
-| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%% +x y` | `%%{x}%% +x y`  | `%%{x}%% +x y`  | `%%{x}%% +x y`      | `%%{x}%% +x y`      | `%%{x}%%+x y` | `%%{x}%% %%{y}%% +x y` | `%%{x}%%%%{y}%%+x y` | `%%{init: {\n}}%% +x y` | 書かれたまま             |
-| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{x}%%+x y`  | `%%{x}%%+x y`   | `%%{x}%%+x y`   | `%%{x}%%+x y`       | `%%{x}%%\u2028+x y` | `%%{x}%%+x y` | `%%{x}%%%%{y}%%+x y`   | `%%{x}%%%%{y}%%+x y` | `%%{init: {\n}}%%+x y`  | `%%{init: {a;b}}%%+x  y` |
-| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま        | 書かれたまま  | `%%{x}%%%%{y}%%A  b`   | 書かれたまま         | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
+| テキスト                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%% A  b`  | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b`  | `%%{x}%%A  b`  | `%%{x}%% %%{y}%% A  b`  | `%%{x}%%%%{y}%%A  b`  | `%%{init: {\n}}%% A  b`  | `%%{init: {a;b}}%% A  b` |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------- | --------------- | ------------------- | -------------------- | -------------- | ----------------------- | --------------------- | ------------------------ | ------------------------ |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram の `title`                                                                                                                                                                                                                                                                     | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | 書かれたまま            | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
+| Wardley map と railroad diagram の `title`                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | 書かれたまま            | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%% A b`  |
+| quadrant chart の `title`                                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | 書かれたまま             | `%%{init: {a;b}}%%A b`   |
+| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                          | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%\u00a0A b`  | 書かれたまま         | `%%{x}%%A b`   | –                       | `%%{x}%%%%{y}%%A b`   | 書かれたまま             | `%%{init: {a;b}}%%A b`   |
+| sequence diagram の `title`                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | 書かれたまま        | 書かれたまま         | 書かれたまま   | `%%{x}%%%%{y}%%A  b`    | 書かれたまま          | 書かれたまま             | `%%{init: {a;b}}%%A  b`  |
+| Venn diagram と C4 diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram、ishikawa diagram、use case diagram の `accDescr:` の行、Wardley map のリンクのテキスト、mindmap のノードのテキスト                                                                                      | 書かれたまま    | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま         | 書かれたまま   | 書かれたまま            | 書かれたまま          | 書かれたまま             | 書かれたまま             |
+| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%% A b`   | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`        | `%%{x}%%A b`   | `%%{x}%% %%{y}%% A b`   | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%% A b`   | `%%{init: {a;b}}%% A b`  |
+| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                               | 書かれたまま    | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`       | 書かれたまま   | 書かれたまま            | 書かれたまま          | 書かれたまま             | 書かれたまま             |
+| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                             | 書かれたまま    | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま         | 書かれたまま   | 書かれたまま            | 書かれたまま          | 書かれたまま             | 書かれたまま             |
+| block diagram の `title`、flowchart、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram、agentflow diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル、participant の `as` の後の名前 | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
+| requirement 図の `text:`、`type:`、`docRef:` のフィールド、flowchart の subgraph の題                                                                                                                                                                                                                                                                                                                   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | `%%{x}%%\u2028A  b`  | `%%{x}%%A  b`  | `%%{x}%%%%{y}%%A  b`    | `%%{x}%%%%{y}%%A  b`  | `%%{init: {\n}}%%A  b`   | `%%{init: {a;b}}%%A  b`  |
+| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | 書かれたまま         | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
+| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                             | `%%{x}%%A b`    | `%%{x}%%A b`    | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま         | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | 書かれたまま             | `%%{init: {a;b}}%%A b`   |
+| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                                                                          | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`      | `%%{x}%%+x  y` | `%%{x}%% %%{y}%% +x  y` | `%%{x}%%%%{y}%%+x  y` | `%%{init: {\n}}%% +x  y` | 書かれたまま             |
+| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                                                                            | `%%{x}%%+x  y`  | `%%{x}%%+x  y`  | `%%{x}%%+x  y`  | `%%{x}%%+x  y`      | `%%{x}%%\u2028+x  y` | `%%{x}%%+x  y` | `%%{x}%%%%{y}%%+x  y`   | `%%{x}%%%%{y}%%+x  y` | `%%{init: {\n}}%%+x  y`  | `%%{init: {a;b}}%%+x  y` |
+| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                                                                            | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま         | 書かれたまま   | `%%{x}%%%%{y}%%A  b`    | 書かれたまま          | `%%{init: {\n}}%%A  b`   | `%%{init: {a;b}}%%A  b`  |
 
 [test: runs after a directive at the start of the text of a pie chart]
 [test: runs after a directive at the start of the text of a radar chart]
@@ -4571,15 +4635,14 @@ Prettier は、ブロックコメントと、その後ろに立つものの間�
 そのため、ディレクティブの後ろに書かれた空白とタブは、空白 1 つに印字します。
 空白をはさんだ 2 つのディレクティブの最後の後ろでも、
 改行を含むディレクティブの後ろでも同じです。
-`%%{x}%%`、空白 2 つ、`+x  y` は `%%{x}%% +x y` と印字します。
-`%%{x}%% %%{y}%% +x  y` は `%%{x}%% %%{y}%% +x y` と印字します。
-`%%{init: {`、改行、`}}%% +x  y` は、2 行目を `}}%% +x y` と印字します。
+`%%{x}%%`、空白 2 つ、`+x  y` は `%%{x}%% +x  y` と印字します。
+`%%{x}%% %%{y}%% +x  y` は `%%{x}%% %%{y}%% +x  y` と印字します。
+`%%{init: {`、改行、`}}%% +x  y` は、2 行目を `}}%% +x  y` と印字します。
 mermaid.js は、行を読む前にディレクティブを外します。
 メンバーの行の先頭の空白は、メンバーの一部ではありません。
 そのため、ディレクティブの後ろが空白 1 つでも、いくつかでも、なくても、
 同じメンバーを読みます。
-12.3.0 の Db のメンバーは同じで、違うのは中の空白の連なりだけです。
-その連なりは、整形器が空白 1 つに印字します。
+12.3.0 の Db のメンバーは、中の空白の連なりも含めて同じです。
 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は、この 3 つの形から同じ図を描きます。
 
 [test: two spaces after a directive at the start of a member of a class diagram]
@@ -4644,16 +4707,24 @@ SVG は、生成された id とテキストノードの空白を除いて同じ
 を参照してください。
 
 mermaid.js は連なりを Db に残します。
-レンダラーは、これらのテキストを SVG の `text` 要素に入れ、
+レンダラーは、詰めるテキストを SVG の `text` 要素に入れ、
 その空白をブラウザーが詰めます。
 （[`drawText`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/svgDraw.js#L259-L303)
 など）。
 `accDescr` は `desc` 要素に入れ、アクセシブルな説明でも連なりを詰めます。
-各場合の両方のテキストを mermaid.js 12.3.0 で Chromium に描きました。
-書かれた形で 1 回、
-折り返しを見るために連なりの後に約 140 文字を足して 1 回です。
-画素は同じで、生成された id、ランダムに描かれる曲線、
-テキストノードの空白を除いた SVG も同じでした。
+mermaid.js が文字として描く詰めるテキストは、その図種で対象にするすべての版で、
+短いものと長いものの両方の形を描きました。
+設定なし、`htmlLabels: false`、`flowchart.htmlLabels: false` で描きました。
+長いテキストは両方のキーを `true` にしたものも描きました。
+sequence 図と C4 図のテキストは、`textPlacement` を `fo` と `old` にしたものと、
+折り返しを有効にしたもの（`wrap`、`sequence.wrap`、`c4.wrap`、
+`wrap:` 接頭辞）も描きました。
+画素は同じで、生成された id とテキストノードの空白を除いた SVG も同じでした。
+例外は 10.9.8 だけで、sequence 図のブロックと節のラベル、
+折り返しを有効にした sequence 図のほかのテキスト、
+`wrap` を指定した C4 図のテキストでは、書かれた形を描くとエラーで止まり、
+印字した形は描きます。
+その版は、これらの形については対象にしません。
 Chromium のアクセシビリティツリーで、`desc` が与えるアクセシブルな説明は、
 両方のテキストで同じでした。
 ブロック図と requirement 図のクラスの並び（`class="node c   d"`）と、
@@ -4678,7 +4749,17 @@ SVG の 1 つの属性のテキストが異なります。
 書かれたものと連なりだけが違うときは、書かれた方を採ります。
 両端の空白も除かれたテキストも同じです。
 （[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)）。
-ほかの文が参照する名前は一覧に含まれないので、その違いは失敗とします。
+一覧には、連なりをすべて詰める場所を含めます。
+そこでは、端の連なりだけを詰めたテキストも元に戻します。
+class のメンバー、requirement と element のフィールドの値、
+flowchart の subgraph の題、ほかの文が参照する名前は一覧に含まれないので、
+語の間の連なりの違いは失敗とします。
+class のメンバーと subgraph の題で、フォーマッターが変える端の連なりは、
+12.3.0 の Db に残りません。
+ブロック図のラベルは、テキストに `htmlLabels` がないときは連なりを詰めるので、
+一覧に残します。
+それを書くテキストが語の間の連なりを残すことは、
+出力全体を比べる fixture が確かめます。
 固定している mermaid.js の版を上げるときは、それぞれの種類の両方のテキストを、
 短いものと長いものの両方で描き直し、SVG と画素を比べてから、例外を残します。
 
@@ -7117,21 +7198,31 @@ treeView のノードの名前は、例では引用符なしが 58 回、引用�
 テキストをその印字された形で判定し、
 2 回目の整形が 1 回目の印字したものを読むようにします。
 （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
+そのため、文字の間にタブがある象限チャートの `quadrant-2 "c d"` は、
+`quadrant-2 c d` と印字し、architecture 図の `service s(server)["a b"]` は、
+`service s(server)[a b]` と印字します。
+requirement のフィールドの値と、
+語の間の連なりを残す flowchart の subgraph の題は、
+連なりを空白 1 つとして読んで判定し、連なりを残して印字します。
+対象にする版は、空白でもタブでも、短いテキストでも長いテキストでも、
+`flowchart.htmlLabels: false` の有無にかかわらず、
+これらを引用符の有無で同じに描きます。
 そのため、文字の間にタブがある requirement 図の `text: "a b"` は、
-`text: a b` と印字し、象限チャートの `quadrant-2 "c d"` と、
-architecture 図の `service s(server)["a b"]` も同じように印字します。
-`white-space` を含む図のテキストなど、書かれたまま残すテキストは、
-書かれた形で判定し、タブがあり、
+タブを残して `text: a b` と印字します。
+`white-space` を含む図のテキストは、書かれた形で判定し、タブがあり、
 角括弧のようにテキストを囲む 1 対の記号がなければ、
 引用符を残します（理由は
 [3. 綴り](./printed-form.ja.md#3-綴り)に書いています）。
 
-[fixture: requirement/fields/string-values-tabs-collapsed]
+[fixture: requirement/fields/string-values-tabs-kept]
 [fixture: requirement/fields/string-values-tabs-kept-with-white-space]
 [fixture: quadrant/quotes/strings-runs-collapsed]
 [fixture: quadrant/quotes/strings-tabs-kept-with-white-space]
 [fixture: flowchart/quotes/subgraph-names-tabs-kept-with-white-space]
 [fixture: architecture/quotes/labels-with-runs-without-quotes]
+[fixture: flowchart/quotes/subgraph-names-with-runs-without-quotes]
+[fixture: flowchart/quotes/subgraph-names-with-runs-in-swimlane-kept]
+[fixture: flowchart/quotes/subgraph-names-with-runs-and-data-block-kept]
 
 `#` か `%` が後に続く文字列は、どの図種でも引用符を残します。
 後続の文字は、文字列の後にある空白、タブ、
@@ -8405,9 +8496,9 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 セミコロンの保護があるメソッドは原文を保ちます。
 
 [fixture: class/member-lines/method-padding]
-[fixture: class/member-lines/method-values-and-classifiers-runs-collapsed]
+[fixture: class/member-lines/method-values-and-classifiers-runs-kept]
 [fixture: class/member-lines/method-trivia-and-semicolon-kept]
-[fixture: class/member-lines/runs-collapsed] [fixture: class/generic-types/kept]
+[fixture: class/member-lines/runs-kept] [fixture: class/generic-types/kept]
 
 空白だけのラベルは、行末の、`:` の後の空白を残します。
 数える版のすべてが、
@@ -9145,8 +9236,10 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 - 引用符のない名前の中の空白。
   Db が持ち、図にも描かれるので、空白 2 つの `requirement spaced  name` は、
   空白 1 つのものとは別の requirement です。
-  名前、値、クラスの両端の空白を落とし、値、クラス、
-  文字列の中の連なりは空白 1 つで印字します。
+  名前、値、クラスの両端の空白を落とします。
+  フィールドの値の中の連なりは、
+  対象にする一部の版がテキストを折り返すと描くので残し、
+  クラスの並びの中の連なりは空白 1 つで印字します。
   （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
   requirement のフィールドのコロンの後を空白 1 つにし、
   引用符のない値とクラス行の末尾の空白とタブを除き、
@@ -9155,10 +9248,10 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
   並んで続く値に与える形です。
   Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-  値、クラス、文字列の単語間の連なりは、空白 1 つにします。
+  クラスの並びの単語間の連なりは、空白 1 つにします。
 
   [fixture: requirement/names/inner-whitespace-kept]
-  [fixture: requirement/fields/value-inner-runs-collapsed]
+  [fixture: requirement/fields/value-inner-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
 
 - 引用符のない名前や値の後ろの `#` と `%`。

@@ -27,6 +27,8 @@ import {
   c4ArgumentFields,
   c4NamedTextFields,
   c4TextFields,
+  endTextSlots,
+  keptTextSlots,
   textSlots,
 } from "./text-slots.ts"
 
@@ -161,6 +163,19 @@ export function collapseLabelRuns(label: string, bracketed: boolean): string {
 }
 
 /**
+ * The text with each run of spaces and tabs at its ends, inside its outer
+ * quotes if it has them, replaced by one space. The runs between its words stay:
+ * mermaid.js draws them, at least when the text wraps, but not the ones at the
+ * ends of these texts (docs/compatibility.md, Runs of whitespace in a text that
+ * are drawn the same).
+ */
+function collapseEndRuns(text: string): string {
+  const characters = [...text]
+  const [from, to] = findWords(characters, false)
+  return replaceRuns(characters, (start, end) => start > from && end < to)
+}
+
+/**
  * The atom of a text with its runs of spaces and tabs printed as one space,
  * or the atom itself where it has none, or where the text is nothing but
  * spaces and tabs, or where the text stays as written (see
@@ -169,7 +184,8 @@ export function collapseLabelRuns(label: string, bracketed: boolean): string {
  * planned layout keeps it, with the runs of its text printed as one space.
  * `label` tells that the atom is the label of a group, a service, or an edge of
  * an architecture diagram, with its brackets, whose words are drawn one by one
- * (see `collapseLabelRuns`).
+ * (see `collapseLabelRuns`). `ends` tells that only the runs at the ends of the
+ * text are printed as one space (see `collapseEndRuns`).
  */
 export function collapsedRunsAtom(
   source: Source,
@@ -177,6 +193,7 @@ export function collapsedRunsAtom(
   options: {
     readonly printsBlankAsOne?: boolean
     readonly label?: boolean
+    readonly ends?: boolean
   } = {},
 ): Atom {
   const text = writtenWithRespellings(source, atom.start, atom.end)
@@ -188,11 +205,10 @@ export function collapsedRunsAtom(
       : atom
   }
   if (staysAsWritten(source, atom.start, atom.end)) return atom
+  const collapse = options.ends === true ? collapseEndRuns : collapseRuns
   const doc = collapseDoc(
     atom.doc ?? text,
-    options.label === true
-      ? (part) => collapseLabelRuns(part, true)
-      : collapseRuns,
+    options.label === true ? (part) => collapseLabelRuns(part, true) : collapse,
   )
   return doc === (atom.doc ?? text) ? atom : { ...atom, doc }
 }
@@ -289,6 +305,13 @@ interface FoundText {
    * draws word by word.
    */
   readonly label?: boolean
+  /**
+   * Which of its runs stay although the text is not written as it is: those
+   * between its words, so that only the runs at the ends are printed as one
+   * space (`"between words"`), or all of them (`"all"`). Without it, each run
+   * is printed as one space.
+   */
+  readonly keeps?: "between words" | "all"
 }
 
 interface Texts {
@@ -304,14 +327,16 @@ interface Texts {
    * runs of spaces and tabs between words may stay (see `collapseLabelRuns`).
    */
   readonly labels: ReadonlySet<number>
+  /** The `keeps` of the texts that keep runs, by the starts of their ranges. */
+  readonly keeps: ReadonlyMap<number, "between words" | "all">
 }
 
 const textsOfSource = new WeakMap<Source, Texts>()
 
 /**
- * The texts of the tree that `textSlots` and `blankTextSlots` list: of two
- * nested texts, the outer one, and none over several lines, whose lines keep
- * their columns.
+ * The texts of the tree that `textSlots`, `blankTextSlots`, `endTextSlots`, and
+ * `keptTextSlots` list: of two nested texts, the outer one, and none over
+ * several lines, whose lines keep their columns.
  */
 function findTexts(source: Source): Texts {
   let texts = textsOfSource.get(source)
@@ -322,7 +347,8 @@ function findTexts(source: Source): Texts {
     const ranges: Range[] = []
     const blanks = new Set<number>()
     const labels = new Set<number>()
-    for (const { range, blank, label } of found) {
+    const keeps = new Map<number, "between words" | "all">()
+    for (const { range, blank, label, keeps: kept } of found) {
       if (
         (ranges.length === 0 || range[0] >= ranges[ranges.length - 1][1]) &&
         !source.text.slice(range[0], range[1]).includes("\n")
@@ -330,9 +356,10 @@ function findTexts(source: Source): Texts {
         ranges.push(range)
         if (blank) blanks.add(range[0])
         if (label === true) labels.add(range[0])
+        if (kept !== undefined) keeps.set(range[0], kept)
       }
     }
-    texts = { ranges, blanks, labels }
+    texts = { ranges, blanks, labels, keeps }
     textsOfSource.set(source, texts)
   }
   return texts
@@ -435,7 +462,9 @@ function collectDataIds(source: Source, node: Node, ids: Set<string>): void {
  * markdown string, of a subgraph with no data block, in a diagram that does not
  * name `swimlane`. The three others, a markdown title, a collapsed group, and a
  * lane, pass the width of the subgraph to `createText`, which wraps the title
- * and draws its runs there.
+ * and draws its runs there. The title of a subgraph of a flowchart keeps the
+ * runs between its words in every case: some versions that count draw them once
+ * the title wraps.
  */
 function collectSubgraphTexts(
   source: Source,
@@ -453,7 +482,12 @@ function collectSubgraphTexts(
   if (node.name !== null && facts.dataIds.has(subgraphId(source, node.name))) {
     return
   }
-  found.push({ range: title.range, blank: false })
+  found.push({
+    range: title.range,
+    blank: false,
+    keeps:
+      node.type === "FlowchartSubgraphStatement" ? "between words" : undefined,
+  })
 }
 
 /**
@@ -477,6 +511,26 @@ function subgraphId(
     : textRead(source, ...name.range).trim()
 }
 
+/**
+ * The fields of `node` whose runs are all printed as one space, and those of
+ * which only the runs at the ends are. A diagram that names `htmlLabels`, a key
+ * that mermaid.js reads in this case only, can make it draw the runs between the
+ * words of a block label and the whitespace after the visibility mark of a class
+ * attribute (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same).
+ */
+function findSlots(
+  source: Source,
+  node: Node,
+): { all: readonly string[]; ends: readonly string[] } {
+  const all = textSlots[node.type] ?? []
+  const ends = endTextSlots[node.type] ?? []
+  if (!source.text.includes("htmlLabels")) return { all, ends }
+  if (node.type === "BlockShape") return { all: [], ends: all }
+  if (node.type === "ClassAttribute") return { all, ends: [] }
+  return { all, ends }
+}
+
 /** Records the ranges of the texts below `node` in the fields of the slots. */
 function collectTexts(source: Source, node: Node, found: FoundText[]): void {
   if (
@@ -492,19 +546,28 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
   ) {
     collectC4Texts(node, found)
   }
-  const fields = textSlots[node.type] ?? []
+  const { all, ends } = findSlots(source, node)
+  const keptFields = keptTextSlots[node.type] ?? []
   const blankFields = blankTextSlots[node.type] ?? []
   for (const key of visitorKeys[node.type]) {
     const value = (node as unknown as Record<string, unknown>)[key]
     for (const child of Array.isArray(value) ? value : [value]) {
       if (child === null || child === undefined) continue
       const item = child as Node
-      if (fields.includes(key))
+      if (all.includes(key))
         found.push({
           range: item.range,
           blank: false,
           label: item.type === "ArchitectureLabel",
         })
+      else if (ends.includes(key))
+        found.push({
+          range: item.range,
+          blank: false,
+          keeps: "between words",
+        })
+      else if (keptFields.includes(key))
+        found.push({ range: item.range, blank: false, keeps: "all" })
       else if (blankFields.includes(key))
         found.push({ range: item.range, blank: true })
       collectTexts(source, item, found)
@@ -513,25 +576,33 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
 }
 
 /**
- * Whether the printer writes the runs of spaces and tabs of the text at
- * `[start, end)` as one space: the text lies in a text of `textSlots`, or of
- * the C4 and subgraph texts, and does not stay as written (see
- * `staysAsWritten`). A text of `blankTextSlots` keeps its inner runs. A
- * decision about the text, such as whether it is read the same without quotes,
- * is about the text as it is printed.
+ * What a decision about the text at `[start, end)` reads, such as whether it is
+ * read the same without quotes, and what is then printed of its runs of spaces
+ * and tabs:
+ *
+ * - `"collapsed"`: the text lies in a text of `textSlots`, or of the C4 and
+ *   agentflow texts, so each run is read and printed as one space.
+ * - `"kept"`: it lies in a text that keeps runs (`FoundText.keeps`), so each run
+ *   is read as one space, as mermaid.js reads the text the same with and without
+ *   quotes whatever its runs are, and is printed as it is written.
+ * - `"written"`: any other text, one of `blankTextSlots`, and one that stays as
+ *   written (see `staysAsWritten`) are read as written.
  */
-export function printsRunsAsOne(
+export function findRunsForm(
   source: Source,
   start: number,
   end: number,
-): boolean {
-  const { ranges, blanks } = findTexts(source)
+): "collapsed" | "kept" | "written" {
+  const { ranges, blanks, keeps } = findTexts(source)
   const text = findCoveringRange(ranges, start, end)
-  return (
-    text !== undefined &&
-    !blanks.has(text[0]) &&
-    !staysAsWritten(source, start, end)
-  )
+  if (
+    text === undefined ||
+    blanks.has(text[0]) ||
+    staysAsWritten(source, start, end)
+  ) {
+    return "written"
+  }
+  return keeps.has(text[0]) ? "kept" : "collapsed"
 }
 
 /**
@@ -543,15 +614,16 @@ export function collapseTextAtoms(
   source: Source,
   atoms: readonly Atom[],
 ): readonly Atom[] {
-  const { ranges, blanks, labels } = findTexts(source)
+  const { ranges, blanks, labels, keeps } = findTexts(source)
   if (ranges.length === 0) return atoms
   return atoms.map((atom) => {
     const text = findCoveringRange(ranges, atom.start, atom.end)
-    return text === undefined
+    return text === undefined || keeps.get(text[0]) === "all"
       ? atom
       : collapsedRunsAtom(source, atom, {
           printsBlankAsOne: blanks.has(text[0]),
           label: labels.has(text[0]),
+          ends: keeps.get(text[0]) === "between words",
         })
   })
 }

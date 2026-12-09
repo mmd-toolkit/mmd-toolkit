@@ -1103,13 +1103,14 @@ specification before a comment with a semicolon that ends the label of a vertex]
 [test: agentflow: a run of different whitespace characters before a comment that
 ends the label of a vertex or of an edge] [fixture: labels/entity-kept]
 
-Flow/connector heading titles follow
-[Subgraph header](./flowchart.md#subgraph-header) instead: drop the whitespace
-inside their brackets, including `[ T ]`, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for parentheses
-and square brackets (Prettier prints `f( a )` as `f(a);`).
+The padding inside the brackets of a flow/connector heading title follows
+[Subgraph header](./flowchart.md#subgraph-header): drop it, including `[ T ]`,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
+parentheses and square brackets (Prettier prints `f( a )` as `f(a);`).
 
 [fixture: names-and-headings/name-heading-touches-title]
+
+Runs inside a flow title follow [Containers](#containers).
 
 Input (escaped): `"agentflow-beta TB\nA[text]"`.
 

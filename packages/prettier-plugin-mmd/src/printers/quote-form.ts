@@ -42,11 +42,7 @@ import {
   textRead,
 } from "./source.ts"
 import { c4ArgumentFields, c4NameFields, c4TextFields } from "./text-slots.ts"
-import {
-  collapseLabelRuns,
-  collapseRuns,
-  printsRunsAsOne,
-} from "./text-runs.ts"
+import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
@@ -1674,13 +1670,15 @@ function respell(
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,
   // and the second formatting reads the text that the first one wrote.
-  const printed = rule.text(
-    printsRunsAsOne(source, item.range[0], item.range[1])
-      ? item.type === "ArchitectureLabel"
+  const runs = findRunsForm(source, item.range[0], item.range[1])
+  const read = rule.text(
+    runs === "written"
+      ? text
+      : item.type === "ArchitectureLabel"
         ? collapseLabelRuns(text, false)
-        : collapseRuns(text)
-      : text,
+        : collapseRuns(text),
   )
+  const printed = runs === "kept" && read !== undefined ? text : read
   // What follows is the first character after blanks and removed text,
   // including the terminal whitespace taken by an unclosed directive.
   const textEnd = rule.wrapped === undefined ? stringEnd : end

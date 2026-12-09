@@ -1153,13 +1153,15 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: agentflow: every whitespace character of the specification before a comment with a semicolon that ends the label of a vertex]
 [test: agentflow: a run of different whitespace characters before a comment that ends the label of a vertex or of an edge]
 
-flow/connectorの見出しのタイトルは、
+flow/connector の見出しのタイトルの角括弧の内側の余白は、
 [subgraph のヘッダー](./flowchart.ja.md#subgraph-のヘッダー)に従います。
 `[ T ]`を含め括弧の内側の空白を落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 丸括弧と角括弧に与える形です（Prettier は `f( a )` を `f(a);` と印字します）。
 
 [fixture: names-and-headings/name-heading-touches-title]
+
+flow のタイトルの内部の連なりは、[Containers](#containers) に従います。
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA[text]"`。
 

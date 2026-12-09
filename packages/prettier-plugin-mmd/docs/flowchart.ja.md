@@ -995,18 +995,25 @@ mermaid.js には、接しているときだけ読むトークンがあります
 [corpus fixture: flowchart/gram-data-shape-known]
 [corpus fixture: flowchart/gram-data-space-before]
 
-subgraph の名前（タイトルになる）の中の空白とタブの連なりは、
-mermaid.js がタイトルを幅なしで描くときは空白 1 つにして印字し、
-タイトルを折り返すときは書かれたまま残します。
-Markdown 文字列、
+subgraph のタイトルと、タイトルになる名前は、
+語の間の空白とタブの連なりを残します。
+対象にする版の mermaid.js の一部は、長いタイトルを折り返すと連なりを描き、
+フォーマッターは折り返す幅を知らないためです。
+空の subgraph でも同じです。
+タイトルの端の連なりは、対象にするどの版も空白 1 つと同じに描くので、
+空白 1 つにして印字します。
+ただし Markdown 文字列、
 データブロックがある subgraph（文字列で名前を書く subgraph の id は、
 引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
-`subgraph "S"` と `subgraph " S "` の id は `S`）、
-`swimlane` を書く図ではタイトルを折り返します。
+`subgraph "S"` と `subgraph " S "` の id は `S`）、`swimlane` を書く図では、
+書かれたまま残します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 
-[fixture: whitespace-between-tokens/subgraph-name-runs-collapsed]
+[fixture: subgraph-header/long-title-with-member-runs-kept]
+[fixture: subgraph-header/title-end-runs-collapsed]
+[fixture: subgraph-header/long-empty-title-runs-kept]
+[fixture: whitespace-between-tokens/subgraph-name-runs-kept]
 [fixture: subgraph-header/markdown-title-runs-kept]
 [fixture: subgraph-header/collapsed-title-runs-kept]
 [fixture: flowchart/subgraph-header/id-directive-in-data-target-kept]
@@ -1268,7 +1275,7 @@ U+2028 と U+2029 は、その場所に残します。
 書かれたまま残します（[方向](#方向)を参照）。
 
 [fixture: whitespace-between-tokens/class-def-and-link-style-spaced]
-[fixture: whitespace-between-tokens/subgraph-quoted-name-runs-collapsed]
+[fixture: whitespace-between-tokens/subgraph-quoted-name-runs-kept]
 
 `style`・`classDef`・`linkStyle` の文では、最初のスタイルの前の空白は、
 mermaid.js の文の規則が読むものなので、空白 1 つにします。
@@ -1418,7 +1425,7 @@ flowchart LR
 ```
 
 入力
-([whitespace-between-tokens/subgraph-name-runs-collapsed-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-collapsed-input.mmd)):
+([whitespace-between-tokens/subgraph-name-runs-kept-input.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-kept-input.mmd)):
 
 ```mmd
 flowchart LR
@@ -1428,11 +1435,11 @@ flowchart LR
 ```
 
 出力
-([whitespace-between-tokens/subgraph-name-runs-collapsed-output.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-collapsed-output.mmd)):
+([whitespace-between-tokens/subgraph-name-runs-kept-output.mmd](../tests/fixtures/flowchart/whitespace-between-tokens/subgraph-name-runs-kept-output.mmd)):
 
 ```mmd
 flowchart LR
-  subgraph a b
+  subgraph a   b
     A
   end
 ```
@@ -4244,6 +4251,20 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 先頭か末尾に `-` があるか、2 つ続く名前（`"-a"`、`"a-"`、`"a--b"`）、
 `.` や ASCII 以外の文字を含む名前と、markdown 文字列は書かれたままにします。
 
+名前の語の間、または角括弧の題の語の間の、より長い空白とタブの連なりは、
+ここでは空白 1 つとして数え、書かれたまま残します。
+`subgraph "a  b"` は `subgraph a  b` と印字します。
+対象にする版の mermaid.js は、どちらの形も同じに描きます。
+題の連なりを書かれたままのテキストとして丸ごと残す場合（`swimlane` か
+`white-space` を書く図と、データブロックがある subgraph）は、
+そのような連なりのある名前と、タブのある角括弧の題は引用符を保ちます。
+
+[fixture: quotes/subgraph-names-with-runs-without-quotes]
+[fixture: whitespace-between-tokens/subgraph-quoted-name-runs-kept]
+[fixture: quotes/subgraph-names-with-runs-in-swimlane-kept]
+[fixture: quotes/subgraph-names-tabs-kept-with-white-space]
+[fixture: quotes/subgraph-names-with-runs-and-data-block-kept]
+
 flowchart の名前 `"-a"` と `"direction"`、
 swimlane 図の名前 `"-S"` と `"direction"` は、
 [規則 3](./printed-form.ja.md#3-綴り)の修正により引用符を残します。
@@ -4291,7 +4312,6 @@ mermaid.js はどちらの形も同じ名前として読みます。
 [fixture: quotes/subgraph-names-that-need-quotes]
 [fixture: quotes/subgraph-names-that-look-like-keywords]
 [fixture: quotes/subgraph-names-next-to-a-direction-line]
-[fixture: quotes/subgraph-names-with-runs-without-quotes]
 [fixture: quotes/subgraph-names-before-a-comment]
 [fixture: quotes/subgraph-names-with-dots]
 [fixture: quotes/swimlane-names-with-dots]
