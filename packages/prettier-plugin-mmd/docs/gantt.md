@@ -1850,10 +1850,11 @@ kept as written.
 
 A comment after a statement, or after the header, stays on the line. Where
 whitespace was written, it becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches stays touching, since
-mermaid.js reads a comment that touches its statement differently.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
+touching, since mermaid.js reads a comment that touches its statement
+differently.
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-keyword-statement] [fixture:
@@ -2181,7 +2182,7 @@ are printed as on a line after a line feed: with one space between them where
 the source has whitespace there, and none where it has none. Prettier prints
 `/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where whitespace was written.
+between the directive and the comment where spaces or tabs were written.
 
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a
 comment at the end of the text] [test: gantt: a percent comment line, U+2028, a

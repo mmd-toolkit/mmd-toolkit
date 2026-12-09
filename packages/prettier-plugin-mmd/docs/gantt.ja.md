@@ -1905,7 +1905,7 @@ mermaid.js は、その `%%{` を、前の空白が 1 文字か、
 文やヘッダーの後ろのコメントは、その行に残します。
 空白が書かれていれば空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接するコメントは接したままにします。
 文に接するコメントを mermaid.js が別に読むことがあるためです。
@@ -2248,7 +2248,8 @@ U+2028 と U+2029 は空白やタブではなくテキストの文字なので�
 なければ空白を置きません。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-ディレクティブとコメントの間に空白が書かれている所を、空白 1 つにします。
+ディレクティブとコメントの間に空白かタブが書かれている所を、
+空白 1 つにします。
 
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment at the end of the text]
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment]

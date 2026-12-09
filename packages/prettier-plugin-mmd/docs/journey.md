@@ -1357,7 +1357,7 @@ line are printed as on a line after a line feed: with one space between them
 where the source has whitespace there, and none where it has none. Prettier
 prints `/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where whitespace was written.
+between the directive and the comment where spaces or tabs were written.
 
 [test: journey: a hash comment line, U+2028, a directive, two spaces, a comment,
 and a line of whitespace only after it] [test: journey: a hash comment line,

@@ -1091,12 +1091,12 @@ comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
 
 A comment after a statement stays on the line of the statement. Where whitespace
 was written, it becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches stays touching, since
-mermaid.js reads a `%%` that touches a unit of one character together with that
-character (the known divergence `comment-takes-character`): `title T%% c` is
-rejected, and `title A B%% c` has the title `A`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
+touching, since mermaid.js reads a `%%` that touches a unit of one character
+together with that character (the known divergence `comment-takes-character`):
+`title T%% c` is rejected, and `title A B%% c` has the title `A`.
 
 [fixture: comments/comment-after-a-statement-spaced] [fixture:
 comments/comment-after-a-statement-touching] [fixture:
@@ -1277,11 +1277,12 @@ end of the text]
 A line of only a `;` ends at a U+2028 or U+2029, and the text after the
 character is a line of its own. A directive and a comment on that line are
 printed as on a line after a line feed, with one space between them where the
-source has whitespace there. The space between the directive and the following
-comment follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
-Prettier prints JavaScript `x = a; /*c*/  /*d*/` as `x = a; /*c*/ /*d*/`, and
-CSS uses the same single space between the comments. The `;` is dropped, as on a
-line of its own. A standalone `;` follows
+source has whitespace there. For spaces and tabs, the space between the
+directive and the following comment follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
+JavaScript `x = a; /*c*/  /*d*/` as `x = a; /*c*/ /*d*/`, and CSS uses the same
+single space between the comments. The `;` is dropped, as on a line of its own.
+A standalone `;` follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [flowchart](./flowchart.md#semicolons) drops it too.
 

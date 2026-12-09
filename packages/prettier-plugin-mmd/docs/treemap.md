@@ -552,10 +552,11 @@ whitespace at the end. That character ends the last style, and the form feeds
 beside it stay: the spaces and tabs after the last such character are dropped as
 at the end of any style, and a run of them before it is one space. Before a `%%`
 comment on the same line, a run of spaces, tabs, and form feeds is printed as
-one space under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-which gives one space before a comment that stands after something on its line,
-as Prettier prints `x = 1;   // c` as `x = 1; // c` (see
+one space (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
+for spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [test: leaves out a form feed at the end of a style that CSS reads as
 whitespace] [test: keeps a form feed beside a character that CSS does not read
@@ -936,9 +937,9 @@ The one whitespace character after the keyword is part of the keyword to
 mermaid.js, so a title with no text ends at its keyword, and that character is a
 gap of the line like the whitespace after a title with text.
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: title/bare-title-directive-one-space] [fixture:
 title/bare-title-directive-spaces] [fixture: title/bare-title-directive-tab]

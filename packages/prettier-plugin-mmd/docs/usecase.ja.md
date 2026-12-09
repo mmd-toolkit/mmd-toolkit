@@ -1569,7 +1569,8 @@ usecase-beta
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-ディレクティブとコメントの間に空白が書かれていれば空白 1 つにします。
+ディレクティブとコメントの間に空白かタブが書かれていれば、
+空白 1 つにします。
 
 [test: usecase: an accTitle line, U+2028, a directive, two spaces, and a comment]
 [test: usecase: an accTitle line, U+2028 right after the text, a directive, two spaces, and a comment]

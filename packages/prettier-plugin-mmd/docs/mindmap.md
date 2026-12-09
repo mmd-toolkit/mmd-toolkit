@@ -814,10 +814,10 @@ directive included: `a`, `%%{x}%%`, U+3000, and two spaces are not changed, and
 neither is `a`, two spaces, `%%{x}%%`, two spaces, `%% c`, and two spaces. After
 a shape, a run before a directive becomes one space, for the same reason. A run
 before a comment after the last directive becomes one space too.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is printed
-`a[t] %%{x}%% %% c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is
+printed `a[t] %%{x}%% %% c`.
 
 A comment that touches the last directive stays touching. `a[t] %%{x}%%%% c` is
 not changed.

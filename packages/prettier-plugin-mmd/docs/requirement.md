@@ -1756,10 +1756,10 @@ gives.
 A comment after the header, after the `{` or the `}` of a body, after a field
 whose value is a keyword or a string, and after a name or a class that is a
 string stays on the line. Where whitespace was written, it becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches the preceding text
-stays touching.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
+preceding text stays touching.
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-whitespace-run] [fixture: comments/after-opening-brace]
@@ -2197,8 +2197,9 @@ line]
 A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
 text after the character is a line of its own. A directive and a comment on that
 line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. The one space
-follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
+where the source has whitespace there, and none where it has none. For spaces
+and tabs, the one space follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). A directive that is not closed keeps the line as written.
 
 [test: requirement: a hash comment line with an ignored semicolon, U+2028, a

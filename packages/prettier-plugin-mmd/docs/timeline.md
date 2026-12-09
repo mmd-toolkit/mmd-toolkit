@@ -1606,11 +1606,12 @@ gives.
 A comment after the header or a direction, after the `}` of an accessibility
 block, or after a period stays on the line. Where whitespace was written, it
 becomes one space, except after a period.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches the preceding text
-stays touching. After a period, the whitespace before the `#` is part of the
-period, and stays as it is (see [Periods and events](#periods-and-events)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
+preceding text stays touching. After a period, the whitespace before the `#` is
+part of the period, and stays as it is (see
+[Periods and events](#periods-and-events)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
@@ -1928,11 +1929,11 @@ line are printed as on a line after a line feed: with one space between them
 where the source has whitespace there, and none where it has none. Prettier
 prints `/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where whitespace was written. Two comment
-lines on the next lines with no empty line between keep the line as written. The
-line stays as written because splitting it changes the drawing: `# c`, U+2028,
-`%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on lines of their
-own as
+between the directive and the comment where spaces or tabs were written. Two
+comment lines on the next lines with no empty line between keep the line as
+written. The line stays as written because splitting it changes the drawing:
+`# c`, U+2028, `%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on
+lines of their own as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 gives, are drawn differently in every version that counts.
 

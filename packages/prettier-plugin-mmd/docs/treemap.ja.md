@@ -562,11 +562,11 @@ CSS が空白として読まない文字があるときは別です。
 その前の空白とタブの連なりは空白 1 つで印字します。
 同じ行の `%%` コメントの前の空白、タブ、改ページの連続は、
 空白 1 つで印字します。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字するように、
-[規則 1](./printed-form.ja.md#1-記号の横の空白) が、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
+Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [test: leaves out a form feed at the end of a style that CSS reads as whitespace]
 [test: keeps a form feed beside a character that CSS does not read as whitespace at the end of the classDef of a treemap]
@@ -985,7 +985,7 @@ title は `"A":1` になり、leaf はありません。
 テキストのない title はキーワードで終わります。
 その 1 文字は、テキストのある title の後の空白と同じく、行の隙間です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: title/bare-title-directive-one-space]

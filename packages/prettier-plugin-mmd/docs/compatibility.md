@@ -1171,11 +1171,10 @@ directive]
 A run of spaces, tabs, and form feeds between the last style and a `%%` comment
 on the same line is printed as one space in flowchart, swimlane, block, and
 treemap diagrams, in the `style` of a class diagram, and in the `classDef` of a
-state diagram, unless the line stays as written for another reason. A form feed
-is whitespace in CSS, so it takes the same form as a run of spaces and tabs
-there. The `classDef` of a class diagram and the `style` of a state diagram keep
-the form feed: 10.9.8 has no such statement there and draws the text as the
-words of another statement, which a form feed and a space tell apart.
+state diagram, unless the line stays as written for another reason. The
+`classDef` of a class diagram and the `style` of a state diagram keep the form
+feed: 10.9.8 has no such statement there and draws the text as the words of
+another statement, which a form feed and a space tell apart.
 
 [test: prints a form feed before a comment as one space] [test: keeps a form
 feed before a comment where a version that counts reads the text as words]
