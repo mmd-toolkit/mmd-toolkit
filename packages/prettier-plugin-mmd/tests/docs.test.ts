@@ -660,11 +660,13 @@ const versionTables = [
     document: "docs/compatibility.md",
     counted: "## Versions of mermaid.js that count",
     kept: "## Forms kept for versions of mermaid.js that count",
+    every: "every version that counts",
   },
   {
     document: "docs/compatibility.ja.md",
     counted: "## 対象にする mermaid.js の版",
     kept: "## 対象にする版の mermaid.js のために残す形",
+    every: "対象の全版",
   },
 ]
 
@@ -788,6 +790,27 @@ function countedDiagramsIn(text: string): string[] {
     default:
       return diagramNamesIn(text)
   }
+}
+
+/**
+ * The parts of a cell of the versions of a row of forms kept, which `;`
+ * separates, each with the diagram types that it is about: the one that it
+ * names before a `:`, or those of the row.
+ */
+function neededParts(
+  needed: string,
+  diagrams: readonly string[],
+): { text: string; scoped: string | undefined; diagrams: readonly string[] }[] {
+  return needed.split(";").map((text) => {
+    const scoped = everyCountedDiagram().find((diagram) =>
+      text.trimStart().startsWith(`${diagram}:`),
+    )
+    return {
+      text,
+      scoped,
+      diagrams: scoped === undefined ? diagrams : [scoped],
+    }
+  })
 }
 
 /** The rows of the table in the section that starts at the heading. */
@@ -928,30 +951,50 @@ describe("the table of forms kept for versions of mermaid.js that count", () => 
         expect
           .soft(named.length, `${document}: the row ${row} names no version`)
           .toBeGreaterThan(0)
-        for (const part of needed.split(";")) {
-          const scopedDiagram = countedVersionGroups
-            .flatMap((group) => group.diagrams)
-            .find((diagram) => part.trimStart().startsWith(`${diagram}:`))
-          const partDiagrams =
-            scopedDiagram === undefined ? diagrams : [scopedDiagram]
-          if (scopedDiagram !== undefined) {
-            expect
-              .soft(diagrams, `${document}: ${row}`)
-              .toContain(scopedDiagram)
+        for (const part of neededParts(needed, diagrams)) {
+          if (part.scoped !== undefined) {
+            expect.soft(diagrams, `${document}: ${row}`).toContain(part.scoped)
           }
-          const versions = countedVersionGroups
-            .filter((group) =>
-              group.diagrams.some((diagram) => partDiagrams.includes(diagram)),
-            )
-            .flatMap((group) => group.versions)
-          for (const version of versionsIn(part)) {
+          const versions = part.diagrams.flatMap(countedVersionsOf)
+          for (const version of versionsIn(part.text)) {
             expect
               .soft(
                 versions,
-                `${document}: ${row} names ${version}, which does not count for ${partDiagrams.join(", ")}: delete the row, or the name if another version in the row counts for that diagram type`,
+                `${document}: ${row} names ${version}, which does not count for ${part.diagrams.join(", ")}: delete the name if the row names another version that counts for that diagram type; otherwise draw the two forms of the row in every version that counts for it before the rule is taken out, and change the reason in the section that the row links to (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
               )
               .toContain(version)
           }
+        }
+      }
+    },
+  )
+
+  it.each(versionTables)(
+    "names every version that counts where a row says so, in $document",
+    async ({ document, kept, every }) => {
+      const text = await readFile(new URL(document, packageRoot), "utf8")
+      const rows = tableRowsOf(text.split("\n"), kept)
+      expect(
+        rows.some((cells) => cells[NEEDED_BY_COLUMN]?.includes(every)),
+        `${document}: no row says ${every}`,
+      ).toBe(true)
+      for (const [index, cells] of rows.entries()) {
+        const row = `row ${index + 1} (${cells[0]}: ${cells[1]})`
+        const link = cells[0] ?? ""
+        const diagrams = keptDiagramsIn(link.slice(1, link.indexOf("](")))
+        const parts = neededParts(cells[NEEDED_BY_COLUMN] ?? "", diagrams)
+        for (const diagram of diagrams) {
+          const about = parts.filter((part) => part.diagrams.includes(diagram))
+          if (!about.some((part) => part.text.includes(every))) continue
+          const named = about.flatMap((part) => versionsIn(part.text))
+          expect
+            .soft(
+              countedVersionsOf(diagram).filter(
+                (version) => !named.includes(version),
+              ),
+              `${document}: ${row} says ${every} and does not name each one for ${diagram}: draw the two forms of the row in the version that is missing; add its name where it needs the form, and otherwise take the words out of the row and say "some of the versions that count" in the reason of the section that the row links to (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
+            )
+            .toEqual([])
         }
       }
     },
