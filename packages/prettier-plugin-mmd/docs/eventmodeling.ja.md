@@ -1153,6 +1153,9 @@ mermaid.js がその空白を描くからです（詳しくは
 
 [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
 
+[fixture: eventmodeling/accessibility-lines/acctitle-runs-kept]
+[test: eventmodeling accTitle runs beside U+2028, U+2029, and U+00A0]
+
 [fixture: eventmodeling/accessibility-lines/accessibility-shared-trim-changes]
 
 [fixture: eventmodeling/accessibility-lines/empty-accessibility-terminal-is-not-reset-to-empty-string]

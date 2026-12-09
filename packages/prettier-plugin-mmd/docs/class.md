@@ -856,7 +856,8 @@ and that of `accTitle` stays as written, since the browser shows it as a tooltip
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: labels/accessibility-text-runs-collapsed] [fixture:
-labels/acc-block-runs-collapsed]
+labels/acc-block-runs-collapsed] [fixture: labels/acctitle-runs-kept] [test:
+class accTitle runs beside U+2028, U+2029, and U+00A0]
 
 The label in brackets of a class or a namespace has nothing between the name and
 the `[`, and nothing between the brackets and the string: `namespace Auth ["x"]`

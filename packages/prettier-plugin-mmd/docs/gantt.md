@@ -1385,13 +1385,16 @@ accessibility-statements/block-comment-and-empty-lines-kept]
 A run of spaces and tabs inside the text of an `accDescr` is printed as one
 space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: accessibility-statements/block-inner-runs-collapsed] [fixture:
+accessibility-statements/accessibility-lines-runs-collapsed]
+
 The runs inside the value of an `accTitle` stay as written, since the browser
 shows the title as a tooltip and mermaid.js draws the runs in it (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: accessibility-statements/block-inner-runs-collapsed] [fixture:
-accessibility-statements/accessibility-lines-runs-collapsed] [fixture:
-accessibility-statements/title-runs-kept]
+[fixture: accessibility-statements/title-runs-kept] [test: gantt accTitle runs
+beside U+2028, U+2029, and U+00A0]
 
 A directive between the keyword and the colon or the brace, or after them, stays
 where it is, and a block on one line with a directive beside its braces is

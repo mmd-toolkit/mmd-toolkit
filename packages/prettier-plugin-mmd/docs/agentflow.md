@@ -1826,7 +1826,8 @@ tooltip (see
 
 [fixture: accessibility/tight-colon] [fixture: accessibility/spaced-colon]
 [fixture: accessibility/value-runs-collapsed] [fixture:
-accessibility/inline-percent-hash]
+accessibility/inline-percent-hash] [fixture: accessibility/acctitle-runs-kept]
+[test: agentflow accTitle runs beside U+2028, U+2029, and U+00A0]
 
 Empty and whitespace-only values keep `accTitle:` or `accDescr:` without a
 following space. A space after an empty `accTitle:` or `accDescr:` would stand

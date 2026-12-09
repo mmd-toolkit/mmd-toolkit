@@ -702,7 +702,9 @@ accessibility-statements/text-on-the-next-line-joined] [fixture:
 accessibility-statements/colon-on-the-next-line-joined] [fixture:
 accessibility-statements/text-that-looks-like-a-statement] [fixture:
 accessibility-statements/without-text-at-the-end] [fixture:
-accessibility-statements/without-text-and-trailing-whitespace]
+accessibility-statements/without-text-and-trailing-whitespace] [fixture:
+accessibility-statements/acctitle-runs-kept] [test: xychart accTitle runs beside
+U+2028, U+2029, and U+00A0]
 
 A block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).

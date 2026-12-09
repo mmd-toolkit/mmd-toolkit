@@ -731,7 +731,9 @@ titles-and-accessibility-statements/text-whitespace-dropped] [fixture:
 titles-and-accessibility-statements/text-inner-whitespace-kept] [fixture:
 titles-and-accessibility-statements/text-on-the-next-line-joined] [fixture:
 titles-and-accessibility-statements/colon-on-the-next-line-joined] [fixture:
-titles-and-accessibility-statements/text-that-looks-like-a-statement]
+titles-and-accessibility-statements/text-that-looks-like-a-statement] [fixture:
+titles-and-accessibility-statements/acctitle-runs-kept] [test: quadrant accTitle
+runs beside U+2028, U+2029, and U+00A0]
 
 A block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).

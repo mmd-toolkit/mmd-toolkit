@@ -750,6 +750,8 @@ Prettier は行末の空白とタブを取り除きます。
 [fixture: accessibility-statements/text-that-looks-like-a-statement]
 [fixture: accessibility-statements/without-text-at-the-end]
 [fixture: accessibility-statements/without-text-and-trailing-whitespace]
+[fixture: accessibility-statements/acctitle-runs-kept]
+[test: xychart accTitle runs beside U+2028, U+2029, and U+00A0]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。

@@ -1922,6 +1922,8 @@ usecaseと両方のgraphで、`accTitle: value`と`accDescr: value`に揃えま�
 [fixture: accessibility/tight-colon] [fixture: accessibility/spaced-colon]
 [fixture: accessibility/value-runs-collapsed]
 [fixture: accessibility/inline-percent-hash]
+[fixture: accessibility/acctitle-runs-kept]
+[test: agentflow accTitle runs beside U+2028, U+2029, and U+00A0]
 
 空と空白だけの値も`accTitle:`または`accDescr:`の文として保ち、
 後ろに空白を足しません。

@@ -1106,6 +1106,9 @@ into a description block. LS/PS inside line values remain content.
 
 [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
 
+[fixture: eventmodeling/accessibility-lines/acctitle-runs-kept] [test:
+eventmodeling accTitle runs beside U+2028, U+2029, and U+00A0]
+
 [fixture: eventmodeling/accessibility-lines/accessibility-shared-trim-changes]
 
 [fixture:

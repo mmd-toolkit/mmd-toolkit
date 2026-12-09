@@ -992,6 +992,8 @@ stateDiagram-v2
 
 [fixture: descriptions-and-labels/acc-text-runs-collapsed]
 [fixture: descriptions-and-labels/acc-block-runs-collapsed]
+[fixture: descriptions-and-labels/acctitle-runs-kept]
+[test: state accTitle runs beside U+2028, U+2029, and U+00A0]
 
 説明の `:` は、状態の id に接し、後に空白を 1 つ置きます。
 `A : waiting` は `A: waiting` になります。

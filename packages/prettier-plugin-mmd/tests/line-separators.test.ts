@@ -48004,3 +48004,88 @@ describe("the directives on the icon line and the class line of a card or a colu
     },
   )
 })
+
+/**
+ * Each example is a diagram whose `accTitle` lines hold U+2028, U+2029, or a
+ * no-break space beside a run of spaces, which the printer keeps as written
+ * (docs/compatibility.md, Records of drawings by the versions that count). The
+ * characters are written as escapes, and no file holds them.
+ */
+const accTitleRunExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "agentflow accTitle runs beside U+2028, U+2029, and U+00A0",
+    "agentflow-beta TB\nA\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "agentflow-beta TB\n  A\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "class accTitle runs beside U+2028, U+2029, and U+00A0",
+    "classDiagram\nclass A\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "classDiagram\n  class A\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "eventmodeling accTitle runs beside U+2028, U+2029, and U+00A0",
+    "eventmodeling accTitle: Qa\u2028  Qb\ntf 01 evt Alpha accTitle: Qa\u2029  Qb\ntf 02 evt Beta accTitle: Qa \u00a0 Qb\n",
+    "eventmodeling accTitle: Qa\u2028  Qb\ntf 01 evt Alpha accTitle: Qa\u2029  Qb\ntf 02 evt Beta accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "flowchart accTitle runs beside U+2028, U+2029, and U+00A0",
+    "flowchart LR\nA\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "flowchart LR\n  A\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "journey accTitle runs beside U+2028, U+2029, and U+00A0",
+    "journey\nsection s\nT: 3: Me\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "journey\n  section s\n    T: 3: Me\n    accTitle: Qa\u2028  Qb\n    accTitle: Qa\u2029  Qb\n    accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "quadrant accTitle runs beside U+2028, U+2029, and U+00A0",
+    "quadrantChart\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "quadrantChart\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "requirement accTitle runs beside U+2028, U+2029, and U+00A0",
+    "requirementDiagram\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "requirementDiagram\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "sequence accTitle runs beside U+2028, U+2029, and U+00A0",
+    "sequenceDiagram\nA->>B: x\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "sequenceDiagram\n  A ->> B: x\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "state accTitle runs beside U+2028, U+2029, and U+00A0",
+    "stateDiagram-v2\nB\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "stateDiagram-v2\n  B\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "usecase accTitle runs beside U+2028, U+2029, and U+00A0",
+    "usecase-beta\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "usecase-beta\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "xychart accTitle runs beside U+2028, U+2029, and U+00A0",
+    "xychart\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "xychart\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "er accTitle runs beside U+2028, U+2029, and U+00A0",
+    "erDiagram\nA\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "erDiagram\n  A\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "gantt accTitle runs beside U+2028, U+2029, and U+00A0",
+    "gantt\nsection S\nt : 2020-01-01, 1d\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "gantt\n  section S\n    t : 2020-01-01, 1d\n    accTitle: Qa\u2028  Qb\n    accTitle: Qa\u2029  Qb\n    accTitle: Qa \u00a0 Qb\n",
+  ],
+  [
+    "swimlane accTitle runs beside U+2028, U+2029, and U+00A0",
+    "swimlane-beta LR\nA\naccTitle: Qa\u2028  Qb\naccTitle: Qa\u2029  Qb\naccTitle: Qa \u00a0 Qb\n",
+    "swimlane-beta LR\n  A\n  accTitle: Qa\u2028  Qb\n  accTitle: Qa\u2029  Qb\n  accTitle: Qa \u00a0 Qb\n",
+  ],
+]
+
+describe("an accTitle with a character that no fixture file holds", () => {
+  it.each(accTitleRunExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})

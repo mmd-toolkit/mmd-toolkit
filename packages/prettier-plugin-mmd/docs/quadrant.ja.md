@@ -767,6 +767,8 @@ Db はどちらの連なりも保持します。
 [fixture: titles-and-accessibility-statements/text-on-the-next-line-joined]
 [fixture: titles-and-accessibility-statements/colon-on-the-next-line-joined]
 [fixture: titles-and-accessibility-statements/text-that-looks-like-a-statement]
+[fixture: titles-and-accessibility-statements/acctitle-runs-kept]
+[test: quadrant accTitle runs beside U+2028, U+2029, and U+00A0]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。

@@ -2145,6 +2145,7 @@ mermaid.js がその連なりを描くからです（詳しくは
 を参照）。
 
 [fixture: accessibility-statements/title-runs-kept]
+[test: er accTitle runs beside U+2028, U+2029, and U+00A0]
 
 後の行に書かれたテキストは、`:` の後に 1 行で印字します。
 下で [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。

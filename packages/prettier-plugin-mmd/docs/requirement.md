@@ -1278,7 +1278,9 @@ tooltip (see
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/title-and-description] [fixture:
-accessibility-statements/inner-runs-collapsed]
+accessibility-statements/inner-runs-collapsed] [fixture:
+accessibility-statements/acctitle-runs-kept] [test: requirement accTitle runs
+beside U+2028, U+2029, and U+00A0]
 
 The text holds `;`, `#`, and `%%` as characters.
 

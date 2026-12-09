@@ -1098,6 +1098,8 @@ and
 
 [fixture: title/accessibility-runs-collapsed] [fixture:
 title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
+[fixture: title/acctitle-runs-kept] [test: sequence accTitle runs beside U+2028,
+U+2029, and U+00A0]
 
 A title of spaces and tabs only stays as written. At the end of the text,
 `title` followed by two spaces, a tab, and a space stays, since every version of

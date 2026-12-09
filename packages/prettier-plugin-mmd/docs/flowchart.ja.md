@@ -2194,6 +2194,9 @@ flowchartの通常のアクセシビリティ行に固有の理由はないの�
 [fixture: accessibility-lines/block-runs-collapsed]
 [fixture: accessibility-lines/inline-percent-hash]
 [fixture: accessibility-lines/swimlane-title-runs-kept]
+[fixture: accessibility-lines/acctitle-runs-kept]
+[test: flowchart accTitle runs beside U+2028, U+2029, and U+00A0]
+[test: swimlane accTitle runs beside U+2028, U+2029, and U+00A0]
 
 値が空または空白だけでも文の形を保ち、`accTitle:`または`accDescr:`とし、
 後ろに空白を足しません。

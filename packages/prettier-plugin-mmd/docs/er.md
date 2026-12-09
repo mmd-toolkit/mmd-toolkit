@@ -2148,7 +2148,8 @@ since the browser shows the title as a tooltip and mermaid.js draws the runs in
 it (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: accessibility-statements/title-runs-kept]
+[fixture: accessibility-statements/title-runs-kept] [test: er accTitle runs
+beside U+2028, U+2029, and U+00A0]
 
 A text written on a later line is printed after the `:` on one line, as rule 1
 gives below, and a comment line before it keeps the line breaks of the

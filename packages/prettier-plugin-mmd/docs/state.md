@@ -920,7 +920,9 @@ colon is a key colon. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives that colon no preceding whitespace and one following space.
 
 [fixture: descriptions-and-labels/acc-text-runs-collapsed] [fixture:
-descriptions-and-labels/acc-block-runs-collapsed]
+descriptions-and-labels/acc-block-runs-collapsed] [fixture:
+descriptions-and-labels/acctitle-runs-kept] [test: state accTitle runs beside
+U+2028, U+2029, and U+00A0]
 
 The `:` of a description touches the id of its state and has one space after it:
 `A : waiting` becomes `A: waiting`. The whitespace before it is the one that the

@@ -1161,7 +1161,8 @@ sequenceDiagram
 
 [fixture: title/accessibility-runs-collapsed]
 [fixture: title/text-padding-dropped]
-[fixture: title/text-padding-dropped-colon]
+[fixture: title/text-padding-dropped-colon] [fixture: title/acctitle-runs-kept]
+[test: sequence accTitle runs beside U+2028, U+2029, and U+00A0]
 
 半角空白とタブだけのタイトルは、書かれたままにします。
 テキストの終わりで `title` の後に空白 2 つ、タブ、空白 1 つが続く形を残すのは、
