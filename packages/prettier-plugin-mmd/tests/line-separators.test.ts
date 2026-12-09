@@ -38875,6 +38875,16 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill:red\u2028 %% c\nx\n",
     ],
     [
+      "ER a style on an entity with attributes keeps the U+2028 that a comment follows at the end of the text",
+      "erDiagram\nA {\nstring x\n}\nstyle A fill:red\u2028%% d\n",
+      "erDiagram\n  A {\n    string x\n  }\n  style A fill:red\u2028%% d\n",
+    ],
+    [
+      "ER a classDef on an entity with attributes keeps the U+2028 that a directive follows at the end of the text",
+      "erDiagram\nA {\nstring x\n}\nclass A c\nclassDef c fill:red\u2028%%{x}%%\n",
+      "erDiagram\n  A {\n    string x\n  }\n  class A c\n  classDef c fill:red\u2028%%{x}%%\n",
+    ],
+    [
       "ER a style that no semicolon ends keeps the U+2028 that whitespace and a directive follow on its line",
       "erDiagram\nA\nstyle A fill:red\u2028 %%{init: {}}%%\n%% c\n",
       "erDiagram\n  A\n  style A fill:red\u2028 %%{init: {}}%%\n  %% c\n",

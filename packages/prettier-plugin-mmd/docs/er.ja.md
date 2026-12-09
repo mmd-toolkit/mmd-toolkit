@@ -3223,7 +3223,8 @@ style が `;` を含む行も、書かれたまま残します。
 文字を落とすと mermaid.js の読む値が変わるおそれのあるときも、行を残します。
 文字の後に同じ行でコメントかディレクティブが続くときも、行を残します。
 mermaid.js は、その文字を style のテキストに残します。
-属性を持つエンティティでは、描く SVG が、
+属性を持つエンティティへの `style` では、
+コメントとディレクティブのどちらが続く場合も、描く SVG が、
 その文字をエンティティの箱を囲むグループの style 属性に持ちます。
 ディレクティブが続く場合、図の画素は同じですが、
 SVG は同じではありません（書かれた形は `style="fill:red\u2028"`、
@@ -3233,10 +3234,13 @@ SVG は同じではありません（書かれた形は `style="fill:red\u2028"`
 を参照）。
 整形が変えてはならないのは SVG です（AGENTS.md の項目 4、
 [印字する形の決め方](./printed-form.ja.md)を参照）。
-そのため、コメントやディレクティブが後に続く文字は style に残ります。
+そのため、そこでは、コメントやディレクティブが後に続く文字は style に残ります。
 2 つ目の文字と、その間の空白も残り、コメントやディレクティブは同じ行に残ります。
-属性を持たないエンティティでも文字は残りますが、そこでは、
-ディレクティブが続く 2 つのテキストの SVG は同じです。
+属性を持たないエンティティへの `style` と、`classDef` でも、文字は残ります。
+そこでは、コメントかディレクティブの後でテキストが終わる場合、
+文字のあるテキストとないテキストは同じ SVG を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 mermaid.js は、U+2028 や U+2029 の後にあるコメント行も、
 その前の空白とともに取り除きます。
 そのため、文字 1 つの後のコメントがコメント行になるのは、
@@ -3274,6 +3278,8 @@ mermaid.js は style 自身の行にあるコメントを拒否し、
 [test: ER a style that no semicolon ends is printed without the U+2028 and the no-break space after it before a comment line at the end of the text]
 [test: ER a terminator after U+2028 and whitespace of another kind is dropped with all of them]
 [test: ER a style that no semicolon ends keeps the U+2028 that a comment follows on its line]
+[test: ER a style on an entity with attributes keeps the U+2028 that a comment follows at the end of the text]
+[test: ER a classDef on an entity with attributes keeps the U+2028 that a directive follows at the end of the text]
 [test: ER a style that no semicolon ends prints two spaces between the U+2028 and a comment on its line as one space]
 [test: ER a style that no semicolon ends prints a tab between the U+2028 and a comment on its line as one space]
 [test: ER a style that no semicolon ends keeps two U+2028 or U+2029 that a comment follows on its line]
