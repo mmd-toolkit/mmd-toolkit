@@ -947,6 +947,13 @@ and
 [fixture: descriptions-and-labels/text-kept] [fixture:
 descriptions-and-labels/long-text-kept]
 
+In a state that has two or more descriptions, a run of spaces stays too: where
+`flowchart.htmlLabels` is `false`, some of the versions that count draw every
+space of the run (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: descriptions-and-labels/several-descriptions-runs-kept]
+
 A description of only whitespace keeps the whitespace after its `:`: `A : `
 gives no description, while `A :` is rejected.
 
@@ -1425,11 +1432,19 @@ description after it as written: no example in the documentation of mermaid.js
 writes a second description, so the colon is printed as a mark that stands
 between two things (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The second
-description, the text after the `:`, is kept as written, except for the
-whitespace at its end: mermaid.js reads it with the whitespace at its ends, so
-`:short` and `: short` give different descriptions, and draws it without the
-whitespace at its end (see
+description, the text after the `:`, is kept as written, except for the spaces
+and tabs at its end: mermaid.js draws the description without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+
+[fixture: aliases/second-description-kept] [fixture:
+aliases/second-description-trailing-whitespace-dropped] [fixture:
+aliases/second-description-trailing-tab-dropped] [fixture:
+aliases/second-description-leading-tab-kept]
+
+A run of spaces inside the second description stays: where
+`flowchart.htmlLabels` is `false`, some of the versions that count draw every
+space of the run (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
 out, unless a directive of the line holds a `;`, a U+2028, or a U+2029 (see
@@ -1449,10 +1464,9 @@ spaces are removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/db-alias-colon-spaces-second] [fixture:
-aliases/second-description-kept] [fixture:
+aliases/second-description-inner-run-kept] [fixture:
 aliases/second-description-trailing-directive-blanks-dropped] [fixture:
 aliases/second-description-two-directives-trailing-blanks-dropped] [fixture:
-aliases/second-description-trailing-whitespace-dropped] [fixture:
 aliases/second-description-blank-kept] [fixture:
 aliases/second-description-semicolon-kept]
 
@@ -2298,18 +2312,20 @@ Apart from description-body indentation under
 the following text is kept as written because changing it would change the
 diagram or the input would be rejected:
 
-- the text of a value: a description, a label, a note, an id after `as`, a
-  pseudostate name, a style, apart from the whitespace around its first `:` and
-  its `,` and the runs between its words outside strings, comments, `url(`, and
-  the escape after a backslash, the CSS class of a `class` statement, and the
-  text of `accTitle`;
+- the text of a value: a description (excluding the spaces and tabs before the
+  text of the second description of an alias definition), a label, a note, an id
+  after `as`, a pseudostate name, a style, apart from the whitespace around its
+  first `:` and its `,` and the runs between its words outside strings,
+  comments, `url(`, and the escape after a backslash, the CSS class of a `class`
+  statement, and the text of `accTitle`;
 
   [fixture: whitespace-between-tokens/style-string-runs-kept] [fixture:
   descriptions-and-labels/acc-text-runs-collapsed] [fixture: aliases/id-kept]
+  [fixture: aliases/second-description-kept] [fixture:
+  aliases/second-description-leading-tab-kept]
 
-- what follows the id of a note on one line, the second description of an alias
-  definition, and the whitespace after the `:` of a description of only
-  whitespace;
+- what follows the id of a note on one line, and the whitespace after the `:` of
+  a description of only whitespace;
 
 - the names and the `""` after `state`, on the line of `state`;
 

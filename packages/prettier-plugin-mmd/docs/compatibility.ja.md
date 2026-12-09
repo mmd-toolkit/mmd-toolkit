@@ -1870,8 +1870,9 @@ U+2028、U+2029、U+202F、U+205F、U+3000、U+FEFF で、
 タイトルのすぐ後に文が続くか、
 そこでテキストが終わるときに除きます（下の最初の表の前に挙げた 9
 つの行を参照）。
+
 timeline の行の最後の event と、別名を持つ state の 2 つ目の説明も、
-同じように末尾の空白とタブを除きますが、先頭の空白は除きません。
+タイトルと同じように末尾の空白とタブを除きますが、先頭の空白は除きません。
 その空白は timeline のコロンをそろえます。
 `2020 : e   ` は `2020 : e` と印字し、
 `state "d" as A : x   ` は `state "d" as A : x` と印字します。
@@ -1879,6 +1880,17 @@ timeline の行の最後の event と、別名を持つ state の 2 つ目の説
 空白とタブが行末にあります。
 Prettier は、行末に空白を印字しないので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除く形を与えます。
+
+[fixture: timeline/periods-and-events/event-trailing-directive-blanks-dropped]
+[fixture: timeline/periods-and-events/event-padding-kept-end-dropped]
+[fixture: timeline/periods-and-events/event-end-before-continuation-dropped]
+[fixture: state/aliases/second-description-trailing-whitespace-dropped]
+[fixture: state/aliases/second-description-trailing-tab-dropped]
+[fixture: state/aliases/second-description-kept]
+[fixture: state/aliases/second-description-leading-tab-kept]
+[test: a no-break space at the end of the last event of a line of a timeline]
+[test: a no-break space at the end of the second description of a state with an alias]
+
 timeline の period と、後ろに別のコロンが続く event は、末尾に空白がなければ、
 そのコロンの前に空白を 1 つ足します。
 `2004: a: b` は `2004 : a : b` と印字します。
@@ -1935,7 +1947,7 @@ info、railroad の図のタイトル、
 `accDescr:` の行、mindmap、treeView のノードのテキスト、
 ishikawa 図のノードのテキスト（連なりが書かれたままになる場合は除く。
 [Inline directives](./ishikawa.ja.md#inline-directives)を参照）、
-kanban ボードのカードのテキスト（図が依存する列の id は除く）、
+kanban ボードのカードのテキスト（図が依存する列とカードの id は除く）、
 Gantt 図の日付書式と軸の書式、C4 図の `accDescription`、
 timeline の行の最後の event と、period およびコロンの前の event が足す空白、
 user journey
@@ -1945,7 +1957,8 @@ user journey
 [mindmap](./mindmap.ja.md#ディレクティブ)
 のノードのテキストの末尾のディレクティブは、
 前に空白かタブがあれば空白 1 つを置き、接していれば接したままにします。
-[kanban](./kanban.ja.md#行末の空白) のカードも同じです。
+[kanban](./kanban.ja.md#行末の空白) の、形かデータブロックのあるカードと、
+カードのアイコンの行とクラスの行も同じです。
 最後のディレクティブの後の空白とタブは、ほかの行末と同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
 日付書式や軸の書式の中の空白とタブの連続は、ディレクティブの前でも、
@@ -2841,8 +2854,6 @@ second description of a state with an alias]
 [fixture: journey/task-data/description-padding-space-tab-kept]
 [fixture: timeline/titles-and-sections/title-padding-dropped]
 [fixture: timeline/titles-and-sections/title-blank-kept]
-[fixture: timeline/periods-and-events/event-padding-kept-end-dropped]
-[fixture: timeline/periods-and-events/event-end-before-continuation-dropped]
 [fixture: sequence/title/text-padding-dropped]
 [fixture: sequence/title/text-padding-dropped-colon]
 [fixture: sequence/title/trailing-whitespace-dropped]
@@ -2852,7 +2863,6 @@ second description of a state with an alias]
 [fixture: c4/title-and-accdescription/title]
 [fixture: c4/title-and-accdescription/accdescription]
 [fixture: c4/title-and-accdescription/title-white-only]
-[fixture: state/aliases/second-description-trailing-whitespace-dropped]
 
 書かれたままになるテキストは、
 同じに描かれるテキスト中の空白の連なりの
@@ -3924,6 +3934,15 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: mindmap/node-text/inner-whitespace-kept]
   [fixture: usecase/labels/label-interior-kept] [fixture: class/labels/spaced]
   [fixture: flowchart/label-inner-whitespace/long-label-run-kept]
+
+- state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明。
+  `flowchart.htmlLabels` が `false` のとき、版の中には、
+  すべての空白を残す SVG のテキストとして描くものがあります。
+  それぞれを、その設定で、空白 2 つの連なりと空白 1 つで、10.9.8、11.7.0、
+  11.17.2、12.0.0、12.3.0 に描かせると、10.9.8 と 11.7.0 で画素が異なりました。
+
+  [fixture: state/aliases/second-description-inner-run-kept]
+  [fixture: state/descriptions-and-labels/several-descriptions-runs-kept]
 
 - class のメンバーの属性名、メソッド名、引数と、
   requirement と element のフィールドの値。
@@ -5025,11 +5044,19 @@ Prettier は、角括弧と丸括弧の内側に余白を置きません。
 列の id は例外で、mermaid.js はそれで 2 つの列を区別します。
 `todo [A]` と `todo[B]` は別々に描かれる 2 つの列で、
 空白を除くと描かれ方が異なりました。
-カードの id は比べないので、`id1 [x]` と `id1[x]` は同じに描かれ、
-変更で 2 つのカードの id が同じになる場合も同じでした。
+カードの id も例外で、
+SVG の中のカードの node の `id` 属性が id を空白ごと持つので、
+`id1 [x]` と `id1[x]`、`A   ` と `A` は、11.7.0、11.17.2、12.0.0、
+12.3.0（12.x は両方のレイアウト）で `id` 属性が違って描かれ、
+SVG のほかの部分は同じでした。
+形のラベルの後に空白があるカードと、
+形かデータブロックのあるカードをディレクティブが終えるときは、
+空白を除いても同じに描かれました。
 
-[fixture: kanban/shapes/card-id-before-shape-dropped]
+[fixture: kanban/shapes/card-id-before-shape-kept]
 [fixture: kanban/shapes/id-before-shape]
+[fixture: kanban/trailing-whitespace/directives-bare-id-kept]
+[fixture: kanban/trailing-whitespace/directives-end-blanks-dropped]
 
 テストは、印字したテキストの Db に、
 書かれたテキストの Db からノードのテキストを戻して比べます。
@@ -8851,10 +8878,12 @@ mermaid.js は 1 行目を余白なしで読むので、1 行目はブロック�
 [fixture: state/notes/strikethrough-spanning-lines-kept]
 [fixture: state/notes/marker-at-paragraph-boundary-kept]
 
-別名の定義の 2 つ目の説明は、末尾の空白を除き、書かれたまま残します。
+別名の定義の 2 つ目の説明は、末尾のスペースとタブを除き、書かれたまま残します。
 [別名](./state.ja.md#別名)を参照してください。
 
 [fixture: state/aliases/second-description-kept]
+[fixture: state/aliases/second-description-trailing-whitespace-dropped]
+[fixture: state/aliases/second-description-trailing-tab-dropped]
 
 `state` の後の名前と空の文字列は、`state` の行に残します。
 2 つ目の名前を行に単独で置くと、状態を足すからです。
@@ -10651,8 +10680,7 @@ Markdown では、コードブロックを Prettier に任せます。
 Prettier がブロックの中の行を印字する形です。
 ラベル、アイコン、class のテキストの中の空白の連なりは値として残します。
 裸のラベル、アイコン、class のテキストの末尾の空白とタブは落とし、
-カードの裸の id の後の空白とタブも落としますが、
-列の裸の id の後の空白は残します。
+カードと列の裸の id の後の空白とタブは残します。
 空白とタブだけの裸のラベル、アイコン、class のテキストは、
 空白 1 つを残します（`A[ ]`）。
 空のラベル `S[]` は数える版のすべてが拒否するためです。
@@ -10663,8 +10691,9 @@ Prettier がブロックの中の行を印字する形です。
 詳しくは [Trailing whitespace](./kanban.ja.md#行末の空白) を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 角括弧の内側と行末に余白を置きません。
-裸の kanban ラベルの両端の対象となる空白とタブと、
-裸のカードの id の後の外側の空白とタブは、その余白として除きます。
+裸の kanban ラベルの両端の対象となる空白とタブは、その余白として除きます。
+同じ規則は、カードや列の id の一部でない行末の空白も除きます。
+裸のカードの id の後の空白は残ります。
 装飾の行は、そのセクションのブロックの中の行で、規則 1 は、ブロックの中の行を、
 何を持っていても周りの行と同じ段に置きます。
 そのため装飾はノードの桁に揃え、インラインディレクティブの行は、
