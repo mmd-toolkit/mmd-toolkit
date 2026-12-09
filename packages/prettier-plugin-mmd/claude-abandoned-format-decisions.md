@@ -44,14 +44,15 @@ reason. A form leaves this list when it is decided, and this file is deleted
 when the list is empty.
 
 Each link of the Rules document cell leads to the heading of a rule, and the
-quoted words after it open the sentence of the row under that heading: a search
-of the document for them finds the sentence. The links give no line numbers,
-which change with every edit of a document. A form that the code of the printers
-shows and no sentence of a rules document states has "(no sentence)" in place of
-the quote. A row whose cell holds several links stands for the sentences under
-all those headings: they have the same written form and the same form to compare
-it with, so one run gives the same result for each. When the row is decided,
-each of those sentences is corrected.
+quoted words after it are taken from the sentence of the row under that heading,
+from its beginning or from the beginning of the clause that states the form: a
+search of the document for them finds the sentence. The links give no line
+numbers, which change with every edit of a document. A form that the code of the
+printers shows and no sentence of a rules document states has "(no sentence)" in
+place of the quote. A row whose cell holds several links stands for the
+sentences under all those headings: they have the same written form and the same
+form to compare it with, so one run gives the same result for each. When the row
+is decided, each of those sentences is corrected.
 
 The forms were found by reading every sentence of the rules documents and every
 function of the printers.
