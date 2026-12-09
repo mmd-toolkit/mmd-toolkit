@@ -791,6 +791,27 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 
 [fixture: settings/format-padding-dropped]
 
+日付書式の中の半角空白とタブの連なりは、書かれたままにします。
+mermaid.js の
+[`getStartDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L305-L359)
+は、タスクの日付を、連なりも含めた日付書式で読みます。
+空白を 2 つずつ置いた `dateFormat DD  MM  YYYY` は、
+`13  01  2024` に始まるタスクを読みます。
+連なりを空白 1 つずつにすると、対象にする版のどれもがその図を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+日付書式の行の `%%` は、コメントではなく値の文字です（[コメント](#コメント)）。
+そのため、その前の連なりと、
+U+2028 か U+2029 がディレクティブから残す `}}%%` の前の連なりも、
+日付書式の中にあり、書かれたままになります。
+
+[fixture: settings/date-format-runs-kept]
+[fixture: settings/date-format-tab-kept]
+[fixture: settings/date-format-run-before-percent-kept]
+[fixture: settings/format-runs-kept-before-directives]
+[test: the date format of a Gantt chart with a directive that holds a line break or a semicolon]
+
 半角空白とタブだけの日付書式は、書かれたままにします。
 後ろに何もない `dateFormat` は、対象にする版のどれもが拒否します。
 詳しくは
