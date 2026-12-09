@@ -104,7 +104,10 @@ mermaid.js は引用符の隣の空白も拒否するので、
 リンクの元と先の欄では、空白はノードの名前の一部です。
 名前が空白の連なりだけ違う 2 つの元は 2 つのノードです。
 連なりを空白 1 つにすると、1 つのノードになります。
-mermaid.js は、描くノードが 1 つ減ります。
+対象にするどの版も、
+描くノードが 1 つ減ります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: commas/spaces-around-commas-dropped]
 [fixture: commas/space-after-comma-dropped]

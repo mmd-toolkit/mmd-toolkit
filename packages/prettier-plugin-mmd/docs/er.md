@@ -869,10 +869,11 @@ separator: er/statements-one-per-line/R74-er-LS-g-directive]
 
 A statement that starts with such a character also stays with its following
 statements when some versions that count read the text from the end of the
-whitespace as a `class` statement or as a direction line: putting the second
-name of the `class` statement on a line of its own is rejected by some of the
-versions that count, and putting the statement after the value of the direction
-line on a line of its own is drawn differently by some of them (see
+whitespace as a `class` statement or, after a U+2028 or a U+2029, as a direction
+line: putting the second name of the `class` statement on a line of its own is
+rejected by some of the versions that count, and putting the statement after the
+value of the direction line on a line of its own is drawn differently by some of
+them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `class A a` goes on over the line there, with two names after the keyword. The
 whitespace before either name can continue across line feeds when it starts with
@@ -3902,12 +3903,15 @@ attribute name]
 An entity header, a subgraph header, or a class definition with a comment line
 after U+2028 or U+2029 keeps the whitespace and the line breaks of that span as
 written: mermaid.js removes the comment line and its preceding whitespace,
-joining the continuation to the text before the separator, and mermaid.js
-rejects replacing the separator-containing gap before the comment with one ASCII
-space in the U+2028 entity-header case. With a line feed in place of the
-separator, the continuation stands on a line of its own, and mermaid.js rejects
-the text. The colors of a class definition on it are printed as under
-[Colors](#colors).
+joining the continuation to the text before the separator, and every version
+that counts rejects replacing the separator-containing gap before the comment
+with one ASCII space in the U+2028 entity-header case. With a line feed in place
+of the separator, the continuation stands on a line of its own, and every
+version that counts rejects the text of an entity header and of a subgraph
+header, and some of the versions that count reject the text of a class
+definition (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The colors of a class definition on it are printed as under [Colors](#colors).
 
 [test: a comment line after U+2028 in an ER entity header] [test: a comment line
 after U+2029 in an ER entity header] [test: a comment line after U+2028 in an ER

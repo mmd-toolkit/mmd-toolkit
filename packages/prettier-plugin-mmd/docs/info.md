@@ -247,10 +247,11 @@ The `accDescr` keyword takes a description block, so
 whitespace before its opening brace the one-space gap that Prettier prints
 between a keyword and what it takes. Real opener trivia keeps its break and uses
 the shared continuation indentation. For example, `accDescr`, `%% c` and `{D}`
-on successive lines stay separate, since mermaid.js rejects `accDescr %% c`
-followed by `{D}` on the next line. Empty whitespace-only blocks print `{}`
-because no text needs surrounding spaces. Prettier prints empty braces without
-interior whitespace, so
+on successive lines stay separate, since some of the versions that count reject
+`accDescr %% c` followed by `{D}` on the next line (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Empty whitespace-only blocks print `{}` because no text needs surrounding
+spaces. Prettier prints empty braces without interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a
 whitespace-only description block the form `{}`. Comment-only blocks keep their
 comments one level inside. A separate `}` aligns with its statement.

@@ -99,7 +99,8 @@ record two shapes, a space before a field without quotes and none before a
 string. The whitespace inside a field stays. In the source and the target of a
 link it is part of the name of a node: two sources whose names differ only by a
 run of spaces are two nodes, which the run printed as one space would make one.
-mermaid.js draws one node fewer.
+Every version that counts draws one node fewer (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: commas/spaces-around-commas-dropped] [fixture:
 commas/space-after-comma-dropped] [fixture: commas/spaces-inside-fields-kept]

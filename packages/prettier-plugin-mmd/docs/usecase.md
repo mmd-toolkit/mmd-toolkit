@@ -215,13 +215,18 @@ mermaid.js rejects `A()`.
 No-break spaces at a label's ends stay as written because removing them changes
 the SVG, with either layout; literal backslashes, entities and HTML stay as
 written because removing the backslashes, decoding the entities or stripping the
-HTML changes the drawing, with either layout. The SVG differs for a label with
-no-break spaces at its ends compared with the same label without them; the
-drawing differs for a label with two literal backslashes, `A("a &amp; b")`, and
-`A("<b>x</b>")`, compared with the same label without the backslashes, with the
-entity decoded, and with the HTML stripped. The padding inside the backquotes of
-a markdown label stays as written, since removing it changes the label text in
-the SVG. A plain label is printed in the form that the examples use (see
+HTML changes the drawing, with either layout. The SVG differs in every version
+that counts for a label with no-break spaces at its ends compared with the same
+label without them; the drawing differs in every version that counts for a label
+with two literal backslashes, `A("a &amp; b")`, and `A("<b>x</b>")`, compared
+with the same label without the backslashes, with the entity decoded, and with
+the HTML stripped (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The padding inside the backquotes of a markdown label stays as written; removing
+four spaces or a tab before the text, or a no-break space before or after it,
+changes the label text in the SVG in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A plain label is printed in the form that the examples use (see
 [Quotes](#quotes)). Only exterior ASCII HWS outside a bare label's contributing
 units is trimmed. Internal gaps, Unicode padding, backslashes, entities and HTML
 stay. The run in `A(unquoted  words)` stays in the printed form
@@ -522,7 +527,9 @@ usecase-beta
 
 Openings, declaration bodies and `end` use separate lines, including empty
 boundaries and empty quoted names. An empty boundary with `end` on the line of
-its opening (`systemBoundary S end`) is rejected by mermaid.js.
+its opening (`systemBoundary S end`) is rejected by every version that counts
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end` at the
 level of its boundary opener, as Prettier prints the lines inside a block.
 
@@ -1149,16 +1156,18 @@ rather than rebuilding the final direction. Reuse
 keyword and one space precedes the trimmed value. Equivalent exterior whitespace
 gets the same compact form as the sibling diagrams. Internal characters and
 whitespace, comments, directives, percent and semicolon text stay. For an
-accessibility title, `accTitle: first  last` stays, since mermaid.js draws
-different title text for `accTitle: first last`. The spaces at the end of each
-text line but the last in a multiline `accDescr` block stay as written. Empty
-and whitespace-only lines print the colon form without a value. An empty
-accessibility line ends at its colon, so a following space would be trailing
-whitespace; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-form with nothing after the colon. The next physical line remains a separate
-statement; the siblings' next-line joining does not apply. In particular,
-direction text after an empty colon line remains a separate direction statement,
-rather than becoming accessibility value text.
+accessibility title, `accTitle: first  last` stays, since every version that
+counts draws different title text for `accTitle: first last` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The spaces at the end of each text line but the last in a multiline `accDescr`
+block stay as written. Empty and whitespace-only lines print the colon form
+without a value. An empty accessibility line ends at its colon, so a following
+space would be trailing whitespace;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form with
+nothing after the colon. The next physical line remains a separate statement;
+the siblings' next-line joining does not apply. In particular, direction text
+after an empty colon line remains a separate direction statement, rather than
+becoming accessibility value text.
 
 [fixture: direction-and-accessibility/title-next-direction-separate] [fixture:
 direction-and-accessibility/description-next-direction-separate] [fixture:
