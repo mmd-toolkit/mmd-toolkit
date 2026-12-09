@@ -9537,13 +9537,11 @@ names of the other sections, so removing it from `section style:#x;y; ` (a space
 at its end) changes the drawing in every version that counts where another
 section has the name without it, and the name stays as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-The formatter also keeps the space at the end of `todayMarker style:#x; `, where
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the line
-without it, as Prettier prints no space at the end of a line: mermaid.js draws
-the two forms the same. A `;` that the line rule does not ignore is part of the
-text and stays with the whitespace before it. A U+2028 or U+2029 after the
-whitespace is a character of the text, which the formatter does not trim at its
-end, so nothing changes there.
+The formatter also keeps the space at the end of `todayMarker style:#x; `. A `;`
+that the line rule does not ignore is part of the text and stays with the
+whitespace before it. A U+2028 or U+2029 after the whitespace is a character of
+the text, which the formatter does not trim at its end, so nothing changes
+there.
 
 [fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-space]
 [fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-tab]
