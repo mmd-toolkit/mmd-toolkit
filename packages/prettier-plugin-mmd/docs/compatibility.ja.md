@@ -8592,6 +8592,8 @@ mermaid.js は 1 行目を余白なしで読むので、1 行目はブロック�
 [別名](./state.ja.md#別名)を参照してください。
 
 [fixture: state/aliases/second-description-kept]
+[fixture: state/aliases/second-description-trailing-whitespace-dropped]
+[fixture: state/aliases/second-description-trailing-tab-dropped]
 
 `state` の後の名前と空の文字列は、`state` の行に残します。
 2 つ目の名前を行に単独で置くと、状態を足すからです。

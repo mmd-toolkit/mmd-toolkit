@@ -8435,7 +8435,9 @@ state/notes/marker-at-paragraph-boundary-kept]
 The second description of an alias definition is kept as written, except for the
 spaces and tabs at its end (see [Aliases](./state.md#aliases)).
 
-[fixture: state/aliases/second-description-kept]
+[fixture: state/aliases/second-description-kept] [fixture:
+state/aliases/second-description-trailing-whitespace-dropped] [fixture:
+state/aliases/second-description-trailing-tab-dropped]
 
 The names and the empty strings after `state` stay on the line of `state`: on a
 line of its own, a second name would add a state.

@@ -1462,6 +1462,7 @@ aliases/second-description-inner-run-kept] [fixture:
 aliases/second-description-trailing-directive-blanks-dropped] [fixture:
 aliases/second-description-two-directives-trailing-blanks-dropped] [fixture:
 aliases/second-description-trailing-whitespace-dropped] [fixture:
+aliases/second-description-trailing-tab-dropped] [fixture:
 aliases/second-description-blank-kept] [fixture:
 aliases/second-description-semicolon-kept]
 
@@ -2316,6 +2317,8 @@ diagram or the input would be rejected:
 
   [fixture: whitespace-between-tokens/style-string-runs-kept] [fixture:
   descriptions-and-labels/acc-text-runs-collapsed] [fixture: aliases/id-kept]
+  [fixture: aliases/second-description-kept] [fixture:
+  aliases/second-description-leading-tab-kept]
 
 - what follows the id of a note on one line, and the whitespace after the `:` of
   a description of only whitespace;

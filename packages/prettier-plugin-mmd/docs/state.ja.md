@@ -1568,6 +1568,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: aliases/second-description-trailing-directive-blanks-dropped]
 [fixture: aliases/second-description-two-directives-trailing-blanks-dropped]
 [fixture: aliases/second-description-trailing-whitespace-dropped]
+[fixture: aliases/second-description-trailing-tab-dropped]
 [fixture: aliases/second-description-blank-kept]
 [fixture: aliases/second-description-semicolon-kept]
 
@@ -2463,7 +2464,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
   [fixture: whitespace-between-tokens/style-string-runs-kept]
   [fixture: descriptions-and-labels/acc-text-runs-collapsed]
-  [fixture: aliases/id-kept]
+  [fixture: aliases/id-kept] [fixture: aliases/second-description-kept]
+  [fixture: aliases/second-description-leading-tab-kept]
 
 - 1 行のノートの id の後、空白だけの説明の `:` の後の空白。
 
