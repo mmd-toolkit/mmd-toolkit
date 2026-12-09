@@ -1786,14 +1786,27 @@ which no directive and no comment stands; beside one, a whitespace character
 that is no space or tab is printed as the tables below say. A U+2028 or a U+2029
 that a title loses according to the tables below, at its end or before a
 directive, is lost where a statement follows the title directly or the text ends
-after it (see the nine rows named before the first table). The last event of a
-line of a timeline and the second description of a state with an alias lose the
-spaces and tabs at their end in the same way, not the whitespace at their start,
-which aligns the colons of a timeline: `2020 : e   ` is printed `2020 : e`, and
-`state "d" as A : x   ` is printed `state "d" as A : x`. The spaces and tabs
-after the last event of a timeline line or the second description of a state
-alias stand at the end of a line. Prettier prints no whitespace there, so
+after it (see the nine rows named before the first table).
+
+The last event of a line of a timeline and the second description of a state
+with an alias lose the spaces and tabs at their end as a title does, not the
+whitespace at their start, which aligns the colons of a timeline: `2020 : e   `
+is printed `2020 : e`, and `state "d" as A : x   ` is printed
+`state "d" as A : x`. The spaces and tabs after the last event of a timeline
+line or the second description of a state alias stand at the end of a line.
+Prettier prints no whitespace there, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives their removal.
+
+[fixture: timeline/periods-and-events/event-trailing-directive-blanks-dropped]
+[fixture: timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
+timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:
+state/aliases/second-description-trailing-whitespace-dropped] [fixture:
+state/aliases/second-description-trailing-tab-dropped] [fixture:
+state/aliases/second-description-kept] [fixture:
+state/aliases/second-description-leading-tab-kept] [test: a no-break space at
+the end of the last event of a line of a timeline] [test: a no-break space at
+the end of the second description of a state with an alias]
+
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
 `2004: a: b` is printed `2004 : a : b`, except after the word `title` or
@@ -1843,23 +1856,24 @@ treeView, an info diagram, and a railroad diagram, for the `accTitle:` and
 and of a usecase diagram, for the text of a node of a mindmap and a treeView,
 and of an ishikawa diagram where its runs do not stay under
 [Inline directives](./ishikawa.md#inline-directives), and of a card of a kanban
-board (not the id of a column, which the figure depends on), for the date format
-and the axis format of a Gantt chart, for the `accDescription` of a C4 diagram,
-for the last event of a line of a timeline and the space that a period and an
-event before a colon gain, for the description of a task of a user journey,
-except that a task whose description holds a directive stays as written (see
-[Task data](./journey.md#task-data)), and for the second description of a state
-alias. Trailing directives in [mindmap](./mindmap.md#directives) nodes print
-with one space where spaces or tabs preceded them and keep touching where none
-did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
-and tabs after the last directive, as at other line ends. The runs of spaces and
-tabs inside a date format or an axis format stay as written before the
-directives as they do without them; the runs inside the value of an `accTitle:`
-line stay as written, since the browser shows the title as a tooltip with the
-runs in it: every version that counts draws them so in a Gantt chart, a user
-journey, a quadrant chart, a sequence diagram, and a use case diagram, and some
-of the versions that count draw them so in a pie chart and a gitGraph (see
+board (not the id of a column or of a card, which the figure depends on), for
+the date format and the axis format of a Gantt chart, for the `accDescription`
+of a C4 diagram, for the last event of a line of a timeline and the space that a
+period and an event before a colon gain, for the description of a task of a user
+journey, except that a task whose description holds a directive stays as written
+(see [Task data](./journey.md#task-data)), and for the second description of a
+state alias. Trailing directives in [mindmap](./mindmap.md#directives) nodes
+print with one space where spaces or tabs preceded them and keep touching where
+none did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards
+that have a shape or a data block, and of the icon line and the class line of a
+card. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the
+spaces and tabs after the last directive, as at other line ends. The runs of
+spaces and tabs inside a date format or an axis format stay as written before
+the directives as they do without them; the runs inside the value of an
+`accTitle:` line stay as written, since the browser shows the title as a tooltip
+with the runs in it: every version that counts draws them so in a Gantt chart, a
+user journey, a quadrant chart, a sequence diagram, and a use case diagram, and
+some of the versions that count draw them so in a pie chart and a gitGraph (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A whitespace character that is no space or tab, such as U+00A0 or U+3000, that
 stands before the last directive that ends the text is printed as one space in
@@ -2744,8 +2758,6 @@ journey/task-data/description-blank-over-lines-kept] [fixture:
 journey/task-data/description-padding-space-tab-kept] [fixture:
 timeline/titles-and-sections/title-padding-dropped] [fixture:
 timeline/titles-and-sections/title-blank-kept] [fixture:
-timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
-timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:
 sequence/title/text-padding-dropped] [fixture:
 sequence/title/text-padding-dropped-colon] [fixture:
 sequence/title/trailing-whitespace-dropped] [fixture:
@@ -2753,8 +2765,7 @@ sequence/title/title-blank-kept] [fixture: venn/title/text-padding-dropped]
 [fixture: venn/title/title-blank-kept] [fixture:
 c4/title-and-accdescription/title] [fixture:
 c4/title-and-accdescription/accdescription] [fixture:
-c4/title-and-accdescription/title-white-only] [fixture:
-state/aliases/second-description-trailing-whitespace-dropped]
+c4/title-and-accdescription/title-white-only]
 
 In the title of a Gantt chart, a user journey, a timeline, a sequence diagram, a
 Venn diagram, and a C4 diagram, in the `accDescription` of a C4 diagram, and in
@@ -3817,6 +3828,16 @@ These stay as written:
   mindmap/node-text/inner-whitespace-kept] [fixture:
   usecase/labels/label-interior-kept] [fixture: class/labels/spaced] [fixture:
   flowchart/label-inner-whitespace/long-label-run-kept]
+
+- The second description of an alias definition, and the descriptions of a state
+  that has two or more, in a state diagram. Where `flowchart.htmlLabels` is
+  `false`, some versions draw them as SVG text that keeps every space. Each was
+  drawn with a run of two spaces and with one space, with that setting, by
+  10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and the pixels differed in 10.9.8
+  and 11.7.0.
+
+  [fixture: state/aliases/second-description-inner-run-kept] [fixture:
+  state/descriptions-and-labels/several-descriptions-runs-kept]
 
 - The attribute names, method names, and parameters of class members, and the
   values of requirement and element fields. Some versions that count draw their
@@ -5044,13 +5065,19 @@ Prettier prints no padding inside brackets or parentheses, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
 and tabs just inside the brackets of a kanban column or card label and the
 parentheses of an icon where those margins draw the same. The id of a column is
-the exception: mermaid.js tells two columns apart by it. `todo [A]` and
-`todo[B]` are two columns, drawn apart, and with the space gone they were drawn
-differently. The id of a card is not compared, and `id1 [x]` and `id1[x]` were
-drawn the same, also where two cards got the same id by the change.
+an exception: mermaid.js tells two columns apart by it. `todo [A]` and `todo[B]`
+are two columns, drawn apart, and with the space gone they were drawn
+differently. The id of a card is another: the `id` attribute of the node of a
+card in the SVG holds it with its spaces, so `id1 [x]` and `id1[x]`, and `A   `
+and `A`, were drawn with different `id` attributes in 11.7.0, 11.17.2, 12.0.0,
+and 12.3.0 with both layouts of 12.x, and the rest of the SVG was the same. A
+card with a shape that has spaces after its label, and a card with a shape or a
+data block that a directive ends, were drawn the same without the spaces.
 
-[fixture: kanban/shapes/card-id-before-shape-dropped] [fixture:
-kanban/shapes/id-before-shape]
+[fixture: kanban/shapes/card-id-before-shape-kept] [fixture:
+kanban/shapes/id-before-shape] [fixture:
+kanban/trailing-whitespace/directives-bare-id-kept] [fixture:
+kanban/trailing-whitespace/directives-end-blanks-dropped]
 
 The tests compare the Db of the printed text with the texts of the nodes
 restored from the Db of the written text (`mindmapDbForFormattingComparison` in
@@ -8670,9 +8697,11 @@ state/notes/strikethrough-spanning-lines-kept] [fixture:
 state/notes/marker-at-paragraph-boundary-kept]
 
 The second description of an alias definition is kept as written, except for the
-whitespace at its end (see [Aliases](./state.md#aliases)).
+spaces and tabs at its end (see [Aliases](./state.md#aliases)).
 
-[fixture: state/aliases/second-description-kept]
+[fixture: state/aliases/second-description-kept] [fixture:
+state/aliases/second-description-trailing-whitespace-dropped] [fixture:
+state/aliases/second-description-trailing-tab-dropped]
 
 The names and the empty strings after `state` stay on the line of `state`: on a
 line of its own, a second name would add a state.
@@ -10493,23 +10522,22 @@ section, so a section stands one level deeper than the header and an item one
 level deeper than its section, as Prettier prints the lines inside a block. A
 run of whitespace inside a label, an icon, or a class text remains value text,
 and the spaces and tabs at the ends of a bare label, an icon, and a class text
-are dropped, and so are those after the bare id of a card, while those after the
-bare id of a column stay, and a bare label, an icon, or a class text of spaces
-and tabs only keeps one space (`A[ ]`), since every version that counts rejects
-an empty label `S[]`, and the parser rejects an empty icon or class text (a
-known divergence,
+are dropped, while those after the bare id of a card and of a column stay, and a
+bare label, an icon, or a class text of spaces and tabs only keeps one space
+(`A[ ]`), since every version that counts rejects an empty label `S[]`, and the
+parser rejects an empty icon or class text (a known divergence,
 [`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.md))
 (see [Trailing whitespace](./kanban.md#trailing-whitespace)). Brackets have no
 inner padding under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
 so eligible spaces and tabs at the edges of a bare kanban label are dropped. The
-same rule removes trailing line whitespace, so exterior spaces and tabs after a
-bare card id are dropped. Decorations align with their node; a decoration line
-is a line inside the block of its section, and rule 1 puts every line inside a
-block at the level of the lines around it, whatever it holds; an
-inline-directive line keeps its directives and the gaps beside them, and the
-printer chooses the whitespace before the first one. A data block with invalid
-YAML is accepted by the parser as opaque text, although mermaid.js rejects it
-(known divergence
+same rule removes trailing line whitespace where it is no part of the id of a
+card or of a column: after a bare card id it stays. Decorations align with their
+node; a decoration line is a line inside the block of its section, and rule 1
+puts every line inside a block at the level of the lines around it, whatever it
+holds; an inline-directive line keeps its directives and the gaps beside them,
+and the printer chooses the whitespace before the first one. A data block with
+invalid YAML is accepted by the parser as opaque text, although mermaid.js
+rejects it (known divergence
 [`embedded-data-opaque`](../../spec/docs/known-divergences/embedded-data-opaque.md)),
 and the printer retains its opaque content with only eligible margin movement.
 See the [kanban rules](./kanban.md).

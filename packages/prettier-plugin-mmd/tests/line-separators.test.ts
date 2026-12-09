@@ -9356,9 +9356,9 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban\n  S\n\n    A\n",
     ],
     [
-      "kanban: bare-trailing-trim",
+      "kanban: bare-trailing-kept",
       "kanban\n S   \n   A\t \n",
-      "kanban\n  S   \n    A\n",
+      "kanban\n  S   \n    A\t \n",
     ],
     [
       "kanban: closed-trailing-trim",
@@ -10104,6 +10104,34 @@ describe("each whitespace character that is no space or tab after a directive th
   it("a comment that touches the directive that follows a shape of a mindmap node", async () => {
     const text = "mindmap\n  root\n    a[t] %%{x}%%%% c\n"
     await expectKept(text, text)
+  })
+
+  it("a whitespace character that is no space or tab after the directive of a kanban class line", async () => {
+    for (const character of whitespaceThatIsNoSpaceOrTab) {
+      const text = `kanban\n  S\n    A\n    :::c  %%{wrap}%%${character}  \n`
+      await expectKept(text, text)
+    }
+  })
+
+  it("a whitespace character that is no space or tab after the directive of a kanban icon line", async () => {
+    for (const character of whitespaceThatIsNoSpaceOrTab) {
+      const text = `kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%${character}  \n`
+      await expectKept(text, text)
+    }
+  })
+
+  it("a whitespace character that is no space or tab after an open directive of a kanban class line", async () => {
+    for (const character of whitespaceThatIsNoSpaceOrTab) {
+      const text = `kanban\n  S\n    A\n    :::c %%{unfinished${character}`
+      await expectKept(text, `${text}\n`)
+    }
+  })
+
+  it("a whitespace character that is no space or tab after an open directive of a kanban icon line", async () => {
+    for (const character of whitespaceThatIsNoSpaceOrTab) {
+      const text = `kanban\n  S\n    A\n    ::icon(z) %%{unfinished${character}`
+      await expectKept(text, `${text}\n`)
+    }
   })
 
   it("an open directive on the line of a card followed by U+3000 and two spaces", async () => {
@@ -41958,12 +41986,17 @@ const kanbanCardDirectiveExamples: readonly (readonly [
   [
     "tabs around the directive that ends the bare id of a card",
     "kanban\n  S\n    A\t%%{x}%%\t\n",
-    "kanban\n  S\n    A %%{x}%%\n",
+    "kanban\n  S\n    A\t%%{x}%%\t\n",
   ],
   [
     "U+3000 before the first directive that ends the text of a card, with spaces after the last",
     "kanban\n  S\n    A[x]\u3000%%{x}%%  \n",
     "kanban\n  S\n    A[x]\u3000%%{x}%%\n",
+  ],
+  [
+    "a no-break space before the first directive that ends the text of a card, with spaces after the last",
+    "kanban\n  S\n    A[x]\u00a0%%{x}%%  \n",
+    "kanban\n  S\n    A[x]\u00a0%%{x}%%\n",
   ],
   [
     "a no-break space between two directives that end the text of a card",
@@ -42038,6 +42071,11 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "kanban\n  S\n    A[x] %%{unfinished\n",
   ],
   [
+    "an open directive on the line of a card with a data block and no shape followed by two spaces",
+    "kanban\n  S\n    A@{ ticket: 1 } %%{unfinished  ",
+    "kanban\n  S\n    A@{ ticket: 1 } %%{unfinished\n",
+  ],
+  [
     "an open directive on the line of a card followed by a tab",
     "kanban\n  S\n    A[x] %%{unfinished\u0009",
     "kanban\n  S\n    A[x] %%{unfinished\n",
@@ -42051,6 +42089,11 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "an open directive on the line of a card followed by U+3000",
     "kanban\n  S\n    A[x] %%{unfinished\u3000",
     "kanban\n  S\n    A[x] %%{unfinished\u3000\n",
+  ],
+  [
+    "an open directive on the line of a card followed by two spaces and U+3000",
+    "kanban\n  S\n    A[x] %%{unfinished  \u3000",
+    "kanban\n  S\n    A[x] %%{unfinished  \u3000\n",
   ],
   [
     "an open directive on the line of a card followed by U+2003",
@@ -42068,9 +42111,39 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "kanban\n  S\n    A[x] %%{unfinished\n",
   ],
   [
+    "an open directive on the line of a card followed by a line break and U+3000",
+    "kanban\n  S\n    A[x] %%{unfinished\n\u3000",
+    "kanban\n  S\n    A[x] %%{unfinished\n",
+  ],
+  [
+    "an open directive on the line of a card followed by CR and LF",
+    "kanban\n  S\n    A[x] %%{unfinished\r\n",
+    "kanban\n  S\n    A[x] %%{unfinished\n",
+  ],
+  [
+    "an open directive on the line of a card followed by CR",
+    "kanban\n  S\n    A[x] %%{unfinished\r",
+    "kanban\n  S\n    A[x] %%{unfinished\n",
+  ],
+  [
+    "an open directive on the line of a card followed by empty lines",
+    "kanban\n  S\n    A[x] %%{unfinished\n\n",
+    "kanban\n  S\n    A[x] %%{unfinished\n",
+  ],
+  [
     "an open directive on the line of a card followed by U+2028",
     "kanban\n  S\n    A[x] %%{unfinished\u2028",
     "kanban\n  S\n    A[x] %%{unfinished\u2028\n",
+  ],
+  [
+    "an open directive on the line of a card followed by U+2028 and two spaces",
+    "kanban\n  S\n    A[x] %%{unfinished\u2028  ",
+    "kanban\n  S\n    A[x] %%{unfinished\u2028  \n",
+  ],
+  [
+    "an open directive on the line of a card followed by U+2029",
+    "kanban\n  S\n    A[x] %%{unfinished\u2029",
+    "kanban\n  S\n    A[x] %%{unfinished\u2029\n",
   ],
   [
     "an open directive on the line of a card followed by U+0085",
@@ -42078,9 +42151,19 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "kanban\n  S\n    A[x] %%{unfinished\u0085",
   ],
   [
+    "an open directive on the line of a card followed by U+0085 and two spaces",
+    "kanban\n  S\n    A[x] %%{unfinished\u0085  ",
+    "kanban\n  S\n    A[x] %%{unfinished\u0085\n",
+  ],
+  [
     "an open directive on the line of a card with a bare id and followed by two spaces",
     "kanban\n  S\n    A %%{unfinished  ",
-    "kanban\n  S\n    A %%{unfinished\n",
+    "kanban\n  S\n    A %%{unfinished  \n",
+  ],
+  [
+    "an open directive on the line of a card with a bare id after two spaces and followed by two spaces",
+    "kanban\n  S\n    A  %%{unfinished  ",
+    "kanban\n  S\n    A  %%{unfinished  \n",
   ],
   [
     "an open directive on the line of a column with a bare id and followed by two spaces",
@@ -42111,6 +42194,11 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "a tab after the directive on the line of a column",
     "kanban\n  A[x] %%{y}%%\u0009\n",
     "kanban\n  A[x] %%{y}%%\u0009\n",
+  ],
+  [
+    "a tab after the directive on the line of a column with a bare id",
+    "kanban\n  S %%{x}%%\t\n    A\n",
+    "kanban\n  S %%{x}%%\t\n    A\n",
   ],
   [
     "U+2003 after the directive that follows a shape of a mindmap node",
@@ -47608,4 +47696,281 @@ describe("a closed directive that holds a U+2028 or U+2029 ends a line that the 
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
+})
+
+/** The blanks in the id of a card stay as written (docs/kanban.md, Trailing whitespace). */
+const kanbanCardIdExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "kanban card id: a tab before the shape",
+    "kanban\n  S\n    A\t[y]\n",
+    "kanban\n  S\n    A\t[y]\n",
+  ],
+  [
+    "kanban card id: a trailing directive with U+2028 after its name",
+    "kanban\n  S\n    A  %%{x\u2028y}%%  \n",
+    "kanban\n  S\n    A  %%{x\u2028y}%%  \n",
+  ],
+  [
+    "kanban card id: a trailing directive with a semicolon",
+    "kanban\n  S\n    A  %%{init: {a;b}}%%  \n",
+    "kanban\n  S\n    A  %%{init: {a;b}}%%  \n",
+  ],
+  [
+    "kanban card id: a trailing directive with a line break",
+    "kanban\n  S\n    A  %%{init: {\n}}%%  \n",
+    "kanban\n  S\n    A  %%{init: {\n}}%%  \n",
+  ],
+  [
+    "kanban card id: a no-break space before a trailing directive",
+    "kanban\n  S\n    A\u00a0%%{x}%%  \n",
+    "kanban\n  S\n    A\u00a0%%{x}%%  \n",
+  ],
+  [
+    "kanban card id: trailing spaces before a comment line and another card",
+    "kanban\n  S\n    A  \n    %% comment\n    B\n",
+    "kanban\n  S\n    A  \n    %% comment\n    B\n",
+  ],
+  [
+    "kanban card id: trailing spaces without a final line break",
+    "kanban\n  S\n    A  ",
+    "kanban\n  S\n    A  \n",
+  ],
+  [
+    "kanban card id: trailing spaces under a deeply indented column",
+    "kanban\n      S\n          A  \n",
+    "kanban\n  S\n    A  \n",
+  ],
+]
+
+describe("the blanks in the id of a kanban card", () => {
+  it.each(kanbanCardIdExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/** The directives on the icon line and the class line of a card or a column (docs/kanban.md, Trailing whitespace and Final newline). */
+const kanbanDecorationDirectiveExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "kanban class line: U+3000 and spaces after the directive of a card",
+    "kanban\n  S\n    A\n    :::c  %%{wrap}%%\u3000  \n",
+    "kanban\n  S\n    A\n    :::c  %%{wrap}%%\u3000  \n",
+  ],
+  [
+    "kanban class line: a comment and spaces after the directive of a card",
+    "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %% c  \n",
+    "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %% c  \n",
+  ],
+  [
+    "kanban class line: a no-break space before the directive of a card",
+    "kanban\n  S\n    A\n    :::c\u00a0%%{wrap}%%  \n",
+    "kanban\n  S\n    A\n    :::c\u00a0%%{wrap}%%\n",
+  ],
+  [
+    "kanban class line: a directive with a semicolon of a card",
+    "kanban\n  S\n    A\n    :::c  %%{init: {a;b}}%%  \n",
+    "kanban\n  S\n    A\n    :::c  %%{init: {a;b}}%%  \n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by two spaces",
+    "kanban\n  S\n    A\n    :::c %%{unfinished  ",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
+  ],
+  [
+    "kanban class line: an open directive of a column followed by two spaces",
+    "kanban\n  S\n  :::c %%{unfinished  ",
+    "kanban\n  S\n  :::c %%{unfinished  \n",
+  ],
+  [
+    "kanban icon line: U+3000 and spaces after the directive of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%\u3000  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%\u3000  \n",
+  ],
+  [
+    "kanban icon line: a comment and spaces after the directive of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
+  ],
+  [
+    "kanban icon line: a no-break space before the directive of a card",
+    "kanban\n  S\n    A\n    ::icon(z)\u00a0%%{wrap}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z)\u00a0%%{wrap}%%\n",
+  ],
+  [
+    "kanban icon line: a directive with a semicolon of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{init: {a;b}}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{init: {a;b}}%%  \n",
+  ],
+  [
+    "kanban icon line: a directive with a line break of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{init: {\n}}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{init: {\n}}%%  \n",
+  ],
+  [
+    "kanban class line: a directive with a line break of a card",
+    "kanban\n  S\n    A\n    :::c  %%{init: {\n}}%%  \n",
+    "kanban\n  S\n    A\n    :::c  %%{init: {\n}}%%  \n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by two spaces",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished  ",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
+  ],
+  [
+    "kanban icon line: an open directive of a column followed by two spaces",
+    "kanban\n  S\n  ::icon(z) %%{unfinished  ",
+    "kanban\n  S\n  ::icon(z) %%{unfinished  \n",
+  ],
+  [
+    "kanban class line: U+3000 before the directive of a card",
+    "kanban\n  S\n    A\n    :::c\u3000%%{wrap}%%  \n",
+    "kanban\n  S\n    A\n    :::c\u3000%%{wrap}%%\n",
+  ],
+  [
+    "kanban class line: tabs around the directive of a card",
+    "kanban\n  S\n    A\n    :::c\t%%{wrap}%%\t\n",
+    "kanban\n  S\n    A\n    :::c %%{wrap}%%\n",
+  ],
+  [
+    "kanban class line: a directive that touches the text of a card",
+    "kanban\n  S\n    A\n    :::c%%{wrap}%%  \n",
+    "kanban\n  S\n    A\n    :::c%%{wrap}%%\n",
+  ],
+  [
+    "kanban class line: two directives of a card",
+    "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %%{x}%%  \n",
+    "kanban\n  S\n    A\n    :::c %%{wrap}%% %%{x}%%\n",
+  ],
+  [
+    "kanban icon line: U+3000 before the directive of a card",
+    "kanban\n  S\n    A\n    ::icon(z)\u3000%%{wrap}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z)\u3000%%{wrap}%%\n",
+  ],
+  [
+    "kanban icon line: tabs around the directive of a card",
+    "kanban\n  S\n    A\n    ::icon(z)\t%%{wrap}%%\t\n",
+    "kanban\n  S\n    A\n    ::icon(z) %%{wrap}%%\n",
+  ],
+  [
+    "kanban icon line: a directive that touches the text of a card",
+    "kanban\n  S\n    A\n    ::icon(z)%%{wrap}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z)%%{wrap}%%\n",
+  ],
+  [
+    "kanban icon line: two directives of a card",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %%{x}%%  \n",
+    "kanban\n  S\n    A\n    ::icon(z) %%{wrap}%% %%{x}%%\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by a tab",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\t",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by U+3000 and two spaces",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u3000  ",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u3000  \n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by a tab",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\t",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by U+3000 and two spaces",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u3000  ",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u3000  \n",
+  ],
+  [
+    "kanban icon line: an open directive of a card with nothing after it",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished",
+  ],
+  [
+    "kanban class line: an open directive of a card with nothing after it",
+    "kanban\n  S\n    A\n    :::c %%{unfinished",
+    "kanban\n  S\n    A\n    :::c %%{unfinished",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by a line break and U+3000",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n\u3000",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by a line break and U+3000",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n\u3000",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by CR and LF",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\r\n",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by CR",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\r",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by empty lines",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n\n",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by U+2028 and two spaces",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u2028  ",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u2028  \n",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by U+0085",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u0085",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u0085",
+  ],
+  [
+    "kanban icon line: an open directive of a card followed by U+0085 and two spaces",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u0085  ",
+    "kanban\n  S\n    A\n    ::icon(z) %%{unfinished\u0085\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by CR and LF",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\r\n",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by CR",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\r",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by empty lines",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n\n",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by U+2028 and two spaces",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u2028  ",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u2028  \n",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by U+0085",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u0085",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u0085",
+  ],
+  [
+    "kanban class line: an open directive of a card followed by U+0085 and two spaces",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u0085  ",
+    "kanban\n  S\n    A\n    :::c %%{unfinished\u0085\n",
+  ],
+]
+
+describe("the directives on the icon line and the class line of a card or a column of a kanban board", () => {
+  it.each(kanbanDecorationDirectiveExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
 })
