@@ -3724,14 +3724,18 @@ These stay as written:
   not asked: formatting puts the statements that a `;` joins on lines of their
   own, so a test of each line of the text would answer otherwise for the printed
   text than for the written text, and the second formatting would collapse the
-  runs that the first kept. mermaid.js reads the frontmatter as YAML and a
-  directive as JSON, where a `\` can write any character of a key or a value
-  (`"white\u002dspace"`), so their text does not show what they set. A `\`
-  before a quotation mark does not count: it writes the mark, is no escape, or
-  stays a `\`, and none of these is a letter or a hyphen, so it cannot write a
-  character of a key or a value that a setting names. An entity of another
-  character (`#46;`, `#hyphen;`) does not count either, and neither does the
-  number of a color that ends a style (`fill:#333;`).
+  runs that the first kept. For `style`, `classDef`, the `\`, and the entity of
+  the clauses before the last, the text outside the comments and the directives
+  is asked: mermaid.js reads no statement in a comment or in a directive, and a
+  `\` in a directive counts as the last clause says. mermaid.js reads the
+  frontmatter as YAML and a directive as JSON, where a `\` can write any
+  character of a key or a value (`"white\u002dspace"`), so their text does not
+  show what they set. A `\` before a quotation mark does not count: it writes
+  the mark, is no escape, or stays a `\`, and none of these is a letter or a
+  hyphen, so it cannot write a character of a key or a value that a setting
+  names. An entity of another character (`#46;`, `#hyphen;`) does not count
+  either, and neither does the number of a color that ends a style
+  (`fill:#333;`).
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept] [fixture:
   pie/title/white-space-property-kept] [fixture:
@@ -3780,7 +3784,12 @@ These stay as written:
   [fixture:
   sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-kept]
   [fixture: block/shapes/entity-in-label-with-classdef-runs-kept] [fixture:
-  pie/title/uppercase-white-space-property-kept]
+  pie/title/uppercase-white-space-property-kept] [fixture:
+  flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
 
 - The labels that mermaid.js draws as HTML: the nodes and the edges of a
   flowchart and an agentflow diagram, the descriptions, transitions, and notes

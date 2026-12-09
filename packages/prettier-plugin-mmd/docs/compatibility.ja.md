@@ -3818,6 +3818,10 @@ railroad 図の文字列と特殊シーケンスです。
   整形は `;` でつないだ文を別々の行に印字するので、テキストの行ごとに調べると、
   書かれたテキストと印字したテキストで答えが変わり、
   1 回目の整形が残した連なりを 2 回目の整形が詰めてしまうからです。
+  最後の条件より前の条件の `style`、`classDef`、`\`、実体は、
+  コメントとディレクティブの外のテキストで調べます。
+  mermaid.js は、コメントやディレクティブの中に文を読まず、
+  ディレクティブの `\` は最後の条件で数えるからです。
   mermaid.js はフロントマターを YAML、ディレクティブを JSON として読み、
   そこでは `\` でキーや値のどの文字も書けるので（`"white\u002dspace"`）、
   テキストから設定が分かりません。
@@ -3869,6 +3873,9 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-kept]
   [fixture: block/shapes/entity-in-label-with-classdef-runs-kept]
   [fixture: pie/title/uppercase-white-space-property-kept]
+  [fixture: flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、
