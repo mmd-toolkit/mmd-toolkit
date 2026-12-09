@@ -766,6 +766,29 @@ a line, as Prettier prints `return  x;` and three spaces as `return x;`.
 
 [fixture: settings/format-padding-dropped]
 
+A run of spaces and tabs inside a date format stays as written. mermaid.js reads
+the dates of the tasks with the date format, its runs included
+([`getStartDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L305-L359)):
+`dateFormat DD  MM  YYYY`, with two spaces in each run, reads a task that starts
+on `13  01  2024`, and mermaid.js rejects that diagram with one space in each
+run. A `%%` on that line is a character of the value, not a comment (see
+[Comments](#comments)), so the run before it, as before the `}}%%` that a U+2028
+or a U+2029 leaves of a directive, is inside the date format and stays too.
+
+[fixture: settings/date-format-runs-kept] [fixture:
+settings/date-format-tab-kept] [fixture:
+settings/date-format-runs-around-directive-kept] [test: U+2028 inside a Gantt
+date format with a run on each side] [test: U+2029 inside a Gantt date format
+with a run on each side] [fixture:
+settings/date-format-runs-around-multiline-directive-kept] [fixture:
+settings/date-format-runs-around-semicolon-directive-kept] [fixture:
+settings/date-format-runs-around-ignored-semicolon-directive-kept] [test: U+2028
+in a directive inside a Gantt date format with a run on each side] [test: U+2029
+in a directive inside a Gantt date format with a run on each side] [fixture:
+settings/date-format-run-before-percent-kept] [fixture:
+settings/format-runs-kept-before-directives] [test: the date format of a Gantt
+chart with a directive that holds a line break or a semicolon]
+
 A date format of spaces and tabs only stays as written: every version that
 counts rejects `dateFormat` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
