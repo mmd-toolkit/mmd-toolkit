@@ -127,10 +127,16 @@ mermaid.js は両方を同じに読み、文書の例は位置だけを 7 回使
 を参照）。
 両端の間に空白と `-` 以外（たとえば隠れた YAML ブロック）がある範囲は、
 書かれたままにします。
+位置だけで印字する範囲のラベルは、
+位置 1 つで書いたフィールドのラベルとして印字します（Label content を参照）。
+2 回目の整形は位置だけの形として読むので、こうすると何も変えません。
 
 [fixture: packet/block-forms-and-order/equal-range-single]
 [fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
 [fixture: packet/block-forms-and-order/equal-range-yaml-after-single]
+[fixture: packet/label-content/equal-range-label-runs]
+[fixture: packet/label-content/equal-range-label-runs-white-space-kept]
+[fixture: packet/label-content/equal-range-label-runs-directive-kept]
 
 同じラベルと空の共通代入を含め、全出現を順に残します。
 文を再構成したり併合したりしません。
