@@ -3257,14 +3257,27 @@ which no directive and no comment stands; beside one, a whitespace character
 that is no space or tab is printed as the tables below say. A U+2028 or a U+2029
 that a title loses according to the tables below, at its end or before a
 directive, is lost where a statement follows the title directly or the text ends
-after it (see the nine rows named before the first table). The last event of a
-line of a timeline and the second description of a state with an alias lose the
-spaces and tabs at their end in the same way, not the whitespace at their start,
-which aligns the colons of a timeline: `2020 : e   ` is printed `2020 : e`, and
-`state "d" as A : x   ` is printed `state "d" as A : x`. The spaces and tabs
-after the last event of a timeline line or the second description of a state
-alias stand at the end of a line. Prettier prints no whitespace there, so
+after it (see the nine rows named before the first table).
+
+The last event of a line of a timeline and the second description of a state
+with an alias lose the spaces and tabs at their end as a title does, not the
+whitespace at their start, which aligns the colons of a timeline: `2020 : e   `
+is printed `2020 : e`, and `state "d" as A : x   ` is printed
+`state "d" as A : x`. The spaces and tabs after the last event of a timeline
+line or the second description of a state alias stand at the end of a line.
+Prettier prints no whitespace there, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives their removal.
+
+[fixture: timeline/periods-and-events/event-trailing-directive-blanks-dropped]
+[fixture: timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
+timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:
+state/aliases/second-description-trailing-whitespace-dropped] [fixture:
+state/aliases/second-description-trailing-tab-dropped] [fixture:
+state/aliases/second-description-kept] [fixture:
+state/aliases/second-description-leading-tab-kept] [test: a no-break space at
+the end of the last event of a line of a timeline] [test: a no-break space at
+the end of the second description of a state with an alias]
+
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
 `2004: a: b` is printed `2004 : a : b`, except after the word `title` or
@@ -4234,8 +4247,6 @@ journey/task-data/description-blank-over-lines-kept] [fixture:
 journey/task-data/description-padding-space-tab-kept] [fixture:
 timeline/titles-and-sections/title-padding-dropped] [fixture:
 timeline/titles-and-sections/title-blank-kept] [fixture:
-timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
-timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:
 sequence/title/text-padding-dropped] [fixture:
 sequence/title/text-padding-dropped-colon] [fixture:
 sequence/title/trailing-whitespace-dropped] [fixture:
@@ -4243,8 +4254,7 @@ sequence/title/title-blank-kept] [fixture: venn/title/text-padding-dropped]
 [fixture: venn/title/title-blank-kept] [fixture:
 c4/title-and-accdescription/title] [fixture:
 c4/title-and-accdescription/accdescription] [fixture:
-c4/title-and-accdescription/title-white-only] [fixture:
-state/aliases/second-description-trailing-whitespace-dropped]
+c4/title-and-accdescription/title-white-only]
 
 In the title of a Gantt chart, a user journey, a timeline, a sequence diagram, a
 Venn diagram, and a C4 diagram, in the `accDescription` of a C4 diagram, and in
@@ -5209,6 +5219,16 @@ These stay as written:
   mindmap/node-text/inner-whitespace-kept] [fixture:
   usecase/labels/label-interior-kept] [fixture: class/labels/spaced] [fixture:
   flowchart/label-inner-whitespace/long-label-run-kept]
+
+- The second description of an alias definition, and the descriptions of a state
+  that has two or more, in a state diagram. Where `flowchart.htmlLabels` is
+  `false`, some versions draw them as SVG text that keeps every space. Each was
+  drawn with a run of two spaces and with one space, with that setting, by
+  10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and the pixels differed in 10.9.8
+  and 11.7.0.
+
+  [fixture: state/aliases/second-description-inner-run-kept] [fixture:
+  state/descriptions-and-labels/several-descriptions-runs-kept]
 
 - The title of a subgraph of a flowchart, and of a `flow` of an agentflow
   diagram, that mermaid.js draws with the width of the subgraph, which wraps it:
@@ -10062,9 +10082,11 @@ state/notes/strikethrough-spanning-lines-kept] [fixture:
 state/notes/marker-at-paragraph-boundary-kept]
 
 The second description of an alias definition is kept as written, except for the
-whitespace at its end (see [Aliases](./state.md#aliases)).
+spaces and tabs at its end (see [Aliases](./state.md#aliases)).
 
-[fixture: state/aliases/second-description-kept]
+[fixture: state/aliases/second-description-kept] [fixture:
+state/aliases/second-description-trailing-whitespace-dropped] [fixture:
+state/aliases/second-description-trailing-tab-dropped]
 
 The names and the empty strings after `state` stay on the line of `state`: on a
 line of its own, a second name would add a state.
