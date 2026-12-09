@@ -21,68 +21,76 @@ import {
 
 /**
  * The statements of the tree that give styles to CSS and reach a text that
- * formatting collapses: the `classDef` of a block diagram reaches the label of
- * a shape that has its class (`findStyledLabels` in `text-runs.ts`).
+ * formatting collapses, when a style of theirs names `white-space`
+ * (`findStyledTexts` in `text-runs.ts`): the label of a shape of a block
+ * diagram, the title of a flow of an agentflow diagram, the type of an attribute
+ * of an entity of an ER diagram, and the name of a section and of a leaf of a
+ * treemap.
  */
-const reachesText = new Set(["BlockClassDefStatement"])
+const reachesText = new Set([
+  "BlockClassDefStatement",
+  "BlockStyleStatement",
+  "AgentflowClassDefStatement",
+  "AgentflowStyleStatement",
+  "ErClassDefStatement",
+  "ErStyleStatement",
+  "TreemapClassDefStatement",
+])
 
 /**
  * The statements of the tree that give styles to CSS and reach no text that
- * formatting collapses, and why. Each was drawn with `white\-space` and with
- * `white#45;space` in its styles, wherever mermaid.js accepts them, and with
- * each text of its diagram type that is drawn and that formatting collapses
- * (`textsOfStyledDiagrams`) written with a run of spaces and with one space, in
- * every version of the diagram type that counts (10.9.8, 11.7.0, 11.17.2,
- * 12.0.0, and 12.3.0, with dagre and with ELK for 12.x, and with the ELK
- * renderer for a flowchart of 10.9.8; a treemap and an ER diagram only in the
- * versions that read them): the drawing is the same. With the word written
- * plainly, each also changed the drawing of the runs between the words of a
- * text of the same kind and never those at an end of a title or a name, so that
- * the statement was live. The accessibility texts are not among them: the
- * browser computes the accessible description from them whatever style or
- * setting the diagram has.
+ * formatting collapses, and why. Each was drawn with the word written plainly
+ * and with `white\-space` and `white#45;space` in its styles, wherever
+ * mermaid.js accepts them, and with each text of its diagram type that is drawn
+ * and that formatting collapses (`textsOfStyledDiagrams`) written with a run of
+ * spaces and with one space, in every version of the diagram type that counts
+ * (10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, with dagre and with ELK for
+ * 12.x, and with the ELK renderer for a flowchart of 10.9.8; a treemap, a Venn
+ * diagram, and an ER diagram only in the versions that read them): the drawing
+ * is the same. The same statements changed the drawing of the runs between the
+ * words of a text of the same kind with the word written plainly, which
+ * formatting never changes, so that each statement was live. The accessibility
+ * texts are not among them: the browser computes the accessible description
+ * from them whatever style or setting the diagram has.
  */
 const drawnTheSame = new Set([
   "FlowchartClassDefStatement",
   "FlowchartDefaultLinkStyleStatement",
   "FlowchartLinkStyleStatement",
   "FlowchartStyleStatement",
-  "AgentflowClassDefStatement",
-  "AgentflowStyleStatement",
   "AgentflowLinkStyleStatement",
   "AgentflowDefaultLinkStyleStatement",
   "ClassClassDefStatement",
   "ClassStyleStatement",
-  "BlockStyleStatement",
   "StateClassDefStatement",
   "StateStyleStatement",
-  // An ER diagram and a requirement diagram reject a `\` in their styles, and
-  // an entity in them is drawn the same.
-  "ErStyleStatement",
-  "ErClassDefStatement",
   "RequirementClassDefStatement",
   "RequirementStyleStatement",
-  // A treemap accepts a `\` and an entity, and draws both the same.
-  "TreemapClassDefStatement",
+  "VennStyleStatement",
 ])
 
 /**
- * The statements whose styles cannot hold the word: mermaid.js rejects the
- * word spelled with a `\` or with an entity in their styles, so that no
- * spelling stands there (docs/compatibility.md, Runs of whitespace in a text
- * that are drawn the same).
+ * The statements whose styles cannot name `white-space`: the styles of a
+ * quadrant chart are `radius`, `color`, `stroke-color`, and `stroke-width`, and
+ * mermaid.js rejects every other, with every spelling of the word
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
  */
-const cannotHoldSpelling = new Set([
-  "QuadrantClassDefStatement",
+const rejectsTheWord = new Set(["QuadrantClassDefStatement"])
+
+/**
+ * The statements of a diagram type whose every text keeps its runs, so that no
+ * style reaches a text that formatting collapses: a use case diagram.
+ */
+const keepsEveryText = new Set([
   "UsecaseClassDefStatement",
   "UsecaseStyleStatement",
-  "VennStyleStatement",
 ])
 
 /**
  * The node types of the texts that formatting collapses (`textSlots`,
  * `endTextSlots`, `keptTextSlots`, and `blankTextSlots`) in the diagram types
- * of `drawnTheSame`, by the prefix of the node types of the diagram type, and
+ * that have styles, by the prefix of the node types of the diagram type, and
  * how the styles were checked against each. The titles of the subgraphs of a
  * flowchart and of the flows of an agentflow diagram, which
  * `collectSubgraphTexts` takes from the tree, are drawn texts too.
@@ -90,10 +98,12 @@ const cannotHoldSpelling = new Set([
 const textsOfStyledDiagrams: Readonly<Record<string, readonly string[]>> = {
   Flowchart: [],
   Agentflow: [],
+  Block: ["BlockClassStatement", "BlockShape"],
   Class: ["ClassAttribute", "ClassMethod"],
   State: [],
   Er: ["ErAttribute"],
   Treemap: ["TreemapLeaf", "TreemapSection"],
+  Venn: ["VennSubsetStatement", "VennTitleStatement"],
   // The class lists are the value of a `class` attribute, whose whitespace the
   // drawing ignores, and the values of the fields stay as written (see
   // `keptTextSlots`), so no style changes what formatting collapses there.
@@ -121,7 +131,7 @@ describe("style statements", () => {
   })
 
   it("places each statement as reaching a text or not, in one place", () => {
-    const places = [reachesText, drawnTheSame, cannotHoldSpelling]
+    const places = [reachesText, drawnTheSame, rejectsTheWord, keepsEveryText]
     expect(
       types.filter(
         (type) => places.filter((place) => place.has(type)).length !== 1,
@@ -133,7 +143,8 @@ describe("style statements", () => {
     const unknown = [
       ...reachesText,
       ...drawnTheSame,
-      ...cannotHoldSpelling,
+      ...rejectsTheWord,
+      ...keepsEveryText,
     ].filter((type) => !types.includes(type))
     expect(unknown).toEqual([])
   })
@@ -184,6 +195,59 @@ const escapesBeforeNoBreakSpace: readonly (readonly [
 
 describe("the spelling of a property with a no-break space", () => {
   it.each(escapesBeforeNoBreakSpace)("%s", async (_title, input, output) => {
+    const formatted = await format(input)
+    expect(formatted).toBe(output)
+    expect(await format(formatted)).toBe(output)
+  })
+})
+
+/**
+ * The statements that read the name of a property of a style as JavaScript
+ * trims a text, which takes a no-break space off as it takes a space: with one
+ * between `white-space` and the colon, each reaches its text as the plain word
+ * does. No fixture file holds the character literally.
+ */
+const noBreakSpaceBeforeColon: readonly (readonly [string, string, string])[] =
+  [
+    [
+      "a no-break space before the colon of a block classDef",
+      'block-beta\nA["  left  right  "]\nclassDef k white-space\u00a0:pre\nclass A k\n',
+      'block-beta\n  A["  left  right  "]\n  classDef k white-space\u00a0: pre\n  class A k\n',
+    ],
+    [
+      "a no-break space before the colon of a block style",
+      'block-beta\nA["  left  right  "]\nstyle A white-space\u00a0:pre\n',
+      'block-beta\n  A["  left  right  "]\n  style A white-space\u00a0: pre\n',
+    ],
+    [
+      "a no-break space before the colon of an agentflow classDef",
+      'agentflow-beta TB\nflow F["  left  right  "]\nA\nend\nclassDef k white-space\u00a0:pre\nclass F k\n',
+      'agentflow-beta TB\n  flow F["  left  right  "]\n    A\n  end\n  classDef k white-space\u00a0: pre\n  class F k\n',
+    ],
+    [
+      "a no-break space before the colon of an agentflow style",
+      'agentflow-beta TB\nflow F["  left  right  "]\nA\nend\nstyle F white-space\u00a0:pre\n',
+      'agentflow-beta TB\n  flow F["  left  right  "]\n    A\n  end\n  style F white-space\u00a0: pre\n',
+    ],
+    [
+      "a no-break space before the colon of an ER classDef",
+      "erDiagram\nA:::k {\n`my  type` name\n}\nclassDef k white-space\u00a0:pre\n",
+      "erDiagram\n  A:::k {\n    `my  type` name\n  }\n  classDef k white-space\u00a0: pre\n",
+    ],
+    [
+      "a no-break space before the colon of an ER style",
+      "erDiagram\nA {\n`my  type` name\n}\nstyle A white-space\u00a0:pre\n",
+      "erDiagram\n  A {\n    `my  type` name\n  }\n  style A white-space\u00a0: pre\n",
+    ],
+    [
+      "a no-break space before the colon of a treemap classDef",
+      'treemap\nclassDef styled white-space\u00a0:pre\n"S"\n    "x  y": 5:::styled\n',
+      'treemap\n  classDef styled white-space\u00a0: pre\n  "S"\n    "x  y": 5:::styled\n',
+    ],
+  ]
+
+describe("a no-break space between the name of a property and its colon", () => {
+  it.each(noBreakSpaceBeforeColon)("%s", async (_title, input, output) => {
     const formatted = await format(input)
     expect(formatted).toBe(output)
     expect(await format(formatted)).toBe(output)

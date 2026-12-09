@@ -994,10 +994,12 @@ printed as one space, except in a markdown string, a subgraph with a data block
 (the id of a subgraph named by a string is the text between the quotes, without
 the whitespace at its ends, and for a markdown string the text between its
 backquotes: `subgraph "S"` and `subgraph " S "` have the id `S`), and a diagram
-that names `swimlane` or
-[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+that names `swimlane` or whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 where it stays as written (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The `classDef`, `style`, `linkStyle`, and `linkStyle default` of the flowchart
+reach no title, whatever they spell.
 
 [fixture: subgraph-header/long-title-with-member-runs-kept] [fixture:
 subgraph-header/title-end-runs-collapsed] [fixture:
@@ -1014,7 +1016,11 @@ subgraph-header/swimlane-title-runs-kept] [fixture:
 subgraph-header/layout-swimlane-title-runs-kept] [fixture:
 subgraph-header/markdown-title-end-runs-kept] [fixture:
 subgraph-header/data-block-title-end-runs-kept] [fixture:
-subgraph-header/swimlane-title-end-runs-kept]
+subgraph-header/swimlane-title-end-runs-kept] [fixture:
+subgraph-header/white-space-classdef-title-end-runs-collapsed] [fixture:
+subgraph-header/white-space-style-title-end-runs-collapsed] [fixture:
+subgraph-header/white-space-linkstyle-title-end-runs-collapsed] [fixture:
+subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
 
 In a `style`, `classDef`, or `linkStyle` statement, each style has no whitespace
 before its first `:` and one space after it where the value is not empty. A
@@ -4079,8 +4085,9 @@ A longer run of spaces and tabs between the words of a name, or between the
 words of a title in brackets, counts as one space here and stays as written:
 `subgraph "a  b"` is printed `subgraph a  b`. The versions of mermaid.js that
 count draw both forms the same. Where the runs of a title stay whole as the text
-is written (a diagram that names `swimlane` or
-[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+is written (a diagram that names `swimlane` or whose frontmatter or directives
+declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 and a subgraph with a data block), a name with such a run, and a title in
 brackets with a tab, keep their quotes.
 

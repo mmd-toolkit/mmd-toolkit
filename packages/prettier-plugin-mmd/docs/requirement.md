@@ -259,14 +259,18 @@ is printed `text: the test text`, and `text: "risk high"` stays in quotes. A run
 of spaces and tabs between the words counts as one space here and stays as
 written, since the versions of mermaid.js that count draw the value the same
 with and without quotes whatever its runs are: `text: "a b"` with a tab between
-the letters is printed `text: a b` with the tab. In a diagram that
-[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-a value is judged as it is written, so one with a tab keeps its quotes.
+the letters is printed `text: a b` with the tab. In a diagram whose frontmatter
+or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+a value is judged as it is written, so one with a tab keeps its quotes. A
+`style` or a `classDef` that names the property reaches no value, so it changes
+nothing there.
 
 [fixture: fields/plain-values-without-quotes] [fixture:
 fields/string-values-tabs-kept] [fixture:
 fields/string-values-tabs-kept-with-white-space] [fixture:
-fields/string-value-tabs-escaped-white-space-kept]
+fields/string-value-tabs-escaped-white-space-kept] [fixture:
+fields/string-values-tabs-white-space-style-quotes-dropped]
 
 A `#`, a `%`, and a `;` inside an unquoted value are characters of the value,
 not the start of a comment.

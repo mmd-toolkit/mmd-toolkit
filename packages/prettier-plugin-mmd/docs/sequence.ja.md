@@ -460,9 +460,9 @@ sequenceDiagram
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `links` と `properties` の JSON の中の空白は、値の一部なので残します。
 ここでも、
-`<` を含むテキストや
+`<` を含むテキストやフロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を設定しうる図は、書かれたまま残します。
+を宣言する図は、書かれたまま残します。
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/values-of-other-statements-runs-collapsed]

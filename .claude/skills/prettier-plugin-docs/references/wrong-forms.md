@@ -144,6 +144,12 @@ Contents:
   only: the label of a shape of a block diagram that has its class, and no text
   that formatting collapses in the other diagram types. The sentence names, for
   each statement, the text it reaches, in a table.
+- "A diagram that can set `white-space`" as the condition that keeps every text
+  of a diagram, read from the word anywhere in it: a title, a label, or a
+  comment that mentions the word kept the runs of every other text, though only
+  a declaration in the frontmatter or a directive reaches every text, a
+  `classDef` or a `style` reaches the node that it is written for, and the word
+  elsewhere reaches none.
 
 ## 3. How a sentence is backed
 
@@ -295,6 +301,16 @@ Contents:
   no-break space after `\77`) are cases of the same sentence. A character that
   no fixture file may hold is written as an escape in a test, and the document
   cites the test as `[test: …]`.
+- A sentence that says how a statement finds the node it reaches (the words
+  after the ids of a block `class`, a second `classDef` of a class, an id after
+  a space in `class A, B k`, a `class` statement before its `classDef`, the
+  class `default`, a class written in another case), taken from the code that
+  was written for it, with no drawing and no fixture. Each is drawn in every
+  version that counts, with the plain word beside it, and has a fixture.
+- A sentence about composite blocks that says the label of a shape inside a
+  composite block is not reached, where the shape that is not reached is the
+  composite block itself (`class C k` for `block:C`) and the shapes inside it
+  are reached by their own ids and classes.
 
 ## 4. Reviewing a change of these documents
 

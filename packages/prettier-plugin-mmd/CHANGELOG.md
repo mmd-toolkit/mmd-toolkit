@@ -1004,7 +1004,8 @@
   > **NOTE:**\
   > Overturned in the next release: runs of spaces and tabs between words stay in
   > `class` members, `requirement` field values, `flowchart` subgraph titles, and
-  > `block` labels where the diagram names `htmlLabels`.
+  > `block` labels where the diagram names `htmlLabels`, and in every text of a
+  > diagram whose frontmatter or directive spells `white-space` with an escape.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space between the `##` of a `treeview` description and its text:
   `R ##   note` and `R ##note` become `R ## note`.

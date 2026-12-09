@@ -580,8 +580,8 @@ text the same without them:
   swimlane diagram (`subgraph "a.b"`, `subgraph ".a"`, `subgraph "a."`). Without
   the quotes, the dot looks like the separator of a path or like a stray mark,
   and the quotes show that it belongs to the name.
-- its text holds a tab in a diagram that
-  [can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+- its text holds a tab in a diagram whose frontmatter or directives declare
+  [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
   where the printer keeps the tab and no pair of marks stands round the text:
   `text: "a b"` of a requirement diagram, `quadrant-2 "c d"` of a quadrant
   chart, and `subgraph "a b"` of a flowchart, with a tab between the letters.
