@@ -21,10 +21,6 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [シーケンス図](./sequence.ja.md#1-行に-1-文)と
 [ER 図](./er.ja.md#1-行に-1-文)も、見出しの行に書かれた文を移すためです。
 指定前の隠れた形と消費される改行は保持します。
-対象にする版の一部は、見出しの下へ移した形を拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent]
 [fixture: pie/header/flag-hidden-yaml]
