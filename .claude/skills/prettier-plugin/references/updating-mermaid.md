@@ -37,10 +37,7 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
      the drawings show. Where none does, take the rule out: the form that the
      rules of `docs/printed-form.md` give is printed, the reason in the section
      that the row linked to is taken out or states the printed form, and a
-     changeset goes with it, since the published output changes. Where the rule
-     column of the row says none, the rules give no form: the form is decided as
-     section 4 of `docs/printed-form.md` says, and the row stays until it is
-     decided.
+     changeset goes with it, since the published output changes.
 
    Write only the versions that still count for each diagram type into the rows
    that stay, and add a row, in the same change, for each new kind that the

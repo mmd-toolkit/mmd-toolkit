@@ -705,10 +705,6 @@ type at a time, since a row can name several:
 - Only where none of them needs it is the rule taken out for that diagram type:
   the form is the one that the rules above give, and the reason in the section
   that the row linked to is taken out, or states the form that is now printed.
-  Where the rule column of the row says none, the rules above give no form: the
-  form that is printed is decided as
-  [section 4](#4-where-none-of-these-rules-gives-a-form) says, and the row stays
-  until it is decided.
 
 A record that lacks a version that counts now is drawn again in that version
 before its names change; where that version draws the two forms differently, the

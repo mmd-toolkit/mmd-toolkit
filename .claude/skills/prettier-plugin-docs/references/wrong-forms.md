@@ -129,6 +129,29 @@ Contents:
 - 「ユーザーの指摘: …」 and "the user said that …" in a document.
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
+- A sentence that keeps the reason of a row of the table of kept forms after the
+  row is gone: "removing the last `;` from `style A fill:#f00;;` changes the
+  drawing in every version that counts", where the row compared the written text
+  with a form that no rule prints and every counted version draws the two the
+  same.
+- A sentence about the rows of the table that says "where the rule column of the
+  row says none", written after the last row with that value was taken out.
+- A paragraph that gives "changes the SVG" as the reason to keep the whitespace
+  before an empty description block in a subgraph header
+  (`subgraph "S"accDescr {} accDescr {}`), where the two forms differ only in
+  the id of a subgraph that no statement names. A `click S` after it shows a
+  difference (the cluster is clickable only in the form without the whitespace),
+  except with the header `flowchart-elk` of 10.9.8, where only the id of a node
+  differs.
+- A row of the table of kept forms whose form cell has another whitespace run
+  than its fixture: `: A` with one space after the colon, and ` }` with one
+  space before the closing brace, in eventmodeling rows, and
+  `service a %%{!x}%%` with one space before the directive in an architecture
+  row, where the fixtures have two.
+- A Japanese sentence that says 「別のクラスの規則」 for "another rule of the
+  class", and a Japanese paragraph that holds the first of the three cases of
+  its English paragraph (a comment after `%%{}%%`) and not the other two (the
+  `%%{` not closed, and the text ending right after it with no line feed).
 
 ## 3. How a sentence is backed
 
@@ -225,13 +248,13 @@ Contents:
   frontmatter had no effect, and texts that set different themes were reported
   as drawn the same.
 - A fixture cited by a row of the table of kept forms that cannot show the
-  difference the row states, because the text never draws: a requirement
-  relationship between names that no `requirement` or `element` defines is
-  rejected by every version, the written text and the joined text alike; a
-  flowchart, swimlane, or agentflow `classDef c fill:a\ ,stroke:b` with no node
-  that uses the class draws the same SVG in both forms; a flowchart
-  `subgraph "U"accDescr {} ;` with nothing that names `U` differs only in a
-  generated id, and a `click U` after it shows the difference.
+  difference the row states. A requirement relationship between names that no
+  `requirement` or `element` defines is rejected by every version, the written
+  text and the joined text alike, so nothing is drawn. A flowchart, swimlane, or
+  agentflow `classDef c fill:a\ ,stroke:b` with no node that uses the class
+  draws the same SVG in both forms. A flowchart `subgraph "U"accDescr {} ;` with
+  nothing that names `U` differs only in a generated id, and a `click U` after
+  it shows the difference.
 - A test cited by a row for a form that its input does not hold: `class-A a` (an
   entity name) cited for a `class` statement and a `direction` line, and
   `timeline lR` cited for `timeline td` and `timeline TD title T`.
@@ -240,6 +263,25 @@ Contents:
   vertical tab there and keeps the line joined, and the line drawn from that
   print is the same as the written line in every version that counts; a test
   that expected the character kept failed.
+- A sentence that says splitting a statement "is rejected by some of the
+  versions that count" for an ER `class` statement and a direction line
+  together, where the row says that 11.7.0 rejects the `class` line and draws
+  the direction line differently; and a sentence that says that moving the empty
+  description blocks of a subgraph header to a line of their own "changes the
+  SVG or is rejected in every version that counts", where the row says that the
+  SVGs differ with a `click U` after the subgraph and no version rejects the
+  form.
+- Two rows of the table of kept forms that cite the same two fixtures, where
+  each fixture shows the difference of one row only: the requirement rows for a
+  line with a kept `;` and for a statement over lines cite
+  `semicolon-line-kept`, which holds no statement over lines, and
+  `relationship-last-line-semicolon-kept`, whose own-lines form (the statement
+  after the relationship on a line of its own, the relationship still over two
+  lines) draws the same SVG.
+- `[test: …]` citations in a Japanese document only, for tests that do not exist
+  (U+00A0 and U+3000 in place of the separator for a line that starts with
+  U+2028 and direction); `docs.test.ts` reads the test citations of the English
+  documents only.
 
 ## 4. Reviewing a change of these documents
 
