@@ -243,7 +243,7 @@ The wrong forms of this section are listed in
   names the text that the test leaves out (the comments and the directives for a
   word of a statement), and has a fixture for each of them. Wrong: "where
   `style` stands is not asked" for a test that does not look in a comment, where
-  `%% style A fill:red` and a label with a `\` draw the runs collapsed.
+  `%% style A fill:red` and a label with a `\` print the runs collapsed.
 - An example in a document or a changeset holds what the sentence names for it,
   and the file is read after writing for the characters of the example: an
   escape typed into a tool parameter is decoded before it is written. Wrong:

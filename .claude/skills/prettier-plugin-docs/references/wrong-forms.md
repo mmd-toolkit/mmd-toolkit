@@ -130,8 +130,8 @@ Contents:
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
 - "Where `style` stands is not asked" for a test of the text without its
-  comments and directives: `%% style A fill:red` and a label with a `\` draw the
-  runs collapsed.
+  comments and directives: `%% style A fill:red` and a label with a `\` print
+  the runs collapsed.
 - `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`: the
   example was written as `white\u002dspace` through a tool parameter, which
   turned it into a hyphen.
@@ -235,6 +235,19 @@ Contents:
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
   as drawn the same.
+- A comparison of the SVG with the runs of its text normalized, taken for "drawn
+  the same" about whether runs are drawn: it hides the difference in question.
+  The pixels of the figure decide it (flowchart `A["x  y"]:::c` with
+  `classDef c white\-space:pre`, against `A["x y"]:::c`: the SVG is the same
+  after the normalization in 12.0.0, and the pixels differ).
+- A condition that keeps the runs, judged on a unit larger than what the drawing
+  reads: the lines of the text, or the whole diagram, with a word `style` or
+  `classDef` anywhere and a `\` anywhere. It kept the runs of a diagram with a
+  label `lifestyle` or a node `Style` and a `\` in a label or in another
+  statement, and of a `classDef` with `stroke\-width`, `fill:red\,x`, or `\31 `,
+  which are drawn the same. The unit is the value of the statement in the tree,
+  read as the style sheet reads it, after the entities and the `\` are replaced
+  by the characters they write.
 
 ## 4. Reviewing a change of these documents
 

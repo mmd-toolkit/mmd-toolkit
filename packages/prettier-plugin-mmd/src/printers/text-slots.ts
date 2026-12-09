@@ -147,6 +147,44 @@ export const blankTextSlots: TextSlots = {
   MindmapShape: ["label"],
 }
 
+/**
+ * The fields of the statements whose styles can make mermaid.js draw a text
+ * with its runs, by the type of the node that has the field: a `\` or an
+ * entity in a style can spell the property `white-space`, and the drawing
+ * differs with and without the runs in at least one version that counts
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same). A `style`, `classDef`, or `linkStyle` of another type does not count:
+ * `tests/style-statements.test.ts` lists each one and why.
+ */
+export const styleValueSlots: TextSlots = {
+  // flowchart
+  FlowchartClassDefStatement: ["styles"],
+  FlowchartDefaultLinkStyleStatement: ["styles"],
+  FlowchartLinkStyleStatement: ["styles"],
+  // agentflow
+  AgentflowClassDefStatement: ["styles"],
+  // class
+  ClassClassDefStatement: ["styles"],
+  ClassStyleStatement: ["styles"],
+  // state
+  StateClassDefStatement: ["styles"],
+  // block
+  BlockClassDefStatement: ["styles"],
+}
+
+/**
+ * The statements of `styleValueSlots` in which an entity spells the property:
+ * with `white#45;space` in the `classDef` of a block diagram or of a state
+ * diagram, 11.7.0 draws a text with a run and with one space differently. In
+ * the other statements of `styleValueSlots` an entity gives the same drawing in
+ * every version that counts (docs/compatibility.md, Runs of whitespace in a
+ * text that are drawn the same).
+ */
+export const entityStyleTypes: ReadonlySet<string> = new Set([
+  "BlockClassDefStatement",
+  "StateClassDefStatement",
+])
+
 const c4PersonOrSystem = ["alias", "label", "descr"]
 const c4Container = ["alias", "label", "techn", "descr"]
 const c4Boundary = ["alias", "label", "type"]

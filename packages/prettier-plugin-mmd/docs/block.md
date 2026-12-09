@@ -579,7 +579,7 @@ run there.
 [fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
 shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]
 [fixture: shapes/escaped-classdef-runs-kept] [fixture:
-shapes/escaped-style-runs-kept]
+shapes/escaped-style-runs-collapsed]
 
 A line break inside the quotes is a character of the label, not whitespace
 between words: a label with a line break between `a` and `b` is another label in

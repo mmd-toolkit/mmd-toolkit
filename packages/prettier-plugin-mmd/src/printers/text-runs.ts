@@ -28,7 +28,9 @@ import {
   c4NamedTextFields,
   c4TextFields,
   endTextSlots,
+  entityStyleTypes,
   keptTextSlots,
+  styleValueSlots,
   textSlots,
 } from "./text-slots.ts"
 
@@ -84,55 +86,99 @@ const whiteSpaceBySource = new WeakMap<Source, boolean>()
 /**
  * Whether the diagram can give a text the CSS property `white-space`: the word
  * stands in its text, in any case, also as mermaid.js reads the text, or an
- * escape can write it, in the settings, or anywhere in a diagram that holds
- * `style` or `classDef`, or an entity can, in such a diagram. The unit is the
- * diagram, not a line: formatting puts the statements that a `;` joins on lines
- * of their own, so a test of each line would read the printed text otherwise
- * than the written text, and the second formatting would collapse the runs that
- * the first kept.
+ * escape can write it, in the settings, or in the styles of a statement that
+ * gives them to CSS, or an entity can, there (`styleValueSlots`). The unit is
+ * the statement of the tree and its styles, not a line and not the diagram:
+ * formatting puts the statements that a `;` joins on lines of their own and
+ * moves none into another, so the answer is the same for the written text and
+ * for the printed text.
  */
 export function canSetWhiteSpace(source: Source): boolean {
   let can = whiteSpaceBySource.get(source)
   if (can === undefined) {
-    const read = textRead(source, 0, source.text.length)
-    const lowerRead = read.toLowerCase()
     can =
       source.text.toLowerCase().includes("white-space") ||
-      lowerRead.includes("white-space") ||
+      textRead(source, 0, source.text.length)
+        .toLowerCase()
+        .includes("white-space") ||
       holdsEscapeInSettings(source) ||
-      ((lowerRead.includes("style") || lowerRead.includes("classdef")) &&
-        (holdsEscape(read) || holdsEntityOfSpelling(read)))
+      holdsSpellingInStyles(source)
     whiteSpaceBySource.set(source, can)
   }
   return can
 }
 
 /**
- * Whether the text holds an entity, a `#`, the name or the decimal digits of a
- * character, and a `;`, that writes a character of the word `white-space`, in
- * either case, or a `\` (`white#45;space`, `white#92;-space`,
- * `white#bsol;-space`). 11.7.0 turns such an entity of a `classDef` into that
- * character in the style sheet of a block diagram, where the label then draws
- * the runs, also when the character is the `\` of an escape of CSS. An entity
- * of another character (`#46;`, `#hyphen;`), and a hexadecimal color that ends a
- * style (`fill:#333;`), write neither.
+ * Whether the styles of a statement of `styleValueSlots` spell `white-space`
+ * with an escape or an entity, outside the comments and the directives.
+ * mermaid.js reads no statement in a comment or in a directive, and a `\` in a
+ * directive counts as the settings say. A statement that writes the word
+ * itself needs no reading: the diagram holds the word, which `canSetWhiteSpace`
+ * asks first.
  */
-function holdsEntityOfSpelling(text: string): boolean {
-  for (
-    let start = text.indexOf("#");
-    start !== -1;
-    start = text.indexOf("#", start + 1)
-  ) {
-    let end = start + 1
-    while (isCharacterOfEntityName(text.charAt(end))) end++
-    if (
-      end > start + 1 &&
-      text.charAt(end) === ";" &&
-      entityWritesSpelling(text.slice(start + 1, end))
-    )
-      return true
+function holdsSpellingInStyles(source: Source): boolean {
+  let holds = false
+  traverseNodes(source.root, {
+    enterNode(node) {
+      for (const key of styleValueSlots[node.type] ?? []) {
+        const value = (node as unknown as Record<string, unknown>)[key]
+        for (const style of Array.isArray(value) ? value : [value]) {
+          if (style === null || style === undefined) continue
+          const styles = textRead(source, ...(style as Node).range)
+          if (spellsWhiteSpace(styles, entityStyleTypes.has(node.type)))
+            holds = true
+        }
+      }
+    },
+    leaveNode() {
+      // The styles are read on the way down.
+    },
+  })
+  return holds
+}
+
+/**
+ * Whether the styles, read as a style sheet is read, hold the word
+ * `white-space`, in either case: an entity is replaced by its character where
+ * `readsEntities` is set (`entityStyleTypes`), and then CSS replaces each escape
+ * by its character. `stroke\-width`, `fill:red\,`, `\31 `, and `w\xhite-space`
+ * are drawn the same with and without a run in a label in every version that
+ * counts, and `white\-space`, `w\hite-space`, `\77hite-space`, and
+ * `white#45;space` are not (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same).
+ */
+function spellsWhiteSpace(styles: string, readsEntities: boolean): boolean {
+  const written = readsEntities ? decodeEntities(styles) : styles
+  return decodeCssEscapes(written).toLowerCase().includes("white-space")
+}
+
+/**
+ * The text with each entity replaced by its character: `#`, the decimal digits
+ * of a character or `bsol`, and `;`. An entity of another name stays as
+ * written, and so does a hexadecimal color that ends a style (`fill:#333;` is
+ * the character 333, which is no character of the word).
+ */
+function decodeEntities(text: string): string {
+  let decoded = ""
+  let index = 0
+  while (index < text.length) {
+    if (text[index] === "#") {
+      let end = index + 1
+      while (isCharacterOfEntityName(text.charAt(end))) end++
+      const character =
+        text.charAt(end) === ";"
+          ? characterOfEntity(text.slice(index + 1, end))
+          : undefined
+      if (character !== undefined) {
+        decoded += character
+        index = end + 1
+        continue
+      }
+    }
+    decoded += text[index]
+    index++
   }
-  return false
+  return decoded
 }
 
 /** Whether the character is a letter, a digit, or `_`, as the name of an entity is. */
@@ -146,19 +192,65 @@ function isCharacterOfEntityName(character: string): boolean {
 }
 
 /**
- * Whether the entity writes a `\` or a character of `white-space`, in either
- * case: `bsol`, the name of the `\`, or the decimal code of one of them.
+ * The character that the name of an entity writes, or undefined where it
+ * writes none that the formatter knows: `bsol` is the `\`, and decimal digits
+ * are the code of the character.
  */
-function entityWritesSpelling(name: string): boolean {
-  if (name === "bsol") return true
-  for (const character of name)
-    if (character < "0" || character > "9") return false
+function characterOfEntity(name: string): string | undefined {
+  if (name === "bsol") return "\\"
+  if (name === "") return undefined
+  for (const digit of name) if (digit < "0" || digit > "9") return undefined
   const code = Number(name)
-  return (
-    code === 92 ||
-    (code < 128 &&
-      "white-space".includes(String.fromCharCode(code).toLowerCase()))
-  )
+  return code <= 0x10ffff ? String.fromCodePoint(code) : undefined
+}
+
+/**
+ * The text with each escape of CSS replaced by the character it writes: one to
+ * six hexadecimal digits and one whitespace after them are the code of a
+ * character, and any other character after a `\` is itself. A `\` before a line
+ * break, or at the end of the text, stays.
+ */
+function decodeCssEscapes(text: string): string {
+  let decoded = ""
+  let index = 0
+  while (index < text.length) {
+    if (text[index] !== "\\") {
+      decoded += text[index]
+      index++
+      continue
+    }
+    const next = text.charAt(index + 1)
+    let digitsEnd = index + 1
+    while (digitsEnd < index + 7 && isHexDigit(text.charAt(digitsEnd)))
+      digitsEnd++
+    if (digitsEnd > index + 1) {
+      const code = Number.parseInt(text.slice(index + 1, digitsEnd), 16)
+      decoded +=
+        code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)
+          ? "�"
+          : String.fromCodePoint(code)
+      index = digitsEnd
+      if (text.startsWith("\r\n", index)) index += 2
+      else if (isWhitespaceOfCss(text.charAt(index))) index++
+    } else if (next === "" || next === "\n" || next === "\r" || next === "\f") {
+      decoded += "\\"
+      index++
+    } else {
+      decoded += next
+      index += 2
+    }
+  }
+  return decoded
+}
+
+/** Whether the character is a hexadecimal digit. */
+function isHexDigit(character: string): boolean {
+  return character !== "" && "0123456789abcdefABCDEF".includes(character)
+}
+
+/** Whether the character is whitespace in CSS, a line break included. */
+function isWhitespaceOfCss(character: string): boolean {
+  return character !== "" && " \t\n\r\f".includes(character)
 }
 
 /**

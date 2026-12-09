@@ -623,7 +623,7 @@ mermaid.js は向きの後の空白と、
 [fixture: shapes/html-labels-label-tabs]
 [fixture: shapes/escaped-frontmatter-runs-kept]
 [fixture: shapes/escaped-classdef-runs-kept]
-[fixture: shapes/escaped-style-runs-kept]
+[fixture: shapes/escaped-style-runs-collapsed]
 
 引用符の中の改行は、語の間の空白ではなくラベルの文字です。
 `a` と `b` の間に改行を書いたラベルは、Db で `a b` のラベルと違います。

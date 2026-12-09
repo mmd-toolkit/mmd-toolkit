@@ -3724,89 +3724,172 @@ These stay as written:
   can set `white-space` when it holds the word anywhere, in any case (CSS does
   not tell the case of a property name), also when a directive or a `;` that the
   line rule ignores splits it, which a `style` or a `classDef` can use to keep
-  the runs of a label; when it holds `style` or `classDef`, in any case and also
-  inside another word (`linkStyle`), and holds a `\`, with which CSS can write
-  any character of the word (`white\-space`), or an entity (`#`, the name or the
-  decimal digits of a character, and `;`) that writes a character of the word or
-  a `\` (`white#45;space`, `white#92;-space`, `white#bsol;-space`), which 11.7.0
-  turns into that character in the style sheet of a block diagram, where the
-  label then draws the runs; or when its frontmatter or a directive holds a `\`.
-  Where the `\` or the entity stands, and where `style` or `classDef` stands, is
-  not asked: formatting puts the statements that a `;` joins on lines of their
-  own, so a test of each line of the text would answer otherwise for the printed
-  text than for the written text, and the second formatting would collapse the
-  runs that the first kept. For `style`, `classDef`, the `\`, and the entity of
-  the clauses before the last, the text outside the comments and the directives
-  is asked: mermaid.js reads no statement in a comment or in a directive, and a
-  `\` in a directive counts as the last clause says. mermaid.js reads the
-  frontmatter as YAML and a directive as JSON, where a `\` can write any
-  character of a key or a value (`"white\u002dspace"`), so their text does not
-  show what they set. A `\` before a quotation mark does not count: it writes
-  the mark, is no escape, or stays a `\`, and none of these is a letter or a
-  hyphen, so it cannot write a character of a key or a value that a setting
-  names. An entity of another character (`#46;`, `#hyphen;`) does not count
-  either, and neither does the number of a color that ends a style
-  (`fill:#333;`).
+  the runs of a label; when the styles of a statement in the table below spell
+  the word, with a `\` or with an entity; or when its frontmatter or a directive
+  holds a `\`.
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept] [fixture:
   pie/title/white-space-property-kept] [fixture:
+  pie/title/uppercase-white-space-property-kept] [fixture:
   flowchart/label-inner-whitespace/white-space-split-by-ignored-semicolon-kept]
-  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
-  [fixture: block/shapes/escaped-frontmatter-runs-kept] [fixture:
-  block/shapes/escaped-classdef-runs-kept] [fixture:
-  block/shapes/escaped-style-runs-kept] [fixture:
-  block/shapes/quote-only-escape-runs-collapsed] [fixture:
-  block/shapes/label-backslash-runs-collapsed] [fixture:
-  block/shapes/escaped-frontmatter-title-runs-kept] [fixture:
-  block/shapes/escaped-initialize-directive-runs-kept] [fixture:
-  block/shapes/escaped-other-directive-runs-kept] [fixture:
-  block/shapes/escaped-unclosed-directive-runs-kept] [fixture:
-  block/shapes/escaped-inline-directive-runs-kept] [fixture:
-  flowchart/accessibility-lines/escaped-linkstyle-runs-kept] [fixture:
+  [fixture:
   flowchart/accessibility-lines/white-space-split-by-directive-runs-kept]
   [fixture:
   flowchart/accessibility-lines/white-space-split-by-ignored-semicolon-runs-kept]
-  [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-kept]
-  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-kept]
-  [fixture: state/whitespace-between-tokens/style-without-escape-runs-collapsed]
-  [fixture: block/shapes/escaped-apostrophe-frontmatter-runs-collapsed]
-  [fixture: block/shapes/escaped-apostrophe-classdef-runs-collapsed] [fixture:
+
+  The styles of a statement are what mermaid.js reads of it after its name,
+  without the comments and the directives. They spell the word when the text
+  that a style sheet reads from them holds it. That text is the styles with each
+  CSS escape replaced by the character it writes (one to six hexadecimal digits
+  and one whitespace after them, or any other character after the `\`). In the
+  `classDef` of a block diagram and of a state diagram, each entity (`#`, the
+  decimal digits of a character or `bsol`, and `;`) is replaced by its character
+  first. The word is looked for in the result, in any case. `white\-space`,
+  `WHITE\-SPACE`, `w\hite-space`, `\77hite-space`, and `\0057 hite-space` spell
+  it, and in the `classDef` of a block diagram and of a state diagram so do
+  `white#45;space`, `#119;hite-space`, `white#92;-space`, and
+  `white#bsol;-space`. `stroke\-width`, `fill:red\,x`, `fill:red\ ,stroke:blue`,
+  `fill:red\\`, `fill:red\31 ,stroke:blue`, `w\xhite-space`,
+  `font-family:\'Courier\'`, a `\` at the end of the styles, an entity of
+  another character (`#46;`, `#hyphen;`), an entity without its `;`, and the
+  number of a color that ends a style (`fill:#333;`) do not: the figure was the
+  same with a run in a label and with one space, in every version that counts.
+
+  [fixture: block/shapes/escaped-classdef-runs-kept] [fixture:
+  block/shapes/escaped-uppercase-classdef-runs-kept] [fixture:
+  block/shapes/escaped-letter-classdef-runs-kept] [fixture:
+  block/shapes/escaped-code-classdef-runs-kept] [fixture:
+  block/shapes/escaped-code-with-terminator-classdef-runs-kept] [fixture:
   block/shapes/entity-classdef-runs-kept] [fixture:
-  block/shapes/entity-style-runs-kept] [fixture:
   block/shapes/entity-letter-classdef-runs-kept] [fixture:
   block/shapes/entity-uppercase-classdef-runs-kept] [fixture:
-  block/shapes/entity-other-character-runs-collapsed] [fixture:
-  block/shapes/entity-hex-color-runs-collapsed] [fixture:
-  block/shapes/entity-without-semicolon-runs-collapsed] [fixture:
-  block/shapes/entity-in-label-runs-collapsed] [fixture:
+  block/shapes/entity-leading-zeros-classdef-runs-kept] [fixture:
   block/shapes/entity-backslash-classdef-runs-kept] [fixture:
   block/shapes/entity-named-backslash-classdef-runs-kept] [fixture:
-  block/shapes/entity-leading-zeros-classdef-runs-kept] [fixture:
+  block/shapes/escaped-width-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-comma-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-space-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-backslash-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-other-letter-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-digit-code-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-end-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-apostrophe-classdef-runs-collapsed] [fixture:
+  block/shapes/entity-other-character-runs-collapsed] [fixture:
   block/shapes/entity-named-other-character-runs-collapsed] [fixture:
-  flowchart/accessibility-lines/style-and-escape-joined-by-semicolon-runs-kept]
+  block/shapes/entity-without-semicolon-runs-collapsed] [fixture:
+  block/shapes/entity-hex-color-runs-collapsed] [fixture:
+  flowchart/accessibility-lines/escaped-width-classdef-runs-collapsed] [fixture:
+  flowchart/accessibility-lines/escaped-width-linkstyle-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/escaped-width-style-runs-collapsed]
+
+  The table gives, for each statement that counts, the versions in which the
+  figure differs with a run in a label and with one space when its styles spell
+  the word with a `\` and when they spell it with an entity, each drawn with
+  every layout that the version selects. "The same" is a figure that is the same
+  in every version that counts, and "rejected" is a spelling that mermaid.js
+  rejects in that statement:
+
+  | Statement                                       | `\`                             | Entity   | Fixtures                                                                                                                                                                                                                                                                                                                                                                                                                        |
+  | ----------------------------------------------- | ------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `classDef` of a flowchart                       | every version that counts       | the same | [fixture: flowchart/accessibility-lines/escaped-classdef-runs-kept] [fixture: flowchart/accessibility-lines/escaped-classdef-second-style-runs-kept] [fixture: flowchart/accessibility-lines/escaped-classdef-before-statement-by-semicolon-runs-kept] [fixture: flowchart/accessibility-lines/escaped-classdef-after-statement-by-semicolon-runs-kept] [fixture: flowchart/accessibility-lines/entity-classdef-runs-collapsed] |
+  | `linkStyle` of a flowchart, also with `default` | 11.7.0                          | rejected | [fixture: flowchart/accessibility-lines/escaped-linkstyle-runs-kept] [fixture: flowchart/accessibility-lines/escaped-default-linkstyle-runs-kept]                                                                                                                                                                                                                                                                               |
+  | `classDef` of an agentflow diagram              | every version that counts       | the same | [fixture: agentflow/accessibility/escaped-classdef-runs-kept] [fixture: agentflow/accessibility/entity-classdef-runs-collapsed]                                                                                                                                                                                                                                                                                                 |
+  | `classDef` of a class diagram                   | 11.7.0, 11.17.2, 12.0.0, 12.3.0 | the same | [fixture: class/whitespace-between-tokens/escaped-classdef-runs-kept] [fixture: class/whitespace-between-tokens/entity-classdef-runs-collapsed]                                                                                                                                                                                                                                                                                 |
+  | `style` of a class diagram                      | 11.7.0, 11.17.2, 12.0.0, 12.3.0 | the same | [fixture: class/whitespace-between-tokens/escaped-style-runs-kept] [fixture: class/whitespace-between-tokens/entity-style-runs-collapsed]                                                                                                                                                                                                                                                                                       |
+  | `classDef` of a state diagram                   | every version that counts       | 11.7.0   | [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-kept] [fixture: state/whitespace-between-tokens/entity-classdef-runs-kept]                                                                                                                                                                                                                                                                             |
+  | `classDef` of a block diagram                   | every version that counts       | 11.7.0   | [fixture: block/shapes/escaped-classdef-runs-kept] [fixture: block/shapes/entity-classdef-runs-kept]                                                                                                                                                                                                                                                                                                                            |
+
+  10.9.8 rejects the `classDef` of a class diagram, and draws the `style` of a
+  class diagram the same. A flowchart and an agentflow diagram reject an entity
+  in a `linkStyle`, and as the first style of a `classDef` or a `style`, where
+  the `;` of the entity ends the statement. After another style they accept it
+  and read it without its `;` (`white#45space`), which is drawn the same.
+
+  The `style` of a flowchart, of an agentflow diagram, of a block diagram, and
+  of a state diagram, the `linkStyle` and the `linkStyle default` of an
+  agentflow diagram, the `style` and the `classDef` of an ER diagram and of a
+  requirement diagram, and the `classDef` of a treemap do not count. Each was
+  drawn with `white\-space` and with `white#45;space` in its styles, wherever
+  mermaid.js accepts them, and the figure was the same with a run and with one
+  space, in every version that counts. An ER diagram and a requirement diagram
+  reject a `\` in their styles, and a requirement diagram accepts an entity only
+  after another style. A use case diagram, a Venn diagram, and a quadrant chart
+  reject the word spelled with a `\` or with an entity in their styles, so that
+  no spelling stands there.
+
+  [fixture: flowchart/accessibility-lines/escaped-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/entity-style-runs-collapsed] [fixture:
+  agentflow/accessibility/escaped-style-runs-collapsed] [fixture:
+  agentflow/accessibility/entity-style-runs-collapsed] [fixture:
+  agentflow/accessibility/escaped-linkstyle-runs-collapsed] [fixture:
+  agentflow/accessibility/escaped-default-linkstyle-runs-collapsed] [fixture:
+  block/shapes/escaped-style-runs-collapsed] [fixture:
+  block/shapes/entity-style-runs-collapsed] [fixture:
+  state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
+  [fixture: er/whitespace-between-tokens/entity-style-runs-collapsed] [fixture:
+  er/whitespace-between-tokens/entity-classdef-runs-collapsed] [fixture:
+  requirement/accessibility-statements/entity-classdef-runs-collapsed] [fixture:
+  requirement/accessibility-statements/entity-style-runs-collapsed] [fixture:
+  treemap/names/escaped-classdef-runs-collapsed] [fixture:
+  treemap/names/entity-classdef-runs-collapsed]
+
+  Nothing else counts. A `\` or an entity in a label, in the name of a class, in
+  a comment, or in a directive does not count as a style: mermaid.js reads no
+  statement in a comment or in a directive, and a name is no style. Formatting
+  puts the statements that a `;` joins on lines of their own, and moves none
+  into another, so a statement is judged the same as written and as printed,
+  wherever the other text stands. The frontmatter counts only as the last clause
+  says.
+
   [fixture:
-  flowchart/accessibility-lines/escape-and-style-joined-by-semicolon-runs-kept]
+  flowchart/accessibility-lines/style-and-escape-joined-by-semicolon-runs-collapsed]
   [fixture:
-  flowchart/accessibility-lines/classdef-and-escape-joined-by-semicolon-runs-kept]
+  flowchart/accessibility-lines/escape-and-style-joined-by-semicolon-runs-collapsed]
   [fixture:
-  flowchart/accessibility-lines/linkstyle-and-escape-joined-by-semicolon-runs-kept]
+  flowchart/accessibility-lines/classdef-and-escape-joined-by-semicolon-runs-collapsed]
   [fixture:
-  flowchart/accessibility-lines/style-and-escape-on-other-lines-runs-kept]
+  flowchart/accessibility-lines/linkstyle-and-escape-joined-by-semicolon-runs-collapsed]
   [fixture:
-  sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-kept]
-  [fixture: block/shapes/entity-in-label-with-classdef-runs-kept] [fixture:
-  pie/title/uppercase-white-space-property-kept] [fixture:
+  flowchart/accessibility-lines/style-and-escape-on-other-lines-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-name-runs-collapsed]
+  [fixture:
   flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
   [fixture:
   flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escaped-classdef-in-comment-runs-collapsed]
   [fixture:
   flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
   [fixture:
   flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
   [fixture:
   flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
-  [fixture: block/shapes/entity-in-comment-with-classdef-runs-collapsed]
-  [fixture: block/shapes/entity-in-directive-with-classdef-runs-collapsed]
+  [fixture: block/shapes/entity-in-label-runs-collapsed] [fixture:
+  block/shapes/entity-in-label-with-classdef-runs-collapsed] [fixture:
+  block/shapes/entity-in-comment-with-classdef-runs-collapsed] [fixture:
+  block/shapes/entity-in-directive-with-classdef-runs-collapsed] [fixture:
+  block/shapes/frontmatter-entity-runs-collapsed]
+
+  mermaid.js reads the frontmatter as YAML and a directive as JSON, where a `\`
+  can write any character of a key or a value (`"white\u002dspace"`), so their
+  text does not show what they set. A `\` before a quotation mark does not
+  count: it writes the mark, is no escape, or stays a `\`, and none of these is
+  a letter or a hyphen, so it cannot write a character of a key or a value that
+  a setting names.
+
+  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-frontmatter-runs-kept] [fixture:
+  block/shapes/escaped-frontmatter-title-runs-kept] [fixture:
+  block/shapes/escaped-initialize-directive-runs-kept] [fixture:
+  block/shapes/escaped-other-directive-runs-kept] [fixture:
+  block/shapes/escaped-unclosed-directive-runs-kept] [fixture:
+  block/shapes/escaped-inline-directive-runs-kept] [fixture:
+  block/shapes/escaped-apostrophe-frontmatter-runs-collapsed] [fixture:
+  block/shapes/quote-only-escape-runs-collapsed] [fixture:
+  block/shapes/label-backslash-runs-collapsed]
 
 - The labels that mermaid.js draws as HTML: the nodes and the edges of a
   flowchart and an agentflow diagram, the descriptions, transitions, and notes
