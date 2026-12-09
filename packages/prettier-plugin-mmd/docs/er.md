@@ -476,7 +476,9 @@ touches the type, however it was written.
 The keys are separated by a `,` followed by one space, with no space before it,
 as Prettier prints a comma where mermaid.js reads the list the same
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and keep the case
-in which they are written, because changing it changes the drawing.
+in which they are written, because changing it changes the drawing in every
+version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: attribute-spacing/keys-comma-space] [fixture:
 attribute-spacing/keys-case-kept]
@@ -490,9 +492,11 @@ between values that follow one another, as Prettier prints the CSS
 [fixture: attribute-spacing/comment-one-space]
 
 The text of a type is kept as written because trimming its inner padding changes
-the drawing, except that a run of spaces and tabs inside a tilde word is printed
-as one space. A name stays as written except that a run of spaces and tabs
-inside a backquoted word is printed as one space (see
+the drawing in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+except that a run of spaces and tabs inside a tilde word is printed as one
+space. A name stays as written except that a run of spaces and tabs inside a
+backquoted word is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and the text of a comment stays as written. Rule 1 does not decide the inside of
 a tilde word or a backquoted word
@@ -1320,8 +1324,10 @@ count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 `CLASS`, `CLASSDEF` and `STYLE` keep their written case (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)); the keys of an
-attribute keep their written case because changing it changes the drawing. The
-words of a relationship are printed as symbols (see
+attribute keep their written case because changing it changes the drawing in
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The words of a relationship are printed as symbols (see
 [Relationship spacing](#relationship-spacing)).
 
 [fixture: whitespace-between-tokens/keyword-case-kept] [fixture:

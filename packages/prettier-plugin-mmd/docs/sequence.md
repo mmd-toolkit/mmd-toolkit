@@ -1849,8 +1849,8 @@ characters as escapes too (see
   comment, which is kept as written, and the rest of the line is formatted. A
   `;` on the next line, after the line break that follows the character, stays
   as written too: `participant Z@{ "style": "x:#y" };`, U+2028, a line break,
-  and `;`, followed by a statement, is accepted by mermaid.js, while the same
-  text without the second `;` is rejected (see
+  and `;`, followed by a statement, is accepted by some of the versions that
+  count, which reject the same text without the second `;` (see
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the

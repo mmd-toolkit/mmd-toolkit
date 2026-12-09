@@ -334,8 +334,10 @@ mermaid.js は `style:#` を持つ行の最後の `;` を無視するので（�
 ノードのテキストの中の空白は残します。
 最大の幅に達したノードのテキストは折り返され、空白の連なりをそのまま描きます。
 折り返すかどうかはフォントと幅の設定で決まり、整形器はそれを知りません。
-mermaid.js は、連なりのある長いノードのテキストを、
-空白 1 つのときと違って描きます。
+対象にする版の一部は、連なりのある長いノードのテキストを、
+空白 1 つのときと違って描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: node-text/inner-whitespace-kept]
 [fixture: node-text/long-text-run-kept] [fixture: node-text/long-text-runs-kept]
