@@ -16,16 +16,17 @@ Put the header at column one and an ordinary first statement on the next line,
 making the heading easy to find. The keyword is printed `treemap`, also where it
 was written `treemap-beta`: every version of mermaid.js that counts and has the
 diagram reads both names and draws them the same (see
-[The names of a header](./compatibility.md#the-names-of-a-header)). Add no
-colon: [rule 3](./printed-form.md#3-a-spelling) gives the header without one, as
-the examples in the documentation of mermaid.js write all 8 headers of the
-diagram without it, and every version of mermaid.js that counts rejects
-`treemap:` and `treemap-beta:` (see
-[The colon after a header](./compatibility.md#the-colon-after-a-header)). An
-empty body stays empty. The empty body has no blank lines under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-`class A{`, two line breaks, and `}` as `class A {}` (see
+[The names of a header](./compatibility.md#the-names-of-a-header) and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Add no colon: [rule 3](./printed-form.md#3-a-spelling) gives the header without
+one, as the examples in the documentation of mermaid.js write all 8 headers of
+the diagram without it, and every version of mermaid.js that counts rejects
+`treemap:` and `treemap-beta:` (see
+[The colon after a header](./compatibility.md#the-colon-after-a-header) and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+An empty body stays empty. The empty body has no blank lines under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+`class A{`, two line breaks, and `}` as `class A {}`.
 
 [fixture: treemap/header/stable]
 
@@ -537,8 +538,7 @@ one space, and the style has no whitespace at its end.
 and no whitespace at the end of a value before the `,` or the end of the line.
 The Db keeps the whitespace in each style, so it changes, but the figure is the
 same (see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
-which was checked by drawing the chart before and after.
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: treemap/styles/spaced] [fixture: treemap/styles/trailing] [fixture:
 treemap/styles/trailing-before-semicolon] [fixture:
@@ -749,7 +749,8 @@ comment line is removed, so the character is part of the style: with it, the
 rule of the class that CSS reads, and without it every one holds the rule, so it
 stays (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Dropping the `;` alone draws the same in every version that counts.
+Dropping the `;` alone draws the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: treemap/semicolons/class-terminator-after-separator-and-comment-kept]
 
@@ -853,8 +854,8 @@ Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line
 constrains a row boundary, preserve the body as written rather than fixing some
 row indents and normalizing others. Indenting a section while keeping its
-child's source column changes the drawing in every version that counts, so
-preserving the body takes precedence over ordinary line and spacing choices.
+child's source column makes mermaid.js draw another figure, so preserving the
+body takes precedence over ordinary line and spacing choices.
 
 [fixture: treemap/semicolons/terminator]
 
@@ -1443,7 +1444,8 @@ indentation of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
 Prettier indents `// before child` and `b();` alike inside `if (a) { … }`. The
 positive minimum step keeps parentage: `"TabsChild"` written without indentation
 is a root of its own, drawn apart from the child of `"TabsRoot"`, in every
-version that counts.
+version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treemap/comments/aligned-tabs] [fixture:
 treemap/comments/aligned-zero]

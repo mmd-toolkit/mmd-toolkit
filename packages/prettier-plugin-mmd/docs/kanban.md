@@ -70,7 +70,8 @@ organized and checked is described in
 With spaces, one configured indentation level is at least one character, even
 with `tabWidth: 0`; `useTabs` still supplies a tab. One character is the
 smallest indentation width; removing it changes the drawing in every version
-that counts.
+that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: kanban/indentation/tab-width-0] [fixture:
 kanban/indentation/tab-width-0-use-tabs]
@@ -1336,7 +1337,9 @@ line of two spaces and `A` are one column, whose label holds `Todo`, the
 character, the two spaces, and `A`. That line stays as written, with the
 whitespace at its start, which belongs to the label: without that whitespace the
 label that is drawn differs, and another width of it draws the same (see
-[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A directive that holds a `;` after the character stays as written on the line of
 the column or of the card too (see
 [Line rule and kept lines](#line-rule-and-kept-lines)): with a comment after it,

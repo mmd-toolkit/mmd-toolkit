@@ -17,7 +17,8 @@
 見出しを見つけやすくするためです。
 キーワードは `treemap-beta` と書かれていても `treemap` と印字します。
 この図を持つ対象の版は、どれも両方の名前を読み、同じに描くからです。
-詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
+詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前) と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 コロンは足しません。
 [規則 3](./printed-form.ja.md#3-綴り)が、コロンのない見出しを与えます。
@@ -25,15 +26,14 @@ mermaid.js のドキュメントの例は、この図の見出し 8 個のすべ
 コロンなしで書いています。
 また、対象にする版の mermaid.js はすべて、
 `treemap:` と `treemap-beta:` を拒否します。
-詳しくは [ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録) と
+[ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)
 を参照してください。
 空本文も保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 空の本文には空行を置きません。
-Prettier は `class A{`、改行 2 つ、
-`}` を `class A {}` と印字します（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+Prettier は `class A{`、改行 2 つ、`}` を `class A {}` と印字します。
 
 [fixture: treemap/header/stable]
 
@@ -547,7 +547,7 @@ CSS は空白の連続を 1 つとして読みます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの空白を与え、
 値の後の `,` と行末の前には、空白を置きません。
 Db は各スタイルの空白を保つので変わりますが、描かれる図は同じです。
-これは整形前後の図を描いて確かめました。
+
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
@@ -787,7 +787,10 @@ CSS が読むそのクラスの規則を書かず、ないとどれも書くの�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`;` だけを消しても、対象の版はどれも同じに描きます。
+`;` だけを消しても、
+対象の版はどれも同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: treemap/semicolons/class-terminator-after-separator-and-comment-kept]
 
@@ -902,9 +905,8 @@ style のない `classDef` でも同じです。
 複数行にわたる文の保護区間は元の列を保ち、内部の行に字下げを足しません。
 保持する行が行の境界を拘束する場合は、本文を原文保持します。
 一部の行の字下げだけを固定して残りをそろえません。
-子の原文の桁を保ったまま節を字下げすると、
-対象にするどの版でも図が変わるためです。
-普通の改行や空白の選択より優先します。
+子の原文の桁を保ったまま節を字下げすると、mermaid.js は別の図を描くため、
+本文の保持を、普通の改行や空白の選択より優先します。
 
 [fixture: treemap/semicolons/terminator]
 
@@ -1492,6 +1494,9 @@ Prettier は `if (a) { … }` の中で、
 正の最小幅は親子を保ちます。
 `"TabsChild"` を字下げなしで書くと独立した根になり、対象にするどの版でも、
 `"TabsRoot"` の子として描かれるものと異なる図になります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: treemap/comments/aligned-tabs]
 [fixture: treemap/comments/aligned-zero]

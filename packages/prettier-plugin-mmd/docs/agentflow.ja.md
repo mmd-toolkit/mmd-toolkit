@@ -63,11 +63,9 @@ mermaid.js の文書の例では、`TB` は 10 回、`TD` は 0 回使われて�
 mermaid.js が `TD` を `TB` と同じように扱うようになった版より後に加わったため、
 対象にする版のうち、これを読むすべての版が、
 2 つを同じに描きます（詳しくは
+[対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-詳しくは
-[対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版)
-を参照してください。
 agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
 方向の省略は書かれたまま印字します。
 記号の方向は書かれたまま、次の行の LR は頂点のままです。
@@ -267,9 +265,7 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 対象にするどの版でも、
 `flow style: [#x;]` と `flow style:[#x;]` は異なる図になり、
 後ろに文が続く `connector` の同じ 2 つの書き方も異なる図になります。
-`;` を読む行の規則は、
-[セミコロン](./flowchart.ja.md#セミコロン)を参照してください。
-詳しくは
+詳しくは、`;` を読む行の規則の [セミコロン](./flowchart.ja.md#セミコロン) と、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
@@ -893,7 +889,11 @@ linkStyleの後とinterpolate名の前のタブは、
 
 `class`、`click`、`linkStyle` の文の `,` は、後ろに空白を置かず、
 書かれたまま残します。
-mermaid.js が `class A, B c` のような空白のある形を拒否するからです。
+対象にする版の mermaid.js のすべてが、
+`class A, B c` や `class A, , B c` のような空白のある形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `classDef` の名前の間の `,` の後ろに空白を置くと、
 その後ろの名前がスタイルに移ります。
 たとえば `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付けます。
@@ -942,8 +942,12 @@ vertex 文は、矢印が読む空白を除き、データブロックの後に�
 `A@{ shape: rect } e1@-->B`は拒否されます。
 ブロックと辺IDの間のディレクティブや、行の規則が無視する `;` は、
 ブロックと辺IDの両方に接します。
-ディレクティブの後に空白を足すと、
-対象にするどの版も変更後の形を拒否するためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は 2
+つの単位の間のディレクティブの両側に空白を与えますが、対象にするどの版も、
+ここではその形を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `A@{ shape: rect }%%{x}%%e1@-->B` は `A@{ shape: rect }%%{x}%%e1@--> B`
 と印字し、`A@{ shape: rect };e1@-->B` の `;` もブロックと辺IDに接したままです。
 
@@ -1196,6 +1200,9 @@ agentflow-beta TB
 ID、形、:::、データの接触、プロパティのIdentifier、
 実際のコンマ区切りリストの穴と空の両端、コンマを含む単一ID、
 出現と順序を保ちます。
+`class` のリストは、空の項目の隣でも、
+`,` の後に空白を置きません（`class ,A,,B, c`）。
+詳しくは [Single space gaps](#single-space-gaps) を参照してください。
 agentflow の文法は、ID、形、`:::` の class 接尾辞、データの接尾辞を、
 空白で区切ると拒否するので、それらを接して印字します。
 IDの分割、並べ替え、末尾コンマの補完はしません。
@@ -1205,10 +1212,13 @@ IDの分割、並べ替え、末尾コンマの補完はしません。
 `class A c` にコンマは足しません。
 `class A, c` は、2 つのノードのリストで class がないように見えるためです。
 mermaid.js は `class A, c` を `class A c` と同じに読み、
-数える版はどちらも同じに描きます。
+数える版はどちらも同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 プロパティのオペランドはIdentifierであり、書き換える数値ではありません。
 
 [fixture: vertices-and-lists/class-list-holes]
+[fixture: vertices-and-lists/class-list-holes-between-and-at-ends]
 [fixture: vertices-and-lists/class-id-no-comma-added]
 [fixture: vertices-and-lists/groups-suffixes]
 
@@ -1743,6 +1753,9 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 通常の本文の字下げは、fixture の引用符付きラベル内にある、
 コメントらしい文字に対する mermaid.js の扱いを変えます。
 対象にするどの版でも、描かれる文字と形が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 
@@ -1751,19 +1764,36 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 通常の配置で 50000 未満の文が 50000 を超える場合も、同じ差が現れます。
 対象にするどの版でも、この fixture の 49999 単位の入力と、
 通常の配置の 50001 単位の文は異なる図になります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: default-size-branches/size-below-planned-crossing]
 
 ホストが戻す BOM がある場合は、テキスト全体と末尾を書かれたまま残します。
 字下げでテキストが増える場合も、対象にするすべての版で、
 どちらの配置でも図が変わるため、書かれたまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 末尾の LF でテキストが増える場合と、空白の削除で減る場合も、
 書かれたまま残します。
+末尾の LF のない 50000 単位のテキストが前者で、
+LF を足すと 50001 単位になります。
+mermaid.js は、ラベルの中のコメントらしい文字を、50000 単位では保ち、
+50001 単位では落とします。
+後者は、末尾に空白 3 つがある 50003 単位のテキストで、
+空白を除くと 50000 単位になり、ラベルがコメントらしい文字を保ちますが、
+書かれたテキストは落とします。
+どちらも、対象にするどの版でも、描かれる文字と形が変わります（詳しくは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)）。
 上限に合わせて著者のコメントを消しません。
 frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のままです。
 ホストが戻すBOMはエスケープしたテストの文字列で、
 サイズ境界でのCRLFはcorpusで確認します。
 
+[fixture: default-size-branches/size-final-line-feed-crossing]
+[fixture: default-size-branches/size-trailing-spaces-crossing]
 [test: agentflow: size-bom-grow-unsafe]
 [corpus fixture: agentflow/comment-default-size-above-crlf]
 
@@ -1910,8 +1940,7 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 文字と著者の改行を保ちます。
 コメントやディレクティブの隣の改行と、その前の空白を残します。
 空白を含むテキストも書かれたまま残します。
-後続の行を動かす形は、対象にするすべての版が、どちらの配置でも拒否するため、
-その行を元の位置に残します。
+動かすと mermaid.js が拒否する後続の行は、元の位置に残します。
 
 [fixture: accessibility/inline-directive-kept]
 [fixture: accessibility/next-line-directive-kept]
@@ -2391,6 +2420,9 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 `connector C3 [T]%%{init: {}}%%` を印字すると、
 `connector C3["T"]%%{init: {}}%%` になります。
 コメントが続く名前は引用符を保ちます。
+mermaid.js は、コメントの前に空白があれば引用符がなくても同じ名前を読むので、
+[規則 3](./printed-form.ja.md#3-綴り)は `flow "C" %% note` に `flow C %% note`
+を与えます。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes]
@@ -2699,6 +2731,19 @@ click 文の `href` は、`click A call ()href click "/u"` のように、
 を参照してください。
 
 [fixture: click-statements/blank-call-then-href-kept]
+
+消された空の説明ブロック、空の markdown 文字列、空の文字列は、
+続く `href` か URL に接したまま残します。
+`click A accDescr {}href "/u"`、`click A "``"href "/u"`、
+`click A href """/u"` は変えません。
+対象にするどの版も、間に空白を置いた形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: click-statements/empty-description-then-href-kept]
+[fixture: click-statements/empty-markdown-then-href-kept]
+[fixture: click-statements/empty-string-then-url-kept]
 
 呼び出しの引数は、[flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
 両端と `,` の前に空白を置かず、後ろに空白を 1 つ置きます。

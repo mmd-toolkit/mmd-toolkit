@@ -3472,11 +3472,12 @@ anywhere, with `key: value` for the colon of a key
 padding, malformed YAML, HTML quote hazards and fence-producing bodies. Nested
 values and scalars use at least one space at tabWidth zero. The reason is the
 one of [Frontmatter](./compatibility.md#frontmatter): every version that counts
-rejects a block scalar whose text line is not indented, as in `---`, `title: |`,
-`First`, `Second`, `---`, and `treeView-beta`. Ordinary pre-header trivia uses
-root placement; a second-scan Comment and its inner Root directive print once.
-Body `---` stays a name, and rejected retained YAML is never promoted or
-repaired.
+rejects a block scalar whose text line is not indented (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+as in `---`, `title: |`, `First`, `Second`, `---`, and `treeView-beta`. Ordinary
+pre-header trivia uses root placement; a second-scan Comment and its inner Root
+directive print once. Body `---` stays a name, and rejected retained YAML is
+never promoted or repaired.
 
 [fixture: treeview/frontmatter-yaml/frontmatter-safe] [fixture:
 treeview/frontmatter-yaml/frontmatter-colon-spacing]

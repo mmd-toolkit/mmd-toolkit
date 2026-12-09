@@ -573,9 +573,9 @@ railroad-abnf-beta
 
 ABNF numeric values remain one source span, including base-letter case, digits,
 leading zeroes, dots and hyphens, even when digits do not fit the stated base.
-Changing the case of the numeric base letter or hexadecimal digits, or changing
-leading zeroes, changes the drawing in every version that counts. A trailing
-reference outside the span remains a separate sequence member, as in `%x42 Z`.
+mermaid.js draws another figure when the case of the numeric base letter or
+hexadecimal digits, or the leading zeroes, changes. A trailing reference outside
+the span remains a separate sequence member, as in `%x42 Z`.
 
 [fixture: railroad/numeric-values/abnf-spellings]
 
@@ -706,8 +706,8 @@ between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
 backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read; ABNF allows double quotes only and treats
-backslash as ordinary text. Treating an ABNF backslash as an escape changes the
-drawing in every version that counts.
+backslash as ordinary text. mermaid.js draws another figure when an ABNF
+backslash is treated as an escape.
 
 [fixture: railroad/quotes/ir-single-quote-sensitive-kept] [fixture:
 railroad/quotes/ebnf-single-quote-sensitive-kept] [fixture:

@@ -5,9 +5,8 @@ Japanese version: [journey.ja.md](./journey.ja.md)
 How prettier-plugin-mmd formats a user journey. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. Many values of a user journey are
-printed with the whitespace at their ends as written because changing it changes
-the drawing in every version that counts; the rules say which whitespace is
-formatted.
+printed with the whitespace at their ends as written because changing it makes
+mermaid.js draw another figure; the rules say which whitespace is formatted.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -865,12 +864,12 @@ does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written: moving a line makes every version that counts reject the changed form.
-The runs of spaces and tabs inside the value of an `accTitle` stay as written,
-since the browser shows the title as a tooltip and mermaid.js draws the runs in
-it. Joining comment regions keep their original layout. In such a region,
-mermaid.js accepts `accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but
-rejects the same text with a space in place of U+2028 (see
+written, where mermaid.js rejects the form with a line moved. The runs of spaces
+and tabs inside the value of an `accTitle` stay as written, since the browser
+shows the title as a tooltip and mermaid.js draws the runs in it. Joining
+comment regions keep their original layout. In such a region, mermaid.js accepts
+`accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text
+with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A `;` does not keep a statement over several lines from being joined: no `;`
 separates statements in a journey, and the first line of such a statement holds
