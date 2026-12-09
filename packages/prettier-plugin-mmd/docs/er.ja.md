@@ -2138,6 +2138,14 @@ erDiagram
 [corpus fixture: er/db-acc-title-trailing-space]
 [corpus fixture: er/db-acc-title-spaces]
 
+`accTitle` の値の中の空白とタブの連なりは、書かれたまま残します。
+ブラウザがタイトルをツールチップとして表示し、
+mermaid.js がその連なりを描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: accessibility-statements/title-runs-kept]
+
 後の行に書かれたテキストは、`:` の後に 1 行で印字します。
 下で [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 その前にコメント行があるときは、改行を残し、
