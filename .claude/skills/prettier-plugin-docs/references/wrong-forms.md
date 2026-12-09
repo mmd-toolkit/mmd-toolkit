@@ -182,6 +182,11 @@ Contents:
   (`subgraph "S" accDescr {}`), and which holds for every block, where
   `subgraph "T"accDescr {}` (no whitespace, nothing after it) draws the same SVG
   on a line of its own in every version that counts.
+- A sentence that says two names of a Wardley map (a component, an anchor, a
+  component of a pipeline, the name of a link, the name of an `evolve`) differ
+  "only in the spaces and tabs between its words", where a run at the start or
+  end of a name between quotes draws the names otherwise in the same way in
+  every version that counts.
 - A row of the table of kept forms whose form cell has another whitespace run
   than its fixture: `: A` with one space after the colon, and ` }` with one
   space before the closing brace, in eventmodeling rows, and
