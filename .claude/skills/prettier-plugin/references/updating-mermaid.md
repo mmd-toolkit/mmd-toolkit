@@ -24,17 +24,20 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
      same, with the kinds named. These are the exceptions that
      [The check, and formatting that changes the Db](../../../../packages/prettier-plugin-mmd/docs/printed-form.md#the-check-and-formatting-that-changes-the-db)
      says to check again by drawing, and the kinds say which.
-   - The second table, with a group for each of these:
-     - The Db differs and no kind makes it the same, or only one of the two
-       texts is accepted, or the diagram type differs: the first case of step 4,
-       except a written text that the new mermaid.js rejects and the old one
-       accepted, which is the second. A fixture whose written text mermaid.js
-       rejects and whose printed text it accepts is listed too, since the
-       formatter prints some rejected texts in a form that mermaid.js accepts.
-     - A text of a fixture has no Db summary (`no Db summary`): mermaid.js
-       accepted both texts and one gave no summary, so there is nothing to
-       compare. Draw the pair as step 7 says.
-     - The comparison itself failed (`the comparison failed`, with its message):
+   - The second table, in groups that the script names by the kind of
+     difference:
+     - `not explained by a kind of exception`, `only the input is accepted`,
+       `only the output is accepted`, and `another diagram type`: the Db differs
+       and no kind makes it the same, or only one of the two texts is accepted,
+       or the diagram type differs, which is the first case of step 4, except a
+       written text that the new mermaid.js rejects and the old one accepted,
+       which is the second. A fixture whose written text mermaid.js rejects and
+       whose printed text it accepts (`only the output is accepted`) is listed
+       too, since the formatter prints some rejected texts in a form that
+       mermaid.js accepts.
+     - `no Db summary`: mermaid.js accepted both texts and one gave no summary,
+       so there is nothing to compare. Draw the pair as step 7 says.
+     - `the comparison failed`, with its message, in a group for each message:
        the script or `tests/db-comparison.ts` has a defect, which is fixed
        before the list is read.
 

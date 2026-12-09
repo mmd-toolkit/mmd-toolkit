@@ -29,20 +29,24 @@
      例外は、
      [確かめ方と、Db を変える整形](../../../../packages/prettier-plugin-mmd/docs/printed-form.ja.md#確かめ方とdb-を変える整形)
      に挙げてある。
-   - 2 つ目の表：次のそれぞれに群がある。
-     - Db が違い、どの種類でも同じにならない fixture。
+   - 2 つ目の表：スクリプトが差の種類で名付けた群に分かれる。
+     - `not explained by a kind of exception`、`only the input is accepted`、
+       `only the output is accepted`、`another diagram type` の群。
+       Db が違い、どの種類でも同じにならない fixture、
        2 つのテキストの一方しか受理されない fixture、図種が違う fixture。
        手順 4 の最初の場合に当たる。
        ただし、前の mermaid.js が受理し、
        新しい mermaid.js が拒否する書いたテキストは、2 番目の場合に当たる。
        書いたテキストを mermaid.js が拒否し、
-       印字したテキストを受理する fixture も挙がる。
+       印字したテキストを受理する
+       fixture（`only the output is accepted`）も挙がる。
        整形が、拒否されるテキストを、
        mermaid.js が受理する形で印字することがあるからである。
-     - fixture のテキストに Db の要約がない場合（`no Db summary`）。
+     - `no Db summary` の群。
        mermaid.js は両方を受理したが、一方が要約を返さず、比べるものがない。
        手順 7 のとおりに、その組を描く。
-     - 比べる処理が失敗した場合（`the comparison failed`、メッセージ付き）。
+     - `the comparison failed` の群。
+       メッセージごとに群が分かれる。
        スクリプトか `tests/db-comparison.ts` の欠陥なので、一覧を読む前に直す。
 
    手順 1 で残した出力にもある組は、新しくない。
