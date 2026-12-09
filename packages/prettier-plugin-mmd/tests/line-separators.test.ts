@@ -9234,8 +9234,8 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "a timeline period that ends with U+2028 before a comment line at the end of the text",
-    "timeline\n2020\u2028%% c\n",
-    "timeline\n  2020\u2028%% c\n",
+    "timeline\nWWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
+    "timeline\n  WWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
   ],
   [
     "an ER relationship label that ends with U+2028 before a comment line at the end of the text",

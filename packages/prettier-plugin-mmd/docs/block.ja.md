@@ -879,6 +879,7 @@ block arrow がそれを書かれたまま使うからです。
 空白 1 つになります（上を参照）。
 
 [fixture: styles/style-label-styles-kept]
+[fixture: styles/style-color-plain-node-alone-kept]
 [test: block: a-color-before-a-semicolon-that-the-line-rule-ignores-stays-in-a-style-that-holds-two-semicolons]
 [test: a color before a semicolon, a space, and a semicolon in a style statement of one line stays as written]
 [test: a color before two semicolons in a class definition of one line stays as written]
