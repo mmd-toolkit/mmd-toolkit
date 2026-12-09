@@ -1077,7 +1077,7 @@ venn/directives/function-as-written-directive-kept]
 An internal gap, including between two leading directives, already supplies the
 positive marker. Only where no internal gap supplies it does an implicit line
 gain a configured step before the first directive, on ordinary and kept lines
-alike, because removing that step is rejected in every version that counts.
+alike, because mermaid.js rejects the text without that step.
 
 On a header or statement line, a directive stays with the preceding text when
 the following statement moves to a new line; its written gap before the

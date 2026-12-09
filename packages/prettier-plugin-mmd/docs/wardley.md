@@ -124,9 +124,9 @@ wardley-beta
 
 ### Statements one per line
 
-Put ordinary statements on separate lines and keep their required EOL: replacing
-the LF between an anchor and a component with spaces is rejected in every
-version that counts. mermaid.js rejects a second statement after a space on the
+Put ordinary statements on separate lines and keep their required EOL:
+mermaid.js rejects the text when the LF between an anchor and a component is
+replaced with spaces. mermaid.js rejects a second statement after a space on the
 line of a statement, and after a U+2028 or U+2029, which is no line break, a
 statement on the line of the `{` that opens a pipeline, and a `;` after any
 statement but a link, a title, an `accTitle` line, and an `accDescr` line. A `;`
@@ -488,7 +488,9 @@ and arrow ->, but the first version with the diagram rejects a name with a `-`
 in it and reads the same text as the name A and the arrow -->, so an arrow is
 not separated from a name that ends with `-`: A-->B prints A--> B, which every
 version draws as it draws A-->B, not A- -> B (see
-[Wardley authored text and required line breaks](./compatibility.md#wardley-authored-text-and-required-line-breaks)).
+[Wardley authored text and required line breaks](./compatibility.md#wardley-authored-text-and-required-line-breaks)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A directive between the name and the arrow does not part them, as mermaid.js
 takes the directive away before it reads the text: A-%%{init: {}}%%->B prints
 A-%%{init: {}}%%-> B.
@@ -4453,8 +4455,10 @@ leaves bare ; and makes Wardley reject the payload. Standalone formatting
 preserves that padding; this is the existing Markdown host limitation, not a
 rewritten label form. Trimming that padding in the standalone text would make
 every version that counts reject it (see
-[Trailing whitespace](#trailing-whitespace)). Test actual host output and
-three-pass idempotence separately from standalone payload Db equality.
+[Trailing whitespace](#trailing-whitespace) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Test actual host output and three-pass idempotence separately from standalone
+payload Db equality.
 
 [test: wardley Markdown: top-level]
 

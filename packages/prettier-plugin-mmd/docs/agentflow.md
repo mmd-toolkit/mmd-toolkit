@@ -57,8 +57,8 @@ examples in the documentation of mermaid.js use (10 times, and `TD` never; see
 [The direction of a header](./compatibility.md#the-direction-of-a-header)): the
 diagram type is later than the version of mermaid.js that made `TD` behave as
 `TB`, so every version that counts and reads it draws the two the same (see
-[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count))
-(see
+[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)
+and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
 printed as absent. Symbol directions stay written, a direction that stands after
@@ -863,7 +863,9 @@ grammar's required single whitespace character; both remain written.
 single-space-gaps/interpolate-required-tab]
 
 The `,` of a `class`, `click`, and `linkStyle` statement stays as written,
-without a space after it, since mermaid.js rejects `class A, B c` and the like.
+without a space after it, since every version of mermaid.js that counts rejects
+`class A, B c`, `class A, , B c`, and the like (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 In a `classDef`, a space after the `,` between the names would move the name
 after it into the style (`classDef a, b fill:red` gives `a` the style
 `b fill:red`), so those names stay as written too (see
@@ -906,10 +908,13 @@ An edge id after a data block touches it: a vertex statement takes no whitespace
 after a data block except the one that an arrow reads, so
 `A@{ shape: rect }e1@-->B` is accepted and `A@{ shape: rect } e1@-->B` is
 rejected. A directive or an ignored `;` between the block and the edge id
-touches both the block and the edge id; adding a space after the directive is
-rejected in every version that counts: `A@{ shape: rect }%%{x}%%e1@-->B` is
-printed `A@{ shape: rect }%%{x}%%e1@--> B`, and `A@{ shape: rect };e1@-->B`
-keeps its `;` against the block and the edge id.
+touches both the block and the edge id:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a directive
+between two units a space on each side, which every version that counts rejects
+here (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`A@{ shape: rect }%%{x}%%e1@-->B` is printed `A@{ shape: rect }%%{x}%%e1@--> B`,
+and `A@{ shape: rect };e1@-->B` keeps its `;` against the block and the edge id.
 
 [fixture: arrows/edge-id-after-data-block-touches] [fixture:
 arrows/edge-id-after-data-block-directive] [fixture:
@@ -1135,17 +1140,21 @@ without spaces, since every version of mermaid.js that counts reads `A & B` as
 two vertices `A` and `B` instead of one vertex `A&B` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep tight id/shape/:::/data suffixes, property Identifiers, actual comma-list
-holes (including empty ends), comma-bearing single ids, occurrences and order.
-The Agentflow grammar rejects whitespace separating an id, its shape, `:::`
-class and data suffixes, so those parts stay joined. Do not split ids, sort
-lists or manufacture a trailing comma: a style target, a class suffix, a second
-class id or a vertex id that contains commas is one Identifier, and only the
-grammar's own id lists split at commas. `class A c` gets no comma, since
-`class A, c` looks like a list of two nodes and no class, though mermaid.js
-reads it as `class A c` and every version that counts draws the two alike;
+holes (including empty ends), comma-bearing single ids, occurrences and order. A
+`class` list has no space after its `,`, also beside an empty item
+(`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. The
+Agentflow grammar rejects whitespace separating an id, its shape, `:::` class
+and data suffixes, so those parts stay joined. Do not split ids, sort lists or
+manufacture a trailing comma: a style target, a class suffix, a second class id
+or a vertex id that contains commas is one Identifier, and only the grammar's
+own id lists split at commas. `class A c` gets no comma, since `class A, c`
+looks like a list of two nodes and no class, though mermaid.js reads it as
+`class A c` and every version that counts draws the two alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 property operands are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
+vertices-and-lists/class-list-holes-between-and-at-ends] [fixture:
 vertices-and-lists/class-id-no-comma-added] [fixture:
 vertices-and-lists/groups-suffixes]
 
@@ -1664,7 +1673,8 @@ removal, counting CRLF as one; a surrogate pair counts as two units.
 At or above 50000 retain the complete diagram text and ending. Ordinary body
 indentation would change how mermaid.js handles the apparent comment inside the
 quoted label of the fixture, which is drawn with other text and geometry in
-every version that counts.
+every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 
@@ -1672,19 +1682,31 @@ Below it apply ordinary layout only when the planned printed measurement also
 remains strictly below 50000; otherwise retain the complete diagram and ending.
 Where ordinary layout would take a text below 50000 to more than 50000, the same
 difference appears: the input of the fixture, 49999 units, is drawn differently
-from its ordinary layout of 50001 units in every version that counts.
+from its ordinary layout of 50001 units in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: default-size-branches/size-below-planned-crossing]
 
 The complete text and ending stay as written with a restored host BOM. They also
 stay as written when indentation would grow the text, because that changes the
-drawing in every version that counts, with either layout. They stay as written
-when a final LF would grow the text or trimming would shrink it. Never remove
-authored comments to meet the limit. Frontmatter remains eligible for guarded
-YAML formatting; configured CR/LF conversion remains shared. An escaped test
-string covers the restored BOM; the corpus covers CRLF at the size boundary.
+drawing in every version that counts, with either layout (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+They stay as written when a final LF would grow the text or trimming would
+shrink it. A text of 50000 units that lacks its final LF is the first case: the
+LF makes it 50001 units, and mermaid.js keeps the comment-looking text of the
+label at 50000 units and drops it at 50001. The other is a text of 50003 units
+that ends with three spaces: without them it has 50000 units, and the label
+keeps its comment-looking text where the written text drops it. Every version
+that counts draws other text and geometry in both (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Never remove authored comments to meet the limit. Frontmatter remains eligible
+for guarded YAML formatting; configured CR/LF conversion remains shared. An
+escaped test string covers the restored BOM; the corpus covers CRLF at the size
+boundary.
 
-[test: agentflow: size-bom-grow-unsafe] [corpus fixture:
+[fixture: default-size-branches/size-final-line-feed-crossing] [fixture:
+default-size-branches/size-trailing-spaces-crossing] [test: agentflow:
+size-bom-grow-unsafe] [corpus fixture:
 agentflow/comment-default-size-above-crlf]
 
 The layout plan measures recorded spans without output parsing or site-config
@@ -1824,9 +1846,8 @@ A directive inside the statement declines ordinary joining and keeps the
 previous multiline statement layout: continuation and directive lines stand one
 level deeper than the keyword, with their text and authored line breaks
 retained. A line break next to a comment or a directive and the whitespace
-before it stay; text with its whitespace also stays as written, and a later line
-stays where it is because every version that counts, with either layout, rejects
-moving it.
+before it stay; text with its whitespace also stays as written, and so does the
+place of a later line that mermaid.js rejects once it is moved.
 
 [fixture: accessibility/inline-directive-kept] [fixture:
 accessibility/next-line-directive-kept] [fixture:
@@ -2276,7 +2297,10 @@ before a quote; a title with another character, such as `[a/b]`, `[ /x/ ]`,
 ``[`md`]``, and `[日本語]`, stays as written. A title is put in quotes before a
 comment, a `;`, or a directive, which a string does not join:
 `connector C3 [T]%%{init: {}}%%` is printed `connector C3["T"]%%{init: {}}%%`. A
-name that a comment follows keeps its quotes.
+name that a comment follows keeps its quotes. mermaid.js reads the same name
+without them where a space stands before the comment, so
+[rule 3](./printed-form.md#3-a-spelling) gives `flow C %% note` for
+`flow "C" %% note`.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes] [fixture:
@@ -2571,6 +2595,16 @@ with a space between them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: click-statements/blank-call-then-href-kept]
+
+An erased empty description block, empty markdown string, or empty string stays
+touching the `href` or the URL that follows it: `click A accDescr {}href "/u"`,
+`click A "``"href "/u"`, and `click A href """/u"` are not changed, since every
+version that counts rejects the form with a space between them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: click-statements/empty-description-then-href-kept] [fixture:
+click-statements/empty-markdown-then-href-kept] [fixture:
+click-statements/empty-string-then-url-kept]
 
 The arguments of a call have no whitespace at their ends or before a `,`, and
 one space after it, as in [flowchart](./flowchart.md#whitespace-between-tokens):

@@ -524,7 +524,9 @@ styles, which are laid out as those of a point. Removing the whitespace after
 `classDef` is rejected; the name and the first style are values that follow one
 another, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
 one space between them, as Prettier prints `margin: 1px    2px;` as
-`margin: 1px 2px;`, and more than one space is drawn the same.
+`margin: 1px 2px;`, and more than one space is drawn the same in every version
+that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs] [fixture:
@@ -1297,9 +1299,10 @@ mermaid.js reads them as whitespace, and a space is printed in their place.
 Every version of mermaid.js that counts draws the same figure from the
 whitespace that is printed there as from them (both texts of the tests below on
 the colon, the brackets, the comma, and the brace were drawn in each of them:
-the SVG was the same, or both were rejected). The whitespace that is printed is
-the one that [Points](#points) gives for the `:`, the brackets, and the comma of
-a point, and that
+the SVG was the same, or both were rejected; see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The whitespace that is printed is the one that [Points](#points) gives for the
+`:`, the brackets, and the comma of a point, and that
 [Titles and accessibility statements](#titles-and-accessibility-statements) and
 [Empty description blocks](#empty-description-blocks) give for the colon and the
 brace of an accessibility statement. An accessibility statement gives the

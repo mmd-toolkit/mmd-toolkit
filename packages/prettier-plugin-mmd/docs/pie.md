@@ -346,7 +346,9 @@ directive in it is printed as
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives; a comment after the `}` of a description block keeps the block, since the
 text of the form with the colon would take the comment (see
-[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Hidden forms and protected textual groups retain their gaps. Where only
 directives follow the text of the value, they are printed with one space before
 each that has spaces or tabs before it, and the spaces and tabs after the last
@@ -481,16 +483,18 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written, and drops it at the end of the last line
-of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-level of these lines, since mermaid.js reads them without their indentation.
-Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
-run of empty lines and the empty lines at the start and the end of the block as
-written. A line of whitespace only becomes an empty line. The whitespace at the
-end of the last line of text is dropped where the closer stands on a line of its
-own, and is printed as one space where the closer follows it on that line. A
-separate `}` aligns with its statement.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
+these lines, since mermaid.js reads them without their indentation. Rule 1 keeps
+the line breaks between the lines of text. The formatter keeps a run of empty
+lines and the empty lines at the start and the end of the block as written. A
+line of whitespace only becomes an empty line. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. A separate `}`
+aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -630,8 +634,11 @@ ignored
 Apply the same shared source/boundary reason as [Hidden yaml](#hidden-yaml) to
 directive-kind PieIgnoredText. It is distinct from a Root directive. Keep
 empty/punctuation/multiline forms, source gaps before colon/number/flag, global
-cuts inside the range and textAfter of all five statement forms, and the empty
-closed suffix in `title T%%{}%%`.
+cuts inside the range and textAfter of all five statement forms. The empty
+closed suffix in `title T%%{}%%` stays too: a version of mermaid.js that counts
+reads it as title text and draws `T%%{}%%`, and removing it gives the title `T`
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: pie/hidden-directives/empty-title-suffix-kept]
 
@@ -707,15 +714,17 @@ before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%` or a `%%{}%%`
 that follows an `accTitle` value is the exception: the oldest version that
 counts reads it as part of the title (see
-[Accessibility lines](#accessibility-lines)). Keep bare/triple-percent marks and
-trailing comment spaces. The whitespace at the end of the line of a comment
-stays too. Pie native comments end at LF, retaining LS/PS inside them, because
-ending a comment at U+2028 or U+2029 would expose the rest of the line as a
-statement and change the drawing; strings and block interiors keep percent
-content, while line common values stop at it. Common removed regions keep their
-complete swallowed source and joined continuation columns, because re-indenting
-a continuation adds spaces to the joined label. The whitespace at the start of
-the text of a comment and the runs of whitespace inside it stay as written:
+[Accessibility lines](#accessibility-lines) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep bare/triple-percent marks and trailing comment spaces. The whitespace at
+the end of the line of a comment stays too. Pie native comments end at LF,
+retaining LS/PS inside them, because ending a comment at U+2028 or U+2029 would
+expose the rest of the line as a statement and change the drawing; strings and
+block interiors keep percent content, while line common values stop at it.
+Common removed regions keep their complete swallowed source and joined
+continuation columns, because re-indenting a continuation adds spaces to the
+joined label. The whitespace at the start of the text of a comment and the runs
+of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. A protected
 preheader prefix overrides ordinary alignment. The first column reads better

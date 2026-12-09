@@ -20,8 +20,10 @@ organized and checked is described in
 With spaces, one configured indentation level is at least one character, even
 with `tabWidth: 0`; `useTabs` still supplies a tab. With no character for a
 level, a node stands at the column of the root, and every version that counts
-rejects the text: there can be only one root. The root uses this configured
-level; each other node keeps its written character difference from the root.
+rejects the text (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+there can be only one root. The root uses this configured level; each other node
+keeps its written character difference from the root.
 
 [fixture: mindmap/indentation/tab-width-0] [fixture:
 mindmap/indentation/tab-width-0-kept] [fixture:
