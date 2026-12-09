@@ -103,11 +103,13 @@ level of its opener, as Prettier prints the lines inside a block. Give
 connectors no body. `useTabs` uses one tab per level. Agentflow uses the shared
 significant indentation width: even with `tabWidth: 0`, each body step is at
 least one space. Indented lines such as `accTitle: direction LR` are direction
-statements; moving them to column one changes the accessible text, with either
-layout. Style-prefixed direction lines keep their indentation: mermaid.js
-rejects `style A direction LR` at column one, with either layout. Non-direction
-lines whose reading depends on their columns keep their written indentation
-under Direction.
+statements; moving them to column one changes the accessible text in every
+version that counts, with either layout. Style-prefixed direction lines keep
+their indentation: every version that counts rejects
+`style A fill:red direction LR` at column one, with either layout (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Non-direction lines whose reading depends on their columns keep their written
+indentation under Direction.
 
 [fixture: indentation/indent-direction-unsafe] [fixture:
 indentation/indent-nested] [fixture: indentation/indent-tabs] [fixture:
@@ -222,7 +224,9 @@ A name of several parts, with an erased `click` or an empty string in it, is
 kept as written from its first part to its last, the whitespace before the title
 included, as under the rules below. After `click`, that whitespace ends the
 click id, so changing `flow F click [T]` to `flow F click[T]` changes the
-drawing; after an empty string, the name stays as written.
+drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+after an empty string, the name stays as written.
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
@@ -607,11 +611,16 @@ reading. Keep that character, including a tab or LF: removing it at the end of a
 click-id name line changes the drawing in every version that counts, with either
 layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Before a title, removing it changes the drawing with the default layout `elk`,
-and mermaid.js rejects the changed form with the layout `dagre`; before data,
-mermaid.js rejects the changed form, with either layout; before a following
-statement, including one after a `;` that becomes a line break, removing it
-changes the drawing in every version that counts, with either layout (see
+Before the title of a flow, removing it changes the drawing in every version
+that counts with the default layout `elk`, and every version that counts rejects
+the changed form with the layout `dagre`; before the title of a connector,
+removing it changes the drawing in every version that counts, with either
+layout; before data, every version that counts rejects the changed form, with
+either layout (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+before a following statement, including one after a `;` that becomes a line
+break, removing it changes the drawing in every version that counts, with either
+layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Drop a space or tab where nothing follows it but whitespace, line breaks, and
 separators: the text then ends the id, as at EOF without the character, and the
@@ -653,6 +662,7 @@ names-and-headings/name-exit-lf-semicolon] [fixture:
 names-and-headings/name-exit-tab-eof] [fixture:
 names-and-headings/name-ordinary-fragment-blank] [fixture:
 names-and-headings/name-click-exit-before-data-tab] [fixture:
+names-and-headings/name-click-exit-connector] [fixture:
 names-and-headings/name-click-exit-before-title-tab]
 
 A name read as a click id that reaches EOF with no exit character keeps its text
@@ -820,10 +830,11 @@ stands after it, a run of whitespace becoming its first character, as in
 
 In a `classDef` a `,` after a backslash is part of its style, and a space
 between the backslash and the `,` stays, since taking it away changes the
-drawing; in a `style` and a `linkStyle` the `,` ends a style whatever stands
-before it. A space after a backslash before the `:` stays as well, and the
-whitespace after that space goes, as in
-[flowchart](./flowchart.md#whitespace-between-tokens).
+drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+in a `style` and a `linkStyle` the `,` ends a style whatever stands before it. A
+space after a backslash before the `:` stays as well, and the whitespace after
+that space goes, as in [flowchart](./flowchart.md#whitespace-between-tokens).
 
 [fixture: single-space-gaps/style-escaped-space-before-comma] [fixture:
 single-space-gaps/style-backslash-before-comma] [fixture:
@@ -1487,9 +1498,9 @@ after the inner `end` of nested flows, before a statement and the last `end`]
 
 Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
-`direction`: replacing the separating semicolon with a line break changes the
-drawing or gives a text that mermaid.js rejects. Every version that counts
-rejects `call` and `B` on lines of their own (see
+`direction`: in every version that counts, a line break in place of the
+separating semicolon changes the drawing of `A --> direction; TB` and of
+`accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep a style statement whose final style is empty together with following empty
 description blocks that start on its line.
@@ -2575,15 +2586,16 @@ whitespace and a second call supplying arguments. A tooltip keeps its internal
 runs of whitespace. A callback and a tooltip that touch stay touching:
 `click A cb"tip"` is a callback named `cb"tip"` with no tooltip, so a click
 calls the function `cb"tip"` and the SVG has no `title` attribute, where
-`click A cb "tip"`, in the versions and the layouts that draw it, calls `cb` and
-has `title="tip"`. Agentflow retains each erased click/empty
-description/string/markdown/call in textBeforeUrl/textBeforeTooltip with its
-exact source gaps, including either side of href. It has no prefix field before
-a callback name or target. The single whitespace characters required before
-tooltips and targets stay written; terminal empty descriptions are following
-statements. The erased prefixes are kept; the specification accepts them, and
-flowchart's rule for the reserved word `click`, which rejects such input, does
-not apply to Agentflow.
+`click A cb "tip"` calls `cb` and has `title="tip"` in every version that
+counts, with either layout (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Agentflow retains each erased click/empty description/string/markdown/call in
+textBeforeUrl/textBeforeTooltip with its exact source gaps, including either
+side of href. It has no prefix field before a callback name or target. The
+single whitespace characters required before tooltips and targets stay written;
+terminal empty descriptions are following statements. The erased prefixes are
+kept; the specification accepts them, and flowchart's rule for the reserved word
+`click`, which rejects such input, does not apply to Agentflow.
 
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
 

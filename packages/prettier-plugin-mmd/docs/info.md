@@ -380,7 +380,8 @@ boundaries can remove EOL and reject the next statement. Exterior spare LF and
 edge blanks follow [Blank lines](#blank-lines). Never insert a break before a
 form or format its opaque body as YAML. Ordinary opener indentation can change;
 interiors and unindented closers retain columns. An indented `---` closes no
-hidden yaml, so indenting a closer gets the text rejected (see
+hidden yaml, so indenting a closer gets the text rejected by some of the
+versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Empty bodies, multiple forms, nonqualifying earlier closers and global cuts
 retain their written extent. Earlier line/block values keep priority over
@@ -450,9 +451,9 @@ after the first directive are rejected by some of the versions that count, and
 the others read none of the three texts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 All four common statements retain hidden textAfter forms, including space/tab,
-spare-LF and EOF boundaries. For example, mermaid.js rejects removing the
-trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on the
-next line (see
+spare-LF and EOF boundaries. For example, some of the versions that count reject
+the text without the trailing space after `title Topic%%{}%%` when
+`accTitle: Access` follows on the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
