@@ -1113,8 +1113,7 @@ colon of a key (Prettier prints `x = {a : 1}` as `x = { a: 1 };`); the text has
 no whitespace at its ends, and a run of spaces and tabs inside the text of an
 `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while that of an `accTitle` stays as written, since the browser shows it as a
-tooltip.
+while that of an `accTitle` stays as written.
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/text-whitespace-dropped] [fixture:

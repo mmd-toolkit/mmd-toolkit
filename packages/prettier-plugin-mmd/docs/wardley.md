@@ -2569,8 +2569,8 @@ Value, retaining empty assignments, except as the paragraphs below state, as the
 [Semicolons](#semicolons) section states. A run of spaces and tabs inside the
 value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. The colon of `accTitle` and `accDescr` is the colon of a key, so
+and that of an `accTitle` stays as written. The colon of `accTitle` and
+`accDescr` is the colon of a key, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
 `accTitle: text`: no whitespace before the colon and one space after it. Where a
 value has text and no directive stands before its text or inside it, and no

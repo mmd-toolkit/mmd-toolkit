@@ -1150,15 +1150,17 @@ keyword and one space precedes the trimmed value. Equivalent exterior whitespace
 gets the same compact form as the sibling diagrams. Internal characters and
 whitespace, comments, directives, percent and semicolon text stay. For an
 accessibility title, `accTitle: first  last` stays, since mermaid.js draws
-different title text for `accTitle: first last`. The spaces at the end of each
-text line but the last in a multiline `accDescr` block stay as written. Empty
-and whitespace-only lines print the colon form without a value. An empty
-accessibility line ends at its colon, so a following space would be trailing
-whitespace; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-form with nothing after the colon. The next physical line remains a separate
-statement; the siblings' next-line joining does not apply. In particular,
-direction text after an empty colon line remains a separate direction statement,
-rather than becoming accessibility value text.
+different title text for `accTitle: first last` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The spaces at the end of each text line but the last in a multiline `accDescr`
+block stay as written. Empty and whitespace-only lines print the colon form
+without a value. An empty accessibility line ends at its colon, so a following
+space would be trailing whitespace;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form with
+nothing after the colon. The next physical line remains a separate statement;
+the siblings' next-line joining does not apply. In particular, direction text
+after an empty colon line remains a separate direction statement, rather than
+becoming accessibility value text.
 
 [fixture: direction-and-accessibility/title-next-direction-separate] [fixture:
 direction-and-accessibility/description-next-direction-separate] [fixture:

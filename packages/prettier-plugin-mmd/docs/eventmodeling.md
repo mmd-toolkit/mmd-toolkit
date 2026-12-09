@@ -1092,12 +1092,14 @@ gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
 text. The padding between the header and an `accTitle` or an `accDescr` stays as
 written. The padding after the colon of an `accTitle` stays as written, since
 the browser shows the title as a tooltip with the padding in it and mermaid.js
-draws it so. The padding after the colon of an `accDescr`, and at the end of an
-`accDescr` line, stays as written. The padding at the end of an `accTitle` line
-is part of the value: the accessible name differs with and without it, so it
-stays. For the `accTitle` line with a space and a tab before `:`, that gap
-stays, since every version of mermaid.js that counts draws different
-accessibility text when the gap is removed (see
+draws it so (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The padding after the colon of an `accDescr`, and at the end of an `accDescr`
+line, stays as written. The padding at the end of an `accTitle` line is part of
+the value: the accessible name differs with and without it, so it stays. For the
+`accTitle` line with a space and a tab before `:`, that gap stays, since every
+version of mermaid.js that counts draws different accessibility text when the
+gap is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 An empty payload is still a nonempty terminal; the colon form is not converted
 into a description block. LS/PS inside line values remain content.

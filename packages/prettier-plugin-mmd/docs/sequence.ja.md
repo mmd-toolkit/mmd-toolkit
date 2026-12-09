@@ -1155,6 +1155,9 @@ sequenceDiagram
 `accTitle` はブラウザがツールチップとして表示し、
 その空白の連なりは Db にも SVG にも入るので、書かれたまま残します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: title/accessibility-runs-collapsed]
 [fixture: title/text-padding-dropped]

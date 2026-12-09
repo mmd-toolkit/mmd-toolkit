@@ -1092,7 +1092,9 @@ space, and at its end, where
 tabs inside the text is printed as one space too. The `accDescr` follows, and
 the `accTitle` stays as written: the browser shows it as a tooltip, and a run of
 spaces in it is part of the `accTitle` in the Db and in the SVG (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: title/accessibility-runs-collapsed] [fixture:
 title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]

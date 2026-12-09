@@ -920,7 +920,9 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+その連なりは書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: labels/accessibility-text-runs-collapsed]
 [fixture: labels/acc-block-runs-collapsed]

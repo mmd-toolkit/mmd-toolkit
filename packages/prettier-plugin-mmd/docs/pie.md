@@ -323,9 +323,11 @@ with the colon touching the keyword and one space before a trimmed nonempty
 value. Empty values end at the colon. A run of spaces and tabs inside the value
 of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. Quotes and line-form braces remain text because removing them changes
-the accessible text (`accDescr: { A }` has the description `{ A }`). Repeated
+and that of an `accTitle` stays as written, since some of the versions that
+count draw the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Quotes and line-form braces remain text because removing them changes the
+accessible text (`accDescr: { A }` has the description `{ A }`). Repeated
 assignments and percent comment attachment remain. The pinned grammar never
 joins next-line values, including after blank/comment/directive gaps, because
 its composite line forms stop at physical EOL, but the oldest version that

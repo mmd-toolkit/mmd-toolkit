@@ -2096,7 +2096,9 @@ A run of spaces and tabs inside the value of an `accDescr` is printed as one
 space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip; inline `%%` and `#` remain value text.
+tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+inline `%%` and `#` remain value text.
 
 [fixture: accessibility-lines/value-runs-collapsed] [fixture:
 accessibility-lines/block-runs-collapsed] [fixture:

@@ -2327,14 +2327,14 @@ is printed `a = 1;`); never join a next-line value. Consistent outer spacing
 does not rewrite internal text, except that a run of spaces and tabs inside the
 value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. Braces after a colon remain line text. A `;` after the text of a title
-or of an accessibility line stays. Where the line rule of mermaid.js does not
-apply to the line, as in `accTitle: a;` and `accTitle: a;;` alone on their
-lines, the text holds the `;`, and the text with and without it differs in the
-Db of the pinned version and in the drawn text. Where the rule applies to the
-line (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), it
-ignores a single `;`, which the text does not hold and which stays all the same
+and that of an `accTitle` stays as written. Braces after a colon remain line
+text. A `;` after the text of a title or of an accessibility line stays. Where
+the line rule of mermaid.js does not apply to the line, as in `accTitle: a;` and
+`accTitle: a;;` alone on their lines, the text holds the `;`, and the text with
+and without it differs in the Db of the pinned version and in the drawn text.
+Where the rule applies to the line (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), it ignores a
+single `;`, which the text does not hold and which stays all the same
 (`accTitle: style:#red;`); where two `;` follow, it ignores the last, and
 removing one makes it ignore another (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Where a value

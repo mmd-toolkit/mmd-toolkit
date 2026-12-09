@@ -851,8 +851,9 @@ draws its runs, so a run is not one space (see
 
 A run of spaces and tabs in the text of `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of `accTitle` stays as written, since the browser shows it as a
-tooltip.
+and that of `accTitle` stays as written, since the browser shows it as a tooltip
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: labels/accessibility-text-runs-collapsed] [fixture:
 labels/acc-block-runs-collapsed]
