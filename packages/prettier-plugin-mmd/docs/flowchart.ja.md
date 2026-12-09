@@ -1283,7 +1283,7 @@ U+2028 と U+2029 は、その場所に残します。
 対象にする版のうち、
 `,` の前の U+2028 か U+2029 を除いたスタイルを別に描くものがあるからです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [test: U+2028 between the value of a flowchart style and its comma]
@@ -2456,7 +2456,7 @@ mermaid.js は、2 行目以降が字下げされていると、その一部を�
 対象にするどの版でも、`click C "x`、改行、`y"` のリンク先は `xy` で、
 `y"` の前に空白 4 つを置くと、`x`、空白 4 つ、`y` になります。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 複数行に書いた呼び出しの引数の引用符の中の行は、数える版のすべてで、
 同じように別の引数を受け取ります。
@@ -4582,15 +4582,9 @@ mermaid.js がその空白を、
 [fixture: style-trailing-whitespace/whitespace-only-value-before-directive-kept]
 [fixture: style-trailing-whitespace/escaped-comma-kept]
 
-ディレクティブの後や、mermaid.js が無視する `;` の後の、
-空白だけのスタイルも同じです。
-`style A fill:red,%%{init: {}}%% ` と `style A fill:#f00,; ` がそうです。
-`style A fill:red,%%{init: {}}%% ` の末尾の空白を保ちます。
-対象にする版の mermaid.js のすべてが、
-`style A fill:red,%%{init: {}}%%` を拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+mermaid.js が無視する `;` の後の、空白だけのスタイルも同じです。
+`style A fill:#f00,; ` がそうです。
+`style A fill:red,%%{init: {}}%% ` の末尾の空白は保ちます。
 
 [fixture: style-trailing-whitespace/whitespace-only-value-after-directive-kept]
 [fixture: style-trailing-whitespace/whitespace-only-value-after-ignored-semicolon-kept]

@@ -790,10 +790,7 @@ were on the same line (see [Directives](#directives)).
 
 An ignored `;` keeps the line that makes the line rule ignore it: in
 `"style:#x" end;`, the `end` stays with the entity before it, also in upper
-case. On a line of its own, `end;` is rejected by every version that counts, and
-`end` alone is accepted by all of them (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-An ignored `;` between `class` or `subgraph` and its first name keeps the
+case. An ignored `;` between `class` or `subgraph` and its first name keeps the
 complete gap as written: `class;-A a`, `subgraph;-x`, and `subgraph;é` keep
 their contacts after the `;` is removed by the line rule. This also applies when
 U+2028 or U+2029 precedes the subgraph name. mermaid.js removes the `;` before
@@ -846,7 +843,9 @@ does the statement after an `end` that such a character follows, which stays on
 the line of the `end` with the gap as written: `endé` is the keyword `end` and
 the entity `é` to the pinned version, and one name to some versions that count
 (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A whitespace character of that kind that ends the line of an `end` stays exactly
 once, also before a comment or directive and before a blank line and another
 statement, for the same reason (see

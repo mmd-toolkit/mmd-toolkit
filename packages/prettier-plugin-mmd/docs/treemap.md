@@ -672,9 +672,10 @@ A U+00A0, U+2028, U+2029, U+3000, U+000B (a vertical tab), or U+FEFF before the
 `;` stays, and so does one after a `;` that the line rule ignores: CSS does not
 read it as whitespace, so it ends the last style, and every version of
 mermaid.js that counts draws another figure without it (see
-[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)
+[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style),
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
 such character. Thus `classDef zz fill:red`, U+00A0, `;` is printed
 `classDef zz fill: red`, U+00A0, and `classDef zz fill:red`, U+2028, a space,
@@ -935,7 +936,7 @@ line as written, as the comment starts after the character: every version that
 counts reads the row after the comment as the text of the title, so the title is
 `"A":1` and there is no leaf, while with one space before the comment the title
 is empty and the row is a leaf (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The one whitespace character after the keyword is part of the keyword to
 mermaid.js, so a title with no text ends at its keyword, and that character is a
 gap of the line like the whitespace after a title with text.

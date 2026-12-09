@@ -1233,7 +1233,7 @@ whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 
 A U+2028 or U+2029 stays where it is: some of the versions that count draw a
 style differently where a U+2028 or U+2029 before the `,` is taken out (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: U+2028 between the value of a flowchart style and its comma] [test:
 U+2029 between the value of a flowchart style and its comma] [test: U+2028
@@ -2356,7 +2356,7 @@ which is printed as written, and no later line of the statement is indented.
 Indenting a later line inside a string would change what a click does: in every
 version that counts, the link of `click C "x`, a line break, and `y"` goes to
 `xy`, and with four spaces before `y"` to `x`, four spaces, and `y` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A line inside the quotes of an argument of a call written over lines changes the
 argument in the same way in every version that counts: the function gets the
 whitespace of the line with the argument, so
@@ -4359,12 +4359,9 @@ style-trailing-whitespace/whitespace-only-value-in-link-style-kept] [fixture:
 style-trailing-whitespace/whitespace-only-value-before-directive-kept] [fixture:
 style-trailing-whitespace/escaped-comma-kept]
 
-The same holds for a style that is all whitespace after a directive or after a
-`;` that mermaid.js ignores, as in `style A fill:red,%%{init: {}}%% ` and
-`style A fill:#f00,; `. The final space in `style A fill:red,%%{init: {}}%% `
-stays, since every version of mermaid.js that counts rejects
-`style A fill:red,%%{init: {}}%%` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The same holds for a style that is all whitespace after a `;` that mermaid.js
+ignores, as in `style A fill:#f00,; `. In `style A fill:red,%%{init: {}}%% `,
+the final space stays.
 
 [fixture: style-trailing-whitespace/whitespace-only-value-after-directive-kept]
 [fixture:

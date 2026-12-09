@@ -618,7 +618,7 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 区切り文字を除くと、Db が持つ境界のタイトルが変わり、対象にするどの版も、
 境界の描画が変わるからです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [fixture: system-boundaries/boundary-title-directive-or-semicolon]

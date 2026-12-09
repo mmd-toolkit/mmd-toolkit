@@ -284,11 +284,6 @@ mermaid.js がその場所で読む引用符は、それだけだからです。
 
 名前の空白を畳むと、図が変わります。
 文字列の内容は書かれたまま残します。
-エスケープの別の解釈が必要になる引用符への変更は、
-対象にする版の一部が拒否するので行いません。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: wardley/names-and-quotes/name-spaces]
 [fixture: wardley/names-and-quotes/names-differing-by-a-run]

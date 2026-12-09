@@ -118,9 +118,7 @@ composite-states/split-nested] [fixture: composite-states/split-alias-body]
 composite-states/split-directive-in-body]
 
 The `}` stays on the line of the last statement where a `;` that the line rule
-ignores follows it on the line (`state "style:#x" as S { B --> C };`): a line
-break before the `}` changes the drawing in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+ignores follows it on the line (`state "style:#x" as S { B --> C };`).
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
 
@@ -2217,7 +2215,7 @@ printed as any other body: `state a b`, U+2028, and `{` keeps the character and
 indents the statements of the body. Replacing the separator in `state a b`,
 U+2028, and `{` with a space makes mermaid.js read two words before the brace
 and reject the state name (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The separator therefore stays, while the body follows the ordinary indentation
 rule. So does one on the closing line, as in `state A {`, a body line `B`, and
 `}` followed by U+2028: the whitespace after the `}` stays as written, with the

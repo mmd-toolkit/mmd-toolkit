@@ -124,10 +124,6 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 
 `}` は、同じ行の後ろに行の規則が無視する `;` が続く場合、
 最後の文の行に残します（`state "style:#x" as S { B --> C };`）。
-`}` の前で改行すると、対象にするどの版でも図が変わるためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
 
@@ -2364,7 +2360,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 `state a b` と `{` の間の U+2028 を空白に変えると、
 mermaid.js は波括弧の前に 2 つの語を読み、状態名を拒否します。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 そのため、区切り文字は残し、本体には通常の字下げの規則を使います。
 閉じる行にあるときも同じです。

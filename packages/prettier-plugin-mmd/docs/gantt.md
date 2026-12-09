@@ -183,14 +183,9 @@ A directive between two statements on a line moves with the statement after it.
 
 [fixture: statements-one-per-line/directive-after-statement]
 
-A line that holds a `;` keeps its statements together: the line rule of
-mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
-and a `#` after that, and moving a statement to a line of its own makes the rule
-stop ignoring a `;`, or ignore another. `accDescr { style:#x } a : 1d;` is the
-task `a ` with the data `1d`, while `a : 1d;` on a line of its own is rejected,
-since the `;` ends the data and is a task text without data. So the statements
-of such a line stay on it, with the whitespace between them formatted as
-anywhere else, and the `;` stays as written.
+A line that holds a `;` keeps its statements together, with the whitespace
+between them formatted as anywhere else, and the `;` stays as written. So
+`accDescr { style:#x } a : 1d;` is printed as it is.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/ignored-semicolon-line-kept] [fixture:
@@ -565,10 +560,11 @@ name of the task, so it takes the space that Prettier prints after a colon that
 follows a name or a key.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the commas too:
 no whitespace before a comma and one space after it, as Prettier prints
-`f(a ,b)` as `f(a, b);`. The whitespace after the colon stays as written within
-the stretch that the line rule of mermaid.js reads, from the first `:` after
-`style` or `classDef` to the last `#` before the last `;` of the line, since a
-space after such a colon makes the rule ignore another `;`:
+`f(a ,b)` as `f(a, b);`. The whitespace after the colon and beside the commas
+stays within the stretch that the line rule of mermaid.js reads, from the first
+`:` after `style` or `classDef` to the last `#` before the last `;` of the line,
+touching units staying touching and a run of whitespace becoming one space,
+since a space put there can change which `;` the rule ignores:
 `classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks `classDef it` and `#y`,
 and with a space after the first colon it is three tasks. mermaid.js takes the
 directives out before it applies the rule, so a `style` that a directive splits

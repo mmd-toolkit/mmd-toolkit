@@ -216,7 +216,7 @@ U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF) between the text
 and a `%%` comment stays where it is, with the spaces and tabs beside it printed
 as one space each: the oldest version that counts draws it as a part of the
 title, where the later versions trim it (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The spaces and tabs on each side take the one-space form before a comment that
 stands after something on its line from
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
@@ -346,9 +346,10 @@ directive in it is printed as
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives; a comment after the `}` of a description block keeps the block, since the
 text of the form with the colon would take the comment (see
-[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end),
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Hidden forms and protected textual groups retain their gaps. Where only
 directives follow the text of the value, they are printed with one space before
 each that has spaces or tabs before it, and the spaces and tabs after the last
@@ -649,7 +650,9 @@ token instead. Strings and blocks retain earlier lexical priority. Closing
 spaces and spare LF remain significant where they are under
 [Hidden yaml](#hidden-yaml): before a statement on the next line, also with
 comment lines between (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 a closed form at EOF can gain the shared final LF. This is one of the places
 where mermaid.js decides against the whitespace of rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
@@ -776,7 +779,7 @@ rest of the segment follows the ordinary rules of this diagram. Text that no
 part of the layout holds stays as written. For example, changing
 `accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes the description text
 every version that counts draws (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A statement over several lines whose lines, joined with one space or with
 nothing, could change which `;` the line rule ignores keeps the text of each
 segment, up to its last kept `;`, as written; any other statement over several
@@ -840,7 +843,7 @@ blank before retained YAML changes the drawing in every version that counts (see
 After a hidden form consumes LF, keep one spare LF only when a following
 statement needs it: removing that LF before the following statement is rejected
 in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 At the document end use one configured final newline; directly after the header
 remove blank lines, since the header needs no EOL before its first statement.
 Prettier prints `a:\n\n\n b: 1\n\n\n` in YAML as `a:\n  b: 1\n`, removing blank

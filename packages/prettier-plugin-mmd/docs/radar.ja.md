@@ -52,13 +52,7 @@ mermaid.js はディレクティブを読む前に取り除くので、
 2 つのディレクティブは、コロンがあれば互いに接し、コロンがなければ、
 空白で分かれているかどうかを保ち、連なりは空白 1 つにします。
 閉じていないディレクティブの前でも、コロンを残します。
-`radar-beta:%%{x y`、改行、`axis North` を書かれたまま残すのは、
-mermaid.js がディレクティブを後ろの改行ごと取り除き、
-見出しと `axis` を 1 つの語として読むことになり、
-対象にする版の mermaid.js のすべてが、そのテキストを拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`radar-beta:%%{x y`、改行、`axis North` は書かれたまま残します。
 隠れた形、大域的な注釈類、セミコロンの保護区間では境界を保ちます。
 空の本文は空のままです。
 
@@ -456,10 +450,10 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 を参照）。
 軸名 `accTitle` と `accDescr` へのコロン追加は安全ではありません。
 共通の複合トークンが優先してしまううえ、
-対象にする版の mermaid.js のすべてが `curve c{accTitle: 1, accDescr 2}`
+対象にする版の mermaid.js のすべてが `curve c{ accTitle: 1, accDescr 2 }`
 を拒否するためです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [fixture: radar/named-entries/named-colon-gap]
