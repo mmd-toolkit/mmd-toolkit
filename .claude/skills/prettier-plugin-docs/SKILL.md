@@ -141,6 +141,13 @@ The wrong forms of this section are listed in
   a table cell that says "some of the versions that count" in place of the
   names; a sentence that names the versions in its own text where a row or a
   record holds them.
+- Where no rule would print another form, a sentence that gives a reason has no
+  row, names no version, and says neither every nor some: it says what the
+  pinned version does with the other form, after both forms were drawn in it.
+  Where a rule prints the other form, as the one space of a run of spaces, the
+  sentence says every or some and points to the row or the record. Wrong:
+  "mermaid.js draws a long node text with a run otherwise than with one space"
+  in a mindmap, where only some of the versions that count do.
 - The unit of one level of indentation (`useTabs` and `tabWidth`) is no rule: a
   sentence states it as the setting that the formatter follows, not as a form
   that rule 1 gives. Wrong: "the configured indentation of rule 1".

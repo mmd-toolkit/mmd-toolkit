@@ -6707,12 +6707,14 @@ whitespace before the `(` of a call or the `[` of an index, which is the gap
 between the id of a node and a shape that opens with `(` or `[`. The whitespace
 inside a text stays, since a node that wraps draws its runs (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-mermaid.js draws a long node text with a run otherwise than with one space. A
-shape text that would start with a quote once its padding is gone (`a[ "x" ]` is
-a text with its quotes, `a["x"]` a string), a string, a markdown string, a text
-over lines, and a line with a comment or a directive in it or after it stay as
-written, except that the directives that end the text of a node, of a class, or
-of a card are printed as in
+Some of the versions that count draw a long node text with a run otherwise than
+with one space (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+A shape text that would start with a quote once its padding is gone (`a[ "x" ]`
+is a text with its quotes, `a["x"]` a string), a string, a markdown string, a
+text over lines, and a line with a comment or a directive in it or after it stay
+as written, except that the directives that end the text of a node, of a class,
+or of a card are printed as in
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same).
 The text of a shape of nothing but spaces and tabs is printed as one space,
 since every version that counts rejects an empty shape text (`a[]`), and so is

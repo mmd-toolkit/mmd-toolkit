@@ -689,6 +689,13 @@ begins to count when the pinned version is raised would join such a claim
 without having drawn the text, and nothing would show which claims to check
 again.
 
+Where no rule would print another form, as for the order of two statements, the
+form has no row. The sentence that gives its reason then speaks of the pinned
+version alone, whose drawing keeps the form whatever the other versions are: it
+says what mermaid.js does with the other form, without naming a version and
+without saying every or some, as "Swapping two sections changes the drawing" of
+a pie chart.
+
 When the pinned version is raised, the rows are gone through for one diagram
 type at a time, since a row can name several:
 
