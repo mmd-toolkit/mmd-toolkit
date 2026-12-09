@@ -964,11 +964,19 @@ mermaid.js: `+attr string *` is printed `+attr string*`.
 [fixture: member-lines/attribute-classifier-touches]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
-their contents as written, apart from the runs of spaces and tabs inside. An
-annotation line in a body keeps its runs of spaces and tabs, unlike an attribute
-line: `<< y  z >>` stays, since every version of mermaid.js that counts draws
-different text and geometry for `<<y z>>` (see
+their contents as written, apart from the runs of spaces and tabs inside an
+attribute line. An annotation line keeps its runs of spaces and tabs too, unlike
+an attribute line: `A : <<inter   face>>` stays. In a body, `<< y  z >>` stays,
+since every version of mermaid.js that counts draws different text and geometry
+for `<<y z>>`. Collapsing only a run of such a line changes the drawing in some
+of the versions that count too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: member-lines/runs-collapsed] [fixture:
+member-lines/colon-annotation-runs-kept] [fixture:
+member-lines/long-annotation-runs-kept] [fixture:
+member-lines/annotation-runs-html-labels-false-kept]
+
 Methods preserve their name, parameter and return-type contents, including
 generic spelling and classifier-related tails, apart from the runs. The space
 before the comma in the parameters `a ,  b` stays, since every version of

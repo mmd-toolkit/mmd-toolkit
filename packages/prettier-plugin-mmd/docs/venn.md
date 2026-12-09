@@ -427,11 +427,22 @@ U+2028 inside the brackets of a venn label with a semicolon] [test: U+2029
 inside the brackets of a venn label with a semicolon] [fixture:
 labels/bare-label-padding-dropped]
 
-A run of spaces and tabs inside a label is printed as one space (see
+For a label other than that of a `text` statement, a run of spaces and tabs is
+printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-also inside quotes. A quoted label of whitespace only stays quoted, with its
-whitespace printed as one space. Embedded trivia stays inside the label, and gap
-items retain attachment instead of applying tight spacing.
+also inside quotes; a quoted label of whitespace only stays quoted, with its
+whitespace printed as one space.
+
+[fixture: venn/labels/set-label-runs-collapsed] [fixture:
+venn/labels/labels-empty-kept] [fixture: venn/labels/blank-label-run-collapsed]
+
+Runs of spaces and tabs inside the label of a `text` statement are kept as
+written.
+
+[fixture: venn/labels/text-label-runs-kept]
+
+Embedded trivia stays inside the label, and gap items retain attachment instead
+of applying tight spacing.
 
 [fixture: venn/labels/specified-c4-label-title] [fixture:
 venn/labels/all-suffixes] [corpus fixture: venn/db-form-text-string-label]
@@ -1175,8 +1186,9 @@ form here. Spaces inside names, colors, style strings, comments and directives
 stay as written. The spaces inside a name stay because trimming them changes the
 SVG in every version that counts (`set " A "` is the set whose name has a space
 before and after `A`); the spaces inside a style string stay as written. A run
-of spaces and tabs inside a label or a title value is printed as one space, and
-the spaces at the end of a title are left out (see [Title](#title) and
+of spaces and tabs inside a label other than that of a `text` statement, or
+inside a title value, is printed as one space, and the spaces at the end of a
+title are left out (see [Title](#title) and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: venn/trailing-whitespace/continuation-spaces] [corpus fixture:

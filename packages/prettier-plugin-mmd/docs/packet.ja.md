@@ -305,8 +305,18 @@ packet
 
 ラベルの余白、エスケープ、HTML、実体参照、隠れた形に見える文字列を、
 内部の共通注釈類を含む範囲全体として保ちます。
-ラベルの中の空白とタブの連なりは、空白 1 つにして印字します。
+位置を 1 つだけ書いたフィールドのラベルでは、
+空白とタブの連なりを空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+
+[fixture: packet/label-content/label-padding]
+
+範囲か個数で書いたフィールドのラベルでは、
+空白とタブの連なりを書かれたまま残します。
+
+[fixture: packet/label-content/range-label-runs-kept]
+[fixture: packet/label-content/count-label-runs-kept]
+
 ラベルの実体参照のテキストを復号すると、11.17.2、12.0.0、
 12.3.0 で SVG が変わります。
 HTML の実体参照のテキストを復号すると、11.17.2、12.0.0、

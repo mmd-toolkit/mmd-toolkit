@@ -211,7 +211,7 @@ ELK の配置のパッケージのどのリリースも、
 | [architecture](./architecture.ja.md#hidden-boundaries)                                                                                | `service space_suffix%%{}%%` 後の空白、LF、次の service                                                                                  | 同じ 2 行で末尾空白なし                                                   | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が空白のない形を拒否する                                                                 | [fixture: architecture/hidden-boundaries/suffix-space]                                                                                                                                |
 | [architecture](./architecture.ja.md#quotes)                                                                                           | `service s[""]`。引用符つきの空のラベル                                                                                                  | `service s[]`                                                             | [3](./printed-form.ja.md#3-綴り)                      | 11.17.2、12.0.0、12.3.0 が、引用符のない空のラベルを拒否する                                                             | [fixture: architecture/label-content/quoted-empty]                                                                                                                                    |
 | [architecture](./architecture.ja.md#frontmatter-yaml)                                                                                 | 不正な YAML の `---` の塊の前の LF（`\n---\ninvalid: [\n---`）                                                                           | その LF のない形                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 が LF のない形を拒否する                                                                 | [fixture: architecture/frontmatter-yaml/prefix-leading-lf-keep]                                                                                                                       |
-| [architecture](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)                                                          | `service a[Alpha<タブ><タブ>Beta]`。ラベルの中のタブだけの連続か、空白にはさまれたタブ                                                   | `service a[Alpha Beta]`                                                   | なし                                                  | 11.17.2、12.0.0、12.3.0 が、空白 1 つの形を違う形に描く                                                                  | [fixture: architecture/quotes/labels-with-tab-words-kept]                                                                                                                             |
+| [architecture](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)                                                          | `service a[Alpha<タブ><タブ>Beta]`。グループやサービスの題の中のタブだけの連続か、空白にはさまれたタブ                                   | `service a[Alpha Beta]`                                                   | なし                                                  | 11.17.2、12.0.0、12.3.0 が、空白 1 つの形を違う形に描く                                                                  | [fixture: architecture/quotes/labels-with-tab-words-kept]                                                                                                                             |
 | [block](./block.ja.md#ヘッダー)                                                                                                       | `block-beta`                                                                                                                             | `block`                                                                   | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が `block` を拒否する                                                                                   | [fixture: block/header/block-beta-kept]                                                                                                                                               |
 | [sankey](./sankey.ja.md#ヘッダー)                                                                                                     | `sankey-beta`                                                                                                                            | `sankey`                                                                  | [3](./printed-form.ja.md#3-綴り)                      | 10.9.8 と 11.7.0 が `sankey` を拒否する                                                                                  | [fixture: sankey/header/sankey-beta]                                                                                                                                                  |
 | [sankey](./sankey.ja.md#コンマ)                                                                                                       | リンクの元の中で `a b` と並ぶ `a  b`                                                                                                     | 連なりを空白 1 つ                                                         | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が 2 つを 1 つのノードに描く                                                     | [fixture: sankey/commas/names-differing-by-a-run-kept]                                                                                                                                |
@@ -281,6 +281,7 @@ ELK の配置のパッケージのどのリリースも、
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00 %%{x}%% ,color:white`                                                                                                 | `style A fill: #f00 %%{x}%%, color: white`                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 がスタイルを違って描く                                                                                            | [fixture: class/whitespace-between-tokens/style-comma-beside-directive-kept]                                                                                                          |
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00`、U+2028、`,color:white`                                                                                              | `style A fill: #f00`、U+2028、`, color: white`                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が別の図を描く                                                                                                    | [test: class: U+2028 inside a style statement] [test: class: U+2029 inside a style statement] [test: U+2028 before the comma of a class style statement]                              |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の `<< y z >>`                                                                                                                     | `<<y z>>`                                                                 | なし                                                  | 10.9.8 から 12.3.0 がテキストと形状を違って描き、12.3.0 は Db の `annotations[0]` も変わる                               | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の注釈の中の空白とタブの連なり                                                                                                     | 連なりを空白 1 つにした注釈                                               | なし                                                  | 11.7.0 と 11.17.2 は長い注釈を違う形に描き、10.9.8 は `flowchart.htmlLabels: false` で `<<inter   face>>` を違う形に描く | [fixture: class/member-lines/long-annotation-runs-kept] [fixture: class/member-lines/annotation-runs-html-labels-false-kept]                                                          |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | `+foo(a , b) int$`                                                                                                                       | `+foo(a, b) int$`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がテキストと形状を違って描く                                                                          | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
 | [class](./class.ja.md#コメント)                                                                                                       | `classDiagram accDescr {} %% c`、空白 2 つの行、`class A`                                                                                | 空白だけの行を空行にした形                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が空行にした形を拒否する                                                                              | [fixture: class/comments/whitespace-line-after-header-comment-kept]                                                                                                                   |
 | [class](./class.ja.md#メンバーの本体)                                                                                                 | `class A { }`                                                                                                                            | `class A {}`                                                              | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 がもう一方の形を拒否する                                                                                | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
@@ -3713,13 +3714,15 @@ mermaid.js がその連なりを描かずにテキストを描く場合に、空
 `quadrant-1 a    b` は `quadrant-1 a b` と印字します。
 対象は、すべての図種の `title` と `accDescr` と、
 次の図種が SVG のテキストとして描くテキストです。
-architecture 図、ブロック図、象限チャート、radar チャートのラベル、
-ブロック図のクラス名、flowchart の subgraph と agentflow 図の flow の題、
-class 図のメンバーと注釈、ER 図の属性の型、
-requirement 図のフィールドとクラスの並び、sequence 図のテキスト（メッセージ、
-ノート、ブロック、box、`as` の後の説明）、C4 図の引数のうち label、technology、
-type、description、Cynefin 図と ishikawa 図のリテラル、
-packet 図と Venn 図のラベル、Wardley マップのリンク、treemap の名前、
+architecture 図のグループとサービスの題、ブロック図、象限チャート、
+radar チャートのラベル、ブロック図のクラス名、
+flowchart の subgraph と agentflow 図の flow の題、class 図のメンバー、
+ER 図の属性の型、requirement 図のフィールドとクラスの並び、
+sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
+C4 図の引数のうち label、technology、type、description、
+Cynefin 図と ishikawa 図のリテラル、
+位置を 1 つだけ書いた packet のフィールドのラベル、
+Venn 図の `text` 文以外のラベル、Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
 `["   "]` は `[" "]` と印字します。
@@ -3742,7 +3745,27 @@ railroad 図の文字列と特殊シーケンスです。
 
 次のものは、書かれたまま残します。
 
-- architecture 図のラベルの、タブだけの連続と、空白にはさまれたタブ。
+- 範囲か個数で書いた packet のフィールドのラベル、
+  architecture 図の矢印のラベル、Venn 図の `text` 文のラベル、
+  クラス名の `:` の後の注釈の行。
+
+  [fixture: packet/label-content/range-label-runs-kept]
+  [fixture: packet/label-content/count-label-runs-kept]
+  [fixture: architecture/arrow-labels/edge-label-runs-kept]
+  [fixture: venn/labels/text-label-runs-kept]
+  [fixture: class/member-lines/colon-annotation-runs-kept]
+
+- class の本体内の注釈の行。
+  連なりを詰めると、対象にする版の一部で図が変わるからです。
+  詳しくは
+  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+  と[メンバーの行](./class.ja.md#メンバーの行)を参照してください。
+
+  [fixture: class/member-lines/long-annotation-runs-kept]
+  [fixture: class/member-lines/annotation-runs-html-labels-false-kept]
+
+- architecture 図のグループとサービスの題の、タブだけの連続と、
+  空白にはさまれたタブ。
   mermaid.js は、このラベルを 1 つの空白で区切って語ごとに描くからです。
   `["A<タブ>B"]` は `[A<タブ>B]` と印字し、`"A<タブ> B"` は `A B` と印字します。
   11.17.2、12.0.0、12.3.0 は、

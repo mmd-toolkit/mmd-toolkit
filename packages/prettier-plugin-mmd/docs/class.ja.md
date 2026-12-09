@@ -1035,14 +1035,22 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 [fixture: member-lines/attribute-classifier-touches]
 
 属性と注釈の行は、本体内でもクラス名の `:` の後でも、
-内部の空白とタブの連なりを除き、中身を保ちます。
-本体内の注釈の行は、属性の行と違って、空白とタブの連なりを残します。
-`<< y  z >>` はそのまま残します。
+属性の行の中の空白とタブの連なりを除き、中身を保ちます。
+注釈の行は、属性の行と違って、空白とタブの連なりも残します。
+`A : <<inter   face>>` はそのまま残します。
+本体内の `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にする版の mermaid.js はすべて、
 テキストと形状を違って描くからです。
-詳しくは
+そのような行の連なりを詰めるだけでも、
+対象にする版の一部で図が変わります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+を参照）。
+
+[fixture: member-lines/runs-collapsed]
+[fixture: member-lines/colon-annotation-runs-kept]
+[fixture: member-lines/long-annotation-runs-kept]
+[fixture: member-lines/annotation-runs-html-labels-false-kept]
+
 メソッドの名前・引数・戻り値の中身も、連なりを除いて保ちます。
 総称型のつづりと分類記号に伴う末尾も保ちます。
 引数 `a ,  b` のコンマの前の空白は残します。

@@ -283,8 +283,18 @@ packet
 
 Keep label padding, escapes, HTML, entities and hidden-looking text as the
 complete source range, including internal common trivia. A run of spaces and
-tabs inside the label is printed as one space (see
+tabs inside the label of a field written with a single position is printed as
+one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: packet/label-content/label-padding]
+
+Runs of spaces and tabs inside the label of a field written with a range or a
+count are kept as written.
+
+[fixture: packet/label-content/range-label-runs-kept] [fixture:
+packet/label-content/count-label-runs-kept]
+
 Decoding entity text in a label changes the SVG in 11.17.2, 12.0.0 and 12.3.0;
 decoding HTML entity text changes the drawing in 11.17.2, 12.0.0 and 12.3.0.
 Physical line endings alone follow the shared host policy.
