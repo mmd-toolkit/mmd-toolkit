@@ -808,6 +808,9 @@ U+2028 か U+2029 がディレクティブから残す `}}%%` の前の連なり
 
 [fixture: settings/date-format-runs-kept]
 [fixture: settings/date-format-tab-kept]
+[fixture: settings/date-format-runs-around-directive-kept]
+[test: U+2028 inside a Gantt date format with a run on each side]
+[test: U+2029 inside a Gantt date format with a run on each side]
 [fixture: settings/date-format-run-before-percent-kept]
 [fixture: settings/format-runs-kept-before-directives]
 [test: the date format of a Gantt chart with a directive that holds a line break or a semicolon]
