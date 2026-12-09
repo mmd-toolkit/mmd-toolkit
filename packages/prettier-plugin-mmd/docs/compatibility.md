@@ -5785,10 +5785,12 @@ icon of a kanban card, are printed as where no such CSS stands (see
 and [Kanban](./kanban.md#icons-and-classes)). The text of a node with spaces and
 tabs at its end and before its shape, and the text of a shape with spaces just
 inside its brackets and a tab at its end, were drawn with CSS that compares
-whole values, in every version that counts, and neither the SVG nor the pixels
-differed from those of the printed text. Neither the class nor the icon of a
-kanban card appears anywhere in the SVG that mermaid.js draws (11.7.0 to 12.3.0;
-10.9.8 draws no `kanban` diagram).
+whole values, in every version that counts, and the pixels and the computed
+styles were those of the printed text, and the SVG was the same or differed only
+in the spaces at the end of the text of a node (`root ` and `root`), which the
+drawing ignores. Neither the class nor the icon of a kanban card appears
+anywhere in the SVG that mermaid.js draws (11.7.0 to 12.3.0; 10.9.8 draws no
+`kanban` diagram).
 
 [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
 block/styles/class-name-runs-kept-with-tabs] [fixture:
@@ -5845,15 +5847,26 @@ block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
 The class texts above stay as written where the frontmatter or a directive holds
 an attribute selector that compares the value of `class`, or a `classDef` of a
 block diagram holds one after a `}`: `[`, the name `class` in any case, and one
-of the operators `=`, `|=`, `^=`, `$=`, and `*=`. Blanks and comments of CSS may
-stand between these parts, and the namespace prefix `*|` or `|` before the name,
-and a letter of the name may be an escape of CSS (`[\63 lass*="c d"]`). The
-selector is looked for in the text of the settings as it is written, and in the
-`classDef` as the lexer of the diagram reads it. The answer is one for the
-diagram, since the CSS applies to the whole figure: every class text of the
-kinds above stays as written, also one that the selector does not match.
+of the operators `=`, `|=`, `^=`, `$=`, and `*=`. Blanks of CSS (a space, a tab,
+a line feed, a carriage return, and a form feed) may stand between these parts,
+and so may a comment, which separates two tokens as a blank does. The namespace
+prefix `*|` or `|` may stand before the name, and a letter of the name may be an
+escape of CSS (`[\63 lass*="c d"]`). A comment inside the name splits it
+(`[cla/**/ss*="c d"]` selects another attribute, and the figure was the same for
+both texts), and a no-break space (U+00A0) is no blank of CSS. A comment that is
+not closed runs to the end of the text, so a selector after it is in the
+comment, and a selector before it is a selector. The selector is looked for in
+the text of the settings, read as described below, and in the `classDef` as the
+lexer of the diagram reads it. The answer is one for the diagram, since the CSS
+applies to the whole figure: every class text of the kinds above stays as
+written, also one that the selector does not match.
 
 [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+block/styles/class-name-runs-kept-selector-blank-tab] [fixture:
+block/styles/class-name-runs-kept-selector-blank-line-feed] [fixture:
+block/styles/class-name-runs-kept-selector-blank-carriage-return] [fixture:
+block/styles/class-name-runs-kept-selector-blank-form-feed] [fixture:
+block/styles/class-name-runs-kept-selector-before-unclosed-comment] [fixture:
 block/styles/class-name-runs-kept-selector-equals] [fixture:
 block/styles/class-name-runs-kept-selector-prefix] [fixture:
 block/styles/class-name-runs-kept-selector-suffix] [fixture:
@@ -5872,23 +5885,53 @@ block/styles/class-name-runs-kept-class-def-escape-in-selector-name]
 An escape in the settings can spell a selector that the text does not show:
 `\u005b` in the JSON of a directive and `\x5b` in the YAML of the frontmatter
 write the `[`, and `\63 ` in CSS writes the `c` of the name `class`. The
-formatter does not decode the escapes of the settings, so a `\` in the
-frontmatter or in a directive that is not followed by a quotation mark keeps the
-class texts as written.
+settings are read as the declaration of `white-space` reads them (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
+each escape of a JSON or YAML string is replaced by the character it writes,
+then the selector is looked for, with the escapes of CSS in the name `class`
+replaced too. A `\` that writes nothing, alone in a string or at its end, spells
+nothing and breaks no selector before it.
 
 [fixture: block/styles/class-name-runs-kept-escape-in-directive] [fixture:
 block/styles/class-name-runs-kept-escape-in-frontmatter] [fixture:
-block/styles/class-name-runs-kept-escape-in-selector-name]
+block/styles/class-name-runs-kept-escape-in-selector-name] [fixture:
+block/styles/class-name-runs-kept-selector-json-escape-in-name] [fixture:
+block/styles/class-name-runs-kept-selector-css-escape-in-block-scalar] [fixture:
+block/styles/class-name-runs-collapsed-settings-backslash-alone] [fixture:
+block/styles/class-name-runs-collapsed-settings-trailing-backslash]
+
+The formatter reads neither the key that holds the string nor the kind of scalar
+or the directive that holds it, so a selector in any string of the settings
+keeps the class texts, as for `white-space`. A selector in a value of
+`themeVariables` (`nodeBorder`, `textColor`, `lineColor`, `primaryColor`,
+`fontFamily`), in the `fontFamily` of the settings, or in the `title` of the
+frontmatter does not reach the style sheet: the figure was the same for `c   d`
+and for `c d` with the selector `[class*="c   d"]` there, in every version that
+counts and in both layouts of the 12.x versions, where the same selector in
+`themeCSS` drew them differently. These keep the class texts too, though the
+figure was the same.
+
+[fixture: block/styles/class-name-runs-kept-selector-in-theme-variable]
+[fixture: block/styles/class-name-runs-kept-selector-in-frontmatter-title]
 
 These do not keep the runs, and the printed form was drawn the same as the
 written one in every version that counts and accepts the text: a selector that
 reads words (`[class~="c"]`), the presence of the attribute (`[class]`), a class
 selector (`.c`), a selector on another attribute (`[data-class*="c d"]`), a
 selector with a named namespace (`[svg|class*="c d"]`), a selector that is
-written outside the settings, in a label or in a comment line, and a `classDef`
+written outside the settings, in a label or in a comment line, a selector in a
+comment of CSS, or after a comment that is not closed, a selector whose name a
+comment splits or that has a no-break space where a blank would stand, and a
 selector whose name holds an escape that spells another character
-(`[\c lass*="c d"]`, where `\c ` is U+000C).
+(`[\c lass*="c d"]`, where `\c ` is U+000C), in the settings or in a `classDef`.
 
+[fixture: block/styles/class-name-runs-collapsed-selector-in-css-comment]
+[fixture:
+block/styles/class-name-runs-collapsed-selector-after-unclosed-comment]
+[fixture: block/styles/class-name-runs-collapsed-selector-comment-in-name]
+[fixture: block/styles/class-name-runs-collapsed-selector-no-break-space-blank]
+[fixture:
+block/styles/class-name-runs-collapsed-selector-css-escape-is-another-character]
 [fixture: block/styles/class-name-runs-collapsed-selector-words] [fixture:
 block/styles/class-name-runs-collapsed-selector-presence] [fixture:
 block/styles/class-name-runs-collapsed-class-selector] [fixture:
@@ -5898,13 +5941,16 @@ block/styles/class-name-runs-collapsed-selector-in-label] [fixture:
 block/styles/class-name-runs-collapsed-selector-in-comment] [fixture:
 block/styles/class-name-runs-collapsed-class-def-escape-is-another-character]
 
-Where the class texts stay as written, the Db of the printed text is the Db of
-the written text. The spaces and tabs at the ends of a class of a block diagram
-and of a bare class of a requirement diagram are dropped also there, since no
-attribute holds them, and so are the spaces and tabs after the closing
-parenthesis of an icon and the padding of the text of a node of a mindmap. The
-spaces and tabs inside the quotes of a string class of a requirement diagram
-stay, since the attribute holds them.
+Where the class texts stay as written, the classes of the printed text in the Db
+are the classes of the written text. The spaces and tabs at the ends of a class
+of a block diagram and of a bare class of a requirement diagram are dropped also
+there, since no attribute holds them, and so are the spaces and tabs after the
+closing parenthesis of an icon. The padding of the text of a node of a mindmap
+is dropped too, as where no CSS reads the class, and the Db of the node differs
+by that padding, as
+[Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)
+states. The spaces and tabs inside the quotes of a string class of a requirement
+diagram stay, since the attribute holds them.
 
 [fixture: block/styles/class-name-ends-dropped-where-runs-kept] [fixture:
 block/styles/class-name-with-a-comma-runs-kept] [fixture:
@@ -5915,6 +5961,57 @@ requirement/class-lists/string-class-ends-kept-where-css-reads-class] [fixture:
 mindmap/decorations/blank-icon-kept-where-css-reads-class] [fixture:
 mindmap/decorations/blank-class-kept-where-css-reads-class] [fixture:
 mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/node-text-padding-dropped-where-css-reads-class]
+
+A directive, a comment, a `;`, or a line separator that meets a class text meets
+the rules above as follows. The spaces and tabs between the class of a block or
+a requirement diagram and a directive after it are one space, and the runs in
+the class stay: `class A c   d  %%{init: {}}%%  ` is printed
+`class A c   d %%{init: {}}%%`. A directive inside the class
+(`c  %%{init: {}}%%  d`), a comment (`%% x`) after it, and a `;` after it leave
+the class as written. The text of a mindmap class runs to the end of the line,
+so the spaces and tabs around a directive that ends the line belong to the
+attribute, and so do a comment and a `;` after it, which the attribute holds
+with the rest (`cls   %% x`): `:::cls   %%{init: {}}%%  ` stays, also with two
+directives, with a class of blanks only, with a directive before the text, and
+with a directive inside it. The text of an icon is the text inside its
+parentheses, so the spaces and tabs between the closing parenthesis and a
+directive after it are one space (`::icon(c   d)   %%{init: {}}%%  ` is printed
+`::icon(c   d) %%{init: {}}%%`), and a directive inside the parentheses leaves
+the text as written. A U+2028 or a U+2029 after a class or an icon is whitespace
+to mermaid.js, which no attribute holds: it is dropped with the whitespace at
+the end of the line, and the runs of the class stay (in a mindmap class the
+spaces before it belong to the class and stay).
+
+[fixture: block/styles/class-name-ends-dropped-before-directive-where-runs-kept]
+[fixture: block/styles/class-name-runs-kept-directive-inside-name] [fixture:
+block/styles/class-name-runs-kept-comment-after] [fixture:
+block/styles/class-name-runs-kept-semicolon-after] [fixture:
+requirement/class-lists/class-ends-dropped-before-directive-where-css-reads-class]
+[fixture:
+requirement/class-lists/class-directive-inside-kept-where-css-reads-class]
+[fixture:
+requirement/class-lists/class-comment-after-kept-where-css-reads-class]
+[fixture:
+requirement/class-lists/class-semicolon-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-after-kept-where-css-reads-class]
+[fixture:
+mindmap/decorations/blank-class-directive-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-two-directives-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-inside-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-before-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-comment-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-semicolon-after-kept-where-css-reads-class]
+[fixture:
+mindmap/decorations/icon-directive-after-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/icon-directive-inside-kept-where-css-reads-class]
+[test: U+2028 after the class of a block diagram] [test: U+2029 after the class
+of a block diagram] [test: U+2028 between the words of the class of a block
+diagram] [test: U+2029 between the words of the class of a block diagram] [test:
+U+2028 after the class of a requirement] [test: U+2029 after the class of a
+requirement] [test: U+2028 after the class of a mindmap node] [test: U+2029
+after the class of a mindmap node] [test: U+2028 after the icon of a mindmap
+node] [test: U+2029 after the icon of a mindmap node]
 
 Both texts of each case were drawn with the CSS that the fixture holds, in
 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (with both layouts of the 12.x
@@ -10030,18 +10127,23 @@ them as they are written. See [Names](./requirement.md#names),
   is dropped. A run inside a field value stays, since some versions that count
   draw it once the text wraps; a run inside a class list is printed as one space
   (see
-  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-  A requirement field's colon has one following space under
+  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+  except where the CSS of the diagram can read the `class` attribute, where the
+  list stays as written (see
+  [Class texts that CSS can read](#class-texts-that-css-can-read)). A
+  requirement field's colon has one following space under
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which also removes
   trailing spaces and tabs from unquoted values and class lines. The ID-to-class
   gap has one space, as
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for values
   that follow one another (Prettier prints `margin: 1px    2px;` in CSS as
-  `margin: 1px 2px;`). Runs between words of a class list become one space.
+  `margin: 1px 2px;`). Runs between words of a class list become one space,
+  where no CSS of the diagram can read the `class` attribute.
 
   [fixture: requirement/names/inner-whitespace-kept] [fixture:
   requirement/fields/value-inner-runs-kept] [fixture:
-  requirement/class-lists/classes-with-spaces]
+  requirement/class-lists/classes-with-spaces] [fixture:
+  requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
 
 - A `#` or a `%` after an unquoted name or value. Moving `#c` in `id: 1 #c` to a
   comment line changes the drawing in every version that counts, so the comment

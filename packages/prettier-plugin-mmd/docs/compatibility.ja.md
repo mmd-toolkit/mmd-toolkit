@@ -5737,10 +5737,12 @@ CSS が `class` 属性を読めない図と同じに印字します。
 詳しくは
 [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)と
 [Kanban](./kanban.ja.md#アイコンとクラス) を参照してください。
-ノードのテキストの末尾の空白とタブと形の前の空白、
+ノードのテキストの末尾の空白とタブと形の前の空白とタブ、
 形のテキストの括弧のすぐ内側の空白と末尾のタブは、
 値の全体を比べる CSS を付けて、対象にするどの版でも描いたところ、
-印字したテキストと SVG も画素も同じでした。
+画素と計算したスタイルは印字したテキストと同じで、SVG は同じか、
+描画が無視するノードのテキストの末尾の空白（`root ` と
+`root`）だけが違いました。
 kanban のカードの class とアイコンは、
 どちらも mermaid.js が描く SVG のどこにも現れません（11.7.0 から 12.3.0。
 10.9.8 は `kanban` を描きません）。
@@ -5771,7 +5773,7 @@ mermaid.js は、ディレクティブをテキストのどこにあっても読
 `classDef` は、クラスのスタイルを書かれたままスタイルシートに入れます。
 そのため `}` がクラスの規則を閉じ、その後ろのセレクターは別の規則になります。
 例は `classDef k fill:red}[class*="c d"] * {fill:blue` です。
-ほかの版は、このような値を拒否します。
+数えるほかの版は、このような値を拒否します。
 どちらも、このようなセレクターを付けて両方のテキストを描くと、図が違いました。
 `themeCSS` は対象にするすべての版で、`classDef` は 11.7.0 で違いました。
 
@@ -5802,10 +5804,17 @@ mermaid.js を使う側の設定のうち、テキストの外にあるものは
 `class` の値を比べる属性セレクターがあれば、書かれたまま残します。
 属性セレクターは、`[`、大文字小文字を問わない名前 `class`、演算子 `=`、`|=`、
 `^=`、`$=`、`*=` のどれかからなります。
-これらの間に、CSS の空白とコメントがあってもかまいません。
+これらの間に、CSS の空白（空白、タブ、改行、復帰、改ページ）があってもかまわず、
+空白と同じに 2 つのトークンを分けるコメントがあってもかまいません。
 名前の前に、名前空間の接頭辞 `*|` か `|` があってもかまいません。
 名前の文字は、CSS のエスケープでもかまいません（`[\63 lass*="c d"]`）。
-セレクターは、設定のテキストは書かれたまま、
+名前の中のコメントは名前を分けるので、
+`[cla/**/ss*="c d"]` はほかの属性のセレクターで、
+両方のテキストが同じに描かれました。
+ノーブレークスペース（U+00A0）は CSS の空白ではありません。
+閉じていないコメントはテキストの終わりまで続くので、
+その後ろのセレクターはコメントの中にあり、前のセレクターはセレクターです。
+セレクターは、設定のテキストは後述のとおり読んだものから、
 `classDef` は図の字句解析が読むとおりに読んで探します。
 答えは図ごとに 1 つです。
 CSS は図全体に適用されるので、
@@ -5813,6 +5822,11 @@ CSS は図全体に適用されるので、
 セレクターが一致しないものも残します。
 
 [fixture: block/styles/class-name-runs-kept-selector-contains]
+[fixture: block/styles/class-name-runs-kept-selector-blank-tab]
+[fixture: block/styles/class-name-runs-kept-selector-blank-line-feed]
+[fixture: block/styles/class-name-runs-kept-selector-blank-carriage-return]
+[fixture: block/styles/class-name-runs-kept-selector-blank-form-feed]
+[fixture: block/styles/class-name-runs-kept-selector-before-unclosed-comment]
 [fixture: block/styles/class-name-runs-kept-selector-equals]
 [fixture: block/styles/class-name-runs-kept-selector-prefix]
 [fixture: block/styles/class-name-runs-kept-selector-suffix]
@@ -5831,12 +5845,36 @@ CSS は図全体に適用されるので、
 設定の中のエスケープは、テキストに現れないセレクターを書けます。
 ディレクティブの JSON の `\u005b` とフロントマターの YAML の `\x5b` は `[`
 を書き、CSS の `\63 ` は名前 `class` の `c` を書きます。
-整形は設定のエスケープを解読しないので、フロントマターかディレクティブに、
-引用符の前にない `\` があれば、クラスのテキストを書かれたまま残します。
+設定は、`white-space` の宣言を読むときと同じに読みます。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+JSON か YAML の文字列のエスケープを、それが書く文字に置き換えてから、
+セレクターを探し、名前 `class` の CSS のエスケープも置き換えて読みます。
+何も書かない `\` は、文字列の中に 1 つだけあっても、末尾にあっても、何も綴らず、
+その前のセレクターも壊しません。
 
 [fixture: block/styles/class-name-runs-kept-escape-in-directive]
 [fixture: block/styles/class-name-runs-kept-escape-in-frontmatter]
 [fixture: block/styles/class-name-runs-kept-escape-in-selector-name]
+[fixture: block/styles/class-name-runs-kept-selector-json-escape-in-name]
+[fixture: block/styles/class-name-runs-kept-selector-css-escape-in-block-scalar]
+[fixture: block/styles/class-name-runs-collapsed-settings-backslash-alone]
+[fixture: block/styles/class-name-runs-collapsed-settings-trailing-backslash]
+
+整形は、文字列を持つキーも、スカラーの種類も、ディレクティブも読まないので、
+設定のどの文字列にあるセレクターも、`white-space` と同じに、
+クラスのテキストを残します。
+`themeVariables` の値（`nodeBorder`、`textColor`、`lineColor`、`primaryColor`、
+`fontFamily`）、設定の `fontFamily`、
+フロントマターの `title` にあるセレクターは、スタイルシートに届きません。
+そこにセレクター `[class*="c   d"]` を置くと、`c   d` と `c d` は、
+対象にするすべての版と、12.x の両方のレイアウトで同じ図になり、
+同じセレクターを `themeCSS` に置くと違って描かれました。
+これらも、図が同じでも、クラスのテキストを残します。
+
+[fixture: block/styles/class-name-runs-kept-selector-in-theme-variable]
+[fixture: block/styles/class-name-runs-kept-selector-in-frontmatter-title]
 
 次のものは連なりを残しません。
 印字した形は、書かれた形と、テキストを受け付ける、
@@ -5846,10 +5884,17 @@ CSS は図全体に適用されるので、
 ほかの属性のセレクター（`[data-class*="c d"]`）、
 名前付きの名前空間のセレクター（`[svg|class*="c d"]`）、設定の外、
 つまりラベルやコメント行に書かれたセレクターです。
-`classDef` のセレクターで、
-名前のエスケープが別の文字を書くもの（`[\c lass*="c d"]`。
-`\c ` は U+000C）も同じです。
+CSS のコメントの中のセレクターと、閉じていないコメントの後ろのセレクター、
+名前をコメントが分けるセレクター、
+空白があるはずの所にノーブレークスペースがあるセレクターも同じです。
+名前のエスケープが別の文字を書くセレクター（`[\c lass*="c d"]`。
+`\c ` は U+000C）も、設定にあっても `classDef` にあっても同じです。
 
+[fixture: block/styles/class-name-runs-collapsed-selector-in-css-comment]
+[fixture: block/styles/class-name-runs-collapsed-selector-after-unclosed-comment]
+[fixture: block/styles/class-name-runs-collapsed-selector-comment-in-name]
+[fixture: block/styles/class-name-runs-collapsed-selector-no-break-space-blank]
+[fixture: block/styles/class-name-runs-collapsed-selector-css-escape-is-another-character]
 [fixture: block/styles/class-name-runs-collapsed-selector-words]
 [fixture: block/styles/class-name-runs-collapsed-selector-presence]
 [fixture: block/styles/class-name-runs-collapsed-class-selector]
@@ -5859,12 +5904,15 @@ CSS は図全体に適用されるので、
 [fixture: block/styles/class-name-runs-collapsed-selector-in-comment]
 [fixture: block/styles/class-name-runs-collapsed-class-def-escape-is-another-character]
 
-クラスのテキストを書かれたまま残すとき、印字したテキストの Db は、
-書かれたテキストの Db と同じです。
+クラスのテキストを書かれたまま残すとき、印字したテキストの Db のクラスは、
+書かれたテキストの Db のクラスと同じです。
 block 図のクラスと、requirement 図の引用符のないクラスの両端の空白とタブは、
 それを持つ属性がないので、そのときも落とします。
-アイコンの閉じ括弧の後ろの空白と、mindmap のノードのテキストの余白も、
-同じように落とします。
+アイコンの閉じ括弧の後ろの空白とタブも、同じように落とします。
+mindmap のノードのテキストの余白も、クラスを読む CSS がない図と同じに落とし、
+そのノードの Db は余白の分だけ違います。
+詳しくは [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
+を参照してください。
 requirement 図の文字列の引用符の中の両端の空白とタブは、属性が持つので残します。
 
 [fixture: block/styles/class-name-ends-dropped-where-runs-kept]
@@ -5876,6 +5924,60 @@ requirement 図の文字列の引用符の中の両端の空白とタブは、�
 [fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]
 [fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]
 [fixture: mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/node-text-padding-dropped-where-css-reads-class]
+
+クラスのテキストにディレクティブ、コメント、`;`、行区切りが出会うときは、
+上の決まりに次のように従います。
+block 図か requirement 図のクラスと、
+その後ろのディレクティブの間の空白とタブは、空白 1 つにし、
+クラスの中の連なりは残します。
+`class A c   d  %%{init: {}}%%  ` は `class A c   d %%{init: {}}%%`
+と印字します。
+クラスの中のディレクティブ（`c  %%{init: {}}%%  d`）、
+その後ろのコメント（`%% x`）、その後ろの `;` は、クラスを書かれたまま残します。
+mindmap のクラスのテキストは行の終わりまで続くので、
+行を終えるディレクティブの前後の空白とタブも属性に入り、
+その後ろのコメントと `;` も、残りと一緒に属性に入ります（`cls   %% x`）。
+`:::cls   %%{init: {}}%%  ` は、ディレクティブが 2 つあっても、
+クラスが空白だけでも、テキストの前にディレクティブがあっても、
+中にディレクティブがあっても、書かれたまま残ります。
+アイコンのテキストは括弧の中だけなので、
+閉じ括弧とその後ろのディレクティブの間の空白とタブは、空白 1 つにします。
+`::icon(c   d)   %%{init: {}}%%  ` は `::icon(c   d) %%{init: {}}%%`
+と印字します。
+括弧の中のディレクティブは、テキストを書かれたまま残します。
+クラスやアイコンの後ろの U+2028 と U+2029 は、mermaid.js には空白で、
+どの属性も持たないので、行末の空白と一緒に落とし、
+クラスの連なりは残します（mindmap のクラスでは、
+その前の空白はクラスに属するので残ります）。
+
+[fixture: block/styles/class-name-ends-dropped-before-directive-where-runs-kept]
+[fixture: block/styles/class-name-runs-kept-directive-inside-name]
+[fixture: block/styles/class-name-runs-kept-comment-after]
+[fixture: block/styles/class-name-runs-kept-semicolon-after]
+[fixture: requirement/class-lists/class-ends-dropped-before-directive-where-css-reads-class]
+[fixture: requirement/class-lists/class-directive-inside-kept-where-css-reads-class]
+[fixture: requirement/class-lists/class-comment-after-kept-where-css-reads-class]
+[fixture: requirement/class-lists/class-semicolon-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/blank-class-directive-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-two-directives-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-inside-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-before-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-comment-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-semicolon-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/icon-directive-after-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/icon-directive-inside-kept-where-css-reads-class]
+[test: U+2028 after the class of a block diagram]
+[test: U+2029 after the class of a block diagram]
+[test: U+2028 between the words of the class of a block diagram]
+[test: U+2029 between the words of the class of a block diagram]
+[test: U+2028 after the class of a requirement]
+[test: U+2029 after the class of a requirement]
+[test: U+2028 after the class of a mindmap node]
+[test: U+2029 after the class of a mindmap node]
+[test: U+2028 after the icon of a mindmap node]
+[test: U+2029 after the icon of a mindmap node]
 
 各場合の両方のテキストを、フィクスチャーにある CSS を付けて、10.9.8、11.7.0、
 11.17.2、12.0.0、12.3.0（12.x は両方のレイアウト）で、Chromium に描きました。
@@ -10213,7 +10315,12 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   フィールドの値の中の連なりは、
   対象にする一部の版がテキストを折り返すと描くので残し、
   クラスの並びの中の連なりは空白 1 つで印字します。
-  （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
+  詳しくは
+  [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+  を参照してください。
+  ただし、図の CSS が `class` 属性を読める場合は、並びを書かれたまま残します。
+  詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+  を参照してください。
   requirement のフィールドのコロンの後を空白 1 つにし、
   引用符のない値とクラス行の末尾の空白とタブを除き、
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -10221,11 +10328,13 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
   並んで続く値に与える形です。
   Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-  クラスの並びの単語間の連なりは、空白 1 つにします。
+  クラスの並びの単語間の連なりは、図の CSS が `class` 属性を読めない場合に、
+  空白 1 つにします。
 
   [fixture: requirement/names/inner-whitespace-kept]
   [fixture: requirement/fields/value-inner-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
+  [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
 
 - 引用符のない名前や値の後ろの `#` と `%`。
   `id: 1 #c` の `#c` をコメント行に移すと、対象にするどの版でも図が変わるので、

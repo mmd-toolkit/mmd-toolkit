@@ -8,12 +8,13 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import type { AtomLayout } from "./atoms.ts"
-import { canReadClassAttribute } from "./class-attribute.ts"
+import { holdsReadableClassText } from "./class-attribute.ts"
 import {
   findLeadingDirectives,
   findNodeLineTextStart,
 } from "./indentation-lines.ts"
 import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
+import { keptAsWritten } from "./layout.ts"
 import {
   isPlainLine,
   printPaddedLiteral,
@@ -113,8 +114,14 @@ export function layoutMindmapLine(
 ): AtomLayout {
   const end = findMindmapPrintedEnd(line)
   const printed = printMindmapText(source, line, end)
-  if (printed === undefined)
-    return keptWithDirectiveEnd(source, line.range[0], end)
+  if (printed === undefined) {
+    // The text of a class runs to the end of the line, so the whitespace around
+    // a directive that ends the line is part of the attribute too.
+    return line.type === "MindmapClassStatement" &&
+      holdsReadableClassText(source, line)
+      ? keptAsWritten(line.range[0], end)
+      : keptWithDirectiveEnd(source, line.range[0], end)
+  }
   return {
     atoms: [{ start: line.range[0], end, doc: printed }],
     rules: new Map(),
@@ -143,12 +150,7 @@ function printMindmapText(
   // that counts, and the text of an icon is in 10.9.8 and 11.7.0. The CSS of
   // the diagram can read the whitespace in it (docs/compatibility.md, Class
   // texts that CSS can read).
-  if (
-    (line.type === "MindmapIconStatement" ||
-      line.type === "MindmapClassStatement") &&
-    canReadClassAttribute(source)
-  )
-    return undefined
+  if (holdsReadableClassText(source, line)) return undefined
   if (line.type === "MindmapIconStatement") {
     return printedStretch(
       source,

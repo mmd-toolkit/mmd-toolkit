@@ -1,8 +1,13 @@
+import type { Node } from "@mmd-toolkit/ast"
 import { walk } from "./layout.ts"
-import { holdsEscapeInSettings } from "./settings-escapes.ts"
 import type { Source } from "./source.ts"
 import { textRead } from "./source.ts"
-import { isHexDigit } from "./style-text.ts"
+import { classAttributeSlots } from "./text-slots.ts"
+import {
+  readCssEscape,
+  settingsAsStyleSheets,
+  withoutCssComments,
+} from "./text-runs.ts"
 
 const readsClassBySource = new WeakMap<Source, boolean>()
 
@@ -14,8 +19,10 @@ const readsClassBySource = new WeakMap<Source, boolean>()
  * value (`[class*="a b"]`, `[class^=" a"]`, `[class="a"]`) is not. CSS reaches
  * the drawing in two ways that were drawn: the setting `themeCSS`, which
  * stands in the frontmatter or in a directive, wherever mermaid.js finds one,
- * and the styles of a `classDef` of a block diagram in 11.7.0. An escape in the
- * settings can spell such a selector in a way that the text does not show. The
+ * and the styles of a `classDef` of a block diagram in 11.7.0. The settings are
+ * read as the white-space reach reads them (`settingsAsStyleSheets`): an escape
+ * of a JSON or YAML string can spell a selector in a way that the text does not
+ * show, and a string counts wherever it stands, whichever key holds it. The
  * unit is the diagram: the CSS applies to the whole figure, and formatting
  * never writes a selector, so the answer is the same for the written text and
  * for the printed text (docs/compatibility.md, Class texts that CSS can read).
@@ -24,15 +31,24 @@ const readsClassBySource = new WeakMap<Source, boolean>()
 export function canReadClassAttribute(source: Source): boolean {
   let can = readsClassBySource.get(source)
   if (can === undefined) {
-    const { frontmatter, directives } = source.root
     can =
-      holdsEscapeInSettings(source) ||
-      (frontmatter !== null && holdsClassSelector(frontmatter.value)) ||
-      directives.some((directive) => holdsClassSelector(directive.value)) ||
+      settingsAsStyleSheets(source).some(holdsClassSelector) ||
       holdsClassSelectorInClassDefs(source)
     readsClassBySource.set(source, can)
   }
   return can
+}
+
+/**
+ * Whether `node` holds a class text that the CSS of the diagram can read as it
+ * is written: a node that `classAttributeSlots` lists, in a diagram whose CSS
+ * can read the attribute (`canReadClassAttribute`).
+ */
+export function holdsReadableClassText(source: Source, node: Node): boolean {
+  return (
+    classAttributeSlots[node.type] !== undefined &&
+    canReadClassAttribute(source)
+  )
 }
 
 /**
@@ -58,28 +74,25 @@ function holdsClassSelectorInClassDefs(source: Source): boolean {
  * Whether the text holds an attribute selector on `class` that compares the
  * whole value: `[`, the name `class` in any case (CSS reads the name of an
  * attribute of an HTML element in any case), and `=`, `|=`, `^=`, `$=`, or
- * `*=`. Blanks and comments of CSS may stand between the parts, and the
- * namespace prefix `*|` or `|` before the name; a letter of the name may be
- * written as an escape of CSS (`[\63 lass*="a b"]`). A named prefix
- * (`[svg|class*="a b"]`) and `~=` are left out: both were drawn the same for
- * either whitespace (docs/compatibility.md, Class texts that CSS can read).
+ * `*=`. Blanks may stand between the parts, and the namespace prefix `*|` or
+ * `|` before the name; a letter of the name may be written as an escape of CSS
+ * (`[\63 lass*="a b"]`). A comment of CSS stands for a blank, as it separates
+ * two tokens: between the parts it is one more blank, inside the name it splits
+ * the name, which makes a selector on another attribute (drawn the same for
+ * either whitespace), and a selector inside a comment counts nothing. A named
+ * prefix (`[svg|class*="a b"]`) and `~=` are left out: both were drawn the same
+ * for either whitespace (docs/compatibility.md, Class texts that CSS can read).
  */
 function holdsClassSelector(text: string): boolean {
-  const lower = text.toLowerCase()
+  const lower = withoutCssComments(text, " ").toLowerCase()
   for (
     let open = lower.indexOf("[");
     open !== -1;
     open = lower.indexOf("[", open + 1)
   ) {
-    const nameStart = skipNamespacePrefix(
-      lower,
-      skipBlanksAndComments(lower, open + 1),
-    )
+    const nameStart = skipNamespacePrefix(lower, skipBlanks(lower, open + 1))
     const nameEnd = skipClassName(lower, nameStart)
-    if (
-      nameEnd !== -1 &&
-      readsWholeValue(lower, skipBlanksAndComments(lower, nameEnd))
-    )
+    if (nameEnd !== -1 && readsWholeValue(lower, skipBlanks(lower, nameEnd)))
       return true
   }
   return false
@@ -100,47 +113,20 @@ function readsWholeValue(text: string, index: number): boolean {
 
 /**
  * Where the name `class` that starts at `from` ends, or -1 where it does not
- * start there. A letter of it may be written as an escape of CSS: one to six
- * hexadecimal digits and one blank after them (`\63 lass`), or, for a letter
- * that is no hexadecimal digit, the letter after a `\` (`c\lass`).
+ * start there. A letter of it may be written as an escape of CSS (`\63 lass`,
+ * `c\lass`), which `readCssEscape` reads.
  */
 function skipClassName(text: string, from: number): number {
   let index = from
   for (const letter of "class") {
-    if (text[index] === "\\") {
-      const digitsEnd = skipHexDigits(text, index + 1)
-      if (digitsEnd === index + 1) {
-        if (text[index + 1] !== letter) return -1
-        index += 2
-      } else {
-        const code = Number.parseInt(text.slice(index + 1, digitsEnd), 16)
-        if (code > 0x7f || String.fromCharCode(code).toLowerCase() !== letter)
-          return -1
-        index = skipOneBlank(text, digitsEnd)
-      }
-    } else if (text[index] === letter) {
-      index++
-    } else {
-      return -1
-    }
+    const [character, end] =
+      text[index] === "\\"
+        ? readCssEscape(text, index)
+        : [text.charAt(index), index + 1]
+    if (character.toLowerCase() !== letter) return -1
+    index = end
   }
   return index
-}
-
-/** Where the at most six hexadecimal digits that start at `from` end. */
-function skipHexDigits(text: string, from: number): number {
-  let index = from
-  while (index < from + 6 && isHexDigit(text[index])) index++
-  return index
-}
-
-/**
- * The offset after the one blank of CSS that ends an escape, or `index` where
- * none stands there.
- */
-function skipOneBlank(text: string, index: number): number {
-  if (text.startsWith("\r\n", index)) return index + 2
-  return isBlank(text[index]) ? index + 1 : index
 }
 
 /**
@@ -168,18 +154,9 @@ function skipNamespacePrefix(text: string, from: number): number {
     : from
 }
 
-/** Where the whitespace and the comments of CSS that start at `from` end. */
-function skipBlanksAndComments(text: string, from: number): number {
+/** Where the blanks of CSS that start at `from` end. */
+function skipBlanks(text: string, from: number): number {
   let index = from
-  while (index < text.length) {
-    if (isBlank(text[index])) {
-      index++
-    } else if (text.startsWith("/*", index)) {
-      const close = text.indexOf("*/", index + 2)
-      index = close === -1 ? text.length : close + 2
-    } else {
-      break
-    }
-  }
+  while (isBlank(text[index])) index++
   return index
 }

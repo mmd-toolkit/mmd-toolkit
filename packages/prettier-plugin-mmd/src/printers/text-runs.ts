@@ -186,14 +186,26 @@ const settingsDeclarationBySource = new WeakMap<Source, boolean>()
 export function settingsDeclareWhiteSpace(source: Source): boolean {
   let declares = settingsDeclarationBySource.get(source)
   if (declares === undefined) {
-    const { frontmatter } = source.root
-    declares = [
-      readSettings(source),
-      ...(frontmatter === null ? [] : [frontmatter.value]),
-    ].some((text) => declaresWhiteSpaceProperty(decodeCssEscapes(text)))
+    declares = settingsAsStyleSheets(source).some((text) =>
+      declaresWhiteSpaceProperty(decodeCssEscapes(text)),
+    )
     settingsDeclarationBySource.set(source, declares)
   }
   return declares
+}
+
+/**
+ * The texts that a style sheet of the settings can be read from: the settings
+ * with the escapes of JSON and YAML strings replaced (`readSettings`), and the
+ * frontmatter as written, whose plain, single-quoted, and block scalars keep
+ * each `\` for the escapes of CSS (see `settingsDeclareWhiteSpace`).
+ */
+export function settingsAsStyleSheets(source: Source): readonly string[] {
+  const { frontmatter } = source.root
+  return [
+    readSettings(source),
+    ...(frontmatter === null ? [] : [frontmatter.value]),
+  ]
 }
 
 /** The properties of CSS that keep the runs of a text. */
@@ -669,14 +681,18 @@ function declaresWhiteSpaceProperty(css: string): boolean {
   return false
 }
 
-/** The text of a style sheet without its comments; an unclosed one runs to the end. */
-function withoutCssComments(css: string): string {
+/**
+ * The text of a style sheet with each of its comments taken out, or replaced by
+ * `instead`; an unclosed one runs to the end.
+ */
+export function withoutCssComments(css: string, instead = ""): string {
   let text = ""
   let index = 0
   while (index < css.length) {
     if (css.startsWith("/*", index)) {
       const close = css.indexOf("*/", index + 2)
       index = close === -1 ? css.length : close + 2
+      text += instead
     } else {
       text += css[index]
       index++
@@ -756,7 +772,7 @@ function characterOfEntity(name: string): string | undefined {
  * code of a character, and any other character after a `\` is itself. A `\`
  * before a line break, or at the end of the text, writes nothing and stays.
  */
-function readCssEscape(
+export function readCssEscape(
   text: string,
   index: number,
 ): readonly [character: string, end: number] {

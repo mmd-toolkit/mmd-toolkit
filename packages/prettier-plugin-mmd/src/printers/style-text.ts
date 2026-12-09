@@ -139,7 +139,7 @@ function endOfStyleRegion(
 }
 
 /** Whether a character is a hexadecimal digit. */
-export function isHexDigit(character: string | undefined): boolean {
+function isHexDigit(character: string | undefined): boolean {
   return character !== undefined && "0123456789abcdefABCDEF".includes(character)
 }
 

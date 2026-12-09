@@ -184,6 +184,17 @@ Contents:
   single-quoted, and a block scalar too, which have none, and each of those
   scalars is a string. The sentence says what the formatter reads and the
   declarations that it keeps though the figure is the same.
+- "The Db of the printed text is the Db of the written text" for the class texts
+  that stay as written, beside the sentence that drops the padding of the text
+  of a mindmap node in the same diagram: the Db of such a node differs by the
+  padding, which the formatting check allows. The sentence names the Db it means
+  (the classes), and the other sentence its difference.
+- "Neither the SVG nor the pixels differed" for a node text whose trailing
+  spaces were dropped: the SVG differed in the spaces at the end of the text,
+  which the drawing ignores, and the pixels were the same.
+- A sentence that prints the runs of a class list or of a blank class as one
+  space, with the exception that another section states left out of the sentence
+  itself (the requirement list of rules, the mindmap blank icon and class).
 
 ## 3. How a sentence is backed
 
@@ -358,6 +369,19 @@ Contents:
   composite block is not reached, where the shape that is not reached is the
   composite block itself (`class C k` for `block:C`) and the shapes inside it
   are reached by their own ids and classes.
+- A keep added to the path of the printer that prints a line of plain text,
+  checked on such lines only. A mindmap class followed by a directive that ends
+  the line (`:::cls   %%{init: {}}%%  `) is printed by the path of lines with a
+  directive, which collapsed the runs the new sentence keeps. For each statement
+  kind that a sentence names, run the line with a directive after it, with a
+  comment, with a `;`, with a U+2028 and a U+2029, and with a directive inside.
+- A claim that a text reaches the style sheet, drawn against a control that
+  differs from the case by more than the claim: a rule carried by
+  `themeVariables.nodeBorder` (`#333;} [class*="c d"] * {…} .z{ `) against
+  `nodeBorder: "#333"`. The figures differed because the value changed the style
+  sheet, and the rule was not in it. The control has the same value without the
+  part in question, or the style text of the SVG is read. Only `themeCSS`
+  carries a selector in the drawings that were made.
 
 ## 4. Reviewing a change of these documents
 
