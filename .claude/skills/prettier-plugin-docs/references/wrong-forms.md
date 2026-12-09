@@ -239,6 +239,12 @@ Contents:
 - "The margin of both lines of a plain-text body" for a record whose second line
   has the margin that the printed form gives (eventmodeling `sku: SHIRT` and
   `  quantity: 2`): a pair that changes both margins is drawn too.
+- "Every version that counts rejects `STYLE` there" for the requirement diagram,
+  taken from the texts that end the line with the `;` (`STYLE A fill:#f00;`):
+  with a space before the `;` (`STYLE A fill:#f00 ;`), 11.7.0, 11.17.2, 12.0.0,
+  and 12.3.0 accept both cases and draw them with another SVG. Where a form is
+  ruled out from the rejection of one text, the neighbours of that text, a space
+  before the `;` among them, are drawn too.
 
 ## 4. Reviewing a change of these documents
 
