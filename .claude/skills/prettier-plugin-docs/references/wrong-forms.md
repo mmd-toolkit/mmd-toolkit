@@ -41,8 +41,9 @@ Contents:
   `<desc>` differs, but the description that Chromium computes is `x y` in both
   forms in every diagram type and version, so these reasons were taken out. A
   no-break space or a U+3000 there does change the computed description, and a
-  run inside an `accTitle` changes the text that the tooltip shows in gantt,
-  journey, quadrant, sequence and use case, and in 10.9.8 in pie and gitGraph.
+  run inside an `accTitle` changes the text that the tooltip shows in the types
+  that the bullet on the `accTitle` in compatibility.md lists, and in 10.9.8 in
+  pie and gitGraph.
 - "Every version that counts" for an info hidden YAML closer that 10.9.8 does
   not read, and the same for a timeline header form that 10.9.8 rejects. A
   version that rejects the written form, or both forms, does not need the kept
@@ -168,6 +169,13 @@ Contents:
 
 ## 3. How a sentence is backed
 
+- A list of the types that draw the runs of an `accTitle` in the `title`
+  element, made without drawing the types that share a document with another
+  (swimlane shares the printer and the document of flowchart): swimlane draws
+  them in 11.16.1, 11.17.2, 12.0.0, and 12.3.0 and was missing from the list. A
+  list of the types that do something is made by drawing each type of the list
+  of diagram types, and a type that rejects the line or reads it as a node
+  (block, ishikawa, kanban, mindmap, sankey, venn) is not on it.
 - A fix that took only the inputs that a review named, without the comment line,
   the line of a directive alone, the empty line, and the `;` cases.
 - A table of inputs built as a product of kinds and strings.

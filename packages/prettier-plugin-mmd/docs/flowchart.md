@@ -2102,7 +2102,8 @@ inline `%%` and `#` remain value text.
 
 [fixture: accessibility-lines/value-runs-collapsed] [fixture:
 accessibility-lines/block-runs-collapsed] [fixture:
-accessibility-lines/inline-percent-hash]
+accessibility-lines/inline-percent-hash] [fixture:
+accessibility-lines/swimlane-title-runs-kept]
 
 An empty or whitespace-only value keeps the statement form, `accTitle:` or
 `accDescr:`, without a following space, since
