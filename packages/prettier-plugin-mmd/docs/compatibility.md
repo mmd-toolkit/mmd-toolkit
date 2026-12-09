@@ -9577,10 +9577,12 @@ Formatting changes most whitespace of an XY chart. See
   words stay as written because removing them changes the drawing in every
   version that counts: `"a b"` and `a b` are not the same text, so they stay as
   written. A run of spaces and tabs in a string stays as written, except in the
-  title of a chart, where it is printed as one space. A text of one word changes
-  its quotes only as [The quotes of a text](#the-quotes-of-a-text) says.
+  title of a chart that holds no line break, where it is printed as one space. A
+  text of one word changes its quotes only as
+  [The quotes of a text](#the-quotes-of-a-text) says.
 
   [fixture: quotes/strings-runs-collapsed] [fixture:
+  quotes/title-with-line-break-runs-kept] [fixture:
   quotes/axis-and-plot-titles-runs-kept] [fixture:
   quotes/category-and-label-runs-kept] [fixture: quotes/markdown-strings-runs]
   [fixture: quotes/strings-tabs] [fixture: quotes/texts-of-several-words]

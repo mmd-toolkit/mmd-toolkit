@@ -588,13 +588,15 @@ their quotes, their text, the line breaks inside them, and the runs of spaces
 and tabs inside them stay. The title of a chart is the exception: a run of
 spaces and tabs inside it, in a string or in a markdown string, is printed as
 one space, as in the `title` of every other diagram type (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-The empty string is read as no token by mermaid.js, but it stays, and no quotes
-are added to nothing. An empty string stands where the grammar takes one: as the
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+unless the title holds a line break: then the whole title stays as written. The
+empty string is read as no token by mermaid.js, but it stays, and no quotes are
+added to nothing. An empty string stands where the grammar takes one: as the
 title of a plot, as the title of an axis before data, and as the label of a
 value.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
+quotes/title-with-line-break-runs-kept] [fixture:
 quotes/axis-and-plot-titles-runs-kept] [fixture:
 quotes/category-and-label-runs-kept] [fixture: quotes/markdown-strings-runs]
 [fixture: quotes/strings-tabs] [fixture: quotes/titles-in-quotes] [fixture:
@@ -977,9 +979,10 @@ xychart/multi-line-statements/header-comment-region-ps]
 
 ### Multi-line values
 
-Strings keep their authored line breaks and whitespace, which are part of their
-values. Description-body lines align one step inside their statement; Mermaid
-discards their indentation after LF.
+A string that holds a line break keeps its line breaks and its whitespace, which
+are part of its value, in the title of a chart too (see [Quotes](#quotes)).
+Description-body lines align one step inside their statement; Mermaid discards
+their indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep the remaining text
@@ -1301,8 +1304,15 @@ a line of a semicolon, U+2029, a directive, two spaces, and a comment]
 A tab, a form feed, U+00A0, U+3000, and U+FEFF are whitespace to the lexer
 between units, and characters of a string and of an accessibility text. Between
 units, a run of them becomes one space, as a run of spaces does; at the start or
-the end of a line they are dropped. They are part of a string or of an
-accessibility text and stay there.
+the end of a line they are dropped. A form feed, U+00A0, U+3000, and U+FEFF are
+part of a string or of an accessibility text and stay there. A tab stays in a
+string and in an `accTitle` too, except that a run of spaces and tabs is printed
+as one space in the title of a chart and in the text of an `accDescr` (see
+[Quotes](#quotes) and [Accessibility statements](#accessibility-statements)).
+
+[fixture: quotes/strings-tabs] [fixture:
+accessibility-statements/title-tabs-kept] [fixture:
+accessibility-statements/text-inner-runs-collapsed]
 
 [test: U+00A0 between the words of a title] [test: a form feed between the words
 of a title] [test: U+00A0 after a title keyword] [test: U+00A0 around the values

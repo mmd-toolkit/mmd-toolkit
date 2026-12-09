@@ -633,12 +633,14 @@ bar の title は、文書の例にないので書かれたまま残します。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
+ただし title が改行を含むときは、title の全体を書かれたまま残します。
 空の文字列は、mermaid.js にとってはトークンのないものですが、残し、
 何もない所に引用符は足しません。
 空の文字列は、文法が受け入れる位置にだけ置かれます。
 プロットの title、データの前の軸の title、値のラベルです。
 
 [fixture: quotes/strings-runs-collapsed]
+[fixture: quotes/title-with-line-break-runs-kept]
 [fixture: quotes/axis-and-plot-titles-runs-kept]
 [fixture: quotes/category-and-label-runs-kept]
 [fixture: quotes/markdown-strings-runs] [fixture: quotes/strings-tabs]
@@ -1037,7 +1039,8 @@ title、ヘッダー、軸、プロット、アクセシビリティの行の文
 
 ### 複数行の値
 
-文字列の改行と空白は値の一部なので、原文どおり保ちます。
+改行を含む文字列の改行と空白は値の一部なので、グラフの title でも、
+原文どおり保ちます（[引用符](#引用符)を参照してください）。
 説明本文の行は文より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
@@ -1375,7 +1378,17 @@ Prettier は JavaScript の `x = a; /*c*/  /*d*/` を `x = a; /*c*/ /*d*/`
 単位の間では字句解析器にとって空白で、
 文字列とアクセシビリティのテキストの中では文字です。
 単位の間では、空白の連なりと同じに空白 1 つにし、行頭と行末では落とします。
-文字列とアクセシビリティのテキストの一部であるものは、そのまま残します。
+改ページ、U+00A0、U+3000、U+FEFF は、
+文字列とアクセシビリティのテキストの一部であり、そのまま残します。
+タブも、文字列と `accTitle` の中ではそのまま残します。
+ただし、空白とタブの連なりは、グラフの title と `accDescr` のテキストでは、
+空白 1 つにして印字します。
+詳しくは[引用符](#引用符)と
+[アクセシビリティの文](#アクセシビリティの文)を参照してください。
+
+[fixture: quotes/strings-tabs]
+[fixture: accessibility-statements/title-tabs-kept]
+[fixture: accessibility-statements/text-inner-runs-collapsed]
 
 [test: U+00A0 between the words of a title]
 [test: a form feed between the words of a title]

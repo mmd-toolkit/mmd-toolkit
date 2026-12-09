@@ -9779,11 +9779,12 @@ mermaid.js は sankey 図を CSV として読みます。
   書かれたまま残します。
   `"a b"` と `a b` は同じテキストではないので、書かれたまま残します。
   文字列の中の空白とタブの連なりは書かれたまま残します。
-  例外はグラフの title で、空白 1 つで印字します。
+  例外は改行を含まないグラフの title で、空白 1 つで印字します。
   1 語のテキストの引用符は、
   [テキストの引用符](#テキストの引用符)に従う場合だけ変えます。
 
   [fixture: quotes/strings-runs-collapsed]
+  [fixture: quotes/title-with-line-break-runs-kept]
   [fixture: quotes/axis-and-plot-titles-runs-kept]
   [fixture: quotes/category-and-label-runs-kept]
   [fixture: quotes/markdown-strings-runs] [fixture: quotes/strings-tabs]
