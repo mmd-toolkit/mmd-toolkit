@@ -1789,8 +1789,6 @@ line or the second description of a state alias stand at the end of a line.
 Prettier prints no whitespace there, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives their removal.
 
-[fixture:
-timeline/periods-and-events/event-two-directives-trailing-blanks-dropped]
 [fixture: timeline/periods-and-events/event-trailing-directive-blanks-dropped]
 [fixture: timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
 timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:

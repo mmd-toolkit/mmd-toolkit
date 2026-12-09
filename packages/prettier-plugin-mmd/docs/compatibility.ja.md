@@ -1872,7 +1872,6 @@ timeline の行の最後の event と、別名を持つ state の 2 つ目の説
 Prettier は、行末に空白を印字しないので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除く形を与えます。
 
-[fixture: timeline/periods-and-events/event-two-directives-trailing-blanks-dropped]
 [fixture: timeline/periods-and-events/event-trailing-directive-blanks-dropped]
 [fixture: timeline/periods-and-events/event-padding-kept-end-dropped]
 [fixture: timeline/periods-and-events/event-end-before-continuation-dropped]
