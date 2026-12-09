@@ -24,10 +24,12 @@ mermaid.js は各入力とその出力を同じ Db として読みます。
 mermaid.js の文書には小文字の `ishikawa-beta` の例が 1 つあり、
 ほかの大文字小文字の例はないためです。
 `-beta` のない見出しの名前も、この規則が与えます。
-この図を持つ対象の版は、どれも大文字小文字を問わずに名前を読み、
-同じに描くからです。
-詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
-を参照してください。
+この図を持つ対象の版は、どれも、記録した `IsHiKaWa-BeTa`、`ISHIKAWA`、
+`IsHiKaWa`、`ishikawa-beta` を読み、
+`ishikawa` と同じに描くからです（詳しくは
+[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前) と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 1 列目の見出しは、字下げした見出しより見つけやすくなります。
 
 [fixture: ishikawa/header/header-column]
@@ -116,7 +118,10 @@ Prettier が YAML の入れ子の対応の行を印字する形です。
 コメントを終わらせる区切り文字と同じ行で、その後に続くノードは、
 通常の規則に従います。
 根がそのように続く場合は、図全体が通常の規則に従います。
-対象にする版はどれもそのような根を拒否するため、字下げは図に影響しません。
+対象にする版はどれもそのような根を拒否するため、
+字下げは図に影響しません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: ishikawa: header-spaced-directive-comment-ls]
 [fixture: ishikawa/indentation/indent-clamped]
@@ -131,7 +136,10 @@ Prettier が YAML の入れ子の対応の行を印字する形です。
 空白の 1 段は `Math.max(1, tabWidth)` 文字です。
 `tabWidth: 0` でも 1 文字以上にします。
 `useTabs` では 1 段にタブを 1 つ使います。
-段の幅を 0 にすると、対象にするどの版でも図が変わります。
+段の幅を 0 にすると、
+対象にするどの版でも図が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: ishikawa/indentation/indent-four]
 [fixture: ishikawa/indentation/indent-tabs]
@@ -1071,7 +1079,9 @@ Mermaid は図コメントを終える U+2028 と U+2029 を、
 次の節点の字下げの 1 文字として数えるので、
 印字する合計は節点の深さによる字下げでなければなりません。
 合計が浅いと、節点は直前の原因の子ではなく兄弟になり、
-対象にするどの版でも図が変わります。
+対象にするどの版でも図が変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 LF に置き換えても木は保てますが、区切りを保ちます。
 LF のコメント終端は新しい行を始め、字下げの文字としては数えません。
 
@@ -1131,7 +1141,10 @@ Mermaid がコメントと空行を組み合わせる読み方を保つためで
 タブの見かけの幅で親を決めません。
 Mermaid は字下げの文字を 1 文字ずつ数えるので、
 タブを見かけの幅に広げると後の行が Mermaid の読みより深くなり、
-後ろの行が `A` の子になって、対象にするどの版でも図が変わるためです。
+後ろの行が `A` の子になって、
+対象にするどの版でも図が変わるためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [corpus fixture: ishikawa/lex-space-positions]
 [corpus fixture: ishikawa/lex-tab-positions]

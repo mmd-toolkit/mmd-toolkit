@@ -400,7 +400,8 @@ rest of the line, as a comment. A statement after it that starts with a `%` word
 is a comment on a line of its own as well, so `%a %b` is split and `%a b %c`
 stays. A `%` inside a word (`a%b c`), inside the braces of a composite state,
 and with nothing after it (`%a --> b`) is read the same by every version that
-counts, and its statements go to lines of their own.
+counts, and its statements go to lines of their own (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 `click A href "a:b" accDescr {}` is a click and an empty description block to
 the pinned version, and the oldest version that counts has no click statement
 and reads the `:` as the start of a description that runs on over the rest of
@@ -651,7 +652,8 @@ any further whitespace before the key colon.
 
 A space after a backslash that ends a style is read as nothing here:
 `style S1 stroke-width:3px\ ,stroke:#0f0` is printed
-`style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same.
+`style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma no
 preceding whitespace and one following space, as Prettier prints CSS
 `font-family:a\ ,b` as `font-family: a\, b;`.
@@ -1176,11 +1178,14 @@ the note refers to was declared where the fixture does not declare it, and with
 `handDrawnSeed` set, since the lines of the box of a note are random otherwise.
 The SVG, without the generated ids, and the pixels were the same, except for
 `notes/over-lines-empty-id-kept`, whose note refers to an empty id and which
-pinned mermaid.js cannot draw in either form. The tests compare the Db of the
-printed text with the margins of the notes restored from the Db of the written
-text (`stateDbForFormattingComparison` in `tests/state-note-margins.ts`). When
-the pinned mermaid.js is updated, draw both texts of each fixture again before
-the exception stays.
+pinned mermaid.js cannot draw in either form. A note whose first line, and one
+whose later lines, had other margins were also drawn the same by the versions
+that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The tests compare the Db of the printed text with the margins of the notes
+restored from the Db of the written text (`stateDbForFormattingComparison` in
+`tests/state-note-margins.ts`). When the pinned mermaid.js is updated, draw both
+texts of each fixture again before the exception stays.
 
 For example, the first line of the following note uses the configured four
 spaces. The trimmed first line follows the Lines inside a block row of
@@ -1322,9 +1327,11 @@ The quotes of a floating note are kept as written. The text between them is kept
 with its whitespace, as a text that the tree holds whole is printed as written
 inside ([rule 1](./printed-form.md#a-text-that-the-tree-holds-whole)):
 `note ""floating" as N` has the text `floating`, and
-`note "  floating   text  " as N` stays. mermaid.js reads the same text and
-draws the same note whatever the whitespace there; the Db and the pixels were
-the same.
+`note "  floating   text  " as N` stays. for the recorded pair
+`note "  floating   text  " as N` and `note "floating text" as N`, mermaid.js
+reads the same text and draws the same note in every version that counts; the Db
+and the pixels were the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
@@ -1870,9 +1877,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. Other whitespace at the end of the last line of text, such as a
-no-break space, is dropped; at the end of another line of text, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Other whitespace at the end of the last line of text, such as a no-break space,
+is dropped; at the end of another line of text, a no-break space and a U+3000
+change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -2002,7 +2011,9 @@ semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 A statement whose styles are all empty, such as `style A ,%%{init: {}}%%`, has
 no style text that a `;` could end, so it formats as usual and keeps its
 directive: adding a `;` after the comma changes the drawing in 10.9.8 (see
-[StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)).
+[StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]
 
@@ -2269,7 +2280,8 @@ In a state diagram, these characters bound the text in which mermaid.js looks
 for a pseudostate mark, a direction line, and a second name before a `{`:
 `state a`, U+2028, and `b <<fork>>` is the name `a` and the fork `b`, while with
 a space in place of the U+2028, it is the fork `a b`, which has another id and
-label in the Db, while every version that counts draws the same figure.
+label in the Db, while every version that counts draws the same figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 
