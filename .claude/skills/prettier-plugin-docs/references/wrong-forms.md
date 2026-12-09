@@ -21,6 +21,13 @@ Contents:
 - "A field is read without the whitespace at its ends, so the comma touches the
   fields" (sankey). The "so" does not follow: trimming makes every spacing draw
   the same, so it picks no form.
+- "A space after each comma would give one record two shapes" (sankey), the
+  reason of the comma that touches the fields. It is a reason of readability,
+  which section 4 of the printed-form document lets stand only where every
+  disinterested reader picks the form, and the forms decided under rule 4 do not
+  name the sankey comma. Rule 3 gives the form: none of the 87 lines with a
+  comma in the examples of the pinned documentation has a space or a tab beside
+  a comma that separates fields.
 - The reason of the packet range `0-15` taken out because one reader preferred
   `0 - 15`. That reader read `-` as a subtraction, which is not how mermaid.js
   reads it.
