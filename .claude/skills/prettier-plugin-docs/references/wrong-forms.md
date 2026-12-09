@@ -46,7 +46,8 @@ Contents:
 - "Every version that counts" for an info hidden YAML closer that 10.9.8 does
   not read, and the same for a timeline header form that 10.9.8 rejects. A
   version that rejects the written form, or both forms, does not need the kept
-  form: the sentence says "some of the versions that count" and points to a row.
+  form: the sentence claims only some of the versions that count and points to a
+  row.
 - "The configured indentation of rule 1" (compatibility.md). The unit of one
   level of indentation is the setting that the formatter follows, not a rule.
 - Sentences that name a rule, added in ER and requirement next to sentences of

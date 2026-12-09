@@ -673,31 +673,31 @@ and the row names the versions that the form is kept for: of the versions that
 counted when the form was drawn, those that need it, the pinned version among
 them where it needs it too. A form that the pinned version itself rejects or
 draws differently stays whatever the other versions are. A sentence that gives
-the reason names no version: it says "every version that counts" or "some of the
-versions that count" and points to the row, so that the versions are written in
-one place. The row names the versions also where every version that counts needs
-the form, and says "every version that counts" before them. A sentence that says
-that every version that counts reads and draws two forms the same, which is why
-a form is printed alike, points in the same way to a record of the drawing, and
-the record names each version that the text was drawn in. Without the names, a
-version that begins to count when the pinned version is raised would join such a
-claim without having drawn the text, and nothing would show which claims to
-check again.
+the reason names no version and points to the row, so that the versions are
+written in one place; it says in its own words whether the form is needed by
+every version that counts or by some of them. The row names the versions also
+where every version that counts needs the form, and says "every version that
+counts" before them. A sentence that says that the versions that count read and
+draw two forms the same, which is why a form is printed alike, names no version
+either and points in the same way to a record of the drawing, and the record
+names each version that the text was drawn in. Without the names, a version that
+begins to count when the pinned version is raised would join such a claim
+without having drawn the text, and nothing would show which claims to check
+again.
 
 When the pinned version is raised, the rows are gone through for one diagram
 type at a time, since a row can name several:
 
 - A row that says "every version that counts" and does not name a version that
   counts now loses the words, and the reason in the section that the row links
-  to says "some of the versions that count" where it said "every version that
-  counts". Nothing is drawn for this: the row is drawn in that version only when
+  to claims some of the versions that count where it claimed every version that
+  counts. Nothing is drawn for this: the row is drawn in that version only when
   it is about to be taken out, as the next point says.
 - Where none of the versions that a row names for a diagram type counts any
   longer, the written form and the other form of the row are drawn in every
   version that counts for that diagram type before anything is taken out. Where
-  one of them needs the form, the row names it and stays; the reason says "some
-  of the versions that count" or "every version that counts", as the drawings
-  show.
+  one of them needs the form, the row names it and stays; the reason claims some
+  of the versions that count or every version that counts, as the drawings show.
 - Only where none of them needs it is the rule taken out for that diagram type:
   the form is the one that the rules above give, and the reason in the section
   that the row linked to is taken out, or states the form that is now printed.

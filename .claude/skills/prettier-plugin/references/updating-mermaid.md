@@ -26,14 +26,14 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
    period, its first minor version replaces the smallest minor version of its
    major version for that diagram type only.
    - A row that says "every version that counts" and does not name a version
-     that counts now: take the words out of the row, and change "every version
-     that counts" to "some of the versions that count" in the reason of the
-     section that the row links to. Draw nothing for this; the row is drawn in
-     that version only when it is about to be taken out, as the next point says.
+     that counts now: take the words out of the row, and change the reason of
+     the section that the row links to from every version that counts to some of
+     the versions that count. Draw nothing for this; the row is drawn in that
+     version only when it is about to be taken out, as the next point says.
    - A diagram type none of whose named versions counts any longer: draw the two
      forms in every version that counts for it before anything is taken out.
      Where a version needs the form, name it and keep the row, with the reason
-     saying "some of the versions that count" or "every version that counts" as
+     claiming some of the versions that count or every version that counts, as
      the drawings show. Where none does, take the rule out: the form that the
      rules of `docs/printed-form.md` give is printed, the reason in the section
      that the row linked to is taken out or states the printed form, and a
