@@ -201,15 +201,20 @@ such fixtures, read both texts of every fixture with the pinned mermaid.js:
 pnpm --filter prettier-plugin-mmd run test:read-with-mermaid
 ```
 
-The command builds the parser and `@mmd-toolkit/tests`, reads the input and the
-output of each fixture with `runMermaid`, draws nothing, and writes no file. It
-prints the fixtures that mermaid.js reads differently in two tables. The first
-holds the fixtures whose Db differs and is made the same by the functions of
-`tests/db-comparison.ts`, one for each kind of exception that
+The command builds the parser and `@mmd-toolkit/tests` (their `lib/` folders),
+reads the input and the output of each fixture with `runMermaid`, which keeps
+its results in the store of mermaid.js runs
+(`node_modules/.cache/mmd-toolkit/mermaid-runs`), draws nothing, and writes no
+fixture. It prints the fixtures that mermaid.js reads differently in two tables.
+The first holds the fixtures whose Db differs and is made the same by the
+functions of `tests/db-comparison.ts`, one for each kind of exception that
 [The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
 lists, and names the kinds. The second holds the fixtures that no kind makes the
-same, and those that mermaid.js accepts in one form and rejects in the other.
-Texts that a test passes from its code are not read, and no text is drawn.
+same, those that mermaid.js accepts in one form and rejects in the other, those
+of another diagram type, those with no Db summary, and those whose comparison
+failed (a defect of the script or of `tests/db-comparison.ts`, with its
+message). Texts that a test passes from its code are not read, and no text is
+drawn.
 
 ## Documents and fixtures
 

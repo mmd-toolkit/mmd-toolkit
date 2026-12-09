@@ -220,17 +220,23 @@ fixture の書いた形と印字した形を違って読んでも、失敗する
 pnpm --filter prettier-plugin-mmd run test:read-with-mermaid
 ```
 
-このコマンドは、パーサーと `@mmd-toolkit/tests` をビルドし、
+このコマンドは、
+パーサーと `@mmd-toolkit/tests` をビルドし（それぞれの `lib/` を書きます）、
 それぞれの fixture の入力と出力を `runMermaid` で読みます。
-描かず、ファイルも書きません。
+`runMermaid` は、
+結果を保存先（`node_modules/.cache/mmd-toolkit/mermaid-runs`）に残します。
+描かず、fixture は書きません。
 mermaid.js が違って読んだ fixture を、2 つの表に挙げます。
 1 つ目の表は、Db が違い、
 `tests/db-comparison.ts` の関数で同じになる fixture です。
 その関数は、
 [確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
 が挙げる例外の種類ごとにあり、表には、その種類を挙げます。
-2 つ目の表は、どの種類でも同じにならない fixture と、
-mermaid.js が一方の形を受理し、他方を拒否する fixture です。
+2 つ目の表は、どの種類でも同じにならない fixture、
+mermaid.js が一方の形を受理し、他方を拒否する fixture、図種が違う fixture、
+Db の要約がない fixture、比べる処理が失敗した fixture です。
+最後のものは、スクリプトか `tests/db-comparison.ts` の欠陥で、
+メッセージを添えます。
 テストがコードの中から渡すテキストは読まず、どのテキストも描きません。
 
 ## 文書と fixture

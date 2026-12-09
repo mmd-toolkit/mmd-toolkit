@@ -7,8 +7,10 @@
  * into the groups that the script lists, with the outcomes of mermaid.js
  * replaced by the Db that the tree of each text denotes.
  */
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import type { MermaidOutcome } from "@mmd-toolkit/tests/mermaid"
+import type * as ParserModule from "@mmd-toolkit/parser"
+import { parse } from "@mmd-toolkit/parser"
 import { dbOfText, defaultEmbedded } from "./db-reading.ts"
 import {
   comparedDbForFormatting,
@@ -16,6 +18,13 @@ import {
   dbForFormattingComparison,
 } from "./db-comparison.ts"
 import { loadFormatFixtures } from "./fixtures.ts"
+
+// Only `parse` is replaced, by a function that calls the parser's own until a
+// test makes it throw once.
+vi.mock("@mmd-toolkit/parser", async (importOriginal) => {
+  const actual = await importOriginal<typeof ParserModule>()
+  return { ...actual, parse: vi.fn(actual.parse) }
+})
 
 const fixtures = new Map(
   (await loadFormatFixtures()).map((fixture) => [fixture.id, fixture]),
@@ -130,15 +139,50 @@ describe("how mermaid.js read the two texts of a pair", () => {
     ).toEqual({ kind: "another diagram type" })
   })
 
-  it("names a text that has no Db summary", () => {
+  it("names a text that has no Db summary, on either side or on both", () => {
     const withoutDb: MermaidOutcome = {
       accepted: true,
       diagramType: "flowchart-v2",
       db: null,
     }
+    const withDb = accepted(chart, "flowchart-v2")
+    expect(compareReadings(withoutDb, withDb, chart, chart)).toEqual({
+      kind: "no Db summary",
+    })
+    expect(compareReadings(withDb, withoutDb, chart, chart)).toEqual({
+      kind: "no Db summary",
+    })
+    expect(compareReadings(withoutDb, withoutDb, chart, chart)).toEqual({
+      kind: "no Db summary",
+    })
+  })
+
+  it("names the text that is accepted alone, whether or not it has a Db summary", () => {
+    const withoutDb: MermaidOutcome = {
+      accepted: true,
+      diagramType: "flowchart-v2",
+      db: null,
+    }
+    expect(compareReadings(rejected, withoutDb, chart, chart)).toEqual({
+      kind: "only the output is accepted",
+    })
+    expect(compareReadings(withoutDb, rejected, chart, chart)).toEqual({
+      kind: "only the input is accepted",
+    })
+  })
+
+  it("names a diagram type that differs before a missing Db summary", () => {
+    const withoutDb: MermaidOutcome = {
+      accepted: true,
+      diagramType: "flowchart",
+      db: null,
+    }
     expect(
       compareReadings(withoutDb, accepted(chart, "flowchart-v2"), chart, chart),
-    ).toEqual({ kind: "no Db summary" })
+    ).toEqual({ kind: "another diagram type" })
+    expect(compareReadings(withoutDb, withoutDb, chart, chart)).toEqual({
+      kind: "no Db summary",
+    })
   })
 
   it("explains a Db that a kind of exception makes the same", () => {
@@ -163,6 +207,19 @@ describe("how mermaid.js read the two texts of a pair", () => {
         otherChart,
       ),
     ).toEqual({ kind: "not explained by a kind of exception" })
+  })
+
+  it("reports a comparison that throws something that is no Error", () => {
+    const written = accepted(chart, "flowchart-v2")
+    const printed = accepted(otherChart, "flowchart-v2")
+    const thrown: unknown = "not an Error"
+    vi.mocked(parse).mockImplementationOnce(() => {
+      throw thrown
+    })
+    expect(compareReadings(written, printed, chart, otherChart)).toEqual({
+      kind: "the comparison failed",
+      message: "not an Error",
+    })
   })
 
   it("reports a comparison that fails", () => {

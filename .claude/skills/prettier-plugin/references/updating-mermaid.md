@@ -2,9 +2,10 @@
 
 Section numbers below are those of [SKILL.md](../SKILL.md).
 
-1. Updating the pin of mermaid.js, regenerating the fixtures, and classifying
-   the differences come first, with the tests-mermaid-update SKILL. Their
-   results are the input.
+1. Before the pin is raised, run the script of step 3 and keep its output: the
+   pinned mermaid.js is then the old one. Then updating the pin of mermaid.js,
+   regenerating the fixtures, and classifying the differences come first, with
+   the tests-mermaid-update SKILL. Their results are the input.
 2. Run the regular tests.
 3. Read the formatting fixtures with the new mermaid.js:
 
@@ -28,9 +29,14 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
      a written text that the new mermaid.js rejects and the old one accepted,
      which is the second. A fixture whose written text mermaid.js rejects and
      whose printed text it accepts is listed too, since the formatter prints
-     some rejected texts in a form that mermaid.js accepts. Run the script
-     before step 1 as well and keep its output: a pair on both outputs is not
-     new.
+     some rejected texts in a form that mermaid.js accepts. A pair that is on
+     the output kept in step 1 as well is not new.
+   - A text of a fixture has no Db summary (`no Db summary`): mermaid.js
+     accepted both texts and one gave no summary, so there is nothing to
+     compare. Draw the pair as step 7 says. The comparison itself failed
+     (`the comparison failed`, with its message): the script or
+     `tests/db-comparison.ts` has a defect, which is fixed before the list is
+     read.
 
    The script does not find a pair that is read alike and drawn differently,
    since it draws nothing. It does not find a text that is in no fixture file
