@@ -176,9 +176,9 @@ export const styleValueSlots: TextSlots = {
  * The statements of `styleValueSlots` in which an entity spells the property:
  * with `white#45;space` in the `classDef` of a block diagram or of a state
  * diagram, 11.7.0 draws a text with a run and with one space differently. In
- * the other statements of `styleValueSlots` an entity gives the same drawing in
- * every version that counts (docs/compatibility.md, Runs of whitespace in a
- * text that are drawn the same).
+ * the other statements of `styleValueSlots` mermaid.js rejects an entity or
+ * draws it the same in every version that counts (docs/compatibility.md, Runs
+ * of whitespace in a text that are drawn the same).
  */
 export const entityStyleTypes: ReadonlySet<string> = new Set([
   "BlockClassDefStatement",

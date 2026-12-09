@@ -3822,6 +3822,7 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept]
   [fixture: pie/title/white-space-property-kept]
   [fixture: pie/title/uppercase-white-space-property-kept]
+  [fixture: flowchart/accessibility-lines/white-space-classdef-runs-kept]
   [fixture: flowchart/label-inner-whitespace/white-space-split-by-ignored-semicolon-kept]
   [fixture: flowchart/accessibility-lines/white-space-split-by-directive-runs-kept]
   [fixture: flowchart/accessibility-lines/white-space-split-by-ignored-semicolon-runs-kept]
@@ -3837,21 +3838,32 @@ railroad 図の文字列と特殊シーケンスです。
   文字の 10 進数字か `bsol`、`;`）を文字に置き換えます。
   語は、その結果から、大文字小文字を問わず探します。
   `white\-space`、`WHITE\-SPACE`、`w\hite-space`、`\77hite-space`、
-  `\0057 hite-space` は語を書いています。
+  `\0057 hite-space`、`\000077hite-space`、
+  `\77` の後ろにタブを置いて `hite-space` を続けた形は語を書いています。
   block 図と state 図の `classDef` では、`white#45;space`、`#119;hite-space`、
   `white#92;-space`、`white#bsol;-space` も語を書いています。
   `stroke\-width`、`fill:red\,x`、`fill:red\ ,stroke:blue`、`fill:red\\`、
-  `fill:red\31 ,stroke:blue`、`w\xhite-space`、`font-family:\'Courier\'`、
-  スタイルの末尾の `\`、ほかの文字の実体（`#46;`、`#hyphen;`）、`;` のない実体、
-  スタイルを閉じる色の数（`fill:#333;`）は、語を書いていません。
+  `fill:red\31 ,stroke:blue`、`w\xhite-space`、
+  `\0000077hite-space`（エスケープは 7 桁のうち 6 桁を取ります）、
+  `\77  hite-space`（エスケープは 2 つの空白のうち 1 つを取ります）、
+  `font-family:\'Courier\'`、スタイルの末尾の `\`、ほかの文字の実体（`#46;`、
+  `#hyphen;`）、`;` のない実体、スタイルを閉じる色の数（`fill:#333;`）は、
+  語を書いていません。
   ラベルに連なりがあるときと空白 1 つのときで、
   対象にするどの版でも図は同じでした。
+  スタイルの中のディレクティブは読まれないので、
+  `white\%%{init: {}}%%-space` は語を書いています。
+  agentflow 図は、スタイルの後ろの `%%` をコメントとして読むので、
+  その後ろの語はスタイルにありません。
 
   [fixture: block/shapes/escaped-classdef-runs-kept]
   [fixture: block/shapes/escaped-uppercase-classdef-runs-kept]
   [fixture: block/shapes/escaped-letter-classdef-runs-kept]
   [fixture: block/shapes/escaped-code-classdef-runs-kept]
   [fixture: block/shapes/escaped-code-with-terminator-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-six-digits-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-tab-terminator-classdef-runs-kept]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-split-by-directive-runs-kept]
   [fixture: block/shapes/entity-classdef-runs-kept]
   [fixture: block/shapes/entity-letter-classdef-runs-kept]
   [fixture: block/shapes/entity-uppercase-classdef-runs-kept]
@@ -3866,6 +3878,9 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/escaped-digit-code-classdef-runs-collapsed]
   [fixture: block/shapes/escaped-end-classdef-runs-collapsed]
   [fixture: block/shapes/escaped-apostrophe-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-seven-digits-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-two-whitespaces-classdef-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-classdef-trailing-comment-runs-collapsed]
   [fixture: block/shapes/entity-other-character-runs-collapsed]
   [fixture: block/shapes/entity-named-other-character-runs-collapsed]
   [fixture: block/shapes/entity-without-semicolon-runs-collapsed]
@@ -3928,11 +3943,17 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]
   [fixture: treemap/names/escaped-classdef-runs-collapsed]
   [fixture: treemap/names/entity-classdef-runs-collapsed]
+  [corpus fixture: venn/gram-grid-backslash-style-key]
+  [corpus fixture: venn/gram-grid-entity-style-key]
 
   これら以外は数えません。
-  ラベル、クラス名、コメント、ディレクティブの中の `\` や実体は、
+  ラベル、コメント、ディレクティブの中の `\` や実体は、
   スタイルとして数えません。
   mermaid.js はコメントとディレクティブの中に文を読まず、
+  ラベルはスタイルではないからです。
+  クラス名の中の `\` も数えません。
+  クラス名に `\` を受け入れるのは flowchart と agentflow
+  図だけで（数える図のどれも、そこでは実体を受け入れません）、
   名前はスタイルではないからです。
   整形は `;` でつないだ文を別々の行に印字し、文の間で内容を移しません。
   したがって、文は書かれたときも印字したときも同じに判断され、
@@ -3943,6 +3964,8 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: flowchart/accessibility-lines/escape-and-style-joined-by-semicolon-runs-collapsed]
   [fixture: flowchart/accessibility-lines/classdef-and-escape-joined-by-semicolon-runs-collapsed]
   [fixture: flowchart/accessibility-lines/linkstyle-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-and-classdef-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-and-linkstyle-joined-by-semicolon-runs-collapsed]
   [fixture: flowchart/accessibility-lines/style-and-escape-on-other-lines-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-collapsed]
   [fixture: flowchart/accessibility-lines/escaped-classdef-name-runs-collapsed]
@@ -3952,6 +3975,9 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
   [fixture: flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
   [fixture: flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
+  [fixture: block/shapes/label-backslash-runs-collapsed]
+  [fixture: block/shapes/label-spelled-with-backslash-runs-collapsed]
+  [fixture: block/shapes/label-spelled-with-entity-runs-collapsed]
   [fixture: block/shapes/entity-in-label-runs-collapsed]
   [fixture: block/shapes/entity-in-label-with-classdef-runs-collapsed]
   [fixture: block/shapes/entity-in-comment-with-classdef-runs-collapsed]
@@ -3966,6 +3992,7 @@ railroad 図の文字列と特殊シーケンスです。
   どれもキーや値に、設定が名指す文字（英字やハイフン）を書けないからです。
 
   [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-key-directive-runs-kept]
   [fixture: block/shapes/escaped-frontmatter-runs-kept]
   [fixture: block/shapes/escaped-frontmatter-title-runs-kept]
   [fixture: block/shapes/escaped-initialize-directive-runs-kept]
@@ -3974,7 +4001,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/escaped-inline-directive-runs-kept]
   [fixture: block/shapes/escaped-apostrophe-frontmatter-runs-collapsed]
   [fixture: block/shapes/quote-only-escape-runs-collapsed]
-  [fixture: block/shapes/label-backslash-runs-collapsed]
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、

@@ -248,6 +248,13 @@ Contents:
   which are drawn the same. The unit is the value of the statement in the tree,
   read as the style sheet reads it, after the entities and the `\` are replaced
   by the characters they write.
+- A sentence that gives the range a decoder takes ("one to six hexadecimal
+  digits and one whitespace") with fixtures for the examples only: the largest
+  count (six digits), the first count over it (seven), a tab as the whitespace,
+  and a second whitespace had none.
+- A fixture of one sentence (a `\` in a label does not count) cited in the
+  paragraph of citations of the next sentence (the frontmatter and the
+  directives), so that the sentence it shows had no citation.
 
 ## 4. Reviewing a change of these documents
 

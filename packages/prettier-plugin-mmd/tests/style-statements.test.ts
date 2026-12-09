@@ -42,8 +42,9 @@ const drawnTheSame = new Set([
 
 /**
  * The statements whose styles cannot hold the word: mermaid.js rejects the
- * word spelled with a `\` or with an entity in them, alone and after another
- * style, and a quadrant chart rejects it as a property name, in any spelling.
+ * word spelled with a `\` or with an entity in their styles, so that no
+ * spelling stands there (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same).
  */
 const cannotHoldSpelling = new Set([
   "QuadrantClassDefStatement",

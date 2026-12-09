@@ -155,8 +155,8 @@ function spellsWhiteSpace(styles: string, readsEntities: boolean): boolean {
 /**
  * The text with each entity replaced by its character: `#`, the decimal digits
  * of a character or `bsol`, and `;`. An entity of another name stays as
- * written, and so does a hexadecimal color that ends a style (`fill:#333;` is
- * the character 333, which is no character of the word).
+ * written. A hexadecimal color that ends a style (`fill:#333;`) is read as the
+ * character of that number, which is no character of the word.
  */
 function decodeEntities(text: string): string {
   let decoded = ""
