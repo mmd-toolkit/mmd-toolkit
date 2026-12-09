@@ -3876,6 +3876,10 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
   [fixture: flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
   [fixture: flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
+  [fixture: block/shapes/entity-in-comment-with-classdef-runs-collapsed]
+  [fixture: block/shapes/entity-in-directive-with-classdef-runs-collapsed]
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、

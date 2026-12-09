@@ -3790,6 +3790,12 @@ These stay as written:
   flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
   [fixture:
   flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
+  [fixture: block/shapes/entity-in-comment-with-classdef-runs-collapsed]
+  [fixture: block/shapes/entity-in-directive-with-classdef-runs-collapsed]
 
 - The labels that mermaid.js draws as HTML: the nodes and the edges of a
   flowchart and an agentflow diagram, the descriptions, transitions, and notes
