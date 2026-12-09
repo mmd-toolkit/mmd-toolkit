@@ -940,15 +940,19 @@ The `:` of a description after a class spelled as a keyword stays touching it:
 
 The text of a description and of a transition label is kept as written, with its
 runs: a label that wraps draws them (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-In a state that has two or more descriptions, a run of spaces stays too: where
-`flowchart.htmlLabels` is `false`, 10.9.8 and 11.7.0 draw every space of the run
-(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: descriptions-and-labels/text-kept] [fixture:
-descriptions-and-labels/long-text-kept] [fixture:
-descriptions-and-labels/several-descriptions-runs-kept]
+descriptions-and-labels/long-text-kept]
+
+In a state that has two or more descriptions, a run of spaces stays too: where
+`flowchart.htmlLabels` is `false`, some of the versions that count draw every
+space of the run (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: descriptions-and-labels/several-descriptions-runs-kept]
 
 A description of only whitespace keeps the whitespace after its `:`: `A : `
 gives no description, while `A :` is rejected.
@@ -1431,9 +1435,9 @@ between two things (step 3 of
 description, the text after the `:`, is kept as written, except for the spaces
 and tabs at its end: mermaid.js draws the description without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-A run of spaces inside it stays: where `flowchart.htmlLabels` is `false`, 10.9.8
-and 11.7.0 draw every space of the run (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A run of spaces inside it stays: where `flowchart.htmlLabels` is `false`, some
+of the versions that count draw every space of the run (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
 out, unless a directive of the line holds a `;`, a U+2028, or a U+2029 (see
