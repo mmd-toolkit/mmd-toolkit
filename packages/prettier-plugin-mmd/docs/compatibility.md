@@ -3729,23 +3729,32 @@ These stay as written:
 
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
   (`<pre>`), and every text of a diagram that can set `white-space`. A diagram
-  can set `white-space` when it holds the word anywhere, also when a directive
-  or a `;` that the line rule ignores splits it, which a `style` or a `classDef`
-  can use to keep the runs of a label; when a line that holds `style` or
-  `classDef`, in any case and also inside another word (`linkStyle`), holds a
-  `\`, with which CSS can write any character of the word (`white\-space`), or
-  an entity (`#`, the name or the decimal digits of a character, and `;`) that
-  writes a character of the word or a `\` (`white#45;space`, `white#92;-space`,
-  `white#bsol;-space`), which 11.7.0 turns into that character in the style
-  sheet of a block diagram, where the label then draws the runs; or when its
-  frontmatter or a directive holds a `\`. mermaid.js reads the frontmatter as
-  YAML and a directive as JSON, where a `\` can write any character of a key or
-  a value (`"white\u002dspace"`), so their text does not show what they set. A
-  `\` before a quotation mark does not count: it writes the mark, is no escape,
-  or stays a `\`, and none of these is a letter or a hyphen, so it cannot write
-  a character of a key or a value that a setting names. An entity of another
-  character (`#46;`, `#hyphen;`) does not count either, and neither does the
-  number of a color that ends a style (`fill:#333;`).
+  can set `white-space` when it holds the word anywhere, in any case (CSS does
+  not tell the case of a property name), also when a directive or a `;` that the
+  line rule ignores splits it, which a `style` or a `classDef` can use to keep
+  the runs of a label; when it holds `style` or `classDef`, in any case and also
+  inside another word (`linkStyle`), and holds a `\`, with which CSS can write
+  any character of the word (`white\-space`), or an entity (`#`, the name or the
+  decimal digits of a character, and `;`) that writes a character of the word or
+  a `\` (`white#45;space`, `white#92;-space`, `white#bsol;-space`), which 11.7.0
+  turns into that character in the style sheet of a block diagram, where the
+  label then draws the runs; or when its frontmatter or a directive holds a `\`.
+  Where the `\` or the entity stands, and where `style` or `classDef` stands, is
+  not asked: formatting puts the statements that a `;` joins on lines of their
+  own, so a test of each line of the text would answer otherwise for the printed
+  text than for the written text, and the second formatting would collapse the
+  runs that the first kept. For `style`, `classDef`, the `\`, and the entity of
+  the clauses before the last, the text outside the comments and the directives
+  is asked: mermaid.js reads no statement in a comment or in a directive, and a
+  `\` in a directive counts as the last clause says. mermaid.js reads the
+  frontmatter as YAML and a directive as JSON, where a `\` can write any
+  character of a key or a value (`"white\u002dspace"`), so their text does not
+  show what they set. A `\` before a quotation mark does not count: it writes
+  the mark, is no escape, or stays a `\`, and none of these is a letter or a
+  hyphen, so it cannot write a character of a key or a value that a setting
+  names. An entity of another character (`#46;`, `#hyphen;`) does not count
+  either, and neither does the number of a color that ends a style
+  (`fill:#333;`).
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept] [fixture:
   pie/title/white-space-property-kept] [fixture:
@@ -3781,7 +3790,31 @@ These stay as written:
   block/shapes/entity-backslash-classdef-runs-kept] [fixture:
   block/shapes/entity-named-backslash-classdef-runs-kept] [fixture:
   block/shapes/entity-leading-zeros-classdef-runs-kept] [fixture:
-  block/shapes/entity-named-other-character-runs-collapsed]
+  block/shapes/entity-named-other-character-runs-collapsed] [fixture:
+  flowchart/accessibility-lines/style-and-escape-joined-by-semicolon-runs-kept]
+  [fixture:
+  flowchart/accessibility-lines/escape-and-style-joined-by-semicolon-runs-kept]
+  [fixture:
+  flowchart/accessibility-lines/classdef-and-escape-joined-by-semicolon-runs-kept]
+  [fixture:
+  flowchart/accessibility-lines/linkstyle-and-escape-joined-by-semicolon-runs-kept]
+  [fixture:
+  flowchart/accessibility-lines/style-and-escape-on-other-lines-runs-kept]
+  [fixture:
+  sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-kept]
+  [fixture: block/shapes/entity-in-label-with-classdef-runs-kept] [fixture:
+  pie/title/uppercase-white-space-property-kept] [fixture:
+  flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
+  [fixture: block/shapes/entity-in-comment-with-classdef-runs-collapsed]
+  [fixture: block/shapes/entity-in-directive-with-classdef-runs-collapsed]
 
 - The labels that mermaid.js draws as HTML: the nodes and the edges of a
   flowchart and an agentflow diagram, the descriptions, transitions, and notes

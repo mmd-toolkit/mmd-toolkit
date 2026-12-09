@@ -3823,17 +3823,26 @@ railroad 図の文字列と特殊シーケンスです。
   空白を保つ HTML タグ（`<pre>`）を始めるかもしれないからです。
   `white-space` を設定しうる図の、すべてのテキストも残します。
   `white-space` を設定しうる図とは、次のいずれかを満たす図です。
-  語をどこかに含む図。
+  語を、大文字小文字を問わず、どこかに含む図。
+  CSS はプロパティ名の大文字小文字を区別しないからです。
   ディレクティブや、行の規則が無視する `;` が語を分割していても同じです。
   `style` や `classDef` が、それを使ってラベルの連なりを保てるからです。
   `style` か `classDef` を、大文字小文字を問わず、
-  `linkStyle` のように別の語の中にあるものも含めて持つ行に、`\` か、
-  語の文字か `\` を書く実体（`#`、文字の名前か 10 進数字、`;`）がある図。
+  `linkStyle` のように別の語の中にあるものも含めて持ち、かつ `\` か、
+  語の文字か `\` を書く実体（`#`、文字の名前か 10 進数字、`;`）を持つ図。
   CSS は `\` で語のどの文字も書けます（`white\-space`）。
   実体は、11.7.0 が block 図のスタイルシートで文字にし、
   ラベルが連なりを描きます（`white#45;space`、`white#92;-space`、
   `white#bsol;-space`）。
   または、フロントマターかディレクティブに `\` がある図です。
+  `\` や実体と `style` や `classDef` が図のどこにあるかは問いません。
+  整形は `;` でつないだ文を別々の行に印字するので、テキストの行ごとに調べると、
+  書かれたテキストと印字したテキストで答えが変わり、
+  1 回目の整形が残した連なりを 2 回目の整形が詰めてしまうからです。
+  最後の条件より前の条件の `style`、`classDef`、`\`、実体は、
+  コメントとディレクティブの外のテキストで調べます。
+  mermaid.js は、コメントやディレクティブの中に文を読まず、
+  ディレクティブの `\` は最後の条件で数えるからです。
   mermaid.js はフロントマターを YAML、ディレクティブを JSON として読み、
   そこでは `\` でキーや値のどの文字も書けるので（`"white\u002dspace"`）、
   テキストから設定が分かりません。
@@ -3877,6 +3886,21 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/entity-named-backslash-classdef-runs-kept]
   [fixture: block/shapes/entity-leading-zeros-classdef-runs-kept]
   [fixture: block/shapes/entity-named-other-character-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-and-escape-joined-by-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/escape-and-style-joined-by-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/classdef-and-escape-joined-by-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/linkstyle-and-escape-joined-by-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/style-and-escape-on-other-lines-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-kept]
+  [fixture: block/shapes/entity-in-label-with-classdef-runs-kept]
+  [fixture: pie/title/uppercase-white-space-property-kept]
+  [fixture: flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
+  [fixture: block/shapes/entity-in-comment-with-classdef-runs-collapsed]
+  [fixture: block/shapes/entity-in-directive-with-classdef-runs-collapsed]
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、

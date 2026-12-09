@@ -88,7 +88,7 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * gets one space before it: its column is one more than the width of its name.
  * Whether the colons of its section are lined up is no matter to it, since the
  * space neither moves another colon nor depends on a width (docs/gantt.md, Task
- * data). The tasks that are left as written, and the charts that hold
+ * data). The tasks that are left as written, and the charts that can set
  * `white-space`, are left out as above.
  */
 export function findColonColumns(

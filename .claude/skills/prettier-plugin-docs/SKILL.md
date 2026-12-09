@@ -239,6 +239,17 @@ The wrong forms of this section are listed in
   `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;` of a line that holds `style` and `:#`, and the label is
   `style:#xy`.
+- A sentence that says that the place of a text in the diagram is not asked
+  names the text that the test leaves out (the comments and the directives for a
+  word of a statement), and has a fixture for each of them. Wrong: "where
+  `style` stands is not asked" for a test that does not look in a comment, where
+  `%% style A fill:red` and a label with a `\` draw the runs collapsed.
+- An example in a document or a changeset holds what the sentence names for it,
+  and the file is read after writing for the characters of the example: an
+  escape typed into a tool parameter is decoded before it is written. Wrong:
+  `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`,
+  where the example was written as `white\u002dspace` and the parameter turned
+  it into a hyphen.
 
 ## 4. How a sentence is backed
 
@@ -261,7 +272,10 @@ The wrong forms of this section are listed in
   that it does not name with the same gap; the line last in the text and with a
   statement after it; one space, a run of spaces, a tab, a no-break space,
   U+2028, and U+2029; a directive that holds a line break and one that holds a
-  `;`; two directives, and a comment touching the directive.
+  `;`; two directives, and a comment touching the directive. For a clause that
+  decides on a line of the written text, also the statements it names joined by
+  `;` on one line, in both orders, which formatting prints on lines of their
+  own, with the second formatting.
 - A condition that keeps a form "because the other form cannot hold it" is
   backed by running the other form, with the neighbours inside the condition
   that should not differ and those outside it that do, each checked alone.

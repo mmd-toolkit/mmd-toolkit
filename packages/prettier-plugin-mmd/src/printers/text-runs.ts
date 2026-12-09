@@ -84,34 +84,27 @@ const whiteSpaceBySource = new WeakMap<Source, boolean>()
 /**
  * Whether the diagram can give a text the CSS property `white-space`: the word
  * stands in its text, in any case, also as mermaid.js reads the text, or an
- * escape can write it, in the settings or in a line of a `style` or a
- * `classDef`, or an entity can, in such a line.
+ * escape can write it, in the settings, or anywhere in a diagram that holds
+ * `style` or `classDef`, or an entity can, in such a diagram. The unit is the
+ * diagram, not a line: formatting puts the statements that a `;` joins on lines
+ * of their own, so a test of each line would read the printed text otherwise
+ * than the written text, and the second formatting would collapse the runs that
+ * the first kept.
  */
 export function canSetWhiteSpace(source: Source): boolean {
   let can = whiteSpaceBySource.get(source)
   if (can === undefined) {
     const read = textRead(source, 0, source.text.length)
+    const lowerRead = read.toLowerCase()
     can =
       source.text.toLowerCase().includes("white-space") ||
-      read.toLowerCase().includes("white-space") ||
+      lowerRead.includes("white-space") ||
       holdsEscapeInSettings(source) ||
-      read.split("\n").some(isStyleLineWithSpelling)
+      ((lowerRead.includes("style") || lowerRead.includes("classdef")) &&
+        (holdsEscape(read) || holdsEntityOfSpelling(read)))
     whiteSpaceBySource.set(source, can)
   }
   return can
-}
-
-/**
- * Whether the line holds `style` or `classDef`, in any case, also inside another
- * word (`linkStyle`), and spells a character that its text does not show: an
- * escape, or an entity of the word `white-space` or of a `\`.
- */
-function isStyleLineWithSpelling(line: string): boolean {
-  const lower = line.toLowerCase()
-  return (
-    (lower.includes("style") || lower.includes("classdef")) &&
-    (holdsEscape(line) || holdsEntityOfSpelling(line))
-  )
 }
 
 /**
