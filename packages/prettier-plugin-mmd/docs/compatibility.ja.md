@@ -291,6 +291,7 @@ ELK の配置のパッケージのどのリリースも、
 | [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の `<< y z >>`                                                                                                                     | `<<y z>>`                                                                 | なし                                                  | 10.9.8 から 12.3.0 がテキストと形状を違って描き、12.3.0 は Db の `annotations[0]` も変わる                               | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の注釈の中の空白とタブの連なり                                                                                                     | 連なりを空白 1 つにした注釈                                               | なし                                                  | 11.7.0 と 11.17.2 は長い注釈を違う形に描き、10.9.8 は `flowchart.htmlLabels: false` で `<<inter   face>>` を違う形に描く | [fixture: class/member-lines/long-annotation-runs-kept] [fixture: class/member-lines/annotation-runs-html-labels-false-kept]                                                          |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の注釈の中の空白とタブの連なり（`themeVariables.fontSize` が 28px のとき）                                                         | 連なりを空白 1 つにした注釈                                               | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が `<< alpha  beta >>` の連なりを描く                                                    | [fixture: class/member-lines/annotation-runs-font-size-kept]                                                                                                                          |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | クラス名の `:` の後の注釈のうち mermaid.js がテキストとして描くものの中の空白とタブの連なり（`themeVariables.fontSize` が 40px のとき）  | 連なりを空白 1 つにした注釈                                               | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が `A : << inter   face >>` の連なりを描く                                               | [fixture: class/member-lines/colon-annotation-spaced-font-size-kept] [fixture: class/member-lines/colon-annotation-spaced-tabs-font-size-kept]                                        |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | `+foo(a , b) int$`                                                                                                                       | `+foo(a, b) int$`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がテキストと形状を違って描く                                                                          | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.ja.md#コメント)                                                                                                       | `classDiagram accDescr {} %% c`、空白 2 つの行、`class A`                                                                                | 空白だけの行を空行にした形                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が空行にした形を拒否する                                                                              | [fixture: class/comments/whitespace-line-after-header-comment-kept]                                                                                                                   |
 | [class](./class.ja.md#メンバーの本体)                                                                                                 | `class A { }`                                                                                                                            | `class A {}`                                                              | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 がもう一方の形を拒否する                                                                                | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
@@ -3739,12 +3740,12 @@ architecture 図のグループとサービスのラベルとアイコンのテ�
 象限チャートと radar チャートのラベル、
 下で定義する `htmlLabels` を名指せないブロック図の形のラベル、
 ブロック図のクラス名、下記の例外を除く agentflow 図の flow の題、
-ER 図の属性の型、requirement 図のクラスの並び、
-sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
-C4 図の引数のうち label、technology、type、description、
+ER 図の属性の型、requirement 図の requirement と、名前とクラスだけの文の、
+`:::` の後のクラスの並び、sequence 図のテキスト（メッセージ、ノート、ブロック、
+box、`as` の後の説明）、C4 図の引数のうち label、technology、type、description、
 Cynefin 図と ishikawa 図のリテラル、packet 図の、
-位置を 1 つだけ書いたフィールドと、両端が同じで間が空白と `-` だけの範囲で
-書いたフィールドのラベル、
+位置を 1 つだけ書いたフィールドと、
+両端が同じで間が空白と `-` だけの範囲で書いたフィールドのラベル、
 Venn 図の `set` と `union` のラベル、Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
@@ -3776,7 +3777,10 @@ railroad 図の文字列と特殊シーケンスです。
 - 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
   両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、
   architecture 図の矢印のラベル、Venn 図の `text` 文のラベル、
-  クラス名の `:` の後の注釈の行。
+  クラス名の `:` の後の注釈の行のうち、
+  mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
+  と描きます）、requirement 図の element の `:::` の後のクラスの並びと、
+  `class` 文のクラス名。
 
   [fixture: packet/label-content/range-label-runs-kept]
   [fixture: packet/label-content/range-label-tabs-kept]
@@ -3793,6 +3797,9 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: venn/labels/implicit-text-label-tabs-kept]
   [fixture: class/member-lines/colon-annotation-runs-kept]
   [fixture: class/member-lines/colon-annotation-tabs-kept]
+  [fixture: requirement/class-lists/element-classes-runs-kept]
+  [fixture: requirement/styles-and-classes/class-names-over-lines-runs-kept]
+  [fixture: requirement/styles-and-classes/class-names-strings-runs-kept]
 
 - architecture 図のグループとサービスの題の、タブだけの連続と、
   空白にはさまれたタブ。
@@ -3921,6 +3928,7 @@ railroad 図の文字列と特殊シーケンスです。
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、
   mindmap のノード、class 図の関係のラベルと本体内の注釈の行、
+  クラス名の `:` の後の注釈の行のうち mermaid.js がテキストとして描くもの、
   usecase 図のすべてのテキストです。
   最大幅に達したラベルは `white-space: break-spaces` で配置され、
   連なりを描きます。
@@ -3942,6 +3950,15 @@ railroad 図の文字列と特殊シーケンスです。
   10.9.8 は 1 行に描き、どちらも同じです。
   `flowchart.htmlLabels: false` のとき、10.9.8 は短い注釈を、
   連なりを残す SVG のテキストとして描きます。
+  クラス名の `:` の後の注釈の行のうち mermaid.js
+  がテキストとして描くもの（`A : << inter   face >>`）は、空白 2 つの連なり、
+  タブ 2 つの連なり、空白とタブと空白の連なりのそれぞれを、
+  空白 1 つの形と並べて描きました。
+  設定がないときと `themeVariables.fontSize` が 28px のときは、
+  対象にする版のすべてが、どちらの形も同じに描きます。
+  `themeVariables.fontSize` が 40px のとき、11.7.0、11.17.2、12.0.0、
+  12.3.0 は注釈を折り返し、連なりを描きます。
+  10.9.8 は 1 行に描き、どちらも同じです。
 
   [fixture: flowchart/label-inner-whitespace/inner-whitespace-kept]
   [fixture: agentflow/labels/labels-padding]
@@ -3953,6 +3970,8 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: class/member-lines/annotation-runs-font-size-kept]
   [fixture: class/member-lines/annotation-runs-html-labels-false-kept]
   [fixture: class/member-lines/annotation-tabs-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-font-size-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-tabs-font-size-kept]
 
 - state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明。
   `flowchart.htmlLabels` が `false` のとき、版の中には、
@@ -9426,9 +9445,12 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   空白 1 つのものとは別の requirement です。
   名前、値、クラスの両端の空白を落とします。
   フィールドの値の中の連なりは、
-  対象にする一部の版がテキストを折り返すと描くので残し、
-  クラスの並びの中の連なりは空白 1 つで印字します。
+  対象にする一部の版がテキストを折り返すと描くので残し、requirement と、
+  名前とクラスだけの文の、`:::` の後のクラスの並びの中の連なりは、
+  空白 1 つで印字します。
   （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
+  element の `:::` の後のクラスの並びの中と、
+  `class` 文のクラス名の中の連なりは、書かれたまま残します。
   requirement のフィールドのコロンの後を空白 1 つにし、
   引用符のない値とクラス行の末尾の空白とタブを除き、
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -9436,11 +9458,13 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
   並んで続く値に与える形です。
   Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-  クラスの並びの単語間の連なりは、空白 1 つにします。
+  requirement と、名前とクラスだけの文の、
+  `:::` の後のクラスの並びの単語間の連なりは、空白 1 つにします。
 
   [fixture: requirement/names/inner-whitespace-kept]
   [fixture: requirement/fields/value-inner-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
+  [fixture: requirement/class-lists/runs-collapsed]
 
 - 引用符のない名前や値の後ろの `#` と `%`。
   `id: 1 #c` の `#c` をコメント行に移すと、対象にするどの版でも図が変わるので、
@@ -9754,11 +9778,15 @@ mermaid.js は sankey 図を CSV として読みます。
   複数の語を含むテキストの引用符は、除くと対象にするどの版でも描画が変わるため、
   書かれたまま残します。
   `"a b"` と `a b` は同じテキストではないので、書かれたまま残します。
-  文字列の中の空白とタブの連なりは、空白 1 つで印字します。
+  文字列の中の空白とタブの連なりは書かれたまま残します。
+  例外はグラフの title で、空白 1 つで印字します。
   1 語のテキストの引用符は、
   [テキストの引用符](#テキストの引用符)に従う場合だけ変えます。
 
   [fixture: quotes/strings-runs-collapsed]
+  [fixture: quotes/axis-and-plot-titles-runs-kept]
+  [fixture: quotes/category-and-label-runs-kept]
+  [fixture: quotes/markdown-strings-runs] [fixture: quotes/strings-tabs]
   [fixture: quotes/texts-of-several-words]
   [fixture: multi-line-values/string-with-line-breaks-kept]
 

@@ -538,9 +538,15 @@ the classes of an ER diagram does: `requirement r ::: a , b {` is printed
 class-lists/shorthand]
 
 A class is a string, or an unquoted text that may hold whitespace between its
-words, which is part of the class.
+words, which is part of the class. A run of spaces and tabs inside a class,
+quoted or not, is printed as one space after the `:::` of a requirement and in a
+statement of a name and its classes: `requirement r:::a   b {` is printed
+`requirement r:::a b {`, and `s:::"c   d"` is printed `s:::"c d"`. After the
+`:::` of an element it stays as written: `element e:::a   b {` stays.
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
+[fixture: class-lists/runs-collapsed] [fixture:
+class-lists/element-classes-runs-kept]
 
 A directive between the parts stays where it is.
 
@@ -693,6 +699,13 @@ such a name on the line of the node names (see
 and the later lines stand one level deeper.
 
 [fixture: styles-and-classes/class-over-lines-kept]
+
+The class names of a `class` statement stay as written, with the runs of spaces
+and tabs inside them: a string, and an unquoted name on a line after a line
+break.
+
+[fixture: styles-and-classes/class-names-over-lines-runs-kept] [fixture:
+styles-and-classes/class-names-strings-runs-kept]
 
 A name that holds a directive is no `style-word`, since the style context
 rejects a directive inside a unit.

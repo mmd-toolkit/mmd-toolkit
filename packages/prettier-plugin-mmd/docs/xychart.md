@@ -584,19 +584,23 @@ title of a bar stays as written, since the examples write none, and so does a
 title that touches a unit other than its keyword (the `a` of `x-axis a-1 --> 2`,
 whose `-1` is the start of the range), and a text on a line that the printer
 writes as it is. Any other string and a markdown string are printed as written:
-their quotes, their text, and the line breaks inside them stay, and a run of
-spaces and tabs inside them is printed as one space (see
+their quotes, their text, the line breaks inside them, and the runs of spaces
+and tabs inside them stay. The title of a chart is the exception: a run of
+spaces and tabs inside it, in a string or in a markdown string, is printed as
+one space, as in the `title` of every other diagram type (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The empty string is read as no token by mermaid.js, but it stays, and no quotes
 are added to nothing. An empty string stands where the grammar takes one: as the
 title of a plot, as the title of an axis before data, and as the label of a
 value.
 
-[fixture: quotes/strings-runs-collapsed] [fixture: quotes/titles-in-quotes]
-[fixture: quotes/categories-without-quotes] [fixture:
-quotes/categories-that-need-quotes] [fixture: quotes/texts-of-several-words]
-[fixture: quotes/bar-titles-as-written] [fixture:
-quotes/texts-on-a-kept-line-as-written] [fixture:
+[fixture: quotes/strings-runs-collapsed] [fixture:
+quotes/axis-and-plot-titles-runs-kept] [fixture:
+quotes/category-and-label-runs-kept] [fixture: quotes/markdown-strings-runs]
+[fixture: quotes/strings-tabs] [fixture: quotes/titles-in-quotes] [fixture:
+quotes/categories-without-quotes] [fixture: quotes/categories-that-need-quotes]
+[fixture: quotes/texts-of-several-words] [fixture: quotes/bar-titles-as-written]
+[fixture: quotes/texts-on-a-kept-line-as-written] [fixture:
 text-units/hyphen-and-number-touching-kept] [fixture:
 quotes/keywords-and-markup-in-strings] [fixture:
 quotes/comment-mark-in-a-string] [fixture:

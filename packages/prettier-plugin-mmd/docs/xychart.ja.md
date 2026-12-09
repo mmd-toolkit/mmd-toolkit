@@ -626,16 +626,23 @@ bar の title は、文書の例にないので書かれたまま残します。
 `x-axis a-1 --> 2` の `a` がその例で、`-1` が範囲の始まりです。
 整形器がそのまま残す行のテキストも、書かれたまま残します。
 それ以外の文字列とマークダウン文字列は、書かれたままに印字します。
-引用符、テキスト、中の改行を残し、
-中の空白とタブの連なりは空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+引用符、テキスト、中の改行、中の空白とタブの連なりを残します。
+例外はグラフの title です。
+文字列でもマークダウン文字列でも、中の空白とタブの連なりは、
+ほかの図種の `title` と同じく、空白 1 つにして印字します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 空の文字列は、mermaid.js にとってはトークンのないものですが、残し、
 何もない所に引用符は足しません。
 空の文字列は、文法が受け入れる位置にだけ置かれます。
 プロットの title、データの前の軸の title、値のラベルです。
 
-[fixture: quotes/strings-runs-collapsed] [fixture: quotes/titles-in-quotes]
-[fixture: quotes/categories-without-quotes]
+[fixture: quotes/strings-runs-collapsed]
+[fixture: quotes/axis-and-plot-titles-runs-kept]
+[fixture: quotes/category-and-label-runs-kept]
+[fixture: quotes/markdown-strings-runs] [fixture: quotes/strings-tabs]
+[fixture: quotes/titles-in-quotes] [fixture: quotes/categories-without-quotes]
 [fixture: quotes/categories-that-need-quotes]
 [fixture: quotes/texts-of-several-words] [fixture: quotes/bar-titles-as-written]
 [fixture: quotes/texts-on-a-kept-line-as-written]

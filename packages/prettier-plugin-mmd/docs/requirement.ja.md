@@ -556,8 +556,16 @@ ER 図のクラスの間の `,` と同じく、前のクラスに接して、
 
 クラスは、文字列か、語の間に空白を持てる引用符のない文字列です。
 その空白はクラスの一部です。
+クラスの中の空白とタブの連なりは、引用符があってもなくても、
+requirement の `:::` の後と、名前とクラスだけの文で、空白 1 つにして印字します。
+`requirement r:::a   b {` は `requirement r:::a b {` と、
+`s:::"c   d"` は `s:::"c d"` と印字します。
+element の `:::` の後では書かれたまま残します。
+`element e:::a   b {` はそのままです。
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
+[fixture: class-lists/runs-collapsed]
+[fixture: class-lists/element-classes-runs-kept]
 
 各部の間のディレクティブは、その場に残します。
 
@@ -725,6 +733,12 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 続きの行は 1 段深く置きます。
 
 [fixture: styles-and-classes/class-over-lines-kept]
+
+`class` 文のクラス名は、中の空白とタブの連なりも含めて、書かれたまま残します。
+文字列と、改行の後の行の引用符のない名前が対象です。
+
+[fixture: styles-and-classes/class-names-over-lines-runs-kept]
+[fixture: styles-and-classes/class-names-strings-runs-kept]
 
 ディレクティブを含む名前は `style-word` ではありません。
 style の文脈では、単位の中のディレクティブを拒否するからです。

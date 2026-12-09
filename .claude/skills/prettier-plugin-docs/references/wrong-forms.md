@@ -152,6 +152,18 @@ Contents:
   second formatting printed `0: "a b"`. A sentence that names a form by how it
   is written also says what the form is printed as, when the printer rewrites
   it.
+- "A run of spaces and tabs in a string is printed as one space", stated for
+  every string of an xychart (in the quotes section of its document and in the
+  compatibility document), where the formatter prints one space only in the
+  title of a chart; the title of a bar or a line, the title of an axis, a
+  category, and the label of a value stay as written. A sentence about a group
+  of places names the places that the printer changes, and the places it leaves.
+- "A run inside a class list is printed as one space", and "Runs between words
+  of a class list become one space", stated for every class list of a
+  requirement diagram, where the formatter prints one space only after the `:::`
+  of a requirement and in a statement of a name and its classes; the list after
+  the `:::` of an element, and the names of a `class` statement (a string, or an
+  unquoted name on a line after a line break), stay as written.
 
 ## 3. How a sentence is backed
 
