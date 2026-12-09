@@ -21,17 +21,32 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
    the rules' comments point to still match the new version.
 6. Compute the versions that count for each diagram type again (the table in
    `docs/compatibility.md`, Versions of mermaid.js that count) and go through
-   the table Forms kept for versions of mermaid.js that count, row by row. For a
-   diagram type added during the period, its first minor version replaces the
-   smallest minor version of its major version for that diagram type only. A
-   rule none of whose named versions counts any longer for its diagram type is
-   taken out, and the form that the rules of `docs/printed-form.md` give is
-   printed; the published output changes, so a changeset goes with it. Write
-   only the versions that still count for each diagram type into the rows that
-   stay, and add a row, in the same change, for each new kind that the drawings
-   of the new versions show. Then go through the records of the drawings that
-   the sentences of the rules documents point to, each of which names the
-   versions that its text was drawn in: a record that lacks a version that
-   counts now is drawn again in that version before its names change, and where
-   that version draws the two forms differently, the form is kept as written and
-   gets a row.
+   the table Forms kept for versions of mermaid.js that count, row by row, one
+   diagram type of the row at a time. For a diagram type added during the
+   period, its first minor version replaces the smallest minor version of its
+   major version for that diagram type only.
+   - A row that says "every version that counts" and does not name a version
+     that counts now: take the words out of the row, and change "every version
+     that counts" to "some of the versions that count" in the reason of the
+     section that the row links to. Draw nothing for this; the row is drawn in
+     that version only when it is about to be taken out, as the next point says.
+   - A diagram type none of whose named versions counts any longer: draw the two
+     forms in every version that counts for it before anything is taken out.
+     Where a version needs the form, name it and keep the row, with the reason
+     saying "some of the versions that count" or "every version that counts" as
+     the drawings show. Where none does, take the rule out: the form that the
+     rules of `docs/printed-form.md` give is printed, the reason in the section
+     that the row linked to is taken out or states the printed form, and a
+     changeset goes with it, since the published output changes. Where the rule
+     column of the row says none, the rules give no form: the form is decided as
+     section 4 of `docs/printed-form.md` says, and the row stays until it is
+     decided.
+
+   Write only the versions that still count for each diagram type into the rows
+   that stay, and add a row, in the same change, for each new kind that the
+   drawings of the new versions show. Then go through the records of the
+   drawings that the sentences of the rules documents point to, each of which
+   names the versions that its text was drawn in: a record that lacks a version
+   that counts now is drawn again in that version before its names change, and
+   where that version draws the two forms differently, the form is kept as
+   written and gets a row.

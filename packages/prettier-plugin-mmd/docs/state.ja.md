@@ -1421,7 +1421,9 @@ id が空の場合も同じです。
 木が丸ごと持つテキストは、その中を書かれたまま印字するからです。
 `note ""floating" as N` の本文は `floating` で、
 `note "  floating   text  " as N` はそのまま残します。
-mermaid.js は、その空白によらず同じテキストを読み、同じノートを描きます。
+記録した `note "  floating   text  " as N` と `note "floating text" as N`
+の対では、対象にするどの版でも、mermaid.js は同じテキストを読み、
+同じノートを描きます。
 Db と画素が同じであることを確かめました（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
