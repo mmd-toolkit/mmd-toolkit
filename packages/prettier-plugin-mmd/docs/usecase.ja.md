@@ -313,6 +313,7 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 [fixture: labels/label-backslash-kept] [fixture: labels/label-html-entities]
 [fixture: labels/div-c4-label] [fixture: labels/label-markdown-remove-kept]
 [fixture: labels/label-markdown-padding-kept]
+[test: usecase: label-markdown-padding-no-break-space]
 [test: usecase: label-unicode-padding] [fixture: labels/single-quote-option]
 [fixture: labels/empty-shape-labels]
 [corpus fixture: usecase/div-c4-inline-percent-eof]
