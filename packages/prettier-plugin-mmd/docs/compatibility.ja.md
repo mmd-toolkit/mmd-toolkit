@@ -313,9 +313,11 @@ ELK の配置のパッケージのどのリリースも、
 | [block](./block.ja.md#columns-と-space)                                                                                               | `space:2`                                                                                                                                | `space: 2`                                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 は `space: 2` を拒否する                                                                              | [fixture: block/columns-and-space/space-width-touching]                                                                                                                               |
 | [block](./block.ja.md#スタイル)                                                                                                       | `class A,B c1`                                                                                                                           | `class A, B c1`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 は class の描画が違い、12.3.0 の Db は `B` の `classes` が変わる                                      | [fixture: block/styles/class-ids-as-written]                                                                                                                                          |
 | [block](./block.ja.md#スタイル)                                                                                                       | block arrow でないノードの `style A color :red` を `style A color : red` と印字                                                          | `style A color: red`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、`color:` か `text-align:` で始まるスタイルからラベルの色と配置を取る                                | [fixture: block/styles/style-color-plain-node-kept]                                                                                                                                   |
+| [block](./block.ja.md#スタイル)                                                                                                       | `class A c   d`（クラス名の中の連なり。図の CSS が `class` 属性を読める場合）                                                            | `class A c d`                                                             | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、連なりを `class` 属性に書く                                                  | [fixture: block/styles/class-name-runs-kept-selector-contains]                                                                                                                        |
 | [requirement](./requirement.ja.md#色)                                                                                                 | 色でない語 `style r fill: #ABCDE, stroke: #ABCDEF1`                                                                                      | `style r fill: #abcde, stroke: #abcdef1`                                  | [3](./printed-form.ja.md#3-綴り)                      | 11.7.0、11.17.2、12.0.0、12.3.0 は、SVG に別のスタイルのテキストを書き、12.3.0 は Db も変える                            | [fixture: requirement/colors/words-that-are-not-colors-as-written]                                                                                                                    |
 | [requirement](./requirement.ja.md#複数行の文)                                                                                         | `a -`、空白 2 つ、改行、ディレクティブの行、`satisfies -> b`                                                                             | 空白のない `a -`                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                             | [fixture: requirement/multi-line-statements/relation-dash-space-kept]                                                                                                                 |
 | [requirement](./requirement.ja.md#スタイルとクラス)                                                                                   | `class r`、改行、`style-word` でない名前（`c d`、`c.d`、`c#d`）                                                                          | `class r c d`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                 | [fixture: requirement/styles-and-classes/class-over-lines-kept]                                                                                                                       |
+| [requirement](./requirement.ja.md#クラスの並び)                                                                                       | `requirement r:::c  d {`（クラスの中の連なり。図の CSS が `class` 属性を読める場合）                                                     | `requirement r:::c d {`                                                   | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、連なりを `class` 属性に書く（10.9.8 は `:::` を拒否する）                            | [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]                                                                                                     |
 | [sequence](./sequence.ja.md#コロン)                                                                                                   | `A->>B: `（`:` の後に空白 1 文字）                                                                                                       | `A->>B:`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、後に何もない `:` を拒否する                                                                                   | [fixture: sequence/colons/whitespace-only-text]                                                                                                                                       |
 | [sequence](./sequence.ja.md#コロン)                                                                                                   | `A->>B:%%{init: {}}%%` の後に空白 2 つ、または `:` の後にノーブレークスペース                                                            | 空白を落とした行                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、空白を落とした行を拒否する                                                                                    | [fixture: sequence/colons/directive-then-whitespace-kept]                                                                                                                             |
 | [sequence](./sequence.ja.md#矢印の前後の空白)                                                                                         | `A () ->> () B`                                                                                                                          | `A() ->> ()B`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が `()` を名前の一部として読む                                                                          | [fixture: sequence/arrow-spacing/parentheses-touching]                                                                                                                                |
@@ -509,6 +511,8 @@ ELK の配置のパッケージのどのリリースも、
 | [eventmodeling](./eventmodeling.ja.md#default-size-branches)                                                                          | 50000 単位のテキストで、第 1 列の最初の本文行の後に、2 つ内側のコメント行がある data 本文                                                | 最初の本文行を空白 2 つ下げた形                                           | なし                                                  | 12.3.0 が別のテキスト、構造、形状を描き、Db の `data` の値も違う                                                         | [fixture: eventmodeling/default-size-branches/size-at-limit-indented-comment]                                                                                                         |
 | [eventmodeling](./eventmodeling.ja.md#default-size-branches)                                                                          | 同じ形で、テキストが 49999 単位                                                                                                          | 最初の本文行を空白 2 つ下げた形                                           | なし                                                  | 12.3.0 が別のテキスト、構造、形状を描き、Db の `data` の値も違う                                                         | [fixture: eventmodeling/default-size-branches/size-below-planned-crossing-indented-comment]                                                                                           |
 | [mindmap](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)                                                                    | 長いノードのテキストの中の空白の連なり                                                                                                   | 空白 1 つのテキスト                                                       | なし                                                  | 11.17.2、12.0.0、12.3.0 が、空白 1 つの形を違う形に描く                                                                  | [fixture: mindmap/node-text/long-text-run-kept]                                                                                                                                       |
+| [mindmap](./mindmap.ja.md#飾り行)                                                                                                     | `:::   c d   `（両端に空白とタブのある class。図の CSS が `class` 属性を読める場合）                                                     | `:::c d`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、両端の空白とタブも `class` 属性に書く                                        | [fixture: mindmap/decorations/class-padding-kept-where-css-reads-class] [fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]                                         |
+| [mindmap](./mindmap.ja.md#飾り行)                                                                                                     | `::icon(   c d   )`（両端に空白とタブのあるアイコン。図の CSS が `class` 属性を読める場合）                                              | `::icon(c d)`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、両端の空白とタブも、アイコンの要素の `class` 属性に書く                                             | [fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]                                           |
 
 ## mermaid.js と違って読む入力
 
@@ -3792,6 +3796,14 @@ railroad 図の文字列と特殊シーケンスです。
 
   [fixture: pie/directives-and-semicolons/global-value]
 
+- block 図のクラス名と requirement 図のクラス。
+  図の CSS が `class` 属性の値を読める場合です。
+  詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+  を参照してください。
+
+  [fixture: block/styles/class-name-runs-kept-selector-contains]
+  [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
+
 - `<` を含むテキスト。
   空白を保つ HTML タグ（`<pre>`）を始めるかもしれないからです。
   どこかに `white-space` を含む図の、すべてのテキストも残します。
@@ -4678,7 +4690,11 @@ Chromium のアクセシビリティツリーで、`desc` が与えるアクセ�
 ブロック図と requirement 図のクラスの並び（`class="node c   d"`）と、
 sequence 図の色の引数（`fill="rgb(1,   2, 3)"`）だけは、
 SVG の 1 つの属性のテキストが異なります。
-ブラウザーは `class` 属性を語として読み、CSS の色の引数の空白を無視します。
+ブラウザーは `class` 属性を語として読みますが、
+図の CSS に値の全体を比べるセレクターがある場合は別です。
+詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+を参照してください。
+CSS の色の引数の空白は無視します。
 これは、AGENTS.md が比べない CSS の宣言の周りの空白と同じです。
 `class A c   d` と `class A c d`、
 `class   A , B   c1` と `class A , B c1` の 2 つのテキストは、
@@ -4791,6 +4807,10 @@ Prettier は、角括弧と丸括弧の内側に余白を置きません。
 `::icon()` が対象にするどの版でも `::icon( )` と違う SVG を描くので、
 空白 1 つで印字します。
 空白とタブだけの class は、`:::` と空白 1 つで印字します。
+アイコンと class は、図の CSS が `class` 属性の値を読める場合は例外で、
+両端の空白とタブも含めて、書かれたまま残します。
+詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+を参照してください。
 
 [fixture: mindmap/node-text/directives-end-blanks-dropped]
 [fixture: kanban/trailing-whitespace/directives-end-blanks-dropped]
@@ -4800,15 +4820,22 @@ Prettier は、角括弧と丸括弧の内側に余白を置きません。
 [fixture: mindmap/decorations/padding-in-icon-and-class-dropped]
 [fixture: mindmap/shapes/padding-kept-where-drawn-differently]
 [fixture: mindmap/decorations/blank-icon-and-class-one-space]
+[fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]
+[fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]
 [fixture: mindmap/node-text/inner-whitespace-kept]
 [fixture: mindmap/node-text/long-text-run-kept]
 
 mermaid.js はテキストを Db（`nodeId`、`descr`、`icon`、`class`）に残すので、
 印字したテキストの Db は、書かれたテキストの Db と違いますが、
-同じノードを描きます。
+図の CSS が `class` 属性を読める場合を除いて、同じノードを描きます。
 ノードと形のテキストは markdown のラベルに、アイコンはノードのアイコンに、
 class は要素の class の並びに入り、
 ブラウザーはその並びを空白で区切って読みます。
+ただし、値の全体を比べるセレクターは別です。
+詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+を参照してください。
 ノードの id は描かれません。
 （[`flattenNodes`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts#L224-L309)）。
 各場合の両方のテキストを mermaid.js 12.3.0 で Chromium に描き、画素が同じで、
@@ -4851,6 +4878,156 @@ SVG のほかの部分は同じでした。
 ほかの違いは、文字列になったテキストも含めて失敗とします。
 固定している mermaid.js の版を上げるときは、各場合の両方のテキストを描き直し、
 SVG と画素を比べてから、例外を残します。
+
+## CSS が読めるクラスのテキスト
+
+mermaid.js は、クラスのテキストを、中の空白とタブの連なりも含めて、
+書かれたまま図の要素の `class` 属性に書きます。
+セレクターが属性を語として読む場合、ブラウザーは語として読みます。
+`.c`、`[class~="c"]`、`[class]` は、
+`c   d` でも `c d` でも同じ要素に一致します。
+値の全体か一部を比べる属性セレクターは、文字をそのまま読みます。
+`[class*="c d"]` は、属性が `c d` の要素に一致し、
+`c   d` の要素には一致しません。
+比べる演算子は `=`、`|=`、`^=`、`$=`、`*=` です。
+このようなセレクターが CSS にある図は、2 つのテキストで違って描かれます。
+そのため、連なりを空白 1 つで印字する節は、その図には当てはまりません。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+と [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
+を参照してください。
+
+次のテキストが、次の版で属性に入ります。
+各版が書いた属性は、SVG から読みました。
+
+- block 図の `class` 文のクラス名。
+  10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 のすべてで入ります。
+  ノードの属性は、10.9.8 と 11.7.0 では `node default c   d flowchart-label`、
+  ほかの版では `node c   d flowchart-label ` です。
+  名前の両端の空白とタブは書かれません。
+- requirement 図の `:::` の後のクラス。
+  素の一覧でも、文字列でも、名前とクラスだけの文でも、11.7.0、11.17.2、12.0.0、
+  12.3.0 で入ります（10.9.8 は `:::` を拒否します）。
+  属性は `node default c   d ` です。
+  両端の空白とタブは書かれません。
+- mindmap のノードの class。
+  どの版でも、両端の空白とタブも含めて入ります。
+  `:::   c d   ` は、
+  10.9.8 と 11.7.0 では `   c d    mindmap-node section--1 section-root`、
+  11.17.2、12.0.0、
+  12.3.0 では `node mindmap-node section-root section--1    c d    `
+  になります。
+- mindmap のノードのアイコン。
+  10.9.8 と 11.7.0 が、両端の空白とタブも含めて、
+  アイコンの要素の `class` 属性に書きます（`::icon(   c d   )` は
+  `node-icon--1    c d   `）。
+  11.17.2、12.0.0、12.3.0 は、アイコンのテキストを属性に書きません。
+
+mindmap のノードのテキストと形のテキスト、kanban のカードの class とアイコンは、
+両端の空白とタブを除いても同じに描かれました。
+それぞれ、値の全体を比べる CSS を付けて、
+対象にするどの版でも両方のテキストを描き、SVG も画素も同じでした。
+kanban のカードの class とアイコンは、
+どちらも mermaid.js が描く SVG のどこにも現れません（11.7.0 から 12.3.0。
+10.9.8 は `kanban` を描きません）。
+
+[fixture: block/styles/class-name-runs-kept-selector-contains]
+[fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-classes-kept-where-css-reads-class]
+[fixture: requirement/class-lists/shorthand-classes-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/node-text-padding-dropped-where-css-reads-class]
+[fixture: kanban/icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+
+CSS は、設定 `themeCSS` を通して描画に届きます。
+`themeCSS` は、フロントマターでは `config: themeCSS`、
+ディレクティブでは `init: themeCSS` として書きます。
+mermaid.js は、ディレクティブをテキストのどこにあっても読みます。
+コメント行の中でも、ヘッダーと最初の文の間でも同じです。
+ラベルの中の `<style>` 要素と設定 `fontFamily` （block 図、requirement 図、
+mindmap）、`themeVariables` のフォントファミリー（block 図）、
+値が規則を閉じて次の規則を開く `classDef` と `style`
+の文（`fill:red}[class*="c d"] * {`、block 図）に、
+それぞれこのようなセレクターを書いて試しました。
+対象にするどの版でも、テキストを受け付ける限り両方のテキストを描き、
+SVG も画素も 2 つのテキストで同じでした。
+mermaid.js を使う側の設定のうち、テキストの外にあるものは読みません。
+
+上のクラスのテキストは、フロントマターかディレクティブに、
+`class` の値を比べる属性セレクターがあれば、書かれたまま残します。
+属性セレクターは、`[`、大文字小文字を問わない名前 `class`、演算子 `=`、`|=`、
+`^=`、`$=`、`*=` のどれかからなります。
+これらの間に、CSS の空白とコメントがあってもかまいません。
+名前の前に、名前空間の接頭辞 `*|` か `|` があってもかまいません。
+セレクターは、設定のテキストを書かれたまま読んで探します。
+答えは図ごとに 1 つです。
+CSS は図全体に適用されるので、
+上の種類のクラスのテキストはすべて書かれたまま残し、
+セレクターが一致しないものも残します。
+
+[fixture: block/styles/class-name-runs-kept-selector-contains]
+[fixture: block/styles/class-name-runs-kept-selector-equals]
+[fixture: block/styles/class-name-runs-kept-selector-prefix]
+[fixture: block/styles/class-name-runs-kept-selector-suffix]
+[fixture: block/styles/class-name-runs-kept-selector-hyphen]
+[fixture: block/styles/class-name-runs-kept-selector-upper-case]
+[fixture: block/styles/class-name-runs-kept-selector-blanks]
+[fixture: block/styles/class-name-runs-kept-selector-comment]
+[fixture: block/styles/class-name-runs-kept-selector-namespace]
+[fixture: block/styles/class-name-runs-kept-selector-empty-namespace]
+[fixture: block/styles/class-name-runs-kept-selector-in-frontmatter]
+[fixture: block/styles/class-name-runs-kept-selector-after-header]
+[fixture: block/styles/class-name-runs-kept-selector-in-comment-line]
+[fixture: block/styles/class-name-runs-kept-selector-reads-another-text]
+
+設定の中のエスケープは、テキストに現れないセレクターを書けます。
+ディレクティブの JSON の `\u005b` とフロントマターの YAML の `\x5b` は `[`
+を書き、CSS の `\5b ` も同じです。
+整形はエスケープを解読しないので、フロントマターかディレクティブに、
+引用符の前にない `\` があれば、クラスのテキストを書かれたまま残します。
+
+[fixture: block/styles/class-name-runs-kept-escape-in-directive]
+[fixture: block/styles/class-name-runs-kept-escape-in-frontmatter]
+
+次のものは連なりを残しません。
+印字した形は、書かれた形と、対象にするどの版でも同じに描かれました。
+語を読むセレクター（`[class~="c"]`）、
+属性があることだけを読むセレクター（`[class]`）、クラスセレクター（`.c`）、
+ほかの属性のセレクター（`[data-class*="c d"]`）、
+名前付きの名前空間のセレクター（`[svg|class*="c d"]`）、設定の外、
+つまりラベルやコメント行に書かれたセレクターです。
+
+[fixture: block/styles/class-name-runs-collapsed-selector-words]
+[fixture: block/styles/class-name-runs-collapsed-selector-presence]
+[fixture: block/styles/class-name-runs-collapsed-class-selector]
+[fixture: block/styles/class-name-runs-collapsed-selector-other-attribute]
+[fixture: block/styles/class-name-runs-collapsed-selector-named-namespace]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-label]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-comment]
+
+クラスのテキストを書かれたまま残すとき、印字したテキストの Db は、
+書かれたテキストの Db と同じです。
+block 図と requirement 図のクラスの両端の空白とタブは、
+それを持つ属性がないので、そのときも落とします。
+アイコンの閉じ括弧の後ろの空白と、mindmap のノードのテキストの余白も、
+同じように落とします。
+
+[fixture: block/styles/class-name-ends-dropped-where-runs-kept]
+[fixture: block/styles/class-name-with-a-comma-runs-kept]
+[fixture: requirement/class-lists/class-padding-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]
+[fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]
+[fixture: mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
+
+各場合の両方のテキストを、フィクスチャーにある CSS を付けて、10.9.8、11.7.0、
+11.17.2、12.0.0、12.3.0（12.x は両方のレイアウト）で、Chromium に描きました。
+SVG は `class` 属性が違い、連なりを残す場合は画素も違い、
+残さない場合は画素が同じでした。
+アイコンのテキストを属性に書かない 11.17.2、12.0.0、12.3.0 では、
+アイコンの 2 つのテキストが同じに描かれました。
+固定している mermaid.js の版を上げるときは、
+各種類の両方のテキストを描き直します。
 
 ## 同じに描かれるラベル
 
@@ -9671,11 +9848,15 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: shapes/block-arrow-directions-whitespace-kept]
 
 - `class` の空白。
-  id とクラス名の空白です。
+  id の空白と、図の CSS が `class` 属性の値を読める場合のクラス名の空白です。
+  詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+  を参照してください。
 
   [fixture: styles/class-ids-as-written]
   [fixture: styles/class-name-runs-collapsed]
   [fixture: styles/class-name-with-a-comma-runs-collapsed]
+  [fixture: styles/class-name-runs-kept-selector-contains]
+  [fixture: styles/class-name-with-a-comma-runs-kept]
 
 - `%%` で始まる文。
   ノードの後の `%%x` を別の行へ移すと、対象にするどの版でも図が変わるので、

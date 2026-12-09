@@ -12,6 +12,7 @@ import type {
 import type { Doc } from "prettier"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
+import { canReadClassAttribute } from "./class-attribute.ts"
 import type { TextEdit } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -27,6 +28,7 @@ import {
   c4ArgumentFields,
   c4NamedTextFields,
   c4TextFields,
+  classAttributeSlots,
   textSlots,
 } from "./text-slots.ts"
 
@@ -494,18 +496,22 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
   }
   const fields = textSlots[node.type] ?? []
   const blankFields = blankTextSlots[node.type] ?? []
+  const classFields = classAttributeSlots[node.type] ?? []
   for (const key of visitorKeys[node.type]) {
     const value = (node as unknown as Record<string, unknown>)[key]
     for (const child of Array.isArray(value) ? value : [value]) {
       if (child === null || child === undefined) continue
       const item = child as Node
-      if (fields.includes(key))
+      // A class text that the CSS of the diagram can read is no text of the
+      // slots: it stays as written.
+      const read = classFields.includes(key) && canReadClassAttribute(source)
+      if (!read && fields.includes(key))
         found.push({
           range: item.range,
           blank: false,
           label: item.type === "ArchitectureLabel",
         })
-      else if (blankFields.includes(key))
+      else if (!read && blankFields.includes(key))
         found.push({ range: item.range, blank: true })
       collectTexts(source, item, found)
     }

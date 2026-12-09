@@ -283,6 +283,13 @@ The wrong forms of this section are listed in
   count and an SVG verdict that disagree are resolved before either is written.
   A helper that builds the Db from the tree follows the printer, and shows
   nothing of the drawing.
+- The runs that a comparison normalizes are those of the text that the kind of
+  exception names, and no other. A value that CSS can read whole (the `class`
+  attribute of an element, which a selector such as `[class*="c d"]` compares
+  character by character) is compared as it is, and a form that changes it is
+  drawn with a rule that reads it, in each version and layout. Wrong: a class
+  name `c   d` printed `c d` because the comparison collapsed the runs in the
+  `class` attribute before it compared the SVG.
 - The tool that draws gives each call of `initialize()` a copy of its options
   (`structuredClone`): 10.9.8 writes `themeVariables` into the object that it is
   given, and a theme that the text sets then has no effect. A "same" between two

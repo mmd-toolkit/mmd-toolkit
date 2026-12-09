@@ -543,6 +543,23 @@ ER 図のクラスの間の `,` と同じく、前のクラスに接して、
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
 
+クラスの中の空白とタブの連なりは、mermaid.js が連なりなしで描く場合は、
+空白 1 つにして印字します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+図の CSS が `class` 属性の値を読める場合は、
+mermaid.js が連なりを属性に書くので、書かれたまま残します。
+詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
+クラスの両端の空白とタブは、どの場合でも落とします。
+
+[fixture: class-lists/classes-with-spaces-kept-where-css-reads-class]
+[fixture: class-lists/string-classes-kept-where-css-reads-class]
+[fixture: class-lists/shorthand-classes-kept-where-css-reads-class]
+[fixture: class-lists/class-padding-dropped-where-css-reads-class]
+
 各部の間のディレクティブは、その場に残します。
 
 [fixture: class-lists/directive-between-parts]

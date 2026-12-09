@@ -292,9 +292,11 @@ The table also names the pinned version where it needs the kept form.
 | [block](./block.md#columns-and-space)                                                                                                           | `space:2`                                                                                                                                                                    | `space: 2`                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 reject `space: 2`                                                                                                         | [fixture: block/columns-and-space/space-width-touching]                                                                                                                               |
 | [block](./block.md#styles)                                                                                                                      | `class A,B c1`                                                                                                                                                               | `class A, B c1`                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different classes; 12.3.0 changes `B`'s `classes` in the Db                                                          | [fixture: block/styles/class-ids-as-written]                                                                                                                                          |
 | [block](./block.md#styles)                                                                                                                      | `style A color :red` on a node that is no block arrow, printed `style A color : red`                                                                                         | `style A color: red`                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 take the label colour and alignment from a style that starts with `color:` or `text-align:`                              | [fixture: block/styles/style-color-plain-node-kept]                                                                                                                                   |
+| [block](./block.md#styles)                                                                                                                      | `class A c   d`, a run in the class name, where the CSS reads the `class` attribute                                                                                          | `class A c d`                                                                    | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 write the run into the `class` attribute                                                        | [fixture: block/styles/class-name-runs-kept-selector-contains]                                                                                                                        |
 | [requirement](./requirement.md#colors)                                                                                                          | `style r fill: #ABCDE, stroke: #ABCDEF1`, words that are no color                                                                                                            | `style r fill: #abcde, stroke: #abcdef1`                                         | [3](./printed-form.md#3-a-spelling)                                  | 11.7.0, 11.17.2, 12.0.0, 12.3.0 write another style text in the SVG; 12.3.0 changes the Db                                                 | [fixture: requirement/colors/words-that-are-not-colors-as-written]                                                                                                                    |
 | [requirement](./requirement.md#multi-line-statements)                                                                                           | `a -`, two spaces, a line break, a directive line, and `satisfies -> b`                                                                                                      | `a -` without the spaces                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                           | [fixture: requirement/multi-line-statements/relation-dash-space-kept]                                                                                                                 |
 | [requirement](./requirement.md#styles-and-classes)                                                                                              | `class r`, a line break, and a name that is no `style-word` (`c d`, `c.d`, `c#d`)                                                                                            | `class r c d`                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                   | [fixture: requirement/styles-and-classes/class-over-lines-kept]                                                                                                                       |
+| [requirement](./requirement.md#class-lists)                                                                                                     | `requirement r:::c  d {`, a run in a class, where the CSS reads the `class` attribute                                                                                        | `requirement r:::c d {`                                                          | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 write the run into the `class` attribute; 10.9.8 rejects the `:::`                                      | [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]                                                                                                     |
 | [sequence](./sequence.md#colons)                                                                                                                | `A->>B: ` (one whitespace character after the `:`)                                                                                                                           | `A->>B:`                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 rejects a `:` with nothing after it                                                                                                 | [fixture: sequence/colons/whitespace-only-text]                                                                                                                                       |
 | [sequence](./sequence.md#colons)                                                                                                                | `A->>B:%%{init: {}}%%` and two spaces, or a no-break space after the `:`                                                                                                     | the line without the whitespace                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 rejects the line without the whitespace                                                                                             | [fixture: sequence/colons/directive-then-whitespace-kept]                                                                                                                             |
 | [sequence](./sequence.md#arrow-spacing)                                                                                                         | `A () ->> () B`                                                                                                                                                              | `A() ->> ()B`                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 read `()` as part of a name                                                                                              | [fixture: sequence/arrow-spacing/parentheses-touching]                                                                                                                                |
@@ -488,6 +490,8 @@ The table also names the pinned version where it needs the kept form.
 | [use case](./usecase.md#quotes)                                                                                                                 | `icon:"fa:user"`                                                                                                                                                             | `icon:fa:user`                                                                   | [3](./printed-form.md#3-a-spelling)                                  | 12.0.0 and 12.3.0 reject the other form                                                                                                    | [fixture: usecase/quotes/metadata]                                                                                                                                                    |
 | [use case](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)                                                                 | `accTitle: T`, two spaces, and `%%{init: {`, a U+2028 or a U+2029, and `}}%%`                                                                                                | the same with one space before the directive                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 12.0.0 and 12.3.0 draw the title `T  }}%%` with the two spaces, and `T }}%%` with one                                                      | [test: the accTitle: of a use case diagram with a directive that holds a line break or a semicolon]                                                                                   |
 | [mindmap](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                                                                             | a run of spaces in a long node text                                                                                                                                          | the text with one space                                                          | none                                                                 | 11.17.2, 12.0.0 and 12.3.0 draw the form with one space differently                                                                        | [fixture: mindmap/node-text/long-text-run-kept]                                                                                                                                       |
+| [mindmap](./mindmap.md#decorations)                                                                                                             | `:::   c d   `, a class with spaces and tabs at its ends, where the CSS reads the `class` attribute                                                                          | `:::c d`                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 write the class with the spaces and tabs at its ends into the `class` attribute                 | [fixture: mindmap/decorations/class-padding-kept-where-css-reads-class] [fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]                                         |
+| [mindmap](./mindmap.md#decorations)                                                                                                             | `::icon(   c d   )`, an icon with spaces and tabs at its ends, where the CSS reads the `class` attribute                                                                     | `::icon(c d)`                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 write the icon with the spaces and tabs at its ends into the `class` attribute of its element                            | [fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]                                           |
 
 ## Inputs read differently from mermaid.js
 
@@ -3702,6 +3706,13 @@ These stay as written:
 
   [fixture: pie/directives-and-semicolons/global-value]
 
+- The class name of a block diagram and the classes of a requirement diagram,
+  where the CSS of the diagram can read the value of a `class` attribute (see
+  [Class texts that CSS can read](#class-texts-that-css-can-read)).
+
+  [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+  requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
+
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
   (`<pre>`), and every text of a diagram that holds `white-space` anywhere, also
   when a directive or a `;` that the line rule ignores splits the word, which a
@@ -4742,13 +4753,15 @@ same for both texts in the accessibility tree of Chromium. The SVG differs in
 the text of one attribute only for the class list of a block diagram and a
 requirement diagram (`class="node c   d"`) and for the arguments of a color of a
 sequence diagram (`fill="rgb(1,   2, 3)"`): the browser reads the `class`
-attribute as words and ignores whitespace in the arguments of a CSS color, like
-the whitespace around a CSS declaration, which AGENTS.md does not compare. The
-two texts of `class A c   d` and `class A c d`, and of `class   A , B   c1` and
-`class A , B c1`, were also drawn with 10.9.8, 11.7.0, 11.17.2, and 12.0.0,
-which count for a block diagram together with 12.3.0: in each of the five
-versions the SVG was the same except for the whitespace of the `class`
-attribute.
+attribute as words, except for a selector of the CSS of the diagram that
+compares the whole value (see
+[Class texts that CSS can read](#class-texts-that-css-can-read)), and ignores
+whitespace in the arguments of a CSS color, like the whitespace around a CSS
+declaration, which AGENTS.md does not compare. The two texts of `class A c   d`
+and `class A c d`, and of `class   A , B   c1` and `class A , B c1`, were also
+drawn with 10.9.8, 11.7.0, 11.17.2, and 12.0.0, which count for a block diagram
+together with 12.3.0: in each of the five versions the SVG was the same except
+for the whitespace of the `class` attribute.
 
 [fixture: block/styles/class-name-runs-collapsed] [fixture:
 requirement/class-lists/classes-with-spaces] [fixture:
@@ -4845,7 +4858,10 @@ The text of a shape of nothing but spaces and tabs is printed as one space,
 since every version that counts rejects an empty shape text (`a[]`), and so is
 an icon, since `::icon()` draws another SVG than `::icon( )` in every version
 that counts. A class of nothing but spaces and tabs is printed `:::` and one
-space.
+space. The icon and the class are the exception where the CSS of the diagram can
+read the value of a `class` attribute: they stay as written, with the spaces and
+tabs at their ends (see
+[Class texts that CSS can read](#class-texts-that-css-can-read)).
 
 [fixture: mindmap/node-text/directives-end-blanks-dropped] [fixture:
 kanban/trailing-whitespace/directives-end-blanks-dropped] [fixture:
@@ -4855,15 +4871,22 @@ mindmap/shapes/inner-padding-dropped] [fixture:
 mindmap/decorations/padding-in-icon-and-class-dropped] [fixture:
 mindmap/shapes/padding-kept-where-drawn-differently] [fixture:
 mindmap/decorations/blank-icon-and-class-one-space] [fixture:
+mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture:
+mindmap/decorations/class-padding-kept-where-css-reads-class] [fixture:
+mindmap/decorations/blank-icon-kept-where-css-reads-class] [fixture:
+mindmap/decorations/blank-class-kept-where-css-reads-class] [fixture:
 mindmap/node-text/inner-whitespace-kept] [fixture:
 mindmap/node-text/long-text-run-kept]
 
 mermaid.js keeps the texts in the Db (`nodeId`, `descr`, `icon`, and `class`),
 so the Db of the printed text differs from the Db of the written text, but it
-draws the same node. The text of a node and of its shape go into a markdown
-label, the icon into the icon of the node, and the class into the list of
-classes of its element, which the browser reads whitespace-separated; the id of
-a node is not drawn
+draws the same node, unless the CSS of the diagram reads the class attribute.
+The text of a node and of its shape go into a markdown label, the icon into the
+icon of the node, and the class into the list of classes of its element, which
+the browser reads whitespace-separated, except for a selector that compares the
+whole value (see
+[Class texts that CSS can read](#class-texts-that-css-can-read)); the id of a
+node is not drawn
 ([`flattenNodes`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts#L224-L309)).
 Both texts of each case were drawn with mermaid.js 12.3.0 in Chromium, and the
 pixels were the same, and so was the SVG, without the generated ids and the
@@ -4899,6 +4922,141 @@ by the spaces and tabs at its ends takes the written text, and any other
 difference, among them a text that became a string, fails. When the pinned
 mermaid.js is updated, draw both texts of each case again and compare the SVG
 and the pixels before the exception stays.
+
+## Class texts that CSS can read
+
+mermaid.js writes the text of a class into the `class` attribute of an element
+of the figure as it is written, with the runs of spaces and tabs in it. The
+browser reads the attribute as words where a selector reads it as words: `.c`,
+`[class~="c"]`, and `[class]` match the same elements for `c   d` and for `c d`.
+An attribute selector that compares the whole value or a part of it reads the
+characters: `[class*="c d"]` matches an element whose attribute holds `c d` and
+not one that holds `c   d`. The operators that compare are `=`, `|=`, `^=`,
+`$=`, and `*=`. A diagram whose CSS holds such a selector is drawn differently
+for the two texts, so the sections that print a run as one space do not apply to
+it
+([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+[Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
+
+These texts reach the attribute, in these versions (the attribute that each
+version wrote was read from the SVG):
+
+- The class name of a `class` statement of a block diagram, in 10.9.8, 11.7.0,
+  11.17.2, 12.0.0, and 12.3.0. The attribute of the node is
+  `node default c   d flowchart-label` in 10.9.8 and 11.7.0, and
+  `node c   d flowchart-label ` in the others. The spaces and tabs at the ends
+  of the name are not written.
+- The classes after `:::` of a requirement diagram, whether a bare list, a
+  string, or the statement of a name and its classes, in 11.7.0, 11.17.2,
+  12.0.0, and 12.3.0 (10.9.8 rejects the `:::`). The attribute is
+  `node default c   d `. The spaces and tabs at the ends are not written.
+- The class of a mindmap node, in every version, with the spaces and tabs at
+  both its ends: `:::   c d   ` gives
+  `   c d    mindmap-node section--1 section-root` in 10.9.8 and 11.7.0, and
+  `node mindmap-node section-root section--1    c d    ` in 11.17.2, 12.0.0, and
+  12.3.0.
+- The icon of a mindmap node, in 10.9.8 and 11.7.0, which write it with the
+  spaces and tabs at both its ends into the `class` attribute of the element of
+  the icon (`node-icon--1    c d   ` for `::icon(   c d   )`). 11.17.2, 12.0.0,
+  and 12.3.0 write no text of the icon into an attribute.
+
+The text of a node and the text of its shape in a mindmap, and the class and the
+icon of a kanban card, are printed without the spaces and tabs at their ends
+also where such CSS stands: the text with them and the text without them were
+drawn with CSS that compares whole values, in every version that counts, and
+neither the SVG nor the pixels differed. Neither the class nor the icon of a
+kanban card appears anywhere in the SVG that mermaid.js draws (11.7.0 to 12.3.0;
+10.9.8 draws no `kanban` diagram).
+
+[fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-classes-kept-where-css-reads-class]
+[fixture: requirement/class-lists/shorthand-classes-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture:
+mindmap/decorations/node-text-padding-dropped-where-css-reads-class] [fixture:
+kanban/icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+
+CSS reaches the drawing through the setting `themeCSS`. It stands in the
+frontmatter, as `config: themeCSS`, or in a directive, as `init: themeCSS`, and
+mermaid.js reads a directive wherever its text holds one, also in a comment line
+and between the header and the first statement. A `<style>` element in a label
+and the setting `fontFamily` (in a block diagram, a requirement diagram, and a
+mindmap), a font family in `themeVariables` (in a block diagram), and a
+`classDef` or a `style` statement whose value closes its rule and opens another
+(`fill:red}[class*="c d"] * {`, in a block diagram) were each written with such
+a selector. Both texts were drawn in every version that counts and accepts the
+text, and neither the SVG nor the pixels differed between them. A setting of the
+host of mermaid.js, outside the text, is not read.
+
+The class texts above stay as written where the frontmatter or a directive holds
+an attribute selector that compares the value of `class`: `[`, the name `class`
+in any case, and one of the operators `=`, `|=`, `^=`, `$=`, and `*=`. Blanks
+and comments of CSS may stand between these parts, and the namespace prefix `*|`
+or `|` before the name. The selector is looked for in the text of the settings
+as it is written. The answer is one for the diagram, since the CSS applies to
+the whole figure: every class text of the kinds above stays as written, also one
+that the selector does not match.
+
+[fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+block/styles/class-name-runs-kept-selector-equals] [fixture:
+block/styles/class-name-runs-kept-selector-prefix] [fixture:
+block/styles/class-name-runs-kept-selector-suffix] [fixture:
+block/styles/class-name-runs-kept-selector-hyphen] [fixture:
+block/styles/class-name-runs-kept-selector-upper-case] [fixture:
+block/styles/class-name-runs-kept-selector-blanks] [fixture:
+block/styles/class-name-runs-kept-selector-comment] [fixture:
+block/styles/class-name-runs-kept-selector-namespace] [fixture:
+block/styles/class-name-runs-kept-selector-empty-namespace] [fixture:
+block/styles/class-name-runs-kept-selector-in-frontmatter] [fixture:
+block/styles/class-name-runs-kept-selector-after-header] [fixture:
+block/styles/class-name-runs-kept-selector-in-comment-line] [fixture:
+block/styles/class-name-runs-kept-selector-reads-another-text]
+
+An escape in the settings can spell a selector that the text does not show:
+`\u005b` in the JSON of a directive and `\x5b` in the YAML of the frontmatter
+write the `[`, and `\5b ` in CSS writes it too. The formatter does not decode
+escapes, so a `\` in the frontmatter or in a directive that is not followed by a
+quotation mark keeps the class texts as written.
+
+[fixture: block/styles/class-name-runs-kept-escape-in-directive] [fixture:
+block/styles/class-name-runs-kept-escape-in-frontmatter]
+
+These do not keep the runs, and the printed form was drawn the same as the
+written one in every version that counts: a selector that reads words
+(`[class~="c"]`), the presence of the attribute (`[class]`), a class selector
+(`.c`), a selector on another attribute (`[data-class*="c d"]`), a selector with
+a named namespace (`[svg|class*="c d"]`), and a selector that is written outside
+the settings, in a label or in a comment line.
+
+[fixture: block/styles/class-name-runs-collapsed-selector-words] [fixture:
+block/styles/class-name-runs-collapsed-selector-presence] [fixture:
+block/styles/class-name-runs-collapsed-class-selector] [fixture:
+block/styles/class-name-runs-collapsed-selector-other-attribute] [fixture:
+block/styles/class-name-runs-collapsed-selector-named-namespace] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-label] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-comment]
+
+Where the class texts stay as written, the Db of the printed text is the Db of
+the written text. The spaces and tabs at the ends of a class of a block diagram
+and of a requirement diagram are dropped also there, since no attribute holds
+them, and so are the spaces and tabs after the closing parenthesis of an icon
+and the padding of the text of a node of a mindmap.
+
+[fixture: block/styles/class-name-ends-dropped-where-runs-kept] [fixture:
+block/styles/class-name-with-a-comma-runs-kept] [fixture:
+requirement/class-lists/class-padding-dropped-where-css-reads-class] [fixture:
+mindmap/decorations/blank-icon-kept-where-css-reads-class] [fixture:
+mindmap/decorations/blank-class-kept-where-css-reads-class] [fixture:
+mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
+
+Both texts of each case were drawn with the CSS that the fixture holds, in
+10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (with both layouts of the 12.x
+versions in Chromium), and the SVG differed in the `class` attribute and the
+pixels differed where the run is kept, and were the same where it is not. The
+two texts of an icon were drawn the same in 11.17.2, 12.0.0, and 12.3.0, which
+write no text of the icon into an attribute. When the pinned mermaid.js is
+updated, draw both texts of each kind again.
 
 ## Labels that are drawn the same
 
@@ -9478,11 +9636,15 @@ Formatting changes most whitespace of a block diagram. See
   [fixture: shapes/block-arrow-directions-as-written] [fixture:
   shapes/block-arrow-directions-whitespace-kept]
 
-- The whitespace of `class`: of its ids and of its class name.
+- The whitespace of `class`: of its ids, and of its class name where the CSS of
+  the diagram can read the value of a `class` attribute (see
+  [Class texts that CSS can read](#class-texts-that-css-can-read)).
 
   [fixture: styles/class-ids-as-written] [fixture:
   styles/class-name-runs-collapsed] [fixture:
-  styles/class-name-with-a-comma-runs-collapsed]
+  styles/class-name-with-a-comma-runs-collapsed] [fixture:
+  styles/class-name-runs-kept-selector-contains] [fixture:
+  styles/class-name-with-a-comma-runs-kept]
 
 - A statement that starts with `%%`: moving `%%x` after a node onto a line of
   its own changes the drawing in every version that counts, so the line that

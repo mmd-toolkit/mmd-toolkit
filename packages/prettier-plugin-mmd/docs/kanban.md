@@ -481,6 +481,15 @@ printed `:::` followed by one.
 [fixture: icons-and-classes/gram-whitespace-icon] [fixture:
 icons-and-classes/gram-whitespace-class]
 
+The spaces and tabs at the ends of an icon and of a class are dropped where the
+CSS of the diagram can read the value of a `class` attribute too: neither a
+class nor an icon reaches the SVG of a card, so there is no attribute for a
+selector to read (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+
+[fixture:
+icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+
 A class line with a directive anywhere on it (`::: hot %%{x}%%`,
 `::: h%%{x}%%ot`, `%%{x}%%::: hot`) is printed as written (see
 [Directives](#directives)), except that the end of a card's class line that ends

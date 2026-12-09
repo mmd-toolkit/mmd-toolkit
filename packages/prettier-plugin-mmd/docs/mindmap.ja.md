@@ -221,7 +221,8 @@ mermaid.js の文書の例の書き方と同じです。
 アイコンと class のテキストは、両端の空白とタブを除いて印字します。
 `::icon( fa fa-book )` は `::icon(fa fa-book)`、
 `::: big red ` は `:::big red` と印字します。
-mermaid.js はその空白を Db に残しますが、同じノードを描きます。
+mermaid.js はその空白を Db に残しますが、
+図の CSS が `class` 属性の値を読める場合を除いて、同じノードを描きます。
 （[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
 テキストの中の空白は残します。
 空白とタブだけのアイコンは、空白 1 つで印字します。
@@ -233,9 +234,24 @@ mermaid.js は空白とタブの数によらず、同じテキストを読むか
 [fixture: decorations/padding-in-icon-and-class-dropped]
 [fixture: decorations/blank-icon-and-class-one-space]
 
+図の CSS が `class` 属性の値を読める場合は、アイコンと class のテキストを、
+両端の空白とタブも、空白とタブだけのテキストも、書かれたまま残します。
+mermaid.js がそれを属性に書き、CSS が区別できるからです。
+詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
+ノードのテキストと形のテキストは、どの場合でも余白を除いて印字します。
+
+[fixture: decorations/icon-padding-kept-where-css-reads-class]
+[fixture: decorations/class-padding-kept-where-css-reads-class]
+[fixture: decorations/blank-icon-kept-where-css-reads-class]
+[fixture: decorations/blank-class-kept-where-css-reads-class]
+[fixture: decorations/node-text-padding-dropped-where-css-reads-class]
+
 アイコンの閉じ括弧の後ろの空白は落とします。
 
 [fixture: decorations/trailing-whitespace-after-icon-dropped]
+[fixture: decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
 
 入力
 ([decorations/at-the-column-of-the-node-input.mmd](../tests/fixtures/mindmap/decorations/at-the-column-of-the-node-input.mmd)):

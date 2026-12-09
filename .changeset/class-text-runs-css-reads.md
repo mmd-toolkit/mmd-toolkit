@@ -1,0 +1,13 @@
+---
+"prettier-plugin-mmd": patch
+---
+
+Keep the spaces and tabs inside a class of a `block-beta`, `requirementDiagram`,
+or `mindmap` diagram, and around the class and the icon of a `mindmap` node, as
+written where the CSS of the diagram can tell them apart: `class A c   d` stays
+as it is, not printed `class A c d`, when the `themeCSS` of the frontmatter or
+of a directive holds a selector such as `[class*="c d"]`. 0.6.0 began to print
+the run as one space, since a browser reads a `class` attribute as words, but
+such a selector compares the characters, so the written text and the printed
+text were drawn in different colors. A diagram whose settings hold no such
+selector, and no escape that could spell one, is printed as before.

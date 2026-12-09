@@ -879,11 +879,23 @@ definition of one line, the color stays as written]
 The class name of a `class` statement is read as words: a run of spaces and tabs
 inside it is printed as one space, so `class A c   d` is printed `class A c d`,
 for the reason given at the start of this section: the Db changes, but every
-version of mermaid.js that counts draws the same figure.
+version of mermaid.js that counts draws the same figure. The exception is a
+diagram whose CSS can read the value of a `class` attribute: mermaid.js writes
+the run into the attribute, a selector such as `[class*="c d"]` in the
+frontmatter or in a directive tells the two texts apart, and the run stays as
+written (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+The spaces and tabs at the ends of the class name are dropped in every case,
+since mermaid.js does not write them into the attribute.
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed] [fixture:
 styles/class-name-runs-collapsed] [fixture: styles/trailing-whitespace-dropped]
-[fixture: styles/styles-with-a-directive]
+[fixture: styles/styles-with-a-directive] [fixture:
+styles/class-name-runs-kept-selector-contains] [fixture:
+styles/class-name-runs-kept-escape-in-directive] [fixture:
+styles/class-name-runs-collapsed-selector-words] [fixture:
+styles/class-name-with-a-comma-runs-kept] [fixture:
+styles/class-name-ends-dropped-where-runs-kept]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:` (rule 1, as above), and the runs between its words as one space (rule 1, as

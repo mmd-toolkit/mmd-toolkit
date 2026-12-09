@@ -239,6 +239,13 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A block `class A c   d` and a requirement `r:::c   d` printed with the run
+  collapsed, as drawn the same, where the drawing tool had collapsed the runs of
+  the `class` attribute before it compared. mermaid.js writes the class text
+  whole into the attribute, and a rule `[class*="c d"]` in `themeCSS` colors the
+  element for one text and not for the other. The same holds for the mindmap
+  `:::` class and, in 10.9.8 and 11.7.0, the mindmap `::icon(`. Kanban cards and
+  the text of a node are drawn the same.
 - A drawing tool that passed one options object to `initialize()` again: 10.9.8
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported

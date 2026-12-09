@@ -8,6 +8,7 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import type { AtomLayout } from "./atoms.ts"
+import { canReadClassAttribute } from "./class-attribute.ts"
 import {
   findLeadingDirectives,
   findNodeLineTextStart,
@@ -138,6 +139,15 @@ function printMindmapText(
   end: number,
 ): string | undefined {
   if (!isPlainLine(source, line.range[0], end)) return undefined
+  // The text of an icon and of a class is the value of a `class` attribute,
+  // whose whitespace the CSS of the diagram can read (docs/compatibility.md,
+  // Class texts that CSS can read).
+  if (
+    (line.type === "MindmapIconStatement" ||
+      line.type === "MindmapClassStatement") &&
+    canReadClassAttribute(source)
+  )
+    return undefined
   if (line.type === "MindmapIconStatement") {
     return printedStretch(
       source,

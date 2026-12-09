@@ -936,11 +936,25 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 `class A c   d` は `class A c d` と印字します。
 この節の初めに書いたとおり、Db は変わりますが、
 対象にする版の mermaid.js のすべてが、同じ図を描きます。
+例外は、図の CSS が `class` 属性の値を読める図です。
+mermaid.js は連なりを属性に書き、
+フロントマターかディレクティブにある `[class*="c d"]` のようなセレクターが、
+2 つのテキストを区別するので、連なりは書かれたまま残します。
+詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
+クラス名の両端の空白とタブは、mermaid.js が属性に書かないので、
+どの場合でも落とします。
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed]
 [fixture: styles/class-name-runs-collapsed]
 [fixture: styles/trailing-whitespace-dropped]
 [fixture: styles/styles-with-a-directive]
+[fixture: styles/class-name-runs-kept-selector-contains]
+[fixture: styles/class-name-runs-kept-escape-in-directive]
+[fixture: styles/class-name-runs-collapsed-selector-words]
+[fixture: styles/class-name-with-a-comma-runs-kept]
+[fixture: styles/class-name-ends-dropped-where-runs-kept]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
 `:` の後ろに空白を 1 つ置き（上の規則 1）、

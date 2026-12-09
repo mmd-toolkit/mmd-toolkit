@@ -535,6 +535,19 @@ words, which is part of the class.
 
 [fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
 
+A run of spaces and tabs inside a class is printed as one space where mermaid.js
+draws it the same (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and stays as written where the CSS of the diagram can read the value of a
+`class` attribute, since mermaid.js writes the run into the attribute (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+The whitespace at the ends of a class is dropped in every case.
+
+[fixture: class-lists/classes-with-spaces-kept-where-css-reads-class] [fixture:
+class-lists/string-classes-kept-where-css-reads-class] [fixture:
+class-lists/shorthand-classes-kept-where-css-reads-class] [fixture:
+class-lists/class-padding-dropped-where-css-reads-class]
+
 A directive between the parts stays where it is.
 
 [fixture: class-lists/directive-between-parts]
