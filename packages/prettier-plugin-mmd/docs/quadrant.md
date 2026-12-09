@@ -360,11 +360,13 @@ space is the form that its documentation uses, and it shows where the first text
 ends, which the whitespace inside the texts (see
 [Keywords and texts](#keywords-and-texts)) would otherwise hide. The arrow is
 printed `-->` whatever its length (`--->` is `-->`): the length is not in the
-Db, an axis with no second text holds the same text with `--->` and with `-->`,
-and the
+Db, and an axis with no second text holds the same text with `--->` and with
+`-->`. In the recorded pairs, which shorten arrows of three to six dashes, with
+a second text and without one, the
 [versions that count for quadrant charts](./compatibility.md#versions-of-mermaidjs-that-count)
-draw the same figure. The documentation of mermaid.js writes `-->` six times and
-no longer arrow.
+draw the same figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The documentation of mermaid.js writes `-->` six times and no longer arrow.
 
 [fixture: axes/arrow-touching] [fixture: axes/arrow-with-more-whitespace]
 [fixture: axes/arrow-touching-on-one-side] [fixture: axes/arrow-length-shortest]
@@ -526,8 +528,9 @@ styles, which are laid out as those of a point. Removing the whitespace after
 first style are values that follow one another, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 between them, as Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;`,
-and more than one space is drawn the same in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0.
+and more than one space is drawn the same in 11.7.0, 11.17.2, 12.0.0, and 12.3.0
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs] [fixture:
@@ -1014,9 +1017,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops other whitespace at the end of the last line
-of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops other whitespace at the end of the last line of text, such
+as a no-break space; at the end of another line of text, a no-break space and a
+U+3000 change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab] [fixture:
@@ -1301,8 +1306,10 @@ whitespace, and a space is printed in their place. Every version of mermaid.js
 that counts draws the same figure from the whitespace that is printed there as
 from them (both texts of the tests below on the colon, the brackets, the comma,
 and the brace were drawn in each of them: the SVG was the same, or both were
-rejected). The whitespace that is printed is the one that [Points](#points)
-gives for the `:`, the brackets, and the comma of a point, and that
+rejected; see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The whitespace that is printed is the one that [Points](#points) gives for the
+`:`, the brackets, and the comma of a point, and that
 [Titles and accessibility statements](#titles-and-accessibility-statements) and
 [Empty description blocks](#empty-description-blocks) give for the colon and the
 brace of an accessibility statement. An accessibility statement gives the

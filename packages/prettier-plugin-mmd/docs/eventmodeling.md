@@ -289,8 +289,9 @@ a run of spaces and tabs there is printed as one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side, as Prettier prints
 `x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form is drawn
-the same in every version that counts. Hidden gaps and global trivia keep their
-protected boundaries.
+the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Hidden gaps and global trivia keep their protected boundaries.
 
 [fixture: eventmodeling/source-references/arrows-touching]
 
@@ -323,7 +324,8 @@ becomes is the form that
 prints `x = a +`, a line break, and `b;` as `x = a + b;`. Preserve hidden forms
 and trivia in their owned gaps, and never qualify a single reference name: a
 reference holds one identifier, and a dot with another segment is rejected in
-every version that counts.
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/data-references/reference-padded]
 
@@ -359,19 +361,20 @@ before it becomes one space, also right after the opening backtick.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side, as Prettier prints
 `x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the touching form is drawn
-the same in every version that counts. A run of spaces and tabs after a comment
-inside the tag becomes one space too, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before the next
-type word as one side of a comment between two things, while the gaps between
-the parts of the tag itself stay tight, whichever whitespace they hold (spaces,
-tabs, a no-break space, U+3000, U+2028, or U+2029). A wide space, a U+2028, or a
-U+2029 (see [Comments](#comments)) before a comment inside the tag, right after
-the opening backtick, after a comment inside the tag, and before and after a
-comment that follows the tag also becomes one space; each of these places has a
-row for a no-break space, U+3000, U+2028, and U+2029. Before a comment,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-for a wide space, as under [Comments](#comments). For a wide space after a
-comment, and for U+2028 and U+2029, one space is printed.
+the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A run of spaces and tabs after a comment inside the tag becomes one space too,
+which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before
+the next type word as one side of a comment between two things, while the gaps
+between the parts of the tag itself stay tight, whichever whitespace they hold
+(spaces, tabs, a no-break space, U+3000, U+2028, or U+2029). A wide space, a
+U+2028, or a U+2029 (see [Comments](#comments)) before a comment inside the tag,
+right after the opening backtick, after a comment inside the tag, and before and
+after a comment that follows the tag also becomes one space; each of these
+places has a row for a no-break space, U+3000, U+2028, and U+2029. Before a
+comment, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+one space for a wide space, as under [Comments](#comments). For a wide space
+after a comment, and for U+2028 and U+2029, one space is printed.
 
 [fixture: eventmodeling/type-tags/inline-tag-parts]
 
@@ -695,8 +698,11 @@ closed by LF followed by `}`, align every nonblank body line to `tabWidth` ASCII
 spaces (U+0020) where the conditions below permit it. The body of a `data` block
 that a frame reads is the value that the Db holds for the frame, with the
 indentation of each line, but where the conditions below permit it, mermaid.js
-draws the same whatever the indentation in every version that counts, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts its lines as
+draws the same in every version that counts in the recorded pairs that change
+the margin of both lines of a JSON body and of both lines of a plain-text body
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts its lines as
 lines inside a block, one level deeper than the line that opens the block. The
 body of a note, and of a `data` block that no frame reads, is in no field of the
 Db, and mermaid.js draws nothing of it, so rule 1 puts its lines in the same
@@ -834,9 +840,13 @@ start of the first line draw as none. Both texts of each case were drawn with
 mermaid.js 12.3.0 in Chromium, and the SVG, without the generated ids, and the
 pixels were the same for a margin of another length on every line and for a
 margin added to the first line; a margin added to a later line that had none
-changed the figure, which is why such a body stays as written. The tests compare
-the Db of the printed text with the margins of the bodies restored from the Db
-of the written text (`eventmodelingDbForFormattingComparison` in
+changed the figure, which is why such a body stays as written (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The tests compare the Db of the printed text with the margins of the bodies
+restored from the Db of the written text
+(`eventmodelingDbForFormattingComparison` in
 `tests/eventmodeling-data-margins.ts`). When the pinned mermaid.js is updated,
 draw both texts of each case again before the exception stays.
 
@@ -1842,12 +1852,13 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 ### Quotes
 
 The printer neither adds nor removes quotes. A name has no form in quotes:
-`tf 01 evt "Alpha"` is rejected in every version that counts. A quote in the
-body of the data of a frame, in braces on the line or in a block of a `data`
-declaration, stays because removing it changes the drawing in every version that
-counts; quotes in a title stay as written, and quotes in an accessibility value
-stay because removing them changes the accessible text in every version that
-counts.
+`tf 01 evt "Alpha"` is rejected in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A quote in the body of the data of a frame, in braces on the line or in a block
+of a `data` declaration, stays because removing it changes the drawing in every
+version that counts; quotes in a title stay as written, and quotes in an
+accessibility value stay because removing them changes the accessible text in
+every version that counts.
 
 [fixture: quotes/quotes-as-written]
 

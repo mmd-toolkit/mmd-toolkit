@@ -633,7 +633,10 @@ mermaid.js の字句解析器は、
 ヘッダーの後の空行と、差異が挙げる場所の図のコメントの後の空行がそうです。
 印字は、2 つ目の種類を直しません。
 ヘッダーの後の空行は、ヘッダーの行末の空白と同じく落とします。
-ヘッダーの直後に空行を残した形は、対象にするどの版でも拒否されるためです。
+ヘッダーの直後に空行を残した形は、
+対象にするどの版でも拒否されるためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: blank-lines/after-the-header-dropped]
 [fixture: blank-lines/header-trailing-whitespace-dropped]
