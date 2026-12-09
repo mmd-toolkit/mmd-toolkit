@@ -191,6 +191,26 @@ formatted input. Read the changed outputs as a diff before you keep them: the
 tests check stability and the documented preservation guarantees, not that the
 formatting is the intended one.
 
+## Reading the fixtures with mermaid.js
+
+The tests run no mermaid.js, so a newly pinned mermaid.js can read the written
+text and the printed text of a fixture differently with no test failing. To find
+such fixtures, read both texts of every fixture with the pinned mermaid.js:
+
+```sh
+pnpm --filter prettier-plugin-mmd run test:read-with-mermaid
+```
+
+The command builds the parser and `@mmd-toolkit/tests`, reads the input and the
+output of each fixture with `runMermaid`, draws nothing, and writes no file. It
+prints the fixtures that mermaid.js reads differently in two tables. The first
+holds the fixtures whose Db differs and is made the same by the functions of
+`tests/db-comparison.ts`, one for each kind of exception that
+[The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
+lists, and names the kinds. The second holds the fixtures that no kind makes the
+same, and those that mermaid.js accepts in one form and rejects in the other.
+Texts that a test passes from its code are not read, and no text is drawn.
+
 ## Documents and fixtures
 
 The examples of a rules document are copies of the fixtures, and

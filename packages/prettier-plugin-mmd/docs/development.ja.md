@@ -209,6 +209,30 @@ pnpm --filter prettier-plugin-mmd run test:update
 テストが確かめるのは、出力の安定性と、文書で定めた保持の保証で、
 整形が意図したとおりであることではありません。
 
+## fixture を mermaid.js に読ませる
+
+テストは mermaid.js を走らせないので、固定した mermaid.js を新しくすると、
+fixture の書いた形と印字した形を違って読んでも、失敗するテストがありません。
+そのような fixture を見つけるには、固定した mermaid.js に、
+すべての fixture の 2 つのテキストを読ませます。
+
+```sh
+pnpm --filter prettier-plugin-mmd run test:read-with-mermaid
+```
+
+このコマンドは、パーサーと `@mmd-toolkit/tests` をビルドし、
+それぞれの fixture の入力と出力を `runMermaid` で読みます。
+描かず、ファイルも書きません。
+mermaid.js が違って読んだ fixture を、2 つの表に挙げます。
+1 つ目の表は、Db が違い、
+`tests/db-comparison.ts` の関数で同じになる fixture です。
+その関数は、
+[確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
+が挙げる例外の種類ごとにあり、表には、その種類を挙げます。
+2 つ目の表は、どの種類でも同じにならない fixture と、
+mermaid.js が一方の形を受理し、他方を拒否する fixture です。
+テストがコードの中から渡すテキストは読まず、どのテキストも描きません。
+
 ## 文書と fixture
 
 規則の文書の例は fixture の写しで、`tests/format.test.ts` は、
