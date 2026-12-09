@@ -2251,7 +2251,10 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 1 行の `accTitle: direction TB` につなぐと、Db が変わります。
 書かれたテキストでは、タイトルが `direction` で、頂点が `TB` です。
 つないだテキストでは、タイトルが `direction TB` になり、図も変わります。
-mermaid.js は、つないだテキストで別の図を描きます。
+対象にするどの版も、
+つないだテキストで別の図を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: accessibility-lines/direction-text-kept]
 [fixture: accessibility-lines/next-line-direction-kept]
@@ -2513,9 +2516,11 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 U+2028 や U+2029 の後にコメント行がある範囲は書かれたまま残します。
 mermaid.js がコメント行とその前の空白を除き、
 後続の行を前のテキストにつなぐためです。
-U+2028 や U+2029 の代わりに改行を書くと、mermaid.js は、`flowchart`、U+2028、
-`%% c`、` TD` の `TD` を頂点として読み、`subgraph`、U+2028、`%% c`、
-` S` の図は描きません。
+U+2028 や U+2029 の代わりに改行を書くと、対象にするどの版も、`flowchart`、
+U+2028、`%% c`、` TD` の `TD` を頂点として読み、`subgraph`、U+2028、`%% c`、
+` S` の図は描きません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: a comment line after U+2028 in a flowchart header]
 [test: a comment line after U+2029 in a flowchart header]
@@ -4002,8 +4007,10 @@ markdown 文字列や swimlane 図でも同じで、
 名前の末尾の空白は幅にかかわらず同じに描かれます。
 ``subgraph "`o p`"   %%{init: {}}%%`` は、
 ``subgraph "`o p`" %%{init: {}}%%`` と印字します。
-mermaid.js は、長い markdown の名前を、
-連なりのある形とない形で違う形に描きます。
+対象にするどの版も、長い markdown の名前を、
+連なりのある形とない形で違う形に描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `end` で終わる名前が取り込む次の行の字下げは、この空白には当たりません（後述）。
 
 [fixture: subgraph-header/name-several-words-directive-run-collapsed]
