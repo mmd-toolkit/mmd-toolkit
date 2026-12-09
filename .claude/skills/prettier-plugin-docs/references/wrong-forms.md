@@ -197,6 +197,10 @@ Contents:
 - A fix that took only the inputs that a review named, without the comment line,
   the line of a directive alone, the empty line, and the `;` cases.
 - A table of inputs built as a product of kinds and strings.
+- Two rows of the table of records with the same diagram, text, compared text,
+  and versions (a treeView `A   B` against `A B`, once with the result "the
+  others draw them differently" and once with the three versions named), which
+  record one run twice.
 - Fixtures of the line rule in kanban, mindmap, and gantt called fixtures that
   "distinguish nothing"; directions called impossible to write that could be
   written in other units of the line.
