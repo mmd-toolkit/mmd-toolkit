@@ -78,6 +78,11 @@ Contents:
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form
   is the whole form that the rules print.
+- The cell "The rules would print" of the table of kept forms, written as the
+  written form with its case changed (`STYLE A fill:#f00;` against
+  `style A fill:#f00;`, ER and requirement) where the formatter prints
+  `style A fill: #f00`: the form of rules 1 to 3 is the whole print, and the
+  rule cell names every rule that gives a part of it.
 - "A text that the tree holds whole" given as the reason of a pie form.
 - A table row of kept forms for `autonumber 5%% c` (sequence), which rule 2
   already prints touching; a row for a form that no wrapping rule would print
@@ -305,6 +310,13 @@ Contents:
   `relationship-last-line-semicolon-kept`, whose own-lines form (the statement
   after the relationship on a line of its own, the relationship still over two
   lines) draws the same SVG.
+- A row of the table of kept forms whose fixture draws the same SVG in both
+  forms: the ER rows for `STYLE A fill:#f00;` and `CLASSDEF c fill:#f00;` cited
+  a fixture whose last statement `STYLE A fill:red` sets the same property again
+  and whose class `c` no node used; the Venn row for `STYLE A color:"#f00;"`
+  cited a fixture with `color:"#a;b"`, an invalid color in both cases. Each
+  fixture of a row is drawn in both forms in every version and layout that the
+  row names.
 - `[test: …]` citations in a Japanese document only, for tests that do not exist
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English
