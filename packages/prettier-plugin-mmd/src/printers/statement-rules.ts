@@ -577,14 +577,14 @@ export function trimmedTextEnd(
  * printed as the same line with `%%{x}%%` in its place, whatever follows it, so
  * that it is printed the same with and without the whitespace after it.
  * `"ends"` takes the separator for the end of the text, so that the line stays
- * as written where whitespace follows the directive. The cards of a kanban
- * board take it because the element id of a card holds the run before the
- * directive: with one space in its place, `d-A    ` becomes `d-A ` in 11.7.0
- * to 12.3.0 with `securityLevel: "loose"`. The title and accessibility lines of
- * the diagram types of `common-layout.ts` and the nodes and classes of a
- * mindmap diagram take it too, and are drawn the same with one space in its
- * place, but for whitespace at the edge of an HTML block that the drawing
- * ignores; nothing in the drawing keeps them as written.
+ * as written where whitespace follows the directive. It is taken by the title
+ * and accessibility lines of the diagram types of `common-layout.ts`, by the
+ * nodes and classes of a mindmap diagram, and, in a kanban board, by the line
+ * of a card with a shape or a data block and by the icon and class lines of a
+ * card. All are drawn the same with one space before the directive and nothing
+ * after it (for the title, accessibility, and mindmap lines, but for
+ * whitespace at the edge of an HTML block that the drawing ignores); nothing in
+ * the drawing keeps them as written.
  */
 export function endsWithDirectives(
   source: Source,
@@ -602,10 +602,11 @@ export function endsWithDirectives(
     (item) => item.type === "Directive" && item.range[0] === to,
   )
   if (first === undefined && !follows) return false
-  // A U+2028 or U+2029 ends the text for mermaid.js where it stands in the
-  // text or, where `separatorInDirective` is `"ends"`, in a directive; it is
-  // no such end in the blanks around the directives where `isBlank` takes it
-  // for a blank.
+  // A U+2028 or U+2029 that stands in the text ends it for mermaid.js; one in
+  // the blanks around the directives does not where `isBlank` takes it for a
+  // blank. Where `separatorInDirective` is `"ends"`, this function takes one in
+  // a directive for the end of the text too, which mermaid.js, removing the
+  // directive whole, does not.
   const contentEnd = first?.range[0] ?? to
   let blanksStart = contentEnd
   while (blanksStart > from && isBlank(source.text[blanksStart - 1]))
@@ -697,10 +698,10 @@ export interface LineEndRules {
 /**
  * The edits that print the end of a line whose text, in `[from, to)`, ends with
  * directives and blanks, or null where it does not. mermaid.js removes a
- * directive before it reads the lines, and reads the last directive of a line
- * as part of its text only where whitespace follows it, so the line with and
- * without the blanks after its last directive is the same text, and is printed
- * the same: the blanks after the directive are left out, and the gaps before
+ * directive before it reads the lines, so the line with and without the blanks
+ * after its last directive differs only in blanks at its end, and is printed
+ * the same, though the value of the tree holds that directive only where blanks
+ * follow it: the blanks after the directive are left out, and the gaps before
  * the directives are printed as the same line without them has them. The one
  * exception is a text that stays as written (see `staysAsWritten`) and holds
  * no `;`, line break, or directive of its own, in an ishikawa literal. The
@@ -819,10 +820,10 @@ function endsWithBreakingDirectives(
 /**
  * Whether the line in `range` ends with a place, after a text that
  * `endsWithDirectives` leaves out because it holds a `;`, a line break or
- * separator, or a directive of its own. mermaid.js reads the last directive as
- * part of the text only where whitespace follows it, so the same line without
- * that whitespace has the place after its text, and the gap before it is
- * printed as one space, which the line with the whitespace must print too (see
+ * separator, or a directive of its own. The value of the tree holds the last
+ * directive only where whitespace follows it, so the same line without that
+ * whitespace has the place after its text, and the gap before it is printed as
+ * one space, which the line with the whitespace must print too (see
  * `collectPlaceEdits`). The text before the place, and the directives in it
  * that whitespace separates from the place, stay as written. With
  * `gapBeforePlace` `"likeRuns"`, a text that stays as written (see
