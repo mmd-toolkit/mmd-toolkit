@@ -227,16 +227,21 @@ Contents:
   as drawn the same.
 - A row of the records of drawings with the result "drawn the same" where the
   SVG differs in something that the preface of the table does not leave out: the
-  `class` attribute of a block node (`c\t\td` against `c d`), the `id` and the
-  text of the label of a kanban column, the text of a mindmap node (`a` and a
-  tab against `a`), the whitespace at the ends of a text (`title   Plan  `
-  against `title Plan` in Gantt, user journey, timeline, sequence, C4, and Venn
-  diagrams), the `class` attribute of a mindmap node and of its icon, and the
-  `id` of a state fork. Such a row says "the same pixels; the SVG differs only
-  in …". They were found by drawing every row that says "drawn the same" and
-  comparing the SVG element by element; the pixels, and a comparison of the SVG
-  that normalizes the whitespace of the `class` attributes and of the texts, do
-  not show them.
+  `id` of a kanban column and of a kanban card, which the text of the label
+  gives, and the `id` of a state fork. Such a row says "the same pixels; the SVG
+  differs only in …". They were found by drawing every row that says "drawn the
+  same" and comparing the SVG element by element; the pixels, and a comparison
+  of the SVG that normalizes the whitespace of the texts and of the attributes,
+  do not show them.
+- A row of the records of drawings that names as the difference what the drawing
+  ignores: the whitespace at the ends of a text (`title   Plan  ` against
+  `title Plan`), the whitespace between the words of a `class` attribute
+  (`c\t\td` against `c d`), and a run of whitespace in a text of the SVG. Item 4
+  of AGENTS.md leaves out "whitespace that the drawing ignores", and the two
+  places in its brackets are examples of it, not a closed list. Such a row says
+  "drawn the same" when the pixels, and the accessible name and description, are
+  the same; where a text sets `white-space` in its CSS, the pixels differ and
+  the row says so.
 - "a space before `!important`" for a style sheet that holds a form feed there
   (class and flowchart in 11.7.0, treemap in 11.8.1): the characters of the
   drawn SVG are read, not taken from the written form.
