@@ -983,7 +983,7 @@ mermaid.js には、接しているときだけ読むトークンがあります
 `A @{ shape: rect }` のように `@{` の前に空白があると、拒否されます。
 接するトークンの間に空白を書く規則は、その場所ごとの例外を要するからです。
 `&` と両側の頂点の間に空白があるときは、`&` は 2 つの間に立つ印なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 両側に空白 1 つの形を与えます。
 頂点に接する `&` は接したままです。
 `A&B` は頂点 1 つ、`A & B` は 2 つで、対象にするどの版でも、どちらの配置でも、
@@ -1022,13 +1022,13 @@ Markdown 文字列ではバッククォートの間の文字です。
 後ろに空白を 1 つ置きます。
 スタイルは名前に値を与えるので、最初の `:` はキーのコロンです。
 その前に空白を置かず、値が空でなければ後ろに空白 1 つを置く形は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 値が空のときは、`:` の後ろには `,` か行末しか来ず、規則 1 は、
-そのどちらの前にも空白を置きません。
+そのどちらの前にも空白とタブを置きません。
 Prettier も、CSS の `a{color: ;}` を `color:;` と印字します。
 スタイルの間の `,` の前に空白を置かず、後ろに空白を 1 つ置く形は、
 Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 `style A fill :#f00,stroke:  #333` は、
 `style A fill: #f00, stroke: #333` になります。
 
@@ -1040,7 +1040,8 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。
 mermaid.js は先頭だけを読むので、`fill-opacity` で始まるスタイルも含みます。
 番号つきの `linkStyle` で、`,` と `fill` で始まるスタイルの間に空白があれば、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その幅を空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブを空白 1 つにします。
 
 [fixture: whitespace-between-tokens/link-style-fill-after-comma-kept]
 [fixture: whitespace-between-tokens/link-style-fill-opacity-after-comma-kept]
@@ -1080,7 +1081,7 @@ mermaid.js はリンクのスタイルから `stroke:` を探し、
 と印字します。
 コンマの後ろの幅を空白 1 つにするのは、コンマの前に空白を置かず、
 後ろに空白を 1 つ置く
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与える形です。
 前に空白があるスタイルは、名前と `:` の間に空白があってもなくても、
 そう始まりません。
 `style A fill:#f00, color :red` は `style A fill: #f00, color: red`
@@ -1091,7 +1092,7 @@ mermaid.js はリンクのスタイルから `stroke:` を探し、
 名前と `:` の間に空白があってもなくても、
 mermaid.js がラベルのスタイルとして読みません。
 キーの `:` の前の空白を除き、後ろを空白 1 つにするのは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与える形です。
 `style A fill:#f00,color   :red` は `style A fill: #f00, color: red`
 と印字します。
 `style A fill:#f00,color:white` は `style A fill: #f00,color: white` と印字し、
@@ -1114,7 +1115,7 @@ mermaid.js がラベルのスタイルとして読みません。
 `color:` の前に空白を足すと、10.9.8 で図が変わるためです。
 コンマの後ろの幅を空白 1 つにするのは、コンマの前に空白を置かず、
 後ろに空白を 1 つ置く
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与える形です。
 
 [fixture: whitespace-between-tokens/link-style-label-names-kept]
 
@@ -1161,7 +1162,7 @@ swimlane 図で最初ではないスタイルがそうです。
 `linkStyle` のスタイルがすべて後の文に置き換えられると、
 ラベルはそのスタイルを読みません。
 そのキーの `:` の前には空白を置かず、値が空でなければ後ろに空白を 1 つ置く形を、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 一部の辺についてだけ置き換えられる `linkStyle` のスタイルは、そのまま残します。
 `linkStyle 0,1 fill :#f00` の後に `linkStyle 0 stroke:#000` があるとき、
 `:` の前の空白を保ちます。
@@ -1235,7 +1236,7 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 ほかの `:` の前と同じく除きます。
 `style A fill\   :#f00` は `style A fill\ : #f00` と印字します。
 バックスラッシュの後の空白に続く空白は、キーの `:` の前の空白なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が取り除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブを取り除きます。
 最後のスタイルの終わりより前にコメントやディレクティブがある文、
 空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
 書かれたまま残します。
@@ -1325,16 +1326,16 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 バックスラッシュがエスケープする空白のほかは `:` の前に空白を置かず、
 後ろに空白 1 つを置き、語と語の間の連続を空白 1 つで印字します。
 CSS が `:` の前後の空白を捨て、連続を 1 つとして読むためです。
-規則 1 も同じ空白を与えます。
+規則 1 も空白とタブに同じ空白を与えます。
 キーのコロンの後に 1 つ、続けて並ぶ値の間に 1 つです（上を参照）。
 エスケープされた空白の後の `:` は、スタイル名に値を与える印なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-空でない値の前の空白 1 つを与えます。
+空でない値の前の空白とタブに空白 1 つを与えます。
 `style A :  red   x` は `style A : red x` と印字し、
 `style A fill\ :red   x` は `style A fill\ : red x` と印字します。
 スタイル名が、エスケープされた空白で終わっても、`:` は名前に値を与える印です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-空でない値の前の空白 1 つを与えます。
+空でない値の前の空白とタブに空白 1 つを与えます。
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 [fixture: whitespace-between-tokens/style-escaped-space-run-spaced]
@@ -1478,7 +1479,7 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 通常の呼び出しの引数は、mermaid.js が引用符の外の `,` で分け、
 各部分の両端の空白を除くので、その空白を変えても引数は変わりません。
 引数を分ける `,` の前の空白をなくし、後ろを空白 1 つにする形は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 
 [fixture: whitespace-between-tokens/callback-arguments-spaced]
 
@@ -2658,7 +2659,7 @@ sequence 図では、`@{}` は拒否され、`@{   }` は受理されます。
 同じ文の複数行のブロックの隣にある 1 行のブロックも同じです。
 各 1 行のブロックの波括弧は名前とその値を持つので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-両端の内側に空白 1 つを与えます。
+両端の内側の空白とタブに空白 1 つを与えます。
 Prettier は `x = {a:1}` を `x = { a: 1 };` と印字します。
 
 [fixture: data-blocks/one-line-separate-blocks-padded]
@@ -2913,7 +2914,8 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
   ブロックを 2 つ持つ文は、複数行のブロックを書かれたまま残します。
   1 行のブロックは、もう一方と接していなければ、
   名前と値を持つ波括弧の内側に空白 1 つを置く
-  [規則 1](./printed-form.ja.md#1-記号の横の空白) に従って整えます。
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)
+  が空白とタブに与える形で整えます。
 
   [fixture: data-blocks/second-block-kept]
   [fixture: data-blocks/adjacent-single-line-after-kept]

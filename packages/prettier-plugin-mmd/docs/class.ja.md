@@ -407,10 +407,10 @@ U+2028 と U+2029 は、そのまま残します。
 `click C call f()"t"` は `click C call f() "t"` に、
 `click C~T~call f()` は `click C~T~ call f()` と印字します。
 mermaid.js はどの書き方も同じ文として読みます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 キーワードとそれが取るものの間に空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
-続く値の間にも空白 1 つを与えます。
+続く値の間の空白とタブにも空白 1 つを与えます。
 Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 と印字するためです。
 `note` の後の文字列と、`class` や `namespace` の後の、
@@ -418,7 +418,8 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 間に空白を 1 つ置きます。
 `call` キーワードは、対象とコールバックの間に立つので、
 両側に空白を 1 つずつ置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについてこれらの形を与えます。
 
 [fixture: whitespace-between-tokens/note-and-name-strings-touching-spaced]
 [fixture: whitespace-between-tokens/link-strings-touching-spaced]
@@ -477,7 +478,8 @@ Prettier はコンマの後ろに空白を置くので、形を決める根拠�
 `style C fill: #f9f, stroke: #333` になります。
 スタイルの語と語の間の空白とタブの連続は、空白 1 つで印字します。
 `style C border:1px   solid` は `style C border: 1px solid` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについてこの形を与えます。
 キーのコロンは、CSS の `color: red` のように、前に空白を置かず、
 後ろに空白を 1 つ置きます。
 コンマは前に空白を置かず、後ろに 1 つ置きます。
@@ -560,7 +562,8 @@ mermaid.js がクラスのスタイルを書かれたまま `;` でつなぎ、
 `style A fill: #f00, color: red` と印字します。
 スタイルの最初の `:` は、プロパティに値を与えるので、キーのコロンとして、
 前に空白を置かず、後ろに空白を 1 つ置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+この形を与えます。
 `style A fill:#f00,color:white` は `style A fill: #f00,color: white`
 と印字します。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
@@ -630,7 +633,7 @@ mermaid.js がその文字をスタイルに残し、CSS は空白として読�
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、`:` の後に空白を 1 つ置き、
 語と語の間の空白とタブの連続は空白 1 つで印字します。
-これも上の規則 1 の形です。
+空白とタブについては、これも上の規則 1 の形です。
 `style A :  red   x` は `style A : red x` と印字します。
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
@@ -2028,8 +2031,8 @@ classDiagram
 すでに空の内側は空のままです。
 キーワードと開始括弧の間には空白を 1 つ置きます。
 `accDescr{  }` は `accDescr {}` にします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がどちらも与えます。
-ただし 1 つ目は、空白とタブの内側についてです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについてどちらも与えます。
 Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` は `x = {};`）、
 ブロックを開く `{` の前に空白を 1 つ置きます（`class A{}` は `class A {}`）。
 改行や、改行しない空白、U+2028、U+2029 のようなほかの空白文字を含む内側も、

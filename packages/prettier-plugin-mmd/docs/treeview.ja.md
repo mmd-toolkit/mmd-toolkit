@@ -1063,7 +1063,7 @@ mermaid.js が読む木から、印を付けるノードの行に描き直しま
 その行にコメントが続かないときは残ります。
 `├── "a" %%{x}%%`、`─`、`"b"` は `├── "a" %%{x}%%`、`│`、
 `└── "b"` と印字します。
-ディレクティブの前の空白は、
+ディレクティブの前の空白とタブに与える空白は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 Prettier が `x = 1;  /* c */` を `x = 1; /* c */` と印字するのと同じです。
 コメントが続くときは、ディレクティブの前と間の空白も消えます。
@@ -2248,7 +2248,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: treeview: the whitespace around a last directive that holds a line break or a semicolon, with spaces or a tab after it, or a mark after a space]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-`title` と空でない値の間に空白 1 つを与えます。
+`title` と空でない値の間の空白とタブに、空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
 `titlex` と `title"node"` は AST の境界に従います。
 mermaid.js はそれらを、空の title と、
@@ -2355,7 +2355,7 @@ treeView-beta
 キーワードに付けて非空値の前に空白 1 つを置きます。
 空値は行末の空白を残さず、コロンで終えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-キーのコロンと行末にこの形を与えます。
+キーのコロンの前後の空白とタブと、行末にこの形を与えます。
 `accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `accTitle` はブラウザがツールチップとして表示するので、

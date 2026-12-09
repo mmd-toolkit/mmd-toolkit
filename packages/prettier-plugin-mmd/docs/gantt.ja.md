@@ -1039,7 +1039,7 @@ mermaid.js がリストを読む前にディレクティブを取り除き、
 を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
 Prettier が `return  x` を `return x;` と印字するのと同じく、
-キーワードとそのテキストの間を空白 1 個とします。
+キーワードとそのテキストの間の空白とタブを、空白 1 個とします。
 空白 1 個の形が拒否されるので、この 2 個の空白は残ります。
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
@@ -1271,7 +1271,7 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 同じ引数で関数を呼ぶからです。
 （[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)）。
 Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置きます。
-呼び出しの引数の `,` の前後にも、
+呼び出しの引数の `,` の前後の空白とタブにも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 引用符の中の空白は残し、空の部分を含む引数も書かれたままにします。
 空白だけの引数は落とします。
@@ -1496,8 +1496,8 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じで、
 `accDescr{  }` は `accDescr {}` にします。
 Prettier は、
 ブロックを開く `{` の前に空白を 1 つ置いて印字する（`class A{}` を `class A {}`
-と印字する）ので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの空白を与えます。
+と印字する）ので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブにこの空白を与えます。
 
 [fixture: gantt/empty-description-blocks/touching-comment-body]
 [fixture: empty-description-blocks/empty-whitespace-interiors]

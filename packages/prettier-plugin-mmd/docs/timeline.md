@@ -882,8 +882,8 @@ The header may carry a direction, `LR` or `TD` in any case, after whitespace on
 its line. It is printed on the line of the header after one space, in the case
 in which it was written; the Db reads it in upper case. The space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which gives one
-space between a keyword and what it takes: Prettier prints `return    x` as
-`return x;`.
+space for spaces and tabs between a keyword and what it takes: Prettier prints
+`return    x` as `return x;`.
 
 [fixture: header-and-direction/direction-kept] [fixture:
 header-and-direction/direction-case-kept] [fixture:

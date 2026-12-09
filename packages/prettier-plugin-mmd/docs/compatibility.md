@@ -1212,11 +1212,11 @@ style, one space after it where the value is not empty, no whitespace before the
 `,` between two styles, and one space after it.
 `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form: the
-colon of a key has no whitespace before it and one space after it (`color: red`
-in CSS), and a comma has none before it and one space after it (Prettier prints
-`font-family: a,b` as `font-family: a, b;` in CSS); see
-[Which kind a colon is](./printed-form.md#which-kind-a-colon-is). A run of
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs: the colon of a key has no whitespace before it and one space
+after it (`color: red` in CSS), and a comma has none before it and one space
+after it (Prettier prints `font-family: a,b` as `font-family: a, b;` in CSS);
+see [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). A run of
 spaces and tabs between the words of a style is printed as one space (see
 below). A run of spaces and tabs between words of a swimlane style is printed as
 one space, with or without a `:`. This follows
@@ -1326,7 +1326,8 @@ printed `linkStyle 0 stroke : #f00`. A `style` styles a node, and is printed in
 the one form: the pixels of `style A stroke :#f00` and `style A stroke: #f00`
 were the same. A node style property gives its name one value, so its colon is
 the colon of a key. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives no whitespace before that colon and one space after it.
+gives no whitespace before that colon and one space after it for spaces and
+tabs.
 
 [fixture:
 flowchart/whitespace-between-tokens/link-style-stroke-before-colon-kept]
@@ -1446,8 +1447,8 @@ and the pixels of both spellings were the same. A `classDef` of a class diagram
 that stands before the class it is put on is trimmed too, and the pixels were
 the same, but the formatter keeps that whitespace; apart from that whitespace,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
-before the colon of a key or a comma and one space after each, so
-`classDef c fill:abc\ ,stroke:green` is printed
+before the colon of a key or a comma and one space after each for spaces and
+tabs, so `classDef c fill:abc\ ,stroke:green` is printed
 `classDef c fill: abc\ , stroke: green` even before the class. ER, requirement,
 and treemap diagrams reject a backslash in a style.
 
@@ -2251,12 +2252,12 @@ a C4 diagram draw other text without it.
 
 After the text, two directives and a comment (`T  %%{x}%%  %%{y}%%  %% c`) are
 printed with one space before each by the Langium types.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form: a
-directive after something on its line is a block comment, Prettier prints
-`x = a /*c*/ /*d*/` as `x = a; /*c*/ /*d*/` and `x = 1;   // c` as
-`x = 1; // c`, and the Db of 12.3.0 and the drawing of every version that counts
-are the same (a radar chart has the title `T` for both). The other types read
-the `%%` after the text as part of the title, so the spaces before the
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
+spaces and tabs: a directive after something on its line is a block comment,
+Prettier prints `x = a /*c*/ /*d*/` as `x = a; /*c*/ /*d*/` and `x = 1;   // c`
+as `x = 1; // c`, and the Db of 12.3.0 and the drawing of every version that
+counts are the same (a radar chart has the title `T` for both). The other types
+read the `%%` after the text as part of the title, so the spaces before the
 directives and the comment are spaces of the text, and the Db of 12.3.0 holds
 them: the written title has `T`, six spaces, and `%% c`. The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
@@ -2297,7 +2298,7 @@ keep it as written. The runs before the directive and before the comment stay in
 the types that read the comment as text of the title (a quadrant chart, a Gantt
 chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4
 diagram). The Db of 12.3.0 holds them. The Langium types print one space before
-each, as rule 1 gives it.
+each, as rule 1 gives it for spaces and tabs.
 
 A U+2028 or U+2029 at the end of a title with no directive, with the spaces
 before it, is left out by the Langium types and a quadrant chart and stays in
@@ -2314,14 +2315,14 @@ column (a Venn diagram has no such line). Where the table prints `T %% c` for
 `T\t%% c`, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
 one space before a comment after something on its line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of the
-Langium types for two directives and a comment after the text
-(`T  %%{x}%%  %%{y}%%  %% c`), as it gives it for a title: the value is `T` in
-the Db of 12.3.0 and in the drawing of every version that counts either way (a
-radar chart). A U+3000 before a comment (`T\u3000%% c`) is printed as one space
-by the Langium types but a pie chart and a gitGraph, the Db and the drawing
-being the same. The last column leaves `T  %%{x}%%  %%{y}%%  %% c` as written in
-both lines. The value holds the spaces before the `%%` (`T`, six spaces, and
-`%% c`). The section
+Langium types for spaces and tabs before two directives and a comment after the
+text (`T  %%{x}%%  %%{y}%%  %% c`), as it gives it for a title: the value is `T`
+in the Db of 12.3.0 and in the drawing of every version that counts either way
+(a radar chart). A U+3000 before a comment (`T\u3000%% c`) is printed as one
+space by the Langium types but a pie chart and a gitGraph, the Db and the
+drawing being the same. The last column leaves `T  %%{x}%%  %%{y}%%  %% c` as
+written in both lines. The value holds the spaces before the `%%` (`T`, six
+spaces, and `%% c`). The section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 lists a text with a directive or a comment in it among the texts that stay as
 written. The runs are kept as written. The runs of an `accTitle:` line stay as
@@ -3340,9 +3341,9 @@ printed as it is. In a usecase diagram, the directives at the end of an
 `accTitle:` line are printed the same where directives precede the text:
 `accTitle: %%{x}%% T  %%{y}%%  ` is printed `accTitle: %%{x}%% T %%{y}%%`. The
 trailing directive follows
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
-`x = a;   /*x*/   /*y*/  ` as `x = a; /*x*/ /*y*/`, with one space before each
-trailing comment and no spaces or tabs after the last.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs:
+Prettier prints `x = a;   /*x*/   /*y*/  ` as `x = a; /*x*/ /*y*/`, with one
+space before each trailing comment and no spaces or tabs after the last.
 
 [fixture:
 gantt/titles-and-sections/title-padding-trailing-directive-blanks-dropped]
@@ -4801,9 +4802,10 @@ parentheses, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 removes the spaces and tabs just inside the brackets of a mindmap shape and the
 parentheses of an icon where those margins draw the same.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also gives no
-whitespace before the `(` of a call or the `[` of an index, which is the gap
-between the id of a node and a shape that opens with `(` or `[`. The whitespace
-inside a text stays, since a node that wraps draws its runs (see
+whitespace for spaces and tabs before the `(` of a call or the `[` of an index,
+which is the gap between the id of a node and a shape that opens with `(` or
+`[`. The whitespace inside a text stays, since a node that wraps draws its runs
+(see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 11.17.2, 12.0.0, and 12.3.0 draw a long node text with a run otherwise than with
 one space, and 10.9.8 and 11.7.0, which draw the text as SVG text split at its
@@ -7297,7 +7299,7 @@ directive after the last unit of the line therefore stays touching that unit
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 The table names these places by diagram type, and says what one space before the
 directive does in each. Where the space is read into the text of the line and
-mermaid.js draws the same figure, rule 1 gives the space.
+mermaid.js draws the same figure, rule 1 gives the space for spaces and tabs.
 
 The pinned mermaid.js was run with a directive at the end of the lines of the
 fixtures of the corpus that end in each kind of header, node, field of a node,
@@ -7798,9 +7800,9 @@ line is formatted as usual (see [Attribute blocks](./er.md#attribute-blocks)):
 U+2028, ` A { }`, and with an attribute between the braces the line ends with
 ` A {`. The semicolon and U+2028 or U+2029 stay where the line rule reads them,
 but ordinary spacing beside the other marks leaves those positions unchanged.
-Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), no whitespace
-precedes the semicolon, and one space precedes the opening brace of the ER
-attribute block.
+Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), for spaces and
+tabs, no whitespace precedes the semicolon, and one space precedes the opening
+brace of the ER attribute block.
 
 [test: an empty attribute block over several lines after a semicolon that the
 line rule ignores and U+2028] [test: an attribute block over several lines after
@@ -8148,8 +8150,8 @@ rejects the space before the arrow of a number, and draws another figure for the
 space before the arrow of `title`. The space after the arrow alone is accepted
 and drawn the same, but it is not printed:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
-two things a space on each side, and never a space on one side only. See
-[Arrow spacing](./sequence.md#arrow-spacing).
+two things a space on each side for spaces and tabs, and never a space on one
+side only. See [Arrow spacing](./sequence.md#arrow-spacing).
 
 [fixture: sequence/arrow-spacing/touching-before-read-otherwise-kept]
 
@@ -8402,7 +8404,7 @@ transition from an id spelled so keeps its arrow touching on both sides, as in
 `style :x` by 11.7.0 and later versions. The rows of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 name the versions for each word before an arrow; a description needs no row,
-since its `:` touches the id by
+since its `:` touches the id for spaces and tabs by
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)) whatever the
 id is (see [Descriptions and labels](./state.md#descriptions-and-labels)). See
@@ -8600,7 +8602,8 @@ comment line]
   version that accepts them (one rejects both), so they are printed
   `classDef -x` and `style -y`. These words are keywords before what they take,
   so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
-  after them, as Prettier prints JavaScript `return  x;` as `return x;`.
+  after them for spaces and tabs, as Prettier prints JavaScript `return  x;` as
+  `return x;`.
 
   [fixture: er/whitespace-between-tokens/keyword-then-dash-touching-kept]
   [fixture: er/whitespace-between-tokens/keyword-upper-then-dash-touching-kept]
@@ -8982,7 +8985,7 @@ them as they are written. See [Names](./requirement.md#names),
   A requirement field's colon has one following space for spaces and tabs under
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which also removes
   trailing spaces and tabs from unquoted values and class lines. The ID-to-class
-  gap has one space, as
+  gap has one space for spaces and tabs, as
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for values
   that follow one another (Prettier prints `margin: 1px    2px;` in CSS as
   `margin: 1px 2px;`). Runs between words of a value, a class, or a string
@@ -9436,9 +9439,9 @@ it; it changes the whitespace around those texts. See
 Ordinary point and class styles use `name: value`. A style property gives its
 name one value, so its first colon is the colon of a key.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
-before that colon and one space after it. Only ASCII spaces and tabs next to the
-first colon are normalized; the value spelling stays intact apart from the lower
-case of ordinary `color` and `stroke-color` values, which
+before that colon and one space after it for spaces and tabs. Only ASCII spaces
+and tabs next to the first colon are normalized; the value spelling stays intact
+apart from the lower case of ordinary `color` and `stroke-color` values, which
 [rule 3](./printed-form.md#3-a-spelling) gives because the examples of quadrant
 charts write seven colors in lower case and none otherwise (see
 [Colors that are drawn the same](#colors-that-are-drawn-the-same)). A style with
@@ -10677,9 +10680,10 @@ body follows the configured unit of indentation (`tabWidth` and `useTabs`); the
 YAML keeps at least one space of indentation for the reason that
 [Frontmatter](#frontmatter) gives. `A --order` prints `A --o rder`, while
 `A -- order` keeps its complete target. The arrow and its endpoint follow
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-JavaScript `x = a+b;` as `x = a + b;`; mermaid.js reads `--o` as the arrow and
-`rder` as its target in `A --order`. See the [usecase rules](./usecase.md).
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as Prettier prints JavaScript `x = a+b;` as `x = a + b;`; mermaid.js reads `--o`
+as the arrow and `rder` as its target in `A --order`. See the
+[usecase rules](./usecase.md).
 
 [fixture: usecase/multiline-values-and-order/repeated-order] [fixture:
 usecase/classes-and-styles/same-property-style-statements]

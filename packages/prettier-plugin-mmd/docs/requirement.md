@@ -594,10 +594,10 @@ requirementDiagram
 
 Name and class lists use a comma that touches the name before it and has one
 space after it, as Prettier prints a comma where mermaid.js reads the list the
-same: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-form, as Prettier prints `f(a,b)` as `f(a, b);`. The two lists of a `class`
-statement remain separated by one space. Statement-ending whitespace is dropped
-where the style context ends at LF. Under
+same: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form
+for spaces and tabs, as Prettier prints `f(a,b)` as `f(a, b);`. The two lists of
+a `class` statement remain separated by one space. Statement-ending whitespace
+is dropped where the style context ends at LF. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
 the end of a line are dropped, as Prettier prints `x();` followed by a space and
 a tab as `x();`. The first style stands after one space. The gap before the
@@ -608,8 +608,8 @@ that gap the same form. For ordinary single-line property/value styles in
 before its nonempty value; separate styles with a comma and one following space.
 A style property has the colon of a key, and the comma between styles separates
 items; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
-marks their spacing: no preceding space, and one space before a nonempty value
-or the next style.
+marks their spacing for spaces and tabs: no preceding space, and one space
+before a nonempty value or the next style.
 
 [fixture: styles-and-classes/empty-style-value]
 
@@ -627,9 +627,9 @@ whitespace separates them: `stroke-dasharray: 5 5` still means
 `stroke-dasharray:55`, so the Db does not change. For example,
 `fill   : navy, stroke  : black` becomes `fill: navy, stroke: black`. A style
 that starts with the `:` has no whitespace before it and one space after it, as
-any other (rule 1, as above): `style r :  red   x` is printed `style r : red x`.
-The gaps between words of a style that starts with `:` become one space (rule 1,
-as above).
+any other (rule 1 for spaces and tabs, as above): `style r :  red   x` is
+printed `style r : red x`. The gaps between words of a style that starts with
+`:` become one space (rule 1, as above).
 
 [fixture: styles-and-classes/style-colon-first-run-spaced]
 
@@ -1161,7 +1161,8 @@ for an interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. An
 already empty interior stays empty. The keyword and opening brace have one space
 between them: `accDescr{  }` becomes `accDescr {}`. Prettier prints one space
 before the `{` that opens a block (`class A{}` is printed `class A {}`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space for
+spaces and tabs.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test:
 requirement Unicode and tab interiors] [test: requirement body Unicode and tab
@@ -1627,11 +1628,12 @@ flowchart (see
 [Whitespace between tokens](./flowchart.md#whitespace-between-tokens)): the
 braces of an empty description block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-after a keyword before what it takes, as Prettier prints `return  x;` as
-`return x;`: `style  r` is printed `style r`. The opening brace of a description
-block takes one preceding space, and empty braces take no interior whitespace
-under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), giving
-`accDescr {}`.
+for spaces and tabs after a keyword before what it takes, as Prettier prints
+`return  x;` as `return x;`: `style  r` is printed `style r`. The opening brace
+of a description block takes one preceding space, and empty braces take no
+interior whitespace under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+giving `accDescr {}`.
 
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/touching-kept]

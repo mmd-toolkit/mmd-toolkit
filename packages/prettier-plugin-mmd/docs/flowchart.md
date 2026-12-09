@@ -976,9 +976,9 @@ is rejected, and a rule that wrote a space between touching tokens would need an
 exception for every such place. Where whitespace already separates `&` from both
 vertices, `&` stands between two things;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side. A `&` that touches a vertex stays touching, since `A&B` is one vertex
-and `A & B` two, which every version that counts draws differently, with either
-layout.
+each side for spaces and tabs. A `&` that touches a vertex stays touching, since
+`A&B` is one vertex and `A & B` two, which every version that counts draws
+differently, with either layout.
 
 [fixture: arrow-spacing/ampersand-spacing-kept] [fixture:
 whitespace-between-tokens/compat-empty-description-block-own-line] [fixture:
@@ -1010,14 +1010,14 @@ In a `style`, `classDef`, or `linkStyle` statement, each style has no whitespace
 before its first `:` and one space after it where the value is not empty. A
 style property gives a name its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) treats its first
-colon as the colon of a key: no whitespace before it and one space after it when
-the value is nonempty. Where the value is empty, nothing but the `,` or the end
-of the line follows the `:`, and rule 1 puts no whitespace before either, as
-Prettier prints `a{color: ;}` in CSS with `color:;`. The `,` between styles has
-no whitespace before it and one space after it, as Prettier prints the comma of
-`f(a,b)` as `f(a, b);`
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
-`style A fill :#f00,stroke:  #333` is printed
+colon as the colon of a key: for spaces and tabs, no whitespace before it and
+one space after it when the value is nonempty. Where the value is empty, nothing
+but the `,` or the end of the line follows the `:`, and rule 1 puts no spaces or
+tabs before either, as Prettier prints `a{color: ;}` in CSS with `color:;`. The
+`,` between styles has no whitespace before it and one space after it, as
+Prettier prints the comma of `f(a,b)` as `f(a, b);`
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
+tabs): `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`.
 
 [fixture: whitespace-between-tokens/style-colon-spaced] [fixture:
@@ -1029,7 +1029,7 @@ a style that starts with `fill`, a run of whitespace becoming one space; a style
 that starts with `fill-opacity` counts, as mermaid.js reads only the start.
 Where a numbered `linkStyle` has whitespace between a comma and a style starting
 with `fill`, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-that gap one space, the ordinary width after a comma.
+that gap one space for spaces and tabs, the ordinary width after a comma.
 
 [fixture: whitespace-between-tokens/link-style-fill-after-comma-kept] [fixture:
 whitespace-between-tokens/link-style-fill-opacity-after-comma-kept]
@@ -1064,8 +1064,8 @@ that counts puts a style that starts so in the style of the label of the node:
 `style A color   :red,fill:#f00` is printed `style A color : red, fill: #f00`.
 The one-space width after a comma follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts no
-whitespace before a comma and one space after it. A style with whitespace before
-it does not start so, with the gap or without it:
+whitespace before a comma and one space after it for spaces and tabs. A style
+with whitespace before it does not start so, with the gap or without it:
 `style A fill:#f00, color :red` is printed `style A fill: #f00, color: red`. A
 style that follows a `,` directly and has a gap before its `:` is printed so
 too, with whitespace before it: `style A fill:#f00,color   :red` is printed
@@ -1073,7 +1073,7 @@ too, with whitespace before it: `style A fill:#f00,color   :red` is printed
 label style from a `color` or `text-align` style with whitespace before it, with
 or without the name-to-colon gap;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore gives its
-key colon no preceding whitespace and one following space.
+key colon no preceding whitespace and one following space for spaces and tabs.
 `style A fill:#f00,color:white` is printed `style A fill: #f00,color: white`,
 and `style A fill:#f00 ,   color:white` is printed
 `style A fill: #f00, color: white` (see
@@ -1094,7 +1094,7 @@ A `linkStyle` keeps the same whitespace for a style that starts with `color:` or
 `text-align:`, since adding whitespace before `color:` changes the drawing in
 10.9.8. The one-space width after a comma follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts no
-whitespace before a comma and one space after it.
+whitespace before a comma and one space after it for spaces and tabs.
 
 [fixture: whitespace-between-tokens/link-style-label-names-kept]
 
@@ -1134,8 +1134,9 @@ too: a `linkStyle` that a later `linkStyle` replaces for every link it numbers,
 and a `linkStyle default` that a later `linkStyle default` replaces. Fully
 replaced `linkStyle` statements contribute no styles to the label. Their key
 colons therefore have no preceding whitespace and one space before a nonempty
-value under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). The
-styles of a `linkStyle` that is replaced for some of its links only stay. With
+value for spaces and tabs under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). The styles of a
+`linkStyle` that is replaced for some of its links only stay. With
 `linkStyle 0,1 fill :#f00` followed by `linkStyle 0 stroke:#000`, the space
 before `:` stays, since some of the versions of mermaid.js that count draw
 different styles for `linkStyle 0,1 fill:#f00` followed by the same statement
@@ -1204,11 +1205,12 @@ A space after a backslash before the `:` stays as well, and the whitespace after
 that space goes, as before any `:`: `style A fill\   :#f00` is printed
 `style A fill\ : #f00`. The whitespace after the space that follows the
 backslash is a gap before a key colon, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes. A statement
-stays as written where a comment or a directive stands inside it, before the end
-of its last style, where a style is all whitespace, or where a style holds a
-line break or its line holds a kept `;`. A comment or a directive after the last
-style is no part of the statement, which is formatted as usual (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes for spaces
+and tabs. A statement stays as written where a comment or a directive stands
+inside it, before the end of its last style, where a style is all whitespace, or
+where a style holds a line break or its line holds a kept `;`. A comment or a
+directive after the last style is no part of the statement, which is formatted
+as usual (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-blank-style-kept] [fixture:
@@ -1280,16 +1282,16 @@ A style that starts with the `:`, and one whose `:` follows a backslash and a
 space, are printed as any other style: no whitespace before the `:` besides the
 space that the backslash escapes, one space after it, and the runs between their
 words as one space, as CSS drops the whitespace around the `:` and reads a run
-as one. Rule 1 gives the same spaces: one after the colon of a key, and one
-between values that follow one another (see above). The colon after an escaped
-space gives the style name its value, so
+as one. For spaces and tabs, rule 1 gives the same spaces: one after the colon
+of a key, and one between values that follow one another (see above). The colon
+after an escaped space gives the style name its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space after
-the colon before a nonempty value. `style A :  red   x` is printed
-`style A : red x`, and `style A fill\ :red   x` is printed
+the colon before a nonempty value for spaces and tabs. `style A :  red   x` is
+printed `style A : red x`, and `style A fill\ :red   x` is printed
 `style A fill\ : red x`. In a style whose name ends in an escaped space, the
 colon gives the name its value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore puts one
-space after the colon before a nonempty value.
+space after the colon before a nonempty value for spaces and tabs.
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced] [fixture:
 whitespace-between-tokens/style-escaped-space-run-spaced]
@@ -1435,7 +1437,8 @@ The whitespace inside quotes stays, and so do arguments with an empty part. For
 ordinary call arguments, mermaid.js splits at commas outside quotes and trims
 each part, so changing the surrounding whitespace leaves the arguments
 unchanged. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-those commas no whitespace before them and one space after them.
+those commas no whitespace before them and one space after them for spaces and
+tabs.
 
 [fixture: whitespace-between-tokens/callback-arguments-spaced]
 
@@ -2553,7 +2556,8 @@ Blocks that do not touch are padded each, also several in one statement, and a
 block of one line next to a block of several lines in the same statement. The
 braces of each one-line block hold names with their values, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-inside each end, as Prettier prints `x = {a:1}` as `x = { a: 1 };`.
+inside each end for spaces and tabs, as Prettier prints `x = {a:1}` as
+`x = { a: 1 };`.
 
 [fixture: data-blocks/one-line-separate-blocks-padded]
 
@@ -2795,7 +2799,8 @@ written:
   the move would split. A statement with two blocks keeps its blocks of several
   lines as written; a block of one line in it is padded unless it touches the
   other, with the one space inside braces that hold names with their values that
-  [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives.
+  [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces
+  and tabs.
 
   [fixture: data-blocks/second-block-kept] [fixture:
   data-blocks/adjacent-single-line-after-kept] [fixture:

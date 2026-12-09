@@ -99,10 +99,10 @@ on a line of its own at the level of the entity.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the attributes
 one level deeper than the line of the entity and its closing `}` at that line's
 level, as Prettier prints the lines inside a block. Rule 1 gives the `{` one
-space after the entity, on its line, as Prettier prints `function f(){}` as
-`function f() {}`, and `class A`, a line break, and `{}`, as `class A {}`. An
-attribute that holds a comment region that joins two of its lines stays as
-written whole (see [Attribute spacing](#attribute-spacing)).
+space for spaces and tabs after the entity, on its line, as Prettier prints
+`function f(){}` as `function f() {}`, and `class A`, a line break, and `{}`, as
+`class A {}`. An attribute that holds a comment region that joins two of its
+lines stays as written whole (see [Attribute spacing](#attribute-spacing)).
 
 [fixture: attribute-blocks/opening-brace-after-one-space] [test:
 er/attribute-blocks/comment-region-keeps-the-joined-attributes] [fixture:
@@ -1328,8 +1328,9 @@ each version that accepts `classDef-x` or `style-y` draws it the same with a
 space (see
 [ER lines that the place or the whitespace decides](./compatibility.md#er-lines-that-the-place-or-the-whitespace-decides)),
 and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and its text, as Prettier prints `return  x` as `return x;`. A
-`;` that the line rule ignores does not part the keyword and the `-` either.
+for spaces and tabs between a keyword and its text, as Prettier prints
+`return  x` as `return x;`. A `;` that the line rule ignores does not part the
+keyword and the `-` either.
 
 [fixture: whitespace-between-tokens/class-then-dash-ignored-semicolon-kept]
 [fixture: whitespace-between-tokens/class-then-dash-directive-kept] [fixture:
@@ -1412,10 +1413,10 @@ erDiagram
 
 A relationship has one space between the left entity and the relationship,
 between the relationship and the right entity, and on each side of the `:` of
-its role, however it was written. The spaces around the relationship follow
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
-`a+b;` as `a + b;`. The colon can be read as a mark that stands between the
-relationship and its role, so the whitespace before it is the one that the
+its role, however it was written. The spaces and tabs around the relationship
+follow [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints `a+b;` as `a + b;`. The colon can be read as a mark that stands between
+the relationship and its role, so the whitespace before it is the one that the
 examples in the documentation of mermaid.js write at least twice as often as any
 other: 40 relationship lines with a space after the colon have a space before
 it, and none touches the entity (counted as under
@@ -1578,9 +1579,9 @@ erDiagram
 
 The alias of an entity touches its name and has nothing inside its brackets, as
 Prettier prints `x [ 0 ]` as `x[0]`, with nothing before the `[` and nothing
-inside ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose table
-gives `A( text )` in a flowchart as `A(text)`): `p [ Person ]` is printed
-`p[Person]`.
+inside ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces
+and tabs, whose table gives `A( text )` in a flowchart as `A(text)`):
+`p [ Person ]` is printed `p[Person]`.
 
 [fixture: entities/alias-tight]
 
@@ -1722,21 +1723,22 @@ erDiagram
 
 ### Subgraphs
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `subgraph` and its name, as Prettier prints `return  x` as `return x;`,
-and the `[` of its title touches the name: `subgraph S [t]` is printed
-`subgraph S[t]`. Rule 1 gives that too: the `[` of the title attaches to the
-name as the `[` of an index does (Prettier prints `x [ 0 ];` as `x[0];`, and the
-table of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `subgraph` and its name, as Prettier prints `return  x`
+as `return x;`, and the `[` of its title touches the name: `subgraph S [t]` is
+printed `subgraph S[t]`. Rule 1 gives that too for spaces and tabs: the `[` of
+the title attaches to the name as the `[` of an index does (Prettier prints
+`x [ 0 ];` as `x[0];`, and the table of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
 `service a (server) [A]` of an architecture diagram as `service a(server)[A]`),
 and [a flowchart](./flowchart.md#subgraph-header) prints it so too. mermaid.js
 reads both spellings as the same subgraph. Nothing stands inside the brackets,
 and the names of the title are separated by one space, also where they were
 written touching: mermaid.js joins them with one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no padding
-inside the brackets and puts one space between the names as values that follow
-one another, as Prettier prints `x = [ a ];` as `x = [a];` and CSS
-`content:"a""b"` as `content: "a" "b";`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no spaces or
+tabs inside the brackets and puts one space for spaces and tabs between the
+names as values that follow one another, as Prettier prints `x = [ a ];` as
+`x = [a];` and CSS `content:"a""b"` as `content: "a" "b";`.
 
 [fixture: subgraphs/header-spacing] [fixture: subgraphs/title-touches-name]
 [fixture: subgraphs/title-names-spaced] [fixture:
@@ -1981,8 +1983,8 @@ styles-and-classes/style-words-touching-kept] [fixture:
 styles-and-classes/style-words-directive-kept]
 
 A style that starts with the `:` is printed as any other: one space after the
-`:`, and the runs between its words as one space, as rule 1 gives (see above).
-`style A :  red   x` is printed `style A : red x`.
+`:`, and the runs between its words as one space, as rule 1 gives for spaces and
+tabs (see above). `style A :  red   x` is printed `style A : red x`.
 
 [fixture: styles-and-classes/style-colon-first-run-spaced] [fixture:
 styles-and-classes/keyword-case-kept] [fixture:
@@ -2239,8 +2241,8 @@ whitespace runs, line breaks and an NBSP-only interior.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that for an
 interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. An
 already empty interior stays empty, and the keyword and opening brace have one
-space between them: rule 1 gives one space before the `{` that opens a block
-(`class A{}` is printed `class A {}`), as
+space between them: rule 1 gives one space for spaces and tabs before the `{`
+that opens a block (`class A{}` is printed `class A {}`), as
 [gantt](./gantt.md#empty-description-blocks) and
 [journey](./journey.md#empty-description-blocks) print one space there. No text
 needs surrounding whitespace, so the Db-equal choice follows

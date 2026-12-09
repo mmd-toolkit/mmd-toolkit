@@ -1062,12 +1062,12 @@ mermaid.js reads, on the row of the node that it marks. The space before a
 directive on a line with a branch stays where no comment follows it on the line:
 `├── "a" %%{x}%%`, `─`, and `"b"` print `├── "a" %%{x}%%`, `│`, and `└── "b"`.
 The space before the directive follows
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-`x = 1;  /* c */` as `x = 1; /* c */`. Where a comment follows, the spaces
-before the directives and between them go too, since mermaid.js removes the
-directives and those spaces join the run after the quote, and the form that
-keeps them is rejected: `├── "a" %%{x}%% %% c`, `─`, and `"b"` print
-`├── "a"%%{x}%%%% c`, `│`, and `└── "b"`, and two directives print
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as Prettier prints `x = 1;  /* c */` as `x = 1; /* c */`. Where a comment
+follows, the spaces before the directives and between them go too, since
+mermaid.js removes the directives and those spaces join the run after the quote,
+and the form that keeps them is rejected: `├── "a" %%{x}%% %% c`, `─`, and `"b"`
+print `├── "a"%%{x}%%%% c`, `│`, and `└── "b"`, and two directives print
 `├── "a"%%{x}%%%%{y}%%%% c`. A node that ends the text, a node named `End`, and
 a node named `}` are given the branch in the same way. A line that holds a `;`
 that the line rule ignores, as in `"a" ## style:#x; %% c`, stays as written with
@@ -2256,15 +2256,15 @@ nothing or a mark that touches it after it] [test: treeview: the whitespace
 around a last directive that holds a line break or a semicolon, with spaces or a
 tab after it, or a mark after a space]
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and a nonempty value, as Prettier prints `return  x` as
-`return x;`. Follow AST boundaries for `titlex` and `title"node"`: mermaid.js
-reads them as an empty title followed by the node `x` or `node`, and a space
-before the node would make it the text of the title and take it out of the tree.
-Title still stays written when the summary omits it. A `;` that the line rule
-ignores before the first character of the value is a gap item whether one
-whitespace character or more comes before it: `title  ;T` and `title ;T` are
-printed alike.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and a nonempty value, as Prettier prints
+`return  x` as `return x;`. Follow AST boundaries for `titlex` and
+`title"node"`: mermaid.js reads them as an empty title followed by the node `x`
+or `node`, and a space before the node would make it the text of the title and
+take it out of the tree. Title still stays written when the summary omits it. A
+`;` that the line rule ignores before the first character of the value is a gap
+item whether one whitespace character or more comes before it: `title  ;T` and
+`title ;T` are printed alike.
 
 [fixture: treeview/semicolons/ignored-semicolon-title-value-second-space]
 [fixture: treeview/title/title-prefix] [fixture:
@@ -2358,8 +2358,8 @@ The colon gives the diagram its one accessibility title or description, so it
 touches the keyword and has one space before a nonempty value. An empty value
 ends at the colon without line-end whitespace. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), these are the forms
-of a key's colon and a line end. Print a run of spaces and tabs inside the value
-of an `accDescr` as one space (see
+of a key's colon for spaces and tabs and of a line end. Print a run of spaces
+and tabs inside the value of an `accDescr` as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but not that of an `accTitle`, which the browser shows as a tooltip, and retain
 brace-looking line values and trivia boundaries. The common converter permits

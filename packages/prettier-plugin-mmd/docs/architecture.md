@@ -124,20 +124,21 @@ architecture-beta title t service a; junction j
 ### Declaration spacing
 
 Use one space between the keyword and ID.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the keyword and its ID, as Prettier prints `return  x` as `return x;`.
-Print `group g(cloud)[G]`, `service a(server)[A]` and `service a[A]`: touching
-parentheses and brackets make the attached parts read as one node.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the touching
-`(` and `[`: Prettier prints no whitespace before the `(` of a call and none
-before the `[` of an index (`f (a) [0]` is printed `f(a)[0];`).
-[Block](./block.md#shapes) and [mindmap](./mindmap.md#node-text) print the shape
-of a node touching its id too (`A ("x")` is printed `A("x")`, and `a (x)` is
-printed `a(x)`). A quoted text icon is an independent value, so print
-`service a "I" [A]`. Missing optional parts stay absent. Trivia-bearing gaps
-keep their contact. A hidden form that stands before the `(` of an icon keeps
-the gap after it: in `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches the
-hidden form draws the node without its label `A` in every version that counts.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the keyword and its ID, as Prettier prints `return  x`
+as `return x;`. Print `group g(cloud)[G]`, `service a(server)[A]` and
+`service a[A]`: touching parentheses and brackets make the attached parts read
+as one node. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the touching `(` and `[` for spaces and tabs: Prettier prints no whitespace
+before the `(` of a call and none before the `[` of an index (`f (a) [0]` is
+printed `f(a)[0];`). [Block](./block.md#shapes) and
+[mindmap](./mindmap.md#node-text) print the shape of a node touching its id too
+(`A ("x")` is printed `A("x")`, and `a (x)` is printed `a(x)`). A quoted text
+icon is an independent value, so print `service a "I" [A]`. Missing optional
+parts stay absent. Trivia-bearing gaps keep their contact. A hidden form that
+stands before the `(` of an icon keeps the gap after it: in
+`service a  %%{!x}%%  (cloud)[A]`, a `(` that touches the hidden form draws the
+node without its label `A` in every version that counts.
 
 [fixture: architecture/global-directives/global-both-separated] [fixture:
 architecture/declaration-spacing/icon-hidden-form-gap-kept]
@@ -175,12 +176,12 @@ architecture-beta
 Put one space on each side of `in`, without column alignment. This gives
 equivalent padding a consistent spelling while preserving explicit references
 and their absence. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the space on each side of `in`: it is a mark between two things, as it is
-in JavaScript, where Prettier prints `[G]in p` as `[G] in p` and `a  in   b` as
-`a in b`, with one space on each side as for any other mark between two things.
-Do not move declarations to resolve parents or turn membership into a nested
-body. Swapping a `group` declaration and its parent `group` declaration is
-rejected in every version that counts.
+gives the space for spaces and tabs on each side of `in`: it is a mark between
+two things, as it is in JavaScript, where Prettier prints `[G]in p` as
+`[G] in p` and `a  in   b` as `a in b`, with one space on each side as for any
+other mark between two things. Do not move declarations to resolve parents or
+turn membership into a nested body. Swapping a `group` declaration and its
+parent `group` declaration is rejected in every version that counts.
 
 [fixture: architecture/parent-references/group-parent]
 
@@ -211,10 +212,10 @@ Keep each icon name as written inside its parentheses, including leading symbols
 and unknown names. The Db holds the icon name as it is written, and the drawing
 looks the icon up by that name, so another spelling is another name and not
 another form of the same name. The composite requires a nonempty unpadded name:
-inserting spaces would reject accepted input. Rule 1 prints none either:
-Prettier prints no whitespace inside parentheses (`f( a )` is printed `f(a);`).
-Global directives between complete components retain their boundaries. A
-directive in such a gap is placed as under
+inserting spaces would reject accepted input. Rule 1 prints none for spaces and
+tabs either: Prettier prints no whitespace inside parentheses (`f( a )` is
+printed `f(a);`). Global directives between complete components retain their
+boundaries. A directive in such a gap is placed as under
 [Directives](./flowchart.md#directives): the gap is printed as without the
 directive, and inside the parentheses of an icon it has no space, so the
 directive touches the unit on each side.
@@ -561,13 +562,13 @@ architecture-beta
 Keep the line and its optional markers together, with one ordinary space on each
 side: `a:R <-- L:b`, `a:T --> B:b`, `a:R <--> L:b`. This separates the line from
 the ports. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-space on each side: the line with its markers is a mark between two things, as
-the `-->` of a flowchart is, and Prettier prints a mark between two things with
-one space on each side (the row of rule 1 for another mark between two things:
-`A-->B` in a flowchart is printed `A --> B`, and `A<-->B` and `A---B` are
-printed `A <--> B` and `A --- B`). Keep both actual marker characters, including
-`>--<`; their presence flags do not specify their glyphs. No-marker lines use
-the same spaces.
+space for spaces and tabs on each side: the line with its markers is a mark
+between two things, as the `-->` of a flowchart is, and Prettier prints a mark
+between two things with one space on each side (the row of rule 1 for another
+mark between two things: `A-->B` in a flowchart is printed `A --> B`, and
+`A<-->B` and `A---B` are printed `A <--> B` and `A --- B`). Keep both actual
+marker characters, including `>--<`; their presence flags do not specify their
+glyphs. No-marker lines use the same spaces.
 
 [fixture: architecture/arrow-lines/arrow-both-markers]
 
@@ -671,11 +672,11 @@ architecture-beta
 
 Use one ordinary space between `align`, its row/column direction and each
 member. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space between a keyword and what it takes, as Prettier prints `return  x` as
-`return x;`, which gives the gap between `align` and its direction and the gap
-between the direction and the first member.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between values that follow one another, as Prettier prints CSS
+space for spaces and tabs between a keyword and what it takes, as Prettier
+prints `return  x` as `return x;`, which gives the gap between `align` and its
+direction and the gap between the direction and the first member.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between values that follow one another, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`: `a   b` and `a`, a tab, and `b` are
 printed `a b`. Do not align columns, sort members, merge repeated constraints or
 wrap them. Swapping two members of an alignment constraint changes the SVG in
@@ -710,23 +711,23 @@ Use shared common-line layout, except as the paragraphs below and the
 common-whitespace edges, and null or whitespace-only values print `title`. A run
 of spaces and tabs inside the value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and a nonempty value, as Prettier prints `return  x` as
-`return x;`. Never read the next physical line as a value, even across trivia.
-mermaid.js reads the next line as a statement of its own, so joining it would
-put that statement into the title, and what it declares (a node, a group, a
-junction, or an edge) would disappear. Keep occurrences and content even though
-the architecture summary does not publish title. Where a title has text and no
-directive stands before its text or inside it, and no U+2028 or U+2029 stands
-inside the text, the directives that end it are printed as follows, by what
-stands before them and after them, except when, besides its directives, the line
-holds a `;` outside a comment (also inside a directive), when it holds a `;`
-inside a comment and a U+2028 or U+2029, when a U+2028 or U+2029 stands inside
-or after its first directive, when a directive holds a line break, or when a
-line between it and the next statement holds a `;` inside a comment or a
-directive. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to
-U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where item 6 splits a line, none of
-the other items applies to it:
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and a nonempty value, as Prettier prints
+`return  x` as `return x;`. Never read the next physical line as a value, even
+across trivia. mermaid.js reads the next line as a statement of its own, so
+joining it would put that statement into the title, and what it declares (a
+node, a group, a junction, or an edge) would disappear. Keep occurrences and
+content even though the architecture summary does not publish title. Where a
+title has text and no directive stands before its text or inside it, and no
+U+2028 or U+2029 stands inside the text, the directives that end it are printed
+as follows, by what stands before them and after them, except when, besides its
+directives, the line holds a `;` outside a comment (also inside a directive),
+when it holds a `;` inside a comment and a U+2028 or U+2029, when a U+2028 or
+U+2029 stands inside or after its first directive, when a directive holds a line
+break, or when a line between it and the next statement holds a `;` inside a
+comment or a directive. A wide space is one of U+000B, U+000C, U+00A0, U+1680,
+U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where item 6 splits a
+line, none of the other items applies to it:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
   stands in the text before them or inside one of them, no directive holds a

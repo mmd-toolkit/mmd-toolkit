@@ -790,7 +790,7 @@ Db は変わりますが、対象にする版の mermaid.js のすべてが、�
 `classDef c fill:#f00 , color:white` は、
 `classDef c fill: #f00, color: white` になります。
 `style` 文のスタイルも、同じ形で印字します。
-規則 1 が両方を与えます。
+規則 1 が、空白とタブについて両方を与えます。
 キーの `:` は、前に空白を置かず、
 後ろに空白を 1 つ置きます（CSS の `color: red`）。
 `,` も、前に空白を置かず、
@@ -807,7 +807,7 @@ Db は変わりますが、対象にする版の mermaid.js のすべてが、�
 または 16 進数字が続かないときの次の 1 文字です。
 Db は変わりますが、mermaid.js が描く図は同じです。
 スタイルの語と語の間の空白 1 つは、上と同じく、
-続けて並ぶ値の間に規則 1 が与える空白です。
+続けて並ぶ値の間の空白とタブに規則 1 が与える空白です。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
@@ -830,7 +830,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 `fill:a\,b ,stroke:c` は `fill: a\, b, stroke: c` と印字します。
 バックスラッシュの後で `:` の前にある空白は残します。
 その空白の後ろの空白は除きます。
-キーの `:` の前に空白は置かないからです（上の規則 1）。
+キーの `:` の前に空白は置かないからです（空白とタブについては上の規則 1）。
 
 [fixture: styles/style-backslash-before-comma]
 [fixture: styles/style-colon-escaped-space-kept]
@@ -845,8 +845,8 @@ block arrow と group の形が、スタイルを書かれたまま `;` でつ�
 `style A stroke-width:3px\ ,stroke:#0f0` は、
 `style A stroke-width: 3px\ , stroke: #0f0` と印字します。
 連なりの最初の 1 文字はバックスラッシュがエスケープする文字で、
-残りは `,` の前か文末にあり、そこには空白を印字しません（規則 1 と、
-下の文末の規則）。
+残りは `,` の前か文末にあり、
+そこには空白を印字しません（空白とタブについての規則 1 と、下の文末の規則）。
 
 [fixture: styles/style-backslash-space-kept]
 [fixture: styles/style-backslash-at-end-kept]
@@ -943,8 +943,8 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [fixture: styles/styles-with-a-directive]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
-`:` の後ろに空白を 1 つ置き（上の規則 1）、
-語と語の間の連続は空白 1 つで印字します（上の規則 1）。
+`:` の後ろに空白を 1 つ置き（空白とタブについては上の規則 1）、
+語と語の間の連続は空白 1 つで印字します（空白とタブについては上の規則 1）。
 `style A :  red   x` は `style A : red x` と印字します。
 
 [fixture: styles/style-colon-first-run-spaced]

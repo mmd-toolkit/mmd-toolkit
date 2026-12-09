@@ -474,8 +474,8 @@ part of it (`1-->-2` and `1 --> -2` have the same range). The documentation of
 mermaid.js writes the arrow with spaces. A title without quotes before the range
 follows [Text units](#text-units): it touches the range where it was written
 touching (`x-axis Title1 --> 5`), and one space apart otherwise, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between values that follow one another.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between values that follow one another.
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side] [fixture:
@@ -677,12 +677,12 @@ directive stays as written.
 ### Accessibility statements
 
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
-it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the
-colon of a key (Prettier prints `x = {a : 1}` as `x = { a: 1 };`). The text has
-no whitespace at its ends: Prettier removes spaces and tabs at the end of a
-line, and rule 1 gives the same removal at the end of the text of `accTitle` and
-`accDescr`. A run of spaces and tabs inside the text of an `accDescr` is printed
-as one space (see
+it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
+spaces and tabs at the colon of a key (Prettier prints `x = {a : 1}` as
+`x = { a: 1 };`). The text has no whitespace at its ends: Prettier removes
+spaces and tabs at the end of a line, and rule 1 gives the same removal at the
+end of the text of `accTitle` and `accDescr`. A run of spaces and tabs inside
+the text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle` stays as written, since the browser shows it as a
 tooltip, which the Db keeps (`accTitle: a  b` has the title `a  b` and is

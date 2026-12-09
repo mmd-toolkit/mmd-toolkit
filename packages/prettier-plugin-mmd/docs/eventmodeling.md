@@ -287,10 +287,10 @@ side of the mark, as the table of rule 1 prints `A-->B` in a flowchart as
 or resolve references. A comment beside an arrow keeps whether whitespace stands
 before and after it, and a run of spaces and tabs there is printed as one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
-between two things one space on each side, as Prettier prints
-`x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form is drawn
-the same in every version that counts. Hidden gaps and global trivia keep their
-protected boundaries.
+between two things one space on each side for spaces and tabs, as Prettier
+prints `x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form
+is drawn the same in every version that counts. Hidden gaps and global trivia
+keep their protected boundaries.
 
 [fixture: eventmodeling/source-references/arrows-touching]
 
@@ -1292,12 +1292,12 @@ drawing in 12.3.0. Its columns in a note stay as written; its columns in an
 `accDescr` block stay as written; its columns in a slash block comment or a
 hidden form stay as written. Boundaries needed for metadata or a required
 `title` take precedence: in `entity/*anchor*/title`, the form that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, one space on
-each side of the comment (`entity /*anchor*/ title`), is rejected in every
-version that counts, so the comment stays touching the `title`. Slash comments
-are not moved before the header, where detection would reject them. A comment
-line before the header stands at column one. The first column reads better than
-the written indentation, for the reasons that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs, one space on each side of the comment (`entity /*anchor*/ title`), is
+rejected in every version that counts, so the comment stays touching the
+`title`. Slash comments are not moved before the header, where detection would
+reject them. A comment line before the header stands at column one. The first
+column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

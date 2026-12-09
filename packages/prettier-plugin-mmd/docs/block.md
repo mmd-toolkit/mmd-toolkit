@@ -736,19 +736,20 @@ whitespace before it and one space after it, as in ER and requirement (see
 [Styles and classes](./er.md#styles-and-classes)):
 `classDef c fill:#f00 , color:white` is printed
 `classDef c fill: #f00, color: white`, and the styles of a `style` statement use
-the same form. Rule 1 gives both: the colon of a key has no whitespace before it
-and one space after it (`color: red` in CSS), and a comma has none before it and
-one space after it (Prettier prints `font-family: a,b` as `font-family: a, b;`
-in CSS); see [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). A
-run of spaces and tabs between the words of a style is printed as one space, and
+the same form. Rule 1 gives both for spaces and tabs: the colon of a key has no
+whitespace before it and one space after it (`color: red` in CSS), and a comma
+has none before it and one space after it (Prettier prints `font-family: a,b` as
+`font-family: a, b;` in CSS); see
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is). A run of
+spaces and tabs between the words of a style is printed as one space, and
 whether whitespace stands between two words stays as written; a run inside a
 string, a comment, or the parentheses of `url(`, and the escape after a
 backslash, stay as written, since CSS reads them as part of the value: the
 hexadecimal digits and the one space or tab that follows them, or else the next
 character. The Db changes, but mermaid.js draws the same figure (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-The one space between the words of a style is the space that rule 1 gives
-between values that follow one another, as above.
+The one space between the words of a style is the space that rule 1 gives for
+spaces and tabs between values that follow one another, as above.
 
 [fixture: styles/style-colon-spaced] [fixture: styles/style-words-run-spaced]
 [fixture: styles/style-string-runs-kept] [fixture: styles/style-url-runs-kept]
@@ -768,7 +769,7 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`. A space after a backslash before the `:` stays, and
 the whitespace after that space goes, since no whitespace stands before the
-colon of a key (rule 1, as above).
+colon of a key (rule 1 for spaces and tabs, as above).
 
 [fixture: styles/style-backslash-before-comma] [fixture:
 styles/style-colon-escaped-space-kept] [fixture:
@@ -783,8 +784,8 @@ would escape the `;` (see
 `style A stroke-width:3px\ ,stroke:#0f0` is printed
 `style A stroke-width: 3px\ , stroke: #0f0`. The first character of the run is
 the one that the backslash escapes, and the rest stands before a `,` or at the
-end of the statement, where no whitespace is printed (rule 1, and the end of a
-statement as below).
+end of the statement, where no whitespace is printed (rule 1 for spaces and
+tabs, and the end of a statement as below).
 
 [fixture: styles/style-backslash-space-kept] [fixture:
 styles/style-backslash-at-end-kept]
@@ -887,8 +888,9 @@ styles/class-name-runs-collapsed] [fixture: styles/trailing-whitespace-dropped]
 [fixture: styles/styles-with-a-directive]
 
 A style that starts with the `:` is printed as any other: one space after the
-`:` (rule 1, as above), and the runs between its words as one space (rule 1, as
-above). `style A :  red   x` is printed `style A : red x`.
+`:` (rule 1, for spaces and tabs, as above), and the runs between its words as
+one space (rule 1, for spaces and tabs, as above). `style A :  red   x` is
+printed `style A : red x`.
 
 [fixture: styles/style-colon-first-run-spaced]
 

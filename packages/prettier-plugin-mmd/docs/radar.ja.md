@@ -177,7 +177,7 @@ radar-beta
 詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)と
 [セミコロン](#semicolons)にあります。
 一つのキーワードのカンマ群は分割せず、キーワードも複製しません。
-規則 1 は、リストのカンマの前に空白を置かず、
+規則 1 は、空白とタブについて、リストのカンマの前に空白を置かず、
 後に空白を 1 つ置きます（ER 図の `class A,B c` は `class A, B c` と印字し、
 1 行 1 文のままです）。
 そのため群は 1 行のままで、
@@ -220,11 +220,12 @@ radar-beta
 ### Groups and commas
 
 群のキーワードと最初の構成要素の間は普通の空白 1 個にします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、空白とタブについて、
 群のキーワードと最初の構成要素の間を普通の空白 1 個にします。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 axis、curve、options、項目のカンマは前を詰め、後を空白 1 つにします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについてこの形を与えます。
 Prettier は `f(a ,b)` を `f(a, b);` と印字します。
 xychart と quadrant と同じ見た目にそろえるためです。
 axis・curve・options の群には可視改行を追加しません。
@@ -268,7 +269,8 @@ radar-beta
 
 ラベルは `axis A["label"]`、`curve c['label']` と印字します。
 `[` の前後と `]` の前の普通の空白を詰めます。
-規則 1 は括弧の内側に空白を置かず（その表の `f( a )` は `f(a)` と印字します）、
+規則 1 は、空白とタブについて、
+括弧の内側に空白を置かず（その表の `f( a )` は `f(a)` と印字します）、
 `[` の前にも空白を置きません（`x [ 0 ];` は `x[0];` と印字します。その表は、
 添字の `[` の例に architecture の `service a (server) [A]` を挙げています）。
 [architecture](./architecture.ja.md#declaration-spacing)と
@@ -446,10 +448,10 @@ radar-beta
 `A: 1` はコロンの前を詰め、後を空白 1 つにします。
 `A 1` は間を空白 1 つにし、列揃えはしません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の「キーのコロン」の行が、
-`A: 1` の空白を与えます。
+`A: 1` の空白とタブの形を与えます。
 Prettier は JavaScript の `x = {A :1};` を `x = { A: 1 };` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の「並んで続く値」の行が、
-`A 1` の名前と値の間に空白 1 つを与えます。
+`A 1` の名前と値の間の空白とタブに空白 1 つを与えます。
 Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 と印字するためです。
 `North 4` と `North: 4` は、対象にする版で同じ Db と図になり、
@@ -523,7 +525,7 @@ radar-beta
 
 ### Options
 
-[規則 1](./printed-form.ja.md#1-記号の横の空白) が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が、空白とタブについて、
 オプションのキーワードと値の間を普通の空白 1 個にします。
 Prettier が `return  x` を `return x;` と印字するためです。
 真偽値・`graticule` の固定小文字、数の綴り、カンマ群、反復と順序を保ちます。

@@ -286,9 +286,9 @@ cynefin-beta
 Use from --> to with one ordinary space on each side of the whole arrow,
 distinguishing it from the fixed endpoint words. The arrow stands between two
 domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-treats it as a mark between two things and prints one space on each side. Never
-split the arrow or wrap its components. Hidden named gaps and global directive
-contact keep their source boundaries.
+treats it as a mark between two things and prints one space for spaces and tabs
+on each side. Never split the arrow or wrap its components. Hidden named gaps
+and global directive contact keep their source boundaries.
 
 [fixture: cynefin/arrow-spacing/arrow-bare]
 
@@ -493,12 +493,13 @@ cynefin-beta
 Use the shared common-line layout: trim ordinary outer common whitespace, insert
 one space before a nonempty value and retain its internal text, except that a
 run of spaces and tabs inside it is printed as one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and a nonempty value, as Prettier prints `return  x` as
-`return x;`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-the spaces and tabs at the end of the title line. Empty or whitespace-only
-values print as bare title and never take text from the next line. A title
-without a value ends at the keyword because
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and a nonempty value, as Prettier prints
+`return  x` as `return x;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
+and tabs at the end of the title line. Empty or whitespace-only values print as
+bare title and never take text from the next line. A title without a value ends
+at the keyword because
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
 and tabs at the line end. mermaid.js reads statement-looking text on the title
 line as title text, so the following statement stays on its own line rather than
@@ -1129,12 +1130,12 @@ the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps and the
 padding inside that stretch keep whether they hold whitespace, a run becoming
 one space, and the rest of the segment follows the ordinary rules of this
 diagram; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space between the domain keyword and its items and between successive items, as
-a keyword before what it takes and values that follow one another. Text that no
-part of the layout holds stays as written. A statement over several lines whose
-lines, joined with one space or with nothing, could change which `;` the line
-rule ignores keeps the text of each segment, up to its last kept `;`, as
-written; the domain-to-item gap outside that text follows
+space for spaces and tabs between the domain keyword and its items and between
+successive items, as a keyword before what it takes and values that follow one
+another. Text that no part of the layout holds stays as written. A statement
+over several lines whose lines, joined with one space or with nothing, could
+change which `;` the line rule ignores keeps the text of each segment, up to its
+last kept `;`, as written; the domain-to-item gap outside that text follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose lines inside a
 block stand one level deeper than its opening line, so the domain stands on its
 own line and the item one level deeper; any other statement over several lines

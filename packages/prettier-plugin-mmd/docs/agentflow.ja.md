@@ -495,7 +495,7 @@ connector の見出しのときも同じです。
 [fixture: names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
 空白を除いてもエンティティにならない場合は、通常どおり末尾の空白を除きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 文を終える `;` の前に空白を置かず、Prettier は `a ;` を `a;` と印字します。
 `accDescr {style:#x} flow F ;;` の `flow F ;;` は、`flow F;;` と印字します。
 `accDescr {style:#x} flow F %%{init: {}}%%;;` の `flow F %%{init: {}}%%;;` は
@@ -730,13 +730,14 @@ classDefのエスケープしたコンマ、順序と反復を保ちます。
 各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
 後ろに空白を 1 つ置きます。
 コロンはスタイルに値を与えるので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 前を詰めて後ろに空白 1 つを置きます。
 Prettier は CSS の `fill :#f00` を `fill: #f00;` と印字します。
 スタイルの間の `,` の前に空白を置かず、後ろに空白を 1 つ置きます。
 `style A fill :#f00,stroke:  #333` は、
 `style A fill: #f00, stroke: #333` になります。
-これは、[規則 1](./printed-form.ja.md#1-記号の横の空白)がコンマに与える形です。
+これは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+コンマの脇の空白とタブに与える形です。
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
 
 [fixture: single-space-gaps/style-colon-spaced]
@@ -768,7 +769,8 @@ mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。
 `fill:none` を加えるので、`fill` の前の `,` の後ろに空白を足すと、
 図が変わることがあります。
 その `,` の後ろに空白がある場合は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて空白 1 つを与えます。
 
 [fixture: single-space-gaps/link-style-fill-after-comma-kept]
 [fixture: single-space-gaps/link-style-fill-opacity-after-comma-kept]
@@ -783,7 +785,8 @@ look が `handDrawn` のとき、その前に空白を足すと、
 この文のほかのスタイルと `linkStyle default` は、1 つの形で印字します。
 Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ置きます。
 通常のリンクのスタイルの間の `,` も、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が同じ形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+脇の空白とタブに同じ形を与えます。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 リンクにも適用される `linkStyle` と `classDef` では、
@@ -811,13 +814,14 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 `style` はノードに適用され、1 つの形で印字します。
 Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ置きます。
 ノードのスタイルの間の `,` も、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が同じ形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+脇の空白とタブに同じ形を与えます。
 
 [fixture: single-space-gaps/style-stroke-before-colon-spaced]
 
 `style` のスタイルの末尾のバックスラッシュの後の空白は読まれません。
-その後の `,` の前には、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がコンマに与えるとおり、
+その後の `,` の前には、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+コンマの前の空白とタブに与えるとおり、
 空白を置きません（Prettier は `f(a,b)` を `f(a, b);` と印字します）。
 
 [fixture: single-space-gaps/style-backslash-space-dropped]
@@ -869,8 +873,9 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 語と語の間の連続は空白 1 つで印字します。
 Prettier は、CSS のコロンの後ろに空白を 1 つ置くので、
 `:` で始まるスタイルのコロンの後ろも、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が同じ形を与えます。
-語と語の間の空白 1 つも、上と同じく規則 1 が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて同じ形を与えます。
+語と語の間の空白 1 つも、上と同じく規則 1 が、空白とタブについて与えます。
 
 `style A :  red   x` は `style A : red x` と印字します。
 

@@ -12,12 +12,12 @@ Invisible characters and physical CR examples are escaped test cases.
 Print exact `info` at column one and a written `showInfo` after one space. A
 header at column one is easier to find than an indented one. Join ordinary
 whitespace and line breaks before the flag;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `info` and its flag, as Prettier prints `return  x` as `return x;`;
-never add or remove the flag. Comments, global directives, hidden forms and
-protected segments keep their boundaries instead of being crossed. A comment
-takes the rest of its line, as a line comment does in Prettier, so `showInfo`
-after a comment line stays on the next line: 10.9.8 rejects
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `info` and its flag, as Prettier prints `return  x` as
+`return x;`; never add or remove the flag. Comments, global directives, hidden
+forms and protected segments keep their boundaries instead of being crossed. A
+comment takes the rest of its line, as a line comment does in Prettier, so
+`showInfo` after a comment line stays on the next line: 10.9.8 rejects
 `info %% c showInfo`, where the comment takes the flag.
 
 [fixture: info/header/header-only]
@@ -251,9 +251,9 @@ followed by `{D}` on the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Empty whitespace-only blocks print `{}` because no text needs surrounding
 spaces. Prettier prints empty braces without interior whitespace, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a
-whitespace-only description block the form `{}`. Comment-only blocks keep their
-comments one level inside. A separate `}` aligns with its statement.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a description
+block of spaces and tabs the form `{}`. Comment-only blocks keep their comments
+one level inside. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,

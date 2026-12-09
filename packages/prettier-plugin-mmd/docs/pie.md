@@ -10,9 +10,9 @@ output reparsing. Invisible-character examples are escaped test cases.
 ### Header
 
 An exact lower-case `pie` starts at column one;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `pie` and a written `showData`, as Prettier prints `return  x` as
-`return x;`. An ordinary inline first statement moves below it.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `pie` and a written `showData`, as Prettier prints
+`return  x` as `return x;`. An ordinary inline first statement moves below it.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the first statement its line, as
 [sequence](./sequence.md#statements-one-per-line) and
@@ -105,9 +105,9 @@ pie
 Print a section as `"label": value`, with the colon touching the label, one
 space after it, and no width alignment. The colon of a section is the colon of a
 key: what follows it is the one value of the label before it, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the whitespace
-that Prettier prints beside the colon of a key, none before it and one space
-after it. Both quoted label forms and empty labels follow this rule. A gap
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives spaces and tabs
+the form that Prettier prints beside the colon of a key, none before it and one
+space after it. Both quoted label forms and empty labels follow this rule. A gap
 containing a directive is placed as under
 [Directives](./flowchart.md#directives); a hidden form keeps its physical
 boundary, since these items supply no separator.
@@ -196,9 +196,9 @@ pie showData
 ### Title
 
 For equivalent exterior whitespace,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and its value, as Prettier prints `return  x` as `return x;`.
-Print `title`, one space, and a trimmed nonempty value; a
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and its value, as Prettier prints `return  x` as
+`return x;`. Print `title`, one space, and a trimmed nonempty value; a
 null/empty/whitespace-only value prints bare `title`, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no spaces or
 tabs at the end of a line. Print a run of spaces and tabs inside the value as
@@ -454,12 +454,13 @@ inside a block, one level deeper than the line that opens it. The keyword and
 opener use one ordinary space, even when written touching. Prettier puts one
 space before the opening brace of a block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one-space
-gap between `accDescr` and `{`. A gap made only of whitespace has that form even
-across line breaks. Protected trivia and semicolon layouts keep their gaps.
-Plain whitespace before the opener can join, including across physical or
-Unicode line boundaries; a real comment/directive keeps its break. The form with
-`accDescr`, `%% c`, and `{D}` on separate lines stays, since mermaid.js rejects
-the form with `accDescr %% c` and `{D}` on separate lines (see
+gap for spaces and tabs between `accDescr` and `{`. A gap made only of
+whitespace has that form even across line breaks. Protected trivia and semicolon
+layouts keep their gaps. Plain whitespace before the opener can join, including
+across physical or Unicode line boundaries; a real comment/directive keeps its
+break. The form with `accDescr`, `%% c`, and `{D}` on separate lines stays,
+since mermaid.js rejects the form with `accDescr %% c` and `{D}` on separate
+lines (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Empty whitespace-only interiors print `{}` because no text needs surrounding
 whitespace. Prettier prints empty braces without interior whitespace, so

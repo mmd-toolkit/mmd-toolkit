@@ -594,12 +594,12 @@ two words stays as written; a run inside a string, a comment, or the parentheses
 of `url(`, and the escape after a backslash, stay as written, since CSS reads
 them as part of the value: the hexadecimal digits and the one space or tab that
 follows them, or else the next character.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form: the
-colon of a key has no whitespace before it and one space after it (`color: red`
-in CSS), a comma has none before it and one space after it (Prettier prints
-`font-family: a,b` as `font-family: a, b;` in CSS), and one space stands between
-values that follow one another (Prettier prints `margin: 1px    2px;` in CSS as
-`margin: 1px 2px;`); see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs: the colon of a key has no whitespace before it and one space
+after it (`color: red` in CSS), a comma has none before it and one space after
+it (Prettier prints `font-family: a,b` as `font-family: a, b;` in CSS), and one
+space stands between values that follow one another (Prettier prints
+`margin: 1px    2px;` in CSS as `margin: 1px 2px;`); see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is).
 
 [fixture: whitespace-between-tokens/style-words-run-spaced] [fixture:
@@ -641,12 +641,12 @@ whitespace-between-tokens/style-description-commas-kept]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces this comma as
-Prettier spaces a CSS comma: `font-family:a\,b ,c` is printed
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces this comma for
+spaces and tabs as Prettier spaces a CSS comma: `font-family:a\,b ,c` is printed
 `font-family: a\, b, c;`. A space after a backslash before the `:` stays, and
 the whitespace after that space goes. An escaped space at the end of a style
 name stays. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-any further whitespace before the key colon.
+any further spaces and tabs before the key colon.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 
@@ -703,11 +703,11 @@ keyword-case/accessibility-alias-direction-one-form]
 
 A style that starts with the `:`, and one whose `:` follows a backslash and a
 space, are printed as any other style: one space after the `:`, and the runs
-between their words as one space, as rule 1 gives (see above). After a nonempty
-name ending in an escaped space, `:` is a key colon, so
+between their words as one space, as rule 1 gives for spaces and tabs (see
+above). After a nonempty name ending in an escaped space, `:` is a key colon, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it one
-following space when the value is nonempty. `style A :  red   x` is printed
-`style A : red x`.
+following space for spaces and tabs when the value is nonempty.
+`style A :  red   x` is printed `style A : red x`.
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced] [fixture:
 whitespace-between-tokens/style-escaped-space-run-spaced]
@@ -1981,8 +1981,8 @@ the `;` is dropped.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) drops
 this terminator as [flowchart semicolons](./flowchart.md#semicolons) do, while
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces the preceding
-directive like a block comment, as Prettier prints `x=a; /*c*/` as
-`x = a; /*c*/`.
+directive for spaces and tabs like a block comment, as Prettier prints
+`x=a; /*c*/` as `x = a; /*c*/`.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]

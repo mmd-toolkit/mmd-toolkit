@@ -1000,9 +1000,9 @@ follows the whitespace: `includes`, two spaces, and `%%{init: {}}%%` stay, since
 mermaid.js takes the directive out before it reads the list, and every version
 of mermaid.js that counts rejects the form with one space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and its text, as Prettier prints `return  x` as `return x;`;
-the rejected one-space form is why these two spaces stay.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a keyword and its text, as Prettier prints `return  x`
+as `return x;`; the rejected one-space form is why these two spaces stay.
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
 
@@ -1231,8 +1231,9 @@ part, and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 Prettier prints a comma with no whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
-spacing to commas between call arguments. The whitespace inside quotes stays,
-and so do arguments with an empty part; blank arguments are dropped.
+spacing for spaces and tabs beside commas between call arguments. The whitespace
+inside quotes stays, and so do arguments with an empty part; blank arguments are
+dropped.
 
 [fixture: click-statements/call-name-kept-arguments-spaced] [fixture:
 click-statements/call-arguments-spaced]
@@ -1449,7 +1450,8 @@ for an interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. An
 already empty interior stays empty. The ordinary keyword/opener gap uses one
 space: `accDescr{  }` becomes `accDescr {}`. Prettier prints one space before
 the `{` that opens a block (`class A{}` is printed `class A {}`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space for
+spaces and tabs.
 
 [fixture: gantt/empty-description-blocks/touching-comment-body] [fixture:
 empty-description-blocks/empty-whitespace-interiors] [test: gantt Unicode and

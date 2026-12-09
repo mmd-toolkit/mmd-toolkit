@@ -236,11 +236,11 @@ treemap
 
 Keep the leaf’s authored colon or comma, with no ordinary space before and one
 after. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-whitespace beside the comma, as Prettier prints `f(a,b)` as `f(a, b);`. Each
-line adds a leaf, so the colon is not the colon of a key, and the examples in
-the documentation of mermaid.js decide the whitespace before it (step 3 of
-[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of the
-examples that write a space after the colon, 35 write no space before it and
+whitespace for spaces and tabs beside the comma, as Prettier prints `f(a,b)` as
+`f(a, b);`. Each line adds a leaf, so the colon is not the colon of a key, and
+the examples in the documentation of mermaid.js decide the whitespace before it
+(step 3 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of
+the examples that write a space after the colon, 35 write no space before it and
 none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Commas inside NumericLiteral spans, including trailing commas, remain part of

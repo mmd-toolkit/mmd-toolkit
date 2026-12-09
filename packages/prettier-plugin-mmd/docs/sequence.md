@@ -694,7 +694,8 @@ A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one
 space after each comma in a call, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the commas of a
-color function the same gap when a directive stands in a channel. See
+color function the same gap for spaces and tabs when a directive stands in a
+channel. See
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)
 for the versions that were run and the Db.
 
@@ -2108,12 +2109,12 @@ The whitespace-only interior of a description block, including tabs, line breaks
 and Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The keyword and opening brace
 have one space between them: `accDescr{  }` becomes `accDescr {}`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
-for an interior of spaces and tabs: Prettier prints braces that hold nothing
-with nothing inside (`x = { }` is printed `x = {};`) and one space before the
-`{` that opens a block (`class A{}` is printed `class A {}`). An interior that
-holds a line break or another whitespace character, such as a no-break space,
-U+2028, or U+2029, is printed `{}` too.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both for spaces
+and tabs: Prettier prints braces that hold nothing with nothing inside
+(`x = { }` is printed `x = {};`) and one space before the `{` that opens a block
+(`class A{}` is printed `class A {}`). An interior that holds a line break or
+another whitespace character, such as a no-break space, U+2028, or U+2029, is
+printed `{}` too.
 
 [fixture: multi-line-values/empty-whitespace-interiors] [test: sequence Unicode
 and tab interiors]

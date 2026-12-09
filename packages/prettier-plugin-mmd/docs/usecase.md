@@ -163,24 +163,24 @@ usecase-beta
 
 ### Declarations
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space after
-`actor`, as Prettier prints `return  x` as `return x;`. Reuse
-[ER's compact entity layout](./er.md#entities) for tight id/shape delimiters, no
-exterior ASCII label padding, and comma-space between actor items, which shows
-the separate actor occurrences that one `actor` keyword introduces.
-Metadata/class suffixes are printed tight. Stereotype spacing follows
-[its class-based rule](#stereotypes). Keep explicit ids, ellipse/rectangle
-spelling, markdown labels, suffix order and every declaration/reference
-occurrence; a name and a label are printed in the form that the examples use
-(see [Quotes](#quotes)). Parentheses and square brackets keep a use case's shape
-because exchanging them changes the drawing in every version that counts, with
-either layout. Suffixes stay in the order required by the native grammar:
-metadata, stereotype, then classes for an actor or use case, and metadata then
-classes for a boundary. Every version of mermaid.js that counts rejects metadata
-placed after a stereotype or classes. Generated ids and resolved actor endpoints
-never replace authored nodes; boundary metadata forms remain declarations while
-top-level forms remain updates. This shows written syntax without inventing
-aliases or geometry.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs after `actor`, as Prettier prints `return  x` as `return x;`.
+Reuse [ER's compact entity layout](./er.md#entities) for tight id/shape
+delimiters, no exterior ASCII label padding, and comma-space between actor
+items, which shows the separate actor occurrences that one `actor` keyword
+introduces. Metadata/class suffixes are printed tight. Stereotype spacing
+follows [its class-based rule](#stereotypes). Keep explicit ids,
+ellipse/rectangle spelling, markdown labels, suffix order and every
+declaration/reference occurrence; a name and a label are printed in the form
+that the examples use (see [Quotes](#quotes)). Parentheses and square brackets
+keep a use case's shape because exchanging them changes the drawing in every
+version that counts, with either layout. Suffixes stay in the order required by
+the native grammar: metadata, stereotype, then classes for an actor or use case,
+and metadata then classes for a boundary. Every version of mermaid.js that
+counts rejects metadata placed after a stereotype or classes. Generated ids and
+resolved actor endpoints never replace authored nodes; boundary metadata forms
+remain declarations while top-level forms remain updates. This shows written
+syntax without inventing aliases or geometry.
 
 [corpus fixture: usecase/gram-label-padding] [corpus fixture:
 usecase/gram-note-empty] [corpus fixture:
@@ -535,14 +535,15 @@ level of its boundary opener, as Prettier prints the lines inside a block.
 [fixture: system-boundaries/boundary-header-comment-empty]
 
 The opener of the title, `[` or `(`, touches the id, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `[` of an
-index (Prettier prints `x [ 0 ];` as `x[0];`), so `systemBoundary S [t]` is
-printed `systemBoundary S["t"]` and `systemBoundary S (t)` is printed
-`systemBoundary S("t")`. mermaid.js reads the spaced and the touching spellings
-as the same boundary. The spaces and tabs inside the brackets or the parentheses
-are dropped, since mermaid.js trims them (it keeps a no-break space, which
-stays): `systemBoundary S[ x ]` is printed `systemBoundary S["x"]`, and
-`S("x" )` is printed `S("x")`. The spaces and tabs inside the delimiters follow
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs the form of the `[` of an index (Prettier prints `x [ 0 ];` as `x[0];`), so
+`systemBoundary S [t]` is printed `systemBoundary S["t"]` and
+`systemBoundary S (t)` is printed `systemBoundary S("t")`. mermaid.js reads the
+spaced and the touching spellings as the same boundary. The spaces and tabs
+inside the brackets or the parentheses are dropped, since mermaid.js trims them
+(it keeps a no-break space, which stays): `systemBoundary S[ x ]` is printed
+`systemBoundary S["x"]`, and `S("x" )` is printed `S("x")`. The spaces and tabs
+inside the delimiters follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 `f( a );` as `f(a);` and `x = [ a ];` as `x = [a];`.
 
@@ -606,11 +607,11 @@ usecase-beta
 Reuse [arrow spacing](./class.md#arrow-spacing): one ordinary gap on each side
 of the actual complete usecase operator. A complete arrow stands between two
 endpoints, the same kind of mark as Prettier's binary `+`;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side. Keep direction, marker, and every dash/dot, including long split
-closing halves whose Db length is fixed. Semantic operators print
-`..> : include` and `..> : extend`, with one space before and after the colon
-and the keyword in lower case, as the examples in the documentation of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs on each side. Keep direction, marker, and every dash/dot,
+including long split closing halves whose Db length is fixed. Semantic operators
+print `..> : include` and `..> : extend`, with one space before and after the
+colon and the keyword in lower case, as the examples in the documentation of
 mermaid.js write it, 7 times and never with the colon touching (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon);
 see
@@ -731,19 +732,19 @@ usecase-beta
 Reuse
 [flowchart's authored edge-label principle](./flowchart.md#link-label-form):
 keep split labels, with one space on each side of each half, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for another
-mark between two things (Prettier prints `x = a+b` as `x = a + b;`). Print an
-explicit id touching `@` and its opening/sole arrow: spaces on both sides of `@`
-separate it from the edge id it marks. Usecase keeps only its allowed split
-halves, markdown labels, empty quoted labels, actor source keywords and both
-endpoint occurrences; a plain label is printed in quotes (see
-[Quotes](#quotes)). The `actor` keyword at a relationship source declares an
-actor; mermaid.js otherwise reads an unresolved endpoint as an implicit use
-case. Removing the keyword from an otherwise unresolved source therefore changes
-its kind in the Db, and every version of mermaid.js that counts draws it
-differently. Explicit ids remain available to later metadata/class/style
-targets. A pipe or class-style colon label would be another grammar, and a chain
-is never split into valid relationships.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs beside another mark between two things (Prettier prints `x = a+b` as
+`x = a + b;`). Print an explicit id touching `@` and its opening/sole arrow:
+spaces on both sides of `@` separate it from the edge id it marks. Usecase keeps
+only its allowed split halves, markdown labels, empty quoted labels, actor
+source keywords and both endpoint occurrences; a plain label is printed in
+quotes (see [Quotes](#quotes)). The `actor` keyword at a relationship source
+declares an actor; mermaid.js otherwise reads an unresolved endpoint as an
+implicit use case. Removing the keyword from an otherwise unresolved source
+therefore changes its kind in the Db, and every version of mermaid.js that
+counts draws it differently. Explicit ids remain available to later
+metadata/class/style targets. A pipe or class-style colon label would be another
+grammar, and a chain is never split into valid relationships.
 
 [fixture: relationship-labels-and-ids/split-labels] [fixture:
 relationship-labels-and-ids/edge-id-tight] [fixture:
@@ -771,21 +772,21 @@ usecase-beta
 Native metadata is parsed, validated syntax. Format only structural whitespace:
 tight target/`@{`, no gap before a property colon, one after it, comma-space on
 one line and one space inside inline braces, including `@{ }`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the gaps of a
-property that has a value: none before the colon of a key and one space after
-it, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`; one space after a comma
-and none before it, as it prints `f(a,b)` as `f(a, b);`; and one space inside
-braces that hold names with their values, as it prints `x = {a:1}` as
-`x = { a: 1 };`. Preserve integer-looking text, booleans, order, duplicates,
-separate updates, separators and trailing commas; the quotes of a key and of a
-scalar are printed as [Quotes](#quotes) says. Duplicates stay because they can
-change the final geometry or reject conflicts: reordering the repeated `icon` of
-`U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the final icon and so
-the drawing in every version that counts, and `business: "true"` is rejected
-where Mermaid requires a boolean. `@{` stays one touching opener because `@ {`
-is rejected, and no newline is inserted inside a key, colon and value, because a
-physical newline between the colon and the value is rejected in 12.0.0 and
-12.3.0.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the gaps of a property that has a value: none before the colon of a key
+and one space after it, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`; one
+space after a comma and none before it, as it prints `f(a,b)` as `f(a, b);`; and
+one space inside braces that hold names with their values, as it prints
+`x = {a:1}` as `x = { a: 1 };`. Preserve integer-looking text, booleans, order,
+duplicates, separate updates, separators and trailing commas; the quotes of a
+key and of a scalar are printed as [Quotes](#quotes) says. Duplicates stay
+because they can change the final geometry or reject conflicts: reordering the
+repeated `icon` of `U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the
+final icon and so the drawing in every version that counts, and
+`business: "true"` is rejected where Mermaid requires a boolean. `@{` stays one
+touching opener because `@ {` is rejected, and no newline is inserted inside a
+key, colon and value, because a physical newline between the colon and the value
+is rejected in 12.0.0 and 12.3.0.
 
 [fixture: native-metadata/metadata-inline] [fixture:
 native-metadata/metadata-key-multiline-directive] [fixture:
@@ -1042,15 +1043,15 @@ usecase-beta
 
 ### Classes and styles
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and what it takes (`return  x` is printed `return x;`) and
-between values that follow one another (CSS `margin: 1px    2px;` is printed
-`margin: 1px 2px;`); a comma touches the target or class name before it and has
-one space after it, with one gap between lists and before the first declaration;
-CSS declarations use comma-space. A declaration has no whitespace before its
-first colon and one space after it, as
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a keyword and what it takes (`return  x` is printed
+`return x;`) and between values that follow one another (CSS
+`margin: 1px    2px;` is printed `margin: 1px 2px;`); a comma touches the target
+or class name before it and has one space after it, with one gap between lists
+and before the first declaration; CSS declarations use comma-space. A
+declaration has no whitespace before its first colon and one space after it, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the colon of a
-key (see
+key for spaces and tabs (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 Mermaid stores the padding before and after the colon, so the Db changes, but it
 draws the same figure. A name that ends with `stroke` is the exception, since a
@@ -1119,10 +1120,10 @@ Print `note for <target> <label>` with one ordinary gap between parts, keeping
 the target, markdown or empty label and note order; a plain label is printed in
 quotes (see [Quotes](#quotes)). This reuses the source-value reason of
 [class notes](./class.md#whitespace-between-tokens);
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and what it takes (`return  x` is printed `return x;`) and
-between the target and label as values that follow one another (CSS
-`margin: 1px    2px;` is printed `margin: 1px 2px;`). Swapping two `note`
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a keyword and what it takes (`return  x` is printed
+`return x;`) and between the target and label as values that follow one another
+(CSS `margin: 1px    2px;` is printed `margin: 1px 2px;`). Swapping two `note`
 statements for one target changes the drawing in every version that counts.
 Forward resolution never manufactures an id, position or declaration; inline
 percent text remains label content.

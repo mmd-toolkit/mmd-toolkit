@@ -119,16 +119,16 @@ it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
 The gap between `x-axis` and its value is that of a keyword before what it
 takes, for which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space. When such a line is the line of the header, the statements stay
-on the header's line. A `;` that the rule ignores at the end of the line is
-dropped. [Flowchart](./flowchart.md#semicolons) and
+gives one space for spaces and tabs. When such a line is the line of the header,
+the statements stay on the header's line. A `;` that the rule ignores at the end
+of the line is dropped. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form. The line that is printed has no `;` for the rule to read, so its
 whitespace is formatted as anywhere else. After the ignored final `;` is
 dropped, the colon in `classDef c color: #f00` is the colon of a key.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that colon no
-space before and one space after.
+space before and one space after for spaces and tabs.
 
 [fixture:
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
@@ -272,12 +272,12 @@ whitespace becomes one space, and a keyword that touches its text or string gets
 one: `x-axisL --> R` is printed `x-axis L --> R`, `quadrant-3C` is printed
 `quadrant-3 C`, `title-x` is printed `title -x`, and `title"T"` is printed
 `title "T"`. Whitespace between them is not in the Db;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and its text, as Prettier prints `return  x` as `return x;`:
-`x-axisL --> R` and `x-axis L --> R` are the same axis, and `quadrant-10 A` is
-the quadrant 1 with the text `0 A`, the same as `quadrant-1 0 A`, which the
-printed space shows. A space marks where the text starts, which a keyword glued
-to its text hides.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a keyword and its text, as Prettier prints `return  x`
+as `return x;`: `x-axisL --> R` and `x-axis L --> R` are the same axis, and
+`quadrant-10 A` is the quadrant 1 with the text `0 A`, the same as
+`quadrant-1 0 A`, which the printed space shows. A space marks where the text
+starts, which a keyword glued to its text hides.
 
 [fixture: keywords-and-texts/title-spaces] [fixture:
 keywords-and-texts/title-tab] [fixture: keywords-and-texts/axis-keyword-spaces]
@@ -525,9 +525,9 @@ styles, which are laid out as those of a point. Removing the whitespace after
 `classDef` is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; the name and the
 first style are values that follow one another, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-between them, as Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;`,
-and more than one space is drawn the same in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0.
+between them for spaces and tabs, as Prettier prints `margin: 1px    2px;` as
+`margin: 1px 2px;`, and more than one space is drawn the same in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0.
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs] [fixture:
@@ -1313,8 +1313,9 @@ diagram its one title or description, so its colon is the colon of a key.
 tabs, no whitespace inside a point's brackets or before its comma, one space
 after the comma, and no whitespace before an accessibility colon and one space
 after it. The same rule gives one space before the brace that opens a
-description block and none inside its empty braces. After the `]` of a point
-they are not accepted (see [Line separators](#line-separators)).
+description block and none inside its empty braces for spaces and tabs. After
+the `]` of a point they are not accepted (see
+[Line separators](#line-separators)).
 
 [test: U+00A0 between the words of a text] [test: U+3000 between the words of a
 text] [test: U+FEFF between the words of a text] [test: a form feed between the

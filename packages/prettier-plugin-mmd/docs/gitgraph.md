@@ -14,15 +14,15 @@ Keep the exact `gitGraph` word, since changing it is rejected in every version
 that counts, and the authored direction, since changing it changes the drawing
 in every version that counts. Print ordinary gaps as `gitGraph LR:` or
 `gitGraph`, with the one space between a keyword and what it takes that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (Prettier
-prints `return  x;` as `return x;`); an ordinary inline first statement moves
-below the header. The colon of a header without a direction is left out, as the
-documentation of mermaid.js writes it (30 headers without it, 2 with it):
-`gitGraph:` is printed `gitGraph`, and every version that counts reads and draws
-the two forms the same. The colon after a direction stays, since mermaid.js
-rejects `gitGraph LR` without it. So does a colon that a directive precedes,
-since a version that counts rejects such a header without the colon when a
-statement follows on the next line, and accepts it with the colon (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs (Prettier prints `return  x;` as `return x;`); an ordinary inline first
+statement moves below the header. The colon of a header without a direction is
+left out, as the documentation of mermaid.js writes it (30 headers without it, 2
+with it): `gitGraph:` is printed `gitGraph`, and every version that counts reads
+and draws the two forms the same. The colon after a direction stays, since
+mermaid.js rejects `gitGraph LR` without it. So does a colon that a directive
+precedes, since a version that counts rejects such a header without the colon
+when a statement follows on the next line, and accepts it with the colon (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The directive stands after the space that the gap has without it, which is none
@@ -213,10 +213,10 @@ Use one space between ordinary operation, reference and option components, even
 when authored components touch. Prettier puts one space after a keyword before
 what it takes, as in `return x;`, and between successive values in a CSS
 declaration. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-the same one-space gaps after an operation keyword and between ordinary
-reference and option components. Do not align columns. Bare names retain their
-required boundaries. Gaps containing comments, global directives or hidden forms
-retain their attachment and physical boundaries.
+the same one-space gaps for spaces and tabs after an operation keyword and
+between ordinary reference and option components. Do not align columns. Bare
+names retain their required boundaries. Gaps containing comments, global
+directives or hidden forms retain their attachment and physical boundaries.
 
 [corpus fixture: gitgraph/gram-commit-glued-options] [fixture:
 gitgraph/operation-spacing/gap-branch-quoted] [fixture:
@@ -566,14 +566,14 @@ For blocks that keep their braces, put one ordinary space between `accDescr` and
 `{`, even when written touching; protected trivia and semicolon layouts keep
 their gaps. Prettier prints one space before the `{` that opens a block
 (`class A{}` is printed `class A {}`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space,
-also where the block holds text. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Ordinary description body and standalone comment lines align
-one level inside it: the Db removes indentation after LF.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space for
+spaces and tabs, also where the block holds text. A separate `}` aligns with its
+statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+depth: it puts the closing line at the level of the line that holds the `{`, as
+Prettier prints the closing line of a block, and that line is the `accDescr`
+line or, where a comment or a directive stands before the `{`, a later line at
+the level of the statement. Ordinary description body and standalone comment
+lines align one level inside it: the Db removes indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep line breaks and

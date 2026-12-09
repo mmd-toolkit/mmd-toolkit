@@ -355,11 +355,11 @@ spaces and tabs at the ends of a bare label. Bare labels covered by
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)
 can lose their end spaces and tabs without changing the node that mermaid.js
 draws. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-padding just inside a shape written with parentheses or square brackets (`S[x]`,
-`A(y)`, `B((z))`), as Prettier prints none inside parentheses and square
-brackets. `A[x y]` and `A["x y"]` have the same Db, and the form is the one of
-[Quotes](#quotes). A space after the closing quote of a string (`S["x" ]`) is
-rejected, so it is never a form to print (see
+padding for spaces and tabs just inside a shape written with parentheses or
+square brackets (`S[x]`, `A(y)`, `B((z))`), as Prettier prints none inside
+parentheses and square brackets. `A[x y]` and `A["x y"]` have the same Db, and
+the form is the one of [Quotes](#quotes). A space after the closing quote of a
+string (`S["x" ]`) is rejected, so it is never a form to print (see
 [When a diagram is not formatted](../README.md#when-a-diagram-is-not-formatted)).
 
 [fixture: labels/bare-to-quoted] [fixture: labels/space-after-string-invalid]

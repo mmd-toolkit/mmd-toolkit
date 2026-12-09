@@ -505,7 +505,7 @@ mermaid.js の文書は、矢印を空白つきで書いています。
 [テキストの単位](#テキストの単位)に従います。
 接して書かれていれば範囲に接したまま（`x-axis Title1 --> 5`）、そうでなければ、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-並んで続く値の間に与える空白 1 つで離します。
+並んで続く値の間の空白とタブに与える空白 1 つで離します。
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side]
@@ -720,7 +720,7 @@ xychart
 
 `accTitle` と `accDescr` の `:` は、キーワードに接し、
 後ろに空白 1 つを置きます。
-キーのコロンの形は、
+空白とタブについてのキーのコロンの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます（Prettier は
 `x = {a : 1}` を `x = { a: 1 };` と印字します）。
 テキストの前後に空白は置きません。

@@ -158,11 +158,11 @@ packet
 
 Print ordinary range gaps with no spaces, as `0-15`, so the numeric range reads
 as one visual unit. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts no whitespace beside the `-` that joins the start and the end of a range of
-numbers, since `0 - 15` reads as a subtraction. Preserve global trivia and
-hidden boundaries instead of tightening them: a consumed LF is not an ordinary
-space. For `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`, the space before `-`
-stays, since some of the versions of mermaid.js that count reject
+puts no spaces or tabs beside the `-` that joins the start and the end of a
+range of numbers, since `0 - 15` reads as a subtraction. Preserve global trivia
+and hidden boundaries instead of tightening them: a consumed LF is not an
+ordinary space. For `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`, the space
+before `-` stays, since some of the versions of mermaid.js that count reject
 `0%%{!left}%%-%%{!right}%%2:"Hidden dash"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -443,13 +443,13 @@ packet
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the keyword and the opening brace, as Prettier prints `class A{}` as
-`class A {}`. Plain opener whitespace can join across physical or Unicode lines;
-real opener trivia keeps its break. Moving a removed comment region beside
-`accDescr` makes it a native comment that mermaid.js cannot read between the
-keyword and `{`, so the opening gap keeps the comment region on its own line
-(see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the keyword and the opening brace, as Prettier prints
+`class A{}` as `class A {}`. Plain opener whitespace can join across physical or
+Unicode lines; real opener trivia keeps its break. Moving a removed comment
+region beside `accDescr` makes it a native comment that mermaid.js cannot read
+between the keyword and `{`, so the opening gap keeps the comment region on its
+own line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Whitespace-only interiors become `{}` because no text needs surrounding
 whitespace. Prettier prints empty objects and arrays with no interior

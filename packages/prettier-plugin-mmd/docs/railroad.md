@@ -200,14 +200,14 @@ changing their syntax. Prettier prints each statement of the languages it
 formats on a line of its own (`a(); b()` in JavaScript becomes two lines), as
 [flowchart](./flowchart.md#statements-one-per-line) says, and the 14 railroad
 examples in the documentation of mermaid.js write one statement on each line (a
-rule may span lines). Rule 1 gives the `;` that ends a rule: its table has the
-row of a `;` that ends a statement, which Prettier prints without whitespace
-before it (`a ;` is printed `a;`). All four dialects require the last terminator
-too. ABNF terminators must be followed immediately by LF or EOF: `; note` is a
-comment and cannot replace a terminator. Keep such a comment and the real
-terminator on their original sides of the line break: joining the comment to the
-real terminator on one line is rejected in every version that counts. Shared
-semicolon protection takes precedence.
+rule may span lines). For spaces and tabs, rule 1 gives the gap before the `;`
+that ends a rule: its table has the row of a `;` that ends a statement, which
+Prettier prints without whitespace before it (`a ;` is printed `a;`). All four
+dialects require the last terminator too. ABNF terminators must be followed
+immediately by LF or EOF: `; note` is a comment and cannot replace a terminator.
+Keep such a comment and the real terminator on their original sides of the line
+break: joining the comment to the real terminator on one line is rejected in
+every version that counts. Shared semicolon protection takes precedence.
 
 [fixture: railroad/statements-one-per-line/abnf-terminator]
 
@@ -276,8 +276,8 @@ touching `=`, giving the same construct uneven spacing.
 
 [fixture: railroad/assignment/aligned-assignments-one-space]
 
-Rule 1 gives the spaces: Prettier prints the `=` that gives a name its value
-with one space on each side (`function f(a=1) {}` is printed
+For spaces and tabs, rule 1 gives the spaces: Prettier prints the `=` that gives
+a name its value with one space on each side (`function f(a=1) {}` is printed
 `function f(a = 1) {}`), and another mark between two things, as the `<-` of
 PEG, in the same way. IR and ABNF keep `=`, EBNF prints `::=` as `=`, and PEG
 keeps `<-`. The examples in the documentation of mermaid.js write `=` 35 times
@@ -345,12 +345,13 @@ railroad-peg-beta
 ### Choices
 
 EBNF bars use `a | b`; ABNF and PEG slashes use `a / b`. One ordinary space on
-each side under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
-Prettier prints an operator between two things: `a|b;` as `a | b;` and `a/b;` as
-`a / b;`. Keep their order and hierarchy; IR choice calls follow Calls. Swapping
-two EBNF choice alternatives, two ABNF choice alternatives, two PEG choice
-alternatives, or two arguments of an IR `choice` call changes the drawing in
-every version that counts.
+each side for spaces and tabs under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+an operator between two things: `a|b;` as `a | b;` and `a/b;` as `a / b;`. Keep
+their order and hierarchy; IR choice calls follow Calls. Swapping two EBNF
+choice alternatives, two ABNF choice alternatives, two PEG choice alternatives,
+or two arguments of an IR `choice` call changes the drawing in every version
+that counts.
 
 [fixture: railroad/choices/abnf-slashes]
 
@@ -414,9 +415,10 @@ railroad-ebnf-beta
 
 Separate adjacent ABNF or PEG sequence members with one ordinary space,
 including strings and groups that originally touched.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this space:
-Prettier prints values that follow one another one space apart, also where they
-touch (`content:"a""b"` in CSS is printed `content: "a" "b";`). Add no comma.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this space for
+spaces and tabs: Prettier prints values that follow one another one space apart,
+also where they touch (`content:"a""b"` in CSS is printed `content: "a" "b";`).
+Add no comma.
 
 [fixture: railroad/sequences/abnf-members]
 
@@ -598,11 +600,11 @@ railroad-abnf-beta
 IR prints its eight constructors as `name(...)`: sequence, choice, optional,
 oneOrMore, zeroOrMore, terminal, nonterminal and special. Ordinary gaps before
 `(` and at the inner edges are empty; argument commas have no space before and
-one after on a line. Rule 1 gives these gaps: Prettier prints a call without
-whitespace before its `(` (`f (a)` is printed `f(a);`) and inside its
-parentheses (`f( a )` is printed `f(a);`), and a comma with none before it and
-one space after it (`f(a,b)` is printed `f(a, b);`). mermaid.js rejects a space
-before the `(` of a call in a C4 diagram (see
+one after on a line. Rule 1 gives these gaps for spaces and tabs: Prettier
+prints a call without whitespace before its `(` (`f (a)` is printed `f(a);`) and
+inside its parentheses (`f( a )` is printed `f(a);`), and a comma with none
+before it and one space after it (`f(a,b)` is printed `f(a, b);`). mermaid.js
+rejects a space before the `(` of a call in a C4 diagram (see
 [Rejected inputs](./c4.md#rejected-inputs)). Call layout follows
 [Long lines](#long-lines). Retain empty quoted arguments, nested calls and
 singleton sequence/choice calls. Trailing commas are not added because every
@@ -843,12 +845,12 @@ layout. EBNF, ABNF and PEG keep an authored line break after the assignment of
 an outermost choice and before its `|` or `/` separators. The continuation uses
 one extra level. The separator stays with the following alternative: a plain
 line break after it still joins. Other expression padding remains compact, and
-single-line rules gain no new breaks. Rule 1 gives the compact padding: Prettier
-prints no whitespace inside parentheses, brackets, and braces that hold values
-alone (`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is printed `x = [1, 2];`),
-and a comma with none before it and one space after it. The braces of an EBNF
-`{expr}` hold terms alone, with no name given a value, as the array of
-`[ 1, 2 ]` does. `printWidth` controls no diagram line breaks.
+single-line rules gain no new breaks. Rule 1 gives the compact padding for
+spaces and tabs: Prettier prints no whitespace inside parentheses, brackets, and
+braces that hold values alone (`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is
+printed `x = [1, 2];`), and a comma with none before it and one space after it.
+The braces of an EBNF `{expr}` hold terms alone, with no name given a value, as
+the array of `[ 1, 2 ]` does. `printWidth` controls no diagram line breaks.
 
 [fixture: railroad/long-lines/ebnf-written-alternatives] [fixture:
 railroad/long-lines/abnf-written-alternatives] [fixture:

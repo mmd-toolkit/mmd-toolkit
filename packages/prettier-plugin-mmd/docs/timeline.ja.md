@@ -906,7 +906,7 @@ timeline
 方向は、ヘッダーの行に空白 1 つの後ろに、書かれた大文字小文字のまま印字します。
 Db は大文字にして読みます。
 この空白 1 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-キーワードとその後に取るものの間に与える形です。
+キーワードとその後に取るものの間の空白とタブに与える形です。
 Prettier は `return    x` を `return x;` と印字します。
 
 [fixture: header-and-direction/direction-kept]

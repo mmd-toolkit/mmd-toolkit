@@ -601,7 +601,7 @@ requirementDiagram
 名前とクラスのリストでは、
 前の名前に接して後ろに空白を 1 つ置く comma を使います。
 mermaid.js が一覧を同じに読むので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与え、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブにこの形を与え、
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
 `class` の 2 つのリストは、空白 1 つで区切ります。
 
@@ -620,7 +620,7 @@ Prettier は、空白とタブが後ろに続く `x();` を `x();` と印字す�
 スタイルのプロパティのコロンはキーのコロンで、スタイルの間のコンマは、
 項目を区切るコンマです。
 その前を詰め、空でない値と次のスタイルの前に空白 1 つを置く形を、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 
 [fixture: styles-and-classes/empty-style-value]
 
@@ -640,7 +640,8 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 Mermaid は、区切る空白にかかわらずスタイルの単位をつなげて読むため、
 `stroke-dasharray: 5 5` は引き続き `stroke-dasharray:55` で、Db は変わりません。
 `fill   : navy, stroke  : black` は `fill: navy, stroke: black` にします。
-`:` で始まるスタイルも、ほかのスタイルと同じく（上のとおり規則 1 です）、
+`:` で始まるスタイルも、
+ほかのスタイルと同じく（空白とタブには上の規則 1 です）、
 `:` の前に空白を置かず、後ろに空白を 1 つ置きます。
 `style r :  red   x` は `style r : red x` と印字します。
 `:` で始まるスタイルの語の間は、
@@ -1177,8 +1178,8 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じで、
 `accDescr{  }` は `accDescr {}` にします。
 Prettier は、
 ブロックを開く `{` の前に空白を 1 つ置いて印字する（`class A{}` を `class A {}`
-と印字する）ので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの空白を与えます。
+と印字する）ので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブにこの空白を与えます。
 
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: requirement Unicode and tab interiors]
@@ -1654,14 +1655,14 @@ requirementDiagram
 空の説明ブロックの波括弧がそうです。
 接したままにするのは flowchart
 と同じです（[トークンの間の空白](./flowchart.ja.md#トークンの間の空白)を参照）。
-取るものの前に置くキーワードの後の空白 1 つは、
+取るものの前に置くキーワードの後の空白とタブに与える空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は `return  x;` を `return x;` と印字し、
 `style  r` は `style r` と印字します。
 説明ブロックの開始波括弧の前には空白 1 つを置き、
 空の波括弧の中には空白を置きません。
 `accDescr {}` と印字するこの形を、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 
 [fixture: whitespace-between-tokens/collapsed]
 [fixture: whitespace-between-tokens/touching-kept]

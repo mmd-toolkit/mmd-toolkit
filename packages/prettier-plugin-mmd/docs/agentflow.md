@@ -480,8 +480,8 @@ names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolo
 
 Where removing the whitespace forms no entity, the usual trimming still applies.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
-before a `;` that ends a statement, as Prettier prints `a ;` as `a;`, so
-`accDescr {style:#x} flow F ;;` is printed with `flow F;;`, and
+for spaces and tabs before a `;` that ends a statement, as Prettier prints `a ;`
+as `a;`, so `accDescr {style:#x} flow F ;;` is printed with `flow F;;`, and
 `accDescr {style:#x} flow F %%{init: {}}%%;;` with `flow F%%{init: {}}%%;;`.
 
 [fixture: names-and-headings/heading-nonentity-gap-before-kept-semicolons]
@@ -722,13 +722,13 @@ list, or in a `linkStyle default` list changes the drawing in every version that
 counts. The first-style whitespace does not collapse as in flowchart. Each style
 has no whitespace before its first `:` and one space after it where the value is
 not empty. The colon gives a style its value, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it no space
-before and one after, as Prettier prints `fill :#f00` in CSS as `fill: #f00;`.
-The `,` between styles has no whitespace before it and one space after it:
-`style A fill :#f00,stroke:  #333` is printed
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, for spaces
+and tabs, no space before and one after, as Prettier prints `fill :#f00` in CSS
+as `fill: #f00;`. The `,` between styles has no whitespace before it and one
+space after it: `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`. This is the form of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for a comma: Prettier
-prints `f(a,b)` as `f(a, b);`.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs
+beside a comma: Prettier prints `f(a,b)` as `f(a, b);`.
 
 [fixture: single-space-gaps/style-colon-spaced] [fixture:
 single-space-gaps/same-property-style-list] [fixture:
@@ -756,7 +756,8 @@ a style that starts with `fill`, a run of whitespace becoming one space;
 describes, mermaid.js adds `fill:none` when no link style starts with `fill`, so
 adding a space after the comma before `fill` can change the drawing. Where
 whitespace already follows that comma,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs.
 
 [fixture: single-space-gaps/link-style-fill-after-comma-kept] [fixture:
 single-space-gaps/link-style-fill-opacity-after-comma-kept]
@@ -771,10 +772,11 @@ The other styles of such a statement, and `linkStyle default`, use the one form
 (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 Prettier prints a comma with no whitespace before it and one space after it;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form to
-the commas between the ordinary link styles. In a `linkStyle` or a `classDef`,
-which can reach a link, a name that ends with `stroke` keeps whether whitespace
-stands between it and the `:`, a run of whitespace becoming one space (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
+spaces and tabs beside the commas between the ordinary link styles. In a
+`linkStyle` or a `classDef`, which can reach a link, a name that ends with
+`stroke` keeps whether whitespace stands between it and the `:`, a run of
+whitespace becoming one space (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The single space before the colon matches the one after it; the longer run in
 `stroke   : red` lines up no column. Where successive lines have the same width
@@ -792,15 +794,15 @@ single-space-gaps/class-def-stroke-before-colon-kept]
 
 A `style` styles a node, and uses the one form. Prettier prints a comma with no
 whitespace before it and one space after it;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form to
-the commas between the styles of a node.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
+spaces and tabs beside the commas between the styles of a node.
 
 [fixture: single-space-gaps/style-stroke-before-colon-spaced]
 
 A space after a backslash that ends a style of a `style` is read as nothing, and
 no whitespace stands before the comma after it, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for a comma
-(Prettier prints `f(a,b)` as `f(a, b);`).
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs before a comma (Prettier prints `f(a,b)` as `f(a, b);`).
 
 [fixture: single-space-gaps/style-backslash-space-dropped]
 
@@ -848,9 +850,9 @@ before the comma of a style statement]
 A style that starts with the `:` is printed as any other: one space after the
 `:`, and the runs between its words as one space. Prettier prints one space
 after a CSS colon, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space after the leading colon of a style. It gives the one space
-between the words too, as above. `style A :  red   x` is printed
-`style A : red x`.
+gives one space for spaces and tabs after the leading colon of a style. It gives
+the one space for spaces and tabs between the words too, as above.
+`style A :  red   x` is printed `style A : red x`.
 
 [fixture: single-space-gaps/style-colon-first-run-spaced]
 
