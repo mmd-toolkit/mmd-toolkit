@@ -240,8 +240,10 @@ name of a component is its id in the Db, and a pipeline finds its component by
 the exact id, so a name with another run of whitespace is another name: the Db
 holds the id with the whitespace as written, and mermaid.js rejects a pipeline
 whose name differs from its component's by a tab for a space. The figures differ
-too for two components whose names differ by a run: mermaid.js draws two
-components where the names keep their runs, and one where the runs become alike.
+too for two components whose names differ by a run: every version that counts
+draws two components where the names keep their runs, and one where the runs
+become alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string of a name between `'` is printed between `"` unless its text holds a
 `'`, a `"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or
 `<` (see

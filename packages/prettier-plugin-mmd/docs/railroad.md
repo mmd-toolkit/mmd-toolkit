@@ -785,8 +785,10 @@ Put the arguments of `sequence`, `choice`, `optional`, `oneOrMore` and
 the closing parenthesis at the call's level. Apply this to every nested call,
 including short and singleton calls, independently of `printWidth` and authored
 padding line breaks. This consistently shows the grammar hierarchy. Add no
-trailing commas. mermaid.js rejects a comma with no argument after it in an IR
-call, so multiline calls end their last argument without a trailing comma.
+trailing commas. Every version that counts rejects a comma with no argument
+after it in an IR call (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so multiline calls end their last argument without a trailing comma.
 
 [corpus fixture: railroad/ir-choice-trailing-comma]
 
@@ -1081,10 +1083,12 @@ empty value prints bare `title`. Keep quote-looking content and escape spelling,
 and print a run of spaces and tabs inside the value as one space. Do not read a
 value from the next physical line: `title`, a line break, and `r=terminal("x");`
 joined as `title r=terminal("x");` make the rule `r` the text of the title: the
-Db of the pinned version and the figure change. A bare title prefix followed by
-a rule becomes two statements, keeping the rule out of the title. The two stand
-on lines of their own as every statement does (see
-[Statements one per line](#statements-one-per-line)), and
+Db of the pinned version changes, and so does the figure in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A bare title prefix followed by a rule becomes two statements, keeping the rule
+out of the title. The two stand on lines of their own as every statement does
+(see [Statements one per line](#statements-one-per-line)), and
 `title x=terminal("title prefix");` on one line would make
 `x=terminal("title prefix");` the text of the title, and the Db that mermaid.js
 builds in the pinned version and the figure change. The comparison Db of the
@@ -1207,11 +1211,13 @@ spaces and tabs inside the value of an `accDescr` is printed as one space (see
 and that of an `accTitle` stays as written. Keep next-line values separate:
 `accTitle:`, a line break, and `r=terminal("x");` joined as
 `accTitle: r=terminal("x");` make the rule `r` the text of the title, and so it
-is for `accDescr`: the Db of the pinned version and the figure change. Where
-only directives follow the text of the value, they are printed with one space
-before each that has spaces or tabs before it, and the spaces and tabs after the
-last one are left out, unless a directive of the line holds a line break, a `;`,
-a U+2028, or a U+2029 (see
+is for `accDescr`: the Db of the pinned version changes, and so does the figure
+in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where only directives follow the text of the value, they are printed with one
+space before each that has spaces or tabs before it, and the spaces and tabs
+after the last one are left out, unless a directive of the line holds a line
+break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -1454,12 +1460,14 @@ inside a block. Outside ordinary IR calls, inline comments keep their side and
 their line. An inline comment that touches stays touching. Preserve marks, text,
 tails, block continuation columns and source order. A line comment leaves its
 following operand or terminator on the next line. For the terminator of an ABNF
-rule, mermaid.js rejects `r="comment"; note ;`, since the comment takes the
-terminator. Every dialect has `%%`; IR also has `/* */`, EBNF `/* */` and
-`(* *)`, ABNF `;` line comments, and PEG `#` line comments. Bare ABNF `;` is
-punctuation; `//` is not a native comment. Text owned by a value stays in that
-value. These choices preserve ownership and prevent a line comment from taking
-code. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+rule, every version that counts rejects `r="comment"; note ;`, since the comment
+takes the terminator (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Every dialect has `%%`; IR also has `/* */`, EBNF `/* */` and `(* *)`, ABNF `;`
+line comments, and PEG `#` line comments. Bare ABNF `;` is punctuation; `//` is
+not a native comment. Text owned by a value stays in that value. These choices
+preserve ownership and prevent a line comment from taking code.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. The text of a comment is kept as written, with
 the whitespace at its end: mermaid.js does not read it. The first column reads

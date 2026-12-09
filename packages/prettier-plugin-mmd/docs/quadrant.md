@@ -932,8 +932,9 @@ keeps the statement as written too: `classDef A`, U+2028, `%% c`, and a line
 indented, and a statement after it is printed on a line of its own. The form
 `classDef A\u2028%% c\nBar color: #ff0000` (with `\u2028` for U+2028 and `\n`
 for a line break) stays instead of
-`  classDef A\u2028%% c\n  Bar color: #ff0000`, since mermaid.js rejects the
-latter.
+`  classDef A\u2028%% c\n  Bar color: #ff0000`, since some of the versions that
+count reject the latter (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a comment line after U+2028 inside the name of a class] [test: a comment
 line after U+2029 inside the name of a class] [test: a comment line after a
@@ -1297,14 +1298,16 @@ run of spaces does, and at the start or the end of a line they are dropped.
 Inside a text, a string, and an accessibility text they are characters and stay.
 U+00A0, U+3000, and U+FEFF are characters of a word and stay in a text, a name,
 and the name of a class. The form `quadrant-1 a\u00a0b` (with `\u00a0` for
-U+00A0) stays instead of `  quadrant-1 a b`, since mermaid.js draws different
-text for the latter. Around the `:`, the brackets, and the comma of a point,
-however, and around the colon and the brace of an accessibility statement,
-mermaid.js reads them as whitespace, and a space is printed in their place.
-Every version of mermaid.js that counts draws the same figure from the
-whitespace that is printed there as from them (both texts of the tests below on
-the colon, the brackets, the comma, and the brace were drawn in each of them:
-the SVG was the same, or both were rejected; see
+U+00A0) stays instead of `  quadrant-1 a b`, since every version that counts
+draws different text for the latter (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Around the `:`, the brackets, and the comma of a point, however, and around the
+colon and the brace of an accessibility statement, mermaid.js reads them as
+whitespace, and a space is printed in their place. Every version of mermaid.js
+that counts draws the same figure from the whitespace that is printed there as
+from them (both texts of the tests below on the colon, the brackets, the comma,
+and the brace were drawn in each of them: the SVG was the same, or both were
+rejected; see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The whitespace that is printed is the one that [Points](#points) gives for the
 `:`, the brackets, and the comma of a point, and that

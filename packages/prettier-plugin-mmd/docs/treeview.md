@@ -1854,9 +1854,10 @@ name's final slash selects a directory, so dropping it selects a file. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
 the end of a bare name's line are removed, where mermaid.js already trims them
 without changing the figure. For a bare name, `A   B` stays instead of `A B`,
-since mermaid.js draws the two forms differently. A string between `'` is
-printed between `"`, unless its text holds a `'`, a `"`, a backslash, a line
-break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+since some of the versions that count draw the two forms differently (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
+a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Quoting a padded bare directory can change its
 name and file/directory type. A name in quotes keeps its quotes, since some
@@ -2148,21 +2149,22 @@ and up to the comment, keeps the line as written (with nothing after the line,
 the run between the directive and the comment is printed as that paragraph
 says). The specification treats U+0085 after a title's first U+2028 or U+2029,
 outside directives and before the comment, as text rather than whitespace.
-Splitting that line would move U+0085 to the start of a node line: mermaid.js
-rejects that text or draws another figure, and the Db of the pinned version
-gains a node, so the title line stays as written. For a title line with a
-directive and a comment after it, with a statement directly after the title or
-after a comment line, with a line of spaces after it (with nothing after the
-line of spaces, or then a statement), with a line of a directive with nothing
-after it, or with a line of a directive after a space (with nothing after it, or
-then a statement), the title stays as written, the whitespace between the
-directive and the comment included. Where an empty line, or a line of a
-directive that stands alone at the first column, lies between the next statement
-and a title, an `accTitle:` line, or an `accDescr:` line that holds a U+2028 or
-a U+2029 with a directive and a comment, the whitespace around the separators
-and between the directive and the comment is printed in forms that depend on
-each character beside each separator, and an `accDescr:` line differs from the
-other two.
+Splitting that line would move U+0085 to the start of a node line: every version
+that counts rejects that text or draws another figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and the Db of the pinned version gains a node, so the title line stays as
+written. For a title line with a directive and a comment after it, with a
+statement directly after the title or after a comment line, with a line of
+spaces after it (with nothing after the line of spaces, or then a statement),
+with a line of a directive with nothing after it, or with a line of a directive
+after a space (with nothing after it, or then a statement), the title stays as
+written, the whitespace between the directive and the comment included. Where an
+empty line, or a line of a directive that stands alone at the first column, lies
+between the next statement and a title, an `accTitle:` line, or an `accDescr:`
+line that holds a U+2028 or a U+2029 with a directive and a comment, the
+whitespace around the separators and between the directive and the comment is
+printed in forms that depend on each character beside each separator, and an
+`accDescr:` line differs from the other two.
 
 Where the last directive holds a line break or a `;` (`%%{init: {`, a line
 break, and `}}%%`, or `%%{init: {a;b}}%%`), the table gives the forms with

@@ -1192,7 +1192,9 @@ source, including the text's indentation (see
 [Multi-line statements](#multi-line-statements)). The comment line is removed
 before mermaid.js reads the text, so the line after it is the title; printed
 after the one space, the comment would stand on the line of the keyword, and the
-next line would be read as a statement, which is rejected by mermaid.js.
+next line would be read as a statement, which every version that counts rejects
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
 
@@ -1697,9 +1699,10 @@ characters as escapes too (see
   diagram comment goes on past such a comment line to the next line, so a line
   break in place of the character would turn the text after it into a statement,
   and a space would keep the comment line in the text before it: `A->>B: x`,
-  U+2028, `%% c`, a line break, and `C->>D: y` are one message, and mermaid.js
-  draws another figure when a space or a line break stands in place of the
-  U+2028.
+  U+2028, `%% c`, a line break, and `C->>D: y` are one message, and every
+  version that counts draws another figure when a space or a line break stands
+  in place of the U+2028 (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
   [corpus fixture: sequence/lex-hash-comment-across-comment-line]
 
@@ -1710,13 +1713,16 @@ characters as escapes too (see
   indentation and without formatting the whitespace between them (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
   The line after the comment line takes no indentation: mermaid.js reads it into
-  the text of the message, which is drawn with a wider gap. A `#` comment is no
-  comment line: it joins no line. U+2028 or U+2029 before it is printed as one
-  space, like the spaces and tabs before a comment after a statement (see
-  [Comments](#comments)), except after the units below, where mermaid.js reads
-  the character, or the character and the `#` with what follows, as part of the
-  unit, and the character stays as written (`autonumber 5`, U+2028 or U+2029,
-  and a `#` comment is rejected by mermaid.js and is not formatted; see
+  the text of the message, which every version that counts draws with a wider
+  gap (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  A `#` comment is no comment line: it joins no line. U+2028 or U+2029 before it
+  is printed as one space, like the spaces and tabs before a comment after a
+  statement (see [Comments](#comments)), except after the units below, where
+  mermaid.js reads the character, or the character and the `#` with what
+  follows, as part of the unit, and the character stays as written
+  (`autonumber 5`, U+2028 or U+2029, and a `#` comment is rejected by mermaid.js
+  and is not formatted; see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
 
   - The id of a `participant` or an `actor`, also after `create`, that has no

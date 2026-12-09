@@ -400,7 +400,10 @@ score は書かれたまま印字します。
 人の名前の中の空白は、変えると図が変わるため、残します。
 名前が空白の連なりだけ違う 2 人は 2 人で、
 連なりを空白 1 つにすると 1 人になります。
-mermaid.js は、凡例に描く人が 1 人減ります。
+対象にするどの版も、
+凡例に描く人が 1 人減ります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: task-data/people-inner-whitespace-kept]
 [fixture: task-data/people-differing-by-a-run-kept]

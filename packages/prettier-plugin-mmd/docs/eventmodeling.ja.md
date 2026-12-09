@@ -224,7 +224,10 @@ note 01 {
 閉じた説明ブロックの後の普通の文は、新しい行へ分けます。
 `eventmodeling tf 01 evt Alpha {x} tf 02 evt Beta {y}` の `tf 02 evt Beta {y}`
 は、値の中に残します。
-mermaid.js が、それを自分の行にすると違う図を描くためです。
+対象にするどの版も、
+それを自分の行にすると違う図を描くためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: eventmodeling/statements-one-per-line/adjacent-frame-reset-entity]
 [fixture: eventmodeling/statements-one-per-line/description-followed-by-common]

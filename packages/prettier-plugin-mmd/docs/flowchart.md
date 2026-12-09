@@ -2167,7 +2167,9 @@ Direction-text lines keep their written text, line breaks and indentation under
 priority. Joining `accTitle:direction`, a comment line, and `TB` into the one
 line `accTitle: direction TB` changes the Db: the written text has the title
 `direction` and a vertex `TB`, and the joined text has the title `direction TB`;
-the figures differ too: mermaid.js draws another figure for the joined text.
+the figures differ too: every version that counts draws another figure for the
+joined text (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: accessibility-lines/direction-text-kept] [fixture:
 accessibility-lines/next-line-direction-kept] [fixture:
@@ -2412,9 +2414,10 @@ flowchart click statement with a string over lines]
 A diagram header or subgraph header with a comment line after U+2028 or U+2029
 keeps that span as written: mermaid.js removes the comment line and its
 preceding whitespace and joins the continuation to the preceding text. With a
-line break in place of the U+2028 or U+2029, mermaid.js reads the `TD` of
-`flowchart`, U+2028, `%% c`, and ` TD` as a vertex, and draws no diagram for
-`subgraph`, U+2028, `%% c`, and ` S`.
+line break in place of the U+2028 or U+2029, every version that counts reads the
+`TD` of `flowchart`, U+2028, `%% c`, and ` TD` as a vertex, and draws no diagram
+for `subgraph`, U+2028, `%% c`, and ` S` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a comment line after U+2028 in a flowchart header] [test: a comment line
 after U+2029 in a flowchart header] [test: a comment line after U+2028 in a
@@ -3813,9 +3816,11 @@ read the directive as part of the name. It is so for a markdown string and in a
 swimlane diagram too, where the runs inside the name stay, since mermaid.js
 draws them there, while the whitespace at the end of the name is drawn the same
 whatever its width: ``subgraph "`o p`"   %%{init: {}}%%`` is printed
-``subgraph "`o p`" %%{init: {}}%%``. mermaid.js draws a long markdown name with
-a run otherwise than with one space. The indentation of the next line that a
-name ending with `end` takes is no such whitespace (see below).
+``subgraph "`o p`" %%{init: {}}%%``. Every version that counts draws a long
+markdown name with a run otherwise than with one space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The indentation of the next line that a name ending with `end` takes is no such
+whitespace (see below).
 
 [fixture: subgraph-header/name-several-words-directive-run-collapsed] [fixture:
 subgraph-header/name-several-words-directive-tab-run-collapsed] [fixture:

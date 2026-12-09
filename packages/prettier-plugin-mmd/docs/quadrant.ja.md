@@ -970,8 +970,10 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 字下げするのは最初の行だけで、その後の文は別の行に印字します。
 `\u2028` を U+2028、`\n` を改行として表すと、
 `classDef A\u2028%% c\nBar color: #ff0000` を残すのは、
-mermaid.js は `  classDef A\u2028%% c\n  Bar color: #ff0000`
-を拒否するためです。
+対象にする版の一部が `  classDef A\u2028%% c\n  Bar color: #ff0000`
+を拒否するためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: a comment line after U+2028 inside the name of a class]
 [test: a comment line after U+2029 inside the name of a class]
@@ -1349,7 +1351,10 @@ title、アクセシビリティのテキスト、説明ブロックのテキス
 U+00A0、U+3000、U+FEFF は、テキスト、名前、クラスの名前の中では単語の文字で、
 そのまま残ります。
 `\u00a0` を U+00A0 として表すと、`quadrant-1 a\u00a0b` を残すのは、
-mermaid.js は `  quadrant-1 a b` では、異なるテキストを描くためです。
+対象にするどの版も、`  quadrant-1 a b` では、
+異なるテキストを描くためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 ただし、点の `:`、角括弧、コンマの周りと、
 アクセシビリティの文のコロンと括弧の周りでは、mermaid.js が空白として読むので、
 その場所に空白を印字します。

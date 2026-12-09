@@ -1050,9 +1050,10 @@ Reuse [Label inner whitespace](./flowchart.md#label-inner-whitespace) for the
 rest: internal and quoted/markdown label text stays, and a label of spaces and
 tabs only is printed as one space. A run of spaces inside a quoted label stays:
 mermaid.js holds it in the text of the vertex, and a label long enough to wrap
-is drawn with the run wider than one space. Keep one leading/trailing space for
-slash, backslash, dash, quote characters, and when `@` in the first word would
-make it read as an edge id (see
+is drawn with the run wider than one space by every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Keep one leading/trailing space for slash, backslash, dash, quote characters,
+and when `@` in the first word would make it read as an edge id (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace));
 put no space before slanted ?]/=] closers. For a slash label, `A[ /x/ ]` keeps
 its spaces, since every version of mermaid.js that counts reads `A[/x/]` as a

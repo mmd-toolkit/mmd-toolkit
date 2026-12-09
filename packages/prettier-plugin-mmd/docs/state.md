@@ -948,8 +948,10 @@ space before the `:`.
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
 The text of a description and of a transition label is kept as written, with its
-runs: a label that wraps draws them (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+runs: a label that wraps draws them in some of the versions that count (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: descriptions-and-labels/text-kept] [fixture:
 descriptions-and-labels/long-text-kept]
@@ -1047,7 +1049,9 @@ writes a space after the colon writes a space before it (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is); counted as
 under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
-The whitespace inside the text stays, since a note that wraps draws its runs.
+The whitespace inside the text stays, since a note that wraps draws its runs in
+some of the versions that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The Db and the figure are the same.
 
 [fixture: notes/colon-and-text-spaced] [fixture: notes/long-text-kept]
@@ -1194,10 +1198,12 @@ For example, the first line of the following note uses the configured four
 spaces. The trimmed first line follows the Lines inside a block row of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier indents
 `x();` two spaces between `if (a) {` and `}`. Its blank-separated later
-paragraphs retain their two spaces: moving them to four spaces changes Mermaid's
-reading and drawing. Keeping all three lines at two spaces would also preserve
-rendering, but this formatter uses the configured body indentation for the
-trimmed first line rather than adopting an authored margin.
+paragraphs retain their two spaces: moving them to four spaces changes the
+drawing in some of the versions that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Keeping all three lines at two spaces would also preserve rendering, but this
+formatter uses the configured body indentation for the trimmed first line rather
+than adopting an authored margin.
 
 Output
 ([notes/over-lines-empty-lines-kept-output.mmd](../tests/fixtures/state/notes/over-lines-empty-lines-kept-output.mmd)):
@@ -1255,8 +1261,8 @@ links enclosed in angle brackets, backslashes and whitespace other than ASCII
 spaces within content lines. Marked recognizes block syntax, including lists and
 headings. These margins can appear in rendered text when Mermaid displays a
 block's source literally. For example, increasing two spaces after a blank line
-to four changes three displayed paragraphs into a different layout. This does
-not reformat general Markdown.
+to four changes three displayed paragraphs into a different layout in some of
+the versions that count. This does not reformat general Markdown.
 
 [fixture: notes/over-lines-empty-lines-kept] [fixture:
 notes/list-body-margin-kept] [fixture: notes/heading-at-paragraph-boundary-kept]
@@ -1442,7 +1448,9 @@ between two things (step 3 of
 description, the text after the `:`, is kept as written, except for the spaces
 and tabs at its end: mermaid.js draws the description without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-A no-break space at its end stays, since removing it changes the drawing.
+A no-break space at its end stays, since removing it changes the drawing in
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: aliases/second-description-kept] [fixture:
 aliases/second-description-trailing-whitespace-dropped] [fixture:

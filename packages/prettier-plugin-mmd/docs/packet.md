@@ -443,14 +443,16 @@ For blocks that keep their braces,
 between the keyword and the opening brace, as Prettier prints `class A{}` as
 `class A {}`. Plain opener whitespace can join across physical or Unicode lines;
 real opener trivia keeps its break. Moving a removed comment region beside
-`accDescr` makes it a native comment that mermaid.js cannot read between the
-keyword and `{`, so the opening gap keeps the comment region on its own line.
-Whitespace-only interiors become `{}` because no text needs surrounding
-whitespace. Prettier prints empty objects and arrays with no interior
-whitespace, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-`{}` for a description body containing only whitespace. A comment line in a
-block that holds only comment and directive lines stays on a line of its own: on
-the line of the `{`, mermaid.js reads the comment as the text of the description
+`accDescr` makes it a native comment that every version that counts cannot read
+between the keyword and `{` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so the opening gap keeps the comment region on its own line. Whitespace-only
+interiors become `{}` because no text needs surrounding whitespace. Prettier
+prints empty objects and arrays with no interior whitespace, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `{}` for a
+description body containing only whitespace. A comment line in a block that
+holds only comment and directive lines stays on a line of its own: on the line
+of the `{`, mermaid.js reads the comment as the text of the description
 (`accDescr {%% removed comment` has the description `%% removed comment`), and a
 `}` after the comment on its line is part of the comment, so that the block ends
 at a `}` on a later line, and where none follows, mermaid.js rejects the input.
