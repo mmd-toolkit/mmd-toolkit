@@ -269,6 +269,7 @@ The table also names the pinned version where it needs the kept form.
 | [class](./class.md#whitespace-between-tokens)                                                                                                   | `style A fill:#f00`, U+2028, and `,color:white`                                                                                                                              | `style A fill: #f00`, U+2028, and `, color: white`                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 draws another figure                                                                                                                | [test: class: U+2028 inside a style statement] [test: class: U+2029 inside a style statement] [test: U+2028 before the comma of a class style statement]                              |
 | [class](./class.md#member-lines)                                                                                                                | `<< y z >>` in a body                                                                                                                                                        | `<<y z>>`                                                                        | none                                                                 | 10.9.8 to 12.3.0 draw different text and geometry; 12.3.0 changes the Db's `classes[0].annotations[0]`                                     | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.md#member-lines)                                                                                                                | a run of spaces and tabs in an annotation inside a body                                                                                                                      | the annotation with one space in place of the run                                | none                                                                 | 11.7.0 and 11.17.2 draw a long annotation differently; 10.9.8 draws `<<inter   face>>` differently with `flowchart.htmlLabels: false`      | [fixture: class/member-lines/long-annotation-runs-kept] [fixture: class/member-lines/annotation-runs-html-labels-false-kept]                                                          |
+| [class](./class.md#member-lines)                                                                                                                | a run of spaces and tabs in an annotation inside a body, with `themeVariables.fontSize` of 28px                                                                              | the annotation with one space in place of the run                                | none                                                                 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the runs of `<< alpha  beta >>`                                                                   | [fixture: class/member-lines/annotation-runs-font-size-kept]                                                                                                                          |
 | [class](./class.md#member-lines)                                                                                                                | `+foo(a , b) int$`                                                                                                                                                           | `+foo(a, b) int$`                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different text and geometry                                                                                          | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.md#comments)                                                                                                                    | `classDiagram accDescr {} %% c`, a line of two spaces, then `class A`                                                                                                        | the same with an empty line                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 reject the empty-line form                                                                                                | [fixture: class/comments/whitespace-line-after-header-comment-kept]                                                                                                                   |
 | [class](./class.md#member-bodies)                                                                                                               | `class A { }`                                                                                                                                                                | `class A {}`                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 reject the other form                                                                                                    | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
@@ -3661,11 +3662,12 @@ ER diagram, the class lists of a requirement diagram, the texts of a sequence
 diagram (the messages, notes, blocks, boxes, and descriptions after `as`), the
 labels, technologies, types, and descriptions among the arguments of a C4
 diagram, the literals of a Cynefin diagram and an ishikawa diagram, the labels
-of the fields of a packet diagram that are written with a single position, the
-labels of the `set` and `union` statements of a Venn diagram, the links of a
-Wardley map, the names of a treemap, and the strings and special sequences of a
-railroad diagram. A string of spaces and tabs only is a string like any other:
-`["   "]` is printed `[" "]`.
+of the fields of a packet diagram that are written with a single position or
+with a range whose two ends are the same, the labels of the `set` and `union`
+statements of a Venn diagram, the links of a Wardley map, the names of a
+treemap, and the strings and special sequences of a railroad diagram. A string
+of spaces and tabs only is a string like any other: `["   "]` is printed
+`[" "]`.
 
 [fixture: pie/title/title-inner-text] [fixture:
 railroad/quotes/ir-string-runs-collapsed] [fixture:
@@ -3680,6 +3682,7 @@ treemap/names/whitespace] [fixture:
 c4/argument-forms/text-places-element-runs-collapsed] [fixture:
 flowchart/accessibility-lines/swimlane-description-runs-collapsed] [fixture:
 packet/label-content/label-padding] [fixture:
+packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/range-label-runs-kept] [fixture:
 packet/label-content/count-label-runs-kept] [fixture:
 packet/label-content/count-one-label-runs-kept] [fixture:
@@ -3687,23 +3690,23 @@ venn/labels/union-label-runs-collapsed]
 
 These stay as written:
 
-- The labels of packet fields written with a range or a count, the labels of the
-  arrows of an architecture diagram, the labels of the `text` statements of a
-  Venn diagram, and the annotation lines after the `:` of a class name.
+- The labels of packet fields written with a range whose two ends differ or with
+  a count, the labels of the arrows of an architecture diagram, the labels of
+  the `text` statements of a Venn diagram, and the annotation lines after the
+  `:` of a class name.
 
   [fixture: packet/label-content/range-label-runs-kept] [fixture:
+  packet/label-content/range-label-tabs-kept] [fixture:
   packet/label-content/count-label-runs-kept] [fixture:
+  packet/label-content/count-one-label-runs-kept] [fixture:
+  packet/label-content/count-label-tabs-kept] [fixture:
   architecture/arrow-labels/edge-label-runs-kept] [fixture:
-  venn/labels/text-label-runs-kept] [fixture:
-  class/member-lines/colon-annotation-runs-kept]
-
-- The annotation lines in a class body: collapsing a run in one changes the
-  drawing in some of the versions that count (see
-  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
-  and [Member lines](./class.md#member-lines)).
-
-  [fixture: class/member-lines/long-annotation-runs-kept] [fixture:
-  class/member-lines/annotation-runs-html-labels-false-kept]
+  architecture/arrow-labels/edge-label-tabs-kept] [fixture:
+  venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
+  [fixture: venn/labels/implicit-text-label-runs-kept] [fixture:
+  venn/labels/implicit-text-label-tabs-kept] [fixture:
+  class/member-lines/colon-annotation-runs-kept] [fixture:
+  class/member-lines/colon-annotation-tabs-kept]
 
 - A run of tabs alone, or a tab between two spaces, in the title of a group or a
   service of an architecture diagram, which mermaid.js splits at single spaces
@@ -3829,10 +3832,10 @@ These stay as written:
 
 - The labels that mermaid.js draws as HTML: the nodes and the edges of a
   flowchart and an agentflow diagram, the descriptions, transitions, and notes
-  of a state diagram, the nodes of a mindmap, the labels of a relation of a
-  class diagram, and all texts of a use case diagram. A label that reaches its
-  maximum width is laid out with `white-space: break-spaces`, which draws the
-  runs
+  of a state diagram, the nodes of a mindmap, the labels of a relation and the
+  annotation lines in a body of a class diagram, and all texts of a use case
+  diagram. A label that reaches its maximum width is laid out with
+  `white-space: break-spaces`, which draws the runs
   ([`createText`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/createText.ts#L61-L77)),
   and whether a label does depends on the font and on the width setting, which
   the formatter does not know. A long label with runs was drawn with and without
@@ -3840,13 +3843,24 @@ These stay as written:
   12.0.0, and 12.3.0 wrap such a label and draw its runs, and 10.9.8 draws it on
   one line, the same for both (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+  An annotation line in a class body was drawn the same way, with a run of two
+  spaces and with one space. With no setting, 11.7.0 and 11.17.2 wrap a long one
+  and draw its runs. With `themeVariables.fontSize` of 28px, 11.7.0, 11.17.2,
+  12.0.0, and 12.3.0 wrap a short one such as `<< alpha  beta >>` and draw its
+  runs, and 10.9.8 draws it on one line, the same for both. With
+  `flowchart.htmlLabels: false`, 10.9.8 draws a short one as SVG text that keeps
+  the runs.
 
   [fixture: flowchart/label-inner-whitespace/inner-whitespace-kept] [fixture:
   agentflow/labels/labels-padding] [fixture:
   state/descriptions-and-labels/text-kept] [fixture:
   mindmap/node-text/inner-whitespace-kept] [fixture:
   usecase/labels/label-interior-kept] [fixture: class/labels/spaced] [fixture:
-  flowchart/label-inner-whitespace/long-label-run-kept]
+  flowchart/label-inner-whitespace/long-label-run-kept] [fixture:
+  class/member-lines/long-annotation-runs-kept] [fixture:
+  class/member-lines/annotation-runs-font-size-kept] [fixture:
+  class/member-lines/annotation-runs-html-labels-false-kept] [fixture:
+  class/member-lines/annotation-tabs-kept]
 
 - The second description of an alias definition, and the descriptions of a state
   that has two or more, in a state diagram. Where `flowchart.htmlLabels` is

@@ -661,6 +661,8 @@ group や service のタイトルと同じく除きます。
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
 
+[fixture: architecture/arrow-labels/edge-label-tabs-kept]
+
 [test: architecture/arrow-labels/edge-label-padding-u2028]
 
 [test: architecture/arrow-labels/edge-label-padding-u2029]

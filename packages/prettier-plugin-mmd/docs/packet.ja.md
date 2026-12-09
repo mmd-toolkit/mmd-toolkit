@@ -317,11 +317,19 @@ packet
 
 [fixture: packet/label-content/label-padding]
 
-範囲か個数で書いたフィールドのラベルでは、
+両端が違う範囲か個数で書いたフィールドのラベルでは、
 空白とタブの連なりを書かれたまま残します。
+両端が同じ範囲は位置 1 つで印字し、
+そのラベルも位置 1
+つのラベルとして印字します（[Block forms and order](#block-forms-and-order)
+を参照）。
 
 [fixture: packet/label-content/range-label-runs-kept]
+[fixture: packet/label-content/range-label-tabs-kept]
 [fixture: packet/label-content/count-label-runs-kept]
+[fixture: packet/label-content/count-one-label-runs-kept]
+[fixture: packet/label-content/count-label-tabs-kept]
+[fixture: packet/label-content/equal-range-label-runs]
 
 ラベルの実体参照のテキストを復号すると、11.17.2、12.0.0、
 12.3.0 で SVG が変わります。

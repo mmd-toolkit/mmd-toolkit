@@ -471,9 +471,13 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [fixture: venn/labels/labels-empty-kept]
 [fixture: venn/labels/blank-label-run-collapsed]
 
-`text` 文のラベルでは、空白とタブの連なりを書かれたまま残します。
+`text` 文のラベルでは、字下げで選ぶ暗黙の形でも、
+空白とタブの連なりを書かれたまま残します。
 
 [fixture: venn/labels/text-label-runs-kept]
+[fixture: venn/labels/text-label-tabs-kept]
+[fixture: venn/labels/implicit-text-label-runs-kept]
+[fixture: venn/labels/implicit-text-label-tabs-kept]
 
 内部の項目はラベル内に保ち、隙間の項目は接触関係を優先します。
 

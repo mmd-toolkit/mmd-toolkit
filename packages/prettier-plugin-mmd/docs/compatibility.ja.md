@@ -290,6 +290,7 @@ ELK の配置のパッケージのどのリリースも、
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00`、U+2028、`,color:white`                                                                                              | `style A fill: #f00`、U+2028、`, color: white`                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が別の図を描く                                                                                                    | [test: class: U+2028 inside a style statement] [test: class: U+2029 inside a style statement] [test: U+2028 before the comma of a class style statement]                              |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の `<< y z >>`                                                                                                                     | `<<y z>>`                                                                 | なし                                                  | 10.9.8 から 12.3.0 がテキストと形状を違って描き、12.3.0 は Db の `annotations[0]` も変わる                               | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の注釈の中の空白とタブの連なり                                                                                                     | 連なりを空白 1 つにした注釈                                               | なし                                                  | 11.7.0 と 11.17.2 は長い注釈を違う形に描き、10.9.8 は `flowchart.htmlLabels: false` で `<<inter   face>>` を違う形に描く | [fixture: class/member-lines/long-annotation-runs-kept] [fixture: class/member-lines/annotation-runs-html-labels-false-kept]                                                          |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の注釈の中の空白とタブの連なり（`themeVariables.fontSize` が 28px のとき）                                                         | 連なりを空白 1 つにした注釈                                               | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が `<< alpha  beta >>` の連なりを描く                                                    | [fixture: class/member-lines/annotation-runs-font-size-kept]                                                                                                                          |
 | [class](./class.ja.md#メンバーの行)                                                                                                   | `+foo(a , b) int$`                                                                                                                       | `+foo(a, b) int$`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がテキストと形状を違って描く                                                                          | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.ja.md#コメント)                                                                                                       | `classDiagram accDescr {} %% c`、空白 2 つの行、`class A`                                                                                | 空白だけの行を空行にした形                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が空行にした形を拒否する                                                                              | [fixture: class/comments/whitespace-line-after-header-comment-kept]                                                                                                                   |
 | [class](./class.ja.md#メンバーの本体)                                                                                                 | `class A { }`                                                                                                                            | `class A {}`                                                              | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 がもう一方の形を拒否する                                                                                | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
@@ -3742,8 +3743,8 @@ ER 図の属性の型、requirement 図のクラスの並び、
 sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
 C4 図の引数のうち label、technology、type、description、
 Cynefin 図と ishikawa 図のリテラル、packet 図の、
-位置を 1 つだけ書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
-Wardley マップのリンク、treemap の名前、
+位置を 1 つだけ書いたフィールドと、両端が同じ範囲で書いたフィールドのラベル、
+Venn 図の `set` と `union` のラベル、Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
 `["   "]` は `[" "]` と印字します。
@@ -3762,6 +3763,7 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: c4/argument-forms/text-places-element-runs-collapsed]
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
 [fixture: packet/label-content/label-padding]
+[fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/range-label-runs-kept]
 [fixture: packet/label-content/count-label-runs-kept]
 [fixture: packet/label-content/count-one-label-runs-kept]
@@ -3769,24 +3771,23 @@ railroad 図の文字列と特殊シーケンスです。
 
 次のものは、書かれたまま残します。
 
-- 範囲か個数で書いた packet のフィールドのラベル、
+- 両端が違う範囲か個数で書いた packet のフィールドのラベル、
   architecture 図の矢印のラベル、Venn 図の `text` 文のラベル、
   クラス名の `:` の後の注釈の行。
 
   [fixture: packet/label-content/range-label-runs-kept]
+  [fixture: packet/label-content/range-label-tabs-kept]
   [fixture: packet/label-content/count-label-runs-kept]
+  [fixture: packet/label-content/count-one-label-runs-kept]
+  [fixture: packet/label-content/count-label-tabs-kept]
   [fixture: architecture/arrow-labels/edge-label-runs-kept]
+  [fixture: architecture/arrow-labels/edge-label-tabs-kept]
   [fixture: venn/labels/text-label-runs-kept]
+  [fixture: venn/labels/text-label-tabs-kept]
+  [fixture: venn/labels/implicit-text-label-runs-kept]
+  [fixture: venn/labels/implicit-text-label-tabs-kept]
   [fixture: class/member-lines/colon-annotation-runs-kept]
-
-- class の本体内の注釈の行。
-  連なりを詰めると、対象にする版の一部で図が変わるからです。
-  詳しくは
-  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-  と[メンバーの行](./class.ja.md#メンバーの行)を参照してください。
-
-  [fixture: class/member-lines/long-annotation-runs-kept]
-  [fixture: class/member-lines/annotation-runs-html-labels-false-kept]
+  [fixture: class/member-lines/colon-annotation-tabs-kept]
 
 - architecture 図のグループとサービスの題の、タブだけの連続と、
   空白にはさまれたタブ。
@@ -3914,7 +3915,8 @@ railroad 図の文字列と特殊シーケンスです。
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、
-  mindmap のノード、class 図の関係のラベル、usecase 図のすべてのテキストです。
+  mindmap のノード、class 図の関係のラベルと本体内の注釈の行、
+  usecase 図のすべてのテキストです。
   最大幅に達したラベルは `white-space: break-spaces` で配置され、
   連なりを描きます。
   （[`createText`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/createText.ts#L61-L77)）。
@@ -3927,6 +3929,14 @@ railroad 図の文字列と特殊シーケンスです。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
+  class の本体内の注釈の行も、
+  空白 2 つの連なりがある形と空白 1 つの形で描きました。
+  設定がないとき、11.7.0 と 11.17.2 は長い注釈を折り返し、連なりを描きます。
+  `themeVariables.fontSize` が 28px のとき、11.7.0、11.17.2、12.0.0、
+  12.3.0 は `<< alpha  beta >>` のような短い注釈を折り返し、連なりを描きます。
+  10.9.8 は 1 行に描き、どちらも同じです。
+  `flowchart.htmlLabels: false` のとき、10.9.8 は短い注釈を、
+  連なりを残す SVG のテキストとして描きます。
 
   [fixture: flowchart/label-inner-whitespace/inner-whitespace-kept]
   [fixture: agentflow/labels/labels-padding]
@@ -3934,6 +3944,10 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: mindmap/node-text/inner-whitespace-kept]
   [fixture: usecase/labels/label-interior-kept] [fixture: class/labels/spaced]
   [fixture: flowchart/label-inner-whitespace/long-label-run-kept]
+  [fixture: class/member-lines/long-annotation-runs-kept]
+  [fixture: class/member-lines/annotation-runs-font-size-kept]
+  [fixture: class/member-lines/annotation-runs-html-labels-false-kept]
+  [fixture: class/member-lines/annotation-tabs-kept]
 
 - state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明。
   `flowchart.htmlLabels` が `false` のとき、版の中には、

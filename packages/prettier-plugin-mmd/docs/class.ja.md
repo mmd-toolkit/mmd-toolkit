@@ -1051,15 +1051,21 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 本体内の `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にする版の mermaid.js はすべて、
 テキストと形状を違って描くからです。
-そのような行の連なりを詰めるだけでも、
-対象にする版の一部で図が変わります（詳しくは
+本体内の注釈の連なりだけを詰めても、対象にする版の一部で図が変わります。
+その版は、注釈が折り返されると連なりを描き、
+折り返す幅を整形器は知りません（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+と
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
 [fixture: member-lines/runs-kept]
 [fixture: member-lines/colon-annotation-runs-kept]
+[fixture: member-lines/colon-annotation-tabs-kept]
 [fixture: member-lines/long-annotation-runs-kept]
+[fixture: member-lines/annotation-runs-font-size-kept]
 [fixture: member-lines/annotation-runs-html-labels-false-kept]
+[fixture: member-lines/annotation-tabs-kept]
 
 メソッドの名前・引数・戻り値の中身も、語の間の連なりを含めて保ちます。
 総称型のつづりと分類記号に伴う末尾も保ちます。

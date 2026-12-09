@@ -83,6 +83,16 @@ Contents:
   otherwise.
 - A restored-Db helper taken as proof that two forms draw the same; it follows
   the printer, not the drawing.
+- "Collapsing only a run of such a line changes the drawing in some of the
+  versions that count", written for the annotation lines of a class both in a
+  body and after the `:` of a class name. The runs that were drawn were those of
+  a long annotation in a body and `<<inter   face>>` in a body with
+  `flowchart.htmlLabels: false`. `A : <<inter   face>>` after the `:` is drawn
+  as `<>` in every version that counts, since mermaid.js takes `<inter   face>`
+  for an HTML tag; the run is not drawn with that setting or at a large font
+  size either, so no reason covers it. `<< alpha  beta >>` in a body is drawn
+  the same with no setting and differs where the annotation wraps, which a font
+  size of 28px makes it do in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
 
 ## 2. What a sentence states
 
@@ -135,6 +145,13 @@ Contents:
 - `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`: the
   example was written as `white\u002dspace` through a tool parameter, which
   turned it into a hyphen.
+- "Runs of spaces and tabs inside the label of a field written with a range or a
+  count are kept as written", where a range whose two ends are the same is
+  printed as a single position and the second formatting then reads the label as
+  the label of a single position: `0-0: "a   b"` was printed `0: "a   b"`, and a
+  second formatting printed `0: "a b"`. A sentence that names a form by how it
+  is written also says what the form is printed as, when the printer rewrites
+  it.
 
 ## 3. How a sentence is backed
 

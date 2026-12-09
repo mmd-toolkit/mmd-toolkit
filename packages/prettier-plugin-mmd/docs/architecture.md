@@ -620,6 +620,8 @@ does a padding with a U+2028 or U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
 
+[fixture: architecture/arrow-labels/edge-label-tabs-kept]
+
 [test: architecture/arrow-labels/edge-label-padding-u2028]
 
 [test: architecture/arrow-labels/edge-label-padding-u2029]

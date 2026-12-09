@@ -437,9 +437,12 @@ whitespace printed as one space.
 venn/labels/labels-empty-kept] [fixture: venn/labels/blank-label-run-collapsed]
 
 Runs of spaces and tabs inside the label of a `text` statement are kept as
-written.
+written, also in the implicit form that an indentation selects.
 
-[fixture: venn/labels/text-label-runs-kept]
+[fixture: venn/labels/text-label-runs-kept] [fixture:
+venn/labels/text-label-tabs-kept] [fixture:
+venn/labels/implicit-text-label-runs-kept] [fixture:
+venn/labels/implicit-text-label-tabs-kept]
 
 Embedded trivia stays inside the label, and gap items retain attachment instead
 of applying tight spacing.

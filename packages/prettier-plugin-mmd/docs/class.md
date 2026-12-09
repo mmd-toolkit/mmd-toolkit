@@ -976,14 +976,20 @@ their contents as written, apart from the whitespace after a visibility mark
 (see below). An annotation line keeps its runs of spaces and tabs too:
 `A : <<inter   face>>` stays. In a body, `<< y  z >>` stays, since every version
 of mermaid.js that counts draws different text and geometry for `<<y z>>`.
-Collapsing only a run of such a line changes the drawing in some of the versions
-that count too (see
+Collapsing only a run of an annotation in a body changes the drawing in some of
+the versions that count: they draw the runs once the annotation wraps, and the
+formatter does not know the width at which it wraps (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: member-lines/runs-kept] [fixture:
 member-lines/colon-annotation-runs-kept] [fixture:
+member-lines/colon-annotation-tabs-kept] [fixture:
 member-lines/long-annotation-runs-kept] [fixture:
-member-lines/annotation-runs-html-labels-false-kept]
+member-lines/annotation-runs-font-size-kept] [fixture:
+member-lines/annotation-runs-html-labels-false-kept] [fixture:
+member-lines/annotation-tabs-kept]
 
 Methods preserve their name, parameter and return-type contents, including
 generic spelling, classifier-related tails, and the runs between their words.
