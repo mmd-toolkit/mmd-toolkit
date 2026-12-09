@@ -231,8 +231,8 @@ A plain label is printed in the form that the examples use (see
 units is trimmed. Internal gaps, Unicode padding, backslashes, entities and HTML
 stay. The run in `A(unquoted  words)` stays in the printed form
 `A("unquoted  words")`, and so do the run in a label between quotes and the
-padding inside its quotes: 12.0.0 and 12.3.0, the versions that count for a use
-case diagram, draw a long label with them otherwise than without them (see
+padding inside its quotes: every version that counts for a use case diagram
+draws a long label with them otherwise than without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
@@ -552,9 +552,9 @@ stays): `systemBoundary S[ x ]` is printed `systemBoundary S["x"]`, and
 `S("x" )` is printed `S("x")`. The spaces and tabs inside the delimiters follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 `f( a );` as `f(a);` and `x = [ a ];` as `x = [a];`. The padding inside the
-quotes of the title stays (`S[" x "]` is not changed): 12.0.0 and 12.3.0, the
-versions that count for a use case diagram, give the boundary another accessible
-name without it (see
+quotes of the title stays (`S[" x "]` is not changed): every version that counts
+for a use case diagram gives the boundary another accessible name without it
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: system-boundaries/boundary-title-padding-dropped] [fixture:
