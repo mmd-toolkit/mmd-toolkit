@@ -310,8 +310,10 @@ Every other source span stays as written: a sign and a `.` at the end stay;
 separators stay; underscores, a second dot, a zero at the start of the integer
 part, and more than 15 digits stay. Do not reprint its numeric value. Mermaid
 reads `1_000` as 1; other spellings can round, become NaN, overflow or
-underflow. A spelling whose value is NaN or overflows stays because mermaid.js
-rejects the reprinted value; an underflowing spelling stays as written.
+underflow. A spelling whose value is NaN or overflows stays because every
+version that counts rejects `NaN` and `Infinity` as a value (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+an underflowing spelling stays as written.
 
 [fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
 [fixture: treemap/numbers/trailing-dot-kept] [fixture: treemap/numbers/comma]
@@ -616,7 +618,8 @@ that count draw `#ABCDEF` and `#abcdef` the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
 element, stays as written. Lowercasing the fragment of `url(#ABC)` changes the
-SVG.
+SVG in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: colors/colors-in-lower-case]
 

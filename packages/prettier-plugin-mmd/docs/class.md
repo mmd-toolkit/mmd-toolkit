@@ -51,8 +51,10 @@ The indentation written in the input is replaced by the indentation of the
 structure. Body indentation has a minimum width of one character even with
 `tabWidth: 0`: an indented member line such as `[*]` is an attribute, but at
 column zero mermaid.js and the parser reject it. Thus `"class Zero {\n  [*]\n}"`
-prints as `" class Zero {\n  [*]\n }"` at width zero, since mermaid.js rejects
-the form without the member's indentation; `useTabs` uses a tab per level.
+prints as `" class Zero {\n  [*]\n }"` at width zero, since every version that
+counts rejects the form without the member's indentation (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+`useTabs` uses a tab per level.
 
 [fixture: indentation/member-edge-state-zero-width] [fixture:
 indentation/member-edge-state-zero-width-tabs] [corpus fixture:
@@ -351,9 +353,10 @@ A directive in the gap is placed as under [Directives](#directives).
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
 The annotation line in a body is not an annotation of this kind: it stays as
-written because removing its inner margins makes mermaid.js draw different text
-and geometry (see [Member lines](#member-lines)). A U+2028 or U+2029 stays where
-it is.
+written because every version that counts draws different text and geometry
+without its inner margins (see [Member lines](#member-lines) and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or U+2029 stays where it is.
 
 [test: U+2028 before the `<<` of a class annotation]
 
@@ -1037,7 +1040,9 @@ classDiagram
 ### Generic types
 
 A generic type is kept as written, from its first `~` to its second: removing
-the spaces around `T` in `List~ T ~` changes the drawing.
+the spaces around `T` in `List~ T ~` changes the drawing in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: generic-types/kept] [fixture: generic-types/class-with-body-kept]
 [fixture: generic-types/in-member-and-note-kept] [fixture:
