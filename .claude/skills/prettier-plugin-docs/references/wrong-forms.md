@@ -113,6 +113,23 @@ Contents:
 - "Whitespace-only lines are empty lines" given to rule 1. Only a line of spaces
   and tabs is a blank line in JavaScript, CSS, YAML, and Markdown; a line that
   holds a form feed alone is not.
+- A rule 1 reason for the indentation of a line whose leading whitespace holds a
+  form feed, a vertical tab, a no-break space, U+3000, U+2003, or U+FEFF (gantt,
+  journey, state, timeline). The row gives the indentation of a line that starts
+  with spaces and tabs or with no whitespace; for a line that starts with
+  another character the form is printed with no reason of rule 1.
+- A sentence "spaces, tabs, and line breaks there are joined into that space:"
+  followed by the reason of rule 1 (treemap `classDef`), and a line break
+  between the parts of an eventmodeling frame (`tf`, a line break, and
+  `01 evt Shop.Buy`) given to rule 1 as values that follow one another. The
+  reason covers spaces and tabs. `evt` is a keyword, so a line break beside it
+  is after a keyword before what it takes or at a keyword between two things,
+  and is printed with no reason.
+- The list of the places where rule 1 prints a line break as a space lacking a
+  place that another document credits to rule 1: the `(` of a call (railroad). A
+  sentence and the list name the same places.
+- A scope sentence for a row of rule 1 that says "spaces and tabs" where the row
+  also covers a line that starts with no whitespace (the lines inside a block).
 - "A form feed is whitespace in CSS and the figure is the same" as the reason
   for leaving a form feed out at the end of a line. A figure that is the same
   makes both forms printable and picks neither.
@@ -129,7 +146,11 @@ Contents:
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form
   is the whole form that the rules print.
-- "A text that the tree holds whole" given as the reason of a pie form.
+- "A text that the tree holds whole" given as the reason of a pie form, of the
+  whitespace inside the quotes of a floating note of a state diagram, and of the
+  whitespace at the end of a line of a flowchart data block. A pie label keeps
+  its whitespace because two labels that differ by a run are two slices; the
+  other two forms are printed with no reason.
 - A table row of kept forms for `autonumber 5%% c` (sequence), which rule 2
   already prints touching; a row for a form that no wrapping rule would print
   otherwise.
