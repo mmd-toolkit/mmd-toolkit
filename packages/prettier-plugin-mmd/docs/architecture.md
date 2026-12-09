@@ -4358,11 +4358,11 @@ architecture-beta
 Remove harmless exterior ASCII padding after the header and completed
 declarations, edges, alignments and description closers.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
-prints no whitespace at the end of a line (`a = 1;` followed by spaces and a tab
-is printed `a = 1;`). Keep source inside values and continuation lines, comment
-tails, directive/hidden interiors, retained prefixes and protected segments.
-Hidden closing padding remains even at EOF because trimming it can remove
-visible EOL.
+prints no spaces or tabs at the end of a line (`a = 1;` followed by spaces and a
+tab is printed `a = 1;`). Keep source inside values and continuation lines,
+comment tails, directive/hidden interiors, retained prefixes and protected
+segments. Hidden closing padding remains even at EOF because trimming it can
+remove visible EOL.
 
 [fixture: architecture/trailing-whitespace/trailing-exterior]
 

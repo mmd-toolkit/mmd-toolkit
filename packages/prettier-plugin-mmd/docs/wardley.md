@@ -656,8 +656,8 @@ keyword and a string is that of [Component spacing](#component-spacing), the
 space before the `[` after a string and the one before the `[` of `annotations`
 are the space that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives for spaces and tabs before the `[` that opens the values of a statement
-(see [Component spacing](#component-spacing)), and the comma is the whitespace
-that Prettier prints beside a comma
+(see [Component spacing](#component-spacing)), and the space after the comma is
+the whitespace that Prettier prints beside a comma
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
 tabs). Keep empty strings, annotation zero, integer/decimal coordinate forms and
 later unchecked annotations boxes.

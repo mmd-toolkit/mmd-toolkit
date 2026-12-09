@@ -822,11 +822,12 @@ Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The ordinary keyword/opener gap
 uses one space: `accDescr{  }` becomes `accDescr {}`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
-for an interior of spaces and tabs: Prettier prints braces that hold nothing
-with nothing inside (`x = { }` is printed `x = {};`) and one space before the
-`{` that opens a block (`class A{}` is printed `class A {}`). An interior that
-holds a line break or another whitespace character, such as a no-break space,
-U+2028, or U+2029, is printed `{}` too.
+for an interior of spaces and tabs and the second for a gap of spaces, tabs, and
+line breaks: Prettier prints braces that hold nothing with nothing inside
+(`x = { }` is printed `x = {};`) and one space before the `{` that opens a block
+(`class A{}` is printed `class A {}`). An interior that holds a line break or
+another whitespace character, such as a no-break space, U+2028, or U+2029, is
+printed `{}` too.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: quadrant
 Unicode and tab interiors]

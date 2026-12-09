@@ -183,7 +183,7 @@ statements-one-per-line/protected-description-task-gap]
 
 In `accDescr { style:#x } A ; : 5`, `A ; : 5` becomes `A;: 5`:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first task
-colon its touching form by step 3 of
+colon its touching form for spaces and tabs by step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is), which says
 that where one form is written at least twice as often as the other, that form
 is printed, and the ten counted task colons all have no space before them (see
@@ -779,11 +779,12 @@ Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The ordinary keyword/opener gap
 uses one space: `accDescr{  }` becomes `accDescr {}`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
-for an interior of spaces and tabs: Prettier prints braces that hold nothing
-with nothing inside (`x = { }` is printed `x = {};`) and one space before the
-`{` that opens a block (`class A{}` is printed `class A {}`). An interior that
-holds a line break or another whitespace character, such as a no-break space,
-U+2028, or U+2029, is printed `{}` too.
+for an interior of spaces and tabs and the second for a gap of spaces, tabs, and
+line breaks: Prettier prints braces that hold nothing with nothing inside
+(`x = { }` is printed `x = {};`) and one space before the `{` that opens a block
+(`class A{}` is printed `class A {}`). An interior that holds a line break or
+another whitespace character, such as a no-break space, U+2028, or U+2029, is
+printed `{}` too.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: journey
 Unicode and tab interiors] [fixture:

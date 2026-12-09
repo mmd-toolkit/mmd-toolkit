@@ -1050,8 +1050,8 @@ spaces and tabs between a keyword and what it takes (`return  x` is printed
 or class name before it and has one space after it, with one gap between lists
 and before the first declaration; CSS declarations use comma-space. A
 declaration has no whitespace before its first colon and one space after it, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the colon of a
-key for spaces and tabs (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of the
+colon of a key for spaces and tabs (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 Mermaid stores the padding before and after the colon, so the Db changes, but it
 draws the same figure. A name that ends with `stroke` is the exception, since a

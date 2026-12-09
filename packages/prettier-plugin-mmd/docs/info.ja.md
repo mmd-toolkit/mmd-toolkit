@@ -114,7 +114,7 @@ info
 
 ### Title
 
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 キーワードと値の間に空白 1 個を与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
 `title`、空白1個、共通空白を外端から除いた値を印字します。

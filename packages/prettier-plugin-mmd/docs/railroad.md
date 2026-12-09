@@ -1083,13 +1083,14 @@ last";
 Use the shared common-line layout: trim ordinary exterior whitespace around a
 nonempty value and print `title value`; null or whitespace-only values print
 bare `title`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space between `title` and a nonempty value, as Prettier prints `return  x`
-as `return x;`, and drops the spaces and tabs at the end of the line, so an
-empty value prints bare `title`. Keep quote-looking content and escape spelling,
-and print a run of spaces and tabs inside the value as one space. Do not read a
-value from the next physical line: `title`, a line break, and `r=terminal("x");`
-joined as `title r=terminal("x");` make the rule `r` the text of the title: the
-Db of the pinned version and the figure of every version that counts change (see
+one space between `title` and a nonempty value for spaces and tabs, as Prettier
+prints `return  x` as `return x;`, and drops the spaces and tabs at the end of
+the line, so an empty value prints bare `title`. Keep quote-looking content and
+escape spelling, and print a run of spaces and tabs inside the value as one
+space. Do not read a value from the next physical line: `title`, a line break,
+and `r=terminal("x");` joined as `title r=terminal("x");` make the rule `r` the
+text of the title: the Db of the pinned version and the figure of every version
+that counts change (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A bare title prefix followed by a rule becomes two statements, keeping the rule
 out of the title. The two stand on lines of their own as every statement does
@@ -2911,11 +2912,11 @@ removes blank lines at the edges of a block and of the text. Empty ordinary
 whitespace-only lines and remove harmless ASCII padding at headers or completed
 structures. Prettier prints blank lines empty and removes spaces and tabs at the
 end of a line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-prints ordinary whitespace-only lines empty and removes harmless ASCII padding
-after headers and completed structures. Values, comment tails, directive/hidden
-contents, necessary closer padding, prefixes and protected segments retain their
-own rules. ABNF space after an apparent terminator is not assumed harmless: its
-AST can instead contain a comment.
+prints ordinary lines of spaces and tabs only empty and removes harmless ASCII
+padding after headers and completed structures. Values, comment tails,
+directive/hidden contents, necessary closer padding, prefixes and protected
+segments retain their own rules. ABNF space after an apparent terminator is not
+assumed harmless: its AST can instead contain a comment.
 
 [fixture: railroad/blank-lines/abnf-collapse]
 

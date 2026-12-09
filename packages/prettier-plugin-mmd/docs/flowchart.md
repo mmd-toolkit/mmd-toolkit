@@ -2491,9 +2491,10 @@ A block on one line is printed with one space inside each end:
 `A@{shape: circle}` and `A@{   shape: circle   }` become `A@{ shape: circle }`.
 The braces hold names with their values, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-inside each end, as Prettier prints `x = {a:1}` as `x = { a: 1 };`. mermaid.js
-reads the text of a block on one line as a YAML flow mapping, with `{` and a
-line feed before it and a line feed and `}` after it
+inside each end where the written gap is spaces, tabs, or nothing, as Prettier
+prints `x = {a:1}` as `x = { a: 1 };`. mermaid.js reads the text of a block on
+one line as a YAML flow mapping, with `{` and a line feed before it and a line
+feed and `}` after it
 ([flowchart](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/flowchart/flowDb.ts#L160-L168),
 [agentflow](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L364-L371),
 [kanban](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L118-L129),

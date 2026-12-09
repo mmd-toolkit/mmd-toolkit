@@ -1896,8 +1896,8 @@ usecaseと両方のgraphで、`accTitle: value`と`accDescr: value`に揃えま�
 
 空と空白だけの値も`accTitle:`または`accDescr:`の文として保ち、
 後ろに空白を足しません。
-空の `accTitle:` や `accDescr:` の後に空白を置くと、
-Prettier が取り除く行末の空白になるので、
+空の `accTitle:` や `accDescr:` の後の空白は行末に立ち、
+Prettier は行末の空白とタブを取り除くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白のない形を与えます。
 
 [fixture: accessibility/empty-title] [fixture: accessibility/empty-description]

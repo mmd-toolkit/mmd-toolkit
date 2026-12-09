@@ -524,9 +524,9 @@ treemap/style-gaps/class-definition-paragraph-separator-directive-comment-class-
 ### Styles
 
 The style of a `classDef` is printed as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the colon of a
-key in a style (`fill: #f00`), one space after a comma, and no spaces or tabs at
-the end of a line (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the colon of a key in a style (`fill: #f00`) and one space after a comma,
+and no spaces or tabs at the end of a line (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 mermaid.js splits it at the commas that no backslash escapes, and takes the
 whitespace around the name and the value of each style away before it draws; CSS
@@ -534,10 +534,10 @@ reads a run of whitespace as one. A style has no whitespace before its first `:`
 and one space after it where the value is not empty, a `,` has none before it
 and one space after it, a run of spaces and tabs between two words of a style is
 one space, and the style has no whitespace at its end.
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these spaces,
-and no spaces or tabs at the end of a value before the `,` or the end of the
-line. The Db keeps the whitespace in each style, so it changes, but the figure
-is the same (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these spaces
+for spaces and tabs, and no spaces or tabs at the end of a value before the `,`
+or the end of the line. The Db keeps the whitespace in each style, so it
+changes, but the figure is the same (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
 which was checked by drawing the chart before and after.
 
@@ -891,10 +891,10 @@ Use shared common-line placement: trim ordinary common-whitespace edges and
 print one space before a nonempty value, or bare `title` for
 null/whitespace-only text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and its nonempty value, as Prettier prints `return  x` as
-`return x;`, and drops the spaces and tabs at the end of a line, so a title of
-spaces and tabs only prints bare `title`. The formatter prints a run of spaces
-and tabs inside the text as one space (see
+between `title` and its nonempty value for spaces and tabs, as Prettier prints
+`return  x` as `return x;`, and drops the spaces and tabs at the end of a line,
+so a title of spaces and tabs only prints bare `title`. The formatter prints a
+run of spaces and tabs inside the text as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 without rewriting quote-looking text. Quotes in title text stay because removing
 them changes the drawing in every version that counts. Never take a value from
@@ -1170,10 +1170,10 @@ Use the shared `accTitle: value` and `accDescr: value` layout: colon touching
 the keyword, one space before a trimmed nonempty value, and no space after an
 empty colon. Keep internal text; braces after a colon remain line text.
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
-equivalent outer gaps: those of the colon of a key, and no spaces or tabs at the
-end of a line. Trivia retains boundaries and no next-line value is joined. An
-accessibility value ends at a line terminator or at the first `%%`, so a
-statement on the next line is not part of it: mermaid.js reads `accTitle:`
+equivalent outer gaps for spaces and tabs: those of the colon of a key, and none
+at the end of a line. Trivia retains boundaries and no next-line value is
+joined. An accessibility value ends at a line terminator or at the first `%%`,
+so a statement on the next line is not part of it: mermaid.js reads `accTitle:`
 followed by a leaf line as an empty title and a separate leaf. Joining the leaf
 to the value changes the accessible text in every version that counts, so the
 line boundary stays. Where only directives follow the text of the value, they

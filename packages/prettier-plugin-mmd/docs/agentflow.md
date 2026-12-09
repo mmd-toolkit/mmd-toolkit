@@ -1814,7 +1814,7 @@ accessibility/inline-percent-hash]
 
 Empty and whitespace-only values keep `accTitle:` or `accDescr:` without a
 following space. A space after an empty `accTitle:` or `accDescr:` would stand
-at the line end, where Prettier removes whitespace, so
+at the line end, where Prettier removes spaces and tabs, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
 without a following space.
 

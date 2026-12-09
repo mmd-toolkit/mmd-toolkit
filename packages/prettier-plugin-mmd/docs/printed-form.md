@@ -478,7 +478,8 @@ that opens the body of an eventmodeling `data` block that a frame reads. Where
 the space is read into the value and mermaid.js draws the same figure with it,
 as with `title T %%{wrap}%%` of a timeline, which gives the title `T ` and draws
 the same figure as the title `T`, only the Db differs, and
-[rule 1](#1-the-whitespace-beside-a-mark) gives one space before the directive.
+[rule 1](#1-the-whitespace-beside-a-mark) gives one space before the directive
+for spaces and tabs.
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 names the places where the directive stays touching.
 
