@@ -120,7 +120,8 @@ accessibility title, and the same line indented is the direction `TB` (see
 [fixture: indentation/direction-text-values-kept] [fixture:
 indentation/direction-text-with-directive-kept] [fixture:
 indentation/acc-descr-block-direction-text-kept] [fixture:
-indentation/direction-text-kept]
+indentation/direction-text-kept] [fixture:
+indentation/accessibility-title-direction-text-kept]
 
 Input
 ([indentation/direction-text-kept-input.mmd](../tests/fixtures/flowchart/indentation/direction-text-kept-input.mmd)):
@@ -162,6 +163,7 @@ another segment, which the direction line does not reach back over: none of
 these is kept at its column by this rule.
 
 [fixture: indentation/joined-direction-column-zero] [fixture:
+indentation/joined-direction-column-zero-top-level] [fixture:
 indentation/joined-direction-end-of-text] [fixture:
 indentation/swimlane-joined-direction-end-of-text] [fixture:
 indentation/swimlane-joined-direction-column-zero] [fixture:
@@ -4375,8 +4377,8 @@ space.
 
 A `linkStyle` that ends with a backslash keeps the whitespace after it too, as
 one character: `linkStyle default stroke-width:4px\ ` followed by
-`linkStyle 0 stroke:#0f0` keeps the space. Some of the versions of mermaid.js
-that count draw a different line when the space is removed (see
+`linkStyle 0 stroke:#0f0` keeps the space. Every version of mermaid.js that
+counts draws a different line when the space is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: style-trailing-whitespace/link-style-backslash-at-end-kept]

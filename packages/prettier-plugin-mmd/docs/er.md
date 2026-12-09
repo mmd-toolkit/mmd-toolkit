@@ -827,6 +827,8 @@ its `end`, without the indentation of a level for its lines. The line and the
 subgraph are kept as written.
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
+statements-one-per-line/number-name-one-digit-kept] [fixture:
+statements-one-per-line/number-name-two-digits-kept] [fixture:
 statements-one-per-line/number-name-before-uppercase] [fixture:
 statements-one-per-line/number-name-before-non-ascii] [fixture:
 statements-one-per-line/number-name-in-subgraph-kept] [fixture:
@@ -1062,6 +1064,7 @@ before it reads the text, and an attribute whose own type holds the pair, are
 split.
 
 [fixture: attribute-spacing/attributes-with-tilde-on-one-line-kept] [fixture:
+attribute-spacing/attributes-with-tilde-on-one-line-plain-kept] [fixture:
 attribute-spacing/attributes-with-generic-type-later-on-one-line-kept] [fixture:
 attribute-spacing/attributes-with-generic-type-first-on-one-line-split]
 [fixture: attribute-spacing/attributes-with-tilde-in-quotes-on-one-line-split]
@@ -1770,7 +1773,8 @@ it is written; in the body, the keyword of a `class`, `classDef`, or `style`
 statement stays as written, as it does outside a subgraph, and mermaid.js lists
 it as a node of the subgraph as written.
 
-[fixture: subgraphs/statement-keywords-case-kept]
+[fixture: subgraphs/statement-keywords-case-kept] [fixture:
+subgraphs/class-keyword-case-kept]
 
 A statement that follows the `end` on its line stands on the line after it, as
 under [Statements one per line](#statements-one-per-line).

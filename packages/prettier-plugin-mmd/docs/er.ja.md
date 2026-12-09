@@ -776,6 +776,8 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 その行と subgraph は、書かれたまま残します。
 
 [fixture: statements-one-per-line/number-name-then-name-kept]
+[fixture: statements-one-per-line/number-name-one-digit-kept]
+[fixture: statements-one-per-line/number-name-two-digits-kept]
 [fixture: statements-one-per-line/number-name-before-uppercase]
 [fixture: statements-one-per-line/number-name-before-non-ascii]
 [fixture: statements-one-per-line/number-name-in-subgraph-kept]
@@ -1007,6 +1009,7 @@ U+FEFF などが 1 つか複数）の文が、同じ行のほかの文の後に�
 ディレクティブは、mermaid.js がテキストを読む前に取り除くからです。
 
 [fixture: attribute-spacing/attributes-with-tilde-on-one-line-kept]
+[fixture: attribute-spacing/attributes-with-tilde-on-one-line-plain-kept]
 [fixture: attribute-spacing/attributes-with-generic-type-later-on-one-line-kept]
 [fixture: attribute-spacing/attributes-with-generic-type-first-on-one-line-split]
 [fixture: attribute-spacing/attributes-with-tilde-in-quotes-on-one-line-split]
@@ -1746,6 +1749,7 @@ subgraph と同じ段に行に単独で置き（[字下げ](#字下げ)を参照
 mermaid.js は、それを書かれたまま subgraph のノードに並べます。
 
 [fixture: subgraphs/statement-keywords-case-kept]
+[fixture: subgraphs/class-keyword-case-kept]
 
 `end` の後に同じ行で続く文は、[1 行に 1 文](#1-行に-1-文)のとおり、
 次の行に置きます。

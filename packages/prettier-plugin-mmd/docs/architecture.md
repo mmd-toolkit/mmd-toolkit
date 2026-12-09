@@ -4395,8 +4395,8 @@ differently when a nested `config` value is no longer nested (see
 retain the complete prefix, including leading LF, comments, passed bare trivia,
 second-scan forms and real/hidden order: cleanup could promote ignored YAML into
 effective data. Without the line feed before a `---` block of invalid YAML,
-every version of mermaid.js that counts reads the block as frontmatter and
-rejects the text (see
+12.0.0 and 12.3.0 read the block as frontmatter and reject the text, which they
+accept with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]

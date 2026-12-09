@@ -131,6 +131,7 @@ flowchart LR
 [fixture: indentation/direction-text-with-directive-kept]
 [fixture: indentation/acc-descr-block-direction-text-kept]
 [fixture: indentation/direction-text-kept]
+[fixture: indentation/accessibility-title-direction-text-kept]
 
 入力
 ([indentation/direction-text-kept-input.mmd](../tests/fixtures/flowchart/indentation/direction-text-kept-input.mmd)):
@@ -173,6 +174,7 @@ direction 行はそれより前へは届きません。
 どれもこの規則では桁を保ちません。
 
 [fixture: indentation/joined-direction-column-zero]
+[fixture: indentation/joined-direction-column-zero-top-level]
 [fixture: indentation/joined-direction-end-of-text]
 [fixture: indentation/swimlane-joined-direction-end-of-text]
 [fixture: indentation/swimlane-joined-direction-column-zero]
@@ -4601,7 +4603,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 バックスラッシュで終わる `linkStyle` は、その後の空白も 1 文字として保ちます。
 `linkStyle default stroke-width:4px\ ` の後に、
 `linkStyle 0 stroke:#0f0` がある場合も、その空白を保ちます。
-対象にする版の mermaid.js のうちいくつかは、その空白を除くと違う線を描きます。
+対象にする版の mermaid.js のすべてが、その空白を除くと違う線を描きます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。

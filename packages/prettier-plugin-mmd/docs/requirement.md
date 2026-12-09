@@ -365,6 +365,7 @@ after it.
 
 [fixture: names/plain-names-without-quotes] [fixture:
 names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
+[fixture: names/name-in-quotes-before-a-direction-line-kept]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
@@ -1367,7 +1368,8 @@ accessible text in some of the versions that count (see
 The line is judged as the lexer reads it, without the directives and the comment
 lines.
 
-[fixture: accessibility-statements/first-column-kept]
+[fixture: accessibility-statements/first-column-kept] [fixture:
+accessibility-statements/first-column-description-kept]
 
 A text written on a later line is brought to the `:`, so `accTitle:`, a line
 break, and `direction LR` are printed `accTitle: direction LR` at the first

@@ -188,8 +188,8 @@ stateDiagram-v2
 ```
 
 `{` の直前の `%%` は、`{` まで書かれたまま残します。
-直前の `state X` の行に結ぶと、対象にする版の一部で図が変わり、
-残りの版は結んだ形を拒否します。
+直前の `state X` の行に結ぶと、対象にする版の一部で図が変わり、別の一部の版は、
+結んだ形を描くときにエラーで止まります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -199,6 +199,7 @@ mermaid.js が読まない `%%` を持つ X の本体を開きます。
 また、`%%` の後に空白があるとコメントになります。
 
 [fixture: composite-states/percent-before-body-kept]
+[fixture: composite-states/percent-before-body-drawn]
 [fixture: composite-states/percent-space-brace-comment]
 
 `{` の前の空の説明ブロックも、書かれたまま残します。
@@ -1566,7 +1567,6 @@ mermaid.js は、説明を末尾のスペースとタブを除いて描きます
 残します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-除くと、図が変わるからです。
 
 [fixture: aliases/second-description-kept]
 [fixture: aliases/second-description-trailing-whitespace-dropped]
@@ -2092,6 +2092,7 @@ mermaid.js は各スタイルの最初の `;` を取り除くためです。
 を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-terminators]
+[fixture: semicolons-at-the-end-of-a-style-statement/style-text-terminator-one-property]
 
 `classDef c fill:red;;`、`classDef c ;`、
 `style A fill : #f00;` は条件を満たさないので残します。

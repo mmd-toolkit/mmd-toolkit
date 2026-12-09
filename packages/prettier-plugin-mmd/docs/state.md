@@ -184,7 +184,8 @@ stateDiagram-v2
 
 A `%%` right before a `{` is kept as written up to the `{`, since joining it to
 the preceding `state X` line changes the drawing in some of the versions that
-count and is rejected in the others (see
+count, and some of the others stop with an error when they draw the joined form
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `state X` followed by a line `%%{}` opens a body of X, with a `%%` that
 mermaid.js does not read, while `state X %%{}` on one line is X and the
@@ -192,6 +193,7 @@ composite state `%%` with an empty body; and `%%` followed by a space is a
 comment.
 
 [fixture: composite-states/percent-before-body-kept] [fixture:
+composite-states/percent-before-body-drawn] [fixture:
 composite-states/percent-space-brace-comment]
 
 An empty description block before a `{` is kept as written too: `state "d" as A`
@@ -1950,6 +1952,8 @@ it as a state of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-terminators]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/style-text-terminator-one-property]
 
 Keep `classDef c fill:red;;`, `classDef c ;` and `style A fill : #f00;`; they do
 not meet these conditions. In `classDef c ;`, the semicolon stays because
