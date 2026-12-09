@@ -3279,22 +3279,24 @@ and formatting must not change the SVG (AGENTS.md, item 4; see
 [How the printed form is decided](./printed-form.md)). So a character that a
 comment or a directive follows stays with the style, and so does a second one,
 with the whitespace between them, and the comment or the directive stays on the
-line. A comment line is removed by mermaid.js after a U+2028 or U+2029 too,
-together with the whitespace in front of it, so a comment after one character is
-a comment line only because the character stands before it: mermaid.js rejects a
-comment on the line of the style itself, and `style A fill:red %% c` is
-rejected. A directive is removed before the text is read and leaves its
-whitespace behind: where whitespace stands between the character and the
-directive, the text without the character is rejected where comment lines end
-the text, and where a statement follows, the style takes the statement into its
-text, as it does after whitespace between the character and the line break and
-after a comment line. A text that ends right after such a directive is rejected,
-by mermaid.js too, since the directive leaves its whitespace behind and the text
-ends in the style context. A directive that touches the character leaves nothing
-behind: `style A fill:red`, U+2028, and a directive are printed as written. A
-color before a dropped character is printed in lower case at once, by the rule
-of [Colors](#colors): the color then stands alone at the end of the printed
-text. `fill:#F9F` and U+2028 is printed `fill: #f9f`.
+line. The character stays for an entity without attributes too, though the SVG
+of the two texts with a directive is then the same. A comment line is removed by
+mermaid.js after a U+2028 or U+2029 too, together with the whitespace in front
+of it, so a comment after one character is a comment line only because the
+character stands before it: mermaid.js rejects a comment on the line of the
+style itself, and `style A fill:red %% c` is rejected. A directive is removed
+before the text is read and leaves its whitespace behind: where whitespace
+stands between the character and the directive, the text without the character
+is rejected where comment lines end the text, and where a statement follows, the
+style takes the statement into its text, as it does after whitespace between the
+character and the line break and after a comment line. A text that ends right
+after such a directive is rejected, by mermaid.js too, since the directive
+leaves its whitespace behind and the text ends in the style context. A directive
+that touches the character leaves nothing behind: `style A fill:red`, U+2028,
+and a directive are printed as written. A color before a dropped character is
+printed in lower case at once, by the rule of [Colors](#colors): the color then
+stands alone at the end of the printed text. `fill:#F9F` and U+2028 is printed
+`fill: #f9f`.
 
 [test: ER a style that no semicolon ends is printed without the U+2028 or U+2029
 that ends it, before a statement and at the end of the text] [test: ER a style
