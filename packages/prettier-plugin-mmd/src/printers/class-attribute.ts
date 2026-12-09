@@ -2,12 +2,9 @@ import type { Node } from "@mmd-toolkit/ast"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { textRead } from "./source.ts"
+import { readCssEscape, withoutCssComments } from "./css-reading.ts"
 import { classAttributeSlots } from "./text-slots.ts"
-import {
-  readCssEscape,
-  settingsAsStyleSheets,
-  withoutCssComments,
-} from "./text-runs.ts"
+import { settingsAsStyleSheets } from "./text-runs.ts"
 
 const readsClassBySource = new WeakMap<Source, boolean>()
 

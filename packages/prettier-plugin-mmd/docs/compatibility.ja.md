@@ -3898,6 +3898,9 @@ railroad 図の文字列と特殊シーケンスです。
   `\u`、`\U`、そのほかの JSON と YAML のエスケープ）。
   そのあとで、CSS のエスケープも同じように置き換えて読みます。
   文字列の中で何も書かない `\` は、CSS に任せて残します。
+  フロントマターの二重引用符のスカラーの行末の `\` は、何も書かず、
+  次の行の先頭の空白を除いて、その行につなぎます。
+  そのため、行末の `white\` と次の行頭の `-space: pre` が語を書きます。
   フォーマッターは、フロントマターの文字列がどの種類のスカラーかを読みません。
   そのため、二重引用符のスカラーのエスケープを、どのスカラーでも読みます。
   プレーンスカラー、単一引用符のスカラー、ブロックスカラーにはエスケープがなく、
@@ -3916,8 +3919,16 @@ railroad 図の文字列と特殊シーケンスです。
   したがって、どれも語を書いていません。
   ラベルに連なりがあるときと空白 1 つのときで、
   対象にするどの版でも図は同じでした。
-  名前と `:` の間の `\n` は CSS の空白なので、
-  `white-space\n: pre` はプロパティを宣言します。
+  名前と `:` の間の `\n`、`\f`、`\r` は CSS の空白なので、`white-space\n: pre`、
+  `white-space\f: pre`、`white-space\r: pre` はプロパティを宣言します。
+  `w\\68\fite-space: pre` も同じで、改ページが CSS エスケープを終えます。
+  `\u000b` は CSS の空白ではないので、
+  `white-space\u000b: pre` は何も宣言しません。
+  CSS エスケープは、名前や値の文字を書き、構文の文字は書きません。
+  `:`、`;`、`}`、空白を書いても、名前も宣言も終えないので、
+  ディレクティブが書く `white-space\\3a pre: pre`、
+  `fill: red\\3b white-space: pre`、`white-space\\20 : pre`、
+  `color: red\\7d white-space: pre` は、語のプロパティを宣言しません。
   mermaid.js の実体（`#45;`）は、
   フロントマターでもディレクティブでも読みません。
 
@@ -3949,6 +3960,15 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/escaped-tab-frontmatter-runs-collapsed]
   [fixture: block/shapes/escaped-newline-theme-css-runs-collapsed]
   [fixture: block/shapes/escaped-theme-css-key-runs-collapsed]
+  [fixture: block/shapes/escaped-form-feed-directive-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-carriage-return-directive-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-css-and-form-feed-directive-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-vertical-tab-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-line-end-frontmatter-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-colon-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-semicolon-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-space-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-closing-brace-directive-theme-css-runs-collapsed]
 
   フォーマッターは、宣言を持つキーも、そのセレクターも、値も、
   それを持つスカラーの種類やディレクティブも読みません。
@@ -3958,6 +3978,9 @@ railroad 図の文字列と特殊シーケンスです。
   図のどのテキストも持たないセレクター（`.nothere { white-space: pre }`）、
   テーマ変数の `fontFamily`、フロントマターの `config:` の下のキー、
   `title` の中の宣言、値 `normal` の宣言がそうです。
+  別の宣言の値のあとに `;`
+  なしで続く宣言（`* { color: red white-space: pre }`）もそうで、CSS はこれを、
+  値に語を持つ `color` の 1 つの宣言として読みます。
   mermaid.js が読まないディレクティブの宣言もそうです（`init` と `initialize`
   以外の名前、JSON ではないテキスト。
   たとえば JSON にエスケープのない `white\-space` を持つ文字列）。
@@ -3976,6 +3999,7 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/escaped-block-scalar-hex-theme-css-runs-kept]
   [fixture: block/shapes/white-space-other-directive-theme-css-runs-kept]
   [fixture: block/shapes/white-space-invalid-json-directive-runs-kept]
+  [fixture: block/shapes/white-space-after-value-theme-css-runs-kept]
 
   アクセシビリティのテキストである `accDescr` の連なりは、
   どのスタイルも設定も保ちません。
@@ -4026,6 +4050,9 @@ railroad 図の文字列と特殊シーケンスです。
   文がテキストに届くのは、
   文のスタイルのどれかが `white-space` か `white-space-collapse` を名指し、
   その文がテキストを持つノードに向けて書かれているときです。
+  `classDef` は、
+  mermaid.js
+  がそのテキストの要素自身に与えるクラスに向けて書かれているときにも届きます。
   文のスタイルは、mermaid.js が文の名前の後ろから読む部分で、
   コメントとディレクティブを含みません。
   スタイルを持つ図種のそれぞれの文を、語を書いたままの形と、
@@ -4035,14 +4062,15 @@ railroad 図の文字列と特殊シーケンスです。
   図種の対象にするすべての版で、その版が選ぶすべてのレイアウトで描いています。
   表は、各文が何に届くかと、そのためにどう語を書く必要があるかです。
 
-  | 文                            | 整形が変えるテキスト         | 届く先                                                                                 | プロパティを名指す書き方                                                            |
-  | ----------------------------- | ---------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-  | ブロック図の `classDef`       | 図形のラベルの連なり         | そのクラスを持つ図形                                                                   | 語のまま（大文字小文字は問わない）、`white-space-collapse` も、CSS エスケープと実体 |
-  | ブロック図の `style`          | 図形のラベルの連なり         | id を名指された図形                                                                    | 語のまま、`white-space` は小文字                                                    |
-  | agentflow 図の `classDef`     | flow の題の連なり            | そのクラスを持つ flow                                                                  | 語のまま（大文字小文字は問わない）、`white-space-collapse` も                       |
-  | agentflow 図の `style`        | flow の題の連なり            | id を名指された flow                                                                   | 語のまま、`white-space` は小文字                                                    |
-  | ER 図の `classDef` と `style` | 属性の型の連なり             | クラスを持つエンティティ、`default` が名指すエンティティ、`style` が名指すエンティティ | 語のまま、`white-space` は小文字                                                    |
-  | treemap の `classDef`         | セクションと葉の名前の連なり | そのクラスを書いたセクションか葉                                                       | 語のまま、`white-space` は小文字                                                    |
+  | 文                                                 | 整形が変えるテキスト         | 届く先                                                                                                                                     | プロパティを名指す書き方                                                                          |
+  | -------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+  | ブロック図の `classDef`                            | 図形のラベルの連なり         | そのクラスを持つ図形。`default`、`node`、`label`、`block`、11.17.2 からは `nodeLabel` では、すべての図形                                   | CSS が読むとおり。大文字小文字を問わず、`white-space-collapse` も、CSS エスケープ、コメント、実体 |
+  | ブロック図の `style`                               | 図形のラベルの連なり         | id を名指された図形                                                                                                                        | 語のまま、`white-space` は小文字                                                                  |
+  | agentflow 図の `classDef`                          | flow の題の連なり            | そのクラスを持つ flow。`cluster`、`clusters`、`cluster-label`、`nodeLabel`、`root` では、すべての flow                                     | CSS が読むとおり。大文字小文字を問わず、`white-space-collapse` も、CSS エスケープとコメント       |
+  | agentflow 図の `style`                             | flow の題の連なり            | id を名指された flow                                                                                                                       | 語のまま、`white-space` は小文字                                                                  |
+  | ER 図の `classDef` と `style`                      | 属性の型の連なり             | クラスを持つエンティティ、`default` が名指すエンティティ、`style` が名指すエンティティ                                                     | 語のまま、`white-space` は小文字                                                                  |
+  | treemap の `classDef`（`:::` が書くクラス）        | セクションと葉の名前の連なり | そのクラスを書いたセクションか葉                                                                                                           | 語のまま、`white-space` は小文字                                                                  |
+  | treemap の `classDef`（mermaid.js が与えるクラス） | セクションと葉の名前の連なり | `treemapSection` では、すべてのセクション。`treemapNode`、`treemapLeafGroup`、`leaf` に数と `x` を続けたクラス（`leaf0x`）では、すべての葉 | CSS が読むとおり。大文字小文字を問わず、`white-space-collapse` も、CSS エスケープ、コメント、実体 |
 
   [fixture: block/shapes/white-space-classdef-runs-kept]
   [fixture: block/shapes/white-space-uppercase-classdef-runs-kept]
@@ -4108,40 +4136,91 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: requirement/accessibility-statements/entity-classdef-runs-collapsed]
   [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]
 
-  これらの文は、語を書いたままの形でも、対照として、
+  agentflow 図、treemap、ER 図の `classDef` と、C4 のテーマ CSS は、
+  語を書いたままの形でも、対照として、
   プロパティが変えるテキストとあわせて描きました。
-  同じ種類のテキストの語の間の連なり（flowchart のノード、flow の題、
-  class のメンバー、treemap の名前、ER 図の属性の型、
-  プロパティを宣言するテーマ CSS で書いた C4 のラベル）では描画が変わり、
-  そのようなタイトルや名前の両端の連なりでは変わりませんでした。
+  flow の題、treemap の名前、ER 図の属性の型、
+  C4 のラベルの語の間の連なりでは描画が変わり、
+  そのような題や名前の両端の連なりでは変わりませんでした。
   そのため、「届かない」は、mermaid.js が無視する文から来たものではありません。
 
-  [fixture: flowchart/accessibility-lines/white-space-classdef-runs-collapsed]
   [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
   [fixture: treemap/names/white-space-classdef-runs-kept]
   [fixture: er/attribute-spacing/white-space-classdef-type-runs-kept]
   [fixture: c4/argument-forms/white-space-theme-css-runs-kept]
 
-  語のままで書くとき、スタイルがプロパティを名指すのは、
-  最初の `:` より前のテキストから、
+  スタイルがテキストに届く道は 2 つあります。
+  1 つは、文がスタイルを要素の `style` 属性に書く道です。
+  ブロック図と agentflow 図の `style`、ER 図の `classDef` と `style`、
+  treemap の `:::` が書くクラスの `classDef` がそうです。
+  ブロック図と agentflow 図の `classDef` も、そのクラスを持つ要素には、
+  この道で届きます。
+  もう 1 つは、ブロック図、agentflow 図、treemap の `classDef` が、
+  スタイルシートの規則 `.k > * { … }` にもなる道で、CSS が読みます。
+  この規則は、`class` 属性が `k` を持つ要素に届きます。
+  ブロック図と agentflow 図では、そのクラスを持つ図形や flow に届きます。
+  3 つの図のどれでも、mermaid.js が要素自身に与えるクラスを持つ要素に届き、
+  そのクラスは以下の段落が挙げます。
+  treemap が `:::` で書くクラスは属性にだけ書かれ、ER 図には規則がありません。
+
+  属性では、スタイルがプロパティを名指すのは、最初の `:` より前のテキストから、
   JavaScript の `trim`
   が除く空白（ノーブレークスペースも含みます）を除いたものが、
-  表が示す大文字小文字で `white-space` であるか、
-  表が挙げる場合に `white-space-collapse` であるときです。
+  小文字の `white-space` であるときです。
+  `white-space-collapse`、ほかの大文字小文字、エスケープ、実体は、
+  ここでは何も名指しません。
   文は、`\` でエスケープされていない `,` で区切って、
   スタイルを 1 つずつ読みます。
   treemap の `classDef` はスタイルを 1 つのテキストとして持ち、
   同じように区切って読みます。
   そのため `classDef k fill:red,white-space:pre` はプロパティを名指しています。
-  block 図では、`;` はスタイルを終えません。
-  `fill:red;white-space:pre` は 1 つのスタイルで、そのプロパティは `fill` です。
-  ER 図と treemap はこれを拒否します。
+  属性は `;` を書かれたまま持つので、
+  ブロック図の `style A fill:red;white-space:pre` は 1 つのスタイルで、
+  そのプロパティは `fill` です。
+  ER 図と treemap はこの `;` を拒否します。
   agentflow 図では `;` が文を終えるので、その後ろの `white-space:pre` は、
   スタイルを与えない別の文です。
   値の中の語（`font-family:white-space`）や、
   より長い名前の後ろの語（`white-space-x:pre`）は、プロパティを名指しません。
   連なりをつぶす値（`white-space:normal`）で名指すスタイルも、
   フォーマッターが値を読まないため、図が同じでも、書かれたまま残します。
+  ブロック図の `;` が次のスタイルにつなぐ値も読みません。
+  `white-space:pre;fill:red` は、その図では値 `prefill:red` として読まれますが、
+  同じように書かれたまま残します。
+
+  規則では、CSS が `classDef` のスタイルをスタイルシートの宣言として読みます。
+  そのためプロパティは、大文字小文字を問わず、`white-space-collapse` でも、
+  CSS エスケープやコメントを使っても名指され、
+  その綴りは後ろの段落が述べるとおりです。
+  ブロック図は、まず各スタイルの最初の `;` を、
+  実体の終わりでないかぎり取り除き、
+  ほかの `;` は宣言を終えるものとして残します。
+  `fill:red;white-space:pre` は、
+  値が `redwhite-space:pre` の 1 つの宣言 `fill` です。
+  `fill:red;;white-space:pre`、`fill:red;stroke:blue;white-space:pre`、
+  `;;white-space:pre` は、2 つ目の `;` の後ろでプロパティを宣言し、
+  語をエスケープで書いた `fill:red;;white\-space:pre` も同じです。
+  ブロック図と treemap は、スタイルを読む前に、
+  スタイルを持つテキストの両端から、
+  JavaScript の `trim` が除く空白（ノーブレークスペースも含みます）を除きます。
+  ブロック図は各スタイルが単独のテキストで、
+  treemap はスタイルを 1 つのテキストとして持つので、
+  treemap で除かれるのは最初のスタイルの先頭と最後のスタイルの末尾だけです。
+  agentflow 図は何も除かないので、
+  そのクラスの規則で語の前にノーブレークスペースがあると、
+  プロパティは名指されません。
+
+  スタイルの中の `}` は、11.7.0 のブロック図と 11.8.1 の treemap で規則を閉じ、
+  その後ろの宣言は、スタイルが書くセレクターを持つ別の規則になります。
+  そのため `fill:red} * {white-space:pre` は、そのクラスのテキストだけでなく、
+  図のすべてのテキストに届きます。
+  対象にするほかの版はこの形を拒否するので、それを読む 2 つの版のために、
+  すべてのテキストの連なりを残します。
+  11.7.0 は、`;` を除いたあとで実体をその文字として読み、
+  それ以降の版は読みません。
+  `fill:red#59;;white-space:pre` は 11.7.0 だけがプロパティを宣言し、
+  実体が書く `;` が宣言を終えます。
+  この形でも連なりを残します。
 
   [fixture: block/shapes/white-space-semicolon-second-classdef-runs-collapsed]
   [fixture: block/shapes/white-space-semicolon-second-style-runs-collapsed]
@@ -4164,6 +4243,23 @@ railroad 図の文字列と特殊シーケンスです。
   [test: a no-break space before the colon of an ER classDef]
   [test: a no-break space before the colon of an ER style]
   [test: a no-break space before the colon of a treemap classDef]
+  [fixture: block/shapes/white-space-semicolons-classdef-runs-kept]
+  [fixture: block/shapes/white-space-double-semicolon-classdef-runs-kept]
+  [fixture: block/shapes/white-space-leading-semicolons-classdef-runs-kept]
+  [fixture: block/shapes/escaped-double-semicolon-classdef-runs-kept]
+  [fixture: block/shapes/white-space-closing-brace-classdef-runs-kept]
+  [fixture: treemap/names/white-space-closing-brace-classdef-runs-kept]
+  [fixture: block/shapes/entity-double-semicolon-classdef-runs-kept]
+  [fixture: block/shapes/white-space-joined-value-classdef-runs-kept]
+  [test: a no-break space before the word in a block classDef of a class of mermaid.js]
+  [test: a no-break space before the word in the second style of a block classDef of a class of mermaid.js]
+  [test: a no-break space before the word spelled with an escape in a block classDef of a class of mermaid.js]
+  [test: a no-break space before the word in an agentflow classDef of a class of mermaid.js]
+  [test: a no-break space before the word in the second style of an agentflow classDef of a class of mermaid.js]
+  [test: a no-break space before the word spelled with an escape in an agentflow classDef of a class of mermaid.js]
+  [test: a no-break space before the word in a treemap classDef of a class of mermaid.js]
+  [test: a no-break space before the word in the second style of a treemap classDef of a class of mermaid.js]
+  [test: a no-break space before the word spelled with an escape in a treemap classDef of a class of mermaid.js]
 
   ブロック図の `classDef` は、そのクラスを持つ図形のラベルに届き、
   `style` は id を名指した図形のラベルに届きます。
@@ -4172,7 +4268,10 @@ railroad 図の文字列と特殊シーケンスです。
   id の後ろの語のうちそのクラスを名指すときです（`class A k m` は `k` と `m`
   を名指します）。
   文がどこにあっても、`classDef` より前にあっても同じです。
-  または、クラスが `default` のときで、すべての図形がそれを持ちます。
+  または、クラスが、
+  mermaid.js がすべての図形のラベルの要素に与えるクラスのときです。
+  `default`、`node`、`label`、`block`、11.17.2 からは `nodeLabel` がそれで、
+  これらの `classDef` は、`class` 文なしにすべての図形に届きます。
   id は `,` で区切ります。
   id の末尾の空白は id の一部ではなく、先頭の空白は一部なので、
   `class A, B k` は、`A` と、図形ではない id ` B` にクラスを与えます。
@@ -4180,11 +4279,12 @@ railroad 図の文字列と特殊シーケンスです。
   また、プロパティを名指さない 2 つ目の `classDef` は、1 つ目を取り消しません。
   別の図形のラベル、
   クラスか `style` を与えられた複合ブロック（`block:C` への
-  `class C k`）の中の図形のラベル、
-  どの `class` 文も `default` も届かない `classDef`、
+  `class C k`）の中の図形のラベル、どの `class` 文も届かず、
+  mermaid.js もラベルの要素に与えないクラス（`edgeLabel`）の `classDef`、
   別の大文字小文字か `white-space-collapse` で名指す `style` は届きません。
   ラベルに連なりがあるときと空白 1 つのときで、
   対象にするどの版でも図は同じでした。
+  10.9.8 と 11.7.0 は、`nodeLabel` を連なりがあってもなくても同じに描きます。
 
   [fixture: block/shapes/white-space-classdef-runs-kept]
   [fixture: block/shapes/white-space-default-classdef-runs-kept]
@@ -4229,14 +4329,27 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/white-space-redefined-classdef-runs-kept]
   [fixture: block/shapes/white-space-class-before-classdef-runs-kept]
   [fixture: block/shapes/white-space-class-case-runs-collapsed]
+  [fixture: block/shapes/white-space-own-class-node-classdef-runs-kept]
+  [fixture: block/shapes/white-space-own-class-label-classdef-runs-kept]
+  [fixture: block/shapes/white-space-own-class-block-classdef-runs-kept]
+  [fixture: block/shapes/white-space-own-class-node-label-classdef-runs-kept]
+  [fixture: block/shapes/escaped-own-class-node-classdef-runs-kept]
+  [fixture: block/shapes/white-space-own-class-edge-label-classdef-runs-collapsed]
 
   agentflow 図の `classDef` は、そのクラスを持つ flow の題に届き、
   `style` は id を名指した flow の題に届きます。
-  flow がクラスを持つのは、`class` 文がその id を名指すときです。
-  id の後ろのテキストは 1 つのクラス名で、`class F k,m` はクラス `k,m` を与え、
+  flow がクラスを持つのは、`class` 文がその id を名指すとき、
+  または id の後ろに `:::` とクラスが続くとき（`F:::k`、`F:::k --> Y` も）です。
+  `class` 文の id の後ろのテキストは 1 つのクラス名で、
+  空白で区切った `class F k m` は拒否され、`class F k,m` はクラス `k,m` を与え、
   `classDef k,m` は 2 つのクラスを名指します。
+  flow は、mermaid.js が題の要素に与えるクラスも持ちます。
+  `cluster`、`clusters`、`cluster-label`、`nodeLabel`、`root` がそれで、
+  これらの `classDef` は、`class` 文なしにすべての flow に届きます。
   プロパティを名指さない 2 つ目の `classDef` は、1 つ目を取り消しません。
-  クラス `default` はどの flow にも届かず、頂点に与えたクラスは題に届きません。
+  クラス `default` はどの flow にも届かず、
+  頂点に mermaid.js が与える `node` も届かず、
+  flow でない頂点に与えたクラスは題に届きません。
 
   [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
   [fixture: agentflow/containers/white-space-class-list-flow-title-runs-kept]
@@ -4262,6 +4375,16 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: agentflow/containers/white-space-collapse-style-flow-title-runs-collapsed]
   [fixture: agentflow/containers/white-space-normal-classdef-flow-title-runs-kept]
   [fixture: agentflow/containers/white-space-normal-style-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-triple-colon-class-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-triple-colon-class-edge-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-own-class-cluster-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-own-class-clusters-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-own-class-cluster-label-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-own-class-node-label-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-own-class-root-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/escaped-own-class-cluster-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-own-class-node-classdef-flow-title-runs-collapsed]
+  [corpus fixture: agentflow/gram-class-two-class-words]
 
   ER 図の `classDef` と `style` は、エンティティの属性の型に届きます。
   エンティティがクラスを持つのは、`class` 文がそれを名指すとき、
@@ -4304,10 +4427,21 @@ railroad 図の文字列と特殊シーケンスです。
   treemap の `classDef` は、
   `:::` とそのクラスを書いたセクションか葉の名前に届きます。
   `classDef` が後ろにあっても同じです。
+  `treemapSection` ではすべてのセクションの名前に、
+  `treemapNode` と `treemapLeafGroup` ではすべての葉の名前に届きます。
+  最大の値を持つ葉のクラス `leaf0x`、その次の葉のクラス `leaf1x` のように、
+  mermaid.js が値の並びの中の位置で与えるクラスも、その葉の名前に届きます。
+  フォーマッターは値を読まないので、どの数のクラスも、
+  すべての葉のクラスとして扱います。
+  そのため、数が、どの葉でもないとき、
+  または連なりを持つ葉とは別の葉であるとき（連なりを持つ葉が 1 つだけか、
+  最大の値を持つときの `leaf1x`）は、図が同じでも連なりを残します。
   クラスは書かれた大文字小文字のまま比べます。
   プロパティを名指さない 2 つ目の `classDef` は、1 つ目を取り消しません。
   セクションは自分の名前に届き、子の名前には届きません。
-  クラス `default` はどれにも届きません。
+  クラス `default` と、
+  セクションと葉を持つ要素に mermaid.js が与える `treemapContainer` は、
+  どれにも届きません。
 
   [fixture: treemap/names/white-space-classdef-runs-kept]
   [fixture: treemap/names/white-space-section-classdef-runs-kept]
@@ -4323,14 +4457,24 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: treemap/names/white-space-collapse-classdef-runs-collapsed]
   [fixture: treemap/names/white-space-default-classdef-runs-collapsed]
   [fixture: treemap/names/white-space-normal-classdef-runs-kept]
+  [fixture: treemap/names/white-space-own-class-section-classdef-runs-kept]
+  [fixture: treemap/names/white-space-own-class-leaf-node-classdef-runs-kept]
+  [fixture: treemap/names/white-space-own-class-leaf-group-classdef-runs-kept]
+  [fixture: treemap/names/white-space-own-class-leaf-number-classdef-runs-kept]
+  [fixture: treemap/names/white-space-own-class-other-leaf-number-classdef-runs-kept]
+  [fixture: treemap/names/white-space-own-class-absent-leaf-number-classdef-runs-kept]
+  [fixture: treemap/names/escaped-own-class-leaf-node-classdef-runs-kept]
+  [fixture: treemap/names/white-space-own-class-container-classdef-runs-collapsed]
 
-  ブロック図の `classDef` では、
+  ブロック図と agentflow 図の `classDef` の規則と、treemap の `classDef` の、
+  mermaid.js が与えるクラスの規則では、
   `\` でエスケープされていない最初の `:` より前のテキストが、
   コメントと両端の空白を除き、大文字小文字を問わず、CSS エスケープを、
   それが書く文字に置き換えたあとで（16 進数字 1〜6 桁（`0`〜`9` と、
   大文字小文字を問わない `a`〜`f`）とその後ろの空白 1 つか、
-  `\` の後ろのそれ以外の 1 文字）、さらに先に実体（`#`、
-  文字の 10 進数字か `bsol`、`;`）を、それが書く文字に置き換えたあとで、
+  `\` の後ろのそれ以外の 1 文字）、
+  ブロック図と treemap ではさらに先に実体（`#`、文字の 10 進数字か `bsol`、
+  `;`）を、それが書く文字に置き換えたあとで、
   `white-space` か `white-space-collapse` になるとき、
   プロパティを名指しています。
   `white\-space`、`WHITE\-SPACE`、`w\hite-space`、`\77hite-space`、
@@ -4356,7 +4500,7 @@ railroad 図の文字列と特殊シーケンスです。
   `#hyphen;`）、`;` のない実体、スタイルを閉じる色の数（`fill:#333;`）、
   語で始まるほかのプロパティ（`white\-space-x`）、
   値の中の語（`font-family:white\-space`）、
-  `;` の後ろの宣言（`fill:red;white\-space:pre`）、
+  ブロック図が取り除く最初の `;` の後ろの宣言（`fill:red;white\-space:pre`）、
   エスケープが書くコロン（`white\-space\3a pre:pre`）は、
   プロパティを名指していません。
   ラベルに連なりがあるときと空白 1 つのときで、
@@ -4364,9 +4508,13 @@ railroad 図の文字列と特殊シーケンスです。
   スタイルの中のディレクティブは読まれないので、
   `white\%%{init: {}}%%-space` はプロパティを名指しています。
   そのクラスを持つ図形のラベルは、`\` で語を書くと対象にするすべての版で、
-  実体で書くか語の中にコメントを置くと 11.7.0 だけで、
-  連なりがあるときと空白 1 つのときで図が異なりました。
-  連なりは、11.7.0 が対象にする版なので、これらの書き方でも残します。
+  実体で書くか語の中にコメントを置くと 11.7.0 だけで（treemap では 11.8.1
+  だけで）、連なりがあるときと空白 1 つのときで図が異なりました。
+  連なりは、11.7.0 と 11.8.1 が対象にする版なので、これらの書き方でも残します。
+  agentflow 図は、語の中のコメントを 2 つの名前として読むので、
+  `white/* x */-space` はそこではプロパティを名指しません。
+  `white\-space`、`w\68 ite-space`、2 つ目のスタイルで語をエスケープで書いた形、
+  `/**/white-space` は、対象にするすべての版で名指しています。
 
   [fixture: block/shapes/escaped-classdef-runs-kept]
   [fixture: block/shapes/escaped-uppercase-classdef-runs-kept]
@@ -4411,12 +4559,23 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/escaped-code-letter-in-word-classdef-runs-collapsed]
   [fixture: block/shapes/escaped-code-letter-at-end-classdef-runs-collapsed]
   [test: a no-break space after the code of an escape in the property of a block classDef]
+  [fixture: agentflow/containers/escaped-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/escaped-code-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/escaped-second-style-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-comment-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-comment-in-name-classdef-flow-title-runs-collapsed]
+  [fixture: treemap/names/entity-own-class-classdef-runs-kept]
+  [fixture: treemap/names/white-space-comment-in-name-own-class-classdef-runs-kept]
 
   ほかの文は、そのような書き方を語として読みません。
-  ブロック図の `style`、agentflow 図の `classDef` と `style`、
-  ER 図の `classDef` と `style`、treemap の `classDef`、ほかの図種の文を、
+  ブロック図の `style`、agentflow 図の `style`、ER 図の `classDef` と `style`、
+  treemap の `:::` が書くクラスの `classDef`、ほかの図種の文を、
   mermaid.js が受け付けるかぎり `white\-space` と `white#45;space` で描くと、
   テキストに連なりがあるときと空白 1 つのときで図は同じでした。
+  ただし、class 図の `classDef` と `style` は除きます。
+  語を `w\hite-space` と書くと、11.7.0 とそれ以降の版で、
+  メンバーの語の間の連なりの描画が変わりますが、
+  メンバーの連なりは書かれたまま残すので、整形が変えるテキストには届きません。
   flowchart と agentflow 図は、`linkStyle` の実体と、
   `classDef` や `style` の最初のスタイルの実体を拒否します。
   実体の `;` が文を終えるからです。
@@ -4427,10 +4586,10 @@ railroad 図の文字列と特殊シーケンスです。
   usecase 図、Venn 図、quadrant チャートは、
   スタイルの中の語を `\` や実体で書くと拒否するので、
   そのような書き方はありません。
-  10.9.8 は class 図の `classDef` を拒否し、
-  class 図の `style` は同じに描きます。
+  10.9.8 は、スタイルを 2 つ以上持つ class 図の `classDef` を拒否し、
+  スタイル 1 つの `classDef` は同じに描きます。
+  class 図の `style` も同じに描きます。
 
-  [fixture: agentflow/containers/escaped-classdef-flow-title-runs-collapsed]
   [fixture: agentflow/containers/escaped-style-flow-title-runs-collapsed]
   [fixture: agentflow/containers/escaped-linkstyle-flow-title-runs-collapsed]
   [fixture: agentflow/containers/escaped-default-linkstyle-flow-title-runs-collapsed]

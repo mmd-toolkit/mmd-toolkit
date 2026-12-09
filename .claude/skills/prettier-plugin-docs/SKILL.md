@@ -329,9 +329,11 @@ The wrong forms of this section are listed in
   runs collapsed whatever CSS the figure has, so it shows nothing about a style.
 - The unit of a condition that keeps a form is decided before its first
   sentence, from what each text is reached by (the text, the statement that
-  reaches it, the value in the statement), and every case is listed from that
-  unit. A unit that is widened by each input found is a sign that it was not
-  decided.
+  reaches it, the value in the statement, how the statement gets to the text: in
+  the `style` attribute of the element or as a rule of the style sheet that CSS
+  reads, the classes that mermaid.js gives to the element, and each place where
+  a class is written), and every case is listed from that unit. A unit that is
+  widened by each input found is a sign that it was not decided.
 - A name that the renderer compares (a section name, a journey actor, a kanban
   group id, a class name) is drawn with a colliding pair (`section A` and
   `section  A`); such a name keeps its whitespace.

@@ -499,6 +499,7 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 [fixture: task-data/colon-column-too-wide-kept]
 [fixture: task-data/colon-column-white-space-kept]
 [fixture: task-data/colon-touching-name-white-space-kept]
+[fixture: task-data/colon-column-white-space-comment-aligned]
 
 次の場合、タスクはコロンの前の空白を書かれたまま残し、
 ほかのタスクがそろえる対象に含めず、コロンに接する名前にも空白を置きません。

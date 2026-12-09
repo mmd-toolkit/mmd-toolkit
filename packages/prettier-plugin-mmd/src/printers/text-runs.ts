@@ -1,20 +1,21 @@
 import type {
   AgentflowFlowStatement,
-  AgentflowName,
   C4BoundaryStatement,
   C4ElementStatement,
   C4RelationshipStatement,
-  ErIdentifier,
-  FlowchartLabel,
   FlowchartSubgraphStatement,
   Node,
   Range,
-  StringLiteral,
 } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { canReadClassAttribute } from "./class-attribute.ts"
+import {
+  declaresWhiteSpaceProperty,
+  decodeCssEscapes,
+  isHexDigit,
+} from "./css-reading.ts"
 import type { TextEdit } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -22,9 +23,9 @@ import {
   findTriviaBetween,
   holdsRemoved,
   isSpaceOrTab,
-  textRead,
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
+import { findStyledTexts, subgraphId } from "./styled-texts.ts"
 import {
   accessibilityTextSlots,
   blankTextSlots,
@@ -187,7 +188,7 @@ export function settingsDeclareWhiteSpace(source: Source): boolean {
   let declares = settingsDeclarationBySource.get(source)
   if (declares === undefined) {
     declares = settingsAsStyleSheets(source).some((text) =>
-      declaresWhiteSpaceProperty(decodeCssEscapes(text)),
+      declaresWhiteSpaceProperty(decodeCssEscapes(text), true),
     )
     settingsDeclarationBySource.set(source, declares)
   }
@@ -206,631 +207,6 @@ export function settingsAsStyleSheets(source: Source): readonly string[] {
     readSettings(source),
     ...(frontmatter === null ? [] : [frontmatter.value]),
   ]
-}
-
-/** The properties of CSS that keep the runs of a text. */
-const propertiesOfWhiteSpace: ReadonlySet<string> = new Set([
-  "white-space",
-  "white-space-collapse",
-])
-
-/**
- * What a kind of statement that gives styles to CSS reads of its styles, as
- * mermaid.js reads them (docs/compatibility.md, Runs of whitespace in a text
- * that are drawn the same).
- */
-interface StyleReading {
-  /**
-   * `"any"` where the property named with an escape or an entity reaches the
-   * text as the plain word does, `"plain"` where only the word written plainly
-   * does.
-   */
-  readonly spelling: "any" | "plain"
-  /** Whether the name is read in any case, or only as `white-space`. */
-  readonly anyCase: boolean
-  /** Whether `white-space-collapse` counts as `white-space` does. */
-  readonly collapse: boolean
-}
-
-/**
- * The statements of the tree that give styles to CSS and whose styles reach a
- * text that formatting collapses, with what each reads. The others reach none
- * (`tests/style-statements.test.ts`).
- */
-const styleReadings = {
-  BlockClassDefStatement: { spelling: "any", anyCase: true, collapse: true },
-  BlockStyleStatement: { spelling: "plain", anyCase: false, collapse: false },
-  AgentflowClassDefStatement: {
-    spelling: "plain",
-    anyCase: true,
-    collapse: true,
-  },
-  AgentflowStyleStatement: {
-    spelling: "plain",
-    anyCase: false,
-    collapse: false,
-  },
-  ErClassDefStatement: { spelling: "plain", anyCase: false, collapse: false },
-  ErStyleStatement: { spelling: "plain", anyCase: false, collapse: false },
-  TreemapClassDefStatement: {
-    spelling: "plain",
-    anyCase: false,
-    collapse: false,
-  },
-} as const satisfies Readonly<Record<string, StyleReading>>
-
-/** A node that has texts which a style can reach, and what reaches them. */
-interface StyledTarget {
-  /** The id that `class` and `style` statements name it by; null where none can. */
-  readonly id: string | null
-  /** The classes that it names itself, as the `:::` of a treemap does. */
-  readonly classes: readonly string[]
-  /** Whether the class `default` reaches it. */
-  readonly takesDefault: boolean
-  /** The ranges of its texts that formatting collapses. */
-  readonly texts: readonly Range[]
-}
-
-/** The statements that decide which targets the styles reach. */
-interface StyleFacts {
-  /** The names of the classes whose `classDef` names the property. */
-  readonly classes: Set<string>
-  /** The classes that statements give to an id (`class A k`, `A:::k`). */
-  readonly classesById: Map<string, Set<string>>
-  /** The ids that a `style` naming the property is written for. */
-  readonly styledIds: Set<string>
-  readonly targets: StyledTarget[]
-}
-
-const styledTextsBySource = new WeakMap<Source, readonly Range[]>()
-
-/**
- * The ranges of the texts that formatting collapses and that a statement
- * reaches with a style that names `white-space` or `white-space-collapse`, in
- * source order (docs/compatibility.md, Runs of whitespace in a text that are
- * drawn the same):
- *
- * - the label of a shape of a block diagram, by a `classDef` of its class or of
- *   `default`, and by a `style` of its id;
- * - the title of a flow of an agentflow diagram, by a `classDef` of its class
- *   and by a `style` of its id;
- * - the type of an attribute of an entity of an ER diagram, by a `classDef` of
- *   its class or of `default`, and by a `style` of its id;
- * - the name of a section and of a leaf of a treemap, by a `classDef` of its
- *   class.
- *
- * No other statement of the diagram types that have them reaches a text that
- * formatting collapses.
- */
-function findStyledTexts(source: Source): readonly Range[] {
-  let texts = styledTextsBySource.get(source)
-  if (texts === undefined) {
-    const facts: StyleFacts = {
-      classes: new Set(),
-      classesById: new Map(),
-      styledIds: new Set(),
-      targets: [],
-    }
-    traverseNodes(source.root, {
-      enterNode(node) {
-        collectBlockStyles(source, node, facts)
-        collectAgentflowStyles(source, node, facts)
-        collectErStyles(source, node, facts)
-        collectTreemapStyles(source, node, facts)
-      },
-      leaveNode() {
-        // The statements are read on the way down.
-      },
-    })
-    texts = facts.targets
-      .filter((target) => isReachedByStyles(target, facts))
-      .flatMap((target) => target.texts)
-      .sort((a, b) => a[0] - b[0])
-    styledTextsBySource.set(source, texts)
-  }
-  return texts
-}
-
-/** Whether a `classDef` or a `style` of a target gives it the property. */
-function isReachedByStyles(target: StyledTarget, facts: StyleFacts): boolean {
-  const classes = [
-    ...target.classes,
-    ...(target.id === null
-      ? []
-      : [...(facts.classesById.get(target.id) ?? [])]),
-    ...(target.takesDefault ? ["default"] : []),
-  ]
-  return (
-    classes.some((name) => facts.classes.has(name)) ||
-    (target.id !== null && facts.styledIds.has(target.id))
-  )
-}
-
-/** Records that the statements give the class to the id. */
-function giveClass(facts: StyleFacts, id: string, name: string): void {
-  const names = facts.classesById.get(id) ?? new Set<string>()
-  names.add(name)
-  facts.classesById.set(id, names)
-}
-
-/**
- * Whether one of the styles of the statement names `white-space`, in the way
- * that the statement reads (see `styleReadings`). The styles are the parts of
- * the rest of the line that mermaid.js reads one by one.
- */
-function namesWhiteSpace(
-  source: Source,
-  statement: keyof typeof styleReadings,
-  styles: readonly (Node | null)[],
-): boolean {
-  const reading: StyleReading = styleReadings[statement]
-  return styles.some((style) => {
-    if (style === null) return false
-    const text = textRead(source, ...style.range)
-    return (
-      splitAtCommas(text).some((part) => namesPlainWhiteSpace(part, reading)) ||
-      (reading.spelling === "any" &&
-        namesWhiteSpaceProperty(decodeEntities(text)))
-    )
-  })
-}
-
-/**
- * The parts of a text between the `,` that no `\` escapes. A treemap holds the
- * whole style of a `classDef` as one literal, and reads each part as a style.
- */
-function splitAtCommas(text: string): readonly string[] {
-  const parts: string[] = []
-  let part = ""
-  for (let index = 0; index < text.length; index++) {
-    if (text[index] === "," && text[index - 1] !== "\\") {
-      parts.push(part)
-      part = ""
-    } else {
-      part += text[index]
-    }
-  }
-  parts.push(part)
-  return parts
-}
-
-/**
- * Whether the style names a property of `propertiesOfWhiteSpace` as the plain
- * word does: the text before the first `:`, without the whitespace around it
- * that `trim` takes off (a no-break space is one), is the name of the property.
- * The word in a value, or in a declaration after a `;`, is no name.
- */
-function namesPlainWhiteSpace(styles: string, reading: StyleReading): boolean {
-  const colon = styles.indexOf(":")
-  if (colon === -1) return false
-  const name = styles.slice(0, colon).trim()
-  const property = reading.anyCase ? name.toLowerCase() : name
-  return (
-    property === "white-space" ||
-    (reading.collapse && property === "white-space-collapse")
-  )
-}
-
-/** Records the statements and the shapes of a block diagram. */
-function collectBlockStyles(
-  source: Source,
-  node: Node,
-  facts: StyleFacts,
-): void {
-  switch (node.type) {
-    case "BlockClassDefStatement":
-      if (namesWhiteSpace(source, node.type, node.styles)) {
-        facts.classes.add(textRead(source, ...node.name.range))
-      }
-      break
-    case "BlockClassStatement":
-      if (node.cssClass !== null) {
-        for (const id of node.ids) {
-          for (const name of wordsOf(
-            textRead(source, ...node.cssClass.range),
-          )) {
-            giveClass(
-              facts,
-              trimBlanksAtEnd(textRead(source, ...id.range)),
-              name,
-            )
-          }
-        }
-      }
-      break
-    case "BlockStyleStatement":
-      if (namesWhiteSpace(source, node.type, node.styles)) {
-        facts.styledIds.add(trimBlanksAtEnd(textRead(source, ...node.id.range)))
-      }
-      break
-    case "BlockNode":
-      if (node.shape?.type === "BlockShape") {
-        facts.targets.push({
-          id: trimBlanksAtEnd(textRead(source, ...node.id.range)),
-          classes: [],
-          takesDefault: true,
-          texts: [node.shape.label.range],
-        })
-      }
-      break
-    default:
-      break
-  }
-}
-
-/** Records the statements and the flows of an agentflow diagram. */
-function collectAgentflowStyles(
-  source: Source,
-  node: Node,
-  facts: StyleFacts,
-): void {
-  switch (node.type) {
-    case "AgentflowClassDefStatement":
-      if (namesWhiteSpace(source, node.type, node.styles)) {
-        for (const name of node.cssClasses) {
-          if (name !== null) facts.classes.add(textRead(source, ...name.range))
-        }
-      }
-      break
-    case "AgentflowClassStatement":
-      for (const id of node.ids) {
-        if (id !== null) {
-          giveClass(
-            facts,
-            trimBlanksAtEnd(textRead(source, ...id.range)),
-            textRead(source, ...node.cssClass.range),
-          )
-        }
-      }
-      break
-    case "AgentflowStyleStatement":
-      if (namesWhiteSpace(source, node.type, node.styles)) {
-        facts.styledIds.add(textRead(source, ...node.id.range))
-      }
-      break
-    case "AgentflowFlowStatement":
-      if (node.name !== null && node.title !== null) {
-        facts.targets.push({
-          id: subgraphId(source, node.name),
-          classes: [],
-          takesDefault: false,
-          texts: [node.title.range],
-        })
-      }
-      break
-    default:
-      break
-  }
-}
-
-/**
- * The name of an entity of an ER diagram as mermaid.js compares it: the text
- * of a name, and the content of a name in quotes.
- */
-function entityId(source: Source, name: ErIdentifier | StringLiteral): string {
-  return name.type === "StringLiteral"
-    ? name.value
-    : textRead(source, ...name.range)
-}
-
-/** Records the statements and the entities of an ER diagram. */
-function collectErStyles(source: Source, node: Node, facts: StyleFacts): void {
-  switch (node.type) {
-    case "ErClassDefStatement":
-      if (namesWhiteSpace(source, node.type, node.styles)) {
-        for (const name of node.cssClasses) {
-          facts.classes.add(textRead(source, ...name.range))
-        }
-      }
-      break
-    case "ErClassStatement":
-      for (const entity of node.entities) {
-        for (const name of node.cssClasses) {
-          giveClass(
-            facts,
-            textRead(source, ...entity.range),
-            textRead(source, ...name.range),
-          )
-        }
-      }
-      break
-    case "ErStyleStatement":
-      if (namesWhiteSpace(source, node.type, node.styles)) {
-        for (const entity of node.entities) {
-          facts.styledIds.add(textRead(source, ...entity.range))
-        }
-      }
-      break
-    case "ErEntityStatement":
-    case "ErEntityReference": {
-      const id = entityId(source, node.name)
-      for (const name of node.cssClasses) {
-        giveClass(facts, id, textRead(source, ...name.range))
-      }
-      if (node.type === "ErEntityStatement" && node.attributes !== null) {
-        facts.targets.push({
-          id,
-          classes: [],
-          takesDefault: true,
-          texts: node.attributes.flatMap((attribute) =>
-            attribute.type === "ErAttribute" ? [attribute.dataType.range] : [],
-          ),
-        })
-      }
-      break
-    }
-    default:
-      break
-  }
-}
-
-/** Records the statements, the sections, and the leaves of a treemap. */
-function collectTreemapStyles(
-  source: Source,
-  node: Node,
-  facts: StyleFacts,
-): void {
-  switch (node.type) {
-    case "TreemapClassDefStatement":
-      if (
-        node.style !== null &&
-        namesWhiteSpace(source, node.type, [node.style])
-      ) {
-        facts.classes.add(textRead(source, ...node.name.range))
-      }
-      break
-    case "TreemapSection":
-    case "TreemapLeaf":
-      facts.targets.push({
-        id: null,
-        classes:
-          node.classSelector === null
-            ? []
-            : [textRead(source, ...node.classSelector.range)],
-        takesDefault: false,
-        texts: [node.name.range],
-      })
-      break
-    default:
-      break
-  }
-}
-
-/** The words of the text, which spaces and tabs separate. */
-function wordsOf(text: string): readonly string[] {
-  const words: string[] = []
-  let word = ""
-  for (const character of text) {
-    if (isSpaceOrTab(character)) {
-      if (word !== "") words.push(word)
-      word = ""
-    } else {
-      word += character
-    }
-  }
-  if (word !== "") words.push(word)
-  return words
-}
-
-/** The text without the spaces and tabs at its end. */
-function trimBlanksAtEnd(text: string): string {
-  let end = text.length
-  while (end > 0 && isSpaceOrTab(text[end - 1])) end--
-  return text.slice(0, end)
-}
-
-/**
- * Whether the text of a style sheet declares a property of
- * `propertiesOfWhiteSpace` first: the name of the property stands before the
- * first `:` that is no escape, with each escape of CSS replaced by the
- * character it writes and the comments left out, without the whitespace around
- * it, in any case. The word in a value, or in a declaration after a `;`, which
- * a block diagram does not read as a style of its own, names no property
- * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
- * same).
- */
-function namesWhiteSpaceProperty(styles: string): boolean {
-  let name = ""
-  let index = 0
-  while (index < styles.length && styles[index] !== ":") {
-    if (styles.startsWith("/*", index)) {
-      const close = styles.indexOf("*/", index + 2)
-      index = close === -1 ? styles.length : close + 2
-    } else if (styles[index] === "\\") {
-      const [character, end] = readCssEscape(styles, index)
-      name += character
-      index = end
-    } else {
-      name += styles[index]
-      index++
-    }
-  }
-  return (
-    index < styles.length &&
-    propertiesOfWhiteSpace.has(trimWhitespaceOfCss(name).toLowerCase())
-  )
-}
-
-/**
- * Whether the text of a style sheet declares a property of
- * `propertiesOfWhiteSpace`: its name, in any case, does not follow a character
- * of a name, and a `:` follows it, with the whitespace between, once the
- * comments are left out. A longer name (`white-space-x`) and the word in a value
- * (`font-family: white-space`) declare none. A comment between the letters of
- * the name counts too: 11.7.0 reads the property without it, and the other
- * versions that count read no property there.
- */
-function declaresWhiteSpaceProperty(css: string): boolean {
-  const lower = withoutCssComments(css).toLowerCase()
-  for (const property of propertiesOfWhiteSpace) {
-    let from = 0
-    for (;;) {
-      const at = lower.indexOf(property, from)
-      if (at === -1) break
-      from = at + 1
-      let colon = at + property.length
-      while (isWhitespaceOfCss(lower.charAt(colon))) colon++
-      if (
-        !isCharacterOfCssName(lower.charAt(at - 1)) &&
-        lower.charAt(colon) === ":"
-      ) {
-        return true
-      }
-    }
-  }
-  return false
-}
-
-/**
- * The text of a style sheet with each of its comments taken out, or replaced by
- * `instead`; an unclosed one runs to the end.
- */
-export function withoutCssComments(css: string, instead = ""): string {
-  let text = ""
-  let index = 0
-  while (index < css.length) {
-    if (css.startsWith("/*", index)) {
-      const close = css.indexOf("*/", index + 2)
-      index = close === -1 ? css.length : close + 2
-      text += instead
-    } else {
-      text += css[index]
-      index++
-    }
-  }
-  return text
-}
-
-/** Whether the character can be part of the name of a property of CSS. */
-function isCharacterOfCssName(character: string): boolean {
-  return (
-    character !== "" &&
-    ((character >= "0" && character <= "9") ||
-      (character >= "a" && character <= "z") ||
-      (character >= "A" && character <= "Z") ||
-      character === "-" ||
-      character === "_" ||
-      character >= "\u0080")
-  )
-}
-
-/**
- * The text with each entity replaced by its character: `#`, the decimal digits
- * of a character or `bsol`, and `;`. An entity of another name stays as
- * written. A hexadecimal color that ends a style (`fill:#333;`) is read as the
- * character of that number, which is no character of the word.
- */
-function decodeEntities(text: string): string {
-  let decoded = ""
-  let index = 0
-  while (index < text.length) {
-    if (text[index] === "#") {
-      let end = index + 1
-      while (isCharacterOfEntityName(text.charAt(end))) end++
-      const character =
-        text.charAt(end) === ";"
-          ? characterOfEntity(text.slice(index + 1, end))
-          : undefined
-      if (character !== undefined) {
-        decoded += character
-        index = end + 1
-        continue
-      }
-    }
-    decoded += text[index]
-    index++
-  }
-  return decoded
-}
-
-/** Whether the character is a letter, a digit, or `_`, as the name of an entity is. */
-function isCharacterOfEntityName(character: string): boolean {
-  return (
-    (character >= "0" && character <= "9") ||
-    (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z") ||
-    character === "_"
-  )
-}
-
-/**
- * The character that the name of an entity writes, or undefined where it
- * writes none that the formatter knows: `bsol` is the `\`, and decimal digits
- * are the code of the character.
- */
-function characterOfEntity(name: string): string | undefined {
-  if (name === "bsol") return "\\"
-  if (name === "") return undefined
-  for (const digit of name) if (digit < "0" || digit > "9") return undefined
-  const code = Number(name)
-  return code <= 0x10ffff ? String.fromCodePoint(code) : undefined
-}
-
-/**
- * The character that the escape of CSS at `index` writes, and where the escape
- * ends: one to six hexadecimal digits and one whitespace after them are the
- * code of a character, and any other character after a `\` is itself. A `\`
- * before a line break, or at the end of the text, writes nothing and stays.
- */
-export function readCssEscape(
-  text: string,
-  index: number,
-): readonly [character: string, end: number] {
-  let digitsEnd = index + 1
-  while (digitsEnd < index + 7 && isHexDigit(text.charAt(digitsEnd)))
-    digitsEnd++
-  if (digitsEnd > index + 1) {
-    const code = Number.parseInt(text.slice(index + 1, digitsEnd), 16)
-    const character =
-      code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)
-        ? "�"
-        : String.fromCodePoint(code)
-    if (text.startsWith("\r\n", digitsEnd)) return [character, digitsEnd + 2]
-    return [
-      character,
-      isWhitespaceOfCss(text.charAt(digitsEnd)) ? digitsEnd + 1 : digitsEnd,
-    ]
-  }
-  const next = text.charAt(index + 1)
-  return next === "" || next === "\n" || next === "\r" || next === "\f"
-    ? ["\\", index + 1]
-    : [next, index + 2]
-}
-
-/** The text with each escape of CSS replaced by the character it writes. */
-function decodeCssEscapes(text: string): string {
-  let decoded = ""
-  let index = 0
-  while (index < text.length) {
-    if (text[index] !== "\\") {
-      decoded += text[index]
-      index++
-      continue
-    }
-    const [character, end] = readCssEscape(text, index)
-    decoded += character
-    index = end
-  }
-  return decoded
-}
-
-/** Whether the character is a hexadecimal digit. */
-function isHexDigit(character: string): boolean {
-  return character !== "" && "0123456789abcdefABCDEF".includes(character)
-}
-
-/** Whether the character is whitespace in CSS, a line break included. */
-function isWhitespaceOfCss(character: string): boolean {
-  return character !== "" && " \t\n\r\f".includes(character)
-}
-
-/** The text without the whitespace of CSS at its ends. */
-function trimWhitespaceOfCss(text: string): string {
-  let start = 0
-  let end = text.length
-  while (start < end && isWhitespaceOfCss(text[start])) start++
-  while (end > start && isWhitespaceOfCss(text[end - 1])) end--
-  return text.slice(start, end)
 }
 
 /**
@@ -1029,23 +405,24 @@ export function staysAsWritten(
 
 /**
  * Whether `white-space` can reach the text at `[start, end)`: the frontmatter or
- * a directive declares it (see `settingsDeclareWhiteSpace`), which reaches
- * every text that mermaid.js draws, or a statement that names it reaches the
- * text (see `findStyledTexts`). A text of an accessibility statement is drawn
- * by none of them (see `accessibilityTextSlots`).
+ * a directive declares it (see `settingsDeclareWhiteSpace`), or a `classDef`
+ * closes its rule and declares it in a rule of its own, which reach every text
+ * that mermaid.js draws, or a statement that names it reaches the text (see
+ * `findStyledTexts`). A text of an accessibility statement is drawn by none of
+ * them (see `accessibilityTextSlots`).
  */
 function isReachedByWhiteSpace(
   source: Source,
   start: number,
   end: number,
 ): boolean {
-  const declared = settingsDeclareWhiteSpace(source)
-  const styledTexts = findStyledTexts(source)
-  if (!declared && styledTexts.length === 0) return false
+  const styled = findStyledTexts(source)
+  const declared = settingsDeclareWhiteSpace(source) || styled.everywhere
+  if (!declared && styled.texts.length === 0) return false
   const { ranges, accessibility } = findTexts(source)
   const text = findCoveringRange(ranges, start, end)
   if (text !== undefined && accessibility.has(text[0])) return false
-  return declared || findCoveringRange(styledTexts, start, end) !== undefined
+  return declared || findCoveringRange(styled.texts, start, end) !== undefined
 }
 
 /**
@@ -1314,27 +691,6 @@ function collectSubgraphTexts(
     keeps:
       node.type === "FlowchartSubgraphStatement" ? "between words" : undefined,
   })
-}
-
-/**
- * The id that mermaid.js reads from the name of a subgraph or of a flow: the
- * name without the whitespace at its ends, and the text between the quotes
- * where the name is a string or a markdown string (`"S"`, `" S "`, and
- * `"`S`"` are the id `S`).
- */
-function subgraphId(
-  source: Source,
-  name: FlowchartLabel | AgentflowName,
-): string {
-  const label =
-    name.type === "AgentflowName"
-      ? name.parts.length === 1
-        ? name.parts[0]
-        : undefined
-      : name
-  return label !== undefined && label.kind !== "text"
-    ? label.value.trim()
-    : textRead(source, ...name.range).trim()
 }
 
 /**

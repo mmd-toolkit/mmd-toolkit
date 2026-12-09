@@ -1030,6 +1030,10 @@ flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
 [fixture: subgraph-header/markdown-title-end-runs-kept]
 [fixture: subgraph-header/data-block-title-end-runs-kept]
 [fixture: subgraph-header/swimlane-title-end-runs-kept]
+[fixture: subgraph-header/white-space-classdef-title-end-runs-collapsed]
+[fixture: subgraph-header/white-space-style-title-end-runs-collapsed]
+[fixture: subgraph-header/white-space-linkstyle-title-end-runs-collapsed]
+[fixture: subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
 
 `style`・`classDef`・`linkStyle` の文では、
 各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
