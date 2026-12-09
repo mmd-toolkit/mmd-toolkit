@@ -247,8 +247,7 @@ mermaid.js の文書の例と同じく引用符で囲んで印字します。
 `---` に接する名前は対象にする版の一部で拒否されるからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
+と [テキストの引用符](./compatibility.ja.md#テキストの引用符)
 を参照してください。
 
 [fixture: names-and-quotes/plain-names-without-quotes]

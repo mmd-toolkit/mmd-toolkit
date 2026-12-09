@@ -488,10 +488,8 @@ mermaid.js の文書の形です。
 Prettier は前にだけ空白を置いたコロンを印字しないので、前の空白（`A :3`。
 それらの版は同じに読みます）も印字しません。
 詳しくは
-[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
-と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
-詳しくは
+[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)、
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 `space:2` の `:` は接していなければなりません。
