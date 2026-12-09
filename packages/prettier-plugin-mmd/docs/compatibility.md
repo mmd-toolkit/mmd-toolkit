@@ -1778,14 +1778,27 @@ which no directive and no comment stands; beside one, a whitespace character
 that is no space or tab is printed as the tables below say. A U+2028 or a U+2029
 that a title loses according to the tables below, at its end or before a
 directive, is lost where a statement follows the title directly or the text ends
-after it (see the nine rows named before the first table). The last event of a
-line of a timeline and the second description of a state with an alias lose the
-spaces and tabs at their end in the same way, not the whitespace at their start,
-which aligns the colons of a timeline: `2020 : e   ` is printed `2020 : e`, and
-`state "d" as A : x   ` is printed `state "d" as A : x`. The spaces and tabs
-after the last event of a timeline line or the second description of a state
-alias stand at the end of a line. Prettier prints no whitespace there, so
+after it (see the nine rows named before the first table).
+
+The last event of a line of a timeline and the second description of a state
+with an alias lose the spaces and tabs at their end as a title does, not the
+whitespace at their start, which aligns the colons of a timeline: `2020 : e   `
+is printed `2020 : e`, and `state "d" as A : x   ` is printed
+`state "d" as A : x`. The spaces and tabs after the last event of a timeline
+line or the second description of a state alias stand at the end of a line.
+Prettier prints no whitespace there, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives their removal.
+
+[fixture:
+timeline/periods-and-events/event-two-directives-trailing-blanks-dropped]
+[fixture: timeline/periods-and-events/event-trailing-directive-blanks-dropped]
+[fixture: timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
+timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:
+state/aliases/second-description-trailing-whitespace-dropped] [fixture:
+state/aliases/second-description-trailing-tab-dropped] [fixture:
+state/aliases/second-description-kept] [fixture:
+state/aliases/second-description-leading-tab-kept]
+
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
 `2004: a: b` is printed `2004 : a : b`, except after the word `title` or
@@ -2736,8 +2749,6 @@ journey/task-data/description-blank-over-lines-kept] [fixture:
 journey/task-data/description-padding-space-tab-kept] [fixture:
 timeline/titles-and-sections/title-padding-dropped] [fixture:
 timeline/titles-and-sections/title-blank-kept] [fixture:
-timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
-timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:
 sequence/title/text-padding-dropped] [fixture:
 sequence/title/text-padding-dropped-colon] [fixture:
 sequence/title/trailing-whitespace-dropped] [fixture:
@@ -2745,11 +2756,7 @@ sequence/title/title-blank-kept] [fixture: venn/title/text-padding-dropped]
 [fixture: venn/title/title-blank-kept] [fixture:
 c4/title-and-accdescription/title] [fixture:
 c4/title-and-accdescription/accdescription] [fixture:
-c4/title-and-accdescription/title-white-only] [fixture:
-state/aliases/second-description-trailing-whitespace-dropped] [fixture:
-state/aliases/second-description-trailing-tab-dropped] [fixture:
-state/aliases/second-description-kept] [fixture:
-state/aliases/second-description-leading-tab-kept]
+c4/title-and-accdescription/title-white-only]
 
 In the title of a Gantt chart, a user journey, a timeline, a sequence diagram, a
 Venn diagram, and a C4 diagram, in the `accDescription` of a C4 diagram, and in

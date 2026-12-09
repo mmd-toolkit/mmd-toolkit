@@ -1861,8 +1861,9 @@ U+2028、U+2029、U+202F、U+205F、U+3000、U+FEFF で、
 タイトルのすぐ後に文が続くか、
 そこでテキストが終わるときに除きます（下の最初の表の前に挙げた 9
 つの行を参照）。
+
 timeline の行の最後の event と、別名を持つ state の 2 つ目の説明も、
-同じように末尾の空白とタブを除きますが、先頭の空白は除きません。
+タイトルと同じように末尾の空白とタブを除きますが、先頭の空白は除きません。
 その空白は timeline のコロンをそろえます。
 `2020 : e   ` は `2020 : e` と印字し、
 `state "d" as A : x   ` は `state "d" as A : x` と印字します。
@@ -1870,6 +1871,16 @@ timeline の行の最後の event と、別名を持つ state の 2 つ目の説
 空白とタブが行末にあります。
 Prettier は、行末に空白を印字しないので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除く形を与えます。
+
+[fixture: timeline/periods-and-events/event-two-directives-trailing-blanks-dropped]
+[fixture: timeline/periods-and-events/event-trailing-directive-blanks-dropped]
+[fixture: timeline/periods-and-events/event-padding-kept-end-dropped]
+[fixture: timeline/periods-and-events/event-end-before-continuation-dropped]
+[fixture: state/aliases/second-description-trailing-whitespace-dropped]
+[fixture: state/aliases/second-description-trailing-tab-dropped]
+[fixture: state/aliases/second-description-kept]
+[fixture: state/aliases/second-description-leading-tab-kept]
+
 timeline の period と、後ろに別のコロンが続く event は、末尾に空白がなければ、
 そのコロンの前に空白を 1 つ足します。
 `2004: a: b` は `2004 : a : b` と印字します。
@@ -2832,8 +2843,6 @@ second description of a state with an alias]
 [fixture: journey/task-data/description-padding-space-tab-kept]
 [fixture: timeline/titles-and-sections/title-padding-dropped]
 [fixture: timeline/titles-and-sections/title-blank-kept]
-[fixture: timeline/periods-and-events/event-padding-kept-end-dropped]
-[fixture: timeline/periods-and-events/event-end-before-continuation-dropped]
 [fixture: sequence/title/text-padding-dropped]
 [fixture: sequence/title/text-padding-dropped-colon]
 [fixture: sequence/title/trailing-whitespace-dropped]
@@ -2843,10 +2852,6 @@ second description of a state with an alias]
 [fixture: c4/title-and-accdescription/title]
 [fixture: c4/title-and-accdescription/accdescription]
 [fixture: c4/title-and-accdescription/title-white-only]
-[fixture: state/aliases/second-description-trailing-whitespace-dropped]
-[fixture: state/aliases/second-description-trailing-tab-dropped]
-[fixture: state/aliases/second-description-kept]
-[fixture: state/aliases/second-description-leading-tab-kept]
 
 書かれたままになるテキストは、
 同じに描かれるテキスト中の空白の連なりの
