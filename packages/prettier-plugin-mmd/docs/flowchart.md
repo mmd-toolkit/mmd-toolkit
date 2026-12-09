@@ -1571,7 +1571,10 @@ arrow-spacing/edge-id-arrow-like-chain] [fixture:
 arrow-spacing/edge-id-arrow-like-after-whitespace-is-link-text]
 
 Any other edge id has one space before it, such as `=a`, `~~a`, `.a`, `x-a`, and
-`x~~~a`.
+`x~~~a`. Some of the versions that count reject an edge id that touches the
+closing bracket of a shape, as in `A[x]e1@-->B`, and read it with the space, as
+in `A[x] e1@--> B` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
 

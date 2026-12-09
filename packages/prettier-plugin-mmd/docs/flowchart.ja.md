@@ -1638,6 +1638,10 @@ Prettier は `x = a+b` を `x = a + b;` と印字します。
 
 それ以外の辺の id の前には、空白を 1 つ置きます（`=a`、`~~a`、`.a`、`x-a`、
 `x~~~a` など）。
+対象にする版のうち、形の閉じ括弧に辺の id が接する `A[x]e1@-->B` を拒否し、
+空白がある `A[x] e1@--> B` なら読む版があります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
 
