@@ -1186,9 +1186,16 @@ metadata-blocks/metadata-multiline]
 
 A block on one line is printed with one space inside each end, and stays as
 written in the cases listed under [Data blocks](./flowchart.md#data-blocks). In
-a block with a directive, `A@{%%{init: {}}%%x:1}` is printed as written. Where
-its line is too long it prints on lines, one entry on each, under the conditions
-listed there, a form decided under
+a block with a directive, `A@{%%{init: {}}%%x:1}` is printed as written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the colon no
+space after it: Prettier's YAML formatter prints the flow mapping `{x:1}` as
+`{ x:1 }`, since YAML reads `x:1` as one key, and `x: 1` is the key `x` with the
+value `1`, which is another content. Where the key is one that mermaid.js reads,
+the picture changes too: it draws `A@{%%{init: {}}%%label:Hi}` with the label
+`A` and `A@{%%{init: {}}%%label: Hi}` with the label `Hi` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the line of a block is too long it prints on lines, one entry on each,
+under the conditions listed there, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 

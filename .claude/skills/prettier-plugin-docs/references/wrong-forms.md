@@ -78,6 +78,11 @@ Contents:
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form
   is the whole form that the rules print.
+- The cell "The rules would print" of the table of kept forms, written as the
+  written form with its case changed (`STYLE A fill:#f00;` against
+  `style A fill:#f00;`, ER and requirement) where the formatter prints
+  `style A fill: #f00`: the form of rules 1 to 3 is the whole print, and the
+  rule cell names every rule that gives a part of it.
 - "A text that the tree holds whole" given as the reason of a pie form.
 - A table row of kept forms for `autonumber 5%% c` (sequence), which rule 2
   already prints touching; a row for a form that no wrapping rule would print
@@ -130,6 +135,36 @@ Contents:
 - 「ユーザーの指摘: …」 and "the user said that …" in a document.
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
+- A sentence that keeps the reason of a row of the table of kept forms after the
+  row is gone: "removing the last `;` from `style A fill:#f00;;` changes the
+  drawing in every version that counts", where the row compared the written text
+  with a form that no rule prints (`fill:#f00;`, which every version that draws
+  both draws differently), while the form that the rules print (`fill: #f00;`)
+  is drawn the same as the written text.
+- A sentence about the rows of the table that says "where the rule column of the
+  row says none", written after the last row with that value was taken out.
+- A paragraph that gives "changes the SVG" as the reason to keep the whitespace
+  before an empty description block in a subgraph header
+  (`subgraph "S"accDescr {} accDescr {}`), where the two forms differ only in
+  the id of a subgraph that no statement names. A `click S` after it shows a
+  difference (the cluster is clickable only in the form without the whitespace),
+  except with the header `flowchart-elk` of 10.9.8, where only the id of a node
+  differs.
+- A paragraph that gives "changes the SVG" as the reason to keep the blocks of a
+  subgraph header on its line, limited to "where whitespace follows a block",
+  where the id is generated also with whitespace before the first block
+  (`subgraph "S" accDescr {}`), and which holds for every block, where
+  `subgraph "T"accDescr {}` (no whitespace, nothing after it) draws the same SVG
+  on a line of its own in every version that counts.
+- A row of the table of kept forms whose form cell has another whitespace run
+  than its fixture: `: A` with one space after the colon, and ` }` with one
+  space before the closing brace, in eventmodeling rows, and
+  `service a %%{!x}%%` with one space before the directive in an architecture
+  row, where the fixtures have two.
+- A Japanese sentence that says 「別のクラスの規則」 for "another rule of the
+  class", and a Japanese paragraph that holds the first of the three cases of
+  its English paragraph (a comment after `%%{}%%`) and not the other two (the
+  `%%{` not closed, and the text ending right after it with no line feed).
 
 ## 3. How a sentence is backed
 
@@ -221,18 +256,27 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A drawing pair whose other form is not the form that rule 1 prints:
+  `A@{%%{init: {}}%%x:1}` against `A@{%%{init: {}}%%x: 1}` in agentflow.
+  Prettier's YAML formatter prints the flow mapping `{x:1}` as `{ x:1 }`, with
+  the colon touching, so `x: 1` changes the characters of the key and is no form
+  that a rule prints. The pair is drawn the same, since `x` is no key of a
+  vertex, and shows nothing about the printed form.
+- A form kept as written where the only comparison is the Db of a key that
+  nothing draws, against a form that no rule prints: the Db alone is no reason,
+  and the sentence is left with neither a reason nor a record.
 - A drawing tool that passed one options object to `initialize()` again: 10.9.8
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
   as drawn the same.
 - A fixture cited by a row of the table of kept forms that cannot show the
-  difference the row states, because the text never draws: a requirement
-  relationship between names that no `requirement` or `element` defines is
-  rejected by every version, the written text and the joined text alike; a
-  flowchart, swimlane, or agentflow `classDef c fill:a\ ,stroke:b` with no node
-  that uses the class draws the same SVG in both forms; a flowchart
-  `subgraph "U"accDescr {} ;` with nothing that names `U` differs only in a
-  generated id, and a `click U` after it shows the difference.
+  difference the row states. A requirement relationship between names that no
+  `requirement` or `element` defines is rejected by every version, the written
+  text and the joined text alike, so nothing is drawn. A flowchart, swimlane, or
+  agentflow `classDef c fill:a\ ,stroke:b` with no node that uses the class
+  draws the same SVG in both forms. A flowchart `subgraph "U"accDescr {} ;` with
+  nothing that names `U` differs only in a generated id, and a `click U` after
+  it shows the difference.
 - A test cited by a row for a form that its input does not hold: `class-A a` (an
   entity name) cited for a `class` statement and a `direction` line, and
   `timeline lR` cited for `timeline td` and `timeline TD title T`.
@@ -243,16 +287,21 @@ Contents:
   that expected the character kept failed.
 - A row of the records of drawings with the result "drawn the same" where the
   SVG differs in something that the preface of the table does not leave out: the
-  `class` attribute of a block node (`c\t\td` against `c d`), the `id` and the
-  text of the label of a kanban column, the text of a mindmap node (`a` and a
-  tab against `a`), the whitespace at the ends of a text (`title   Plan  `
-  against `title Plan` in Gantt, user journey, timeline, sequence, C4, and Venn
-  diagrams), the `class` attribute of a mindmap node and of its icon, and the
-  `id` of a state fork. Such a row says "the same pixels; the SVG differs only
-  in …". They were found by drawing every row that says "drawn the same" and
-  comparing the SVG element by element; the pixels, and a comparison of the SVG
-  that normalizes the whitespace of the `class` attributes and of the texts, do
-  not show them.
+  `id` of a kanban column and of a kanban card, which the text of the label
+  gives, and the `id` of a state fork. Such a row says "the same pixels; the SVG
+  differs only in …". They were found by drawing every row that says "drawn the
+  same" and comparing the SVG element by element; the pixels, and a comparison
+  of the SVG that normalizes the whitespace of the texts and of the attributes,
+  do not show them.
+- A row of the records of drawings that names as the difference what the drawing
+  ignores: the whitespace at the ends of a text (`title   Plan  ` against
+  `title Plan`), the whitespace between the words of a `class` attribute
+  (`c\t\td` against `c d`), and a run of whitespace in a text of the SVG. Item 4
+  of AGENTS.md leaves out "whitespace that the drawing ignores", and the two
+  places in its brackets are examples of it, not a closed list. Such a row says
+  "drawn the same" when the pixels, and the accessible name and description, are
+  the same; where a text sets `white-space` in its CSS, the pixels differ and
+  the row says so.
 - "a space before `!important`" for a style sheet that holds a form feed there
   (class and flowchart in 11.7.0, treemap in 11.8.1): the characters of the
   drawn SVG are read, not taken from the written form.
@@ -267,6 +316,45 @@ Contents:
   and 12.3.0 accept both cases and draw them with another SVG. Where a form is
   ruled out from the rejection of one text, the neighbours of that text, a space
   before the `;` among them, are drawn too.
+- A sentence that says splitting a statement "is rejected by some of the
+  versions that count" for an ER `class` statement and a direction line
+  together, where the row says that 11.7.0 rejects the `class` line and draws
+  the direction line differently; and a sentence that says that moving the empty
+  description blocks of a subgraph header to a line of their own "changes the
+  SVG or is rejected in every version that counts", where the row compares the
+  blocks on a line of their own without the `;`, whose SVG differs in every
+  version that counts with a `click U` after the subgraph and which no version
+  rejects, while the sentence was about the blocks moved with their `;`, a form
+  that 10.9.8 stops on when it draws it.
+- Two rows of the table of kept forms that cite the same two fixtures, where
+  each fixture shows the difference of one row only: the requirement rows for a
+  line with a kept `;` and for a statement over lines cite
+  `semicolon-line-kept`, which holds no statement over lines, and
+  `relationship-last-line-semicolon-kept`, whose own-lines form (the statement
+  after the relationship on a line of its own, the relationship still over two
+  lines) draws the same SVG.
+- A row of the table of kept forms whose fixture draws the same SVG in both
+  forms: the ER rows for `STYLE A fill:#f00;` and `CLASSDEF c fill:#f00;` cited
+  a fixture whose last statement `STYLE A fill:red` sets the same property again
+  and whose class `c` no node used; the Venn row for `STYLE A color:"#f00;"`
+  cited a fixture with `color:"#a;b"`, an invalid color in both cases. Each
+  fixture of a row is drawn in both forms in every version and layout that the
+  row names.
+- A fixture cited by rows of the table of kept forms whose statements set the
+  same node, so that replacing one statement by its form changes nothing that is
+  drawn: the ER fixture gave the node `A` the class `c` and a later
+  `STYLE A …,fill:#f00;`, and the requirement fixture gave `A` the class `c`
+  with the same fill as `STYLE A fill:#f00 ;`. The statement of each row sets a
+  node of its own.
+- A paragraph that states what every version that counts draws for a `click S`
+  after a subgraph header (the cluster is clickable only in the form without the
+  whitespace, in each layout, and with the header `flowchart-elk` of 10.9.8 only
+  the id differs) with no row of the table of records, where the section that it
+  cites describes layouts only.
+- `[test: …]` citations in a Japanese document only, for tests that do not exist
+  (U+00A0 and U+3000 in place of the separator for a line that starts with
+  U+2028 and direction); `docs.test.ts` reads the test citations of the English
+  documents only.
 
 ## 4. Reviewing a change of these documents
 
