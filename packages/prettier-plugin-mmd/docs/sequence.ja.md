@@ -538,12 +538,17 @@ mermaid.js がその位置でブロック形式のマッピングの行を拒否
 ブロックの両端に空白は足しません。
 `participant A   @{ x }` と `actor B@{x}` はそのまま残り、
 `participant C@{ y }   %% c` の `%%` の前の空白も残ります。
+
 この空白に版の理由があるのは `participant` です。
 `%%` の前を空白 1 つにすると、対象にする版のうち古い版は別の名前を描きます。
 `actor` と、`create` が作る参加者も同じです。
 `%%` の前を空白 1 つにすると、それらの版の SVG は、
 `name` 属性とラベルに別の名前を持ちます。
 画素は同じですが、`%%` の前の空白は書かれたまま残します。
+ブロックの前の隙間は、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) なら詰める隙間です。
+[flowchart](./flowchart.ja.md#トークンの間の空白) の図は `A@{ shape: rect }` の
+`@{` を id に接して書き、mermaid.js はそこの前の空白を拒否します。
 ブロックの後の `#` コメントは、前を空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
@@ -826,8 +831,7 @@ Prettier が `x = a+b` を `x = a + b;` と印字する形です。
 対象にする版の一部は、`()` を空白ごと隣の名前の一部として読むためです。
 詳しくは
 [中央接続のある sequence のメッセージ](./compatibility.ja.md#central-接続のある-sequence-のメッセージ)
-と
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [fixture: arrow-spacing/parentheses-touching]
@@ -1071,15 +1075,10 @@ Chromium で解析すると、その文字のない形を、対象にする版�
 テキストの位置に空白があるときは、その行を書かれたまま印字します。
 対象にする版の一部は、どの種類の空白文字でも、
 `:` の後に要る 1 文字として受け取ります。
-また、行を読む前にディレクティブを取り除くので、ディレクティブの後の空白が、
-その 1 文字になります。
-整形ツールは、行末の空白を落とし、ほかの空白文字を空白に替えるので、
-`A->>B:` が残り、これらの版は拒否します。
-`A->>B:%%{init: {}}%%` の後に空白が 2 つ続く形は、対象にするどの版も受理し、
-空白のない形は一部の版が拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`A->>B:` の後にノーブレークスペースがある形は、対象にするどの版も受理し、
+`A->>B:` は一部の版が拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `:` の直後が空白かタブなら、それが、そうした版が要る 1 文字なので、
 行は通常どおりに印字し、残りは除きます。
 `A->>B: %%{init: {}}%%` の後に空白が 2 つ続く形は、
@@ -1409,27 +1408,21 @@ sequenceDiagram
 
 [fixture: statements-one-per-line/comment-nonignored-semicolon-trailing-whitespace]
 
-行の規則の引き金が行のほかの文にあるとき、
-たとえば `accDescr {style:#x} A->>B: x #a;` の `style:#x` のときは、
-`;` が無視されるのは文が 1 行にあるあいだだけです。
-文を別の行に分けると、メッセージには引き金がなく、
-mermaid.js は `#a;` をそのテキストの文字参照として読みます。
-そのため、`;` の後に空白があってもなくても、行は `;` ごと 1 行に残します。
+行の規則の引き金が行のほかの文にあり（たとえば
+`accDescr {style:#x} A->>B: x #a;` の `style:#x`）、
+コメントが文字参照で終わるときは、`;` の後に空白があってもなくても、
+行は `;` ごと 1 行に残します。
 `loop` の見出しも同じです。
-見出しを自分の行に移すと、対象にするどの版でも図が変わります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statement]
 
-1 行にしたときに読みが変わらないときは、`;` の後に空白があってもなくても、
-行を分け、メッセージは 1 行にしたときと同じに印字します。
-2 回目の整形も同じ結果になります。
 コメントが `#;`、`# a;` などの文字参照でない形で終わるとき、
 `;` がコメント自身の `style:#x` の後にあるとき、コメントが `%%` で始まり、
-`#a;` がそのコメントの文字であるときが、これに当たります。
+`#a;` がそのコメントの文字であるときは、行を分けます。
+`;` の後に空白があってもなくても分け、
+メッセージは自分の行にあるときと同じに印字します。
+2 回目の整形も同じ結果になります。
 
 [fixture: statements-one-per-line/message-comment-empty-entity-trigger-in-other-statement]
 [fixture: statements-one-per-line/message-comment-space-trigger-in-other-statement]
@@ -1480,12 +1473,8 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 `accDescr: …` の形に印字します。
 外側のブロックの `else` や `and` の前にあるブロックでも同じです。
 `end` が行に残るときは、書いたままにします。
-`accDescr {style:#x} end #a;` に空白 2 つが続いてテキストが終わる形を、
-1 行に残すのは、対象にする版の mermaid.js はすべて、
-`accDescr: style:#x` の後に `end #a;`
-を単独の行に置く形を拒否するためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+`accDescr {style:#x} end #a;` に空白 2 つが続いてテキストが終わる形は、
+1 行に残します。
 
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
 [fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
@@ -1506,12 +1495,8 @@ mermaid.js は `#a;` をそのテキストの文字参照として読みます�
 その後に `%%{init: {}}%%` がある場合や、
 `and` 区切りの前で U+2028 が続く場合も同じです。
 エンティティがない `end #; %%{init: {}}%%` は、通常どおり別の行に移します。
-テキストの終わりで `accDescr {style:#x} end #12; %%{init: {}}%%` を 1
-行に残すのは、対象にする版の mermaid.js はすべて、
-`accDescr: style:#x` の後に `end #12; %%{init: {}}%%`
-を単独の行に置く形を拒否するためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+テキストの終わりの `accDescr {style:#x} end #12; %%{init: {}}%%` は、
+1 行に残します。
 
 [fixture: statements-one-per-line/end-comment-entity-before-directive]
 [fixture: statements-one-per-line/end-comment-no-entity-before-directive]
@@ -1615,31 +1600,21 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 前の行の値ではないので、その行を終わらせる `;` は、その行の最後の `;` です。
 空白と `else` が次の行に続く `end #a;` は、テキストの終わりにあるときと同じく、
 引き金の行に残します。
-`accDescr {style:#x}` の後の `end #a;` に空白、タブ、次の `else` 行が続くとき、
-`end #a;` を説明ブロックと同じ行に残すのは、対象にする版の mermaid.js はすべて、
-`accDescr: style:#x` の後に `end #a;` を `else`
-の前の単独の行に置く形を拒否するためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
+`accDescr {style:#x}` の後の `end #a;` に空白、タブ、
+次の `else` 行が続くときは、`end #a;` を説明ブロックと同じ行に残します。
 
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-trailing-whitespace-before-a-divider]
 
 説明ブロックの `}` や、その前の `;` に接する `end` や分かれ目（`else`、`and`、
 `option`）も、空白が離すときと同じに決めます。
 `accDescr {style:#x}end #a;` は、ブロックを書いたままにして 1 行に残します。
-コロンの形にすると `end` がテキストに入るからです。
+
 コメントが別の行にしても同じに読まれる `accDescr {style: x}end #;` は、
 `accDescr: style: x` と `end #;` の 2 行に印字します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従い、
 [flowchart](./flowchart.ja.md#1-行に-1-文) と [state](./state.ja.md#1-行に-1-文)
 の図と同じく、閉じた説明ブロックの後ろの文を自分の行に印字します。
 分かれ目も同じで、`accDescr {style:#x}else x#a;` は 1 行に残します。
-`accDescr {style:#x}else x#a;` の分かれ目を同じ行に残すのは、
-対象にする版の mermaid.js はすべて、
-`accDescr: style:#x` の後に `else x#a;` を単独の行に置くと、
-分かれ目のテキストを違って描くためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
 
 [fixture: statements-one-per-line/end-touching-description-block-without-trigger]
 [fixture: statements-one-per-line/end-touching-description-block-with-trigger-entity]
@@ -1647,20 +1622,10 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/end-touching-semicolon-comment-not-entity]
 [fixture: statements-one-per-line/end-touching-semicolon-comment-entity]
 
-`links A: {…} #a;` は、メッセージと同じに、引き金とともに 1 行に残します。
-自分の行に移すと、参加者のリンクを持つポップアップメニューが描かれなくなるので、
-対象にするどの版でも SVG が変わります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-データブロックと `as` を持つ `participant` も同じです。
-この `participant` を自分の行に移すと、対象にする版の一部で図が変わります。
-`participant C@{ "type": "boundary" } as x #a;` の `#a;`
-をディレクティブが分けた形（`#a%%{init: {}}%%;`）も、1 行に残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-`details A: https://example.com #a;` と `properties A: {…} #a;` も、
+`links A: {…} #a;`、
+データブロックと `as` を持つ
+`participant`（`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`）、
+`details A: https://example.com #a;`、`properties A: {…} #a;` も、
 メッセージと同じに、引き金とともに 1 行に残します。
 
 [fixture: statements-one-per-line/details-comment-entity-split-by-directive-trigger-in-other-statement]

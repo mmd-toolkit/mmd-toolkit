@@ -33,12 +33,8 @@ before a colon (see [Directives](./flowchart.md#directives)):
 [fixture: gitgraph/header/header-directive-before-colon-kept]
 
 A colon that a directive that is not closed follows stays too, when a statement
-follows on the next line: the form without the colon is rejected in some of the
-versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-`gitGraph:%%{x y` and `commit` on the next line stay as they are, because the
-form without the colon is rejected in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+follows on the next line: `gitGraph:%%{x y` and `commit` on the next line stay
+as they are.
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 

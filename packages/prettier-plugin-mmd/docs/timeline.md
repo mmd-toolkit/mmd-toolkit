@@ -924,7 +924,7 @@ The versions that read no direction draw the text after the direction as a text:
 a run of spaces and tabs is one space there, and in most places of the line any
 other whitespace character (U+00A0, U+2003, U+2028, and so on) is drawn
 differently from a space, so the formatter leaves it (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 So the whitespace of the line of the header is printed in one form: between two
 tokens of the line, each run of spaces and tabs is one space, nothing is added
 where the source has no whitespace, and every other whitespace character stays

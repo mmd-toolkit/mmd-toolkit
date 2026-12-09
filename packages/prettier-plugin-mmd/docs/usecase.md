@@ -557,7 +557,7 @@ the title for the rule: `systemBoundary mystyle%%{init:{}}%%[ #x; ]` is printed
 it stays: removing the separator changes the title of the boundary that the Db
 holds, and the drawing of the boundary changes with it in every version that
 counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: system-boundaries/boundary-title-directive-or-semicolon] [fixture:
 system-boundaries/boundary-title-padding-after-directive-colon] [test: usecase:
