@@ -1,6 +1,8 @@
 import type {
   AgentflowFlowStatement,
   AgentflowName,
+  BlockClassStatement,
+  BlockNode,
   C4BoundaryStatement,
   C4ElementStatement,
   C4RelationshipStatement,
@@ -23,47 +25,117 @@ import {
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 import {
+  accessibilityTextSlots,
   blankTextSlots,
   c4ArgumentFields,
   c4NamedTextFields,
   c4TextFields,
   endTextSlots,
-  entityStyleTypes,
   keptTextSlots,
-  styleValueSlots,
   textSlots,
 } from "./text-slots.ts"
 
-/**
- * Whether the text holds a `\` that can write another character. A `\` before a
- * quotation mark writes the mark, is no escape, or stays a `\`, and none of
- * these is a letter or a hyphen, so it cannot write a character of a key or a
- * value that a setting names.
- */
-function holdsEscape(text: string): boolean {
-  for (
-    let index = text.indexOf("\\");
-    index !== -1;
-    index = text.indexOf("\\", index + 1)
-  ) {
-    const next = text[index + 1]
-    if (next !== '"' && next !== "'") return true
-  }
-  return false
+/** The number of hexadecimal digits after the letter of an escape of a string. */
+const hexDigitsOfStringEscapes: Readonly<Record<string, number | undefined>> = {
+  x: 2,
+  u: 4,
+  U: 8,
 }
 
 /**
- * Whether the frontmatter or a directive holds an escape. mermaid.js reads them
- * as YAML and JSON, so it can read there a key or a value that the text of the
- * diagram does not spell (docs/compatibility.md, Runs of whitespace in a text
- * that are drawn the same).
+ * The character that the letter after a `\` writes in a JSON or YAML string:
+ * the escapes of the two formats together.
  */
-function holdsEscapeInSettings(source: Source): boolean {
+const charactersOfStringEscapes: Readonly<Record<string, string | undefined>> =
+  {
+    "0": "\0",
+    a: "\u0007",
+    b: "\b",
+    t: "\t",
+    "\t": "\t",
+    n: "\n",
+    v: "\v",
+    f: "\f",
+    r: "\r",
+    e: "\u001b",
+    " ": " ",
+    '"': '"',
+    "'": "'",
+    "/": "/",
+    "\\": "\\",
+    N: "\u0085",
+    _: "\u00a0",
+    L: "\u2028",
+    P: "\u2029",
+  }
+
+/**
+ * The text with each escape of a JSON or YAML string replaced by the character
+ * it writes: `\n`, `\t`, `\"`, `\\`, and the others of the two formats, and
+ * `\x`, `\u`, and `\U` with their hexadecimal digits. A `\` before a line break
+ * is dropped with the break and the whitespace after it, as in a YAML string. A
+ * `\` that writes nothing in either format stays as written, for the reading of
+ * CSS to take (see `settingsSpellWhiteSpace`).
+ */
+function decodeStringEscapes(text: string): string {
+  let decoded = ""
+  let index = 0
+  while (index < text.length) {
+    const next = text.charAt(index + 1)
+    if (text[index] !== "\\" || next === "") {
+      decoded += text[index]
+      index++
+      continue
+    }
+    const digits = hexDigitsOfStringEscapes[next]
+    if (digits !== undefined) {
+      const code = text.slice(index + 2, index + 2 + digits)
+      if (code.length === digits && [...code].every(isHexDigit)) {
+        decoded += String.fromCodePoint(
+          Math.min(Number.parseInt(code, 16), 0x10ffff),
+        )
+        index += 2 + digits
+        continue
+      }
+    }
+    if (next === "\n" || next === "\r") {
+      index += next === "\r" && text.charAt(index + 2) === "\n" ? 3 : 2
+      while (isSpaceOrTab(text.charAt(index))) index++
+      continue
+    }
+    decoded += charactersOfStringEscapes[next] ?? `\\${next}`
+    index += 2
+  }
+  return decoded
+}
+
+/** The text of the frontmatter and of each directive, as written. */
+function writtenSettings(source: Source): readonly string[] {
   const { frontmatter, directives } = source.root
-  return (
-    (frontmatter !== null && holdsEscape(frontmatter.value)) ||
-    directives.some((directive) => holdsEscape(directive.value))
-  )
+  return [
+    ...(frontmatter === null ? [] : [frontmatter.value]),
+    ...directives.map((directive) => directive.value),
+  ]
+}
+
+const settingsBySource = new WeakMap<Source, string>()
+
+/**
+ * The text of the frontmatter and of the directives of the diagram with the
+ * escapes of its strings replaced by the characters they write, as mermaid.js
+ * reads a key or a value there (`"html\u004cabels"` is `htmlLabels`). The
+ * parser does not read YAML and JSON (common.md, `embedded-data-opaque`), so
+ * a setting that the text of the diagram does not spell can be read only here
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
+ */
+export function readSettings(source: Source): string {
+  let settings = settingsBySource.get(source)
+  if (settings === undefined) {
+    settings = writtenSettings(source).map(decodeStringEscapes).join("\n")
+    settingsBySource.set(source, settings)
+  }
+  return settings
 }
 
 const htmlLabelsBySource = new WeakMap<Source, boolean>()
@@ -75,7 +147,9 @@ const htmlLabelsBySource = new WeakMap<Source, boolean>()
 export function canNameHtmlLabels(source: Source): boolean {
   let can = htmlLabelsBySource.get(source)
   if (can === undefined) {
-    can = source.text.includes("htmlLabels") || holdsEscapeInSettings(source)
+    can =
+      source.text.includes("htmlLabels") ||
+      readSettings(source).includes("htmlLabels")
     htmlLabelsBySource.set(source, can)
   }
   return can
@@ -84,72 +158,192 @@ export function canNameHtmlLabels(source: Source): boolean {
 const whiteSpaceBySource = new WeakMap<Source, boolean>()
 
 /**
- * Whether the diagram can give a text the CSS property `white-space`: the word
- * stands in its text, in any case, also as mermaid.js reads the text, or an
- * escape can write it, in the settings, or in the styles of a statement that
- * gives them to CSS, or an entity can, there (`styleValueSlots`). The unit is
- * the statement of the tree and its styles, not a line and not the diagram:
- * formatting puts the statements that a `;` joins on lines of their own and
- * moves none into another, so the answer is the same for the written text and
- * for the printed text.
+ * Whether the diagram holds the word `white-space`, in any case, also as
+ * mermaid.js reads the text: a style, or the theme, can then keep the runs of a
+ * text, also where a directive or a `;` that the line rule ignores splits the
+ * word (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
  */
-export function canSetWhiteSpace(source: Source): boolean {
-  let can = whiteSpaceBySource.get(source)
-  if (can === undefined) {
-    can =
+function holdsWhiteSpaceWord(source: Source): boolean {
+  let holds = whiteSpaceBySource.get(source)
+  if (holds === undefined) {
+    holds =
       source.text.toLowerCase().includes("white-space") ||
       textRead(source, 0, source.text.length)
         .toLowerCase()
-        .includes("white-space") ||
-      holdsEscapeInSettings(source) ||
-      holdsSpellingInStyles(source)
-    whiteSpaceBySource.set(source, can)
+        .includes("white-space")
+    whiteSpaceBySource.set(source, holds)
   }
-  return can
-}
-
-/**
- * Whether the styles of a statement of `styleValueSlots` spell `white-space`
- * with an escape or an entity, outside the comments and the directives.
- * mermaid.js reads no statement in a comment or in a directive, and a `\` in a
- * directive counts as the settings say. A statement that writes the word
- * itself needs no reading: the diagram holds the word, which `canSetWhiteSpace`
- * asks first.
- */
-function holdsSpellingInStyles(source: Source): boolean {
-  let holds = false
-  traverseNodes(source.root, {
-    enterNode(node) {
-      for (const key of styleValueSlots[node.type] ?? []) {
-        const value = (node as unknown as Record<string, unknown>)[key]
-        for (const style of Array.isArray(value) ? value : [value]) {
-          if (style === null || style === undefined) continue
-          const styles = textRead(source, ...(style as Node).range)
-          if (spellsWhiteSpace(styles, entityStyleTypes.has(node.type)))
-            holds = true
-        }
-      }
-    },
-    leaveNode() {
-      // The styles are read on the way down.
-    },
-  })
   return holds
 }
 
+const settingsSpellingBySource = new WeakMap<Source, boolean>()
+
 /**
- * Whether the styles, read as a style sheet is read, hold the word
- * `white-space`, in either case: an entity is replaced by its character where
- * `readsEntities` is set (`entityStyleTypes`), and then CSS replaces each escape
- * by its character. `stroke\-width`, `fill:red\,`, `\31 `, and `w\xhite-space`
- * are drawn the same with and without a run in a label in every version that
- * counts, and `white\-space`, `w\hite-space`, `\77hite-space`, and
- * `white#45;space` are not (docs/compatibility.md, Runs of whitespace in a text
- * that are drawn the same).
+ * Whether the frontmatter or a directive spells `white-space` with an escape.
+ * The theme CSS that it holds is a style sheet, which reads the escapes of a
+ * JSON or YAML string first (`readSettings`) and then its own
+ * (`decodeCssEscapes`). A directive is JSON, whose values are all strings; the
+ * frontmatter is YAML, whose scalars of a block, and plain ones, are no string
+ * and keep each `\` for CSS, so its text as written is read with the escapes
+ * of CSS only as well.
  */
-function spellsWhiteSpace(styles: string, readsEntities: boolean): boolean {
-  const written = readsEntities ? decodeEntities(styles) : styles
-  return decodeCssEscapes(written).toLowerCase().includes("white-space")
+function settingsSpellWhiteSpace(source: Source): boolean {
+  let spells = settingsSpellingBySource.get(source)
+  if (spells === undefined) {
+    const { frontmatter } = source.root
+    spells = [
+      readSettings(source),
+      ...(frontmatter === null ? [] : [frontmatter.value]),
+    ].some((text) =>
+      decodeCssEscapes(text).toLowerCase().includes("white-space"),
+    )
+    settingsSpellingBySource.set(source, spells)
+  }
+  return spells
+}
+
+/**
+ * Whether the diagram can give every text that it draws the CSS property
+ * `white-space`: it holds the word, or its frontmatter or a directive spells it
+ * with an escape. The styles of a statement that spell the word reach the
+ * labels of some shapes only (see `findStyledLabels`), and none of the
+ * accessibility statements reaches a text that is drawn (see
+ * `accessibilityTextSlots`).
+ */
+export function canSetWhiteSpace(source: Source): boolean {
+  return holdsWhiteSpaceWord(source) || settingsSpellWhiteSpace(source)
+}
+
+/** The properties of CSS that keep the runs of a text. */
+const propertiesOfWhiteSpace: ReadonlySet<string> = new Set([
+  "white-space",
+  "white-space-collapse",
+])
+
+const styledLabelsBySource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * The ranges of the labels of the shapes of a block diagram that a `classDef`
+ * reaches when its styles name a property of `propertiesOfWhiteSpace` with an
+ * escape or an entity (see `namesWhiteSpaceProperty`), in source order. A shape
+ * has a class when a `class` statement lists its id and names the class among
+ * the words after the ids (the id is compared without the whitespace at its
+ * end), and every shape has the class `default`. No other `style` or
+ * `classDef`, of the diagram types that have them, reaches a text that
+ * formatting collapses (`tests/style-statements.test.ts`; docs/compatibility.md,
+ * Runs of whitespace in a text that are drawn the same).
+ */
+function findStyledLabels(source: Source): readonly Range[] {
+  let labels = styledLabelsBySource.get(source)
+  if (labels === undefined) {
+    const classes = new Set<string>()
+    const classStatements: BlockClassStatement[] = []
+    const nodes: BlockNode[] = []
+    traverseNodes(source.root, {
+      enterNode(node) {
+        if (node.type === "BlockClassDefStatement") {
+          if (
+            node.styles.some(
+              (style) =>
+                style !== null &&
+                namesWhiteSpaceProperty(
+                  decodeEntities(textRead(source, ...style.range)),
+                ),
+            )
+          ) {
+            classes.add(textRead(source, ...node.name.range))
+          }
+        } else if (node.type === "BlockClassStatement") {
+          classStatements.push(node)
+        } else if (node.type === "BlockNode") {
+          nodes.push(node)
+        }
+      },
+      leaveNode() {
+        // The statements are read on the way down.
+      },
+    })
+    const styledIds = new Set<string>()
+    for (const { ids, cssClass } of classStatements) {
+      if (
+        cssClass !== null &&
+        wordsOf(textRead(source, ...cssClass.range)).some((word) =>
+          classes.has(word),
+        )
+      ) {
+        for (const id of ids) {
+          styledIds.add(trimBlanksAtEnd(textRead(source, ...id.range)))
+        }
+      }
+    }
+    labels = nodes
+      .flatMap((node) =>
+        node.shape?.type === "BlockShape" &&
+        (classes.has("default") ||
+          styledIds.has(trimBlanksAtEnd(textRead(source, ...node.id.range))))
+          ? [node.shape.label.range]
+          : [],
+      )
+      .sort((a, b) => a[0] - b[0])
+    styledLabelsBySource.set(source, labels)
+  }
+  return labels
+}
+
+/** The words of the text, which spaces and tabs separate. */
+function wordsOf(text: string): readonly string[] {
+  const words: string[] = []
+  let word = ""
+  for (const character of text) {
+    if (isSpaceOrTab(character)) {
+      if (word !== "") words.push(word)
+      word = ""
+    } else {
+      word += character
+    }
+  }
+  if (word !== "") words.push(word)
+  return words
+}
+
+/** The text without the spaces and tabs at its end. */
+function trimBlanksAtEnd(text: string): string {
+  let end = text.length
+  while (end > 0 && isSpaceOrTab(text[end - 1])) end--
+  return text.slice(0, end)
+}
+
+/**
+ * Whether the text of a style sheet declares a property of
+ * `propertiesOfWhiteSpace` first: the name of the property stands before the
+ * first `:` that is no escape, with each escape of CSS replaced by the
+ * character it writes and the comments left out, without the whitespace around
+ * it, in any case. The word in a value, or in a declaration after a `;`, which
+ * a block diagram does not read as a style of its own, names no property
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
+ */
+function namesWhiteSpaceProperty(styles: string): boolean {
+  let name = ""
+  let index = 0
+  while (index < styles.length && styles[index] !== ":") {
+    if (styles.startsWith("/*", index)) {
+      const close = styles.indexOf("*/", index + 2)
+      index = close === -1 ? styles.length : close + 2
+    } else if (styles[index] === "\\") {
+      const [character, end] = readCssEscape(styles, index)
+      name += character
+      index = end
+    } else {
+      name += styles[index]
+      index++
+    }
+  }
+  return (
+    index < styles.length &&
+    propertiesOfWhiteSpace.has(trimWhitespaceOfCss(name).toLowerCase())
+  )
 }
 
 /**
@@ -205,11 +399,37 @@ function characterOfEntity(name: string): string | undefined {
 }
 
 /**
- * The text with each escape of CSS replaced by the character it writes: one to
- * six hexadecimal digits and one whitespace after them are the code of a
- * character, and any other character after a `\` is itself. A `\` before a line
- * break, or at the end of the text, stays.
+ * The character that the escape of CSS at `index` writes, and where the escape
+ * ends: one to six hexadecimal digits and one whitespace after them are the
+ * code of a character, and any other character after a `\` is itself. A `\`
+ * before a line break, or at the end of the text, writes nothing and stays.
  */
+function readCssEscape(
+  text: string,
+  index: number,
+): readonly [character: string, end: number] {
+  let digitsEnd = index + 1
+  while (digitsEnd < index + 7 && isHexDigit(text.charAt(digitsEnd)))
+    digitsEnd++
+  if (digitsEnd > index + 1) {
+    const code = Number.parseInt(text.slice(index + 1, digitsEnd), 16)
+    const character =
+      code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)
+        ? "�"
+        : String.fromCodePoint(code)
+    if (text.startsWith("\r\n", digitsEnd)) return [character, digitsEnd + 2]
+    return [
+      character,
+      isWhitespaceOfCss(text.charAt(digitsEnd)) ? digitsEnd + 1 : digitsEnd,
+    ]
+  }
+  const next = text.charAt(index + 1)
+  return next === "" || next === "\n" || next === "\r" || next === "\f"
+    ? ["\\", index + 1]
+    : [next, index + 2]
+}
+
+/** The text with each escape of CSS replaced by the character it writes. */
 function decodeCssEscapes(text: string): string {
   let decoded = ""
   let index = 0
@@ -219,26 +439,9 @@ function decodeCssEscapes(text: string): string {
       index++
       continue
     }
-    const next = text.charAt(index + 1)
-    let digitsEnd = index + 1
-    while (digitsEnd < index + 7 && isHexDigit(text.charAt(digitsEnd)))
-      digitsEnd++
-    if (digitsEnd > index + 1) {
-      const code = Number.parseInt(text.slice(index + 1, digitsEnd), 16)
-      decoded +=
-        code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)
-          ? "�"
-          : String.fromCodePoint(code)
-      index = digitsEnd
-      if (text.startsWith("\r\n", index)) index += 2
-      else if (isWhitespaceOfCss(text.charAt(index))) index++
-    } else if (next === "" || next === "\n" || next === "\r" || next === "\f") {
-      decoded += "\\"
-      index++
-    } else {
-      decoded += next
-      index += 2
-    }
+    const [character, end] = readCssEscape(text, index)
+    decoded += character
+    index = end
   }
   return decoded
 }
@@ -251,6 +454,15 @@ function isHexDigit(character: string): boolean {
 /** Whether the character is whitespace in CSS, a line break included. */
 function isWhitespaceOfCss(character: string): boolean {
   return character !== "" && " \t\n\r\f".includes(character)
+}
+
+/** The text without the whitespace of CSS at its ends. */
+function trimWhitespaceOfCss(text: string): string {
+  let start = 0
+  let end = text.length
+  while (start < end && isWhitespaceOfCss(text[start])) start++
+  while (end > start && isWhitespaceOfCss(text[end - 1])) end--
+  return text.slice(start, end)
 }
 
 /**
@@ -420,10 +632,11 @@ export function collapsedRunsAtom(
 
 /**
  * Whether the text at `[start, end)` stays as written: it holds a comment, a
- * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or U+2029, which are characters of the
- * text and mark where a rule of mermaid.js reads the line, or a `<`, which may
- * start an HTML tag that keeps the whitespace (`<pre>`), or the diagram can set
- * `white-space`.
+ * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or
+ * U+2029, which are characters of the text and mark where a rule of mermaid.js
+ * reads the line, or a `<`, which may start an HTML tag that keeps the
+ * whitespace (`<pre>`), or the diagram holds the word `white-space`, or a
+ * style or a setting that spells it reaches the text (see `isReachedBySpelling`).
  */
 export function staysAsWritten(
   source: Source,
@@ -433,7 +646,8 @@ export function staysAsWritten(
   const text = source.text.slice(start, end)
   return (
     text.includes("<") ||
-    canSetWhiteSpace(source) ||
+    holdsWhiteSpaceWord(source) ||
+    isReachedBySpelling(source, start, end) ||
     holdsRemoved(source, start, end) ||
     [...text].some(
       (character) =>
@@ -443,6 +657,32 @@ export function staysAsWritten(
         character === "\u2029",
     ) ||
     findTriviaBetween(source, start, end).length > 0
+  )
+}
+
+/**
+ * Whether a setting or a style spells `white-space` so that it reaches the text
+ * at `[start, end)`: the frontmatter or a directive spells it, which reaches
+ * every text that mermaid.js draws, or a `classDef` of a block diagram does,
+ * which reaches the label of a shape that has its class (see
+ * `findStyledLabels`). A text of an accessibility statement is drawn by none of
+ * them (see `accessibilityTextSlots`). A statement that writes the word itself
+ * needs no reading: the diagram holds the word (see `holdsWhiteSpaceWord`).
+ */
+function isReachedBySpelling(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const spelledInSettings = settingsSpellWhiteSpace(source)
+  const styledLabels = findStyledLabels(source)
+  if (!spelledInSettings && styledLabels.length === 0) return false
+  const { ranges, accessibility } = findTexts(source)
+  const text = findCoveringRange(ranges, start, end)
+  if (text !== undefined && accessibility.has(text[0])) return false
+  return (
+    spelledInSettings ||
+    findCoveringRange(styledLabels, start, end) !== undefined
   )
 }
 
@@ -511,6 +751,11 @@ interface FoundText {
    */
   readonly label?: boolean
   /**
+   * Whether the text is one of an accessibility statement, which no style and
+   * no setting reaches (see `accessibilityTextSlots`).
+   */
+  readonly accessibility?: boolean
+  /**
    * Which of its runs stay although the text is not written as it is: those
    * between its words, so that only the runs at the ends are printed as one
    * space (`"between words"`), or all of them (`"all"`). Without it, each run
@@ -532,6 +777,8 @@ interface Texts {
    * runs of spaces and tabs between words may stay (see `collapseLabelRuns`).
    */
   readonly labels: ReadonlySet<number>
+  /** The starts of the ranges of the texts of the accessibility statements. */
+  readonly accessibility: ReadonlySet<number>
   /** The `keeps` of the texts that keep runs, by the starts of their ranges. */
   readonly keeps: ReadonlyMap<number, "between words" | "all">
 }
@@ -539,9 +786,10 @@ interface Texts {
 const textsOfSource = new WeakMap<Source, Texts>()
 
 /**
- * The texts of the tree that `textSlots`, `blankTextSlots`, `endTextSlots`, and
- * `keptTextSlots` list: of two nested texts, the outer one, and none over
- * several lines, whose lines keep their columns.
+ * The texts of the tree that `textSlots`, `accessibilityTextSlots`,
+ * `blankTextSlots`, `endTextSlots`, and `keptTextSlots` list: of two nested
+ * texts, the outer one, and none over several lines, whose lines keep their
+ * columns.
  */
 function findTexts(source: Source): Texts {
   let texts = textsOfSource.get(source)
@@ -552,8 +800,15 @@ function findTexts(source: Source): Texts {
     const ranges: Range[] = []
     const blanks = new Set<number>()
     const labels = new Set<number>()
+    const accessibility = new Set<number>()
     const keeps = new Map<number, "between words" | "all">()
-    for (const { range, blank, label, keeps: kept } of found) {
+    for (const {
+      range,
+      blank,
+      label,
+      accessibility: isAccessibility,
+      keeps: kept,
+    } of found) {
       if (
         (ranges.length === 0 || range[0] >= ranges[ranges.length - 1][1]) &&
         !source.text.slice(range[0], range[1]).includes("\n")
@@ -561,10 +816,11 @@ function findTexts(source: Source): Texts {
         ranges.push(range)
         if (blank) blanks.add(range[0])
         if (label === true) labels.add(range[0])
+        if (isAccessibility === true) accessibility.add(range[0])
         if (kept !== undefined) keeps.set(range[0], kept)
       }
     }
-    texts = { ranges, blanks, labels, keeps }
+    texts = { ranges, blanks, labels, accessibility, keeps }
     textsOfSource.set(source, texts)
   }
   return texts
@@ -617,9 +873,8 @@ const subgraphFactsOfSource = new WeakMap<Source, SubgraphFacts>()
  * holds whitespace `subGraph0`, `subGraph1`, and so on), and a diagram that
  * names `swimlane`, which is the header of a swimlane diagram and the value of
  * the `layout` setting that draws the lanes of any flowchart; a setting can be
- * written in the frontmatter and in a directive. A setting that writes the value
- * with an escape needs no check here: such a diagram keeps every text (see
- * `canSetWhiteSpace`).
+ * written in the frontmatter and in a directive, and its value with an escape
+ * (see `readSettings`).
  */
 function findSubgraphFacts(source: Source): SubgraphFacts {
   let facts = subgraphFactsOfSource.get(source)
@@ -629,7 +884,9 @@ function findSubgraphFacts(source: Source): SubgraphFacts {
     facts = {
       dataIds,
       generatedId: [...dataIds].some(isGeneratedSubgraphId),
-      swimlane: source.text.toLowerCase().includes("swimlane"),
+      swimlane:
+        source.text.toLowerCase().includes("swimlane") ||
+        readSettings(source).toLowerCase().includes("swimlane"),
     }
     subgraphFactsOfSource.set(source, facts)
   }
@@ -756,6 +1013,7 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
   const { all, ends } = findSlots(source, node)
   const keptFields = keptTextSlots[node.type] ?? []
   const blankFields = blankTextSlots[node.type] ?? []
+  const accessibilityFields = accessibilityTextSlots[node.type] ?? []
   for (const key of visitorKeys[node.type]) {
     const value = (node as unknown as Record<string, unknown>)[key]
     for (const child of Array.isArray(value) ? value : [value]) {
@@ -767,6 +1025,8 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
           blank: false,
           label: item.type === "ArchitectureLabel",
         })
+      else if (accessibilityFields.includes(key))
+        found.push({ range: item.range, blank: false, accessibility: true })
       else if (ends.includes(key))
         found.push({
           range: item.range,

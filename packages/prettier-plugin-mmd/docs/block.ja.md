@@ -597,6 +597,8 @@ mermaid.js は向きの後の空白と、
 を名指しえず、
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を設定しえない限り、空白 1 つにして印字します。
+`white-space` を指定する `classDef` が届く図形のラベルでも、
+連なりを残します (`classDef k white\-space:pre` と `class A k`)。
 `flowchart.htmlLabels: false` では、
 対象にする版の mermaid.js の一部が連なりを描くので、
 空白 1 つにすると図が変わります。
@@ -613,9 +615,14 @@ mermaid.js は向きの後の空白と、
 [fixture: shapes/uppercase-html-labels-runs-collapsed]
 [fixture: shapes/quote-only-escape-runs-collapsed]
 [fixture: shapes/label-backslash-runs-collapsed]
+[fixture: shapes/escaped-classdef-runs-kept]
+[fixture: shapes/escaped-other-shape-classdef-runs-collapsed]
+[fixture: shapes/escaped-unused-classdef-runs-collapsed]
+[fixture: shapes/escaped-composite-classdef-runs-collapsed]
 
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を設定しうる図では、ラベルの端の連なりも書かれたまま残します。
+を設定しうる図と、`classDef` が届くラベルでは、
+ラベルの端の連なりも書かれたまま残します。
 それ以外では、対象にするどの版も端の連なりを描かないので、
 空白 1 つで印字します。
 

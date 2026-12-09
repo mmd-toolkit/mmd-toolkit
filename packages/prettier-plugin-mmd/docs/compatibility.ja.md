@@ -3734,13 +3734,12 @@ mermaid.js がその連なりを描かずにテキストを描く場合に、空
 対象は、すべての図種の `title` と `accDescr` と、
 次の図種が連なりなしで描くテキストです。
 architecture 図のグループとサービスのラベルとアイコンのテキスト、
-象限チャートと radar チャートのラベル、
-下で定義する `htmlLabels` を名指せないブロック図の形のラベル、
-ブロック図のクラス名、下記の例外を除く agentflow 図の flow の題、
-ER 図の属性の型、requirement 図のクラスの並び、
-sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
-C4 図の引数のうち label、technology、type、description、
-Cynefin 図と ishikawa 図のリテラル、packet 図の、
+象限チャートと radar チャートのラベル、下で定義する `htmlLabels` を名指せず、
+`classDef` も届かないブロック図の形のラベル、ブロック図のクラス名、
+下記の例外を除く agentflow 図の flow の題、ER 図の属性の型、
+requirement 図のクラスの並び、sequence 図のテキスト（メッセージ、ノート、
+ブロック、box、`as` の後の説明）、C4 図の引数のうち label、technology、type、
+description、Cynefin 図と ishikawa 図のリテラル、packet 図の、
 位置を 1 つだけ書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
 Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
@@ -3811,59 +3810,188 @@ railroad 図の文字列と特殊シーケンスです。
 - `<` を含むテキスト。
   空白を保つ HTML タグ（`<pre>`）を始めるかもしれないからです。
   `white-space` を設定しうる図の、すべてのテキストも残します。
-  `white-space` を設定しうる図とは、次のいずれかを満たす図です。
-  語を、大文字小文字を問わず、どこかに含む図。
+  図が `white-space` を設定しうるのは、語を、大文字小文字を問わず、
+  どこかに含むときです。
   CSS はプロパティ名の大文字小文字を区別しないからです。
   ディレクティブや、行の規則が無視する `;` が語を分割していても同じです。
   `style` や `classDef` が、それを使ってラベルの連なりを保てるからです。
-  下の表の文のスタイルが、`\` か実体で語を書いている図。
-  または、フロントマターかディレクティブに `\` がある図です。
+  または、フロントマターかディレクティブが、語をエスケープで書いているときです。
+  下で定めます。
+  文のスタイルが語をエスケープで書く場合は別に扱います。
+  block 図のいくつかの図形のラベルにだけ届き（下で定めます）、
+  整形が変えるほかのテキストには届きません。
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept]
   [fixture: pie/title/white-space-property-kept]
   [fixture: pie/title/uppercase-white-space-property-kept]
   [fixture: flowchart/accessibility-lines/white-space-classdef-runs-kept]
+  [fixture: flowchart/label-inner-whitespace/white-space-style-runs-kept]
   [fixture: flowchart/label-inner-whitespace/white-space-split-by-ignored-semicolon-kept]
   [fixture: flowchart/accessibility-lines/white-space-split-by-directive-runs-kept]
   [fixture: flowchart/accessibility-lines/white-space-split-by-ignored-semicolon-runs-kept]
 
+  mermaid.js はフロントマターを YAML、ディレクティブを JSON として読みます。
+  そこでは、エスケープでキーや値のどの文字も書けます（`"white\u002dspace"`）。
+  そのような値が持つスタイルシート（`themeCSS`）は CSS として読み、
+  そこでも `\` が文字を書きます。
+  そこで、フロントマターとディレクティブのテキストは、文字列のエスケープを、
+  それが書く文字に置き換えて読みます（`\n`、`\t`、`\"`、`\\`、桁数をとる `\x`、
+  `\u`、`\U`、そのほかの JSON と YAML のエスケープ）。
+  そのあとで、CSS のエスケープも同じように置き換えて読みます。
+  文字列の中で何も書かない `\` は、
+  CSS に任せて残します（YAML の単一引用符のスカラーには、
+  エスケープがありません）。
+  書かれたままのフロントマターは、CSS のエスケープだけでも読みます。
+  YAML のブロックスカラーは文字列ではないからです。
+  これらの読み方のどれかが語を含むとき、図は語を書いています。
+  `white\u002dspace`、`white\x2dspace`、`white\U0000002dspace`、
+  `white\\-space`、`w\\68 ite-space`、
+  フロントマターのブロックスカラーや単一引用符のスカラーの中の `white\-space`
+  は、語を書いています。
+  引用符の前の `\`（`it\'s`、`\"Courier New\"`）は、引用符を書くか、
+  エスケープにならないか、`\` のまま残るかのどれかです。
+  ほかの文字を書く `\`（`\u0041`、`\t`、`themeCSS` を書く `\u0074hemeCSS`）は、
+  語の文字ではありません。
+  したがって、どれも語を書いていません。
+  ラベルに連なりがあるときと空白 1 つのときで、
+  対象にするどの版でも図は同じでした。
+  フロントマターかディレクティブが語を書く図は、
+  アクセシビリティのテキストを除く、描くすべてのテキストの連なりを残します。
+  次の次の段落が言うとおりです。
+  mermaid.js の実体（`#45;`）は、
+  フロントマターでもディレクティブでも読みません。
+
+  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-directive-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-initialize-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-frontmatter-runs-kept]
+  [fixture: block/shapes/escaped-json-and-css-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-css-code-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-block-scalar-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-long-unicode-frontmatter-runs-kept]
+  [fixture: block/shapes/escaped-single-quoted-theme-css-runs-kept]
+  [fixture: requirement/fields/string-value-tabs-escaped-white-space-kept]
+  [fixture: gantt/task-data/colon-touching-name-escaped-white-space-kept]
+  [fixture: block/shapes/escaped-frontmatter-title-runs-collapsed]
+  [fixture: block/shapes/escaped-initialize-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-inline-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-key-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-other-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-unclosed-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-apostrophe-frontmatter-runs-collapsed]
+  [fixture: block/shapes/quote-only-escape-runs-collapsed]
+  [fixture: block/shapes/frontmatter-entity-runs-collapsed]
+  [fixture: block/shapes/entity-in-directive-with-classdef-runs-collapsed]
+  [fixture: block/shapes/entity-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/entity-frontmatter-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-letter-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-tab-frontmatter-runs-collapsed]
+  [fixture: block/shapes/escaped-theme-css-key-runs-collapsed]
+
+  アクセシビリティのテキストである `accDescr` の連なりは、
+  どのスタイルも設定も保ちません。
+  `desc` 要素で、ブラウザーは図のアクセシブルな説明をそこから、
+  図の CSS に関係なく、連なりをつぶして計算するからです。
+  テーマ CSS `* { white-space: pre !important }` を、語のままと、
+  エスケープで書いた場合の両方で、flowchart と sequence 図の説明は、
+  `A  b` でも `A b` でも 10.9.8、11.7.0、11.17.2、12.0.0、
+  12.3.0 で `A b` でした。
+  そのため `accDescr` は、フロントマター、ディレクティブ、
+  スタイルが語をエスケープで書く図では、空白 1 つで印字します。
+  図が語そのものを含むときは別で、最初の段落が言うとおり、
+  すべてのテキストを残します。
+
+  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-description-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-second-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-before-statement-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-after-statement-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-split-by-directive-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-linkstyle-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-default-linkstyle-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-classdef-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-classdef-trailing-comment-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/escaped-classdef-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/escaped-style-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-and-style-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/linkstyle-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-and-classdef-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-and-linkstyle-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-and-escape-on-other-lines-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-name-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-in-comment-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
+
   文のスタイルは、mermaid.js が文の名前の後ろから読む部分で、
   コメントとディレクティブを含みません。
-  スタイルシートがそこから読むテキストに語があるとき、
-  スタイルは語を書いています。
-  そのテキストは、スタイルの CSS エスケープを、
-  それが書く文字に置き換えたものです（16 進数字 1〜6 桁とその後ろの空白 1 つか、
+  スタイルがプロパティ `white-space` か `white-space-collapse`
+  （テキストの連なりを保つ 2 つ）を名指すのは、
+  `\` でエスケープされていない最初の `:` より前のテキストが、
+  コメントと両端の空白を除き、CSS エスケープを、
+  それが書く文字に置き換えたあとで、
+  大文字小文字を問わず 2 つのどちらかになるときです（16 進数字 1〜6 桁（`0`〜`9`
+  と、大文字小文字を問わない `a`〜`f`）とその後ろの空白 1 つか、
   `\` の後ろのそれ以外の 1 文字）。
-  block 図と state 図の `classDef` では、先に実体（`#`、
-  文字の 10 進数字か `bsol`、`;`）を文字に置き換えます。
-  語は、その結果から、大文字小文字を問わず探します。
+  block 図の `classDef` では、先に実体（`#`、文字の 10 進数字か `bsol`、
+  `;`）を、それが書く文字に置き換えます。
   `white\-space`、`WHITE\-SPACE`、`w\hite-space`、`\77hite-space`、
   `\0057 hite-space`、`\000077hite-space`、
-  `\77` の後ろにタブを置いて `hite-space` を続けた形は語を書いています。
-  block 図と state 図の `classDef` では、`white#45;space`、`#119;hite-space`、
-  `white#92;-space`、`white#bsol;-space` も語を書いています。
+  `\77` の後ろにタブを置いて `hite-space` を続けた形、`white\2dspace`、
+  `white\2Dspace`、`white\-space-collapse`、`/* x */white\-space`、
+  コロンの前に空白を置いた `white\-space `、スタイルの先頭に空白を置いた同じ形、
+  `classDef` の 2 つ目のスタイル（`fill:red,white\-space:pre`）は、
+  プロパティを名指しています。
+  `white#45;space`、`#119;hite-space`、`white#92;-space`、
+  `white#bsol;-space` も同じです。
   `stroke\-width`、`fill:red\,x`、`fill:red\ ,stroke:blue`、`fill:red\\`、
   `fill:red\31 ,stroke:blue`、`w\xhite-space`、
+  `whit\e-space` と `white-spac\e`（エスケープは 16 進の文字 `e` を取り、
+  U+000E を書きます）、
+  `\77` の後ろにノーブレークスペースを置いて `hite-space`
+  を続けた形（ノーブレークスペースは CSS の空白ではないので、
+  エスケープを終えません）、
   `\0000077hite-space`（エスケープは 7 桁のうち 6 桁を取ります）、
   `\77  hite-space`（エスケープは 2 つの空白のうち 1 つを取ります）、
   `font-family:\'Courier\'`、スタイルの末尾の `\`、ほかの文字の実体（`#46;`、
-  `#hyphen;`）、`;` のない実体、スタイルを閉じる色の数（`fill:#333;`）は、
-  語を書いていません。
+  `#hyphen;`）、`;` のない実体、スタイルを閉じる色の数（`fill:#333;`）、
+  語で始まるほかのプロパティ（`white\-space-x`）、
+  値の中の語（`font-family:white\-space`）、
+  `;` の後ろの宣言（`fill:red;white\-space:pre`）、
+  エスケープが書くコロン（`white\-space\3a pre:pre`）は、
+  プロパティを名指していません。
   ラベルに連なりがあるときと空白 1 つのときで、
   対象にするどの版でも図は同じでした。
   スタイルの中のディレクティブは読まれないので、
-  `white\%%{init: {}}%%-space` は語を書いています。
-  agentflow 図は、スタイルの後ろの `%%` をコメントとして読むので、
-  その後ろの語はスタイルにありません。
+  `white\%%{init: {}}%%-space` はプロパティを名指しています。
+  block 図では、そのクラスを持つ図形のラベルは、
+  `\` で語を書くと対象にするすべての版で、実体で書くと 11.7.0 だけで、
+  連なりがあるときと空白 1 つのときで図が異なりました。
+  連なりは、11.7.0 が対象にする版なので、どちらの書き方でも残します。
 
   [fixture: block/shapes/escaped-classdef-runs-kept]
   [fixture: block/shapes/escaped-uppercase-classdef-runs-kept]
   [fixture: block/shapes/escaped-letter-classdef-runs-kept]
   [fixture: block/shapes/escaped-code-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-letter-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-upper-letter-classdef-runs-kept]
   [fixture: block/shapes/escaped-code-with-terminator-classdef-runs-kept]
   [fixture: block/shapes/escaped-code-six-digits-classdef-runs-kept]
   [fixture: block/shapes/escaped-code-tab-terminator-classdef-runs-kept]
-  [fixture: flowchart/accessibility-lines/escaped-classdef-split-by-directive-runs-kept]
+  [fixture: block/shapes/escaped-collapse-classdef-runs-kept]
+  [fixture: block/shapes/escaped-space-before-colon-classdef-runs-kept]
+  [fixture: block/shapes/escaped-comment-classdef-runs-kept]
+  [fixture: block/shapes/escaped-leading-spaces-classdef-runs-kept]
+  [fixture: block/shapes/escaped-second-style-classdef-runs-kept]
+  [fixture: block/shapes/escaped-directive-in-name-classdef-runs-kept]
   [fixture: block/shapes/entity-classdef-runs-kept]
   [fixture: block/shapes/entity-letter-classdef-runs-kept]
   [fixture: block/shapes/entity-uppercase-classdef-runs-kept]
@@ -3880,31 +4008,87 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/escaped-apostrophe-classdef-runs-collapsed]
   [fixture: block/shapes/escaped-code-seven-digits-classdef-runs-collapsed]
   [fixture: block/shapes/escaped-code-two-whitespaces-classdef-runs-collapsed]
-  [fixture: agentflow/accessibility/escaped-classdef-trailing-comment-runs-collapsed]
   [fixture: block/shapes/entity-other-character-runs-collapsed]
   [fixture: block/shapes/entity-named-other-character-runs-collapsed]
   [fixture: block/shapes/entity-without-semicolon-runs-collapsed]
   [fixture: block/shapes/entity-hex-color-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/escaped-width-classdef-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/escaped-width-linkstyle-runs-collapsed]
-  [fixture: class/whitespace-between-tokens/escaped-width-style-runs-collapsed]
+  [fixture: block/shapes/escaped-other-property-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-value-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-semicolon-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-colon-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-letter-in-word-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-letter-at-end-classdef-runs-collapsed]
+  [test: a no-break space after the code of an escape in the property of a block classDef]
 
-  次の表は、語を書くスタイルを持ちうる文ごとに、図が異なる版を挙げます。
-  ラベルに連なりがあるときと空白 1 つのときの図を、
-  その版が選べるすべての配置で描いて比べました。
-  `\` の列は語を `\` で書く場合を、実体の列は実体で書く場合を表します。
-  「同じ」は、対象にするすべての版で図が同じことを、「拒否」は、
-  その文で mermaid.js がその書き方を拒否することを表します。
+  block 図の `classDef` は、そのクラスを持つ図形のラベルに届き、
+  整形が変えるほかのテキストには届きません。
+  図形がそのクラスを持つのは、`class` 文が図形の id と、
+  id の後ろの語の中のそのクラス名を挙げているときです（`class A k m`
+  が挙げるのは `k` と `m`）。
+  文はどこにあってもよく、`classDef` より前でも、
+  間にディレクティブやコメント行があっても同じです。
+  または、そのクラスが `default` のときで、すべての図形がそれを持ちます。
+  id は `,` で区切ります。
+  id の末尾の空白はその一部ではなく、先頭の空白は一部なので、
+  `class A, B k` が挙げるのは `A` と ` B` です。
+  クラス名は書かれた大文字小文字のまま比べます。
+  また、同じクラスの 2 つ目の `classDef` が、
+  2 つのプロパティのどちらも名指さなくても、1 つ目を取り消しません。
+  ほかの図形のラベル、そのクラスを持つ composite ブロックの中の図形のラベル、
+  どの `class` 文も `default` も届かない `classDef`、`style` 文は、数えません。
+  ラベルに連なりがあるときと空白 1 つのときで、
+  対象にするどの版でも図は同じでした。
 
-  | 文                                       | `\`                             | 実体   | fixture                                                                                                                                                                                                                                                                                                                                                                                                                         |
-  | ---------------------------------------- | ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | flowchart の `classDef`                  | 対象にするすべての版            | 同じ   | [fixture: flowchart/accessibility-lines/escaped-classdef-runs-kept] [fixture: flowchart/accessibility-lines/escaped-classdef-second-style-runs-kept] [fixture: flowchart/accessibility-lines/escaped-classdef-before-statement-by-semicolon-runs-kept] [fixture: flowchart/accessibility-lines/escaped-classdef-after-statement-by-semicolon-runs-kept] [fixture: flowchart/accessibility-lines/entity-classdef-runs-collapsed] |
-  | flowchart の `linkStyle`（`default` も） | 11.7.0                          | 拒否   | [fixture: flowchart/accessibility-lines/escaped-linkstyle-runs-kept] [fixture: flowchart/accessibility-lines/escaped-default-linkstyle-runs-kept]                                                                                                                                                                                                                                                                               |
-  | agentflow 図の `classDef`                | 対象にするすべての版            | 同じ   | [fixture: agentflow/accessibility/escaped-classdef-runs-kept] [fixture: agentflow/accessibility/entity-classdef-runs-collapsed]                                                                                                                                                                                                                                                                                                 |
-  | class 図の `classDef`                    | 11.7.0、11.17.2、12.0.0、12.3.0 | 同じ   | [fixture: class/whitespace-between-tokens/escaped-classdef-runs-kept] [fixture: class/whitespace-between-tokens/entity-classdef-runs-collapsed]                                                                                                                                                                                                                                                                                 |
-  | class 図の `style`                       | 11.7.0、11.17.2、12.0.0、12.3.0 | 同じ   | [fixture: class/whitespace-between-tokens/escaped-style-runs-kept] [fixture: class/whitespace-between-tokens/entity-style-runs-collapsed]                                                                                                                                                                                                                                                                                       |
-  | state 図の `classDef`                    | 対象にするすべての版            | 11.7.0 | [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-kept] [fixture: state/whitespace-between-tokens/entity-classdef-runs-kept]                                                                                                                                                                                                                                                                             |
-  | block 図の `classDef`                    | 対象にするすべての版            | 11.7.0 | [fixture: block/shapes/escaped-classdef-runs-kept] [fixture: block/shapes/entity-classdef-runs-kept]                                                                                                                                                                                                                                                                                                                            |
+  [fixture: block/shapes/escaped-classdef-runs-kept]
+  [fixture: block/shapes/escaped-default-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-list-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-before-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-two-words-classdef-runs-kept]
+  [fixture: block/shapes/escaped-redefined-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-directive-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-comment-line-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-space-before-id-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-other-shape-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-composite-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-unused-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-class-name-case-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-style-runs-collapsed]
+  [fixture: block/shapes/entity-style-runs-collapsed]
+
+  次の表は、語を書く文ごとに、その図種で整形が変えるテキストと、
+  文がそれに届くかどうかを挙げます。
+  それぞれの文を、スタイルに `white\-space` と `white#45;space` を、
+  mermaid.js が受け入れる限り書いて描きました。
+  あわせて、整形が変えるそれぞれのテキストを、
+  連なりがあるときと空白 1 つのときで、その図種で対象にするすべての版と、
+  その版が選べるすべての配置で描きました。
+  「届かない」は、そのすべてで図が同じだったことを表します。
+
+  | 文                                                                   | 整形が変えるテキスト                         | 届くか                       | fixture                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+  | -------------------------------------------------------------------- | -------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | block 図の `classDef`                                                | 図形のラベルの連なり                         | そのクラスを持つ図形のラベル | [fixture: block/shapes/escaped-classdef-runs-kept] [fixture: block/shapes/escaped-other-shape-classdef-runs-collapsed]                                                                                                                                                                                                                                                                                                                                                                      |
+  | block 図の `style`                                                   | 図形のラベルの連なり                         | 届かない                     | [fixture: block/shapes/escaped-style-runs-collapsed] [fixture: block/shapes/entity-style-runs-collapsed]                                                                                                                                                                                                                                                                                                                                                                                    |
+  | flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default`   | subgraph のタイトルの両端の連なり            | 届かない                     | [fixture: flowchart/subgraph-header/escaped-classdef-title-end-runs-collapsed] [fixture: flowchart/subgraph-header/escaped-style-title-end-runs-collapsed] [fixture: flowchart/subgraph-header/escaped-linkstyle-title-end-runs-collapsed] [fixture: flowchart/subgraph-header/escaped-default-linkstyle-title-end-runs-collapsed] [fixture: flowchart/subgraph-header/entity-classdef-title-end-runs-collapsed] [fixture: flowchart/subgraph-header/entity-style-title-end-runs-collapsed] |
+  | agentflow 図の `classDef`、`style`、`linkStyle`、`linkStyle default` | flow のタイトルの連なり                      | 届かない                     | [fixture: agentflow/containers/escaped-classdef-flow-title-runs-collapsed] [fixture: agentflow/containers/escaped-style-flow-title-runs-collapsed] [fixture: agentflow/containers/escaped-linkstyle-flow-title-runs-collapsed] [fixture: agentflow/containers/escaped-default-linkstyle-flow-title-runs-collapsed] [fixture: agentflow/containers/entity-classdef-flow-title-runs-collapsed] [fixture: agentflow/containers/entity-style-flow-title-runs-collapsed]                         |
+  | class 図の `classDef` と `style`                                     | メンバー名の両端の連なり                     | 届かない                     | [fixture: class/member-lines/escaped-classdef-member-runs-collapsed] [fixture: class/member-lines/escaped-style-member-runs-collapsed] [fixture: class/member-lines/entity-classdef-member-runs-collapsed] [fixture: class/member-lines/entity-style-member-runs-collapsed]                                                                                                                                                                                                                 |
+  | state 図の `classDef` と `style`                                     | なし                                         | 届かない                     | [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed] [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed] [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed] [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]                                                                                                                                                                       |
+  | ER 図の `classDef` と `style`                                        | 属性の型の連なり                             | 届かない                     | [fixture: er/attribute-spacing/entity-classdef-type-runs-collapsed] [fixture: er/attribute-spacing/entity-style-type-runs-collapsed] [fixture: er/whitespace-between-tokens/entity-classdef-runs-collapsed] [fixture: er/whitespace-between-tokens/entity-style-runs-collapsed]                                                                                                                                                                                                             |
+  | requirement 図の `classDef` と `style`                               | 描かれるものはなし（クラスの一覧は属性です） | 届かない                     | [fixture: requirement/accessibility-statements/entity-classdef-runs-collapsed] [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]                                                                                                                                                                                                                                                                                                                                  |
+  | treemap の `classDef`                                                | 節と葉の名前の連なり                         | 届かない                     | [fixture: treemap/names/escaped-classdef-runs-collapsed] [fixture: treemap/names/entity-classdef-runs-collapsed]                                                                                                                                                                                                                                                                                                                                                                            |
+
+  それぞれの文は、語をそのまま書いたときも、対照として描きました。
+  同じ種類のテキストの、語と語の間の連なり（flowchart のノード、
+  flow のタイトル、class のメンバー、treemap の名前、
+  ER 図の属性の型）では描画が変わり、
+  そのようなタイトルや名前の両端の連なりでは変わりませんでした。
+  したがって、「届かない」は、
+  mermaid.js が無視した文から来たものではありません。
+
+  [fixture: flowchart/accessibility-lines/white-space-classdef-runs-kept]
+  [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
+  [fixture: class/member-lines/white-space-classdef-member-runs-kept]
+  [fixture: treemap/names/white-space-classdef-runs-kept]
+  [fixture: er/attribute-spacing/white-space-classdef-type-runs-kept]
 
   10.9.8 は class 図の `classDef` を拒否し、
   class 図の `style` は同じに描きます。
@@ -3913,94 +4097,70 @@ railroad 図の文字列と特殊シーケンスです。
   実体の `;` が文を終えるからです。
   別のスタイルの後ろでは、実体を受け入れて `;` なしで読み（`white#45space`）、
   同じに描きます。
-
-  flowchart、agentflow 図、block 図、state 図の `style`、
-  agentflow 図の `linkStyle` と `linkStyle default`、
-  ER 図と requirement 図の `style` と `classDef`、
-  treemap の `classDef` は数えません。
-  どれも、mermaid.js が受け入れる限り、
-  スタイルに `white\-space` と `white#45;space` を書いて描き、
-  ラベルに連なりがあるときと空白 1 つのときで、
-  対象にするどの版でも図は同じでした。
   ER 図と requirement 図は、スタイルの `\` を拒否します。
   requirement 図は、実体を別のスタイルの後ろでだけ受け入れます。
   use case 図、Venn 図、quadrant 図は、
   スタイルで語を `\` や実体で書くことを拒否するので、書き方がありません。
+  quadrant 図は `radius`、`color`、`stroke-color`、
+  `stroke-width` のほかのスタイルを取らないので、
+  語をそのまま書いても拒否します。
 
   [fixture: flowchart/accessibility-lines/escaped-style-runs-collapsed]
   [fixture: flowchart/accessibility-lines/entity-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/entity-classdef-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-width-classdef-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-width-linkstyle-runs-collapsed]
   [fixture: agentflow/accessibility/escaped-style-runs-collapsed]
   [fixture: agentflow/accessibility/entity-style-runs-collapsed]
+  [fixture: agentflow/accessibility/entity-classdef-runs-collapsed]
   [fixture: agentflow/accessibility/escaped-linkstyle-runs-collapsed]
   [fixture: agentflow/accessibility/escaped-default-linkstyle-runs-collapsed]
-  [fixture: block/shapes/escaped-style-runs-collapsed]
-  [fixture: block/shapes/entity-style-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
-  [fixture: er/whitespace-between-tokens/entity-style-runs-collapsed]
-  [fixture: er/whitespace-between-tokens/entity-classdef-runs-collapsed]
-  [fixture: requirement/accessibility-statements/entity-classdef-runs-collapsed]
-  [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]
-  [fixture: treemap/names/escaped-classdef-runs-collapsed]
-  [fixture: treemap/names/entity-classdef-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/escaped-width-style-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/entity-style-runs-collapsed]
+  [corpus fixture: flowchart/db-white-space-entity-second-classdef]
+  [corpus fixture: flowchart/db-white-space-entity-second-style]
+  [corpus fixture: flowchart/gram-white-space-entity-classdef]
+  [corpus fixture: flowchart/gram-white-space-entity-default-linkstyle]
+  [corpus fixture: flowchart/gram-white-space-entity-linkstyle]
+  [corpus fixture: flowchart/gram-white-space-entity-style]
+  [corpus fixture: agentflow/db-white-space-entity-second-classdef]
+  [corpus fixture: agentflow/db-white-space-entity-second-style]
+  [corpus fixture: agentflow/gram-white-space-entity-classdef]
+  [corpus fixture: agentflow/gram-white-space-entity-default-linkstyle]
+  [corpus fixture: agentflow/gram-white-space-entity-linkstyle]
+  [corpus fixture: agentflow/gram-white-space-entity-style]
+  [corpus fixture: er/gram-white-space-backslash-classdef]
+  [corpus fixture: er/gram-white-space-backslash-style]
+  [corpus fixture: requirement/db-white-space-entity-second-classdef]
+  [corpus fixture: requirement/db-white-space-entity-second-style]
+  [corpus fixture: requirement/gram-white-space-backslash-classdef]
+  [corpus fixture: requirement/gram-white-space-backslash-style]
+  [corpus fixture: requirement/gram-white-space-entity-classdef]
+  [corpus fixture: requirement/gram-white-space-entity-style]
+  [corpus fixture: usecase/gram-white-space-backslash-classdef]
+  [corpus fixture: usecase/gram-white-space-backslash-style]
+  [corpus fixture: usecase/gram-white-space-entity-classdef]
+  [corpus fixture: usecase/gram-white-space-entity-style]
+  [corpus fixture: quadrant/db-white-space-classdef]
+  [corpus fixture: quadrant/gram-white-space-backslash-classdef]
+  [corpus fixture: quadrant/gram-white-space-entity-classdef]
   [corpus fixture: venn/gram-grid-backslash-style-key]
   [corpus fixture: venn/gram-grid-entity-style-key]
 
-  これら以外は数えません。
-  ラベル、コメント、ディレクティブの中の `\` や実体は、
-  スタイルとして数えません。
-  mermaid.js はコメントとディレクティブの中に文を読まず、
-  ラベルはスタイルではないからです。
-  クラス名の中の `\` も数えません。
-  クラス名に `\` を受け入れるのは flowchart と agentflow
-  図だけで（数える図のどれも、そこでは実体を受け入れません）、
-  名前はスタイルではないからです。
-  整形は `;` でつないだ文を別々の行に印字し、文の間で内容を移しません。
-  したがって、文は書かれたときも印字したときも同じに判断され、
-  ほかのテキストがどこにあっても変わりません。
-  フロントマターは、最後の条件が言うときだけ数えます。
+  ラベルやコメントの中の `\` や実体は、スタイルとして数えません。
+  mermaid.js はコメントに文を読まず、ラベルはスタイルではないからです。
+  語をそのまま書いたときは、この項目の最初の段落が言うとおり、
+  どこにあっても数えます。
 
-  [fixture: flowchart/accessibility-lines/style-and-escape-joined-by-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/escape-and-style-joined-by-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/classdef-and-escape-joined-by-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/linkstyle-and-escape-joined-by-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/escape-and-classdef-joined-by-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/escape-and-linkstyle-joined-by-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/style-and-escape-on-other-lines-runs-collapsed]
-  [fixture: sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/escaped-classdef-name-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/escaped-classdef-in-comment-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
-  [fixture: flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
   [fixture: block/shapes/label-backslash-runs-collapsed]
   [fixture: block/shapes/label-spelled-with-backslash-runs-collapsed]
   [fixture: block/shapes/label-spelled-with-entity-runs-collapsed]
   [fixture: block/shapes/entity-in-label-runs-collapsed]
   [fixture: block/shapes/entity-in-label-with-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-classdef-in-label-runs-collapsed]
   [fixture: block/shapes/entity-in-comment-with-classdef-runs-collapsed]
-  [fixture: block/shapes/entity-in-directive-with-classdef-runs-collapsed]
-  [fixture: block/shapes/frontmatter-entity-runs-collapsed]
-
-  mermaid.js はフロントマターを YAML、ディレクティブを JSON として読み、
-  そこでは `\` でキーや値のどの文字も書けるので（`"white\u002dspace"`）、
-  テキストから設定が分かりません。
-  引用符の直前の `\` は数えません。
-  それは、引用符を書くか、エスケープにならないか、`\` のまま残るかのどれかで、
-  どれもキーや値に、設定が名指す文字（英字やハイフン）を書けないからです。
-
-  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
-  [fixture: block/shapes/escaped-key-directive-runs-kept]
-  [fixture: block/shapes/escaped-frontmatter-runs-kept]
-  [fixture: block/shapes/escaped-frontmatter-title-runs-kept]
-  [fixture: block/shapes/escaped-initialize-directive-runs-kept]
-  [fixture: block/shapes/escaped-other-directive-runs-kept]
-  [fixture: block/shapes/escaped-unclosed-directive-runs-kept]
-  [fixture: block/shapes/escaped-inline-directive-runs-kept]
-  [fixture: block/shapes/escaped-apostrophe-frontmatter-runs-collapsed]
-  [fixture: block/shapes/quote-only-escape-runs-collapsed]
+  [fixture: block/shapes/escaped-classdef-in-comment-runs-collapsed]
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、
@@ -4077,7 +4237,9 @@ railroad 図の文字列と特殊シーケンスです。
   12.3.0 が長い題の連なりを描きます。
   題の端の連なりは、その設定でも、対象にするどの版も空白 1 つと同じに描くので、
   空白 1 つで印字します。
-  Markdown の題、データブロックがある subgraph の題、`swimlane` と書く図や、
+  Markdown の題、データブロックがある subgraph の題、
+  `swimlane` と書く図（設定の中でエスケープを使った `swim\u006cane`
+  も含みます）や、
   [`white-space`](#同じに描かれるテキスト中の空白の連なり)
   を設定しうる図のすべての題は、書かれたまま残します。
 
@@ -4102,14 +4264,16 @@ railroad 図の文字列と特殊シーケンスです。
 
 - `htmlLabels` を名指しうるブロック図の形のラベルの、語の間の連なり。
   `htmlLabels` を名指しうる図とは、mermaid.js が読むのと同じ大文字小文字で、
-  テキストのどこかにそのキーがある図か、フロントマターかディレクティブに、
-  上で定義した、キーを書ける `\` がある図です（`"html\u004cabels"`）。
+  テキストのどこかにそのキーがある図か、フロントマターかディレクティブが、
+  文字列のエスケープでキーを書いている図です（`"html\u004cabels"`）。
+  読み方は上で定義したとおりです。
   `flowchart.htmlLabels: false` では、10.9.8 と 11.7.0 が、
   composite block の中でも、短いラベルと長いラベルの連なりを描きます。
   設定は `%%{init: ...}%%`、`%%{initialize: ...}%%`、
   フロントマターの `config:` で描きました。
   最上位の `htmlLabels: false` は、どの結果も変えませんでした。
-  [`white-space`](#同じに描かれるテキスト中の空白の連なり) を設定しうる図では、
+  [`white-space`](#同じに描かれるテキスト中の空白の連なり) を設定しうる図と、
+  `classDef` が届くラベルでは、
   そのようなラベルの端の連なりも書かれたまま残します。
   それ以外では、対象にするどの版も端の連なりを描かないので、
   空白 1 つで印字します。
@@ -4122,7 +4286,6 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/escaped-html-labels-directive-runs-kept]
   [fixture: block/shapes/escaped-html-labels-frontmatter-runs-kept]
   [fixture: block/shapes/uppercase-html-labels-runs-collapsed]
-  [fixture: block/shapes/escaped-frontmatter-runs-kept]
 
   図のテキストの外の設定は読みません。
 
@@ -4145,7 +4308,8 @@ railroad 図の文字列と特殊シーケンスです。
   （[`labelHelper`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/shapes/util.ts#L89-L104)、
   [`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1794-L1815)）。
   図がレーンを描く場合は、
-  フロントマターとディレクティブに書ける設定 `layout: swimlane` で、
+  フロントマターとディレクティブに書ける設定
+  `layout: swimlane`（エスケープで書いた `swim\u006cane` も含みます）で、
   すべてのグループの形がレーンになり、`swimlane` が幅つきで描きます。
   （[すべてのグループの形をレーンにする](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/swimlanes/helpers.ts#L174)、
   [`swimlane`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters/swimlane.js#L50-L55)）。
@@ -4167,7 +4331,8 @@ railroad 図の文字列と特殊シーケンスです。
   Markdown 文字列ではバッククォートの間の文字です。
   `subGraph0` のような生成された id
   にブロックが書かれた場合も題を書かれたままにし、
-  図のどこかに `swimlane` と書く場合は、すべての題を書かれたままにします。
+  図のどこかに `swimlane` と書く場合は、設定の中でエスケープを使ったときも、
+  すべての題を書かれたままにします。
   mermaid.js を使う側の設定は、テキストの外にあるので読みません。
 
   [fixture: agentflow/containers/flow-title-runs-collapsed]
@@ -4999,9 +5164,9 @@ flowchart の subgraph の題、ほかの文が参照する名前は一覧に含
 class のメンバーと subgraph の題で、フォーマッターが変える端の連なりは、
 12.3.0 の Db に残りません。
 ブロック図のラベルは、
-`htmlLabels` を名指しうる図でも `white-space`
-を設定しうる図でもなければ連なりを詰めるので、一覧に残します。
-どちらも上で定義したとおりです。
+`htmlLabels` を名指しうる図でも `white-space` を設定しうる図でもなく、
+`classDef` が届くラベルでもなければ連なりを詰めるので、一覧に残します。
+どれも上で定義したとおりです。
 それらを満たす図が語の間の連なりを残すことは、
 出力全体を比べる fixture が確かめます。
 固定している mermaid.js の版を上げるときは、それぞれの種類の両方のテキストを、

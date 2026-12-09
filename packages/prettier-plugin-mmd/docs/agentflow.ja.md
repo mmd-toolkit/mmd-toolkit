@@ -178,8 +178,9 @@ flow のタイトルの中の空白とタブの連なりは、空白 1 つにし
 ただし、Markdown 文字列、データブロックがある flow（`F@{ view: "collapsed" }`。
 文字列で名前を書く flow の id は、引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
-`flow "F"` と `flow " F "` の id は `F`）、`swimlane` を書く図では、
-mermaid.js がタイトルを折り返すので、書かれたまま残します。
+`flow "F"` と `flow " F "` の id は `F`）、
+`swimlane` を書く図（設定の中でエスケープを使った `swim\u006cane`
+も含みます）では、mermaid.js がタイトルを折り返すので、書かれたまま残します。
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を設定しうる図も、すべてのタイトルを書かれたまま残します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。

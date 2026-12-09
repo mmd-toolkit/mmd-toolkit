@@ -135,6 +135,15 @@ Contents:
 - `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`: the
   example was written as `white\u002dspace` through a tool parameter, which
   turned it into a hyphen.
+- "The frontmatter counts only as the last clause says", beside the clause that
+  makes the word `white-space` itself count wherever it stands, in a comment, in
+  a label, and in the title of the frontmatter. A sentence that names one place
+  as the only one is false where another clause counts it too.
+- A keep given to every text of a diagram because one of its statements (a
+  `classDef`, a `linkStyle`) spells a property. The statement reaches some texts
+  only: the label of a shape of a block diagram that has its class, and no text
+  that formatting collapses in the other diagram types. The sentence names, for
+  each statement, the text it reaches, in a table.
 
 ## 3. How a sentence is backed
 
@@ -255,6 +264,37 @@ Contents:
 - A fixture of one sentence (a `\` in a label does not count) cited in the
   paragraph of citations of the next sentence (the frontmatter and the
   directives), so that the sentence it shows had no citation.
+
+- A "no" (a statement keeps no run) backed by a pair in which the statement was
+  not shown to act: the `white\-space` of a flowchart `style` was drawn the same
+  with any text of a subgraph title, where the plain `white-space` changed the
+  runs between its words in 11.7.0 and later. The control is the statement
+  written plainly, drawn beside it, which changes the runs between the words of
+  a text of the same kind (a node of a flowchart, the title of a flow, a member
+  of a class, a name of a treemap, the type of an ER attribute).
+- An `accDescr` or an `accTitle` used to probe whether a style or a setting
+  keeps runs. The browser computes the description of the figure from the
+  `<desc>` with the runs collapsed whatever CSS the figure has (`A b` for `A  b`
+  and for `A b` under `* { white-space: pre !important }` in 10.9.8, 11.7.0,
+  11.17.2, 12.0.0, and 12.3.0), so the probe shows nothing about a style, and
+  the keeps that it seemed to support reached texts that no style reaches.
+- A sentence that names the escapes `\u0041`, `\t`, and `\u0074hemeCSS` as not
+  spelling the word, with no fixture for each of them.
+- A condition widened one input at a time, from the diagram to the statement to
+  the value, each time with a new sentence. The unit is decided first, from the
+  texts that each statement reaches, and the cases are listed from that unit.
+- A sentence that says a diagram type rejects a spelling (an ER diagram rejects
+  a `\` in its styles, a use case diagram rejects an entity) and cites only
+  formatting fixtures. The rejection of each input is a record of the corpus,
+  taken from the pinned mermaid.js, and is cited as `[corpus fixture: …]`; a
+  result that was only run once for the work is no record.
+- A sentence that defines which characters an escape takes (one to six
+  hexadecimal digits, then one whitespace) with fixtures for digits alone. The
+  letters `a` to `f` (`white\2dspace`), a letter that is no code of the word
+  (`whit\e-space`), and a character beside the class that is not in it (a
+  no-break space after `\77`) are cases of the same sentence. A character that
+  no fixture file may hold is written as an escape in a test, and the document
+  cites the test as `[test: …]`.
 
 ## 4. Reviewing a change of these documents
 

@@ -165,7 +165,8 @@ in a markdown string, in a flow with a data block (`F@{ view: "collapsed" }`;
 the id of a flow named by a string is the text between the quotes, without the
 whitespace at its ends, and for a markdown string the text between its
 backquotes: `flow "F"` and `flow " F "` have the id `F`), and in a diagram that
-names `swimlane`, where mermaid.js wraps the title. A diagram that
+names `swimlane`, also with an escape in a setting (`swim\u006cane`), where
+mermaid.js wraps the title. A diagram that
 [can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 also keeps every title as written (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).

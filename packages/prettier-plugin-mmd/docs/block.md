@@ -554,9 +554,11 @@ written with the line breaks inside it; a run of spaces and tabs inside it is
 printed as one space, except where the diagram
 [can name `htmlLabels`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 or
-[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
-With `flowchart.htmlLabels: false`, some of the versions of mermaid.js that
-count draw the runs between the words, so collapsing them changes the drawing.
+[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+and in the label of a shape that a `classDef` with that property reaches
+(`classDef k white\-space:pre` and `class A k`). With
+`flowchart.htmlLabels: false`, some of the versions of mermaid.js that count
+draw the runs between the words, so collapsing them changes the drawing.
 
 [fixture: shapes/label-runs-collapsed] [fixture:
 shapes/html-labels-directive-runs-kept] [fixture:
@@ -569,12 +571,16 @@ shapes/escaped-html-labels-directive-runs-kept] [fixture:
 shapes/escaped-html-labels-frontmatter-runs-kept] [fixture:
 shapes/uppercase-html-labels-runs-collapsed] [fixture:
 shapes/quote-only-escape-runs-collapsed] [fixture:
-shapes/label-backslash-runs-collapsed]
+shapes/label-backslash-runs-collapsed] [fixture:
+shapes/escaped-classdef-runs-kept] [fixture:
+shapes/escaped-other-shape-classdef-runs-collapsed] [fixture:
+shapes/escaped-unused-classdef-runs-collapsed] [fixture:
+shapes/escaped-composite-classdef-runs-collapsed]
 
 A run at an end of the label stays as written in a diagram that
-[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
-Otherwise it is printed as one space: none of the versions that count draws the
-run there.
+[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and in the label that a `classDef` reaches. Otherwise it is printed as one
+space: none of the versions that count draws the run there.
 
 [fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
 shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]

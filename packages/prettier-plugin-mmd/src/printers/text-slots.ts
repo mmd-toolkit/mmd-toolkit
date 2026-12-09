@@ -13,48 +13,30 @@ import type { TextSlots } from "./text-runs.ts"
  * same). The names that other statements refer to are left out: two names that
  * differ by a run are two things. So is the `accTitle`, which the browser shows
  * as a tooltip, and a text whose runs some version draws once it wraps (see
- * `endTextSlots` and `keptTextSlots`). A type belongs to one diagram type.
+ * `endTextSlots` and `keptTextSlots`). The accessibility texts are in
+ * `accessibilityTextSlots`. A type belongs to one diagram type.
  */
 export const textSlots: TextSlots = {
-  // flowchart
-  FlowchartAccDescrStatement: ["value"],
-  // agentflow
-  AgentflowAccDescrStatement: ["value"],
-  // class
-  ClassAccDescrStatement: ["value"],
-  // state
-  StateAccDescrStatement: ["value"],
   // er
-  ErAccDescrStatement: ["value"],
   ErAttribute: ["dataType"],
   // sequence
   SequenceBoxStatement: ["text"],
   SequenceText: ["value"],
   SequenceTitleStatement: ["value"],
   // gantt
-  GanttAccDescrBlockStatement: ["value"],
   GanttTitleStatement: ["value"],
   // journey
-  JourneyAccDescrBlockStatement: ["value"],
   JourneyTitleStatement: ["value"],
-  // timeline
-  TimelineAccDescrBlockStatement: ["value"],
   // quadrant
   QuadrantAxisStatement: ["start", "end"],
   QuadrantPointStatement: ["name"],
   QuadrantQuadrantStatement: ["text"],
   QuadrantTitleStatement: ["value"],
   // xychart
-  XychartAccDescrStatement: ["value"],
   XychartTitleStatement: ["value"],
   // requirement
-  RequirementAccDescrBlockStatement: ["value"],
-  RequirementAccDescrStatement: ["value"],
   RequirementClassShorthandStatement: ["cssClasses"],
   RequirementRequirementStatement: ["cssClasses"],
-  // c4
-  C4AccDescrBlockStatement: ["value"],
-  C4AccDescrStatement: ["value"],
   // venn
   VennSubsetStatement: ["label"],
   VennTitleStatement: ["value"],
@@ -68,8 +50,6 @@ export const textSlots: TextSlots = {
   IshikawaNode: ["text"],
   // packet
   PacketSingleBlockStatement: ["label"],
-  // pie
-  PieAccDescrBlockStatement: ["value"],
   // radar
   RadarAxis: ["label"],
   RadarCurve: ["label"],
@@ -81,31 +61,58 @@ export const textSlots: TextSlots = {
   TreemapLeaf: ["name"],
   TreemapSection: ["name"],
   // wardley
-  WardleyAccDescrBlockStatement: ["value"],
   WardleyArrow: ["label"],
   WardleyLinkStatement: ["label"],
   // cynefin
-  CynefinAccDescrBlockStatement: ["value"],
   CynefinDomainItem: ["label"],
-  // the title and the accessibility statements of the other diagram types
-  AgentflowAccDescrBlockStatement: ["value"],
-  C4AccDescriptionStatement: ["value"],
+  // the titles of the other diagram types
   C4TitleStatement: ["value"],
+  TimelineTitleStatement: ["value"],
+}
+
+/**
+ * The fields of the accessibility statements (`accDescr`) that hold a text
+ * whose runs of spaces and tabs the formatter prints as one space, like those of
+ * `textSlots`. mermaid.js draws no element for such a text: the browser computes
+ * the accessible description of the figure from it, and drops the whitespace at
+ * its ends and collapses its runs whatever style or setting a diagram has, so
+ * that a style that keeps the runs of a label, and a setting that does, reach
+ * none of them (docs/compatibility.md, Runs of whitespace in a text that are
+ * drawn the same).
+ */
+export const accessibilityTextSlots: TextSlots = {
+  AgentflowAccDescrBlockStatement: ["value"],
+  AgentflowAccDescrStatement: ["value"],
+  C4AccDescrBlockStatement: ["value"],
+  C4AccDescrStatement: ["value"],
+  C4AccDescriptionStatement: ["value"],
   ClassAccDescrBlockStatement: ["value"],
+  ClassAccDescrStatement: ["value"],
+  CynefinAccDescrBlockStatement: ["value"],
   ErAccDescrBlockStatement: ["value"],
+  ErAccDescrStatement: ["value"],
   FlowchartAccDescrBlockStatement: ["value"],
+  FlowchartAccDescrStatement: ["value"],
+  GanttAccDescrBlockStatement: ["value"],
   GanttAccDescrStatement: ["value"],
+  JourneyAccDescrBlockStatement: ["value"],
   JourneyAccDescrStatement: ["value"],
+  PieAccDescrBlockStatement: ["value"],
   QuadrantAccDescrBlockStatement: ["value"],
   QuadrantAccDescrStatement: ["value"],
+  RequirementAccDescrBlockStatement: ["value"],
+  RequirementAccDescrStatement: ["value"],
   SequenceAccDescrBlockStatement: ["value"],
   SequenceAccDescrStatement: ["value"],
   StateAccDescrBlockStatement: ["value"],
+  StateAccDescrStatement: ["value"],
+  TimelineAccDescrBlockStatement: ["value"],
   TimelineAccDescrStatement: ["value"],
-  TimelineTitleStatement: ["value"],
   UsecaseAccDescrBlockStatement: ["value"],
   UsecaseAccDescrStatement: ["value"],
+  WardleyAccDescrBlockStatement: ["value"],
   XychartAccDescrBlockStatement: ["value"],
+  XychartAccDescrStatement: ["value"],
 }
 
 /**
@@ -146,44 +153,6 @@ export const blankTextSlots: TextSlots = {
   MindmapIconStatement: ["icon"],
   MindmapShape: ["label"],
 }
-
-/**
- * The fields of the statements whose styles can make mermaid.js draw a text
- * with its runs, by the type of the node that has the field: a `\` or an
- * entity in a style can spell the property `white-space`, and the drawing
- * differs with and without the runs in at least one version that counts
- * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
- * same). A `style`, `classDef`, or `linkStyle` of another type does not count:
- * `tests/style-statements.test.ts` lists each one and why.
- */
-export const styleValueSlots: TextSlots = {
-  // flowchart
-  FlowchartClassDefStatement: ["styles"],
-  FlowchartDefaultLinkStyleStatement: ["styles"],
-  FlowchartLinkStyleStatement: ["styles"],
-  // agentflow
-  AgentflowClassDefStatement: ["styles"],
-  // class
-  ClassClassDefStatement: ["styles"],
-  ClassStyleStatement: ["styles"],
-  // state
-  StateClassDefStatement: ["styles"],
-  // block
-  BlockClassDefStatement: ["styles"],
-}
-
-/**
- * The statements of `styleValueSlots` in which an entity spells the property:
- * with `white#45;space` in the `classDef` of a block diagram or of a state
- * diagram, 11.7.0 draws a text with a run and with one space differently. In
- * the other statements of `styleValueSlots` mermaid.js rejects an entity or
- * draws it the same in every version that counts (docs/compatibility.md, Runs
- * of whitespace in a text that are drawn the same).
- */
-export const entityStyleTypes: ReadonlySet<string> = new Set([
-  "BlockClassDefStatement",
-  "StateClassDefStatement",
-])
 
 const c4PersonOrSystem = ["alias", "label", "descr"]
 const c4Container = ["alias", "label", "techn", "descr"]
