@@ -352,14 +352,15 @@ kanban
 
 ラベルは、裸（`A[x y]`）か markdown（`C["`x y`"]`）で印字します。
 平易な文字列 `B["x y"]` は引用符を外します（[引用符](#quotes)を参照）。
-ラベルの中の空白は、書かれたまま残します。
-空白だけのラベル（`S[ ]`、`A[" "]`）は、
-空白を除くと対象にするどの版も拒否するので残します。
-裸のラベルの両端の空白とタブは落とし、`S[ x ]` は `S[x]` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-角括弧の内側に余白を置かない形を与え、
-mermaid.js はそれらがなくても同じノードを描きます（詳しくは、
+ラベルの中と両端の空白は、書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+角括弧の内側に余白を置かない形を与えますが、`S[ x ]` は変えません。
+mermaid.js はその余白を Db に残し、ラベルが最大の幅に達すると描きます。
+達するかどうかはフォントと幅の設定で決まり、整形器はそれを知りません（詳しくは、
 [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
+空白とタブだけのラベルは空白 1 つで印字し（`S[   ]` は `S[ ]`）、
+空白を除くと対象にするどの版も拒否し、いくつあっても同じに描くからです。
+`A[" "]` は変えません。
 引用符が文字列の始まりになるのは、開きの直後だけなので、
 `D[ "x" ]` のテキストは、引用符とその両側の空白を含む裸のテキスト `"x"` で、
 印字はそれらを動かしません。
@@ -373,21 +374,17 @@ id とラベルの引用符とバッククォートを除くと対象にする�
 [corpus fixture: kanban/db-empty-string-node]
 [corpus fixture: kanban/db-empty-markdown-node]
 
-[fixture: labels/forms] [fixture: labels/inner-whitespace-trim]
+[fixture: labels/forms] [fixture: labels/padding-kept]
+[fixture: labels/whitespace-only-run-one-space]
 [fixture: labels/leading-space-quote] [fixture: labels/whitespace-only-forms]
 [fixture: labels/bare-empty-spellings]
 [fixture: labels/lex-style-entity-two-semicolons]
 [fixture: labels/db-grid-html-attribute-item-label-quoted]
 [fixture: labels/db-grid-entity-item-label-quoted]
 
-印字は、ラベルに引用符や余白を足すことも、符号化することも、戻すこともしません。
-裸のラベルの両端では、空白とタブだけを取り除きます。
-裸のラベルは、
-[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)
-の条件で、両端の空白とタブを除いても、mermaid.js が同じノードを描きます。
-括弧か角括弧で書く形（`S[x]`、`A(y)`、`B((z))`）の内側には、
-Prettier が余白を置かないので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この余白のない形を与えます。
+印字は、ラベルに引用符や余白を足すことも、符号化することも、戻すことも、
+取り除くこともしません。
+両端の空白とタブは、前の段落のとおり残ります。
 `A[x y]` と `A["x y"]` の Db は同じで、書き方は [引用符](#quotes) に従います。
 文字列の閉じ引用符の後の空白（`S["x" ]`）は拒否されるので、
 印字する形にはなりません（[整形しない場合](../README.ja.md#整形しない場合)

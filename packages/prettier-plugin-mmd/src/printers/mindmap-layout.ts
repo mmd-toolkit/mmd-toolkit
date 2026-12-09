@@ -13,10 +13,11 @@ import {
   findNodeLineTextStart,
 } from "./indentation-lines.ts"
 import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
+import { keptAsWritten } from "./layout.ts"
 import {
   isPlainLine,
   printPaddedLiteral,
-  printShapeWithoutPadding,
+  printShapeText,
   trimBlanksEnd,
   withoutIgnoredSemicolonsEnd,
 } from "./padded-text.ts"
@@ -101,16 +102,22 @@ export function findMindmapPrintedEnd(line: MindmapLine): number {
 
 /**
  * The layout of a line: its text from its start to its printed end, without
- * the spaces and tabs at the ends of its texts (see `printMindmapText`), and
- * as written where that does not apply. A shape, a markdown string, and an
- * icon may go over lines, with the whitespace at the start of the later lines
- * part of the text (docs/mindmap.md, Node text and Multi-line texts).
+ * the whitespace that is not drawn (see `printMindmapText`), and as written
+ * where that does not apply. A node without a shape stays as written whole,
+ * with the whitespace at its end and before and after a directive that ends
+ * it: that whitespace is part of the text, which is drawn once it reaches its
+ * maximum width (docs/mindmap.md, Node text and Directives). A shape, a
+ * markdown string, and an icon may go over lines, with the whitespace at the
+ * start of the later lines part of the text (docs/mindmap.md, Node text and
+ * Multi-line texts).
  */
 export function layoutMindmapLine(
   source: Source,
   line: MindmapLine,
 ): AtomLayout {
   const end = findMindmapPrintedEnd(line)
+  if (line.type === "MindmapNode" && line.shape === null)
+    return keptAsWritten(line.range[0], end)
   const printed = printMindmapText(source, line, end)
   if (printed === undefined)
     return keptWithDirectiveEnd(source, line.range[0], end)
@@ -123,14 +130,15 @@ export function layoutMindmapLine(
 }
 
 /**
- * The text of a line printed without the spaces and tabs at the ends of its
- * node text, of the text of its shape, of its icon, and of its class, which
- * mermaid.js keeps in the Db and draws without
- * (docs/compatibility.md, Mindmap texts that are drawn the same); undefined
- * where the line stays as written: a line over lines, one with a comment or a
- * directive in it or after it, and the texts that `printShapeWithoutPadding`
- * and `printPaddedLiteral` leave. The space between the node text and its shape
- * goes with the node text.
+ * The text of a line of an icon, a class, or a node with a shape, printed
+ * without the whitespace that mermaid.js keeps in the Db and does not draw
+ * (docs/compatibility.md, Mindmap texts that are drawn the same): the spaces
+ * and tabs at the ends of an icon and of a class, and the whitespace between
+ * the node text and its shape, which goes with the node text. The text of the
+ * shape stays as written except for a text of nothing but whitespace (see
+ * `printShapeText`). Undefined where the line stays as written: a line over
+ * lines, one with a comment or a directive in it or after it, and the texts
+ * that `printPaddedLiteral` leaves.
  */
 function printMindmapText(
   source: Source,
@@ -149,13 +157,12 @@ function printMindmapText(
   if (line.type === "MindmapClassStatement")
     return printPaddedLiteral(source, line.range, line.cssClass.range)
   const { id, shape } = line
-  const head = id === null ? "" : trimBlanksEnd(source.text.slice(...id.range))
-  if (shape === null) return head === "" ? undefined : head
+  if (shape === null) return undefined
   return (
     (id === null
-      ? head
+      ? ""
       : trimBlanksEnd(nodeTextBeforeShape(source, id.range, shape.range))) +
-    printShapeWithoutPadding(source, shape)
+    printShapeText(source, shape)
   )
 }
 

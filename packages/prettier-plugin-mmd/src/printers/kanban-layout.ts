@@ -21,7 +21,7 @@ import { printAsWritten } from "./lines.ts"
 import {
   isPlainLine,
   printPaddedLiteral,
-  printShapeWithoutPadding,
+  printShapeText,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
@@ -160,11 +160,10 @@ export function kanbanLines(source: Source): readonly KanbanLine[] {
  * after the last: the class text is only a class name for the rendering, so
  * ` hot ` and `hot` name the same class (docs/kanban.md, Icons and classes). A
  * class of only whitespace is printed as one space. The spaces and tabs at the
- * ends of the text of the shape of a card and of an icon go too (see
- * `printKanbanText`). The id of a card is read with the whitespace at its end,
- * which the `id` of the card in the SVG holds, so the whitespace in the id of a
- * card stays as written, as the whitespace in the id of a column does
- * (docs/kanban.md, Trailing whitespace).
+ * ends of the text of an icon go too (see `printKanbanText`). The id of a card
+ * is read with the whitespace at its end, which the `id` of the card in the SVG
+ * holds, so the whitespace in the id of a card stays as written, as the
+ * whitespace in the id of a column does (docs/kanban.md, Trailing whitespace).
  */
 export function layoutKanbanLine(source: Source, line: KanbanLine): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
@@ -236,16 +235,18 @@ function holdsBareId(node: KanbanLine["node"]): boolean {
 
 /**
  * The text of a line of a card, a column, or an icon without the spaces and
- * tabs at the ends of the text of its shape and of its icon, which mermaid.js
- * keeps in the Db and draws without (docs/compatibility.md, Mindmap texts that
- * are drawn the same); undefined where the line stays as written: a line that
- * starts with a directive, one over lines or with a comment or a directive in
- * it or after it, a node with a data block or a bare id, and the texts that
- * `printShapeWithoutPadding` and `printPaddedLiteral` leave. The id of a card
- * and of a column stays as written, with the whitespace before its shape and at
- * its end: mermaid.js tells two columns apart by it, so `todo [A]` and
- * `todo[B]` are two columns, and not once the space is gone, and the `id` of
- * the node of a card in the SVG holds it.
+ * tabs at the ends of its icon, which mermaid.js keeps in the Db and draws
+ * without (docs/compatibility.md, Mindmap texts that are drawn the same). The
+ * label of a shape stays as written except for a label of nothing but
+ * whitespace (see `printShapeText`), since the padding of a label is drawn once
+ * the label reaches its maximum width. Undefined where the line stays as
+ * written: a line that starts with a directive, one over lines or with a
+ * comment or a directive in it or after it, a node with a data block or a bare
+ * id, and the texts that `printPaddedLiteral` leaves. The id of a card and of a
+ * column stays as written, with the whitespace before its shape and at its end:
+ * mermaid.js tells two columns apart by it, so `todo [A]` and `todo[B]` are two
+ * columns, and not once the space is gone, and the `id` of the node of a card
+ * in the SVG holds it.
  */
 function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   const { node } = line
@@ -260,7 +261,7 @@ function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   // The text runs to the shape: a `;` that the line rule ignores between them
   // stays, as every `;` of a line does (docs/kanban.md, Semicolons).
   const text = id === null ? "" : source.text.slice(id.range[0], shape.range[0])
-  return text + printShapeWithoutPadding(source, shape)
+  return text + printShapeText(source, shape)
 }
 
 /**

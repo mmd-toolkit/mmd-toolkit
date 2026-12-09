@@ -328,37 +328,35 @@ kanban
 
 A label is printed bare (`A[x y]`; a plain string `B["x y"]` loses its quotes,
 see [Quotes](#quotes)) or as markdown (`C["`x y`"]`). The whitespace inside a
-label stays as written; whitespace-only labels (`S[ ]`, `A[" "]`) stay because
-removing their space is rejected in every version that counts. The spaces and
-tabs at the ends of a bare label are dropped: `S[ x ]` is printed `S[x]`, as
+label and at its ends stays as written: `S[ x ]` is not changed, although
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no padding
-inside brackets, and mermaid.js draws the same node without them (see
+inside brackets. mermaid.js keeps the padding in the Db and draws it once the
+label reaches its maximum width, and whether it does depends on the font and on
+the width setting, which the formatter does not know (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
-A quote is the start of a string only right after the opener, so `D[ "x" ]` has
-the bare text `"x"` with its quotes and the spaces around it, and the printer
-does not move them. Entities (`a#35;b`) and HTML attributes (`<a href="x">`) are
-text and stay, and so does a node written `""` or `"``"` outside a shape. For
-bare nodes that look like empty strings, the quotes and backticks in both ids
-and labels stay because removing them changes the drawing in every version that
-counts.
+A label of nothing but spaces and tabs is printed as one space (`S[   ]` is
+printed `S[ ]`), since removing its space is rejected in every version that
+counts and any number of them is drawn the same; `A[" "]` stays. A quote is the
+start of a string only right after the opener, so `D[ "x" ]` has the bare text
+`"x"` with its quotes and the spaces around it, and the printer does not move
+them. Entities (`a#35;b`) and HTML attributes (`<a href="x">`) are text and
+stay, and so does a node written `""` or `"``"` outside a shape. For bare nodes
+that look like empty strings, the quotes and backticks in both ids and labels
+stay because removing them changes the drawing in every version that counts.
 
 [corpus fixture: kanban/db-grid-entity-item-label-quoted] [corpus fixture:
 kanban/db-empty-string-node] [corpus fixture: kanban/db-empty-markdown-node]
 
-[fixture: labels/forms] [fixture: labels/inner-whitespace-trim] [fixture:
-labels/leading-space-quote] [fixture: labels/whitespace-only-forms] [fixture:
-labels/bare-empty-spellings] [fixture: labels/lex-style-entity-two-semicolons]
-[fixture: labels/db-grid-html-attribute-item-label-quoted] [fixture:
+[fixture: labels/forms] [fixture: labels/padding-kept] [fixture:
+labels/whitespace-only-run-one-space] [fixture: labels/leading-space-quote]
+[fixture: labels/whitespace-only-forms] [fixture: labels/bare-empty-spellings]
+[fixture: labels/lex-style-entity-two-semicolons] [fixture:
+labels/db-grid-html-attribute-item-label-quoted] [fixture:
 labels/db-grid-entity-item-label-quoted]
 
-The printer does not quote, pad, encode, or decode a label, and trims only the
-spaces and tabs at the ends of a bare label. Bare labels covered by
-[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)
-can lose their end spaces and tabs without changing the node that mermaid.js
-draws. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-padding just inside a shape written with parentheses or square brackets (`S[x]`,
-`A(y)`, `B((z))`), as Prettier prints none inside parentheses and square
-brackets. `A[x y]` and `A["x y"]` have the same Db, and the form is the one of
+The printer does not quote, pad, encode, or decode a label, and trims none: the
+spaces and tabs at its ends stay, as the first paragraph of this section says.
+`A[x y]` and `A["x y"]` have the same Db, and the form is the one of
 [Quotes](#quotes). A space after the closing quote of a string (`S["x" ]`) is
 rejected, so it is never a form to print (see
 [When a diagram is not formatted](../README.md#when-a-diagram-is-not-formatted)).
