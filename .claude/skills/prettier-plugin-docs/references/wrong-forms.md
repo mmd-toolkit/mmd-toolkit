@@ -153,6 +153,18 @@ Contents:
   a declaration in the frontmatter or a directive reaches every text, a
   `classDef` or a `style` reaches the node that it is written for, and the word
   elsewhere reaches none.
+- "A `;` ends no style: `fill:red;white-space:pre` is one style, wherever
+  mermaid.js accepts it", cited with a fixture of an agentflow diagram, where
+  the `;` ends the statement and the text after it is a statement of its own. A
+  sentence that says "wherever", "every", or "in all" is read against each
+  fixture it cites and each diagram type it covers; the statement is written for
+  the block diagram, and the others are named one by one.
+- "The formatter reads a string as mermaid.js reads it", for the escapes of a
+  frontmatter, and "a block scalar is no string". The formatter reads no kind of
+  scalar, so it reads the escapes of a double-quoted scalar in a plain, a
+  single-quoted, and a block scalar too, which have none, and each of those
+  scalars is a string. The sentence says what the formatter reads and the
+  declarations that it keeps though the figure is the same.
 
 ## 3. How a sentence is backed
 
