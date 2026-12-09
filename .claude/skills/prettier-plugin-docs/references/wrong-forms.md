@@ -256,6 +256,14 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A drawing pair whose data block holds a key that the drawing does not read:
+  `A@{%%{init: {}}%%x:1}` against `A@{%%{init: {}}%%x: 1}` is drawn the same in
+  agentflow, since `x` is no key of a vertex. Draw a key that is read
+  (`label: Hi`, `shape: diamond`), where the two forms are drawn differently.
+- A form kept as written where the only comparison is the Db of a key that
+  nothing draws: the Db alone is no reason, and the sentence is left with
+  neither a reason nor a record. Draw a key that is read, and write that
+  drawing, with its record, as the reason.
 - A drawing tool that passed one options object to `initialize()` again: 10.9.8
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
