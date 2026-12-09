@@ -230,9 +230,12 @@ A plain label is printed in the form that the examples use (see
 [Quotes](#quotes)). Only exterior ASCII HWS outside a bare label's contributing
 units is trimmed. Internal gaps, Unicode padding, backslashes, entities and HTML
 stay. The run in `A(unquoted  words)` stays in the printed form
-`A("unquoted  words")`. A string between `'` is printed between `"`, unless its
-text holds a `'`, a `"`, a backslash, a line break, U+2028, U+2029, a backquote,
-`&`, `#`, or `<` (see
+`A("unquoted  words")`, and so do the run in a label between quotes and the
+padding inside its quotes: 12.0.0 and 12.3.0, the versions that count for a use
+case diagram, draw a long label with them otherwise than without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
+a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string that holds a `"` stays between `'`,
 since every version of mermaid.js that counts rejects `B("a"b")` (see
@@ -485,9 +488,11 @@ stereotypes/stereotype-padding] [fixture: stereotypes/declaration-suffixes]
 
 Keep the interior text as written: word gaps, nested openers, quotes,
 backslashes, punctuation and directives remain. For an actor stereotype,
-`<<service  user>>` stays, since mermaid.js gives the figure different
-accessibility attributes for `<<service user>>`. LS/PS and NBSP can be interior
-content; exterior common whitespace follows the padding rule.
+`<<service  user>>` stays, since every version that counts gives the actor a
+different `aria-label` for `<<service user>>` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+LS/PS and NBSP can be interior content; exterior common whitespace follows the
+padding rule.
 
 [fixture: stereotypes/stereotype-inner-kept] [fixture:
 stereotypes/stereotype-plain-backslash] [fixture: stereotypes/directive-padding]
