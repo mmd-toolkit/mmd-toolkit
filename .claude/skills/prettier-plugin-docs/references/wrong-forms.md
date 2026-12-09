@@ -225,6 +225,20 @@ Contents:
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
   as drawn the same.
+- A row of the records of drawings with the result "drawn the same" where the
+  SVG differs in something that the preface of the table does not leave out: the
+  `class` attribute of a block node (`c\t\td` against `c d`), the `id` and the
+  text of the label of a kanban column, the text of a mindmap node (`a` and a
+  tab against `a`). Such a row says "the same pixels; the SVG differs only in
+  …".
+- "a space before `!important`" for a style sheet that holds a form feed there
+  (class and flowchart in 11.7.0, treemap in 11.8.1): the characters of the
+  drawn SVG are read, not taken from the written form.
+- "No railroad diagram was drawn; those were compared by Db only." beside rows
+  that record the drawing of railroad texts in every version that counts.
+- "The margin of both lines of a plain-text body" for a record whose second line
+  has the margin that the printed form gives (eventmodeling `sku: SHIRT` and
+  `  quantity: 2`): a pair that changes both margins is drawn too.
 
 ## 4. Reviewing a change of these documents
 
