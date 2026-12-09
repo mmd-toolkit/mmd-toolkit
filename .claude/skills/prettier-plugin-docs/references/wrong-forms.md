@@ -129,6 +129,12 @@ Contents:
 - 「ユーザーの指摘: …」 and "the user said that …" in a document.
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
+- "Where `style` stands is not asked" for a test of the text without its
+  comments and directives: `%% style A fill:red` and a label with a `\` draw the
+  runs collapsed.
+- `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`: the
+  example was written as `white\u002dspace` through a tool parameter, which
+  turned it into a hyphen.
 
 ## 3. How a sentence is backed
 
@@ -220,6 +226,11 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A condition on the lines of the written text (a line that holds `style` and a
+  `\`) run on inputs whose statements stand on lines of their own. Where a `;`
+  joined them, formatting printed them on lines of their own, the condition
+  answered otherwise for the printed text, and the second formatting collapsed
+  the runs that the first kept (flowchart `style A fill:red;B["x\\y"]`).
 - A drawing tool that passed one options object to `initialize()` again: 10.9.8
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
