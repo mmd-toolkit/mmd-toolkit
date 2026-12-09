@@ -128,7 +128,9 @@ position alone, changes nothing.
 [fixture: packet/block-forms-and-order/equal-range-single] [fixture:
 packet/block-forms-and-order/equal-range-yaml-between-ends-kept] [fixture:
 packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
-packet/label-content/equal-range-label-runs]
+packet/label-content/equal-range-label-runs] [fixture:
+packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
+packet/label-content/equal-range-label-runs-directive-kept]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
 Never merge or reconstruct statements: deleting empty assignments changes the
