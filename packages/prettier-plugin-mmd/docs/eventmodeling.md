@@ -997,6 +997,19 @@ from the next physical line.
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
 
+A run of spaces and tabs inside the text of a `title` or of an `accDescr:` is
+printed as written, on the header line and on the line of a frame statement:
+`eventmodeling title A   B` is printed as it is.
+
+[fixture: eventmodeling/title/header-line-title-inner-spaces-kept] [fixture:
+eventmodeling/title/header-line-title-inner-tabs-kept] [fixture:
+eventmodeling/title/frame-line-title-inner-spaces-kept] [fixture:
+eventmodeling/title/frame-line-title-inner-tabs-kept] [fixture:
+eventmodeling/title/header-line-accdescr-inner-spaces-kept] [fixture:
+eventmodeling/title/header-line-accdescr-inner-tabs-kept] [fixture:
+eventmodeling/title/frame-line-accdescr-inner-spaces-kept] [fixture:
+eventmodeling/title/frame-line-accdescr-inner-tabs-kept]
+
 On the header line and on the line of a frame statement, the text of a `title`,
 an `accTitle:`, or an `accDescr:` ends before the first `%%`, which starts a
 comment: `title T  %% c` has the value `T  `. A `//` or a `/* */` after the text

@@ -1063,6 +1063,19 @@ title の前置空白、1 個の区切り、本文、末尾テキストを原文
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
 
+ヘッダー行とフレーム文の行にある `title` と `accDescr:` のテキストの中の、
+空白とタブの連なりは、書かれたまま印字します。
+`eventmodeling title A   B` は、そのまま印字します。
+
+[fixture: eventmodeling/title/header-line-title-inner-spaces-kept]
+[fixture: eventmodeling/title/header-line-title-inner-tabs-kept]
+[fixture: eventmodeling/title/frame-line-title-inner-spaces-kept]
+[fixture: eventmodeling/title/frame-line-title-inner-tabs-kept]
+[fixture: eventmodeling/title/header-line-accdescr-inner-spaces-kept]
+[fixture: eventmodeling/title/header-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/frame-line-accdescr-inner-spaces-kept]
+[fixture: eventmodeling/title/frame-line-accdescr-inner-tabs-kept]
+
 ヘッダー行とフレーム文の行では、`title`、`accTitle:`、`accDescr:` のテキストは、
 最初の `%%` の前で終わり、
 `%%` はコメントを始めます（`title T  %% c` の値は `T  ` です）。

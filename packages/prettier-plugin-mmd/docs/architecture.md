@@ -473,10 +473,13 @@ architecture/label-content/title-with-semicolon-u2029]
 
 A run of spaces and tabs inside the text is printed as one space, since the
 figure is the same (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
-`group labels[A  B]` is printed `group labels[A B]`.
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+except a run of tabs alone and a tab between two spaces, which stay (see
+[Quotes](#quotes)): `group labels[A  B]` is printed `group labels[A B]`, and
+`group labels[A<tab>B]` is printed as it is.
 
-[fixture: label-content/bare-padding]
+[fixture: label-content/bare-padding] [fixture:
+quotes/labels-with-tab-words-kept]
 
 Whitespace-only and quoted-empty content, escapes, HTML, entities and
 hidden-looking text stay. mermaid.js keeps an escape, HTML, an entity, a U+2028

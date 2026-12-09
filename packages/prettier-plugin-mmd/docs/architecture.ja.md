@@ -502,9 +502,13 @@ Prettier は、括弧の内側に空白を置かないからです。
 
 テキストの中の空白とタブの連なりは、図が同じなので、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`group labels[A  B]` は `group labels[A B]` と印字します。
+ただし、タブだけの連なりと、
+空白にはさまれたタブは残します（[引用符](#quotes) を参照）。
+`group labels[A  B]` は `group labels[A B]` と印字し、
+`group labels[A<タブ>B]` は書かれたまま印字します。
 
 [fixture: label-content/bare-padding]
+[fixture: quotes/labels-with-tab-words-kept]
 
 空白だけの値、引用符付きの空値、エスケープ、HTML、entity、
 隠れた形に見える文字は保ちます。
