@@ -1,4 +1,9 @@
-import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import type {
+  Node,
+  PacketRangeBlockStatement,
+  Range,
+  Token,
+} from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
@@ -479,6 +484,28 @@ function findRelationshipRespellings(
 }
 
 /**
+ * The offset of the `-` of a range of a packet diagram that starts and ends at
+ * the same position, with nothing but whitespace and the `-` between its ends:
+ * the printer writes such a range as the position alone, so that its label is
+ * the label of a field written with a single position. Undefined for another
+ * range.
+ */
+export function findEqualRangeDash(
+  source: Source,
+  range: PacketRangeBlockStatement,
+): number | undefined {
+  const { start, end } = range
+  const between = source.text.slice(start.range[1], end.range[0])
+  if (
+    source.text.slice(...start.range) !== source.text.slice(...end.range) ||
+    between.trim() !== "-"
+  ) {
+    return undefined
+  }
+  return start.range[1] + between.indexOf("-")
+}
+
+/**
  * Records the respelling of a range of a packet diagram that starts and ends
  * at the same position as the position alone: `4-4` is `4`.
  */
@@ -494,17 +521,10 @@ function findEqualRangeRespellings(
   )
   for (const child of ranges) {
     if (child.type !== "PacketRangeBlockStatement") continue
-    const { start, end } = child
-    const between = source.text.slice(start.range[1], end.range[0])
-    if (
-      source.text.slice(...start.range) !== source.text.slice(...end.range) ||
-      between.trim() !== "-"
-    ) {
-      continue
-    }
-    const dash = start.range[1] + between.indexOf("-")
+    const dash = findEqualRangeDash(source, child)
+    if (dash === undefined) continue
     found.set(dash, { end: dash + 1, text: "" })
-    found.set(end.range[0], { end: end.range[1], text: "" })
+    found.set(child.end.range[0], { end: child.end.range[1], text: "" })
   }
 }
 
