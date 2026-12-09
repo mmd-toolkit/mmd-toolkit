@@ -21,6 +21,25 @@ Contents:
 - "A field is read without the whitespace at its ends, so the comma touches the
   fields" (sankey). The "so" does not follow: trimming makes every spacing draw
   the same, so it picks no form.
+- "A space after each comma would give one record two shapes" (sankey), the
+  reason of the comma that touches the fields. It is a reason of readability,
+  which section 4 of the printed-form document lets stand only where every
+  disinterested reader picks the form. Three readers on different models, who
+  were not told which form is printed, picked the form with a space after the
+  comma for records without a quoted field (3 of 3) and for records with quoted
+  fields (2 of 3).
+- "The rows are CSV, in which the spaces beside a comma are part of the field
+  (RFC 4180)" (sankey), given as the reason that rule 1 gives the comma no form.
+  mermaid.js reads a field without the whitespace at its ends, so what the
+  standard says of the spaces is no reading of mermaid.js. Rule 1 gives the
+  comma one space after it, and none before a string, since mermaid.js rejects a
+  space before a quote.
+- "Rule 3 gives the form" for the whitespace beside a comma (sankey), from the
+  count of the lines with a comma in the examples of the documentation. Rule 3
+  is the rule of spellings (the case of a keyword, the quotes of a string, the
+  digits of a number, the direction of a header); the whitespace beside a mark
+  is rule 1, and a count of examples decides only the whitespace before a colon
+  of the kind that the printed-form document names.
 - The reason of the packet range `0-15` taken out because one reader preferred
   `0 - 15`. That reader read `-` as a subtraction, which is not how mermaid.js
   reads it.
@@ -302,6 +321,12 @@ Contents:
   "drawn the same" when the pixels, and the accessible name and description, are
   the same; where a text sets `white-space` in its CSS, the pixels differ and
   the row says so.
+- A preface of the records of drawings that gives the pixels as the only
+  comparison that shows the whitespace that the drawing does not ignore. The
+  accessible name and description that the browser computes can differ where no
+  pixel does (an `aria-label` keeps the whitespace at its ends), so the preface
+  compares them too, and a row whose text gives the figure or an element an
+  accessible name or description is drawn with that comparison.
 - "a space before `!important`" for a style sheet that holds a form feed there
   (class and flowchart in 11.7.0, treemap in 11.8.1): the characters of the
   drawn SVG are read, not taken from the written form.

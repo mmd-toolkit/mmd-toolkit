@@ -607,12 +607,14 @@ which is the whitespace around a CSS declaration, the runs of whitespace and the
 whitespace at the ends of a text of HTML or of SVG (`text`, `tspan`, `desc`),
 and the whitespace between the words of a `class` attribute; the case of the
 hexadecimal digits of a color; and the order of declarations that set no
-property in common. The pixels of both drawings are compared as well, so that
-whitespace that a drawing does not ignore, as where the text sets `white-space`
-in its CSS, shows as a difference. In the cells, `\n` is a line feed, `\t` a
-tab, and `\u` followed by four digits that character. Where the result of a row
-says whether a function was given the same arguments, the nodes of both texts
-were also clicked.
+property in common. The pixels of both drawings are compared as well, and so are
+the accessible name and description that Chromium computes for the figure and
+for each of its elements, so that whitespace that a drawing does not ignore, as
+where the text sets `white-space` in its CSS or where the accessible description
+keeps it, shows as a difference. In the cells, `\n` is a line feed, `\t` a tab,
+and `\u` followed by four digits that character. Where the result of a row says
+whether a function was given the same arguments, the nodes of both texts were
+also clicked.
 
 | Diagram                                                                                     | Text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Compared with                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Drawn in                                    | Result                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -7311,20 +7313,6 @@ block/styles/class-ids-as-written] [fixture:
 block/styles/class-names-without-space-kept] [fixture:
 state/whitespace-between-tokens/comma-lists-without-space-kept] [fixture:
 gantt/click-statements/ids-touch-commas]
-
-A row of a sankey diagram stays without the space as well, though mermaid.js
-reads `a, b, 1` as `a,b,1`. The rows are CSV: the documentation of mermaid.js
-says that the diagram
-[implements the CSV standard](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sankey.md#L97),
-and RFC 4180 (section 2, item 4) counts the spaces beside a comma as part of the
-field. A comma between such fields is not a mark beside which Prettier prints a
-space, since Prettier formats no language with rows of this kind, and no other
-diagram type has one. A space would also be possible only in some rows:
-`a, "b c", 1` is rejected by the 14 versions that have sankey, since mermaid.js
-rejects a space before a quote.
-
-[fixture: sankey/commas/spaces-around-commas-dropped] [fixture:
-sankey/commas/quoted-fields-touch-commas]
 
 ## Spellings that are drawn the same
 
