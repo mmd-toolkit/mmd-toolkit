@@ -995,8 +995,9 @@ needs a character at least, and that of the later versions does not), and so
 they reject a note and a `links`, `link`, `properties`, or `details` statement
 the same way (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Parsed in Chromium by 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, the text
-without that character was rejected by some of them and read by the others.
+Parsed in Chromium, the text without that character was rejected by some of the
+versions that count and read by the others (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: colons/spaced] [fixture: colons/empty-text] [fixture:
 colons/whitespace-only-text] [fixture: colons/semicolon-after-whitespace-kept]

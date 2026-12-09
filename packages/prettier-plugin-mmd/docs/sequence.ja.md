@@ -1046,8 +1046,10 @@ mermaid.js はテキストを両端の空白を除いて読みます。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 ノートと `links`・`link`・`properties`・`details` の文も同じです。
-Chromium で 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が解析すると、
-その文字のない形を、一部は拒否し、ほかは読みました。
+Chromium で解析すると、その文字のない形を、対象にする版の一部は拒否し、
+ほかの版は読みました（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: colons/spaced] [fixture: colons/empty-text]
 [fixture: colons/whitespace-only-text]

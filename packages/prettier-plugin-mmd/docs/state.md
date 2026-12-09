@@ -652,8 +652,8 @@ any further whitespace before the key colon.
 
 A space after a backslash that ends a style is read as nothing here:
 `style S1 stroke-width:3px\ ,stroke:#0f0` is printed
-`style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same in
-11.7.0, 11.17.2, 12.0.0, and 12.3.0 (10.9.8 rejects both).
+`style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma no
 preceding whitespace and one following space, as Prettier prints CSS
 `font-family:a\ ,b` as `font-family: a\, b;`.
@@ -1318,9 +1318,9 @@ with its whitespace, as a text that the tree holds whole is printed as written
 inside ([rule 1](./printed-form.md#a-text-that-the-tree-holds-whole)):
 `note ""floating" as N` has the text `floating`, and
 `note "  floating   text  " as N` stays. mermaid.js reads the same text and
-draws the same note whatever the whitespace there: the Db of mermaid.js 12.3.0
-was the same, and so were the pixels in 10.9.8, 11.7.0, 11.17.2, 12.0.0, and
-12.3.0.
+draws the same note whatever the whitespace there; the Db and the pixels were
+the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
