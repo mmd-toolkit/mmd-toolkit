@@ -810,7 +810,8 @@ arrow takes it as it is (see
 `style K color :red` is printed `style K color : red`. A run becomes one space
 as every run between the words of a style does, above.
 
-[fixture: styles/style-label-styles-kept] [test: block:
+[fixture: styles/style-label-styles-kept] [fixture:
+styles/style-color-plain-node-alone-kept] [test: block:
 a-color-before-a-semicolon-that-the-line-rule-ignores-stays-in-a-style-that-holds-two-semicolons]
 [test: a color before a semicolon, a space, and a semicolon in a style statement
 of one line stays as written] [test: a color before two semicolons in a class
