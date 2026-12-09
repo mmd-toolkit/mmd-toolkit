@@ -360,8 +360,9 @@ space is the form that its documentation uses, and it shows where the first text
 ends, which the whitespace inside the texts (see
 [Keywords and texts](#keywords-and-texts)) would otherwise hide. The arrow is
 printed `-->` whatever its length (`--->` is `-->`): the length is not in the
-Db, an axis with no second text holds the same text with `--->` and with `-->`,
-and the
+Db, and an axis with no second text holds the same text with `--->` and with
+`-->`. In the recorded pairs, which shorten arrows of three to six dashes, with
+a second text and without one, the
 [versions that count for quadrant charts](./compatibility.md#versions-of-mermaidjs-that-count)
 draw the same figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

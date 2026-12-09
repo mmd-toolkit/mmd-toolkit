@@ -235,8 +235,13 @@ The wrong forms of this section are listed in
   every cell and links `./<type>.ja.md#…`; the cell of the versions names them,
   all of them where every version that counts needs the form, and then says
   "every version that counts" before the names, which `tests/docs.test.ts`
-  checks for a missing version; the words never stand in place of the names, and
-  "some of the versions that count" is not written there.
+  checks for a missing version of each diagram type of the row; the words never
+  stand in place of the names, and "some of the versions that count" is not
+  written there. A row lists only diagram types for which the same versions
+  count: one that lists others is split, and the test checks each name against
+  every diagram type of the row. The rows of every diagram type were drawn in
+  the diagram types that the section lists, and the test fails when a diagram
+  type is added to the table of counted versions.
 - A fixture citation stays right after the sentence that it backs, also where a
   Japanese sentence is split for the line rule: it follows the claim, not the
   "see" sentence after it.

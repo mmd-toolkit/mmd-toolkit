@@ -26,10 +26,10 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
    period, its first minor version replaces the smallest minor version of its
    major version for that diagram type only.
    - A row that says "every version that counts" and does not name a version
-     that counts now: draw the written form and the other form of the row in it.
-     Where it needs the form, add its name. Where it does not, take the words
-     out of the row, and change "every version that counts" to "some of the
-     versions that count" in the reason of the section that the row links to.
+     that counts now: take the words out of the row, and change "every version
+     that counts" to "some of the versions that count" in the reason of the
+     section that the row links to. Draw nothing for this; the row is drawn in
+     that version only when it is about to be taken out, as the next point says.
    - A diagram type none of whose named versions counts any longer: draw the two
      forms in every version that counts for it before anything is taken out.
      Where a version needs the form, name it and keep the row, with the reason
@@ -37,7 +37,10 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
      the drawings show. Where none does, take the rule out: the form that the
      rules of `docs/printed-form.md` give is printed, the reason in the section
      that the row linked to is taken out or states the printed form, and a
-     changeset goes with it, since the published output changes.
+     changeset goes with it, since the published output changes. Where the rule
+     column of the row says none, the rules give no form: the form is decided as
+     section 4 of `docs/printed-form.md` says, and the row stays until it is
+     decided.
 
    Write only the versions that still count for each diagram type into the rows
    that stay, and add a row, in the same change, for each new kind that the

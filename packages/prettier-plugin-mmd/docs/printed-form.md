@@ -168,16 +168,19 @@ them, as the rules of [Notes](./state.md#notes) and of
 does not, in a kind that
 [The check, and formatting that changes the Db](#the-check-and-formatting-that-changes-the-db)
 allows. The alignment is not the form that this row gives. Three kinds of lines
-hold their indentation in the Db, and every version that counts and accepts them
-draws them the same whatever it is: the later lines of a string of a flowchart
+hold their indentation in the Db: the later lines of a string of a flowchart
 label written over lines; the later lines of a description block inside a
 `subgraph` of a flowchart, a swimlane diagram, or an ER diagram, or inside a
 `flow` of an agentflow diagram, whose text mermaid.js also reads, without the
 whitespace at its ends, as a node of the subgraph or the flow, with the columns
 of its later lines; and the lines of the arguments of a `click` call whose
 parentheses hold more than whitespace, written over lines outside the quotes,
-the line of its `)` among them, for which the function gets the same arguments
-(see
+the line of its `)` among them, for which the function gets the same arguments.
+In the recorded pairs, which change the indentation of a label string of a
+flowchart, of a description block inside a `subgraph` of a flowchart, a swimlane
+diagram, or an ER diagram and inside a `flow` of an agentflow diagram, and of
+the lines of a `click` call of a flowchart, every version that counts and
+accepts them draws the pair the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 No kind of exception covers a change of them:
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
@@ -685,10 +688,10 @@ When the pinned version is raised, the rows are gone through for one diagram
 type at a time, since a row can name several:
 
 - A row that says "every version that counts" and does not name a version that
-  counts now is drawn in that version. Where the version needs the form, its
-  name is added. Where it does not, the words are taken out of the row, and the
-  reason in the section that the row links to says "some of the versions that
-  count" where it said "every version that counts".
+  counts now loses the words, and the reason in the section that the row links
+  to says "some of the versions that count" where it said "every version that
+  counts". Nothing is drawn for this: the row is drawn in that version only when
+  it is about to be taken out, as the next point says.
 - Where none of the versions that a row names for a diagram type counts any
   longer, the written form and the other form of the row are drawn in every
   version that counts for that diagram type before anything is taken out. Where
@@ -698,6 +701,10 @@ type at a time, since a row can name several:
 - Only where none of them needs it is the rule taken out for that diagram type:
   the form is the one that the rules above give, and the reason in the section
   that the row linked to is taken out, or states the form that is now printed.
+  Where the rule column of the row says none, the rules above give no form: the
+  form that is printed is decided as
+  [section 4](#4-where-none-of-these-rules-gives-a-form) says, and the row stays
+  until it is decided.
 
 A record that lacks a version that counts now is drawn again in that version
 before its names change; where that version draws the two forms differently, the

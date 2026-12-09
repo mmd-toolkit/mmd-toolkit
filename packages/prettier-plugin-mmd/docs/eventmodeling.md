@@ -698,7 +698,9 @@ closed by LF followed by `}`, align every nonblank body line to `tabWidth` ASCII
 spaces (U+0020) where the conditions below permit it. The body of a `data` block
 that a frame reads is the value that the Db holds for the frame, with the
 indentation of each line, but where the conditions below permit it, mermaid.js
-draws the same whatever the indentation in every version that counts (see
+draws the same in every version that counts in the recorded pairs, which change
+the margin of both lines of a JSON body and of both lines of a plain-text body
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts its lines as
 lines inside a block, one level deeper than the line that opens the block. The

@@ -1320,9 +1320,10 @@ The quotes of a floating note are kept as written. The text between them is kept
 with its whitespace, as a text that the tree holds whole is printed as written
 inside ([rule 1](./printed-form.md#a-text-that-the-tree-holds-whole)):
 `note ""floating" as N` has the text `floating`, and
-`note "  floating   text  " as N` stays. mermaid.js reads the same text and
-draws the same note whatever the whitespace there; the Db and the pixels were
-the same (see
+`note "  floating   text  " as N` stays. for the recorded pair
+`note "  floating   text  " as N` and `note "floating text" as N`, mermaid.js
+reads the same text and draws the same note in every version that counts; the Db
+and the pixels were the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]

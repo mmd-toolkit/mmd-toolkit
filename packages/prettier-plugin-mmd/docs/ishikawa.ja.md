@@ -24,8 +24,9 @@ mermaid.js は各入力とその出力を同じ Db として読みます。
 mermaid.js の文書には小文字の `ishikawa-beta` の例が 1 つあり、
 ほかの大文字小文字の例はないためです。
 `-beta` のない見出しの名前も、この規則が与えます。
-この図を持つ対象の版は、どれも大文字小文字を問わずに名前を読み、
-同じに描くからです（詳しくは
+この図を持つ対象の版は、どれも、記録した `IsHiKaWa-BeTa`、`ISHIKAWA`、
+`IsHiKaWa`、`ishikawa-beta` を読み、
+`ishikawa` と同じに描くからです（詳しくは
 [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。

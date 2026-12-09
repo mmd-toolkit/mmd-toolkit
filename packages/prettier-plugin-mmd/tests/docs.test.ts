@@ -661,12 +661,17 @@ const versionTables = [
     counted: "## Versions of mermaid.js that count",
     kept: "## Forms kept for versions of mermaid.js that count",
     every: "every version that counts",
+    everyDiagram: "every diagram type",
+    drawnIn:
+      "The rows of every diagram type were drawn in these diagram types:",
   },
   {
     document: "docs/compatibility.ja.md",
     counted: "## 対象にする mermaid.js の版",
     kept: "## 対象にする版の mermaid.js のために残す形",
     every: "対象の全版",
+    everyDiagram: "すべての図種",
+    drawnIn: "「すべての図種」の行は、次の図種で描きました:",
   },
 ]
 
@@ -914,7 +919,7 @@ describe("the table of forms kept for versions of mermaid.js that count", () => 
 
   it.each(versionTables)(
     "names only versions that count, in $document",
-    async ({ document, kept }) => {
+    async ({ document, kept, everyDiagram }) => {
       const text = await readFile(new URL(document, packageRoot), "utf8")
       const lines = text.split("\n")
       const rows = tableRowsOf(lines, kept)
@@ -955,14 +960,23 @@ describe("the table of forms kept for versions of mermaid.js that count", () => 
           if (part.scoped !== undefined) {
             expect.soft(diagrams, `${document}: ${row}`).toContain(part.scoped)
           }
-          const versions = part.diagrams.flatMap(countedVersionsOf)
+          // A version counts for every diagram type that a row lists; the rows
+          // of every diagram type name the versions of all of them.
+          const all = link.startsWith(`[${everyDiagram}]`)
           for (const version of versionsIn(part.text)) {
+            const counted = all
+              ? part.diagrams.some((diagram) =>
+                  countedVersionsOf(diagram).includes(version),
+                )
+              : part.diagrams.every((diagram) =>
+                  countedVersionsOf(diagram).includes(version),
+                )
             expect
               .soft(
-                versions,
-                `${document}: ${row} names ${version}, which does not count for ${part.diagrams.join(", ")}: delete the name if the row names another version that counts for that diagram type; otherwise draw the two forms of the row in every version that counts for it before the rule is taken out, and change the reason in the section that the row links to (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
+                counted,
+                `${document}: ${row} names ${version}, which does not count for each of ${part.diagrams.join(", ")}: give diagram types that count different versions a row each; delete the name if the row names another version that counts; otherwise draw the two forms of the row in every version that counts before the rule is taken out, and change the reason in the section that the row links to (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
               )
-              .toContain(version)
+              .toBe(true)
           }
         }
       }
@@ -992,11 +1006,32 @@ describe("the table of forms kept for versions of mermaid.js that count", () => 
               countedVersionsOf(diagram).filter(
                 (version) => !named.includes(version),
               ),
-              `${document}: ${row} says ${every} and does not name each one for ${diagram}: draw the two forms of the row in the version that is missing; add its name where it needs the form, and otherwise take the words out of the row and say "some of the versions that count" in the reason of the section that the row links to (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
+              `${document}: ${row} says ${every} and does not name each one for ${diagram}: take the words out of the row and say "some of the versions that count" in the reason of the section that the row links to, or draw the two forms of the row in the missing version and add its name where it needs the form (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
             )
             .toEqual([])
         }
       }
+    },
+  )
+
+  it.each(versionTables)(
+    "lists each diagram type in which the rows of all of them were drawn, in $document",
+    async ({ document, kept, drawnIn }) => {
+      const text = await readFile(new URL(document, packageRoot), "utf8")
+      const section = text.slice(text.indexOf(`\n${kept}\n`))
+      // Lines are joined as they read: Japanese without spaces.
+      const separator = document.endsWith(".ja.md") ? "" : " "
+      const paragraph = section
+        .split("\n\n")
+        .map((part) => part.split("\n").join(separator))
+        .find((part) => part.startsWith(drawnIn))
+      expect(paragraph, `${document}: no paragraph "${drawnIn}"`).toBeDefined()
+      // The names, without the `.` or `。` that ends the sentence.
+      const list = (paragraph ?? "").slice(drawnIn.length).trim().slice(0, -1)
+      expect(
+        diagramNamesIn(list).toSorted(),
+        `${document}: draw the forms of the rows of every diagram type in the diagram type that is missing, in the versions that count for it, and add its name`,
+      ).toEqual(everyCountedDiagram().toSorted())
     },
   )
 })

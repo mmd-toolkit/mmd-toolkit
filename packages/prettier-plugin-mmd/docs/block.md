@@ -650,9 +650,10 @@ that kind (`--->`) (see
 [The length of an arrow](./compatibility.md#the-length-of-an-arrow)), so rule 3
 gives the shortest form for it ([A spelling](./printed-form.md#3-a-spelling)).
 The lines `-----`, `-..->`, `====>`, `<--->`, and `-..-` are printed in their
-shortest form. A line that starts with `<` is shortened whatever it ends in,
-since the versions that count draw it the same: `<---x` is `<--x`, and `<====`
-is `<===` (see
+shortest form. A line that starts with `<` is shortened whatever it ends in:
+`<---x` is `<--x`, and `<====` is `<===`. In the recorded pairs, which end in
+`>`, `x`, `o`, or nothing, in a dashed, a thick, and a dotted line, the versions
+that count draw the shortened line the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A line without the `<` that ends in `x` or `o` stays as written, since some of
 the versions that count draw `---x` and `--x`, and `---o` and `--o`,
