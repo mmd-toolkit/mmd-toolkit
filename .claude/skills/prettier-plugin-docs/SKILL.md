@@ -116,19 +116,38 @@ The wrong forms of this section are listed in
 - An accessibility text differs only where what reaches a reader differs: the
   accessible name and description that the browser computes for the figure and
   for each of its elements, and the text of the `<title>`, which the browser
-  shows as a tooltip. A name or a description computed from the `<title>` or the
-  `<desc>` of the SVG drops the whitespace at its ends and collapses its runs; a
-  name computed from the `aria-label` of an element can keep its ends. Both
-  forms are drawn in every version that counts and read from Chromium's
-  accessibility tree. Wrong: "leaving out the spaces at the end of a line of an
-  `accDescr` block draws another description", where both forms give the
-  computed description `x y`.
+  shows as a tooltip. A description computed from the `<desc>` of the SVG drops
+  the whitespace at its ends and collapses its runs; a name computed from the
+  `<title>` or from the `aria-label` of an element collapses its runs and keeps
+  one space at each end that has whitespace. Both forms are drawn in every
+  version that counts and read from Chromium's accessibility tree. Wrong:
+  "leaving out the spaces at the end of a line of an `accDescr` block draws
+  another description", where both forms give the computed description `x y`.
 - "Every version that counts" holds only where each version that counts for the
   diagram type rejects the other form or draws it differently. A version that
   rejects the written form, or both forms, does not need the kept form, so the
-  sentence says "some of the versions that count" and points to a row of the
-  table of forms kept for versions that count. Wrong: "every version that
+  sentence claims only some of the versions that count and points to a row of
+  the table of forms kept for versions that count. Wrong: "every version that
   counts" for an info hidden YAML closer that 10.9.8 does not read.
+- A sentence that gives a reason names no version and points to the row of the
+  table of forms kept for versions that count, or to the record of the drawing,
+  so that the versions are written in one place; it says in its own words
+  whether every version that counts or only some of them is meant. The row names
+  every version that counts and needs the kept form, also where every version
+  that counts needs it. The record names every version that the text was drawn
+  in, also where the claim holds for every version that counts. A claim without
+  the names cannot be checked again when a version begins or stops to count.
+  Wrong: a row taken out because its sentence claims every version that counts;
+  a table cell that says "some of the versions that count" in place of the
+  names; a sentence that names the versions in its own text where a row or a
+  record holds them.
+- Where no rule would print another form, a sentence that gives a reason has no
+  row, names no version, and says neither every nor some: it says what the
+  pinned version does with the other form, after both forms were drawn in it.
+  Where a rule prints the other form, as the one space of a run of spaces, the
+  sentence says every or some and points to the row or the record. Wrong:
+  "mermaid.js draws a long node text with a run otherwise than with one space"
+  in a mindmap, where only some of the versions that count do.
 - The unit of one level of indentation (`useTabs` and `tabWidth`) is no rule: a
   sentence states it as the setting that the formatter follows, not as a form
   that rule 1 gives. Wrong: "the configured indentation of rule 1".
@@ -234,9 +253,16 @@ The wrong forms of this section are listed in
   links to holds both the sentence that keeps the form and its reason.
 - A row of that table: the diagram label is the name that the document test
   uses; a `|` inside a cell has a backslash before it; a Japanese row translates
-  every cell and links `./<type>.ja.md#…`; "every version that counts" is
-  written only where the run covered every counted version of that type, and
-  "some of the versions that count" otherwise.
+  every cell and links `./<type>.ja.md#…`; the cell of the versions names them,
+  all of them where every version that counts needs the form, and then says
+  "every version that counts" before the names, which `tests/docs.test.ts`
+  checks for a missing version of each diagram type of the row; the words never
+  stand in place of the names, and "some of the versions that count" is not
+  written there. A row lists only diagram types for which the same versions
+  count: one that lists others is split, and the test checks each name against
+  every diagram type of the row. The rows of every diagram type were drawn in
+  the diagram types that the section lists, and the test fails when a diagram
+  type is added to the table of counted versions.
 - A fixture citation stays right after the sentence that it backs, also where a
   Japanese sentence is split for the line rule: it follows the claim, not the
   "see" sentence after it.
@@ -285,8 +311,10 @@ The wrong forms of this section are listed in
   `  └─ c` kept, where mermaid.js reads `b` and `c` as siblings.
 - A claim of a first version ("from 11.13.0") is checked by reading the grammar
   at the tags before the named version and at each boundary.
-- A sentence that states a fact of every version that counts has a record of a
-  run in each of them (a row of the table of kept forms, or a drawing result).
+- A sentence that states a fact of every version that counts points to a record
+  that names each of them: a row of the table of kept forms, or a record of the
+  drawing in `docs/compatibility.md`. A drawing result that no document names is
+  no record.
 - "Drawn the same" is backed by drawing both forms in each version and layout
   with fixed ids, and comparing the SVG with only what item 4 of AGENTS.md
   leaves out and the text runs that a kind of exception names normalized. Equal

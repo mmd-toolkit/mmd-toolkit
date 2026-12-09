@@ -173,14 +173,13 @@ Metadata/class suffixes are printed tight. Stereotype spacing follows
 spelling, markdown labels, suffix order and every declaration/reference
 occurrence; a name and a label are printed in the form that the examples use
 (see [Quotes](#quotes)). Parentheses and square brackets keep a use case's shape
-because exchanging them changes the drawing in every version that counts, with
-either layout. Suffixes stay in the order required by the native grammar:
-metadata, stereotype, then classes for an actor or use case, and metadata then
-classes for a boundary. Every version of mermaid.js that counts rejects metadata
-placed after a stereotype or classes. Generated ids and resolved actor endpoints
-never replace authored nodes; boundary metadata forms remain declarations while
-top-level forms remain updates. This shows written syntax without inventing
-aliases or geometry.
+because exchanging them changes the drawing, with either layout. Suffixes stay
+in the order required by the native grammar: metadata, stereotype, then classes
+for an actor or use case, and metadata then classes for a boundary. mermaid.js
+rejects metadata placed after a stereotype or classes. Generated ids and
+resolved actor endpoints never replace authored nodes; boundary metadata forms
+remain declarations while top-level forms remain updates. This shows written
+syntax without inventing aliases or geometry.
 
 [corpus fixture: usecase/gram-label-padding] [corpus fixture:
 usecase/gram-note-empty] [corpus fixture:
@@ -214,17 +213,19 @@ mermaid.js rejects `A()`.
 [fixture: labels/label-empty-quotes]
 
 No-break spaces at a label's ends stay as written because removing them changes
-the SVG in every version that counts, with either layout; literal backslashes,
-entities and HTML stay as written because removing the backslashes, decoding the
-entities or stripping the HTML changes the drawing in every version that counts,
-with either layout. The SVG differs for a label with no-break spaces at its ends
-compared with the same label without them; the drawing differs for a label with
-two literal backslashes, `A("a &amp; b")`, and `A("<b>x</b>")`, compared with
-the same label without the backslashes, with the entity decoded, and with the
-HTML stripped (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The padding inside the backquotes of a markdown label stays as written (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+the SVG, with either layout; literal backslashes, entities and HTML stay as
+written because removing the backslashes, decoding the entities or stripping the
+HTML changes the drawing, with either layout. The SVG differs in every version
+that counts for a label with no-break spaces at its ends compared with the same
+label without them; the drawing differs in every version that counts for a label
+with two literal backslashes, `A("a &amp; b")`, and `A("<b>x</b>")`, compared
+with the same label without the backslashes, with the entity decoded, and with
+the HTML stripped (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The padding inside the backquotes of a markdown label stays as written; removing
+four spaces or a tab before the text, or a no-break space before or after it,
+changes the label text in the SVG in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A plain label is printed in the form that the examples use (see
 [Quotes](#quotes)). Only exterior ASCII HWS outside a bare label's contributing
 units is trimmed. Internal gaps, Unicode padding, backslashes, entities and HTML
@@ -248,8 +249,8 @@ A plain label whose text ends with a U+2028 or U+2029, and that a comment
 follows with only whitespace, line breaks, and directives between, is not put in
 quotes: the character starts the comment (see
 [Comment lines](../../spec/docs/common.md#comment-lines)), the closing quote
-would stand between them, the `%%` would be text of the label, and mermaid.js
-rejects it (see
+would stand between them, the `%%` would be text of the label, and every version
+that counts rejects it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The same holds for a text that stands before such a character: the line that
 holds the comment is read with the next one, and printed as written, with its
@@ -278,8 +279,9 @@ labels/label-empty-quotes] [fixture: labels/label-quote-rewrite-one-form]
 [fixture: labels/label-backslash-kept] [fixture: labels/label-html-entities]
 [fixture: labels/div-c4-label] [fixture: labels/label-markdown-remove-kept]
 [fixture: labels/label-markdown-padding-kept] [test: usecase:
-label-unicode-padding] [fixture: labels/single-quote-option] [fixture:
-labels/empty-shape-labels] [corpus fixture: usecase/div-c4-inline-percent-eof]
+label-markdown-padding-no-break-space] [test: usecase: label-unicode-padding]
+[fixture: labels/single-quote-option] [fixture: labels/empty-shape-labels]
+[corpus fixture: usecase/div-c4-inline-percent-eof]
 
 Input (escaped):
 ``"usecase-beta\nA(unquoted  words)\nB(' single  text ')\nC(\" double  text \" )\nD(\"` markdown  text `\")"``
@@ -307,7 +309,7 @@ it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
 element, stays as written: lowercasing its fragment changes the `fill` that the
-browser computes in every version that counts.
+browser computes.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:
@@ -378,11 +380,11 @@ and none of the words that the lexer reads as a unit of its own: `actor`,
 statement makes a line of an accessibility title or description); `include` and
 `extend` in any case; and `allowmixing`, `newpage`, `package`, `rectangle`, and
 `skinparam`, which the grammar refuses as the name that starts a statement, in
-any case; removing the quotes from `package` at the start of a statement is
-rejected in 12.0.0 and 12.3.0. So `"Alice"`, `"1a"`, `"td"`, and `"Package2"`
-lose their quotes, and `"a b"`, `"a-b"`, `"日本語"`, `"actor"`, `"Extend"`,
-`"TD"`, `"package"`, and `"accTitle"` keep them; removing the quotes from
-`"package"` at the start of a statement is rejected in 12.0.0 and 12.3.0.
+any case. So `"Alice"`, `"1a"`, `"td"`, and `"Package2"` lose their quotes, and
+`"a b"`, `"a-b"`, `"日本語"`, `"actor"`, `"Extend"`, `"TD"`, `"package"`, and
+`"accTitle"` keep them; removing the quotes from `"package"` at the start of a
+statement is rejected in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 
@@ -391,11 +393,13 @@ boundary that has an id, the label of a split association, and the label of a
 note are printed in quotes: `actor Bob(Display B)` is printed
 `actor Bob("Display B")`, `A -- likes --> B` is printed `A -- "likes" --> B`,
 and `note for A text` is printed `note for A "text"`. A label that starts with a
-backquote stays as it is, since adding double quotes around it is rejected in
-12.0.0 and 12.3.0. A label between square brackets of a use case is printed
-without quotes where it is words of ASCII letters, digits, and `_` with one
-space between them: `Panel["Display"]` is printed `Panel[Display]`, and
-`Dash["a-b"]` and `Num["Costs 19.95"]` stay.
+backquote stays as it is, since every version that counts rejects it in double
+quotes or draws it differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A label between square brackets of a use case is printed without quotes where it
+is words of ASCII letters, digits, and `_` with one space between them:
+`Panel["Display"]` is printed `Panel[Display]`, and `Dash["a-b"]` and
+`Num["Costs 19.95"]` stay.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-as-written] [fixture:
 quotes/square-bracket-labels]
@@ -404,9 +408,8 @@ In the native metadata, a key in quotes and the scalar of a property but `icon`
 are printed without quotes where they are such a word (`"type": "hollow"` is
 printed `type: hollow`), and the scalar of `icon` is printed in quotes where it
 is such a word (`icon: user` is printed `icon: "user"`). A scalar that is not a
-word, such as `"fa:user"`, stays. A scalar such as `"fa:user"` keeps its quotes
-because removing them is rejected in 12.0.0 and 12.3.0 (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+word, such as `"fa:user"`, stays: mermaid.js rejects `fa:user` without its
+quotes.
 
 [fixture: quotes/metadata]
 
@@ -483,11 +486,9 @@ stereotypes/stereotype-padding] [fixture: stereotypes/declaration-suffixes]
 
 Keep the interior text as written: word gaps, nested openers, quotes,
 backslashes, punctuation and directives remain. For an actor stereotype,
-`<<service  user>>` stays, since every version of mermaid.js that counts gives
-the figure different accessibility attributes for `<<service user>>` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-LS/PS and NBSP can be interior content; exterior common whitespace follows the
-padding rule.
+`<<service  user>>` stays, since mermaid.js gives the figure different
+accessibility attributes for `<<service user>>`. LS/PS and NBSP can be interior
+content; exterior common whitespace follows the padding rule.
 
 [fixture: stereotypes/stereotype-inner-kept] [fixture:
 stereotypes/stereotype-plain-backslash] [fixture: stereotypes/directive-padding]
@@ -527,8 +528,9 @@ usecase-beta
 
 Openings, declaration bodies and `end` use separate lines, including empty
 boundaries and empty quoted names. An empty boundary with `end` on the line of
-its opening (`systemBoundary S end`) is rejected (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+its opening (`systemBoundary S end`) is rejected by every version that counts
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end` at the
 level of its boundary opener, as Prettier prints the lines inside a block.
 
@@ -561,8 +563,9 @@ a `:` inside a directive is not read by the line rule, so no `:` stands before
 the title for the rule: `systemBoundary mystyle%%{init:{}}%%[ #x; ]` is printed
 `systemBoundary mystyle%%{init:{}}%%[#x;]`. A padding with a U+2028 or U+2029 in
 it stays: removing the separator changes the title of the boundary that the Db
-holds, and the drawing of the boundary changes with it (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+holds, and the drawing of the boundary changes with it in every version that
+counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: system-boundaries/boundary-title-directive-or-semicolon] [fixture:
 system-boundaries/boundary-title-padding-after-directive-colon] [test: usecase:
@@ -623,16 +626,14 @@ ER, and a state diagram. mermaid.js reads `..>:include`, `..> :include`,
 arrows/arrows-semantic-case-one-form] [fixture: arrows/semantic-colon-gaps]
 
 Never swap endpoints or translate operator families. Swapping two endpoints of a
-relationship changes the drawing in every version that counts. Direction and
-marker stay as written because changing them changes the drawing in every
-version that counts, with either layout; the dash count stays as written because
-changing it changes the drawing in 12.0.0 and 12.3.0 with the layout `dagre`;
-the dot count stays as written. `A---->B` printed as `A --> B` changes the
-minimum length, and `A<--B` printed as `B --> A` changes the order of source and
-target. A split arrow keeps its dash counts even where the Db length is fixed.
-The `o` and `x` markers stay as written because replacing them with another
-marker or a markerless arrow changes the drawing in every version that counts,
-with either layout.
+relationship changes the drawing. Direction and marker stay as written because
+changing them changes the drawing, with either layout; the dash count stays as
+written because changing it changes the drawing with the layout `dagre`; the dot
+count stays as written. `A---->B` printed as `A --> B` changes the minimum
+length, and `A<--B` printed as `B --> A` changes the order of source and target.
+A split arrow keeps its dash counts even where the Db length is fixed. The `o`
+and `x` markers stay as written because replacing them with another marker or a
+markerless arrow changes the drawing, with either layout.
 
 [corpus fixture: usecase/db-arrows]
 
@@ -695,8 +696,8 @@ boundary is placed as under [Directives](#directives). Longer markerless dash
 runs and uppercase `O` or `X` keep the whole target because the lexer recognizes
 only the exact lowercase `--o` and `--x` units as forward circle and cross
 arrows. Treating the target's first character as a marker after a longer
-markerless dash run or when it is uppercase `O` or `X` changes the drawing in
-every version that counts, with either layout.
+markerless dash run or when it is uppercase `O` or `X` changes the drawing, with
+either layout.
 
 [fixture: arrow-id-boundaries/arrow-marker-both-gap-sides]
 
@@ -740,10 +741,10 @@ endpoint occurrences; a plain label is printed in quotes (see
 [Quotes](#quotes)). The `actor` keyword at a relationship source declares an
 actor; mermaid.js otherwise reads an unresolved endpoint as an implicit use
 case. Removing the keyword from an otherwise unresolved source therefore changes
-its kind in the Db, and every version of mermaid.js that counts draws it
-differently. Explicit ids remain available to later metadata/class/style
-targets. A pipe or class-style colon label would be another grammar, and a chain
-is never split into valid relationships.
+its kind in the Db, and mermaid.js draws it differently. Explicit ids remain
+available to later metadata/class/style targets. A pipe or class-style colon
+label would be another grammar, and a chain is never split into valid
+relationships.
 
 [fixture: relationship-labels-and-ids/split-labels] [fixture:
 relationship-labels-and-ids/edge-id-tight] [fixture:
@@ -781,11 +782,10 @@ separate updates, separators and trailing commas; the quotes of a key and of a
 scalar are printed as [Quotes](#quotes) says. Duplicates stay because they can
 change the final geometry or reject conflicts: reordering the repeated `icon` of
 `U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the final icon and so
-the drawing in every version that counts, and `business: "true"` is rejected
-where Mermaid requires a boolean. `@{` stays one touching opener because `@ {`
-is rejected, and no newline is inserted inside a key, colon and value, because a
-physical newline between the colon and the value is rejected in 12.0.0 and
-12.3.0.
+the drawing, and `business: "true"` is rejected where Mermaid requires a
+boolean. `@{` stays one touching opener because `@ {` is rejected, and no
+newline is inserted inside a key, colon and value, because a physical newline
+between the colon and the value is rejected.
 
 [fixture: native-metadata/metadata-inline] [fixture:
 native-metadata/metadata-key-multiline-directive] [fixture:
@@ -903,13 +903,13 @@ json-tables/json-prefix-id-at-multiline-directive]
 
 Nested objects, duplicates, integer-key order, numbers/escapes and apparent
 comments stay authored. Sorting keys can change `propertyOrder`. Swapping two
-properties with integer keys changes the drawing in every version that counts.
-Balanced malformed contents follow the specified opaque reading, while balancing
-failures remain failures. Db checks follow the shared data-block path: authored
-formatting fixtures without supplied effects compare as null and check the
-written embedded strings instead. The corpus uses recorded effects where
-available; the written-string comparison allows only the uniform movement
-defined in [Data blocks](./flowchart.md#data-blocks).
+properties with integer keys changes the drawing. Balanced malformed contents
+follow the specified opaque reading, while balancing failures remain failures.
+Db checks follow the shared data-block path: authored formatting fixtures
+without supplied effects compare as null and check the written embedded strings
+instead. The corpus uses recorded effects where available; the written-string
+comparison allows only the uniform movement defined in
+[Data blocks](./flowchart.md#data-blocks).
 
 When `{` is immediately followed by a newline, shift all body lines by the same
 number of ASCII spaces so the shallowest text stands one level inside the JSON
@@ -1008,10 +1008,15 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after an unclosed directive stays, since removing it changes the drawing
-in 12.0.0 and 12.3.0.
+A `;` after an unclosed directive stays. In `style A fill:red %%{wrap;` before
+the line `actor B`, removing it changes the drawing, since the directive then
+ends after `actor` instead of taking the rest of the text, and `B` is read as a
+part of the style (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
 
 The same protection applies before U+2028 and U+2029; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
@@ -1063,10 +1068,10 @@ string components, functions, order and repetition, except that a run of spaces
 and tabs between its words is printed as one space: `style A --  color:red` is
 printed `style A -- color: red`, and `translate(1  2)` is printed
 `translate(1 2)`. Swapping two declarations that set the same property in a
-`style` statement or in a `classDef` statement changes the drawing in every
-version that counts. Swapping two value components of one declaration changes
-the drawing in every version that counts. A run inside a string, a comment, or
-the parentheses of `url(`, and the escape after a backslash, stay as written.
+`style` statement or in a `classDef` statement changes the drawing. Swapping two
+value components of one declaration changes the drawing. A run inside a string,
+a comment, or the parentheses of `url(`, and the escape after a backslash, stay
+as written.
 
 [fixture: classes-and-styles/css-name-multiline-directive] [fixture:
 classes-and-styles/declaration-order-and-repetition] [fixture:
@@ -1123,9 +1128,9 @@ quotes (see [Quotes](#quotes)). This reuses the source-value reason of
 between a keyword and what it takes (`return  x` is printed `return x;`) and
 between the target and label as values that follow one another (CSS
 `margin: 1px    2px;` is printed `margin: 1px 2px;`). Swapping two `note`
-statements for one target changes the drawing in every version that counts.
-Forward resolution never manufactures an id, position or declaration; inline
-percent text remains label content.
+statements for one target changes the drawing. Forward resolution never
+manufactures an id, position or declaration; inline percent text remains label
+content.
 
 [fixture: notes/notes-forms] [fixture: notes/notes-forward] [fixture:
 notes/notes-empty-markdown] [fixture: notes/empty-and-markdown-order]
@@ -1152,10 +1157,9 @@ rather than rebuilding the final direction. Reuse
 keyword and one space precedes the trimmed value. Equivalent exterior whitespace
 gets the same compact form as the sibling diagrams. Internal characters and
 whitespace, comments, directives, percent and semicolon text stay. For an
-accessibility title, `accTitle: first  last` stays, since every version of
-mermaid.js that counts draws different title text for `accTitle: first last`
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+accessibility title, `accTitle: first  last` stays, since every version that
+counts draws different title text for `accTitle: first last` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The spaces at the end of each text line but the last in a multiline `accDescr`
 block stay as written. Empty and whitespace-only lines print the colon form
 without a value. An empty accessibility line ends at its colon, so a following
@@ -1361,9 +1365,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space; at the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [fixture: direction-and-accessibility/block-trailing-tab] [fixture:
@@ -1382,8 +1388,8 @@ runs to one and drop diagram/boundary-edge blanks. ASCII space/tab-only lines
 are ordinary blanks, including after native bare comments and around standalone
 directives. Values, native metadata, JSON, directives and protected
 common-region joins keep their own blank lines. Removing a blank line inside a
-markdown label changes the SVG in every version that counts. No C4 recovery-gap
-or Ishikawa blank-pairing rule is imported.
+markdown label changes the SVG. No C4 recovery-gap or Ishikawa blank-pairing
+rule is imported.
 
 [fixture: blank-lines/blank-runs] [fixture: blank-lines/blank-boundary]
 [fixture: blank-lines/blank-comments] [fixture: blank-lines/blank-in-value]
@@ -1425,8 +1431,7 @@ here. There is no native trailing statement comment: inline percent text remains
 label/note/CSS/accessibility content where allowed. Common comment regions apply
 earlier in all contexts; preserve their swallowed suffixes, joins and later
 columns because joining a swallowed comment line to its continuation inside a
-markdown label is rejected in 12.0.0 and 12.3.0. No Agentflow size branch
-applies.
+markdown label is rejected. No Agentflow size branch applies.
 
 [fixture: comments/comments-align] [fixture: comments/comments-bare] [fixture:
 comments/comments-inline-label] [test: usecase: comment-region-join] [corpus
@@ -1520,11 +1525,10 @@ markdown, JSON, directives and common-region continuations; ordinary strings and
 stereotypes gain no physical newline. Usecase is line-oriented, so a structural
 newline can reject a relationship: `A-->` followed by `B` on the next line is
 rejected, and adding a physical newline after the arrow of
-`LongSource-->LongTarget` is rejected in 12.0.0 and 12.3.0. Markdown strings,
-JSON and description blocks can hold real newlines because those are value text.
-Description-body columns follow
-[Direction and accessibility](#direction-and-accessibility). Native metadata
-structure follows its own rule.
+`LongSource-->LongTarget` is rejected. Markdown strings, JSON and description
+blocks can hold real newlines because those are value text. Description-body
+columns follow [Direction and accessibility](#direction-and-accessibility).
+Native metadata structure follows its own rule.
 
 [fixture: native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive]
@@ -1564,9 +1568,8 @@ boundaries normalize exterior whitespace by their sibling rules.
 Quoted/markdown values, JSON, native property strings, comments and directive
 contents keep their trailing characters. A native icon string keeps its trailing
 characters as written; a string in a JSON table keeps them because removing them
-changes the SVG in every version that counts; a markdown label keeps them
-because removing them changes the drawing in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+changes the SVG; a markdown label keeps them because removing them changes the
+drawing.
 
 [fixture: trailing-whitespace/trailing-values] [fixture:
 trailing-whitespace/opaque-and-metadata-lines] [test: usecase:
@@ -1602,12 +1605,11 @@ inside metadata, JSON, markdown, accessibility, CSS and directives. LS/PS remain
 contextual characters in labels, stereotype text, notes, quoted native/CSS
 values, accessibility and comments; accessibility and stereotype exterior
 whitespace follows their normalization rules. Interior U+2028 and U+2029 in
-stereotype text stay as written, and 12.0.0 and 12.3.0, including with the
-layout `dagre`, reject replacing them with LF. In accessibility text, replacing
-them with a space changes the accessible text in every version that counts; note
-labels and quoted native metadata and CSS values keep them as written. Native
-comments continue through these characters; replacing one with LF can expose
-text that mermaid.js reads as part of the comment.
+stereotype text stay as written, and mermaid.js rejects replacing them with LF,
+with either layout. In accessibility text, replacing them with a space changes
+the accessible text; note labels and quoted native metadata and CSS values keep
+them as written. Native comments continue through these characters; replacing
+one with LF can expose text that mermaid.js reads as part of the comment.
 
 [corpus fixture: usecase/gram-stereotype-u2028] [corpus fixture:
 usecase/lex-native-label-separators] [corpus fixture:
@@ -1651,8 +1653,9 @@ nothing. Comment lines that follow each other count as one comment line, and the
 line after the last of them decides. The statement stays as written where a
 statement or a `;` stands on the line after the comment line, with or without a
 directive before it, and where whitespace stands there: whitespace before a
-directive, after it, between directives, or alone on the line stays; replacing
-the kept U+2028 with LF changes the accessible text in 12.0.0 and 12.3.0.
+directive, after it, between directives, or alone on the line stays. Where a
+statement or a `;` stands there, replacing the kept U+2028 with LF changes the
+accessible text or is rejected.
 
 [test: usecase: U+2028, a comment, and an empty line after the text of an
 accTitle line] [test: usecase: U+2028, a directive, a comment, and an empty line

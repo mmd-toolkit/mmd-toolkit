@@ -21,6 +21,9 @@ fixture の置き方と確かめ方は、
 `useTabs` はタブのままです。
 段の文字がないと、ノードが根と同じ桁に立ち、
 対象にするどの版もそのテキストを拒否します（根は 1 つしかありえません）。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 根にはこの設定の段を使い、ほかのノードは根との書かれた文字数の差を保ちます。
 
 [fixture: mindmap/indentation/tab-width-0]
@@ -228,6 +231,9 @@ mermaid.js はその空白を Db に残しますが、同じノードを描き�
 これが、アイコンを保つ最小の空白です。
 `::icon()` は、対象にするどの版でも `::icon( )` と違う SVG を描き、
 mermaid.js は空白とタブの数によらず、同じテキストを読むからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 空白とタブだけの class は、`:::` と空白 1 つで印字します。
 
 [fixture: decorations/padding-in-icon-and-class-dropped]
@@ -328,11 +334,10 @@ mermaid.js は `style:#` を持つ行の最後の `;` を無視するので（�
 ノードのテキストの中の空白は残します。
 最大の幅に達したノードのテキストは折り返され、空白の連なりをそのまま描きます。
 折り返すかどうかはフォントと幅の設定で決まり、整形器はそれを知りません。
-11.17.2、12.0.0、12.3.0 は、連なりのある長いノードのテキストを、
-空白 1 つのときと違って描きます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にする版の一部は、連なりのある長いノードのテキストを、
+空白 1 つのときと違って描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: node-text/inner-whitespace-kept]
 [fixture: node-text/long-text-run-kept]
@@ -391,7 +396,7 @@ mindmap
 
 ### 形
 
-形の開きと閉じは、一致させると、対象にする版がどれも別の図を描くので、
+形の開きと閉じは、一致させると、mermaid.js が別の図を描くので、
 書かれたまま印字します。
 `b(z]` と `b(z)` は別の形に描かれ、Db では型 `4` と型 `1` です。
 閉じは開きに合わなくてよく、`[text)` は長方形、`((x)` は円です。
@@ -418,6 +423,9 @@ markdown 文字列、平易でない文字列、複数行にまたがるテキ�
 空白とタブだけのテキストは、
 対象にするどの版も空の形のテキスト（`a[]`）を拒否するので、
 空白 1 つで印字します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: shapes/inner-padding-dropped] [fixture: shapes/text-and-string-forms]
 [fixture: shapes/markdown-string]
@@ -493,6 +501,9 @@ mermaid.js は `f(-x)` を `f(-"x")` と同じに読むからです。
 markdown 文字列は書かれたまま残します。
 ``a["`z`"]`` の引用符を外すと、markdown 文字列でなくなるため、
 対象にするどの版でも図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 文字列とダッシュの間にディレクティブがあっても、変わりません。
 mermaid.js は、テキストを読む前にそれらを取り除くので、
 `f("x"%%{init: {}}%%-)` は引用符を残し、
@@ -613,7 +624,10 @@ mermaid.js の字句解析器は、
 ヘッダーの後の空行と、差異が挙げる場所の図のコメントの後の空行がそうです。
 印字は、2 つ目の種類を直しません。
 ヘッダーの後の空行は、ヘッダーの行末の空白と同じく落とします。
-ヘッダーの直後に空行を残した形は、対象にするどの版でも拒否されるためです。
+ヘッダーの直後に空行を残した形は、
+対象にするどの版でも拒否されるためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: blank-lines/after-the-header-dropped]
 [fixture: blank-lines/header-trailing-whitespace-dropped]

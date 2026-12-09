@@ -16,8 +16,7 @@ of the section before it, however deep it is written. A deeper item is no child
 of the item before it. The printer reads columns from Diagram.body and cards
 from each column’s children, keeps every line in source order and preserves its
 role, and chooses the indentation (see [Indentation](#indentation)). Swapping
-two section nodes, or two cards within one column, changes the drawing in every
-version that counts.
+two section nodes, or two cards within one column, changes the drawing.
 
 Some words are used in the rules below:
 
@@ -70,8 +69,9 @@ organized and checked is described in
 
 With spaces, one configured indentation level is at least one character, even
 with `tabWidth: 0`; `useTabs` still supplies a tab. One character is the
-smallest indentation width; removing it changes the drawing in 11.7.0, 11.17.2,
-12.0.0, and 12.3.0.
+smallest indentation width; removing it changes the drawing in every version
+that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: kanban/indentation/tab-width-0] [fixture:
 kanban/indentation/tab-width-0-use-tabs]
@@ -242,8 +242,7 @@ same id stay two sections, items at any depth are printed at the one depth of an
 item, and a last line that is shallower than the first section is printed as an
 item (see [Indentation](#indentation)). Nesting items under other items,
 merging, sorting, or joining would change the board that mermaid.js builds.
-Swapping two sections, or two items of one section, changes the drawing in every
-version that counts.
+Swapping two sections, or two items of one section, changes the drawing.
 
 [fixture: nodes-one-per-line/flat-order] [fixture:
 nodes-one-per-line/deeper-to-regular-items] [fixture:
@@ -328,18 +327,18 @@ kanban
 A label is printed bare (`A[x y]`; a plain string `B["x y"]` loses its quotes,
 see [Quotes](#quotes)) or as markdown (`C["`x y`"]`). The whitespace inside a
 label stays as written; whitespace-only labels (`S[ ]`, `A[" "]`) stay because
-removing their space is rejected in every version that counts. The spaces and
-tabs at the ends of a bare label are dropped: `S[ x ]` is printed `S[x]`, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no padding
-inside brackets, and mermaid.js draws the same node without them (see
+removing their space is rejected in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The spaces and tabs at the ends of a bare label are dropped: `S[ x ]` is printed
+`S[x]`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
+padding inside brackets, and mermaid.js draws the same node without them (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A quote is the start of a string only right after the opener, so `D[ "x" ]` has
 the bare text `"x"` with its quotes and the spaces around it, and the printer
 does not move them. Entities (`a#35;b`) and HTML attributes (`<a href="x">`) are
 text and stay, and so does a node written `""` or `"``"` outside a shape. For
 bare nodes that look like empty strings, the quotes and backticks in both ids
-and labels stay because removing them changes the drawing in every version that
-counts.
+and labels stay because removing them changes the drawing.
 
 [corpus fixture: kanban/db-grid-entity-item-label-quoted] [corpus fixture:
 kanban/db-empty-string-node] [corpus fixture: kanban/db-empty-markdown-node]
@@ -404,10 +403,11 @@ mermaid.js reads `card8(-x)` as it reads `card8(-"x")`. A label with a `:` and a
 [rule 3](./printed-form.md#3-a-spelling): without them, `A[aStyle:#x;yb]` looks
 like a card that holds a style. A markdown string stays as written: removing the
 quotes from ``C["`x y`"]`` changes the drawing in every version that counts,
-since the label is then no markdown string. Directives between the string and
-the dash change nothing, since mermaid.js removes them before it reads the text:
-`card7("x"%%{init: {}}%%-)` keeps its quotes, and `card9(-%%{init: {}}%%"y z")`
-loses them.
+since the label is then no markdown string (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Directives between the string and the dash change nothing, since mermaid.js
+removes them before it reads the text: `card7("x"%%{init: {}}%%-)` keeps its
+quotes, and `card9(-%%{init: {}}%%"y z")` loses them.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:
@@ -649,10 +649,10 @@ trailing spaces.
 data-blocks/scalar-blank-lines-outdent]
 
 Keep columns when the shared conditions fail: reindenting a continuation line
-after inline-opening text is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0,
-embedded directives keep their columns, kept lines must stay whole, and
-`tabWidth: 0` supplies no inner step. Tab-indented YAML is rejected by Mermaid;
-moving column-zero document markers can also make it fail.
+after inline-opening text is rejected, embedded directives keep their columns,
+kept lines must stay whole, and `tabWidth: 0` supplies no inner step.
+Tab-indented YAML is rejected by Mermaid; moving column-zero document markers
+can also make it fail.
 
 [fixture: data-blocks/inline-opening-kept] [fixture:
 data-blocks/directive-inside-kept] [fixture: data-blocks/kept-body-line]
@@ -687,7 +687,7 @@ the spaces before the block are part of the id, so `A  @{ticket: X}` has the id
 mermaid.js joins their interiors), with a directive between them at most
 (`A@{ticket: X,}%%{init: {}}%%@{assigned: Ada}`), and a space between two blocks
 is rejected. The printer keeps all of this as written; a space between adjacent
-blocks is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+blocks is rejected.
 
 [fixture: data-blocks/data-space-after-shape] [fixture:
 data-blocks/data-space-after-bare] [fixture: data-blocks/data-space-before-kept]
@@ -699,8 +699,7 @@ A node with two blocks, as in `A@{`, a line break, `ticket: A,`, a line break,
 and `}@{assigned: Ada}`, keeps both as written: the blocks touch, so Mermaid
 joins their text, and moving the lines of the first alone makes accepted YAML
 fail. The same holds when one of the two blocks is a single line: reindenting
-the multiline first block alone is rejected in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0.
+the multiline first block alone is rejected.
 
 [fixture: data-blocks/adjacent-multiline-kept] [fixture:
 data-blocks/adjacent-single-line-after-kept] [fixture:
@@ -907,15 +906,15 @@ line feed ends is one character of that indentation (see
 and `A` with the indentation of its place, and so do a comment after the header,
 after the shape of a card, after an icon, and after a data block. A separator
 that ends the comment keeps the gap as written, because removing it changes the
-drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; one on a line of its own after
-the comment and an empty line after the comment also keep the gap as written,
-unless a comment line follows the last two, which removes the whitespace before
-it, the line of the separator or the empty line included: `S[x]  %% c`, a line
-feed, a U+2028, a line feed, `%% d`, and `  A` print `S[x] %% c`, an empty line,
-`%% d`, and `A`, the last two with the indentation of their place, and a
-separator in the indentation of the comment line, or before its `%%`, is
-dropped. A comment line before the separator line takes nothing with it:
-`S[x]  %% c`, `%% d`, a line of a U+2028, and `A` stay as written.
+drawing; one on a line of its own after the comment and an empty line after the
+comment also keep the gap as written, unless a comment line follows the last
+two, which removes the whitespace before it, the line of the separator or the
+empty line included: `S[x]  %% c`, a line feed, a U+2028, a line feed, `%% d`,
+and `  A` print `S[x] %% c`, an empty line, `%% d`, and `A`, the last two with
+the indentation of their place, and a separator in the indentation of the
+comment line, or before its `%%`, is dropped. A comment line before the
+separator line takes nothing with it: `S[x]  %% c`, `%% d`, a line of a U+2028,
+and `A` stay as written.
 
 [test: kanban: ls-indentation-after-comment-after-closed-directive] [test:
 kanban: ls-indentation-after-unclosed-directive-kept] [test: kanban:
@@ -1001,7 +1000,8 @@ stay exactly as written. The whitespace around a directive on the line of a card
 with a bare id stays as written: in `card%%{wrap}%%`, a space between the id and
 the directive changes the `id` of the node of the card in the SVG, from `card`
 to `card `, and so does a space after the directive, in every version that
-counts.
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: directives/card-directive-touching-kept] [fixture:
 trailing-whitespace/directives-bare-id-kept] [fixture:
@@ -1202,9 +1202,11 @@ directive, as that of a card with a bare id does, so leaving it out changes it
 in every version that counts: `col  %%{init: {}}%%` and two spaces has the id
 `col    `, and `col %%{init: {}}%%` has the id `col `, and leaving out the two
 spaces after the `u` of the card `t %%{x}%% u` changes its `id` from `t  u  ` to
-`t  u`. `A[x] %%{y}%%` and two spaces, `A %%{y}%%` and two spaces, and the same
-with a tab are not changed, and neither is `A`, two spaces, `%%{y}%%`, and two
-spaces on the line of a card.
+`t  u` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`A[x] %%{y}%%` and two spaces, `A %%{y}%%` and two spaces, and the same with a
+tab are not changed, and neither is `A`, two spaces, `%%{y}%%`, and two spaces
+on the line of a card.
 
 [fixture: trailing-whitespace/directives-end-blanks-dropped] [fixture:
 trailing-whitespace/directives-bare-id-kept] [fixture:
@@ -1291,16 +1293,14 @@ each is replaced by one space (or one tab with `useTabs`); see
 [Indentation](#indentation). Inside a label, an icon, a data block, a bare id,
 and a class they are characters of the text and stay
 (`A\u00a0B[x\ufeff\t\u3000y]`). Replacing Unicode whitespace with ASCII spaces
-in a bare node's id or label, or in a label, changes the drawing in every
-version that counts; a data block's value stays as written; replacing that
-whitespace in a class changes the SVG in every version that counts. A tab in
-value text stays as written; replacing NBSP (U+00A0) with an ASCII space changes
-the SVG in every version that counts, and replacing BOM (U+FEFF), a vertical tab
-or a form feed changes the drawing in every version that counts; U+2028 and
-U+2029 in value text stay as written. A U+0085 is text, not whitespace, and
-stays. A U+2028 and a U+2029 are not line breaks: `S[x\u2028y]` is one node. A
-file that starts with a U+FEFF keeps it, as Prettier handles it before the
-plugin.
+in a bare node's id or label, or in a label, changes the drawing; a data block's
+value stays as written; replacing that whitespace in a class changes the SVG. A
+tab in value text stays as written; replacing NBSP (U+00A0) with an ASCII space
+changes the SVG, and replacing BOM (U+FEFF), a vertical tab or a form feed
+changes the drawing; U+2028 and U+2029 in value text stay as written. A U+0085
+is text, not whitespace, and stays. A U+2028 and a U+2029 are not line breaks:
+`S[x\u2028y]` is one node. A file that starts with a U+FEFF keeps it, as
+Prettier handles it before the plugin.
 
 [corpus fixture: kanban/db-grid-ideographic-item-icon] [corpus fixture:
 kanban/lex-nbsp-bare-value]
@@ -1368,15 +1368,16 @@ and `%% c` are printed as they stand. The character is a character of the text,
 as above, and the comment starts after it. With a space in its place, mermaid.js
 reads `%% c` as part of the text, which then reads `Todo %% c`, and with a line
 feed in its place, it takes the character out of the text, which then reads
-`Todo`, so the label that it draws differs in every version that counts. The
-comment ends at the line feed that ends its line, and mermaid.js removes it with
-that line feed, so a line after it goes on in the same text and is no card:
-`Todo`, U+2028, `%% c`, and a line of two spaces and `A` are one column, whose
-label holds `Todo`, the character, the two spaces, and `A`. That line stays as
-written, with the whitespace at its start, which belongs to the label: without
-that whitespace the label that is drawn differs in every version that counts,
-and another width of it draws the same (see
-[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+`Todo`, so the label that it draws differs. The comment ends at the line feed
+that ends its line, and mermaid.js removes it with that line feed, so a line
+after it goes on in the same text and is no card: `Todo`, U+2028, `%% c`, and a
+line of two spaces and `A` are one column, whose label holds `Todo`, the
+character, the two spaces, and `A`. That line stays as written, with the
+whitespace at its start, which belongs to the label: without that whitespace the
+label that is drawn differs, and another width of it draws the same (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A directive that holds a `;` after the character stays as written on the line of
 the column or of the card too (see
 [Line rule and kept lines](#line-rule-and-kept-lines)): with a comment after it,
@@ -1416,11 +1417,9 @@ A `;` is a character of text in a kanban board: no `;` separates statements.
 `S;T` is one node with the id `S;T`, `A["x;y"]` has a `;` in the label, `;`
 alone is a node, and `:::c;d` has a `;` in the class. The printer keeps every
 `;` (see [Line rule and kept lines](#line-rule-and-kept-lines)): dropping one
-from text, from a label or from a node of its own changes the drawing in every
-version that counts; a `;` in a class stays as written; dropping one that the
-line rule ignores before a shape changes the SVG in every version that counts.
-Lines are not split at a text `;`, because doing so changes the drawing in every
-version that counts. The `;` that the rule ignores between the text of a card or
+from text, from a label or from a node of its own changes the drawing; a `;` in
+a class stays as written. Lines are not split at a text `;`, because doing so
+changes the drawing. The `;` that the rule ignores between the text of a card or
 a column and its shape stays with the whitespace before it (`style:#a ;[x]`):
 without it, `style:#a;b ;[x]` would be `style:#a;b[x]`, whose id the rule reads
 as `style:#ab`. A `;` right after a shape is not part of the shape and is
@@ -1543,8 +1542,8 @@ line of such a value as written, with the columns of its continuation lines, a
 comment line or a directive inside it, and an empty line inside it. Only the
 first line of a decoration is aligned (see
 [Icons and classes](#icons-and-classes)). It does not join the lines of an icon;
-joining the physical lines of a label changes the drawing in every version that
-counts, so those lines stay too.
+joining the physical lines of a label changes the drawing, so those lines stay
+too.
 
 [fixture: multi-line-values/labels-and-icon] [fixture:
 multi-line-values/multiline-join] [fixture:

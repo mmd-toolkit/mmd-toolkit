@@ -365,6 +365,7 @@ after it.
 
 [fixture: names/plain-names-without-quotes] [fixture:
 names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
+[fixture: names/name-in-quotes-before-a-direction-line-kept]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
@@ -472,9 +473,11 @@ relationship-spacing/comment-continuation-with-multiline-names] [fixture:
 relationship-spacing/directive-continuation-four-spaces] [fixture:
 relationship-spacing/multiline-directive-line-tail]
 
-A line break stays where joining it changes the drawing in 11.7.0, 11.17.2,
-12.0.0, and 12.3.0, and where a `;` ends the last line; comment regions that
-join physical lines keep their original layout.
+A line break stays where joining it changes the drawing in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and where a `;` ends the last line; comment regions that join physical lines
+keep their original layout.
 
 [fixture: multi-line-statements/relationship-last-line-semicolon-kept] [test:
 requirement/relationship-spacing/comment-region-continuation-kept]
@@ -634,8 +637,7 @@ A header or exterior line break that ordinarily joins does not delay this
 spacing until another formatting. Style interiors containing line separators,
 owned trivia, and statements with a kept semicolon on their physical line retain
 the existing style layout. The keywords `style` and `classDef` keep the case in
-which they are written (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)).
+which they are written.
 
 [fixture: styles-and-classes/style-unit-padding] [fixture:
 styles-and-classes/class-def-names] [fixture: styles-and-classes/style-names]
@@ -649,8 +651,7 @@ styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
 A `;` at the end of a style that the line rule does not ignore is a character of
-the style; it stays because removing it changes the SVG in 11.7.0 and 11.17.2,
-and in 12.0.0 and 12.3.0 with either ELK or `dagre`.
+the style; it stays because removing it changes the SVG.
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1037,6 +1038,24 @@ Input
 
 ```mmd
 requirementDiagram
+requirement a {
+id: 1
+text: t
+risk: low
+verifymethod: test
+}
+element "style:#x" {
+type: t
+}
+element e {
+type: t
+}
+element "f;g" {
+type: t
+}
+element fg {
+type: t
+}
 a - satisfies -> "style:#x" accDescr {}   e - satisfies -> f;g
 ```
 
@@ -1045,6 +1064,24 @@ Output
 
 ```mmd
 requirementDiagram
+  requirement a {
+    id: 1
+    text: t
+    risk: low
+    verifymethod: test
+  }
+  element "style:#x" {
+    type: t
+  }
+  element e {
+    type: t
+  }
+  element "f;g" {
+    type: t
+  }
+  element fg {
+    type: t
+  }
   a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g
 ```
 
@@ -1251,12 +1288,11 @@ A text written on a later line is printed after the `:` on one line. A comment
 line before the text, between the keyword and the colon or between the colon and
 the text, keeps the line breaks of the statement, and the comment and the later
 lines stand one level deeper. A comment takes the rest of its line, as a line
-comment does in Prettier, so what follows it stands on the next line: in every
-version that counts, `accTitle: %% c T` has the title `%% c T`, and
-`accTitle %% c : T`, `accTitle %% c` followed by a line with `: T`, and
-`accTitle: %% c` followed by a line with `T` are rejected. The colon of
-`accTitle` and `accDescr` is the colon of a key (the title and the description
-of a diagram in
+comment does in Prettier, so what follows it stands on the next line:
+`accTitle: %% c T` has the title `%% c T`, and `accTitle %% c : T`,
+`accTitle %% c` followed by a line with `: T`, and `accTitle: %% c` followed by
+a line with `T` are rejected. The colon of `accTitle` and `accDescr` is the
+colon of a key (the title and the description of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
 `accTitle: text`: no whitespace before the colon and one space after it, also
@@ -1287,12 +1323,14 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops other whitespace at the end of the last line
-of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
-The whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. A separate `}` aligns with its statement.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops other whitespace at the end of the last line of text, such
+as a no-break space; at the end of another line of text, a no-break space and a
+U+3000 change the accessible text, so they stay as written. The whitespace at
+the end of the last line of text is dropped where the closer stands on a line of
+its own, and is printed as one space where the closer follows it on that line. A
+separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth when
 the `{` stands on the `accDescr` line: it puts the closing line at the level of
 the opening line, as Prettier prints the closing line of a block.
@@ -1322,16 +1360,20 @@ the text `accTitle:` before `direction`. So an `accTitle`, `accDescr:`, or
 `accDescr {` statement whose first printed line holds `direction`, one or more
 whitespace characters, and one of `TB`, `BT`, `RL`, and `LR`, in any case, keeps
 the first column, since indenting `accTitle: direction LR` changes the
-accessible text in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. The line is judged as
-the lexer reads it, without the directives and the comment lines.
+accessible text in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The line is judged as the lexer reads it, without the directives and the comment
+lines.
 
-[fixture: accessibility-statements/first-column-kept]
+[fixture: accessibility-statements/first-column-kept] [fixture:
+accessibility-statements/first-column-description-kept]
 
 A text written on a later line is brought to the `:`, so `accTitle:`, a line
 break, and `direction LR` are printed `accTitle: direction LR` at the first
 column, also where `accTitle:` was written after an indentation: indenting
-`accTitle: direction LR` changes the accessible text in 11.7.0, 11.17.2, 12.0.0,
-and 12.3.0.
+`accTitle: direction LR` changes the accessible text in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
@@ -1474,9 +1516,8 @@ is dropped.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-A semicolon that the line rule does not ignore is a style character and stays in
-`classDef c fill:red;` and `style r fill:red;`, because removing it changes the
-SVG in 11.7.0 and 11.17.2, and in 12.0.0 and 12.3.0 with either ELK or `dagre`.
+A semicolon that the line rule does not ignore is a style character, so it stays
+in `classDef c fill:red;` and `style r fill:red;`: removing it changes the SVG.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1691,9 +1732,8 @@ requirementDiagram
 The keywords of the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 are printed in the case shown there. `style` and `classDef` are not in the table
-and keep the case in which they are written (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)). mermaid.js
-reads the keywords of the table in any case and the Db is the same.
+and keep the case in which they are written. mermaid.js reads the keywords of
+the table in any case and the Db is the same.
 
 [fixture: keyword-case/keywords-one-form] [fixture: keyword-case/types-one-form]
 
@@ -1971,10 +2011,7 @@ and `classDef` statements of a requirement diagram are printed so. A color is a
 `#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a
 style; it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-A word such as `#ABCDE`, which is no color, keeps its case: the Db holds the
-text of a style as written, so `#ABCDE` and `#abcde` are two values in it, and
-the SVG of the later versions that count holds the text as written (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A word such as `#ABCDE`, which is no color, keeps its case.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
@@ -2127,7 +2164,8 @@ the colon of accTitle] [test: U+2028 inside an accessibility text]
 A string that a U+2028 or U+2029 follows right away keeps its quotes where a
 comment after the character removes the line feed that ends the line, so that
 the line is read with the next one and printed as written: removing the quotes
-is rejected in every version that counts.
+is rejected in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 and a comment after the target in quotes of a relationship, with a
 statement after the comment] [test: U+2028 and a comment after a value in
@@ -2138,16 +2176,18 @@ A statement that a comment line after U+2028 or U+2029 cuts is printed as
 written, to its end, and so is a statement whose last line holds such a comment
 line after a `style`, `classDef`, or `class` statement, where text follows the
 comment line: the string and the line break that follow the style stay where
-they are, since moving the string to a line of its own is rejected in 11.7.0,
-11.17.2, 12.0.0, and 12.3.0. Where nothing follows it, as at the end of the
-text, the statement and the comment line are printed as any are. In a statement
-that is cut, a name in quotes that ends its line, with the rest of the statement
-on a later line, keeps its quotes: without them the name would go on over the
-line break, and mermaid.js rejects the text. Any other name in quotes is printed
-as it is everywhere else: `"e" {` is printed `e {`, `"e" :::c {` is printed
-`e :::c {`, and the name that ends a relationship is printed without its quotes.
-A statement that follows the comment line, and is no part of that line, is
-printed as any statement is.
+they are, since moving the string to a line of its own is rejected in some of
+the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where nothing follows it, as at the end of the text, the statement and the
+comment line are printed as any are. In a statement that is cut, a name in
+quotes that ends its line, with the rest of the statement on a later line, keeps
+its quotes: without them the name would go on over the line break, and
+mermaid.js rejects the text. Any other name in quotes is printed as it is
+everywhere else: `"e" {` is printed `e {`, `"e" :::c {` is printed `e :::c {`,
+and the name that ends a relationship is printed without its quotes. A statement
+that follows the comment line, and is no part of that line, is printed as any
+statement is.
 
 [test: requirement: U+2028, a directive, a comment, and an empty line inside the
 line of an element, with its name in quotes on a later line] [test: requirement:

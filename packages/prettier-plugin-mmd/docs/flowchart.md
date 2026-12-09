@@ -40,7 +40,8 @@ all indentation from a direction statement after an accessibility keyword
 changes the accessible text in every version that counts. Removing this minimum
 before a direction statement with a style prefix is rejected in every version
 that counts, while non-direction lines whose columns affect their reading keep
-their written indentation as described below.
+their written indentation as described below (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: indentation/zero-direction-description-subgraph] [fixture:
 indentation/zero-direction-title] [fixture:
@@ -119,7 +120,8 @@ accessibility title, and the same line indented is the direction `TB` (see
 [fixture: indentation/direction-text-values-kept] [fixture:
 indentation/direction-text-with-directive-kept] [fixture:
 indentation/acc-descr-block-direction-text-kept] [fixture:
-indentation/direction-text-kept]
+indentation/direction-text-kept] [fixture:
+indentation/accessibility-title-direction-text-kept]
 
 Input
 ([indentation/direction-text-kept-input.mmd](../tests/fixtures/flowchart/indentation/direction-text-kept-input.mmd)):
@@ -151,14 +153,17 @@ A line that the printer keeps together, that starts at the first column with a
 description block that has a text, and that holds a direction statement after
 the block in the same segment of the line, is kept at its written indentation
 too. Indenting the line with `accDescr {D;}` and the direction statement changes
-the accessible text in every version that counts. The statements of the line are
-printed by their ordinary rules, and the line stays on one line. A block without
-a text reads the same empty description with and without the indentation, a line
-that the printer splits has its statements on lines of their own, and what a
-line feed, a U+2028, or a U+2029 ends is another segment, which the direction
-line does not reach back over: none of these is kept at its column by this rule.
+the accessible text in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The statements of the line are printed by their ordinary rules, and the line
+stays on one line. A block without a text reads the same empty description with
+and without the indentation, a line that the printer splits has its statements
+on lines of their own, and what a line feed, a U+2028, or a U+2029 ends is
+another segment, which the direction line does not reach back over: none of
+these is kept at its column by this rule.
 
 [fixture: indentation/joined-direction-column-zero] [fixture:
+indentation/joined-direction-column-zero-top-level] [fixture:
 indentation/joined-direction-end-of-text] [fixture:
 indentation/swimlane-joined-direction-end-of-text] [fixture:
 indentation/swimlane-joined-direction-column-zero] [fixture:
@@ -357,9 +362,11 @@ A style, class definition, or link style statement that is followed on its line
 by empty description blocks and a `;` stays on its line with the blocks and the
 `;`, on every line they lie on. The blocks read no token, so the whitespace
 before them ends the last unit of the statement, and the whitespace after them
-is a last style that is all whitespace. Moving the empty description block and
-the `;` after `classDef c` to a separate line is rejected in every version that
-counts; mermaid.js also rejects `style A`, `classDef c`, and
+is a last style that is all whitespace. Moving the empty description blocks
+after `classDef c` to lines of their own, where the `;` is dropped, is rejected
+in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+mermaid.js also rejects `style A`, `classDef c`, and
 `linkStyle 0 interpolate basis`, each followed by a space and a line break.
 
 Input
@@ -405,7 +412,7 @@ In a name, `end` takes the whitespace after it, line feeds included, so
 a line feed, and `A`, and no members, while `subgraph Front end ;` has the
 member A. The `;` stays where it is when it stands on a later line, with the
 whitespace before it as written, as part of the `subgraph` line, since removing
-the `;` changes the drawing in every version that counts.
+the `;` changes the drawing.
 
 [corpus fixture: flowchart/semicolon-after-end-name-2a3a795c] [fixture:
 statements-one-per-line/name-semicolon-after-directive-line]
@@ -490,7 +497,8 @@ in `A;%%x`, `A; %%x`, and `accDescr {y}%%z`, starts no comment in mermaid.js,
 with or without whitespace before it: it is the start of a text, a vertex `%%x`.
 Moving it to a line of its own changes the drawing in every version that counts,
 so the line keeps its tokens as written, and the statement does not move to a
-line of its own.
+line of its own (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept] [fixture:
 statements-one-per-line/percent-token-after-whitespace-kept] [fixture:
@@ -696,8 +704,9 @@ The whitespace between a `:` and a later `#` of a line that holds `style` or
 `classDef` before the `:` and a `;` after the `#` keeps whether it is there: the
 line rule ignores the last `;` of a line only when no whitespace lies between
 them, so dropping or writing whitespace there, as around an arrow in
-`A[style:]-->B[# z;y]`, changes the drawing in 10.9.8, 11.17.2, 12.0.0, and
-12.3.0.
+`A[style:]-->B[# z;y]`, changes the drawing in some of the versions that count
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons/style-line-gap-between-colon-and-hash-kept]
 
@@ -840,19 +849,18 @@ touches both tokens; where the gap lies before an edge id that starts as an
 arrow does, one space follows where whitespace was written anywhere in the gap,
 and none where it was not, as [Arrow spacing](#arrow-spacing) says. After the
 closing bracket of a shape, the gap before an edge id has one space, as
-[Arrow spacing](#arrow-spacing) says, since 11.7.0, 11.17.2, and 12.0.0 reject
-the touching form: `A[style:#x];e1@-->B` is printed `A[style:#x]; e1@--> B`. The
-whitespace of a gap that lies inside the stretch that the rule reads, of a gap
-that holds a U+2028 or U+2029, and of the gap right after the keyword of the
-diagram stays as written, because diagram detection reads the text before the
-`;` is removed (`cynefin-beta ;complex` is detected, `cynefin-beta; complex` is
-not). The stretch that the rule reads runs from the first `:` after `style` to
-the last `#` before the last `;` of the line, so the gaps around the arrow of
-`A[style]   -->   B[:#x;y]` stand outside it and are printed like any other gap.
-On a line that is printed as written, such as one with an ignored `;` before a
-U+2028 or U+2029, they stay as written too. A `;` that stays at the end of a
-line, before a directive, keeps whether whitespace stands before it, as one
-space.
+[Arrow spacing](#arrow-spacing) says: `A[style:#x];e1@-->B` is printed
+`A[style:#x]; e1@--> B`. The whitespace of a gap that lies inside the stretch
+that the rule reads, of a gap that holds a U+2028 or U+2029, and of the gap
+right after the keyword of the diagram stays as written, because diagram
+detection reads the text before the `;` is removed (`cynefin-beta ;complex` is
+detected, `cynefin-beta; complex` is not). The stretch that the rule reads runs
+from the first `:` after `style` to the last `#` before the last `;` of the
+line, so the gaps around the arrow of `A[style]   -->   B[:#x;y]` stand outside
+it and are printed like any other gap. On a line that is printed as written,
+such as one with an ignored `;` before a U+2028 or U+2029, they stay as written
+too. A `;` that stays at the end of a line, before a directive, keeps whether
+whitespace stands before it, as one space.
 
 [fixture: semicolons/ignored-semicolon-before-edge-id-touching] [fixture:
 semicolons/ignored-semicolon-before-edge-id-spaced] [fixture:
@@ -912,8 +920,7 @@ blank-lines/after-frontmatter]
 
 Empty lines inside the text of a value written over lines, such as a label, are
 part of it and are kept. The figure changes with them: `A["x\n\n\n y"]` is drawn
-differently from `A["x\n\n y"]` in 10.9.8, 11.17.2, 12.0.0 and 12.3.0, and the
-same in 11.7.0.
+differently from `A["x\n\n y"]`.
 
 [fixture: blank-lines/inside-values-kept]
 
@@ -976,8 +983,7 @@ exception for every such place. Where whitespace already separates `&` from both
 vertices, `&` stands between two things;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
 each side. A `&` that touches a vertex stays touching, since `A&B` is one vertex
-and `A & B` two, which every version that counts draws differently, with either
-layout.
+and `A & B` two, which mermaid.js draws differently, with either layout.
 
 [fixture: arrow-spacing/ampersand-spacing-kept] [fixture:
 whitespace-between-tokens/compat-empty-description-block-own-line] [fixture:
@@ -1035,7 +1041,8 @@ whitespace-between-tokens/link-style-fill-opacity-after-comma-kept]
 
 A `linkStyle`, with link numbers or `default`, keeps it for a style that starts
 with `stroke:` too, since adding whitespace before `stroke:` changes the SVG in
-11.7.0, 11.17.2, 12.0.0, and 12.3.0 where the look is `handDrawn`.
+some of the versions that count where the look is `handDrawn` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/link-style-stroke-after-comma-kept]
 
@@ -1060,7 +1067,9 @@ A `style` keeps whether whitespace stands before a style that starts with
 `color:` or `text-align:`, and, for the first style of the statement, between
 such a name and the `:`, a run of whitespace becoming one space, since a version
 that counts puts a style that starts so in the style of the label of the node:
-`style A color   :red,fill:#f00` is printed `style A color : red, fill: #f00`.
+`style A color   :red,fill:#f00` is printed `style A color : red, fill: #f00`
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The one-space width after a comma follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts no
 whitespace before a comma and one space after it. A style with whitespace before
@@ -1091,7 +1100,9 @@ whitespace-between-tokens/style-label-name-colon-gap-after-space-spaced]
 
 A `linkStyle` keeps the same whitespace for a style that starts with `color:` or
 `text-align:`, since adding whitespace before `color:` changes the drawing in
-10.9.8. The one-space width after a comma follows
+some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The one-space width after a comma follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts no
 whitespace before a comma and one space after it.
 
@@ -1161,15 +1172,18 @@ whitespace-between-tokens/link-style-fill-colon-gap-swimlane-default-spaced]
 whitespace-between-tokens/link-style-fill-colon-gap-swimlane-default-kept]
 
 No version that counts reads an agentflow diagram so, and its `linkStyle` uses
-the one form.
+the one form (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: agentflow/single-space-gaps/link-style-fill-colon-gap-spaced]
 
 A style of a `style` that ends with a backslash keeps whether whitespace stands
-after it, a run of whitespace becoming its first character, since a version that
-counts joins the styles of a node with `;` as they are, and the backslash would
-escape the `;`: `style A stroke-width:3px\ ,stroke:#0f0` is printed
-`style A stroke-width: 3px\ , stroke: #0f0` (see
+after it, a run of whitespace becoming its first character, since some of the
+versions that count join the styles of a node with `;` as they are, and the
+backslash would escape the `;`: `style A stroke-width:3px\ ,stroke:#0f0` is
+printed `style A stroke-width: 3px\ , stroke: #0f0` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
@@ -1193,9 +1207,10 @@ would escape the `;`: `linkStyle 0 stroke-width:4px\ ,stroke:#0f0` is printed
 
 In a `classDef` a `,` after a backslash is part of its style, and a space
 between the backslash and the `,` stays, since removing it changes the drawing
-in 11.7.0, 11.17.2, 12.0.0, and 12.3.0: `classDef c fill:a\ ,stroke:b` is
-printed `classDef c fill: a\ , stroke: b`. In a `style` and a `linkStyle` the
-`,` ends a style whatever stands before it.
+in some of the versions that count: `classDef c fill:#f00\ ,stroke:#00f` is
+printed `classDef c fill: #f00\ , stroke: #00f` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+In a `style` and a `linkStyle` the `,` ends a style whatever stands before it.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 
@@ -1220,7 +1235,7 @@ whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 
 A U+2028 or U+2029 stays where it is: some of the versions that count draw a
 style differently where a U+2028 or U+2029 before the `,` is taken out (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: U+2028 between the value of a flowchart style and its comma] [test:
 U+2029 between the value of a flowchart style and its comma] [test: U+2028
@@ -1236,10 +1251,8 @@ whitespace-between-tokens/subgraph-quoted-name-runs-collapsed]
 In a `style`, `classDef`, or `linkStyle` statement, the whitespace before the
 first style, which the statement rule of mermaid.js reads, becomes one space,
 which stands before a directive there, as under [Directives](#directives):
-`style A %%{init: {}}%% fill:red` is printed `style A %%{init: {}}%%fill:red`;
-removing the spaces after the directive changes the SVG in 10.9.8 with its
-default layout and its bundled ELK layout. The first style follows one space in
-[ER](./er.md#styles-and-classes) and
+`style A %%{init: {}}%% fill:red` is printed `style A %%{init: {}}%%fill:red`.
+The first style follows one space in [ER](./er.md#styles-and-classes) and
 [requirement](./requirement.md#styles-and-classes) diagrams, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same first-style gap here. A run of spaces and tabs between the words of a
@@ -1254,7 +1267,9 @@ and so does the escape after a backslash, since CSS reads it as part of the
 value: the hexadecimal digits (at most six) and the one space or tab that
 follows them, or else the next character. A run inside a comment that is not
 closed stays as written: `fill:red/* a   b` and `fill:red/* a b` differ in the
-Db and are drawn the same in every version that counts, and
+Db and are drawn the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and
 [the exception for styles](./compatibility.md#styles-that-are-drawn-the-same)
 names only the runs between the words of a style. The run after the escape is a
 run like any other: `font-family:a\   b` is printed `font-family: a\  b`,
@@ -1478,12 +1493,12 @@ space: the gap after `click` is that of a keyword before what it takes, as
 Prettier prints `return  x;` as `return x;`, and the gaps between the id, the
 callback, and the tooltip are those of values that follow one another, as
 Prettier prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A callback
-and a tooltip that touch stay touching: in every version that counts,
-`click A cb"tip"` is a callback named `cb"tip"` with no tooltip, so a click
-calls the function `cb"tip"` and the SVG has no `title` attribute, where
-`click A cb "tip"`, in the versions and the layouts that draw it, calls `cb` and
-has `title="tip"`. A no-break space between the parts is printed as one space,
-and a U+2028 or U+2029 stays where it is, with the whitespace beside it.
+and a tooltip that touch stay touching: `click A cb"tip"` is a callback named
+`cb"tip"` with no tooltip, so a click calls the function `cb"tip"` and the SVG
+has no `title` attribute, where `click A cb "tip"`, in the versions and the
+layouts that draw it, calls `cb` and has `title="tip"`. A no-break space between
+the parts is printed as one space, and a U+2028 or U+2029 stays where it is,
+with the whitespace beside it.
 
 [fixture: whitespace-between-tokens/click-without-call-collapsed] [fixture:
 whitespace-between-tokens/click-without-call-touching-kept] [fixture:
@@ -1558,9 +1573,10 @@ arrow-spacing/edge-id-arrow-like-chain] [fixture:
 arrow-spacing/edge-id-arrow-like-after-whitespace-is-link-text]
 
 Any other edge id has one space before it, such as `=a`, `~~a`, `.a`, `x-a`, and
-`x~~~a`; after the closing bracket of a shape, some of the versions that count
-reject the touching form `A[x]e1@--> B` and accept `A[x] e1@--> B` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`x~~~a`. Some of the versions that count reject an edge id that touches the
+closing bracket of a shape, as in `A[x]e1@-->B`, and read it with the space, as
+in `A[x] e1@--> B` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
 
@@ -1776,7 +1792,8 @@ between the closing quote and the `|` of a flowchart edge label]
 The whitespace at the start of a label is kept, as one space, when the label
 starts with `/`, `\`, `-`, or `"`, and when its first word, up to whitespace or
 a `"`, has a `@`. Removing the leading space before a first word that has a `@`
-is rejected in 11.7.0, 11.17.2, and 12.0.0.
+is rejected in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: label-inner-whitespace/compat-leading-backslash-kept] [fixture:
 label-inner-whitespace/leading-whitespace-trimmed-without-trigger] [fixture:
@@ -1799,10 +1816,12 @@ label-inner-whitespace/leading-whitespace-pipe-label-kept]
 The `@` in the first word depends on the version of mermaid.js. The pinned
 version stops the run of an edge id at a bracket and at `|`, so it reads
 `A[user@example.com]` and `A-->|x@|B` with the same labels as it reads them with
-the whitespace. Some versions that count do not stop it there: their lexers read
-a run of characters that are no whitespace and no `"`, then an `@` that no `{`
-or `"` follows, as an edge id, so they reject the two without the whitespace and
-accept them with it (see
+the whitespace (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Some versions that count do not stop it there: their lexers read a run of
+characters that are no whitespace and no `"`, then an `@` that no `{` or `"`
+follows, as an edge id, so they reject the two without the whitespace and accept
+them with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A text printed without the space would be rejected by versions that read the
 text as it is written, so the space stays after every opening, in the title of a
@@ -2104,17 +2123,16 @@ value read from the next line.
 
 [fixture: accessibility-lines/next-line-values]
 
-A real comment or directive prevents compact joining: every version that counts
-rejects `accTitle: %% actual comment` followed by `Comment-separated title` and
-the node `A` on separate lines. Keep the previous
+A real comment or directive prevents compact joining: mermaid.js rejects
+`accTitle: %% actual comment` followed by `Comment-separated title` and the node
+`A` on separate lines. Keep the previous
 [Multi-line statements](#multi-line-statements) layout: continuation lines,
 including comment and directive lines, stand one level deeper than the keyword;
 the comment/directive text and the authored statement breaks remain. Other rules
-keep text with its whitespace as written, and keep a line in place because every
-version that counts, including with the layouts `elk` in 10.9.8 and `dagre` in
-12.0.0 and 12.3.0, rejects moving it. Flowchart skips a comment after the colon
-to read the later value. This preserves the existing continuation rule when
-ordinary joining does not apply.
+keep text with its whitespace as written, and keep a line in place because
+mermaid.js rejects moving it. Flowchart skips a comment after the colon to read
+the later value. This preserves the existing continuation rule when ordinary
+joining does not apply.
 
 [fixture: accessibility-lines/next-line-comment-kept] [fixture:
 accessibility-lines/description-comment-continuation] [fixture:
@@ -2147,7 +2165,7 @@ line `accTitle: direction TB` changes the Db: the written text has the title
 `direction` and a vertex `TB`, and the joined text has the title `direction TB`;
 the figures differ too: every version that counts draws another figure for the
 joined text (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: accessibility-lines/direction-text-kept] [fixture:
 accessibility-lines/next-line-direction-kept] [fixture:
@@ -2166,8 +2184,7 @@ U+2029 in the exterior gaps normalize under the same colon/value rules, while
 internal value characters and whitespace beside a kept `;` stay written. In a
 colon-form accessibility statement, mermaid.js ends the value at LF; internal
 U+2028 and U+2029 stay as written because replacing them with LF changes the
-accessible text in every version that counts, including with the layout `dagre`
-in 12.0.0 and 12.3.0. These characters use escaped inline tests.
+accessible text. These characters use escaped inline tests.
 
 [corpus fixture: flowchart/db-acc-title-line-separator]
 
@@ -2290,9 +2307,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space. At the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space. At the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: accessibility-lines/block-trailing-whitespace] [fixture:
 accessibility-lines/block-trailing-tab] [fixture:
@@ -2328,8 +2347,7 @@ multi-line-statements/directive-inside]
 
 Comment lines inside it stay inside it, at the level of its later lines. Other
 rules keep text with its whitespace as written, and keep a line in place because
-every version that counts, including with the layouts `elk` in 10.9.8 and
-`dagre` in 12.0.0 and 12.3.0, rejects moving it.
+mermaid.js rejects moving it.
 
 [fixture: multi-line-statements/several-comments-inside]
 
@@ -2347,7 +2365,7 @@ which is printed as written, and no later line of the statement is indented.
 Indenting a later line inside a string would change what a click does: in every
 version that counts, the link of `click C "x`, a line break, and `y"` goes to
 `xy`, and with four spaces before `y"` to `x`, four spaces, and `y` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A line inside the quotes of an argument of a call written over lines changes the
 argument in the same way in every version that counts: the function gets the
 whitespace of the line with the argument, so
@@ -2392,10 +2410,10 @@ flowchart click statement with a string over lines]
 A diagram header or subgraph header with a comment line after U+2028 or U+2029
 keeps that span as written: mermaid.js removes the comment line and its
 preceding whitespace and joins the continuation to the preceding text. With a
-line break in place of the U+2028 or U+2029, 10.9.8, 11.7.0, 11.17.2, 12.0.0,
-and 12.3.0 read the `TD` of `flowchart`, U+2028, `%% c`, and ` TD` as a vertex,
-and draw no diagram for `subgraph`, U+2028, `%% c`, and ` S` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+line break in place of the U+2028 or U+2029, every version that counts reads the
+`TD` of `flowchart`, U+2028, `%% c`, and ` TD` as a vertex, and draws no diagram
+for `subgraph`, U+2028, `%% c`, and ` S` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a comment line after U+2028 in a flowchart header] [test: a comment line
 after U+2029 in a flowchart header] [test: a comment line after U+2028 in a
@@ -2599,8 +2617,9 @@ mapping, whose entries stand on lines of their own (the sources above). Both
 read the same where every entry is a key and a value that the two readings read
 alike, which the conditions below ensure. The entries print as written, without
 the spaces and tabs at their ends; a line break or `,` between entries stays
-where changing it is rejected by 11.7.0, 11.17.2, 12.0.0 and 12.3.0, including
-with the layout `dagre` in 12.0.0 and 12.3.0. The block splits only if
+where changing it is rejected by some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The block splits only if
 
 - it belongs to a flowchart, an agentflow or a kanban diagram. A sequence
   diagram rejects the lines of a block mapping, and the `@{` of a use case
@@ -2654,8 +2673,11 @@ with the layout `dagre` in 12.0.0 and 12.3.0. The block splits only if
   `|`, `>`, `%`, `@`, a backquote, and `-`, `?` or `:` before whitespace), and
   holds no `:` before whitespace or at its end, since a block mapping reads
   those differently from a flow mapping. An entry without a value (`pos` in
-  `{ pos, h: 60 }`), an empty entry (after a trailing `,`), a value that is an
-  anchor or an alias, and an entry such as `pos:t` are none of these;
+  `{ pos, h: 60 }`, which some of the versions that count reject on a line of
+  its own; see
+  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+  an empty entry (after a trailing `,`), a value that is an anchor or an alias,
+  and an entry such as `pos:t` are none of these;
 
   [fixture: data-blocks/long-entry-without-value-kept] [fixture:
   data-blocks/long-trailing-comma-kept] [fixture:
@@ -2929,12 +2951,9 @@ node line wherever the author wrote them shallower than it.
 
 A block without body text, whose lines are empty or hold spaces only, has no
 shallowest text line, so there is no distance to move its lines by, and it stays
-as written. mermaid.js rejects such a block over several lines (11.7.0, 11.17.2,
-12.0.0, and 12.3.0 stop with `Cannot read properties of null (reading 'shape')`
-on a flowchart, and 11.16.1, 11.17.2, 12.0.0, and 12.3.0 on a swimlane diagram;
-10.9.8 reads no data block), while it accepts the block `@{ }` on one line. A
-block on one line is therefore not printed for it: mermaid.js would draw a
-figure from a text that it rejects.
+as written. mermaid.js rejects such a block over several lines, while it accepts
+the block `@{ }` on one line. A block on one line is therefore not printed for
+it: mermaid.js would draw a figure from a text that it rejects.
 
 [fixture: usecase/json-tables/empty-body-kept] [fixture:
 data-blocks/empty-body-kept] [fixture: data-blocks/empty-body-kept-swimlane]
@@ -2969,9 +2988,7 @@ Directives, comments, blank lines, empty description blocks and a discarded
 statement `;` beside the block keep their own rules. CRLF and CR follow
 `endOfLine`; U+2028 and U+2029 inside values remain characters. A U+2028 or
 U+2029 inside a value of a data block stays as written. Replacing U+2028 or
-U+2029 next to a space inside a value with a space changes the drawing in
-11.7.0, 11.17.2, 12.0.0, and 12.3.0, with their default layouts and with `dagre`
-in 12.0.0 and 12.3.0.
+U+2029 next to a space inside a value with a space changes the drawing.
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028] [test:
@@ -3589,9 +3606,10 @@ the id of a subgraph, or from it, does not join the subgraph to the outside, and
 a `subgraph` in a label, an id, or a comment is no subgraph. Every other version
 that counts draws the figure the same with the two, with the layout that each
 version uses by default and with the other one where it has two (see
-[Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with)
+[Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with),
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The header keyword is kept as written too (see
 [The names of a header](./compatibility.md#the-names-of-a-header)).
 
@@ -3645,9 +3663,10 @@ A `direction` statement is kept as written: mermaid.js keeps the `TD` of a
 change the diagram. The header of a swimlane diagram is printed with `TB` for
 `TD`, as the header of an agentflow diagram is (see
 [Header](./agentflow.md#header)); both diagram types are later than the version
-that made `TD` behave as `TB`. A `TD` that stands after a directive which
-follows the header is printed `TB` too (`swimlane-beta%%{init: {}}%% TD` becomes
-`swimlane-beta %%{init: {}}%%TB`).
+that made `TD` behave as `TB` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `TD` that stands after a directive which follows the header is printed `TB`
+too (`swimlane-beta%%{init: {}}%% TD` becomes `swimlane-beta %%{init: {}}%%TB`).
 
 [fixture: direction/swimlane-header-td-one-form] [fixture:
 direction/swimlane-header-td-one-form-after-directive]
@@ -3666,11 +3685,10 @@ printed so, at the indentation of its level.
 
 The direction of the header stands after one space, also where a symbol touched
 the keyword: `graph>` is printed `graph >`, and `flowchart^` is printed
-`flowchart ^`. A letter direction such as `TD` keeps the space because every
-version that counts rejects the form without it. The header is a keyword before
-the direction it takes;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
-between them. A directive between them is placed as under
+`flowchart ^`. A letter direction such as `TD` keeps the space because
+mermaid.js rejects the form without it. The header is a keyword before the
+direction it takes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts one space between them. A directive between them is placed as under
 [Directives](#directives), and a U+2028 or U+2029 stays where it is.
 
 [fixture: direction/header-symbol-touching-spaced] [fixture:
@@ -3794,9 +3812,9 @@ read the directive as part of the name. It is so for a markdown string and in a
 swimlane diagram too, where the runs inside the name stay, since mermaid.js
 draws them there, while the whitespace at the end of the name is drawn the same
 whatever its width: ``subgraph "`o p`"   %%{init: {}}%%`` is printed
-``subgraph "`o p`" %%{init: {}}%%``. 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
-draw a long markdown name with a run otherwise than with one space (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+``subgraph "`o p`" %%{init: {}}%%``. Every version that counts draws a long
+markdown name with a run otherwise than with one space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The indentation of the next line that a name ending with `end` takes is no such
 whitespace (see below).
 
@@ -3825,12 +3843,21 @@ and a `;`, as in `subgraph "S"accDescr {} accDescr {}` and
 [fixture: subgraph-header/whitespace-before-first-block-kept]
 
 The blocks read no token, so that whitespace follows the name: the subgraph has
-the id `subGraph0`, and the id `S` without it. Removing whitespace before the
-first block, between two blocks, or between the last block and a `;` changes the
-SVG in every version that counts, with each version's default layout, with
-`dagre` in 12.0.0 and 12.3.0, and with the bundled ELK layout in 10.9.8. That
-the whitespace is there is kept, and a run of it before the first block, between
-two blocks, or before a `;` becomes one space, the least that keeps it.
+the id `subGraph0`, and the id `S` without it. The id shows where a statement
+names it. After `click S href "u"`, the cluster of the form without the
+whitespace before the first block, between two blocks, or between the last block
+and a `;` is the target of the link, its class holding `clickable`, and the
+cluster of the form with the whitespace is not. This holds in every version that
+counts, with the layout that each version uses by default, and in 12.0.0 and
+12.3.0 with `dagre` too (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)
+and
+[Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with)).
+With the header `flowchart-elk` of 10.9.8 the two forms differ only in the id of
+the subgraph. Where no statement names the id, the two forms differ only in that
+id. That the whitespace is there is kept, and a run of it before the first
+block, between two blocks, or before a `;` becomes one space, the least that
+keeps it.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
@@ -3840,9 +3867,15 @@ break, and does not count.
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
 
 The blocks stay on the line of the header, as written, with the `;` and the
-directives after them: moving them, with the following directives and `;`, to a
-line of their own changes the SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 and is
-rejected in 10.9.8.
+directives that follow them. Where whitespace follows the name or a block
+(before the first block, between two blocks, before a `;`, or before a
+directive), the subgraph has a generated id. Putting the blocks, with the
+directives that follow them and without the `;`, on a line of their own gives it
+the id that the title names, so that a `click U` after the subgraph links it,
+and draws a different SVG in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 The whitespace before a name of one word, written without a title, stays as
 written when more than one whitespace character stands between `subgraph` and
@@ -3855,10 +3888,11 @@ its id. In `subgraph  S`, a later `S --> Z` is an edge between two vertices
 there, and in `subgraph S` it is an edge from the subgraph, and a later
 `click S href "u"` sets its link on the subgraph in the form with one space and
 on nothing in the other. Some of the versions that count that draw a swimlane
-diagram read it so there too. Where no statement names the id, nobody sees it,
-and the whitespace becomes one space, as it does before a name with a title,
-before a name of several words, and where a single tab stands. A name follows
-one space after `subgraph`.
+diagram read it so there too (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where no statement names the id, nobody sees it, and the whitespace becomes one
+space, as it does before a name with a title, before a name of several words,
+and where a single tab stands. A name follows one space after `subgraph`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that gap, as
 Prettier prints `return  x` as `return x;`, before a subgraph name with a title,
 a name of several words, or a one-word name whose id no statement names, and
@@ -3910,6 +3944,7 @@ end
 subgraph "V"accDescr {} %%{init: {}}%%;
 D
 end
+click U href "https://example.com"
 ```
 
 Output
@@ -3929,6 +3964,7 @@ flowchart LR
   subgraph "V"accDescr {} %%{init: {}}%%;
     D
   end
+  click U href "https://example.com"
 ```
 
 Input
@@ -4085,17 +4121,23 @@ that is only a part of a longer word, or stands after a `-`, a `_`, or a digit,
 does not keep a name in quotes: the versions of mermaid.js that count draw
 `x-end`, `x_end`, `x1click`, and `x_self` the same with and without quotes, so
 `subgraph "x_self"` is printed `subgraph x_self` (see
-[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
-A name that a word touches on its line (`subgraph "S"accDescr {}`) and a name
-that a comment follows (`subgraph "C" %% note`) keep their quotes, since a text
-without quotes would take the word or the comment into itself, as does a name of
-two spaces in a subgraph that has a title, since there the name is an id, and
-two ids that differ by a run are two ids (see
+[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A name that a word touches on its line (`subgraph "S"accDescr {}`) keeps its
+quotes, since a text without quotes would take the word into itself, as does a
+name of two spaces in a subgraph that has a title, since there the name is an
+id, and two ids that differ by a run are two ids (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A `;` or a directive after a name takes nothing into it, so a name that is
-printed without quotes loses them there: `subgraph "D"%%{init: {}}%%` is printed
-`subgraph D%%{init: {}}%%`. A name that keeps its quotes keeps them there too:
-`subgraph "f.g"%%{init: {}}%%` stays as written.
+A name that is only partly in quotes is printed as written: `subgraph "A" B` has
+the name `A B`, and `subgraph "C" %% note` the name `C %% note`, where `%% note`
+is a part of the name and no comment. mermaid.js reads the same name without the
+quotes, so [rule 3](./printed-form.md#3-a-spelling) gives `subgraph A B` and
+`subgraph C %% note`. A `;` or a directive after a name takes nothing into it,
+so a name that is printed without quotes loses them there:
+`subgraph "D"%%{init: {}}%%` is printed `subgraph D%%{init: {}}%%`. A name that
+keeps its quotes keeps them there too: `subgraph "f.g"%%{init: {}}%%` stays as
+written.
 
 [fixture: quotes/subgraph-names-without-quotes] [fixture:
 quotes/subgraph-names-with-hyphens] [fixture:
@@ -4127,11 +4169,13 @@ which a `.` ends, and a `--` in a label between two solid arrows
 outside a label loses its quotes like any other: the versions that count draw a
 `-` at the end (`("go-")`), an arrow (`"a---b"`, `"a.-b"`), `:::`, `_self`,
 `click` or `call` before a space, and `accTitle` the same with and without
-quotes. Any other text stays in quotes (`"x (y)"`, `"a/b"`, `"a & b"`, `"_x"`,
-`"x "`, `" x"`), and so does a markdown string, and a label on a line that the
-printer writes as it is, such as a line that the line rule of mermaid.js reads
-whole (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A
-label written without quotes stays without them.
+quotes (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Any other text stays in quotes (`"x (y)"`, `"a/b"`, `"a & b"`, `"_x"`, `"x "`,
+`" x"`), and so does a markdown string, and a label on a line that the printer
+writes as it is, such as a line that the line rule of mermaid.js reads whole
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A label
+written without quotes stays without them.
 
 [fixture: quotes/shape-labels-without-quotes] [fixture:
 quotes/link-labels-without-quotes] [fixture:
@@ -4327,8 +4371,8 @@ space.
 
 A `linkStyle` that ends with a backslash keeps the whitespace after it too, as
 one character: `linkStyle default stroke-width:4px\ ` followed by
-`linkStyle 0 stroke:#0f0` keeps the space. Some of the versions of mermaid.js
-that count draw a different line when the space is removed (see
+`linkStyle 0 stroke:#0f0` keeps the space. Every version of mermaid.js that
+counts draws a different line when the space is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: style-trailing-whitespace/link-style-backslash-at-end-kept]
@@ -4342,12 +4386,9 @@ style-trailing-whitespace/whitespace-only-value-in-link-style-kept] [fixture:
 style-trailing-whitespace/whitespace-only-value-before-directive-kept] [fixture:
 style-trailing-whitespace/escaped-comma-kept]
 
-The same holds for a style that is all whitespace after a directive or after a
-`;` that mermaid.js ignores, as in `style A fill:red,%%{init: {}}%% ` and
-`style A fill:#f00,; `. The final space in `style A fill:red,%%{init: {}}%% `
-stays, since every version of mermaid.js that counts rejects
-`style A fill:red,%%{init: {}}%%` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The same holds for a style that is all whitespace after a `;` that mermaid.js
+ignores, as in `style A fill:#f00,; `. In `style A fill:red,%%{init: {}}%% `,
+the final space stays.
 
 [fixture: style-trailing-whitespace/whitespace-only-value-after-directive-kept]
 [fixture:
@@ -4385,7 +4426,8 @@ HTML tags over the whole text, frontmatter included, before it reads the YAML,
 and changing the quotes of such a value can change what mermaid.js reads. For
 example, every version that counts rejects `title: '<a b="c">'` after rewriting
 the attribute quotes to `'`, with
-`YAMLException: bad indentation of a mapping entry`.
+`YAMLException: bad indentation of a mapping entry` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: frontmatter-yaml/html-tag-kept] [fixture:
 frontmatter-yaml/compat-tag-start-digit-kept] [fixture:

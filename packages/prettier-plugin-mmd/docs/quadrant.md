@@ -98,10 +98,9 @@ directives/directive-between-two-statements-moves-with-the-next]
 
 A `;` inside a title, an accessibility text, or a description block is a
 character of the text, and stays: `title T; quadrant-1 A` is one title; removing
-its `;` changes the drawing in every version that counts. An empty description
-block that stands in a title, as in `title T accDescr {}`, is part of the title,
-and stays with it: moving the block to its own line changes the drawing in every
-version that counts.
+its `;` changes the drawing. An empty description block that stands in a title,
+as in `title T accDescr {}`, is part of the title, and stays with it: moving the
+block to its own line changes the drawing.
 
 [fixture: statements-one-per-line/semicolon-in-a-title-is-text] [fixture:
 statements-one-per-line/semicolon-in-an-accessibility-text-is-text] [fixture:
@@ -360,11 +359,13 @@ space is the form that its documentation uses, and it shows where the first text
 ends, which the whitespace inside the texts (see
 [Keywords and texts](#keywords-and-texts)) would otherwise hide. The arrow is
 printed `-->` whatever its length (`--->` is `-->`): the length is not in the
-Db, an axis with no second text holds the same text with `--->` and with `-->`,
-and the
+Db, and an axis with no second text holds the same text with `--->` and with
+`-->`. In the recorded pairs, which shorten arrows of three to six dashes, with
+a second text and without one, the
 [versions that count for quadrant charts](./compatibility.md#versions-of-mermaidjs-that-count)
-draw the same figure. The documentation of mermaid.js writes `-->` six times and
-no longer arrow.
+draw the same figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The documentation of mermaid.js writes `-->` six times and no longer arrow.
 
 [fixture: axes/arrow-touching] [fixture: axes/arrow-with-more-whitespace]
 [fixture: axes/arrow-touching-on-one-side] [fixture: axes/arrow-length-shortest]
@@ -372,9 +373,8 @@ no longer arrow.
 axes/markdown-string] [fixture: axes/axis-only-one-text]
 
 An axis with the arrow and no second text, as in `x-axis L -->`, is printed with
-the arrow, after one space: removing the arrow changes the drawing in every
-version that counts (the text of the left end is `L` and the arrow character),
-so the arrow is not dropped.
+the arrow, after one space: removing the arrow changes the drawing (the text of
+the left end is `L` and the arrow character), so the arrow is not dropped.
 
 [fixture: axes/arrow-only]
 
@@ -524,12 +524,12 @@ styles/style-text-as-written]
 
 `classDef` is followed by one space, the name of the class, one space, and the
 styles, which are laid out as those of a point. Removing the whitespace after
-`classDef` is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; the name and the
-first style are values that follow one another, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-between them, as Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;`,
-and more than one space is drawn the same in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0.
+`classDef` is rejected; the name and the first style are values that follow one
+another, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
+one space between them, as Prettier prints `margin: 1px    2px;` as
+`margin: 1px 2px;`, and more than one space is drawn the same in every version
+that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
 [fixture: styles/class-definition-tabs] [fixture:
@@ -638,11 +638,10 @@ Any other string and a markdown string are printed as written: their quotes and
 their text, with a run of spaces and tabs inside them printed as one space,
 unless the string holds a line break, which keeps the whole string as written
 (see [Multi-line values](#multi-line-values)). Removing the quotes from a
-markdown string, as in ``quadrant-1 "`a`" b``, changes the drawing in every
-version that counts, since the text is then no markdown string. A string can
-hold what a text without quotes cannot (`"a: b"` has a colon, which a text
-without quotes is rejected for), so the quotes of such a text stay, and a quote
-is never added.
+markdown string, as in ``quadrant-1 "`a`" b``, changes the drawing, since the
+text is then no markdown string. A string can hold what a text without quotes
+cannot (`"a: b"` has a colon, which a text without quotes is rejected for), so
+the quotes of such a text stay, and a quote is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/string-that-needs-quotes-runs-collapsed] [fixture:
@@ -934,9 +933,9 @@ keeps the statement as written too: `classDef A`, U+2028, `%% c`, and a line
 indented, and a statement after it is printed on a line of its own. The form
 `classDef A\u2028%% c\nBar color: #ff0000` (with `\u2028` for U+2028 and `\n`
 for a line break) stays instead of
-`  classDef A\u2028%% c\n  Bar color: #ff0000`, since some of the versions of
-mermaid.js that count reject the latter (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`  classDef A\u2028%% c\n  Bar color: #ff0000`, since some of the versions that
+count reject the latter (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a comment line after U+2028 inside the name of a class] [test: a comment
 line after U+2029 inside the name of a class] [test: a comment line after a
@@ -1023,9 +1022,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops other whitespace at the end of the last line
-of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops other whitespace at the end of the last line of text, such
+as a no-break space; at the end of another line of text, a no-break space and a
+U+3000 change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab] [fixture:
@@ -1301,17 +1302,19 @@ run of spaces does, and at the start or the end of a line they are dropped.
 Inside a text, a string, and an accessibility text they are characters and stay.
 U+00A0, U+3000, and U+FEFF are characters of a word and stay in a text, a name,
 and the name of a class. The form `quadrant-1 a\u00a0b` (with `\u00a0` for
-U+00A0) stays instead of `  quadrant-1 a b`, since every version of mermaid.js
-that counts draws different text for the latter (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+U+00A0) stays instead of `  quadrant-1 a b`, since every version that counts
+draws different text for the latter (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Around the `:`, the brackets, and the comma of a point, however, and around the
 colon and the brace of an accessibility statement, mermaid.js reads them as
 whitespace, and a space is printed in their place. Every version of mermaid.js
 that counts draws the same figure from the whitespace that is printed there as
 from them (both texts of the tests below on the colon, the brackets, the comma,
 and the brace were drawn in each of them: the SVG was the same, or both were
-rejected). The whitespace that is printed is the one that [Points](#points)
-gives for the `:`, the brackets, and the comma of a point, and that
+rejected; see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The whitespace that is printed is the one that [Points](#points) gives for the
+`:`, the brackets, and the comma of a point, and that
 [Titles and accessibility statements](#titles-and-accessibility-statements) and
 [Empty description blocks](#empty-description-blocks) give for the colon and the
 brace of an accessibility statement. An accessibility statement gives the

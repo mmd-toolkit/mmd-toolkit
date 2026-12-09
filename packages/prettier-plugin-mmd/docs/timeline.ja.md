@@ -202,15 +202,20 @@ event を自分の行に移すと、section の行の末尾にその空白が残
 `;` を含む行は、その行の文をまとめて残します。
 mermaid.js の行の規則は、`style` と、その後ろの `:`、
 さらに後ろの `#` を含む行の最後の `;` を取り除きます。
-文を自分の行に移すと、11.7.0、11.17.2、12.0.0、12.3.0 で図が変わります。
-10.9.8 版は変更後の形を拒否します。
+文を自分の行に移すと、対象にするどの版でも、
+図が変わるか変更後の形が拒否されます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `accDescr { style:#x }` の後ろの `a;b : e` は period `ab ` ですが、
 自分の行にある `a;b : e` は period `a;b ` です。
-そのような行の文を自分の行に移すと、11.7.0、11.17.2、12.0.0、
-12.3.0 で図が変わります。
-10.9.8 版は変更後の形を拒否します。
+そのような行の文を自分の行に移すと、対象にするどの版でも、
+図が変わるか変更後の形が拒否されます。
 そのため、そのような行の文は行に残し、間の空白はほかと同じく整えて、
 `;` は書かれたまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
@@ -406,7 +411,7 @@ mermaid.js の文書の例は、
 後ろに空白がない `:` はテキストの文字なので、そのままにします。
 period が `title` か `section` の語（大文字小文字は問いません）のときは、
 `:` が接したままにします。
-字句解析器は `title` と空白を title のキーワードとして読むためです。
+字句解析器は `title` と空白を title のキーワードとして読みます。
 `title: x` は event `x` を持つ period で、
 `title : x` はテキスト `: x` を持つ title です。
 テキストと `:` の間にディレクティブがあるときは、
@@ -541,6 +546,9 @@ period の後ろのコメントは行に残し、
 その行は、mermaid.js が指令を取り除いた後に空になります。
 指令の前に空白があると、その空白が title や section のテキストになり、
 対象にする版のすべてで図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 空行の後では、その空白は読まれません。
 印字はこの 2 つを分けず、次の文までの間にある指令だけの行を、
 すべて 1 列目に置きます。
@@ -929,7 +937,10 @@ Prettier は `return    x` を `return x;` と印字します。
 方向のないヘッダーの後ろのテキストは、
 自分の行に移します（`timeline History` は、
 `History` をヘッダーの下に置きます）。
-timeline について対象にする版は、どちらの形も同じに描きます。
+timeline について対象にする版は、
+どちらの形も同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 ヘッダーの行に残る period は、`:` が自分の行にある period の桁にないので、
 後ろの event は通常の続きの字下げに置きます。
 自分の行にある方向は period です。
@@ -948,6 +959,9 @@ timeline について対象にする版は、どちらの形も同じに描き�
 そこでは、空白とタブの連なりは空白 1 つになります。
 ほかの空白文字（U+00A0、U+2003、U+2028 など）は、行のほとんどの場所で、
 空白とは違うものとして描かれるので、そのまま残します。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 そのため、ヘッダーの行の空白は 1 つの形で印字します。
 行の中のトークンの間は、空白とタブの連なりを空白 1 つにします。
 元に空白がない所には、何も足しません。
@@ -1027,6 +1041,7 @@ timeline について対象にする版は、どちらの形も同じに描き�
 [fixture: header-and-direction/description-block-then-period-events-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-then-block-on-the-header-line-kept]
 [fixture: header-and-direction/description-block-then-semicolon-on-the-header-line-kept]
+[fixture: header-and-direction/description-block-then-semicolon-and-comment-on-the-header-line-kept]
 [fixture: header-and-direction/description-block-then-comment-on-the-header-line-formatted]
 [fixture: header-and-direction/description-block-directive-beside-the-braces-on-the-header-line-kept]
 [fixture: header-and-direction/description-block-directives-in-the-gaps-on-the-header-line-formatted]
@@ -1047,6 +1062,9 @@ timeline について対象にする版は、どちらの形も同じに描き�
 テキストのないブロックは、波括弧の間の改行を残します（`accDescr {` と `}`）。
 印字した `{}` では、行がつながるからです。
 中の空行は、空行のまま残ります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `}` の後ろの文は、その行に 1 つずつ残り、その間の隙間も同じ形で印字します。
 閉じ波括弧がブロックの終わりを既に示すので、
 後ろの period までの隙間を広げても新しい境界は示しません。
@@ -1301,7 +1319,7 @@ period と event は、後ろの行の行頭に `:` を書く別の形で複数�
 section の下でも後続の構造部分と独立した注釈行を文より 1 段深くそろえます。
 コメントは行の終わりまでを取るので、その後ろの部分は次の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します。
-コメントの行に後ろの部分を続けると、数える版のすべてで、
+コメントの行に後ろの部分を続けると、
 `accDescr %% colon : D` は `accDescr` を期間として描きます。
 各隙間の最初の行の末尾と、指令の内部全体を保ちます。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
@@ -1346,7 +1364,7 @@ mermaid.js は `x:&y;#z` と描きます。
 [test: timeline: a comment line between the colon of an event and its text that holds a semicolon]
 
 event の `:` の後ろで指令の前の event のテキストである空白を除くと、
-対象にするどの版も変更後の形を拒否します。
+mermaid.js は変更後の形を拒否します。
 そのため event は `:` の行に、その空白と、後ろの指令とともに印字します。
 指令だけの event 行の字下げは、`:` の区切り文字より後ろのテキストです。
 それを除くと、指令の除去後に event のテキストがなくなり、
@@ -1469,7 +1487,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 テキストの最後の行の行末の空白とタブは落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません。
+それらがなくても変わりません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、空白とタブと同じく、書かれたまま残ります。
@@ -1652,9 +1672,6 @@ period の後ろでは、`#` の前の空白は period の一部なので、
 [fixture: comments/after-statement-under-a-section]
 
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: comments/block-then-percent-comment-kept]
 
@@ -1972,6 +1989,9 @@ Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 のとおり、それぞれ自分の行に印字した形は、
 対象にするどの版でも異なる図になります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it]
 [test: timeline: a hash comment line, U+2028, a directive, two spaces, and a comment]

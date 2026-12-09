@@ -1113,6 +1113,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  A\n  style A fill: red\u2029, stroke: blue\n",
   ],
   [
+    "U+2028 between the value of a flowchart style and its semicolon",
+    "flowchart LR\nA\nstyle A fill:red\u2028;\n",
+    "flowchart LR\n  A\n  style A fill:red\u2028;\n",
+  ],
+  [
     "flowchart direction after a U+2028 and a joined comment line",
     "flowchart TD\naccDescr {D;}\u2028%% c\ndirection TB;\n",
     "flowchart TD\n  accDescr {D;}\u2028%% c\ndirection TB;\n",
@@ -1566,6 +1571,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "treeview: a title, U+2028, a comment, an empty line, and a line of a semicolon",
     "treeView-beta\ntitle t\u2028%% c\n\n;\n",
     "treeView-beta\n  title t\u2028%% c\n\n  ;\n",
+  ],
+  [
+    "U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart",
+    "flowchart TD\nsubgraph S;\u2028%% c\nA\nend\n",
+    "flowchart TD\n  subgraph S;\u2028%% c\nA\n  end\n",
+  ],
+  [
+    "U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart",
+    "flowchart TD\nsubgraph S;\u2029%% c\nA\nend\n",
+    "flowchart TD\n  subgraph S;\u2029%% c\nA\n  end\n",
   ],
   [
     "U+2028 after `end ;` of a subgraph on a kept line, then a statement, in a flowchart",
@@ -9219,8 +9234,8 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "a timeline period that ends with U+2028 before a comment line at the end of the text",
-    "timeline\n2020\u2028%% c\n",
-    "timeline\n  2020\u2028%% c\n",
+    "timeline\nWWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
+    "timeline\n  WWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
   ],
   [
     "an ER relationship label that ends with U+2028 before a comment line at the end of the text",
@@ -11078,6 +11093,11 @@ const dataBlockExamples: readonly (readonly [
     "data blocks: sequence U+2028",
     'sequenceDiagram\nparticipant A@{\n"alias": "Alpha\u2028 Beta"\n}\n',
     'sequenceDiagram\n  participant A@{\n    "alias": "Alpha\u2028 Beta"\n  }\n',
+  ],
+  [
+    "data blocks: sequence U+2028 between a key and its value",
+    'sequenceDiagram\nparticipant A@{ "type":\u2028"queue" }\n',
+    'sequenceDiagram\n  participant A@{ "type":\u2028"queue" }\n',
   ],
   [
     "data blocks: sequence CR",
@@ -38901,6 +38921,16 @@ describe("style semicolons", () => {
       "ER a style that no semicolon ends keeps the U+2028 that a comment follows on its line",
       "erDiagram\nA\nstyle A fill:red\u2028 %% c\nx\n",
       "erDiagram\n  A\n  style A fill:red\u2028 %% c\nx\n",
+    ],
+    [
+      "ER a style on an entity with attributes keeps the U+2028 that a comment follows at the end of the text",
+      "erDiagram\nA {\nstring x\n}\nstyle A fill:red\u2028%% d\n",
+      "erDiagram\n  A {\n    string x\n  }\n  style A fill:red\u2028%% d\n",
+    ],
+    [
+      "ER a classDef on an entity with attributes keeps the U+2028 that a directive follows at the end of the text",
+      "erDiagram\nA {\nstring x\n}\nclass A c\nclassDef c fill:red\u2028%%{x}%%\n",
+      "erDiagram\n  A {\n    string x\n  }\n  class A c\n  classDef c fill:red\u2028%%{x}%%\n",
     ],
     [
       "ER a style that no semicolon ends keeps the U+2028 that whitespace and a directive follow on its line",

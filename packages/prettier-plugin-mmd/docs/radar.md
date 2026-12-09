@@ -27,33 +27,25 @@ header without the colon 3 times against none (see
 colon stays where a hidden form or a global directive lies between it and the
 word, and where a `;`, the `---` of a hidden YAML block, or a directive that is
 not closed touches it. For `radar-beta%%{wrap}%%:axis North`, the formatter
-prints the statement on the next line and keeps the colon. The text with the
-statement on the same line, `radar-beta%%{wrap}%%axis North`, which the
-formatter does not print, is rejected by every version of mermaid.js that counts
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Spaces or tabs before a closed directive that stands before the colon, before
-the colon, or on both sides are printed away: `radar-beta %%{x}%%:`,
-`radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are printed
-`radar-beta%%{x}%%:`, as are the same headers with a tab, and
-`radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta%%{x}%%%%{y}%%:`. A space
-or a tab between two directives goes the same way: `radar-beta%%{x}%% %%{y}%%:`
-is printed `radar-beta%%{x}%%%%{y}%%:`. With no colon the spaces stay:
-`radar-beta %%{x}%%` and `radar-beta%%{x}%% %%{y}%%` are not changed. The gaps
-are printed as under [Directives](./flowchart.md#directives): mermaid.js removes
-a directive before it reads the text, so a gap is printed as its ordinary rule
-prints it without the directive, and the directive stands after the space of
-that rule. For the kind of the colon after a header, see
+prints the statement on the next line and keeps the colon. Spaces or tabs before
+a closed directive that stands before the colon, before the colon, or on both
+sides are printed away: `radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and
+`radar-beta %%{x}%% :` are printed `radar-beta%%{x}%%:`, as are the same headers
+with a tab, and `radar-beta %%{x}%% %%{y}%% :` is printed
+`radar-beta%%{x}%%%%{y}%%:`. A space or a tab between two directives goes the
+same way: `radar-beta%%{x}%% %%{y}%%:` is printed `radar-beta%%{x}%%%%{y}%%:`.
+With no colon the spaces stay: `radar-beta %%{x}%%` and
+`radar-beta%%{x}%% %%{y}%%` are not changed. The gaps are printed as under
+[Directives](./flowchart.md#directives): mermaid.js removes a directive before
+it reads the text, so a gap is printed as its ordinary rule prints it without
+the directive, and the directive stands after the space of that rule. For the
+kind of the colon after a header, see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). Nothing is
 printed between the header word, a directive and the colon. Two directives touch
 each other before a colon, and with no colon keep whether whitespace separates
 them, a run becoming one space. The colon stays before an unclosed directive
-too: `radar-beta:%%{x y`, a line break, and `axis North` stay as written, since
-mermaid.js takes the directive out with the line break after it and would read
-the header and `axis` as one word, and every version of mermaid.js that counts
-rejects that text (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Hidden forms, global trivia and protected semicolon segments keep their source
+too: `radar-beta:%%{x y`, a line break, and `axis North` stay as written. Hidden
+forms, global trivia and protected semicolon segments keep their source
 boundaries instead. Empty bodies remain empty.
 
 [fixture: radar/header/colon-removed] [fixture:
@@ -216,7 +208,8 @@ printed as under [Global directives](#global-directives), and a gap that holds a
 hidden form keeps its written contact (see [Hidden forms](#hidden-forms)):
 removing the two spaces between `%%{!x}%%` and the comma in
 `axis North %%{!x}%%  , South` makes every version that counts draw the chart
-without the `South` axis.
+without the `South` axis (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: radar/groups-and-commas/axis-comma]
 
@@ -421,10 +414,12 @@ gives the spacing of `A: 1`, as Prettier prints JavaScript `x = {A :1};` as
 between the name and value in `A 1`, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`. `North 4` and `North: 4` give the
 same Db and figure in the versions that count, and the formatter adds and
-removes no colon. Adding a colon is unsafe for axis names `accTitle` and
-`accDescr`: common composite tokens would take priority, and every version of
-mermaid.js that counts rejects `curve c{accTitle: 1, accDescr 2}` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+removes no colon (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Adding a colon is unsafe for axis names `accTitle` and `accDescr`: common
+composite tokens would take priority, and every version of mermaid.js that
+counts rejects `curve c{ accTitle: 1, accDescr 2 }` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: radar/named-entries/named-colon-gap]
 
@@ -585,8 +580,8 @@ Never take a value from the next physical line, including across comments or
 directives. A `;` after the text of a title or of an accessibility line stays.
 Where the line rule of mermaid.js does not apply to the line, as in `title T;`
 and `title T;;` alone on their lines, the text holds the `;`, and the text with
-and without it differs in the Db and in the drawn text of every version that
-counts. Where the rule applies to the line (see
+and without it differs in the Db of the pinned version and in the drawn text.
+Where the rule applies to the line (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), it ignores a
 single `;`, which the text does not hold and which stays all the same
 (`title style:#red;`); where two `;` follow, it ignores the last, and removing
@@ -2337,10 +2332,10 @@ tooltip. Braces after a colon remain line text. A `;` after the text of a title
 or of an accessibility line stays. Where the line rule of mermaid.js does not
 apply to the line, as in `accTitle: a;` and `accTitle: a;;` alone on their
 lines, the text holds the `;`, and the text with and without it differs in the
-Db and in the drawn text of every version that counts. Where the rule applies to
-the line (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)),
-it ignores a single `;`, which the text does not hold and which stays all the
-same (`accTitle: style:#red;`); where two `;` follow, it ignores the last, and
+Db of the pinned version and in the drawn text. Where the rule applies to the
+line (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), it
+ignores a single `;`, which the text does not hold and which stays all the same
+(`accTitle: style:#red;`); where two `;` follow, it ignores the last, and
 removing one makes it ignore another (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Where a value
 has text and no directive stands before its text or inside it, and no U+2028 or
@@ -3507,19 +3502,21 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written, and drops it at the end of the last line
-of text. Rule 1 keeps the line breaks between the lines of text. The formatter
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written. The whitespace at the end of the last line of text is dropped
-where the closer stands on a line of its own, and is printed as one space where
-the closer follows it on that line. Align a separate opener or closer with the
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-closer that level, as Prettier prints the closing line at the level of the line
-that opens a block: the line that holds the `{` is the statement's line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Directives and shared removed comment regions keep their
-complete source. The first closing brace still ends the value.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
+run of empty lines and the empty lines at the start and the end of the block as
+written. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Align a separate opener or closer with the statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
+level, as Prettier prints the closing line at the level of the line that opens a
+block: the line that holds the `{` is the statement's line or, where a comment
+or a directive stands before the `{`, a later line at the level of the
+statement. Directives and shared removed comment regions keep their complete
+source. The first closing brace still ends the value.
 
 [fixture: radar/description-blocks/blank-lines-at-the-ends-kept] [fixture:
 radar/description-blocks/blank-line-run-kept] [fixture:
@@ -3575,8 +3572,8 @@ radar-beta
 
 Do not wrap at printWidth. Keep physical label continuation lines, columns and
 internal blank lines. Description bodies use the shared indentation above. Long
-axis groups stay unwrapped because every version that counts rejects a line
-break after the comma of an axis group; entry lists also stay unwrapped.
+axis groups stay unwrapped because mermaid.js rejects a line break after the
+comma of an axis group; entry lists also stay unwrapped.
 
 [fixture: radar/multiline-values/long-axis-no-wrap]
 
@@ -3603,24 +3600,22 @@ last"]
 ### Source order
 
 Keep body, axis/curve/option groups and entry order with every occurrence: for
-the named entries `North: 4` and `North: 6`, every version that counts of this
-diagram type draws the value `4` on each `North` axis, and deleting the earlier
-entry changes the drawn value to `6`. Preserve forward references, duplicate
-axes/curves/entries, extra named entries, zero-first matches, prototype-shaped
-names and empty common assignments. Different curves may use different entry
-forms; never convert positional and named lists. Body order stays as written;
-axis and curve group order stay because reordering them changes the drawing in
-every version that counts; option group order stays as written; entry order and
-forward references stay as written; duplicate axes and curves stay because
-deleting them changes the drawing in every version that counts; duplicate named
+the named entries `North: 4` and `North: 6`, mermaid.js draws the value `4` on
+each `North` axis, and deleting the earlier entry changes the drawn value to
+`6`. Preserve forward references, duplicate axes/curves/entries, extra named
+entries, zero-first matches, prototype-shaped names and empty common
+assignments. Different curves may use different entry forms; never convert
+positional and named lists. Body order stays as written; axis and curve group
+order stay because reordering them changes the drawing; option group order stays
+as written; entry order and forward references stay as written; duplicate axes
+and curves stay because deleting them changes the drawing; duplicate named
 entries and extra named entries stay as written; zero-first matches stay because
-changing them changes the SVG in every version that counts; prototype-shaped
-names and empty common assignments stay because deleting them changes the
-drawing in every version that counts. Swapping two names of an `axis` statement,
-two curves of a `curve` statement, two positional entries of a curve, or two
-`title` lines changes the drawing in every version that counts. Swapping two
+changing them changes the SVG; prototype-shaped names and empty common
+assignments stay because deleting them changes the drawing. Swapping two names
+of an `axis` statement, two curves of a `curve` statement, two positional
+entries of a curve, or two `title` lines changes the drawing. Swapping two
 `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts.
+accessible text.
 
 [fixture: radar/source-order/declaration-order-kept]
 
@@ -3701,12 +3696,12 @@ radar-beta
 
 Keep Root directive content, order and ownership, including
 component/value-internal directives. Swapping two `init` directives that set the
-same option changes the drawing in every version that counts. Within a printed
-line, place a directive as under [Directives](./flowchart.md#directives). When
-formatting splits units that were on the same line, a directive in their gap
-moves with the following unit: its right boundary stays touching or separated,
-while its left contact is broken. Ordinary standalone starts use one body step;
-multiline interiors and EOF-reaching unfinished endings remain written.
+same option changes the drawing. Within a printed line, place a directive as
+under [Directives](./flowchart.md#directives). When formatting splits units that
+were on the same line, a directive in their gap moves with the following unit:
+its right boundary stays touching or separated, while its left contact is
+broken. Ordinary standalone starts use one body step; multiline interiors and
+EOF-reaching unfinished endings remain written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Never format these as JSON or gather them elsewhere: removal
@@ -3756,9 +3751,9 @@ empty bodies, three fences forming one match, separate matches, later qualifying
 closers and internal global/comment cuts. Ordinary body openers may indent;
 interiors and closers keep their columns. For the body YAML with `not: [yaml` as
 its only interior line, that line and the closing `---` stay at column one,
-since every version of mermaid.js that counts rejects the form with both
-indented two spaces (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+since every version that counts rejects the form with both indented two spaces
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Never invent a newline before a hidden form. Strings/common values retain their
 hidden-looking content, and failed native forms remain comments.
 
@@ -3833,16 +3828,22 @@ radar-beta
 Use shared hidden-gap protection for consumed LF outside a node range and
 padding after its closer. Closing space/tab can leave EOL visible; a common
 suffix without it needs a spare LF before another statement, while EOF itself
-ends the statement. Keep authored boundaries for axis/curve/options too, even
-though they need no EOL. Only the header's own hidden forms use the header-edge
-exception; a statement kept on its line still has a body boundary. Group-final
-member suffixes enter that same shared path. Preserve multiple suffixes, forms
-after visible EOL and closer padding even at EOF; excess exterior blanks use the
+ends the statement. Some of the versions that count reject `accTitle: T%%{!s}%%`
+followed by a line break and a statement when the space after the hidden form is
+taken away (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Keep authored boundaries for axis/curve/options too, even though they need no
+EOL. Only the header's own hidden forms use the header-edge exception; a
+statement kept on its line still has a body boundary. Group-final member
+suffixes enter that same shared path. Preserve multiple suffixes, forms after
+visible EOL and closer padding even at EOF; excess exterior blanks use the
 shared blank-line rule.
 
 [fixture: radar/hidden-boundaries/hidden-axis-no-spare-needed]
 
 [fixture: radar/hidden-boundaries/hidden-title-space]
+
+[fixture: radar/hidden-boundaries/hidden-acctitle-space]
 
 [fixture: radar/hidden-boundaries/hidden-acctitle-tab]
 
@@ -3889,8 +3890,9 @@ When textBeforeHeader is present, keep the complete prefix through the header
 keyword: leading LF, comment columns, passed bare-line trivia, second-scan forms
 and real/hidden YAML order, since every version that counts draws the title
 `Ignored title`, where the written form draws none, when the leading LF before
-the hidden YAML with `title: Ignored title` is removed. Ordinary comment-only
-prefixes still use root formatting.
+the hidden YAML with `title: Ignored title` is removed (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Ordinary comment-only prefixes still use root formatting.
 
 [fixture: radar/retained-prefix/retained-leading-lf]
 
@@ -4232,10 +4234,12 @@ repaired output.
 Apply the same rules to dedented payloads through the shared Markdown route. The
 host supplies fence/list/quote indentation and EOL; it trims final payload-line
 padding, including final hidden padding. Interior common-suffix padding remains
-necessary before another statement: the versions of mermaid.js that were run
-reject `accTitle: T%%{!s}%%` followed by a line break and a statement when the
-space after the hidden form is taken away. This is one of the places where
-mermaid.js decides against the whitespace of rule 1 (see
+necessary before another statement: some of the versions that count reject
+`accTitle: T%%{!s}%%` followed by a line break and a statement when the space
+after the hidden form is taken away (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+This is one of the places where mermaid.js decides against the whitespace of
+rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 This keeps one payload rule while testing host output/idempotence separately
 from payload Db and written text.

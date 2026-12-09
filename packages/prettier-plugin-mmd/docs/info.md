@@ -17,8 +17,8 @@ between `info` and its flag, as Prettier prints `return  x` as `return x;`;
 never add or remove the flag. Comments, global directives, hidden forms and
 protected segments keep their boundaries instead of being crossed. A comment
 takes the rest of its line, as a line comment does in Prettier, so `showInfo`
-after a comment line stays on the next line: 10.9.8 rejects
-`info %% c showInfo`, where the comment takes the flag.
+after a comment line stays on the next line: in `info %% c showInfo` the comment
+would take the flag.
 
 [fixture: info/header/header-only]
 
@@ -53,7 +53,8 @@ grammatical meaning. Value continuation columns, hidden interiors/closers and
 retained prefixes follow their preservation rules. YAML uses the shared positive
 minimum. The reason is the one of [Frontmatter](./compatibility.md#frontmatter):
 every version that counts rejects a block scalar whose text line is not
-indented, as in `---`, `title: |`, `T`, `---`, and `info`.
+indented, as in `---`, `title: |`, `T`, `---`, and `info` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: info/indentation/indent-default]
 
@@ -246,9 +247,9 @@ The `accDescr` keyword takes a description block, so
 whitespace before its opening brace the one-space gap that Prettier prints
 between a keyword and what it takes. Real opener trivia keeps its break and uses
 the shared continuation indentation. For example, `accDescr`, `%% c` and `{D}`
-on successive lines stay separate, since mermaid.js rejects `accDescr %% c`
-followed by `{D}` on the next line (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+on successive lines stay separate, since some of the versions that count reject
+`accDescr %% c` followed by `{D}` on the next line (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Empty whitespace-only blocks print `{}` because no text needs surrounding
 spaces. Prettier prints empty braces without interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a
@@ -271,14 +272,16 @@ in the places where they meet another rule, which
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
-of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written, and drops it at the end of the last line
-of text. Rule 1 keeps the line breaks between the lines of text, as it keeps
-each line inside a block on a line of its own. The formatter keeps a run of
-empty lines and the empty lines at the start and the end of the block as
-written. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
+of the pinned version and the figure of every version that counts that reads it
+are the same without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text, as it keeps each line
+inside a block on a line of its own. The formatter keeps a run of empty lines
+and the empty lines at the start and the end of the block as written. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Directives and shared removed comment regions keep
 their complete source. Quotes and backslashes do not protect the first closing
 brace.
@@ -376,9 +379,12 @@ outside the range and closing padding, including at EOF: deleting required
 boundaries can remove EOL and reject the next statement. Exterior spare LF and
 edge blanks follow [Blank lines](#blank-lines). Never insert a break before a
 form or format its opaque body as YAML. Ordinary opener indentation can change;
-interiors and unindented closers retain columns. Empty bodies, multiple forms,
-nonqualifying earlier closers and global cuts retain their written extent.
-Earlier line/block values keep priority over hidden-looking text.
+interiors and unindented closers retain columns. An indented `---` closes no
+hidden yaml, so indenting a closer gets the text rejected (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Empty bodies, multiple forms, nonqualifying earlier closers and global cuts
+retain their written extent. Earlier line/block values keep priority over
+hidden-looking text.
 
 [fixture: info/hidden-yaml/yaml-before-flag]
 
@@ -440,8 +446,8 @@ line at the level of the lines around it and applies that level to directive
 lines too. A space between the glued forms of
 `info %%%{wrap}%%%{! %%{wrap}%% !}%%%{wrap}%%%` is rejected:
 `info % %%{wrap}%% %{! %%{wrap}%% !}% %%{wrap}%% %` and the text with one space
-after the first directive are rejected by 11.7.0, 11.17.2, 12.0.0, and 12.3.0,
-and 10.9.8 reads none of the three texts (see
+after the first directive are rejected by some of the versions that count, and
+the others read none of the three texts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 All four common statements retain hidden textAfter forms, including space/tab,
 spare-LF and EOF boundaries. For example, mermaid.js rejects removing the
@@ -561,15 +567,15 @@ info
 Keep opaque Root directive source and order because common removal joins the
 surrounding text, and because the later of two `init` directives that set the
 same key decides the figure: reversing `theme: dark` and `theme: default` draws
-another figure in every version that counts. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken; where the written directive touches the header, leaving it
-there, as in `info%%{wrap}%%`, joins its marker directly to the header word.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+another figure. Within a printed line, place a directive as under
+[Directives](./flowchart.md#directives). When formatting splits units that were
+on the same line, a directive in their gap moves with the following unit: its
+right boundary stays touching or separated, while its left contact is broken;
+where the written directive touches the header, leaving it there, as in
+`info%%{wrap}%%`, joins its marker directly to the header word. Where a space
+separates the directive from the preceding header word, or the directive follows
+a `}`, the directive moves with the following unit, keeping its right-side
+contact or separation and breaking its left contact.
 
 [fixture: info/global-directives/header-to-body]
 
@@ -681,15 +687,16 @@ blank lines the same limits. Apply this around comments too. Values, directives,
 hidden interiors, common-region joins and retained prefixes keep their breaks,
 since these can affect source roles. After a hidden form consumes LF, keep one
 spare LF only when a following statement needs it: removing it between
-statements is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document
-end use one configured final newline; directly after the header remove blank
-lines, since the header needs no EOL before its first statement. Prettier
-removes blank lines at the start of a block and ends the text with one line
-break, as it prints `function f(){\n\nx();\n\n}\n\n` without those blank lines,
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
-form here. Elsewhere apply the ordinary blank-line rules after the spare LF:
-collapse a run to one blank line and clear whitespace-only lines. The spare LF
-meets the grammar.
+statements is rejected in some of the versions that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+At the document end use one configured final newline; directly after the header
+remove blank lines, since the header needs no EOL before its first statement.
+Prettier removes blank lines at the start of a block and ends the text with one
+line break, as it prints `function f(){\n\nx();\n\n}\n\n` without those blank
+lines, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+same form here. Elsewhere apply the ordinary blank-line rules after the spare
+LF: collapse a run to one blank line and clear whitespace-only lines. The spare
+LF meets the grammar.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
@@ -802,13 +809,14 @@ Keep the complete prefix whenever textBeforeHeader holds a hidden form,
 including leading LF, comment columns, passed bare-line trivia, second-scan
 forms and real/hidden order: every version that counts that accepts the written
 text rejects removing the leading LF from a hidden YAML block whose body is
-`x: [`, but a prefix containing only a directive is also kept complete. Real
-frontmatter supplies YAML properties to mermaid.js and a following hidden YAML
-block does not, so the blocks keep their order. If the hidden block contains
-configuration, swapping the blocks would enable previously ignored settings.
-Passed percent-brace/unclosed lines remain shared Comments without duplicate
-printing. A prefix containing only ordinary passed comments uses the shared root
-path.
+`x: [` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+but a prefix containing only a directive is also kept complete. Real frontmatter
+supplies YAML properties to mermaid.js and a following hidden YAML block does
+not, so the blocks keep their order. If the hidden block contains configuration,
+swapping the blocks would enable previously ignored settings. Passed
+percent-brace/unclosed lines remain shared Comments without duplicate printing.
+A prefix containing only ordinary passed comments uses the shared root path.
 
 [fixture: info/retained-prefix/prefix-leading-lf-kept]
 

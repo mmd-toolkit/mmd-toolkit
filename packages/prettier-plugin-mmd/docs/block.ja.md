@@ -9,11 +9,9 @@ prettier-plugin-mmd がブロック図をどう整形するかを説明します
 ブロック図は、ヘッダーと、区切りのいらない文でできています。
 改行は空白と同じなので、1 行に何個でも文を書け、文は複数行にわたれます。
 普通の空白は、以下の各規則の形に整形します。
-ブロック矢印の方向の空白は、変えると対象にするどの版でも図が変わるので、
-書かれたまま残します。
+ブロック矢印の方向の空白は、変えると図が変わるので、書かれたまま残します。
 `style` の空白は、その規則の形に整形します。
-`class` の id の空白は、変えると対象にするどの版でも図が変わるので、
-書かれたまま残します。
+`class` の id の空白は、変えると図が変わるので、書かれたまま残します。
 
 各規則では、整形前のテキストと、プラグインが出力するテキストを、例で示します。
 例はテストが確かめる fixture で、各例の上のリンクはそのファイルへのものです。
@@ -98,8 +96,11 @@ composite は 3 種類の行でできています。
 `block:` とそのノードの間に空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 mermaid.js は `block: G` と `block:G` を同じに読み、
-対象にする版もすべて同じなので、接する形が要る版はありません。
-対象にする版はどれも、コロンの前の空白（`block : G`）を拒否します。
+対象にする版もすべて同じなので、
+接する形が要る版はありません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+mermaid.js は、コロンの前の空白（`block : G`）を拒否します。
 そのため、この形は印字しません。
 `block:` の後には、改行を含む空白を置けます。
 空白、タブ、改行の隙間は、空白 1 つに印字します。
@@ -386,7 +387,7 @@ block-beta
 block 図が語をキーワードとして読むのは、小文字のときだけです。
 `COLUMNS`、`SPACE`、`STYLE`、`CLASSDEF` はキーワードではなく id で、
 書かれたまま残します。
-`SPACE` を小文字にすると、対象にするどの版でも図が変わります。
+`SPACE` を小文字にすると、図が変わります。
 ヘッダーは例外です（[ヘッダー](#ヘッダー)を参照）。
 
 [fixture: keyword-case/keywords-kept]
@@ -423,7 +424,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 を参照してください。
 `space` の文と `columns` の文は、ほかの場所へ動かしません。
 ブロックの最後の `columns` の文が、どこにあってもそのブロックの列数で、
-`space` の文を動かすと対象にするどの版でも図が変わるためです。
+`space` の文を動かすと図が変わるためです。
 
 [fixture: columns-and-space/one-space-after-columns]
 [fixture: columns-and-space/tab-after-columns]
@@ -487,7 +488,9 @@ mermaid.js の文書の形です。
 Prettier は前にだけ空白を置いたコロンを印字しないので、前の空白（`A :3`。
 それらの版は同じに読みます）も印字しません。
 詳しくは
-[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
+[mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)、
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 `space:2` の `:` は接していなければなりません。
 
@@ -531,7 +534,7 @@ mermaid.js は向きの後の空白と、
 文の中の隙間では同じく、
 そのまま残します（[行区切り文字](#行区切り文字)を参照）。
 コメントやディレクティブの隣の改行は残します。
-対象にする版はどれも、
+mermaid.js は、
 コメントを方向の行へ移した `c<["c"]>(right, %% c` と次の行の `down)`
 を拒否するからです。
 最初の方向の前、`,` の前、`)` の前では、コメント行とディレクティブの行は、
@@ -539,8 +542,7 @@ mermaid.js は向きの後の空白と、
 `,` の後では、コメント行やディレクティブの行と次の行を 1 段深く置きます。
 方向の行にあるディレクティブは、`(` の後、`,` の前、`)` の前では、
 周りの空白を保ち、接しているものは接したままにします。
-その空白を除いたり、接したディレクティブを離したりすると、
-対象にするどの版でも図が変わるためです。
+その空白を除いたり、接したディレクティブを離したりすると、図が変わるためです。
 離れたディレクティブは、書かれた隙間を保ちます。
 `(right %%{x}%%, down)` と `(right%%{x}%%, down)` はそのままです。
 `,` の後では、隙間をディレクティブがないものとして印字し、
@@ -682,7 +684,10 @@ mermaid.js の文書の辺の書き方で、矢印と後ろの id の間の空�
 `--->` は `-->`、`-----` は `---`、`<--->` は `<-->`、`-..->` は `-.->`、
 `====>` は `==>` です。
 線の長さは Db に入らず、対象にする版は、
-短い線から同じ図を描きます（太線を読まない版は両方を拒否します）。
+短い線から同じ図を描きます（太線を読まない版は両方を拒否します。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 mermaid.js の文書は矢印 `-->` を 9 回、`--` を 1 回書きます。
 `--` は、ラベルつきの辺のラベルの始まり（`A-- "X" -->B`）です。
 それより長い同じ種類の線（`--->`）は書きません。
@@ -691,7 +696,13 @@ mermaid.js の文書は矢印 `-->` を 9 回、`--` を 1 回書きます。
 この種類の線に最短の形を与えます。
 線 `-----`、`-..->`、`====>`、`<--->`、`-..-` は、最短の形で印字します。
 `<` で始まる線は、何で終わっても短くします。
-対象にする版が同じに描くからです（`<---x` は `<--x`、`<====` は `<===`）。
+`<---x` は `<--x`、`<====` は `<===` と印字します。
+記録した対は、`>`、`x`、`o` で終わる線と何も付かない線で、実線、太線、
+点線のものです。
+対象にする版は、そのどの対でも、
+短くした線を同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `<` のない、`x` か `o` で終わる矢印は書かれたままにします。
 対象にする版のうち、`---x` と `--x`、
 `---o` と `--o` を違う図に描くものがあるからです。
@@ -713,7 +724,7 @@ Db が保つその id のテキストだからです。
 [fixture: edges/edge-with-shapes]
 
 辺の連鎖 `A --> B --> C` は 1 つの文で、1 行に印字します。
-`A --> B` と `B --> C` に分けると、対象にするどの版でも図が変わるためです。
+`A --> B` と `B --> C` に分けると、図が変わるためです。
 印字は連鎖を mermaid.js より良く読むことはしません。
 それは lint の規則の仕事です。
 
@@ -767,6 +778,7 @@ CSS の `margin: 1px    2px` を `margin: 1px 2px` と印字します。
 クラス名の中の空白とタブの連なりは空白 1 つで印字します。
 Db は変わりますが、対象にする版の mermaid.js のすべてが、同じ図を描きます。
 詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録) と
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 `class A,B c1` を残すのは、対象にする版の mermaid.js のすべてが、
@@ -867,6 +879,7 @@ block arrow がそれを書かれたまま使うからです。
 空白 1 つになります（上を参照）。
 
 [fixture: styles/style-label-styles-kept]
+[fixture: styles/style-color-plain-node-alone-kept]
 [test: block: a-color-before-a-semicolon-that-the-line-rule-ignores-stays-in-a-style-that-holds-two-semicolons]
 [test: a color before a semicolon, a space, and a semicolon in a style statement of one line stays as written]
 [test: a color before two semicolons in a class definition of one line stays as written]
@@ -935,7 +948,10 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 中の空白とタブの連なりは空白 1 つにして印字します。
 `class A c   d` は `class A c d` と印字します。
 この節の初めに書いたとおり、Db は変わりますが、
-対象にする版の mermaid.js のすべてが、同じ図を描きます。
+対象にする版の mermaid.js のすべてが、
+同じ図を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed]
 [fixture: styles/class-name-runs-collapsed]
@@ -958,8 +974,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
 
 最初のスタイルが空白だけのとき、たとえば `classDef c ,fill:#f00` では、
-空の最初のスタイルを除くと 11.17.2、12.0.0、12.3.0 で SVG が変わるので、
-残します。
+空の最初のスタイルを除くと SVG が変わるので、残します。
 `,` の前の空白は 1 つにし、`,` とそれ以降は書かれたとおりに出力します。
 
 [fixture: styles/styles-with-a-leading-comma]
@@ -1024,8 +1039,7 @@ block-beta
 ```
 
 クラス名が複数ある `class` は、書かれたまま印字します。
-`class A x,y` は、コンマの後に空白を入れると対象にするどの版でも図が変わるので、
-そのまま残します。
+`class A x,y` は、コンマの後に空白を入れると図が変わるので、そのまま残します。
 詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)
 を参照してください。
 
@@ -1073,9 +1087,14 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
-`classDef c fill:red;;` と `style A fill:red;` は、
-最後のセミコロンを削除すると 11.17.2、12.0.0、12.3.0 で SVG が変わるので、
-残します。
+`classDef c fill:red;;` と `style A fill:red;` は残します。
+`classDef c fill:red;;` の最後のセミコロンを削除すると、
+対象にするどの版でも SVG が変わります。
+`style A fill:red;` では、対象にする版の一部で SVG が変わり、
+ほかの版では空の宣言が抜けるだけです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1088,8 +1107,7 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-無視される `;` が別の `;` の隣にある場合は、
-削除すると対象にするどの版でも図が変わるため残します。
+無視される `;` が別の `;` の隣にある場合は、残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -1132,16 +1150,15 @@ composite の見出しなどの構造隙間では、コメント行の改行を�
 コメントは行の終わりまでを取るので、その後ろの部分は次の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します（`x = a +`、行コメント、
 `b;` は、`b` をコメントの次の行に印字します）。
-コメントの行に後ろの部分を続けると、数える版のすべてで、
-`block: %% head G["group"]`、`columns %% count 2`、`A %% shape ["x"]`、
-`A --> %% target B`、`A %% w :2` は別の図を描き、`class %% ids A hot`、
+コメントの行に後ろの部分を続けると、mermaid.js は、`block: %% head G["group"]`、
+`columns %% count 2`、`A %% shape ["x"]`、`A --> %% target B`、
+`A %% w :2` では別の図を描き、`class %% ids A hot`、
 `style %% styled id A fill:red`、
-`classDef %% class name hot fill:blue` は拒否されます。
+`classDef %% class name hot fill:blue` を拒否します。
 後続の部分と独立した注釈類行は、ノードの行や composite の内側でも、
 その文より 1 段深くそろえます。
 引用符の中のテキストが複数行にわたるときは、その行のまま残します。
-数える版のすべてで、`["first`、改行、
-` raw"]` は `["first raw"]` と別の図を描くからです。
+`["first`、改行、` raw"]` は `["first raw"]` と別の図を描くからです。
 各隙間の最初の行の末尾と指令の内部全体を残します。
 block-arrow の方向は、`,` の後の空白を除いて原文のままです。
 
@@ -1155,9 +1172,12 @@ block-arrow の方向は、`,` の後の空白を除いて原文のままです�
 
 物理行を結ぶコメント領域は、元の配置を保ちます。
 `block: G` と `%% c` の間の U+2028 を ASCII 空白に置き換えると、
-対象にする版はどれも別の図を描きます。
+mermaid.js は別の図を描きます。
 複合ブロックの中に `%%` と `c` の 2 つのノードが加わるからです。
-改行に置き換えると、同じ図を描きます。
+改行に置き換えると、
+同じ図を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 U+2028 を書かれたまま保ちます。
 
 [test: block: ls-comment-after-composite-head-name]
@@ -1815,7 +1835,10 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 対象にするどの版の描画も同じです。
 どちらも[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)と
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)が定めています。
-表で style の文の後の U+2028 を落とすほかの行も、描画は同じです。
+表で style の文の後の U+2028 を落とすほかの行も、
+描画は同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 この記録に入っているのは、何も続かない行と、
 ほかの行の 12 の入力です（1 つの行は入力を 2 つ持ちます）。
 ラベルの中では文字で、そのまま残ります。

@@ -124,17 +124,17 @@ wardley-beta
 
 ### Statements one per line
 
-Put ordinary statements on separate lines and keep their required EOL: replacing
-the LF between an anchor and a component with spaces is rejected in every
-version that counts. mermaid.js rejects a second statement after a space on the
+Put ordinary statements on separate lines and keep their required EOL:
+mermaid.js rejects the text when the LF between an anchor and a component is
+replaced with spaces. mermaid.js rejects a second statement after a space on the
 line of a statement, and after a U+2028 or U+2029, which is no line break, a
 statement on the line of the `{` that opens a pipeline, and a `;` after any
 statement but a link, a title, an `accTitle` line, and an `accDescr` line. A `;`
 after a link opens its label (see [Semicolon labels](#semicolon-labels)), and
 after one of the other three it is part of the text. Add no semicolon: adding
-one after an anchor is rejected in every version that counts, and Wardley does
-not use semicolons as statement separators. Apparent statements inside values
-remain value text; the source tree already distinguishes them.
+one after an anchor is rejected, and Wardley does not use semicolons as
+statement separators. Apparent statements inside values remain value text; the
+source tree already distinguishes them.
 
 [fixture: wardley/statements-one-per-line/statement-eol] [corpus fixture:
 wardley/line-ls-gap] [corpus fixture: wardley/line-ps-gap] [corpus fixture:
@@ -225,8 +225,9 @@ rejects it without them (see
 The name of a link without an arrow, `"A" "B"`, and a name that touches the
 `---` of a hidden YAML block keep their quotes. Without the quotes the two names
 are rejected in every version that counts, and the name that touches the `---`
-is rejected in 11.17.2, 12.0.0, and 12.3.0 (see
-[The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
+is rejected in some of the versions that count (see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: names-and-quotes/plain-names-without-quotes] [fixture:
 names-and-quotes/names-that-need-quotes]
@@ -239,10 +240,10 @@ name of a component is its id in the Db, and a pipeline finds its component by
 the exact id, so a name with another run of whitespace is another name: the Db
 holds the id with the whitespace as written, and mermaid.js rejects a pipeline
 whose name differs from its component's by a tab for a space. The figures differ
-too for two components whose names differ by a run: every version of mermaid.js
-that counts draws two components where the names keep their runs, and one where
-the runs become alike (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+too for two components whose names differ by a run: every version that counts
+draws two components where the names keep their runs, and one where the runs
+become alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string of a name between `'` is printed between `"` unless its text holds a
 `'`, a `"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or
 `<` (see
@@ -258,9 +259,7 @@ there.
 [corpus fixture: wardley/space-name-values] [corpus fixture:
 wardley/gram-reference-same-whitespace]
 
-Collapsing name whitespace changes the drawing in every version that counts;
-string contents stay as written, and a requoting that needs another escape
-interpretation is not made because 11.17.2, 12.0.0, and 12.3.0 reject it.
+Collapsing name whitespace changes the drawing; string contents stay as written.
 
 [fixture: wardley/names-and-quotes/name-spaces] [fixture:
 wardley/names-and-quotes/names-differing-by-a-run]
@@ -488,7 +487,9 @@ and arrow ->, but the first version with the diagram rejects a name with a `-`
 in it and reads the same text as the name A and the arrow -->, so an arrow is
 not separated from a name that ends with `-`: A-->B prints A--> B, which every
 version draws as it draws A-->B, not A- -> B (see
-[Wardley authored text and required line breaks](./compatibility.md#wardley-authored-text-and-required-line-breaks)).
+[Wardley authored text and required line breaks](./compatibility.md#wardley-authored-text-and-required-line-breaks)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A directive between the name and the arrow does not part them, as mermaid.js
 takes the directive away before it reads the text: A-%%{init: {}}%%->B prints
 A-%%{init: {}}%%-> B.
@@ -547,12 +548,11 @@ is a label of spaces and tabs only (see [Semicolon labels](#semicolon-labels)):
 `Alpha+'  F   G '>Beta` is printed `Alpha +' F G '> Beta`. An empty label and
 the backslashes in a label stay as written. A backslash is an ordinary character
 in the label and no escape is read, so `A +'a\n\q'> B` has the label `a\n\q`;
-decoding the apparent `\n` or `\q` escape changes the drawing in every version
-that counts. A label over several lines stays as written, with the runs and the
-physical continuation columns of its lines. Root directives between its complete
-components retain their source boundaries. Ordinary inserted spaces reject the
-composite unit: every version of mermaid.js that counts rejects
-`Alpha+ ' F  G\n\q ' >Beta` (see
+decoding the apparent `\n` or `\q` escape changes the drawing. A label over
+several lines stays as written, with the runs and the physical continuation
+columns of its lines. Root directives between its complete components retain
+their source boundaries. Ordinary inserted spaces reject the composite unit:
+every version of mermaid.js that counts rejects `Alpha+ ' F  G\n\q ' >Beta` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep both ports and the semicolon label even when flow precedence hides them.
 
@@ -700,9 +700,9 @@ Attach @ on both sides and put one ordinary space around / and each stage arrow
 around `/` and `->`, each a mark between two things, as under [Links](#links):
 Prettier prints `x = a/b` as `x = a / b;`. Preserve optional boundaries, second
 names, empty quoted names and source stage order. Swapping two stages of an
-`evolution` statement changes the drawing in every version that counts. The
-annotation mark is tight and the alternatives are separated, without filling
-missing values; bare title retains Name boundaries.
+`evolution` statement changes the drawing. The annotation mark is tight and the
+alternatives are separated, without filling missing values; bare title retains
+Name boundaries.
 
 [fixture: wardley/evolution/stage-all-gaps]
 
@@ -3735,28 +3735,29 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps the other whitespace at the end of a line of
-text, such as a no-break space, as written, and drops it at the end of the last
-line of text. Rule 1 keeps the line breaks between the lines of text. The
-formatter keeps a run of empty lines and the empty lines at the start and the
-end of the block as written. The whitespace at the end of the last line of text
-is dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. Directives and shared removed
-comment regions keep their complete source, including in a block that contains
-only a directive, and trivia keeps its shared continuation layout. In a block
-holding only a directive,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the directive
-line one level deeper than the opening line, as Prettier prints the lines inside
-a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
-comment lines of a description block one level inside the block, also in a block
-that holds only comment lines, as lines inside a block whose indentation the Db
-does not hold. A separate `}` stands at the level of the `accDescr`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level, as Prettier prints the closing line at the level of the line that opens a
-block: the line that holds the `{` is the statement's line or, where a comment
-or a directive stands before the `{`, a later line at the level of the
-statement. The contents and line breaks of a block that holds a directive are
-kept as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
+run of empty lines and the empty lines at the start and the end of the block as
+written. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Directives and shared removed comment regions keep
+their complete source, including in a block that contains only a directive, and
+trivia keeps its shared continuation layout. In a block holding only a
+directive, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+directive line one level deeper than the opening line, as Prettier prints the
+lines inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the comment lines of a description block one level inside the block, also
+in a block that holds only comment lines, as lines inside a block whose
+indentation the Db does not hold. A separate `}` stands at the level of the
+`accDescr`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+closer that level, as Prettier prints the closing line at the level of the line
+that opens a block: the line that holds the `{` is the statement's line or,
+where a comment or a directive stands before the `{`, a later line at the level
+of the statement. The contents and line breaks of a block that holds a directive
+are kept as written.
 
 [fixture: wardley/accessibility/blank-lines-at-the-ends-kept] [fixture:
 wardley/accessibility/blank-line-run-kept] [fixture:
@@ -3846,9 +3847,10 @@ wardley-beta
 
 Use the shared hidden-gap and block rules for consumed LF outside ranges, inline
 contact and closer space/tab, including EOF padding. A suffix that consumes LF
-needs a spare visible LF before another statement; closer padding can instead
-keep the first LF visible. This is one of the places where mermaid.js decides
-against the whitespace of rule 1 (see
+needs a spare visible LF before another statement, since every version that
+counts rejects the text without it; closer padding can instead keep the first LF
+visible. This is one of the places where mermaid.js decides against the
+whitespace of rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -3967,24 +3969,23 @@ wardley-beta
 ### Global directives
 
 Keep Root directive source, order and ownership. Swapping two `init` directives
-that set the same option changes the drawing in every version that counts.
-Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken.
-`component%%{wrap}%%Glued` is printed `component %%{wrap}%%Glued`. Ordinary
-standalone directives align with their body.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
-standalone directive line inside the diagram body, as Prettier prints the lines
+that set the same option changes the drawing. Within a printed line, place a
+directive as under [Directives](./flowchart.md#directives). When formatting
+splits units that were on the same line, a directive in their gap moves with the
+following unit: its right boundary stays touching or separated, while its left
+contact is broken. `component%%{wrap}%%Glued` is printed
+`component %%{wrap}%%Glued`. Ordinary standalone directives align with their
+body. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth
+of a standalone directive line inside the diagram body, as Prettier prints the
+lines inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a directive line between two pipeline children of the same depth at their
+level, as Prettier prints a comment line between two lines of the same depth
 inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
-a directive line between two pipeline children of the same depth at their level,
-as Prettier prints a comment line between two lines of the same depth inside a
-block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
-standalone directive line at the start or the end of a pipeline at the level of
-its children, as Prettier prints the lines inside a block; multiline interiors
-and EOF-reaching unfinished endings remain written. Do not format their JSON or
-reorder them: common removal joins surrounding text and can change acceptance or
-values. Native hidden directives remain separate nodes.
+a standalone directive line at the start or the end of a pipeline at the level
+of its children, as Prettier prints the lines inside a block; multiline
+interiors and EOF-reaching unfinished endings remain written. Do not format
+their JSON or reorder them: common removal joins surrounding text and can change
+acceptance or values. Native hidden directives remain separate nodes.
 
 [fixture: wardley/global-directives/header-to-body]
 
@@ -4253,7 +4254,7 @@ the form that [Line wrapping](./flowchart.md#line-wrapping) decides under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). Keep
 physical string and flow contents, continuation columns and interior blank
 lines. Description bodies use the shared indentation above. A visible LF between
-ordinary statement components is rejected by every version that counts. Long
+ordinary statement components is rejected by mermaid.js. Long
 component/evolution statements stay unwrapped; description openers and closers
 use Accessibility.
 
@@ -4302,7 +4303,7 @@ If textBeforeHeader is present, keep the complete prefix, including leading LF,
 passed trivia, second-scan forms and real/retained order. The shared keepsPrefix
 rule prevents ignored YAML from becoming effective frontmatter and changing
 configuration or title. Swapping the real frontmatter block and a retained block
-after it changes the drawing in every version that counts.
+after it changes the drawing.
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 
@@ -4345,10 +4346,9 @@ as it reads LF, and Prettier prints the line ending of its `endOfLine` option,
 as for every other language (see
 [Line endings](./compatibility.md#line-endings)). LS/PS retain their lexical
 roles; NBSP/BOM retain theirs because converting them to general padding changes
-the drawing in every version that counts. Shared common-value edge trimming and
-plain description-opener whitespace are the exceptions. Prettier
-removes/restores a file-leading BOM; original frontmatter status and byte
-identity are not guaranteed.
+the drawing. Shared common-value edge trimming and plain description-opener
+whitespace are the exceptions. Prettier removes/restores a file-leading BOM;
+original frontmatter status and byte identity are not guaranteed.
 
 [test: wardley/line-terminators-and-unicode/cr-structure]
 
@@ -4374,7 +4374,7 @@ Keep every authored statement, child, stage, decoration, reference and empty
 assignment in source order. Repeated declarations and pipelines, unpublished
 evolves, first annotations boxes and last size/evolution/common assignments stay
 written. Statement source order stays as written because sorting it changes the
-SVG in every version that counts.
+SVG.
 
 [fixture: wardley/source-order/order-repeated-components]
 
@@ -4471,8 +4471,10 @@ leaves bare ; and makes Wardley reject the payload. Standalone formatting
 preserves that padding; this is the existing Markdown host limitation, not a
 rewritten label form. Trimming that padding in the standalone text would make
 every version that counts reject it (see
-[Trailing whitespace](#trailing-whitespace)). Test actual host output and
-three-pass idempotence separately from standalone payload Db equality.
+[Trailing whitespace](#trailing-whitespace) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Test actual host output and three-pass idempotence separately from standalone
+payload Db equality.
 
 [test: wardley Markdown: top-level]
 
