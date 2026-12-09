@@ -813,6 +813,7 @@ U+2028 か U+2029 がディレクティブから残す `}}%%` の前の連なり
 [test: U+2029 inside a Gantt date format with a run on each side]
 [fixture: settings/date-format-runs-around-multiline-directive-kept]
 [fixture: settings/date-format-runs-around-semicolon-directive-kept]
+[fixture: settings/date-format-runs-around-ignored-semicolon-directive-kept]
 [test: U+2028 in a directive inside a Gantt date format with a run on each side]
 [test: U+2029 in a directive inside a Gantt date format with a run on each side]
 [fixture: settings/date-format-run-before-percent-kept]

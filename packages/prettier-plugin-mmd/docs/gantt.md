@@ -783,9 +783,10 @@ settings/date-format-runs-around-directive-kept] [test: U+2028 inside a Gantt
 date format with a run on each side] [test: U+2029 inside a Gantt date format
 with a run on each side] [fixture:
 settings/date-format-runs-around-multiline-directive-kept] [fixture:
-settings/date-format-runs-around-semicolon-directive-kept] [test: U+2028 in a
-directive inside a Gantt date format with a run on each side] [test: U+2029 in a
-directive inside a Gantt date format with a run on each side] [fixture:
+settings/date-format-runs-around-semicolon-directive-kept] [fixture:
+settings/date-format-runs-around-ignored-semicolon-directive-kept] [test: U+2028
+in a directive inside a Gantt date format with a run on each side] [test: U+2029
+in a directive inside a Gantt date format with a run on each side] [fixture:
 settings/date-format-run-before-percent-kept] [fixture:
 settings/format-runs-kept-before-directives] [test: the date format of a Gantt
 chart with a directive that holds a line break or a semicolon]
