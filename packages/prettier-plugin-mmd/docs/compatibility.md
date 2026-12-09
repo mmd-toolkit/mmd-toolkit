@@ -3663,11 +3663,11 @@ diagram (the messages, notes, blocks, boxes, and descriptions after `as`), the
 labels, technologies, types, and descriptions among the arguments of a C4
 diagram, the literals of a Cynefin diagram and an ishikawa diagram, the labels
 of the fields of a packet diagram that are written with a single position or
-with a range whose two ends are the same, the labels of the `set` and `union`
-statements of a Venn diagram, the links of a Wardley map, the names of a
-treemap, and the strings and special sequences of a railroad diagram. A string
-of spaces and tabs only is a string like any other: `["   "]` is printed
-`[" "]`.
+with a range whose two ends are the same and that has only whitespace and the
+`-` between them, the labels of the `set` and `union` statements of a Venn
+diagram, the links of a Wardley map, the names of a treemap, and the strings and
+special sequences of a railroad diagram. A string of spaces and tabs only is a
+string like any other: `["   "]` is printed `[" "]`.
 
 [fixture: pie/title/title-inner-text] [fixture:
 railroad/quotes/ir-string-runs-collapsed] [fixture:
@@ -3682,6 +3682,7 @@ treemap/names/whitespace] [fixture:
 c4/argument-forms/text-places-element-runs-collapsed] [fixture:
 flowchart/accessibility-lines/swimlane-description-runs-collapsed] [fixture:
 packet/label-content/label-padding] [fixture:
+packet/label-content/label-tabs-collapsed] [fixture:
 packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/range-label-runs-kept] [fixture:
 packet/label-content/count-label-runs-kept] [fixture:
@@ -3691,15 +3692,18 @@ venn/labels/union-label-runs-collapsed]
 These stay as written:
 
 - The labels of packet fields written with a range whose two ends differ or with
-  a count, the labels of the arrows of an architecture diagram, the labels of
-  the `text` statements of a Venn diagram, and the annotation lines after the
-  `:` of a class name.
+  a count, or with a range whose two ends are the same and that has something
+  other than whitespace and the `-` between them, the labels of the arrows of an
+  architecture diagram, the labels of the `text` statements of a Venn diagram,
+  and the annotation lines after the `:` of a class name.
 
   [fixture: packet/label-content/range-label-runs-kept] [fixture:
   packet/label-content/range-label-tabs-kept] [fixture:
   packet/label-content/count-label-runs-kept] [fixture:
   packet/label-content/count-one-label-runs-kept] [fixture:
   packet/label-content/count-label-tabs-kept] [fixture:
+  packet/label-content/count-one-label-tabs-kept] [fixture:
+  packet/label-content/equal-range-yaml-between-ends-label-runs-kept] [fixture:
   architecture/arrow-labels/edge-label-runs-kept] [fixture:
   architecture/arrow-labels/edge-label-tabs-kept] [fixture:
   venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]

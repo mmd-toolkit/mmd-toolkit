@@ -292,12 +292,14 @@ tabs inside the label of a field written with a single position is printed as
 one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
-[fixture: packet/label-content/label-padding]
+[fixture: packet/label-content/label-padding] [fixture:
+packet/label-content/label-tabs-collapsed]
 
 Runs of spaces and tabs inside the label of a field written with a range whose
 two ends differ, or with a count, are kept as written. A range whose two ends
 are the same is printed as a single position, and its label is printed as the
-label of a single position (see
+label of a single position, unless something other than whitespace and the `-`
+stands between its ends: that range stays as written, and so does its label (see
 [Block forms and order](#block-forms-and-order)).
 
 [fixture: packet/label-content/range-label-runs-kept] [fixture:
@@ -305,7 +307,9 @@ packet/label-content/range-label-tabs-kept] [fixture:
 packet/label-content/count-label-runs-kept] [fixture:
 packet/label-content/count-one-label-runs-kept] [fixture:
 packet/label-content/count-label-tabs-kept] [fixture:
-packet/label-content/equal-range-label-runs]
+packet/label-content/count-one-label-tabs-kept] [fixture:
+packet/label-content/equal-range-label-runs] [fixture:
+packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
 
 Decoding entity text in a label changes the SVG in 11.17.2, 12.0.0 and 12.3.0;
 decoding HTML entity text changes the drawing in 11.17.2, 12.0.0 and 12.3.0.

@@ -3743,7 +3743,8 @@ ER 図の属性の型、requirement 図のクラスの並び、
 sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
 C4 図の引数のうち label、technology、type、description、
 Cynefin 図と ishikawa 図のリテラル、packet 図の、
-位置を 1 つだけ書いたフィールドと、両端が同じ範囲で書いたフィールドのラベル、
+位置を 1 つだけ書いたフィールドと、両端が同じで間が空白と `-` だけの範囲で
+書いたフィールドのラベル、
 Venn 図の `set` と `union` のラベル、Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
@@ -3763,6 +3764,7 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: c4/argument-forms/text-places-element-runs-collapsed]
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
 [fixture: packet/label-content/label-padding]
+[fixture: packet/label-content/label-tabs-collapsed]
 [fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/range-label-runs-kept]
 [fixture: packet/label-content/count-label-runs-kept]
@@ -3771,7 +3773,8 @@ railroad 図の文字列と特殊シーケンスです。
 
 次のものは、書かれたまま残します。
 
-- 両端が違う範囲か個数で書いた packet のフィールドのラベル、
+- 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
+  両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、
   architecture 図の矢印のラベル、Venn 図の `text` 文のラベル、
   クラス名の `:` の後の注釈の行。
 
@@ -3780,6 +3783,8 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: packet/label-content/count-label-runs-kept]
   [fixture: packet/label-content/count-one-label-runs-kept]
   [fixture: packet/label-content/count-label-tabs-kept]
+  [fixture: packet/label-content/count-one-label-tabs-kept]
+  [fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-tabs-kept]
   [fixture: venn/labels/text-label-runs-kept]
