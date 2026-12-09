@@ -3731,8 +3731,9 @@ architecture 図のグループとサービスのラベルとアイコンのテ�
 ER 図の属性の型、requirement 図のクラスの並び、
 sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
 C4 図の引数のうち label、technology、type、description、
-Cynefin 図と ishikawa 図のリテラル、packet 図の 1 ビットのラベル、
-Venn 図の `set` と `union` のラベル、Wardley マップのリンク、treemap の名前、
+Cynefin 図と ishikawa 図のリテラル、packet 図の、
+位置を 1 つだけ書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
+Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
 `["   "]` は `[" "]` と印字します。
@@ -3750,6 +3751,11 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: treemap/names/whitespace]
 [fixture: c4/argument-forms/text-places-element-runs-collapsed]
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
+[fixture: packet/label-content/label-padding]
+[fixture: packet/label-content/range-label-runs-kept]
+[fixture: packet/label-content/count-label-runs-kept]
+[fixture: packet/label-content/count-one-label-runs-kept]
+[fixture: venn/labels/union-label-runs-collapsed]
 
 次のものは、書かれたまま残します。
 
@@ -3820,13 +3826,22 @@ railroad 図の文字列と特殊シーケンスです。
   語をどこかに含む図。
   ディレクティブや、行の規則が無視する `;` が語を分割していても同じです。
   `style` や `classDef` が、それを使ってラベルの連なりを保てるからです。
-  `style` か `classDef` を名指す行に `\` がある図。
-  CSS はそれで語のどの文字も書けます（`white\-space`）。
+  `style` か `classDef` を、大文字小文字を問わず、
+  `linkStyle` のように別の語の中にあるものも含めて持つ行に、`\` か、
+  語の文字か `\` を書く実体（`#`、文字の名前か 10 進数字、`;`）がある図。
+  CSS は `\` で語のどの文字も書けます（`white\-space`）。
+  実体は、11.7.0 が block 図のスタイルシートで文字にし、
+  ラベルが連なりを描きます（`white#45;space`、`white#92;-space`、
+  `white#bsol;-space`）。
   または、フロントマターかディレクティブに `\` がある図です。
   mermaid.js はフロントマターを YAML、ディレクティブを JSON として読み、
   そこでは `\` でキーや値のどの文字も書けるので（`"white\u002dspace"`）、
   テキストから設定が分かりません。
-  引用符の直前の `\` は引用符だけを書くので、数えません。
+  引用符の直前の `\` は数えません。
+  それは、引用符を書くか、エスケープにならないか、`\` のまま残るかのどれかで、
+  どれもキーや値に、設定が名指す文字（英字やハイフン）を書けないからです。
+  ほかの文字の実体（`#46;`、`#hyphen;`）も、
+  スタイルを閉じる色の数（`fill:#333;`）も、数えません。
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept]
   [fixture: pie/title/white-space-property-kept]
@@ -3837,6 +3852,31 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/shapes/escaped-style-runs-kept]
   [fixture: block/shapes/quote-only-escape-runs-collapsed]
   [fixture: block/shapes/label-backslash-runs-collapsed]
+  [fixture: block/shapes/escaped-frontmatter-title-runs-kept]
+  [fixture: block/shapes/escaped-initialize-directive-runs-kept]
+  [fixture: block/shapes/escaped-other-directive-runs-kept]
+  [fixture: block/shapes/escaped-unclosed-directive-runs-kept]
+  [fixture: block/shapes/escaped-inline-directive-runs-kept]
+  [fixture: flowchart/accessibility-lines/escaped-linkstyle-runs-kept]
+  [fixture: flowchart/accessibility-lines/white-space-split-by-directive-runs-kept]
+  [fixture: flowchart/accessibility-lines/white-space-split-by-ignored-semicolon-runs-kept]
+  [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-kept]
+  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-kept]
+  [fixture: state/whitespace-between-tokens/style-without-escape-runs-collapsed]
+  [fixture: block/shapes/escaped-apostrophe-frontmatter-runs-collapsed]
+  [fixture: block/shapes/escaped-apostrophe-classdef-runs-collapsed]
+  [fixture: block/shapes/entity-classdef-runs-kept]
+  [fixture: block/shapes/entity-style-runs-kept]
+  [fixture: block/shapes/entity-letter-classdef-runs-kept]
+  [fixture: block/shapes/entity-uppercase-classdef-runs-kept]
+  [fixture: block/shapes/entity-other-character-runs-collapsed]
+  [fixture: block/shapes/entity-hex-color-runs-collapsed]
+  [fixture: block/shapes/entity-without-semicolon-runs-collapsed]
+  [fixture: block/shapes/entity-in-label-runs-collapsed]
+  [fixture: block/shapes/entity-backslash-classdef-runs-kept]
+  [fixture: block/shapes/entity-named-backslash-classdef-runs-kept]
+  [fixture: block/shapes/entity-leading-zeros-classdef-runs-kept]
+  [fixture: block/shapes/entity-named-other-character-runs-collapsed]
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、
@@ -4825,9 +4865,11 @@ flowchart の subgraph の題、ほかの文が参照する名前は一覧に含
 語の間の連なりの違いは失敗とします。
 class のメンバーと subgraph の題で、フォーマッターが変える端の連なりは、
 12.3.0 の Db に残りません。
-ブロック図のラベルは、テキストに `htmlLabels` がないときは連なりを詰めるので、
-一覧に残します。
-それを書くテキストが語の間の連なりを残すことは、
+ブロック図のラベルは、
+`htmlLabels` を名指しうる図でも `white-space`
+を設定しうる図でもなければ連なりを詰めるので、一覧に残します。
+どちらも上で定義したとおりです。
+それらを満たす図が語の間の連なりを残すことは、
 出力全体を比べる fixture が確かめます。
 固定している mermaid.js の版を上げるときは、それぞれの種類の両方のテキストを、
 短いものと長いものの両方で描き直し、SVG と画素を比べてから、例外を残します。

@@ -67,8 +67,8 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * where the aligned lines would be longer than `printWidth` and longer than
  * they are, which only a section whose colons are not all in one column can
  * come to: the colons of a group stand at least one space after its longest
- * name, so its lines only get shorter. A chart that holds `white-space` is left
- * as it is, since its CSS may draw the whitespace.
+ * name, so its lines only get shorter. A chart that can set `white-space` is
+ * left as it is, since its CSS may draw the whitespace.
  *
  * A task is no part of a section's tasks where the diagram keeps its line as
  * written (`kept.verbatim`), where it runs over lines, where it does not start

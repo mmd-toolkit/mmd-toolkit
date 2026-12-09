@@ -34,7 +34,9 @@ import {
 
 /**
  * Whether the text holds a `\` that can write another character. A `\` before a
- * quotation mark writes the mark alone, in JSON, in YAML, and in CSS.
+ * quotation mark writes the mark, is no escape, or stays a `\`, and none of
+ * these is a letter or a hyphen, so it cannot write a character of a key or a
+ * value that a setting names.
  */
 function holdsEscape(text: string): boolean {
   for (
@@ -83,7 +85,7 @@ const whiteSpaceBySource = new WeakMap<Source, boolean>()
  * Whether the diagram can give a text the CSS property `white-space`: the word
  * stands in its text, in any case, also as mermaid.js reads the text, or an
  * escape can write it, in the settings or in a line of a `style` or a
- * `classDef`.
+ * `classDef`, or an entity can, in such a line.
  */
 export function canSetWhiteSpace(source: Source): boolean {
   let can = whiteSpaceBySource.get(source)
@@ -93,17 +95,76 @@ export function canSetWhiteSpace(source: Source): boolean {
       source.text.toLowerCase().includes("white-space") ||
       read.toLowerCase().includes("white-space") ||
       holdsEscapeInSettings(source) ||
-      read.split("\n").some(isStyleLineWithEscape)
+      read.split("\n").some(isStyleLineWithSpelling)
     whiteSpaceBySource.set(source, can)
   }
   return can
 }
 
-/** Whether the line names a `style` or a `classDef` and holds an escape. */
-function isStyleLineWithEscape(line: string): boolean {
+/**
+ * Whether the line holds `style` or `classDef`, in any case, also inside another
+ * word (`linkStyle`), and spells a character that its text does not show: an
+ * escape, or an entity of the word `white-space` or of a `\`.
+ */
+function isStyleLineWithSpelling(line: string): boolean {
   const lower = line.toLowerCase()
   return (
-    (lower.includes("style") || lower.includes("classdef")) && holdsEscape(line)
+    (lower.includes("style") || lower.includes("classdef")) &&
+    (holdsEscape(line) || holdsEntityOfSpelling(line))
+  )
+}
+
+/**
+ * Whether the text holds an entity, a `#`, the name or the decimal digits of a
+ * character, and a `;`, that writes a character of the word `white-space`, in
+ * either case, or a `\` (`white#45;space`, `white#92;-space`,
+ * `white#bsol;-space`). 11.7.0 turns such an entity of a `classDef` into that
+ * character in the style sheet of a block diagram, where the label then draws
+ * the runs, also when the character is the `\` of an escape of CSS. An entity
+ * of another character (`#46;`, `#hyphen;`), and a hexadecimal color that ends a
+ * style (`fill:#333;`), write neither.
+ */
+function holdsEntityOfSpelling(text: string): boolean {
+  for (
+    let start = text.indexOf("#");
+    start !== -1;
+    start = text.indexOf("#", start + 1)
+  ) {
+    let end = start + 1
+    while (isCharacterOfEntityName(text.charAt(end))) end++
+    if (
+      end > start + 1 &&
+      text.charAt(end) === ";" &&
+      entityWritesSpelling(text.slice(start + 1, end))
+    )
+      return true
+  }
+  return false
+}
+
+/** Whether the character is a letter, a digit, or `_`, as the name of an entity is. */
+function isCharacterOfEntityName(character: string): boolean {
+  return (
+    (character >= "0" && character <= "9") ||
+    (character >= "a" && character <= "z") ||
+    (character >= "A" && character <= "Z") ||
+    character === "_"
+  )
+}
+
+/**
+ * Whether the entity writes a `\` or a character of `white-space`, in either
+ * case: `bsol`, the name of the `\`, or the decimal code of one of them.
+ */
+function entityWritesSpelling(name: string): boolean {
+  if (name === "bsol") return true
+  for (const character of name)
+    if (character < "0" || character > "9") return false
+  const code = Number(name)
+  return (
+    code === 92 ||
+    (code < 128 &&
+      "white-space".includes(String.fromCharCode(code).toLowerCase()))
   )
 }
 
