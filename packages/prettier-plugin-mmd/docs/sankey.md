@@ -87,19 +87,11 @@ d,e,2
 A field without quotes is read without the whitespace at its ends, so the Db is
 the same wherever the spaces around a comma stand, except between a `:` and a
 later `#` of a line that the line rule reads (see below). The comma touches the
-fields on both sides, and the whitespace around them is dropped. The rows are
-CSV, in which the spaces beside a comma are part of the field (RFC 4180, section
-2, item 4; the documentation of mermaid.js says that the diagram implements that
-standard), so the comma is not a mark beside which Prettier prints a space, and
-no other diagram type has a row of this kind (see
-[Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
-mermaid.js also rejects a space next to a quote, so a string can have no space
-before it (`a, "b",1` is rejected), and a space after each comma would give one
-record two shapes, a space before a field without quotes and none before a
-string. The whitespace inside a field stays. In the source and the target of a
-link it is part of the name of a node: two sources whose names differ only by a
-run of spaces are two nodes, which the run printed as one space would make one.
-Every version that counts draws one node fewer (see
+fields on both sides, and the whitespace around them is dropped. The whitespace
+inside a field stays. In the source and the target of a link it is part of the
+name of a node: two sources whose names differ only by a run of spaces are two
+nodes, which the run printed as one space would make one. Every version that
+counts draws one node fewer (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: commas/spaces-around-commas-dropped] [fixture:
