@@ -1811,10 +1811,12 @@ label-inner-whitespace/leading-whitespace-pipe-label-kept]
 The `@` in the first word depends on the version of mermaid.js. The pinned
 version stops the run of an edge id at a bracket and at `|`, so it reads
 `A[user@example.com]` and `A-->|x@|B` with the same labels as it reads them with
-the whitespace. Some versions that count do not stop it there: their lexers read
-a run of characters that are no whitespace and no `"`, then an `@` that no `{`
-or `"` follows, as an edge id, so they reject the two without the whitespace and
-accept them with it (see
+the whitespace (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Some versions that count do not stop it there: their lexers read a run of
+characters that are no whitespace and no `"`, then an `@` that no `{` or `"`
+follows, as an edge id, so they reject the two without the whitespace and accept
+them with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A text printed without the space would be rejected by versions that read the
 text as it is written, so the space stays after every opening, in the title of a
