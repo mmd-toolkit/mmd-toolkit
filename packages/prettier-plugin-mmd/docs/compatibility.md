@@ -8199,13 +8199,15 @@ Such a gap is one run of whitespace to the lexer, whatever line breaks it holds
 (see [Multi-line statements](./sequence.md#multi-line-statements)), and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it the
 whitespace that Prettier prints beside the same kind of mark, which Prettier
-prints on one line where it is written over two: `x = a +`, a line break, and
-`b` is printed `x = a + b;`, `typeof`, a line break, and `z` is printed
-`typeof z;`, and `margin: 1px`, a line break, and `2px` in CSS is printed
-`margin: 1px 2px;`. So one space stands beside an arrow (`Alice ->>` and
-`Bob: hi`), after a comma (`note over A,` and `B : y`), after a keyword before
+prints on one line where it is written over two at a mark between two things,
+after a comma, and between values that follow one another: `x = a +`, a line
+break, and `b` is printed `x = a + b;`, and `margin: 1px`, a line break, and
+`2px` in CSS is printed `margin: 1px 2px;`. So one space stands beside an arrow
+(`Alice ->>` and `Bob: hi`), after a comma (`note over A,` and `B : y`), and
+between values that follow one another (`3` and `4`). After a keyword before
 what it takes (`Note` and `right of Bob`, `create` and `participant Carol`,
-`autonumber` and `3`), and between values that follow one another (`3` and `4`).
+`autonumber` and `3`), a line break is printed as one space as well, and rule 1
+gives that space for spaces and tabs.
 
 [fixture: sequence/multi-line-statements/joined] [fixture:
 sequence/multi-line-statements/more-lines-joined]
@@ -8326,8 +8328,8 @@ Where the text starts on a line after the `{`, the whitespace between the `{`
 and that line break is left out, also where the raw body columns stay.
 `accDescr { ` followed by a line break is printed `accDescr {`, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: its row The
-end of a line leaves no whitespace at the end of the line of the `{`. A comment
-or a directive after the `{` stays, with the gap before it as under
+end of a line leaves no spaces or tabs at the end of the line of the `{`. A
+comment or a directive after the `{` stays, with the gap before it as under
 [Directives between tokens](#directives-between-tokens), where a run or a tab
 becomes one space; the whitespace after a directive at the end of the line is
 left out like the whitespace after the `{`. The whitespace after a comment
@@ -8342,10 +8344,10 @@ the description, mermaid.js removes the directive and consumes the remaining
 whitespace with the opening brace. Spaces after an opening-line directive are
 therefore outside both the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
-trailing line whitespace. A directive after the `{` is kept on the line of the
-`{`. Text on the line of the `{` is spaced as any other token. This holds in
-every diagram type that has the block. In a flowchart, an opening line that
-holds a U+2028 or a U+2029 stays as written.
+spaces and tabs at the end of a line. A directive after the `{` is kept on the
+line of the `{`. Text on the line of the `{` is spaced as any other token. This
+holds in every diagram type that has the block. In a flowchart, an opening line
+that holds a U+2028 or a U+2029 stays as written.
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]

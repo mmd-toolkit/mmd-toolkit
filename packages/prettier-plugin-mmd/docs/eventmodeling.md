@@ -243,12 +243,14 @@ gives one space for spaces and tabs between a keyword and what it takes, as
 Prettier prints `return  x` as `return x;`, and between values that follow one
 another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`. A
 line break between two components is one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
-`x = a + b;`. A required identifier exactly `title` keeps its successful
-boundary: an ordinary LF remains a continuation, while padding after a hidden
-form's consumed LF stays exact. Adding padding before the required `title` after
-a hidden form's consumed LF is rejected in every version that counts.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it between the
+components that follow the frame keyword, which follow one another as values do,
+as Prettier prints CSS `margin: 1px`, a line break, and `2px;` as
+`margin: 1px 2px;`. A line break after the frame keyword is one space as well. A
+required identifier exactly `title` keeps its successful boundary: an ordinary
+LF remains a continuation, while padding after a hidden form's consumed LF stays
+exact. Adding padding before the required `title` after a hidden form's consumed
+LF is rejected in every version that counts.
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 
@@ -319,11 +321,12 @@ follow one another, one space apart (`margin: 1px    2px;` is printed
 (`f([[ D ]])` is printed `f([[D]]);`). Compact ordinary component newlines too;
 `[[title]]` also avoids a padded title composite. The one space that a line
 break between components becomes is the form that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, as Prettier
-prints `x = a +`, a line break, and `b;` as `x = a + b;`. Preserve hidden forms
-and trivia in their owned gaps, and never qualify a single reference name: a
-reference holds one identifier, and a dot with another segment is rejected in
-every version that counts.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for values that
+follow one another, as Prettier prints CSS `margin: 1px`, a line break, and
+`2px;` as `margin: 1px 2px;`. Preserve hidden forms and trivia in their owned
+gaps, and never qualify a single reference name: a reference holds one
+identifier, and a dot with another segment is rejected in every version that
+counts.
 
 [fixture: eventmodeling/data-references/reference-padded]
 
@@ -547,14 +550,12 @@ of the statement, and none beside the dot of a qualified name (see
 [Qualified names](#qualified-names)), where no other rule keeps the layout as
 written (a comment between the components, which the paragraph above covers, a
 slash comment that spans the line break, and a line that holds an ignored `;`).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
-`x = a + b;`. Put a block opener on its header line after one space. Rule 1
-gives it for spaces, tabs, and line breaks: Prettier prints one space before the
-`{` that opens a block, whether it was written touching its header or on the
-next line (`class A{}` and `class A`, a line break, `{}` are both printed
-`class A {}` in JavaScript). Values and closing boundaries follow the data
-rules. A required name `title` keeps its safe preceding boundary, as for frames.
+Put a block opener on its header line after one space. Rule 1 gives it for
+spaces, tabs, and line breaks: Prettier prints one space before the `{` that
+opens a block, whether it was written touching its header or on the next line
+(`class A{}` and `class A`, a line break, `{}` are both printed `class A {}` in
+JavaScript). Values and closing boundaries follow the data rules. A required
+name `title` keeps its safe preceding boundary, as for frames.
 `eventmodeling data`, a line break and `title {` stay, since every version of
 mermaid.js that counts rejects `eventmodeling data title {` on one line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

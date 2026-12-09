@@ -941,9 +941,6 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
 間にコメント行があれば、
 文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
-改行のあった所の空白 1 個は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 
 [fixture: titles-and-sections/comment-line-inside-kept]
 
@@ -1574,9 +1571,9 @@ mermaid.js が複数行にわたって読む文は、
 `title`、`section`、設定、`weekday`、`weekend`、`includes`、`excludes`、
 `accTitle:`、`accDescr:` の後、click 文の部分の間、
 `accTitle` と `accDescr` の `:` の前後が該当し、そこの空行も落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 キーワードとそれが取るものの間に空白 1 つを与えます。
-Prettier が `return  x` を `return x;` と印字するのと同じなので、
+Prettier が `return  x` を `return x;` と印字するのと同じです。
 後の行にあった値は、キーワードの後に空白 1 つで印字します。
 
 [fixture: multi-line-statements/value-on-next-line-joined]

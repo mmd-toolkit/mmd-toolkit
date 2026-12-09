@@ -3788,11 +3788,11 @@ where the text of the name holds no whitespace. A name of several words, as
 `subgraph S1 S2` or `subgraph "o p"`, has a generated id with or without
 whitespace after it, so the whitespace at the end of its line is left out, but
 not the whitespace that separates it from a block, a `;` that stays or a
-directive on its line. Prettier leaves no whitespace at line ends. A subgraph
-name of several words has a generated id with or without trailing whitespace, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
-without line-end whitespace. That whitespace keeps whether it is there, a run
-becoming one space (see
+directive on its line. Prettier leaves no spaces or tabs at line ends. A
+subgraph name of several words has a generated id with or without trailing
+whitespace, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the form without spaces and tabs at the end of the line. That whitespace keeps
+whether it is there, a run becoming one space (see
 [Directives between tokens](./compatibility.md#directives-between-tokens)): the
 run of spaces and tabs before a directive becomes one space as rule 1 prints one
 space before a comment after something on its line, whatever whitespace was

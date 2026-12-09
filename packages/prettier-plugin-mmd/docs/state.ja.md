@@ -96,8 +96,8 @@ Prettier がブロックの中の行をそう印字するためです。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
 文と同じ段に置きます。
 `{` の前の空白 1 つは class 図と同じです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白を空白とタブに与え、
-次の行の `{` を名前の行に移す形も与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白を空白、タブ、
+改行に与え、次の行の `{` を名前の行に移す形も与えます。
 Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 `class A {}` と印字します。
 
@@ -2163,8 +2163,9 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 そのため `"accTitle:\n direction LR"` は `"  accTitle:\n    direction LR"`
 と印字します。
 `TD` は state の方向ではなく、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンの前を詰め、
-その後にキーと同じ行で空白を 1 つ置くので、`direction TD` は結合します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンの前の空白とタブを詰め、その後の空白、タブ、改行を、
+キーと同じ行の空白 1 つにするので、`direction TD` は結合します。
 
 [fixture: multi-line-statements/next-line-direction-title]
 [fixture: multi-line-statements/next-line-direction-description]

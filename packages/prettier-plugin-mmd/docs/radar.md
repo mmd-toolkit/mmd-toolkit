@@ -577,7 +577,7 @@ Use the shared common-line layout, except as the paragraphs below and the
 one space before a nonempty value; null/whitespace-only values print `title`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and its text, as Prettier prints `return  x` as `return x;`,
-and Prettier ends no line with whitespace. The one-space form that
+and Prettier ends no line with spaces or tabs. The one-space form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives applies to
 spaces and tabs. This removes equivalent exterior padding while retaining
 internal spelling, quotes and apparent keywords, apart from a run of spaces and

@@ -709,8 +709,8 @@ mermaid.js はどちらも引数のない同じ呼び出しとして読むから
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
 括弧の間に改行があっても同じで、そこにあるコメント行は 1 行のまま残ります。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-括弧の中の空白だけの隙間を取り除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、括弧の中の空白、タブ、
+改行だけの隙間を取り除きます。
 Prettier が呼び出し `f(\n);` を `f();` と印字するためです。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
@@ -973,7 +973,7 @@ classDiagram
 
 空白だけのラベルは、`:` の後の空白を残します。
 その空白は行末にあり、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)なら残しませんが、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)なら空白とタブを残しませんが、
 数える版のすべてが、コロンの後ろに何もない `A --> B :` と `A :` を拒否します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -1838,10 +1838,10 @@ class 図では、改行は文を終えます。
 ただし、`direction` の後では値が次の行にあってよく、
 `accTitle` と `accDescr` の `:` の後ではテキストが次の行にあってよいので、
 `direction`、改行、`LR` は `direction LR` と印字します。
-`accTitle` と `accDescr` の `:` は、キーに値を与えるコロンで、`direction` は、
-値の前のキーワードなので、どちらも値の前に空白を 1 つ置き、
-通常の次行の値を同じ行につなげます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
+`accTitle` と `accDescr` の `:` は、キーに値を与えるコロンなので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白、タブ、改行について、
+その後に空白を 1 つ置き、通常の次行の値をコロンの行につなげます。
+`direction` は値の前のキーワードで、その次行の値も、キーワードの行につなげます。
 
 [fixture: multi-line-statements/joined]
 [fixture: multi-line-statements/acc-descr-joined]

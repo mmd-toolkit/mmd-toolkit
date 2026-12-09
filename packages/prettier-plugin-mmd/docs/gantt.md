@@ -908,9 +908,6 @@ A directive between the keyword and the value stays where it is (see
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
 [Multi-line statements](#multi-line-statements)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
-`x = a + b;`.
 
 [fixture: titles-and-sections/comment-line-inside-kept]
 
@@ -1528,10 +1525,10 @@ where the line break is whitespace to the lexer: after `title`, `section`, a
 setting, `weekday`, `weekend`, `includes`, `excludes`, `accTitle:`, and
 `accDescr:`, between the parts of a click statement, and around the `:` of
 `accTitle` and `accDescr`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and what it takes, as Prettier prints `return  x` as
-`return x;`, so a value that stood on a later line is printed after the keyword
-with one space. Empty lines there are dropped too.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a keyword and what it takes, as Prettier prints
+`return  x` as `return x;`. A value that stood on a later line is printed after
+the keyword with one space. Empty lines there are dropped too.
 
 [fixture: multi-line-statements/value-on-next-line-joined] [fixture:
 multi-line-statements/blank-lines-between-keyword-and-day]

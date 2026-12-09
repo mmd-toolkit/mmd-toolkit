@@ -1850,9 +1850,6 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-`direction` とその値の間に空白 1 つを与えます。
-Prettier が `return  x` を `return x;` と印字するのと同じです。
 
 [fixture: direction/value-on-next-line-joined]
 [corpus fixture: er/lex-direction-value-next-line]

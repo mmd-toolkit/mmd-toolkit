@@ -598,9 +598,6 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
 間にコメント行があれば、
 文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
-改行のあった所の空白 1 個は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 
 [fixture: titles-and-sections/value-on-next-line]
 [fixture: titles-and-sections/comment-line-inside-kept]

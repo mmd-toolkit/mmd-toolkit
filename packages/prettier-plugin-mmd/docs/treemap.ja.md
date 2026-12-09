@@ -428,10 +428,9 @@ treemap
 
 `classDef` と作者の class 名の間を、普通の ASCII の空白 1 個にします。
 この区切りの空白、タブ、改行は、その空白 1 個にします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 取るものの前に置くキーワードの後に空白を 1 つ置きます。
-Prettier は `x = typeof`、改行、タブ、空白、
-`y;` を `x = typeof y;` と印字します。
+Prettier は `return  x` を `return x;` と印字します。
 この区切りの Unicode 空白も、その空白 1 個にします。
 mermaid.js はここに空白を要求しますが、その幅は保持しません。
 `title` で始まる名前を読み替えません。

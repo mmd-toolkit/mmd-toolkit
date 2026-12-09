@@ -78,6 +78,21 @@ Contents:
   sentence's own example has no reason: the `{` that opens a block, the value
   after the colon of a key, and values that follow one another. A line break
   before the colon of a key is no such place, since YAML rejects it.
+- A rule 1 reason for a line break that becomes one space, with the example
+  `x = a +`, a line break, and `b;`, written at a place that is none of those:
+  after a keyword before what it takes, at a keyword between two things, and
+  before the colon of a key. JavaScript prints `return`, a line break, and `x;`
+  as `return;` and `x;`, TypeScript prints `a`, a line break, `as`, a line
+  break, and `b` as three statements, and YAML rejects a line break before the
+  colon of a key. There rule 1 gives the one space for spaces and tabs only.
+- A rule 1 reason for the final line break of a text that ends with a U+2028 or
+  a U+2029: JavaScript drops such a character at the end of a text and YAML
+  keeps it, so the line break after it has no reason of rule 1. The same holds
+  for a text that ends with any character of the list of whitespace other than a
+  space, a tab, and a line feed.
+- "Whitespace-only lines are empty lines" given to rule 1. Only a line of spaces
+  and tabs is a blank line in JavaScript, CSS, YAML, and Markdown; a line that
+  holds a form feed alone is not.
 - "A form feed is whitespace in CSS and the figure is the same" as the reason
   for leaving a form feed out at the end of a line. A figure that is the same
   makes both forms printable and picks neither.

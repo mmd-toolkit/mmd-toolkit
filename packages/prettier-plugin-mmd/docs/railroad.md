@@ -1650,10 +1650,10 @@ the comment lines on lines of their own, and the `;` keeps the spaces and tabs
 written after it: `;`, a space, U+2028, `%% c`, an empty line, and a rule are
 printed with `; ` and `%% c` on two lines. The space after the `;` stays,
 although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would drop
-it as the whitespace at the end of a line, as Prettier prints `a = 1; ` as
-`a = 1;`: without it the `;` is a bare `;`, as said below. Where no whitespace
-stood between the `;` and the character, one space stands after the `;`, the one
-space of a separated gap above. A bare `;` is punctuation, and every version of
+it as a space at the end of a line, as Prettier prints `a = 1; ` as `a = 1;`:
+without it the `;` is a bare `;`, as said below. Where no whitespace stood
+between the `;` and the character, one space stands after the `;`, the one space
+of a separated gap above. A bare `;` is punctuation, and every version of
 mermaid.js that counts rejects it where a comment is meant, so a `;` printed
 without that whitespace would give a text that the second formatting cannot
 read. Where the text of the comment holds more than the `;`, as in `; %%{x}%%`,

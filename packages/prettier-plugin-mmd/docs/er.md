@@ -1881,9 +1881,7 @@ direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
 [fixture: direction/case-bt-rl-kept]
 
-A value written on a later line is printed after `direction` on one line, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and its text (Prettier prints `return  x` as `return x;`).
+A value written on a later line is printed after `direction` on one line.
 
 [fixture: direction/value-on-next-line-joined] [corpus fixture:
 er/lex-direction-value-next-line]

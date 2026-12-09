@@ -582,9 +582,6 @@ titles-and-sections/one-space-after-keyword]
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
 [Multi-line statements](#multi-line-statements)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
-`x = a + b;`.
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
 titles-and-sections/comment-line-inside-kept]

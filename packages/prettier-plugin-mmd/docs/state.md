@@ -91,12 +91,12 @@ The `{` of a composite state, and of an alias definition with a body, stands on
 the line of its name, after one space, as in a class diagram; a `{` written on
 the next line is moved there.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
-spaces and tabs, and the line joining, as Prettier prints `class A{}`, and
-`class A`, a line break, and `{}`, as `class A {}`. Comments or directives
-between the name and the brace keep the line breaks; the brace aligns with the
-state keyword, and the intervening trivia stands one level deeper. The line that
-holds the `{` of a block, with its name or on a line of its own, stands at the
-level of its statement.
+spaces, tabs, and line breaks, and so the move of a `{` from the next line, as
+Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
+`class A {}`. Comments or directives between the name and the brace keep the
+line breaks; the brace aligns with the state keyword, and the intervening trivia
+stands one level deeper. The line that holds the `{` of a block, with its name
+or on a line of its own, stands at the level of its statement.
 
 [fixture: composite-states/split] [fixture:
 composite-states/brace-after-one-space] [fixture:
@@ -2030,8 +2030,9 @@ so the line break preserves the title or description instead of changing the
 diagram's direction. Thus `"accTitle:\n direction LR"` prints
 `"  accTitle:\n    direction LR"`; `direction TD` still joins because `TD` is
 not a state direction, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
-before a key colon and one space after it, on the line of the key.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no spaces or
+tabs before a key colon and one space after it for spaces, tabs, and line
+breaks, on the line of the key.
 
 [fixture: multi-line-statements/next-line-direction-title] [fixture:
 multi-line-statements/next-line-direction-description] [fixture:

@@ -653,8 +653,9 @@ parentheses, as under [Directives](#directives).
 
 So do the parentheses with a line break between them, while a comment line there
 stays on its own line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the blank gap
-inside the parentheses, as Prettier prints the call `f(\n);` as `f();`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the gap of
+spaces, tabs, and line breaks inside the parentheses, as Prettier prints the
+call `f(\n);` as `f();`.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
@@ -903,9 +904,9 @@ classDiagram
 
 A label of only whitespace is kept with the whitespace after its `:`, which
 stands at the end of its line, where
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would leave none:
-every version that counts rejects `A --> B :` and `A :` with nothing after the
-colon (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would leave no spaces
+or tabs: every version that counts rejects `A --> B :` and `A :` with nothing
+after the colon (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `A --> B : ` gives the relation an empty title, which `A --> B` does not have,
 and `A : ` adds the class A. The whitespace is at the end of a line, so the
@@ -1736,9 +1737,10 @@ class diagram, a line break ends a statement except after `direction`, where the
 value may be on the next line, and after the `:` of `accTitle` and `accDescr`,
 where the text may be: so `direction`, a line break, and `LR` is printed as
 `direction LR`. The colon after `accTitle` or `accDescr` gives a key its value,
-and `direction` is a keyword before the value it takes.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space after
-each, joining ordinary next-line values onto the keyword's line.
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
+after it for spaces, tabs, and line breaks, joining an ordinary next-line value
+onto the line of the colon. The next-line value of `direction`, a keyword before
+the value it takes, is joined onto the line of the keyword too.
 
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/acc-descr-joined] [fixture:

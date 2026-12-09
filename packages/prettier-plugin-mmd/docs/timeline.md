@@ -765,9 +765,6 @@ titles-and-sections/one-space-after-keyword]
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
 [Multi-line statements](#multi-line-statements)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
-`x = a + b;`.
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
 titles-and-sections/comment-line-inside-kept]
@@ -1268,10 +1265,11 @@ where the line break is whitespace to the lexer: after `title`, `section`,
 after the colon of an event, where the line break is the one whitespace
 character that the lexer reads after the colon. Prettier puts one space between
 a keyword and what it takes, and none before and one after a key's colon.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives those gaps when
-these lines join, and one space after an event colon, leaving the event text
-beyond its separator unchanged. The text then goes to the line of the colon,
-with the whitespace at its start, which is part of the event.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives those gaps for
+spaces and tabs when these lines join, and the one space after the colon of a
+key and after an event colon for line breaks too, leaving the event text beyond
+its separator unchanged. The text then goes to the line of the colon, with the
+whitespace at its start, which is part of the event.
 
 [fixture: multi-line-statements/value-on-next-line-joined] [fixture:
 multi-line-statements/event-text-on-next-line-keeps-its-whitespace]
