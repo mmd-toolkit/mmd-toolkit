@@ -3771,6 +3771,7 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: packet/label-content/count-label-runs-kept]
 [fixture: packet/label-content/count-one-label-runs-kept]
 [fixture: venn/labels/union-label-runs-collapsed]
+[fixture: requirement/class-lists/runs-collapsed]
 
 次のものは、書かれたまま残します。
 
@@ -3951,7 +3952,7 @@ railroad 図の文字列と特殊シーケンスです。
   `flowchart.htmlLabels: false` のとき、10.9.8 は短い注釈を、
   連なりを残す SVG のテキストとして描きます。
   クラス名の `:` の後の注釈の行のうち mermaid.js
-  がテキストとして描くもの（`A : << inter   face >>`）は、空白 2 つの連なり、
+  がテキストとして描くもの（`A : << inter   face >>`）は、空白 3 つの連なり、
   タブ 2 つの連なり、空白とタブと空白の連なりのそれぞれを、
   空白 1 つの形と並べて描きました。
   設定がないときと `themeVariables.fontSize` が 28px のときは、
@@ -3972,6 +3973,9 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: class/member-lines/annotation-tabs-kept]
   [fixture: class/member-lines/colon-annotation-spaced-font-size-kept]
   [fixture: class/member-lines/colon-annotation-spaced-tabs-font-size-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-mixed-font-size-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-runs-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-font-size-28px-kept]
 
 - state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明。
   `flowchart.htmlLabels` が `false` のとき、版の中には、
@@ -9465,6 +9469,9 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [fixture: requirement/fields/value-inner-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
   [fixture: requirement/class-lists/runs-collapsed]
+  [fixture: requirement/class-lists/element-classes-runs-kept]
+  [fixture: requirement/styles-and-classes/class-names-over-lines-runs-kept]
+  [fixture: requirement/styles-and-classes/class-names-strings-runs-kept]
 
 - 引用符のない名前や値の後ろの `#` と `%`。
   `id: 1 #c` の `#c` をコメント行に移すと、対象にするどの版でも図が変わるので、

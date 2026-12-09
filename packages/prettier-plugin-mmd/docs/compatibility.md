@@ -3689,7 +3689,8 @@ packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/range-label-runs-kept] [fixture:
 packet/label-content/count-label-runs-kept] [fixture:
 packet/label-content/count-one-label-runs-kept] [fixture:
-venn/labels/union-label-runs-collapsed]
+venn/labels/union-label-runs-collapsed] [fixture:
+requirement/class-lists/runs-collapsed]
 
 These stay as written:
 
@@ -3863,7 +3864,7 @@ These stay as written:
   runs, and 10.9.8 draws it on one line, the same for both. With
   `flowchart.htmlLabels: false`, 10.9.8 draws a short one as SVG text that keeps
   the runs. An annotation line after the `:` of a class name that mermaid.js
-  draws as text, `A : << inter   face >>`, was drawn with a run of two spaces,
+  draws as text, `A : << inter   face >>`, was drawn with a run of three spaces,
   with a run of two tabs, and with a space, a tab, and a space, each against one
   space. With no setting and with `themeVariables.fontSize` of 28px, every
   version that counts draws it the same in both forms. With
@@ -3881,7 +3882,10 @@ These stay as written:
   class/member-lines/annotation-runs-html-labels-false-kept] [fixture:
   class/member-lines/annotation-tabs-kept] [fixture:
   class/member-lines/colon-annotation-spaced-font-size-kept] [fixture:
-  class/member-lines/colon-annotation-spaced-tabs-font-size-kept]
+  class/member-lines/colon-annotation-spaced-tabs-font-size-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-mixed-font-size-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-runs-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-font-size-28px-kept]
 
 - The second description of an alias definition, and the descriptions of a state
   that has two or more, in a state diagram. Where `flowchart.htmlLabels` is
@@ -9277,7 +9281,10 @@ them as they are written. See [Names](./requirement.md#names),
   [fixture: requirement/names/inner-whitespace-kept] [fixture:
   requirement/fields/value-inner-runs-kept] [fixture:
   requirement/class-lists/classes-with-spaces] [fixture:
-  requirement/class-lists/runs-collapsed]
+  requirement/class-lists/runs-collapsed] [fixture:
+  requirement/class-lists/element-classes-runs-kept] [fixture:
+  requirement/styles-and-classes/class-names-over-lines-runs-kept] [fixture:
+  requirement/styles-and-classes/class-names-strings-runs-kept]
 
 - A `#` or a `%` after an unquoted name or value. Moving `#c` in `id: 1 #c` to a
   comment line changes the drawing in every version that counts, so the comment

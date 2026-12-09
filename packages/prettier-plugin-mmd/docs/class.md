@@ -993,6 +993,9 @@ member-lines/colon-annotation-runs-kept] [fixture:
 member-lines/colon-annotation-tabs-kept] [fixture:
 member-lines/colon-annotation-spaced-font-size-kept] [fixture:
 member-lines/colon-annotation-spaced-tabs-font-size-kept] [fixture:
+member-lines/colon-annotation-spaced-mixed-font-size-kept] [fixture:
+member-lines/colon-annotation-spaced-runs-kept] [fixture:
+member-lines/colon-annotation-spaced-font-size-28px-kept] [fixture:
 member-lines/long-annotation-runs-kept] [fixture:
 member-lines/annotation-runs-font-size-kept] [fixture:
 member-lines/annotation-runs-html-labels-false-kept] [fixture:
