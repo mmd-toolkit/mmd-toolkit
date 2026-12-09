@@ -499,6 +499,7 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 [fixture: task-data/colon-column-too-wide-kept]
 [fixture: task-data/colon-column-white-space-kept]
 [fixture: task-data/colon-touching-name-white-space-kept]
+[fixture: task-data/colon-column-white-space-comment-aligned]
 
 次の場合、タスクはコロンの前の空白を書かれたまま残し、
 ほかのタスクがそろえる対象に含めず、コロンに接する名前にも空白を置きません。
@@ -1767,7 +1768,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 テキストの最後の行の行末の空白とタブは落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません。
+それらがなくても変わりません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 整形器は、
 テキストの最後の行の行末のほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、no-break space と U+3000 は、

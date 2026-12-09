@@ -22,7 +22,7 @@ import {
 /**
  * The statements of the tree that give styles to CSS and reach a text that
  * formatting collapses, when a style of theirs names `white-space`
- * (`findStyledTexts` in `text-runs.ts`): the label of a shape of a block
+ * (`findStyledTexts` in `styled-texts.ts`): the label of a shape of a block
  * diagram, the title of a flow of an agentflow diagram, the type of an attribute
  * of an entity of an ER diagram, and the name of a section and of a leaf of a
  * treemap.
@@ -248,6 +248,78 @@ const noBreakSpaceBeforeColon: readonly (readonly [string, string, string])[] =
 
 describe("a no-break space between the name of a property and its colon", () => {
   it.each(noBreakSpaceBeforeColon)("%s", async (_title, input, output) => {
+    const formatted = await format(input)
+    expect(formatted).toBe(output)
+    expect(await format(formatted)).toBe(output)
+  })
+})
+
+/**
+ * The `classDef` of a class that mermaid.js gives to the element of a text is a
+ * rule of the style sheet, which CSS reads, and a no-break space is a character
+ * of a name for CSS, so the word after one names no property there. A block
+ * diagram and a treemap take the whitespace that JavaScript's `trim` takes off,
+ * a no-break space too, from the ends of the text that holds the styles first:
+ * each style of a block diagram stands alone, and a treemap holds them as one
+ * text, so only its first and its last style lose it. An agentflow diagram takes
+ * none off. The figure was drawn with and without the runs of the text in every
+ * version that counts (docs/compatibility.md, Runs of whitespace in a text that
+ * are drawn the same). No fixture file holds the character literally.
+ */
+const noBreakSpaceBeforeWordInRule: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "a no-break space before the word in a block classDef of a class of mermaid.js",
+    'block-beta\nA["  left  right  "]\nclassDef node \u00a0white-space:pre\n',
+    'block-beta\n  A["  left  right  "]\n  classDef node white-space: pre\n',
+  ],
+  [
+    "a no-break space before the word in the second style of a block classDef of a class of mermaid.js",
+    'block-beta\nA["  left  right  "]\nclassDef node fill:red,\u00a0white-space:pre\n',
+    'block-beta\n  A["  left  right  "]\n  classDef node fill: red, \u00a0white-space: pre\n',
+  ],
+  [
+    "a no-break space before the word spelled with an escape in a block classDef of a class of mermaid.js",
+    'block-beta\nA["  left  right  "]\nclassDef node \u00a0white\\-space:pre\n',
+    'block-beta\n  A["  left  right  "]\n  classDef node white\\-space: pre\n',
+  ],
+  [
+    "a no-break space before the word in an agentflow classDef of a class of mermaid.js",
+    'agentflow-beta TB\nflow F["  left  right  "]\nA\nend\nclassDef cluster \u00a0white-space:pre\n',
+    'agentflow-beta TB\n  flow F[" left right "]\n    A\n  end\n  classDef cluster \u00a0white-space: pre\n',
+  ],
+  [
+    "a no-break space before the word in the second style of an agentflow classDef of a class of mermaid.js",
+    'agentflow-beta TB\nflow F["  left  right  "]\nA\nend\nclassDef cluster fill:red,\u00a0white-space:pre\n',
+    'agentflow-beta TB\n  flow F[" left right "]\n    A\n  end\n  classDef cluster fill: red, \u00a0white-space: pre\n',
+  ],
+  [
+    "a no-break space before the word spelled with an escape in an agentflow classDef of a class of mermaid.js",
+    'agentflow-beta TB\nflow F["  left  right  "]\nA\nend\nclassDef cluster \u00a0white\\-space:pre\n',
+    'agentflow-beta TB\n  flow F[" left right "]\n    A\n  end\n  classDef cluster \u00a0white\\-space: pre\n',
+  ],
+  [
+    "a no-break space before the word in a treemap classDef of a class of mermaid.js",
+    'treemap\nclassDef treemapNode \u00a0white-space:pre\n"S  t"\n    "x  y": 5\n',
+    'treemap\n  classDef treemapNode white-space: pre\n  "S t"\n    "x  y": 5\n',
+  ],
+  [
+    "a no-break space before the word in the second style of a treemap classDef of a class of mermaid.js",
+    'treemap\nclassDef treemapNode fill:red,\u00a0white-space:pre\n"S  t"\n    "x  y": 5\n',
+    'treemap\n  classDef treemapNode fill: red, \u00a0white-space: pre\n  "S t"\n    "x y": 5\n',
+  ],
+  [
+    "a no-break space before the word spelled with an escape in a treemap classDef of a class of mermaid.js",
+    'treemap\nclassDef treemapNode \u00a0white\\-space:pre\n"S  t"\n    "x  y": 5\n',
+    'treemap\n  classDef treemapNode white\\-space: pre\n  "S t"\n    "x  y": 5\n',
+  ],
+]
+
+describe("a no-break space before the word in the rule of a classDef", () => {
+  it.each(noBreakSpaceBeforeWordInRule)("%s", async (_title, input, output) => {
     const formatted = await format(input)
     expect(formatted).toBe(output)
     expect(await format(formatted)).toBe(output)

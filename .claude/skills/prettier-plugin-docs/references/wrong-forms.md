@@ -21,6 +21,25 @@ Contents:
 - "A field is read without the whitespace at its ends, so the comma touches the
   fields" (sankey). The "so" does not follow: trimming makes every spacing draw
   the same, so it picks no form.
+- "A space after each comma would give one record two shapes" (sankey), the
+  reason of the comma that touches the fields. It is a reason of readability,
+  which section 4 of the printed-form document lets stand only where every
+  disinterested reader picks the form. Three readers on different models, who
+  were not told which form is printed, picked the form with a space after the
+  comma for records without a quoted field (3 of 3) and for records with quoted
+  fields (2 of 3).
+- "The rows are CSV, in which the spaces beside a comma are part of the field
+  (RFC 4180)" (sankey), given as the reason that rule 1 gives the comma no form.
+  mermaid.js reads a field without the whitespace at its ends, so what the
+  standard says of the spaces is no reading of mermaid.js. Rule 1 gives the
+  comma one space after it, and none before a string, since mermaid.js rejects a
+  space before a quote.
+- "Rule 3 gives the form" for the whitespace beside a comma (sankey), from the
+  count of the lines with a comma in the examples of the documentation. Rule 3
+  is the rule of spellings (the case of a keyword, the quotes of a string, the
+  digits of a number, the direction of a header); the whitespace beside a mark
+  is rule 1, and a count of examples decides only the whitespace before a colon
+  of the kind that the printed-form document names.
 - The reason of the packet range `0-15` taken out because one reader preferred
   `0 - 15`. That reader read `-` as a subtraction, which is not how mermaid.js
   reads it.
@@ -46,7 +65,8 @@ Contents:
 - "Every version that counts" for an info hidden YAML closer that 10.9.8 does
   not read, and the same for a timeline header form that 10.9.8 rejects. A
   version that rejects the written form, or both forms, does not need the kept
-  form: the sentence says "some of the versions that count" and points to a row.
+  form: the sentence claims only some of the versions that count and points to a
+  row.
 - "The configured indentation of rule 1" (compatibility.md). The unit of one
   level of indentation is the setting that the formatter follows, not a rule.
 - Sentences that name a rule, added in ER and requirement next to sentences of
@@ -188,6 +208,18 @@ Contents:
   sentence that says "wherever", "every", or "in all" is read against each
   fixture it cites and each diagram type it covers; the statement is written for
   the block diagram, and the others are named one by one.
+- "A `;` ends no style in a block diagram", stated from the one input
+  `fill:red;white-space:pre`, which is drawn the same. A block diagram takes the
+  first `;` of each style out and keeps the others, which end a declaration, so
+  `fill:red;;white-space:pre`, `fill:red;stroke:blue;white-space:pre`, and
+  `;;white-space:pre` declare the property. A sentence about how a character is
+  read is run with the character in each place it can stand (first, second,
+  leading), not with its first form.
+- "Each of these statements was also drawn with the word written plainly as a
+  control", after a list that names statements (`linkStyle`, `state`,
+  `requirement`, `Venn`) for which no such drawing was made. A sentence about
+  the controls names the statements whose control was drawn, and the others are
+  said to reach no text.
 - "The formatter reads a string as mermaid.js reads it", for the escapes of a
   frontmatter, and "a block scalar is no string". The formatter reads no kind of
   scalar, so it reads the escapes of a double-quoted scalar in a plain, a
@@ -314,7 +346,6 @@ Contents:
 - A fixture of one sentence (a `\` in a label does not count) cited in the
   paragraph of citations of the next sentence (the frontmatter and the
   directives), so that the sentence it shows had no citation.
-
 - A "no" (a statement keeps no run) backed by a pair in which the statement was
   not shown to act: the `white\-space` of a flowchart `style` was drawn the same
   with any text of a subgraph title, where the plain `white-space` changed the
@@ -355,6 +386,59 @@ Contents:
   composite block is not reached, where the shape that is not reached is the
   composite block itself (`class C k` for `block:C`) and the shapes inside it
   are reached by their own ids and classes.
+- A kept form limited to the texts that the styles of a statement reach, backed
+  by the statements that the document names and by the word written plainly. A
+  style gets to a text in two ways, as the `style` attribute of the element and
+  as a rule of the style sheet that CSS reads, and the element has classes that
+  mermaid.js gives it, besides the class that the author writes (`node`,
+  `label`, and `block` of a block diagram, `cluster` and `root` of an agentflow
+  diagram, `treemapNode` and `treemapSection` of a treemap). A `classDef` of one
+  of them reaches every text, an agentflow flow gets a class from `:::` after
+  its id, and the escape, the comment, and the second `;` of a block diagram
+  name the property in the rule. The ways to reach a text, the classes of each
+  element read from the rendered SVG of each version, and the places a class can
+  be written are listed first, and each is drawn with each spelling that
+  mermaid.js accepts.
+- "10.9.8 rejects the `classDef` of a class diagram", run with two styles only.
+  10.9.8 accepts a `classDef` with one style and draws it the same, and rejects
+  one with two or more. A sentence about the rejection of a version is run with
+  one form of each size that the grammar distinguishes.
+- A row of the records of drawings with the result "drawn the same" where the
+  SVG differs in something that the preface of the table does not leave out: the
+  `id` of a kanban column and of a kanban card, which the text of the label
+  gives, and the `id` of a state fork. Such a row says "the same pixels; the SVG
+  differs only in …". They were found by drawing every row that says "drawn the
+  same" and comparing the SVG element by element; the pixels, and a comparison
+  of the SVG that normalizes the whitespace of the texts and of the attributes,
+  do not show them.
+- A row of the records of drawings that names as the difference what the drawing
+  ignores: the whitespace at the ends of a text (`title   Plan  ` against
+  `title Plan`), the whitespace between the words of a `class` attribute
+  (`c\t\td` against `c d`), and a run of whitespace in a text of the SVG. Item 4
+  of AGENTS.md leaves out "whitespace that the drawing ignores", and the two
+  places in its brackets are examples of it, not a closed list. Such a row says
+  "drawn the same" when the pixels are the same; where a text sets `white-space`
+  in its CSS, the pixels differ and the row says so.
+- A preface of the records of drawings that says that the accessible names and
+  descriptions of every row were compared, where they were compared in every
+  version that counts for some of the rows only. Its example, an `aria-label`
+  that keeps the whitespace at its ends, is an attribute, which the comparison
+  of the SVG shows already. The preface says what was compared for every row,
+  and for what was not, why it cannot differ where the rest is the same.
+- "a space before `!important`" for a style sheet that holds a form feed there
+  (class and flowchart in 11.7.0, treemap in 11.8.1): the characters of the
+  drawn SVG are read, not taken from the written form.
+- "No railroad diagram was drawn; those were compared by Db only." beside rows
+  that record the drawing of railroad texts in every version that counts.
+- "The margin of both lines of a plain-text body" for a record whose second line
+  has the margin that the printed form gives (eventmodeling `sku: SHIRT` and
+  `  quantity: 2`): a pair that changes both margins is drawn too.
+- "Every version that counts rejects `STYLE` there" for the requirement diagram,
+  taken from the texts that end the line with the `;` (`STYLE A fill:#f00;`):
+  with a space before the `;` (`STYLE A fill:#f00 ;`), 11.7.0, 11.17.2, 12.0.0,
+  and 12.3.0 accept both cases and draw them with another SVG. Where a form is
+  ruled out from the rejection of one text, the neighbours of that text, a space
+  before the `;` among them, are drawn too.
 
 ## 4. Reviewing a change of these documents
 
