@@ -514,6 +514,7 @@ and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/style-color-touching-kept] [fixture:
+whitespace-between-tokens/style-color-touching-only-kept] [fixture:
 whitespace-between-tokens/style-color-spaced] [fixture:
 whitespace-between-tokens/style-text-align-touching-kept] [fixture:
 whitespace-between-tokens/style-label-name-colon-gap-after-comma-spaced]
@@ -1329,6 +1330,7 @@ written: lowercasing its fragment changes the `fill` that the browser computes.
 [corpus fixture: class/db-style-spaces]
 
 [fixture: colors/colors-in-lower-case] [fixture:
+class/colors/class-def-capitals-kept] [fixture:
 class/colors/color-directive-after-digits-kept] [fixture:
 class/colors/color-directive-before-hash-kept] [fixture:
 class/colors/color-directive-in-digits-kept] [fixture:

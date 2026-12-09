@@ -444,7 +444,7 @@ For blocks that keep their braces,
 between the keyword and the opening brace, as Prettier prints `class A{}` as
 `class A {}`. Plain opener whitespace can join across physical or Unicode lines;
 real opener trivia keeps its break. Moving a removed comment region beside
-`accDescr` makes it a native comment that every version that counts cannot read
+`accDescr` makes it a native comment that no version that counts can read
 between the keyword and `{` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so the opening gap keeps the comment region on its own line. Whitespace-only
