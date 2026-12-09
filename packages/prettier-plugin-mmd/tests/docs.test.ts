@@ -1006,7 +1006,7 @@ describe("the table of forms kept for versions of mermaid.js that count", () => 
               countedVersionsOf(diagram).filter(
                 (version) => !named.includes(version),
               ),
-              `${document}: ${row} says ${every} and does not name each one for ${diagram}: take the words out of the row and say "some of the versions that count" in the reason of the section that the row links to, or draw the two forms of the row in the missing version and add its name where it needs the form (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
+              `${document}: ${row} says ${every} and does not name each one for ${diagram}: take the words out of the row and let the reason of the section that the row links to claim some of the versions that count, or draw the two forms of the row in the missing version and add its name where it needs the form (.claude/skills/prettier-plugin/references/updating-mermaid.md)`,
             )
             .toEqual([])
         }

@@ -12,8 +12,8 @@ the Markdown host in fences. See [compatibility](./compatibility.md).
 
 11.14.0, the first version with the treeView diagram, reads a name in quotes
 only. It rejects both forms of a text with a bare name, so it shows no
-difference for such a text: a sentence that keeps a form of a bare name says
-"some of the versions that count", and its row of
+difference for such a text: a sentence that keeps a form of a bare name says in
+its own words that only some of the versions that count need it, and its row of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 names the versions that need the form.
 

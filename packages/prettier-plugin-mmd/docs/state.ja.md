@@ -1027,6 +1027,15 @@ stateDiagram-v2
 [fixture: descriptions-and-labels/text-kept]
 [fixture: descriptions-and-labels/long-text-kept]
 
+説明を 2 つ以上持つ状態でも、空白の連なりは残します。
+`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
+連なりの空白をすべて描くからです。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+
+[fixture: descriptions-and-labels/several-descriptions-runs-kept]
+
 空白だけの説明は、`:` の後の空白を残します。
 `A : ` は説明を与えませんが、`A :` は拒否されるからです。
 
@@ -1536,14 +1545,24 @@ mermaid.js の文書の例に 2 つ目の説明を書くものがなく、
 コロンは 2 つのものの間に置く記号として印字するからです。
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 3 を参照してください。
-2 つ目の説明、つまり `:` の後のテキストは、末尾の空白とタブを除き、
+2 つ目の説明、つまり `:` の後のテキストは、末尾のスペースとタブを除き、
 書かれたまま残します。
-mermaid.js は、それを両端の空白ごと読むので、
-`:short` と `: short` は違う説明になります。
-図では、末尾の空白とタブを除いて描きます。
+mermaid.js は、説明を末尾のスペースとタブを除いて描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 末尾のノーブレークスペースは残します。
 除くと、図が変わるからです。
+
+[fixture: aliases/second-description-kept]
+[fixture: aliases/second-description-trailing-whitespace-dropped]
+[fixture: aliases/second-description-trailing-tab-dropped]
+[fixture: aliases/second-description-leading-tab-kept]
+
+2 つ目の説明の中の空白の連なりは残します。
+`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
+連なりの空白をすべて描くからです。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
 ただし、行のディレクティブのどれかに `;`、U+2028、U+2029 があるときを除きます。
@@ -1566,10 +1585,9 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 を参照してください。
 
 [corpus fixture: state/db-alias-colon-spaces-second]
-[fixture: aliases/second-description-kept]
+[fixture: aliases/second-description-inner-run-kept]
 [fixture: aliases/second-description-trailing-directive-blanks-dropped]
 [fixture: aliases/second-description-two-directives-trailing-blanks-dropped]
-[fixture: aliases/second-description-trailing-whitespace-dropped]
 [fixture: aliases/second-description-blank-kept]
 [fixture: aliases/second-description-semicolon-kept]
 [test: a no-break space at the end of the second description of a state with an alias]
@@ -2455,17 +2473,19 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 変えると図が変わるか、入力が拒否されるからです。
 
 - 値のテキスト。
-  説明、ラベル、ノート、`as` の後の id、擬似状態の名前、
-  スタイル（最初の `:` と `,` の前後の空白と、文字列、コメント、`url(` の外で、
+  説明（別名の定義の 2 つ目の説明では、
+  テキストの前のスペースとタブを除きます）、ラベル、ノート、`as` の後の id、
+  擬似状態の名前、スタイル（最初の `:` と `,` の前後の空白と、文字列、コメント、
+  `url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
   `class` 文の CSS クラス、`accTitle` のテキスト。
 
   [fixture: whitespace-between-tokens/style-string-runs-kept]
   [fixture: descriptions-and-labels/acc-text-runs-collapsed]
-  [fixture: aliases/id-kept]
+  [fixture: aliases/id-kept] [fixture: aliases/second-description-kept]
+  [fixture: aliases/second-description-leading-tab-kept]
 
-- 1 行のノートの id の後、別名の定義の 2 つ目の説明、
-  空白だけの説明の `:` の後の空白。
+- 1 行のノートの id の後、空白だけの説明の `:` の後の空白。
 
 - `state` の後の名前と `""`。
   `state` の行に残す。

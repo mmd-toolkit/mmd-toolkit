@@ -115,4 +115,7 @@ The list:
 - `index.ts`, `parser.ts`, `printer.ts`, `root.ts`, `frontmatter-yaml.ts`:
   `dispatch`, `failure`, `markdown`, `plugin`, and the files of each diagram
   type.
-- `tests/db-reading.ts`, `tests/helpers.ts`: every test that imports them.
+- `tests/db-reading.ts`, `tests/db-comparison.ts`, `tests/helpers.ts`: every
+  test that imports them.
+- `tests/read-fixtures-with-mermaid.ts`: no test file; run it as step 3 of
+  [updating-mermaid.md](updating-mermaid.md) says.
