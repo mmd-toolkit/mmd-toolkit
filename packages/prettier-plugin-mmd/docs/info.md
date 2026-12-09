@@ -518,10 +518,10 @@ their line. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. Preheader comments start at column one. A run of
 spaces and tabs before an inline comment becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. The first column reads better than the written
-indentation, for the reasons that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. The first column reads better
+than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

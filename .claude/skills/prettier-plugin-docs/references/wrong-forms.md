@@ -64,6 +64,16 @@ Contents:
 - All whitespace after an open directive dropped as rule 1 (treeView), and the
   removal of a final U+2028 or U+2029 given to rule 1. At the end of a line,
   rule 1 covers spaces and tabs.
+- A rule 1 reason for the one space before a comment, a directive, or a `;`, and
+  for the `{}` of an empty description block, where the written gap or interior
+  holds a form feed, a vertical tab, a no-break space, U+3000, U+2028, U+2029,
+  or a line break; a rule 1 reason for the empty line of a line made of such
+  characters, and for the one space after the colon of an event whose separator
+  is one of them. The rows of rule 1 hold spaces and tabs; for another character
+  the form is printed with no reason of rule 1.
+- "A form feed is whitespace in CSS and the figure is the same" as the reason
+  for leaving a form feed out at the end of a line. A figure that is the same
+  makes both forms printable and picks neither.
 - A C4 `$key = "value"` changed to `$key="value"` because the examples of the
   documentation write it tight. The examples decide a spelling, not a gap.
 - A Venn `set A:3` counted as an example of the third kind of colon; a journey

@@ -454,7 +454,7 @@ keyword and `{`, so the opening gap keeps the comment region on its own line
 Whitespace-only interiors become `{}` because no text needs surrounding
 whitespace. Prettier prints empty objects and arrays with no interior
 whitespace, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-`{}` for a description body containing only whitespace. A comment line in a
+`{}` for a description body containing only spaces and tabs. A comment line in a
 block that holds only comment and directive lines stays on a line of its own: on
 the line of the `{`, every version of mermaid.js that counts reads the comment
 as the text of the description (`accDescr {%% removed comment` has the
@@ -588,14 +588,14 @@ header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. Inline comments keep their line. A comment that
 touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding.
-Native comments end at physical LF/CR, keeping LS/PS as content. Earlier
-strings/blocks own percent text; common lines stop at it. Common removed regions
-keep complete source and joined columns, because moving them can change
-ownership. The first column reads better than the written indentation, for the
-reasons that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
+trailing padding. Native comments end at physical LF/CR, keeping LS/PS as
+content. Earlier strings/blocks own percent text; common lines stop at it.
+Common removed regions keep complete source and joined columns, because moving
+them can change ownership. The first column reads better than the written
+indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

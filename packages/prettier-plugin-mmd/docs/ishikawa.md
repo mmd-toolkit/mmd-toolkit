@@ -345,9 +345,9 @@ appear indented under nothing (see
 ishikawa/comments/comment-on-separate-line]
 
 A real trailing header comment that touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: ishikawa/comments/comment-header-gap] [fixture:
 ishikawa/comments/comment-header-touch]

@@ -361,7 +361,7 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 
 本物の見出し末尾コメントが接していれば接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: ishikawa/comments/comment-header-gap]

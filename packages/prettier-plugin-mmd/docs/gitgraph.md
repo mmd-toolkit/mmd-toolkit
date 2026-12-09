@@ -597,9 +597,9 @@ the closer follows it on that line. Directives and shared removed comment
 regions keep their complete source. Whitespace-only interiors print `{}` because
 there is no text for interior whitespace to surround; tabs, line breaks and
 Unicode whitespace follow the same rule.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}`:
-Prettier prints braces that hold nothing with nothing inside (`x = { }` is
-printed `x = {};`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}` for an
+interior of spaces and tabs: Prettier prints braces that hold nothing with
+nothing inside (`x = { }` is printed `x = {};`).
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
@@ -733,11 +733,11 @@ the header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. Inline comments stay on the same line. A comment that
 touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Keep marks, content and trailing whitespace.
-The whitespace at the start of the text of a comment and the runs of whitespace
-inside it stay as written:
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Keep marks, content and
+trailing whitespace. The whitespace at the start of the text of a comment and
+the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. The whitespace at
 the end of the line of a comment stays as written. Native comments keep LS/PS as

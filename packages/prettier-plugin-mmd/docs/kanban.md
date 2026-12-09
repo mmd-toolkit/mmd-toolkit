@@ -940,9 +940,10 @@ ps-before-comment-line-mark-card-shape]
 
 A diagram comment after the header, a shape, an icon, or a data block stays on
 its line. A run of spaces and tabs before it becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. `S[x]   %% c` prints `S[x] %% c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. `S[x]   %% c` prints
+`S[x] %% c`.
 
 A comment that touches what precedes it stays touching. `A[y]%% d` is not
 changed. After a bare id, in a label, and in a class, `%%` is a character of the

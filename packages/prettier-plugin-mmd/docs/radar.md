@@ -657,9 +657,9 @@ directive and before the comment is printed as one space, also where the comment
 holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -2384,9 +2384,9 @@ before each directive and before the comment is printed as one space, also where
 the comment holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -3473,8 +3473,9 @@ keyword and the `{` of a block (`class A{}` is printed `class A {}`), as
 says, and [flowchart](./flowchart.md#multi-line-values),
 [class](./class.md#multi-line-values), and [state](./state.md#multi-line-values)
 print `accDescr {`. Whitespace-only interiors become `{}` because no text needs
-surrounding space. Rule 1 gives it: Prettier prints braces that hold nothing
-without whitespace inside (`x = { }` is printed `x = {};`, in the table of
+surrounding space. Rule 1 gives it for an interior of spaces and tabs: Prettier
+prints braces that hold nothing without whitespace inside (`x = { }` is printed
+`x = {};`, in the table of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where the interior
 holds a directive and whitespace, as in `accDescr {%%{init: {}}%% }`, the
 formatter prints whitespace inside the braces. Plain opener whitespace joins;
@@ -3653,10 +3654,10 @@ depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. A comment on a line of its own stands at the level of
 the statements around it. Inline comments keep their line. A comment that
 touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding;
-for the text before line-end padding,
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
+trailing padding; for the text before line-end padding,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says "The text of a
 comment, after its mark, is printed as written", including the third `%` of
 `%%%`, which follows the `%%` mark as comment text. Native comments end at

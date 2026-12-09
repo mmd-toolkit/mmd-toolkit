@@ -444,10 +444,10 @@ directive, directives that touch each other, or three semicolons stand there,
 and in a connector heading as well. Where whitespace follows the directive, no
 entity forms with or without the space before it, and that space stays as
 written; one space is the form that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives beside a
-directive between two units, since a directive is the same kind of mark as a
-block comment (the row A comment between two things, as Prettier prints
-`x = a/*c*/+b;` as `x = a /*c*/ + b;`):
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs beside a directive between two units, since a directive is the same kind of
+mark as a block comment (the row A comment between two things, as Prettier
+prints `x = a/*c*/+b;` as `x = a /*c*/ + b;`):
 `flow F%% style:#x %%{init: {}}%% %%{a}%%;;` and
 `flow F%% style:#x %%{init: {}}%% ;;` are unchanged, as is
 `accDescr {style:#x} flow F %%{init: {}}%% %%{a}%%;;`.
@@ -501,10 +501,10 @@ before it, as it does after any name: `flow Front#fin ;  %% c` is printed
 `flow Front#fin %% c`. The statement-ending semicolon follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as in
 [flowchart](./flowchart.md#semicolons), and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before the comment, as Prettier prints `x = 1;   // c` as `x = 1; // c`. A `#`
-that no word character follows forms no entity: `flow Front# ;  %%{x}%%` is
-printed `flow Front#; %%{x}%%`.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before the comment, as Prettier prints `x = 1;   // c` as
+`x = 1; // c`. A `#` that no word character follows forms no entity:
+`flow Front# ;  %%{x}%%` is printed `flow Front#; %%{x}%%`.
 
 [fixture:
 names-and-headings/heading-entity-name-end-semicolon-directive-space-kept]
@@ -1562,13 +1562,13 @@ comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
 comments/trailing-comment-semicolon-trailing-whitespace-statements] [fixture:
 comments/trailing-comment-semicolon-trailing-whitespace-header-and-lines]
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Agentflow recognizes real comments after
-semicolons and description closers; ordinary separator semicolons before them
-can drop. At normal size comments continue through LS/PS until LF/EOF, and a
-percent pair inside an already-started id is id text. Label-side padding stays
-under Labels.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Agentflow recognizes real
+comments after semicolons and description closers; ordinary separator semicolons
+before them can drop. At normal size comments continue through LS/PS until
+LF/EOF, and a percent pair inside an already-started id is id text. Label-side
+padding stays under Labels.
 
 [fixture: comments/comment-label] [fixture:
 comments/comment-label-spaces-unsafe]

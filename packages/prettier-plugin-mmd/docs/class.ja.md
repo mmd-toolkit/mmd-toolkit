@@ -1174,7 +1174,7 @@ Prettier がブロックの中の行をそう印字するためです。
 文の後のコメントはその行に残します。
 文に接するコメントは接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: comments/kept] [fixture: comments/whitespace-run-before-collapsed]
@@ -2027,8 +2027,11 @@ classDiagram
 キーワードと開始括弧の間には空白を 1 つ置きます。
 `accDescr{  }` は `accDescr {}` にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がどちらも与えます。
+ただし 1 つ目は、空白とタブの内側についてです。
 Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` は `x = {};`）、
 ブロックを開く `{` の前に空白を 1 つ置きます（`class A{}` は `class A {}`）。
+改行や、改行しない空白、U+2028、U+2029 のようなほかの空白文字を含む内側も、
+`{}` と印字します。
 
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: class Unicode and tab interiors]
@@ -2182,7 +2185,7 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   [fixture: indentation/header-v2-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 文に接するコメントは接したまま残します。

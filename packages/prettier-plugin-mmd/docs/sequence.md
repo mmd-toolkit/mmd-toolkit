@@ -523,15 +523,15 @@ that `create` makes: with one space before the `%%`, the SVG of those versions
 holds another name, in the `name` attribute and in the label, though the pixels
 are the same, so the whitespace before their `%%` stays as written too. After
 the block, a `#` comment stands after one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. mermaid.js removes the directives before it
-reads the name, so the name runs over a directive in that whitespace, one that
-is not closed included, and the whitespace on both sides of it stays:
-`participant B@{x}   %%{init: {}}%%   %% c`. A directive that ends the line,
-with no comment after it, is an ordinary gap, printed
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. mermaid.js removes the
+directives before it reads the name, so the name runs over a directive in that
+whitespace, one that is not closed included, and the whitespace on both sides of
+it stays: `participant B@{x}   %%{init: {}}%%   %% c`. A directive that ends the
+line, with no comment after it, is an ordinary gap, printed
 `participant E@{z} %%{init: {}}%%`. A directive after the last unit of a line
-has one space before it under
+has one space before it where spaces or tabs were written, under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 `x = a;   /*c*/` as `x = a; /*c*/`. A block with one of these characters or with
 a line break is printed as above (see
@@ -1222,10 +1222,10 @@ sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 
 A comment after a statement stays on its line. A comment that touches stays
 touching. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space before a comment that stands after something on its line, as Prettier
-prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%` matters
-after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without the number 5
-(see
+space for spaces and tabs before a comment that stands after something on its
+line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before
+a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without
+the number 5 (see
 [A comment right after a character](./compatibility.md#a-comment-right-after-a-character)).
 Whitespace that belongs to an id or an `accTitle` value stays as written, as
 does whitespace before a `%%` comment after the data block of a participant that
@@ -2103,10 +2103,12 @@ The whitespace-only interior of a description block, including tabs, line breaks
 and Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The keyword and opening brace
 have one space between them: `accDescr{  }` becomes `accDescr {}`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
-prints braces that hold nothing with nothing inside (`x = { }` is printed
-`x = {};`) and one space before the `{` that opens a block (`class A{}` is
-printed `class A {}`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
+for an interior of spaces and tabs: Prettier prints braces that hold nothing
+with nothing inside (`x = { }` is printed `x = {};`) and one space before the
+`{` that opens a block (`class A{}` is printed `class A {}`). An interior that
+holds a line break or another whitespace character, such as a no-break space,
+U+2028, or U+2029, is printed `{}` too.
 
 [fixture: multi-line-values/empty-whitespace-interiors] [test: sequence Unicode
 and tab interiors]
@@ -2331,6 +2333,7 @@ The case of the keywords that the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 does not list stays as written; changing the case of the header keyword
 `sequenceDiagram` is rejected in every version that counts. The space before a
-comment is given by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-as described in [Comments](#comments). A comment that touches stays touching.
-After `autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.
+comment that spaces or tabs preceded is given by
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as described in
+[Comments](#comments). A comment that touches stays touching. After
+`autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.

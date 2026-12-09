@@ -1248,8 +1248,8 @@ run of spaces and tabs before a comment becomes one space, except in the title,
 the accTitle, and the accDescr of the header line and of a frame statement,
 where the run before a comment mark after the text belongs to the value (see
 [Title](#title)). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+gives one space for spaces and tabs before a comment that stands after something
+on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: eventmodeling/comments/comment-lines-between-gwt-items]
 

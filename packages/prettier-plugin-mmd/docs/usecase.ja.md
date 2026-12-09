@@ -1324,8 +1324,9 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [test: accessibility revisions: usecase keyword-brace-tab]
 
 空と空白だけの内側は `{}` にします。
-Prettier が `x = { }` を `x = {}`
-と印字するのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+空白とタブの内側については、
+Prettier が `x = { }` を `x = {}` と印字するのと同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 
 [fixture: direction-and-accessibility/empty-block-lines]
 

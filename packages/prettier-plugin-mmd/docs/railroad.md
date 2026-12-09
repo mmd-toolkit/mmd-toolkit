@@ -1308,10 +1308,11 @@ Description blocks on one line follow
 In a block that keeps its braces, put one space between `accDescr` and `{` and
 join a plain keyword-to-opener gap. Whitespace-only interiors become `{}`
 because no content needs surrounding padding, as rule 1 prints braces that hold
-nothing (`x = { }` is printed `x = {};`). The one space between the keyword and
-the brace and the joined plain gap are the form that
-[pie](./pie.md#description-blocks), [info](./info.md#description-blocks), and
-[radar](./radar.md#description-blocks) print, which
+nothing (`x = { }` is printed `x = {};`), for an interior of spaces and tabs.
+The one space between the keyword and the brace and the joined plain gap are the
+form that [pie](./pie.md#description-blocks),
+[info](./info.md#description-blocks), and [radar](./radar.md#description-blocks)
+print, which
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives.
 
 [fixture: railroad/description-blocks/abnf-edges] [fixture:
@@ -1466,11 +1467,11 @@ Every dialect has `%%`; IR also has `/* */`, EBNF `/* */` and `(* *)`, ABNF `;`
 line comments, and PEG `#` line comments. Bare ABNF `;` is punctuation; `//` is
 not a native comment. Text owned by a value stays in that value. These choices
 preserve ownership and prevent a line comment from taking code.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. The text of a comment is kept as written, with
-the whitespace at its end: mermaid.js does not read it. The first column reads
-better than the written indentation, for the reasons that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. The text of a comment is kept
+as written, with the whitespace at its end: mermaid.js does not read it. The
+first column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1495,14 +1496,14 @@ both instead of joining all three into `terminal/* call */(`. Comments before an
 argument use that argument's ordinary separator before them and one space after
 them. Comments before a comma or closer use one space before them and none after
 them; the closing parenthesis stands on its own line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing beside existing
-line breaks without moving punctuation across comments. Preserve each comment
-run's contents, internal contacts, continuation columns and trailing whitespace,
-including with tabs or zero-width indentation. A standalone comment line inside
-an argument list stands at the level of the arguments around it, as a comment
-line stands at the level of the statements around it in
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing
+beside existing line breaks without moving punctuation across comments. Preserve
+each comment run's contents, internal contacts, continuation columns and
+trailing whitespace, including with tabs or zero-width indentation. A standalone
+comment line inside an argument list stands at the level of the arguments around
+it, as a comment line stands at the level of the statements around it in
 [flowchart](./flowchart.md#comments), [sequence](./sequence.md#comments), and
 [state](./state.md#comments), and a run of empty lines becomes one, as in
 [radar](./radar.md#blank-lines) and [info](./info.md#blank-lines).

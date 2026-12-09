@@ -1118,20 +1118,19 @@ agentflow diagram print a line that ends in it as written, an ER diagram does so
 for a vertical tab and a form feed, and a treemap prints the styles of a
 `classDef` as it does elsewhere, with the character after them. A form feed at
 the end of a line is no exception in a class diagram, a flowchart, an agentflow
-diagram, or a treemap, where it is whitespace in CSS and the figure is the same:
-it is left out like a space or a tab, unless one of the characters above is
-among the whitespace at the end of a statement that keeps it. A class diagram, a
-flowchart, and an agentflow diagram then print the line as written, form feeds,
-spaces, and tabs included. A treemap whose line no `;` ends keeps the form
-feeds, drops the spaces and tabs after the last such character, and prints a run
-of them before it as one space; the whitespace after a directive stays as
-written. The figure is the same without the character for a block diagram, a
-state diagram, and the `style` of an agentflow diagram, where 12.0.0 and 12.3.0
-draw the same figure without any whitespace at the end, a U+2028 and a U+2029
-included, and a requirement, a use case, a Venn diagram, and a quadrant chart
-reject the text with the character and accept the text without it, so there the
-character is removed, as the formatter formats other text that mermaid.js
-rejects.
+diagram, or a treemap: it is left out like a space or a tab, unless one of the
+characters above is among the whitespace at the end of a statement that keeps
+it. A class diagram, a flowchart, and an agentflow diagram then print the line
+as written, form feeds, spaces, and tabs included. A treemap whose line no `;`
+ends keeps the form feeds, drops the spaces and tabs after the last such
+character, and prints a run of them before it as one space; the whitespace after
+a directive stays as written. The figure is the same without the character for a
+block diagram, a state diagram, and the `style` of an agentflow diagram, where
+12.0.0 and 12.3.0 draw the same figure without any whitespace at the end, a
+U+2028 and a U+2029 included, and a requirement, a use case, a Venn diagram, and
+a quadrant chart reject the text with the character and accept the text without
+it, so there the character is removed, as the formatter formats other text that
+mermaid.js rejects.
 
 [test: keeps whitespace other than a space and a tab at the end of a style]
 [test: keeps a vertical tab and a form feed at the end of the classDef of an ER
@@ -2058,11 +2057,7 @@ U+2028, and no U+2029, and a comment that holds no `;`, written `%%{x}%%%% c` or
 `%%{x}%%  %% c  `, and nothing else. A title of a directive without a comment is
 outside this table: the first table above states its rows `\u2028%%{x}%%` and
 `\u2029%%{x}%%`, where a statement follows the title directly or the text ends
-after it, and no other form of it that holds a U+2028 or a U+2029. In the
-Langium and quadrant columns of those two rows,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before the final directive and none after it at the end of the line, as in its
-paragraph on a directive after the last unit of a line.
+after it, and no other form of it that holds a U+2028 or a U+2029.
 
 [test: pie title with U+2028 before its only directive and a statement after it]
 [test: pie title with U+2029 before its only directive and a statement after it]
@@ -2227,16 +2222,16 @@ With spaces between the directive and the comment, a Gantt chart, a user
 journey, a timeline, a sequence diagram, and a Venn diagram print one space
 between them where nothing, an empty line, or a comment line follows the title
 and the text ends (the first, the third, and the eleventh row), as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment after something on its line, and a C4 diagram keeps the spaces;
-everything else is as in the table. A whitespace character that is no space or
-tab and no U+2028 or U+2029 before the directive of such a title is left out by
-the Langium types and a quadrant chart and stays in the other types
-(`\u00a0%%{x}%%%% c`). The Langium types and a quadrant chart leave the form
-feed out. The Db of 12.3.0 and the drawing of every version that counts are the
-same without the character in a radar chart and in a quadrant chart. The Db and
-the drawing are the same without a no-break space in a radar chart and in a
-quadrant chart. In a Gantt chart, a user journey, a timeline, a sequence
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment after something on its line, and a C4 diagram
+keeps the spaces; everything else is as in the table. A whitespace character
+that is no space or tab and no U+2028 or U+2029 before the directive of such a
+title is left out by the Langium types and a quadrant chart and stays in the
+other types (`\u00a0%%{x}%%%% c`). The Langium types and a quadrant chart leave
+the form feed out. The Db of 12.3.0 and the drawing of every version that counts
+are the same without the character in a radar chart and in a quadrant chart. The
+Db and the drawing are the same without a no-break space in a radar chart and in
+a quadrant chart. In a Gantt chart, a user journey, a timeline, a sequence
 diagram, a Venn diagram, and a C4 diagram the character starts the text of the
 title (the title of the Db is the character and `%% c`), which the exception for
 the spaces and tabs at the start of a title does not cover, and each of them

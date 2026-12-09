@@ -821,10 +821,12 @@ whitespace-only interior of a description block, including tabs, line breaks and
 Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The ordinary keyword/opener gap
 uses one space: `accDescr{  }` becomes `accDescr {}`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
-prints braces that hold nothing with nothing inside (`x = { }` is printed
-`x = {};`) and one space before the `{` that opens a block (`class A{}` is
-printed `class A {}`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
+for an interior of spaces and tabs: Prettier prints braces that hold nothing
+with nothing inside (`x = { }` is printed `x = {};`) and one space before the
+`{` that opens a block (`class A{}` is printed `class A {}`). An interior that
+holds a line break or another whitespace character, such as a no-break space,
+U+2028, or U+2029, is printed `{}` too.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: quadrant
 Unicode and tab interiors]
@@ -1092,12 +1094,12 @@ comments/comment-marks-and-empty-lines] [fixture: comments/bare-percent-comment]
 comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
 
 A comment after a statement stays on the line of the statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches stays touching:
-mermaid.js reads a `%%` that touches a unit of one character together with that
-character (the known divergence `comment-takes-character`): `x-axis L%% c` is
-rejected, and `quadrant-1 a b%% c` has the text `a`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
+touching: mermaid.js reads a `%%` that touches a unit of one character together
+with that character (the known divergence `comment-takes-character`):
+`x-axis L%% c` is rejected, and `quadrant-1 a b%% c` has the text `a`.
 
 [fixture: comments/comment-after-a-statement-spaced] [fixture:
 comments/comment-after-a-statement-touching] [fixture:

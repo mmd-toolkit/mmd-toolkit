@@ -615,7 +615,7 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 `#` の前に空白 1 つを置きます。
 `section` では残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
@@ -800,8 +800,11 @@ journey
 通常のキーワードと開き括弧の間には空白 1 つを置き、
 `accDescr{  }` は `accDescr {}` にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がどちらも与えます。
+ただし 1 つ目は、空白とタブの内側についてです。
 Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` は `x = {};`）、
 ブロックを開く `{` の前に空白を 1 つ置きます（`class A{}` は `class A {}`）。
+改行や、改行しない空白、U+2028、U+2029 のようなほかの空白文字を含む内側も、
+`{}` と印字します。
 
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: journey Unicode and tab interiors]
@@ -1055,9 +1058,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [test: journey: a tab beside the braces of a description block]
 
 ヘッダーの行末の空白は落とします。
-Prettier は、行末に空白を置かずに印字するので、
+Prettier は、行末に空白とタブを置かずに印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-この空白を落とす形を与えます。
+この空白とタブを落とす形を与えます。
 [radar](./radar.ja.md#trailing-whitespace) と
 [architecture](./architecture.ja.md#trailing-whitespace)も、
 ヘッダーの後ろの空白を落とします。
@@ -1121,7 +1124,7 @@ Prettier は、テキストの末尾に改行 1 つを置きます。
 文やヘッダーの後ろのコメントは、同じ行に残します。
 接するコメントは接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 コメントは文の行に残す 1 つの規則にして、Gantt 図と同じにします。
 `#` のコメントが後ろにある 1 行の `accDescr` ブロックは、

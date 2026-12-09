@@ -835,7 +835,7 @@ A `;` that the line rule ignores, between two tokens of a statement or between
 two statements on a line, is read as not there, so the whitespace around it
 follows the ordinary rule of the gap as if it were absent. Where the gap has one
 space, the `;` stands against the token before it and one space follows it,
-whatever whitespace was written around it; where the gap has none, the `;`
+where spaces or tabs were written around it; where the gap has none, the `;`
 touches both tokens; where the gap lies before an edge id that starts as an
 arrow does, one space follows where whitespace was written anywhere in the gap,
 and none where it was not, as [Arrow spacing](#arrow-spacing) says. After the
@@ -2189,9 +2189,6 @@ accessibility-lines/empty-block-spaced] [fixture:
 accessibility-lines/empty-block-lines]
 
 Accepted NBSP, U+2028 and U+2029 inside an otherwise empty block also disappear.
-Accepted NBSP, U+2028, and U+2029 leave an otherwise empty description block
-without content, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-prints no whitespace inside its braces.
 
 [test: accessibility blocks: flowchart empty-block-unicode]
 
@@ -3407,15 +3404,15 @@ directive, a run becoming one space.
 
 A directive at the start or at the end of a printed line keeps whether its gap
 with the unit beside it holds whitespace, a run becoming one space: no unit
-stands on its other side, and the gap needs no rule of its own. A run becomes
-one space as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
-one space before a comment after something on its line (`x = a;   /*c*/` is
-printed `x = a; /*c*/`), and one between two block comments
-(`x = a   /*c*/   /*d*/` is printed `x = a; /*c*/ /*d*/`), so the unit beside a
-directive can be another directive: `A   %%{x}%%   %%{y}%%` is printed
-`A %%{x}%% %%{y}%%`. A U+2028 or U+2029 in that run becomes the space too,
-beside a unit or beside another directive, with the same Db and the same
-drawing.
+stands on its other side, and the gap needs no rule of its own. A run of spaces
+and tabs becomes one space as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line (`x = a;   /*c*/` is printed
+`x = a; /*c*/`), and one between two block comments (`x = a   /*c*/   /*d*/` is
+printed `x = a; /*c*/ /*d*/`), so the unit beside a directive can be another
+directive: `A   %%{x}%%   %%{y}%%` is printed `A %%{x}%% %%{y}%%`. A run that
+holds a U+2028 or U+2029 becomes one space too, beside a unit or beside another
+directive, with the same Db and the same drawing.
 
 [fixture: directives/line-edge-whitespace] [fixture:
 directives/line-edge-two-directives] [test: U+2028 between two directives at the

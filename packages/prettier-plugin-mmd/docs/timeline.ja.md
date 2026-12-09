@@ -1070,9 +1070,9 @@ timeline について対象にする版は、どちらの形も同じに描き�
 方向の後ろのコメントは行に残します（[コメント](#コメント)を参照）。
 方向の前後の指令は、ほかと同じように置きます（[指令](#指令)を参照）。
 行末の空白は落とします。
-Prettier は、行末に空白を置かずに印字するので、
+Prettier は、行末に空白とタブを置かずに印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-この空白を落とす形を与えます。
+この空白とタブを落とす形を与えます。
 [radar](./radar.ja.md#trailing-whitespace) と
 [architecture](./architecture.ja.md#trailing-whitespace)も、
 ヘッダーの後ろの空白を落とします。
@@ -1216,8 +1216,11 @@ timeline
 通常のキーワードと開き括弧の間には空白 1 つを置き、
 `accDescr{  }` は `accDescr {}` にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がどちらも与えます。
+ただし 1 つ目は、空白とタブの内側についてです。
 Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` は `x = {};`）、
 ブロックを開く `{` の前に空白を 1 つ置きます（`class A{}` は `class A {}`）。
+改行や、改行しない空白、U+2028、U+2029 のようなほかの空白文字を含む内側も、
+`{}` と印字します。
 
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: timeline Unicode and tab interiors]
@@ -1572,9 +1575,9 @@ timeline
 [test: timeline: a tab beside the braces of a description block]
 
 ヘッダーの行末の空白は落とします。
-Prettier は、行末に空白を置かずに印字するので、
+Prettier は、行末に空白とタブを置かずに印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-この空白を落とす形を与えます。
+この空白とタブを落とす形を与えます。
 [radar](./radar.ja.md#trailing-whitespace) と
 [architecture](./architecture.ja.md#trailing-whitespace)も、
 ヘッダーの後ろの空白を落とします。
@@ -1753,8 +1756,9 @@ Prettier がブロックの中の行をそう印字するためです。
 
 文の単位の間の指令は元の隙間に残し、[指令](#指令)のとおりに置き、
 イベントの後で次のコロンの前の指令には、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が 2
-つのものの間のコメントに与えるように、その前に空白 1 つを置きます。
+2 つのものの間のコメントの前の空白とタブに、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えるように、
+その前に空白 1 つを置きます。
 構造部分の続きの列は[複数行の文](#複数行の文)に従います。
 値の中の指令は、そのテキストの一部です。
 
@@ -1988,7 +1992,8 @@ U+00A0、U+3000、U+FEFF は、字句解析器にとって空白です。
 字句解析器は、event の `:` の後ろの区切りを 1 文字だけ読み、
 event のテキストには入れないので、ASCII の空白に置き換えても Db は変わりません。
 Prettier は、この種類の `:` の後ろに空白 1 つを置き、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
+区切りが空白かタブのときは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+この形を与えます。
 文の間と文の前では落とします。
 テキストの中と、period の `:` の前の空白では、テキストの文字なので残します。
 例は文字列で書き、`\u00a0` は U+00A0、`\u3000` は U+3000、

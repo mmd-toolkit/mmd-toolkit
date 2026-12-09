@@ -2003,16 +2003,17 @@ and
 `title T  %%{x}%%  %%{y}%%  ` is printed `title T %%{x}%% %%{y}%%`. A comment
 after the last directive stands after one space where spaces or tabs separate
 them (`title T  %%{x}%%  %% c` is printed `title T %%{x}%% %% c`).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches the last directive
-stays touching: `title T  %%{x}%%%% c` is printed `title T %%{x}%%%% c`. The
-whitespace between them is printed as the second table below gives (a no-break
-space keeps the line as written, `T %%{x}%%\u00a0%% c`). The other forms of a
-title with a directive, and the forms of an `accTitle:` and an `accDescr:` line
-(see [Accessibility lines](#accessibility-lines)), are printed as the table
-below gives: `%%{x}%%` and `%%{y}%%` are directives, `\u00a0` is a no-break
-space, and the other `\u` forms are the characters of that number.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
+last directive stays touching: `title T  %%{x}%%%% c` is printed
+`title T %%{x}%%%% c`. The whitespace between them is printed as the second
+table below gives (a no-break space keeps the line as written,
+`T %%{x}%%\u00a0%% c`). The other forms of a title with a directive, and the
+forms of an `accTitle:` and an `accDescr:` line (see
+[Accessibility lines](#accessibility-lines)), are printed as the table below
+gives: `%%{x}%%` and `%%{y}%%` are directives, `\u00a0` is a no-break space, and
+the other `\u` forms are the characters of that number.
 
 | Written after the keyword | `title `            | `accTitle: `        | `accDescr: `        |
 | ------------------------- | ------------------- | ------------------- | ------------------- |
@@ -2374,12 +2375,12 @@ and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `accTitle: T  %%{x}%%  ` is printed `accTitle: T %%{x}%%`,
 `accDescr: T  %%{x}%%  %% c` is printed `accDescr: T %%{x}%% %% c`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches the last directive
-stays touching: `accDescr: T  %%{x}%%%% c` is printed `accDescr: T %%{x}%%%% c`.
-In the ordinary `accTitle:` and `accDescr:` forms that end with a directive,
-only line-end spaces and tabs follow it, so
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
+last directive stays touching: `accDescr: T  %%{x}%%%% c` is printed
+`accDescr: T %%{x}%%%% c`. In the ordinary `accTitle:` and `accDescr:` forms
+that end with a directive, only line-end spaces and tabs follow it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects their
 removal. The table of [Title](#title) gives the other forms of these lines. They
 are printed as a title is, but for a value that starts with one directive and
@@ -2504,8 +2505,9 @@ glyph inside a directive does not keep the braces.
 
 [fixture: description-blocks/block-hidden-box-glyph]
 
-Ordinary whitespace-only interiors become `{}`, as Prettier prints `x = { }` as
-`x = {}` ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). A `;`
+Ordinary whitespace-only interiors become `{}`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that for an
+interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. A `;`
 that the line rule ignores is no text either; when its written source prevents
 compaction, retain the `;` and use the empty block layout.
 

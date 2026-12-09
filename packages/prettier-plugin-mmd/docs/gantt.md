@@ -1420,12 +1420,12 @@ gantt
 
 An empty block, which changes nothing, is a statement of its own. The
 whitespace-only interior of a description block, including tabs, line breaks and
-Unicode whitespace, prints `{}`, as Prettier prints `x = { }` as `x = {}`
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): there is no text
-for interior whitespace to surround. An already empty interior stays empty. The
-ordinary keyword/opener gap uses one space: `accDescr{  }` becomes
-`accDescr {}`. Prettier prints one space before the `{` that opens a block
-(`class A{}` is printed `class A {}`), so
+Unicode whitespace, prints `{}`: there is no text for interior whitespace to
+surround. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
+for an interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. An
+already empty interior stays empty. The ordinary keyword/opener gap uses one
+space: `accDescr{  }` becomes `accDescr {}`. Prettier prints one space before
+the `{` that opens a block (`class A{}` is printed `class A {}`), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space.
 
 [fixture: gantt/empty-description-blocks/touching-comment-body] [fixture:
@@ -1747,9 +1747,9 @@ whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 [test: gantt: a tab beside the braces of a description block]
 
 The whitespace at the end of the header's line is dropped. Prettier prints no
-whitespace at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
-after the header.
+spaces or tabs at the end of a line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
+tabs after the header.
 
 [fixture: whitespace-between-tokens/trailing-whitespace-after-header]
 

@@ -597,9 +597,9 @@ titles-and-sections/value-ends-at-hash]
 The whitespace before that `#` is part of the value. For a `title` it is left
 out like the other spaces and tabs at the end of a title, and one space stands
 before the `#`; for a `section` it stays.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
 
@@ -781,10 +781,12 @@ whitespace-only interior of a description block, including tabs, line breaks and
 Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The ordinary keyword/opener gap
 uses one space: `accDescr{  }` becomes `accDescr {}`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
-prints braces that hold nothing with nothing inside (`x = { }` is printed
-`x = {};`) and one space before the `{` that opens a block (`class A{}` is
-printed `class A {}`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
+for an interior of spaces and tabs: Prettier prints braces that hold nothing
+with nothing inside (`x = { }` is printed `x = {};`) and one space before the
+`{` that opens a block (`class A{}` is printed `class A {}`). An interior that
+holds a line break or another whitespace character, such as a no-break space,
+U+2028, or U+2029, is printed `{}` too.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: journey
 Unicode and tab interiors] [fixture:
@@ -1033,9 +1035,9 @@ whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 [test: journey: a tab beside the braces of a description block]
 
 The whitespace at the end of the header's line is dropped. Prettier prints no
-whitespace at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
-after the header.
+spaces or tabs at the end of a line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
+tabs after the header.
 
 [fixture: whitespace-between-tokens/trailing-whitespace-after-header]
 
@@ -1094,13 +1096,13 @@ gives.
 
 A comment after a statement, or after the header, stays on the line. A comment
 that touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. One rule keeps the comment on its line, as in
-a Gantt chart. A one-line block followed by a hash comment stays a block: in the
-colon form of `accDescr`, mermaid.js reads the `#` and its comment after the
-colon as part of the accessible description, which changes the Db and the
-description in the SVG of every version that counts (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. One rule keeps the comment on
+its line, as in a Gantt chart. A one-line block followed by a hash comment stays
+a block: in the colon form of `accDescr`, mermaid.js reads the `#` and its
+comment after the colon as part of the accessible description, which changes the
+Db and the description in the SVG of every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]

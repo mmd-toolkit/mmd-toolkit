@@ -838,8 +838,8 @@ whitespace-only interior of a description block, including tabs, line breaks and
 Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. Prettier prints braces that hold nothing as `{}`, with no interior
 whitespace; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-same form to a description block whose interior contains only whitespace. An
-already empty interior stays empty. The ordinary keyword/opener gap uses one
+same form to a description block whose interior contains only spaces and tabs.
+An already empty interior stays empty. The ordinary keyword/opener gap uses one
 space: `accDescr{  }` becomes `accDescr {}`.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: xychart

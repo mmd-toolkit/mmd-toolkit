@@ -49,11 +49,11 @@ those denote characters, not backslashes in a diagram. See
 The exact `venn-beta` header stands at column one so the diagram is easy to
 find; ordinary header-line statements move to body lines, while attached
 fragments, directives and kept parts retain their relations.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`; the comment after the `;` that follows the
-header (`venn-beta;%% c`) stays touching it all the same, since every version
-that counts rejects `venn-beta; %% c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`; the comment after the `;` that
+follows the header (`venn-beta;%% c`) stays touching it all the same, since
+every version that counts rejects `venn-beta; %% c`.
 
 [corpus fixture: venn/header-before-comment] [corpus fixture:
 venn/header-before-directive] [corpus fixture:
@@ -297,17 +297,17 @@ venn-beta
 Standalone comments align with the next statement, or the last statement at EOF.
 [Indentation](#indentation) gives the reason for their level. A trailing comment
 that touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A swallowed `VennIgnoredText` fragment remains
-touching its comment because detaching the swallowed `Q` fragment from its
-comment is rejected in every version that counts. The lexer swallows a preceding
-fragment by position, so adding or removing the gap before a comment can change
-which fragment is swallowed. A required one-character name that a comment
-already swallows is rejected, and no space is added to rescue it. Comment
-contents, including trailing spaces and U+2028/U+2029 through LF or EOF, stay
-whole; percent pairs inside values remain value text. The whitespace at the end
-of the line of a comment stays too. Protected gaps retain comment and mode
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A swallowed `VennIgnoredText`
+fragment remains touching its comment because detaching the swallowed `Q`
+fragment from its comment is rejected in every version that counts. The lexer
+swallows a preceding fragment by position, so adding or removing the gap before
+a comment can change which fragment is swallowed. A required one-character name
+that a comment already swallows is rejected, and no space is added to rescue it.
+Comment contents, including trailing spaces and U+2028/U+2029 through LF or EOF,
+stay whole; percent pairs inside values remain value text. The whitespace at the
+end of the line of a comment stays too. Protected gaps retain comment and mode
 boundaries.
 
 [test: a venn set with two spaces before a comment and an empty line after the
@@ -1002,11 +1002,12 @@ U+2029 (see
 After the text, spaces and tabs before a comment are printed as one space, and
 the spaces and tabs after the comment are left out: `title T  %% c  ` is printed
 `title T %% c`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space before a comment that stands after something on its line, as Prettier
-prints `x = 1;   // c` as `x = 1; // c`. For an eligible title ending in a
-comment, the exception for title margins permits dropping the final spaces and
-tabs; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line
-end without whitespace. A comment that follows a directive, a no-break space,
+one space for spaces and tabs before a comment that stands after something on
+its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. For an eligible
+title ending in a comment, the exception for title margins permits dropping the
+final spaces and tabs;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
+without whitespace. A comment that follows a directive, a no-break space,
 U+3000, U+2003, U+2028, U+2029, or text after the last directive, spaces after a
 directive that starts the title, and a title of directives only stay as written
 (`title T %%{x}%% U` and two spaces is not changed).

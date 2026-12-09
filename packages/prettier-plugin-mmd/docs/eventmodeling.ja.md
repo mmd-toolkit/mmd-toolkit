@@ -1289,7 +1289,7 @@ GWT の節は文の一部で、ブロックの中の行ではないので、
 コメントの印の前の連なりが値に属するので、
 そのままです（[Title](#title) を参照）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: eventmodeling/comments/comment-lines-between-gwt-items]

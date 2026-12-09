@@ -2232,12 +2232,13 @@ Blocks on one line follow
 
 An empty block is a statement of its own that keeps any prior description in the
 Db. It prints `{}` internally: `accDescr { }` becomes `accDescr {}`, including
-whitespace runs, line breaks and an NBSP-only interior, as Prettier prints
-`x = { }` as `x = {}`
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). An already empty
-interior stays empty, and the keyword and opening brace have one space between
-them: rule 1 gives one space before the `{` that opens a block (`class A{}` is
-printed `class A {}`), as [gantt](./gantt.md#empty-description-blocks) and
+whitespace runs, line breaks and an NBSP-only interior.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that for an
+interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. An
+already empty interior stays empty, and the keyword and opening brace have one
+space between them: rule 1 gives one space before the `{` that opens a block
+(`class A{}` is printed `class A {}`), as
+[gantt](./gantt.md#empty-description-blocks) and
 [journey](./journey.md#empty-description-blocks) print one space there. No text
 needs surrounding whitespace, so the Db-equal choice follows
 [flowchart's accessibility lines](./flowchart.md#accessibility-lines), agentflow

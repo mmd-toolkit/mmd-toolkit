@@ -1057,8 +1057,8 @@ prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. A line of whitespace only is an empty line
 after the header, in a body, between statements, around a comment line, and at
 the end of the text, whatever the whitespace character is, a form feed, a
-vertical tab, U+00A0, U+3000, U+2028, and U+2029 included: Prettier prints a
-whitespace-only line as an empty line, so
+vertical tab, U+00A0, U+3000, U+2028, and U+2029 included. For a line of spaces
+and tabs, Prettier prints a whitespace-only line as an empty line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form,
 where no other rule keeps the whitespace as written (the lines of a value or of
 a block of text, and the like).
@@ -1152,12 +1152,12 @@ empty-description-blocks/in-body-before-closing-brace] [fixture:
 empty-description-blocks/in-body-alone]
 
 The whitespace-only interior of a description block, including tabs, line breaks
-and Unicode whitespace, prints `{}`, as Prettier prints `x = { }` as `x = {}`
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): there is no text
-for interior whitespace to surround. An already empty interior stays empty. The
-keyword and opening brace have one space between them: `accDescr{  }` becomes
-`accDescr {}`. Prettier prints one space before the `{` that opens a block
-(`class A{}` is printed `class A {}`), so
+and Unicode whitespace, prints `{}`: there is no text for interior whitespace to
+surround. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
+for an interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. An
+already empty interior stays empty. The keyword and opening brace have one space
+between them: `accDescr{  }` becomes `accDescr {}`. Prettier prints one space
+before the `{` that opens a block (`class A{}` is printed `class A {}`), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test:
@@ -2223,8 +2223,9 @@ U+00A0 and U+FEFF are whitespace to the lexer between units, and characters of a
 name or a value. Where the lexer reads whitespace between units, a space stands
 for them; inside a name or a value they are characters of the text, and stay.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
-before the opening brace of a body. The examples are written as strings, in
-which `\u00a0` is U+00A0 and `\ufeff` is U+FEFF.
+before the opening brace of a body where spaces or tabs were written. The
+examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
+U+FEFF.
 
 [test: U+00A0 around the name of a requirement] [test: U+00A0 around the value
 of a field] [test: U+00A0 around the colon of a field] [test: U+00A0 around the

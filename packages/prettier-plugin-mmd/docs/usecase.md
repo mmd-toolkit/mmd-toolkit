@@ -1215,8 +1215,9 @@ direction-and-accessibility/keyword-brace-space] [fixture:
 direction-and-accessibility/keyword-brace-run] [test: accessibility revisions:
 usecase keyword-brace-tab]
 
-Empty and whitespace-only interiors print `{}`, as Prettier prints `x = { }` as
-`x = {}` ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)).
+Empty and whitespace-only interiors print `{}`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that for an
+interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`.
 
 [fixture: direction-and-accessibility/empty-block-lines]
 

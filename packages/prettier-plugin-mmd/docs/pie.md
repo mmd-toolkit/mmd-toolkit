@@ -200,9 +200,9 @@ For equivalent exterior whitespace,
 between `title` and its value, as Prettier prints `return  x` as `return x;`.
 Print `title`, one space, and a trimmed nonempty value; a
 null/empty/whitespace-only value prints bare `title`, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no whitespace
-at the end of a line. Print a run of spaces and tabs inside the value as one
-space (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no spaces or
+tabs at the end of a line. Print a run of spaces and tabs inside the value as
+one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and preserve quotes and backslashes, and all repeated assignments, including
 frontmatter fallback. The quotes in a title stay because removing them changes
@@ -231,13 +231,13 @@ is not changed, and `title T`, two spaces, and `%%{}%%` print `title T %%{}%%`
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 Where whitespace follows a directive that follows the text, one space stands
 before the comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. `title    T`, a no-break
-space, `%%{x}%%`, two spaces, and `%% c` print `title T`, the no-break space,
-and `%%{x}%% %% c`. Where only directives follow the text of a title, they are
-printed with one space before each that has spaces or tabs before it, and the
-spaces and tabs after the last one are left out, unless a directive of the line
-holds a line break, a `;`, a U+2028, or a U+2029 (see
+gives one space for spaces and tabs before a comment that stands after something
+on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. `title    T`,
+a no-break space, `%%{x}%%`, two spaces, and `%% c` print `title T`, the
+no-break space, and `%%{x}%% %% c`. Where only directives follow the text of a
+title, they are printed with one space before each that has spaces or tabs
+before it, and the spaces and tabs after the last one are left out, unless a
+directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -464,12 +464,12 @@ the form with `accDescr %% c` and `{D}` on separate lines (see
 Empty whitespace-only interiors print `{}` because no text needs surrounding
 whitespace. Prettier prints empty braces without interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `{}` for a
-description block whose interior contains only whitespace. Keep comment-only
-blocks with comments one level inside. In `accDescr {%% c` followed by `}` or
-`D}` on the next line, `%% c` stays after `{` as description text, since moving
-it to its own line one level inside the block, with `D` and `}` also on separate
-lines in the second case, makes mermaid.js read it as a comment, leaving the
-description empty or just `D`, respectively (see
+description block whose interior contains only spaces and tabs. Keep
+comment-only blocks with comments one level inside. In `accDescr {%% c` followed
+by `}` or `D}` on the next line, `%% c` stays after `{` as description text,
+since moving it to its own line one level inside the block, with `D` and `}`
+also on separate lines in the second case, makes mermaid.js read it as a
+comment, leaving the description empty or just `D`, respectively (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
 statement. Keep line breaks and interior blank lines, and the whitespace at the
@@ -706,11 +706,11 @@ touching. Standalone comments align with body statements, or at column one
 before the header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives the depth of a standalone comment line inside the diagram body, as
 Prettier prints the lines inside a block.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%` or a `%%{}%%`
-that follows an `accTitle` value is the exception: the oldest version that
-counts reads it as part of the title (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%`
+or a `%%{}%%` that follows an `accTitle` value is the exception: the oldest
+version that counts reads it as part of the title (see
 [Accessibility lines](#accessibility-lines)). Keep bare/triple-percent marks and
 trailing comment spaces. The whitespace at the end of the line of a comment
 stays too. Pie native comments end at LF, retaining LS/PS inside them, because

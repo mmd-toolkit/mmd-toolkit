@@ -789,9 +789,9 @@ each directive and before the comment is printed as one space, also where the
 comment holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -2569,8 +2569,8 @@ whose label holds a `;` follows, in a title of an architecture diagram]
 
 In `title %%{x}%%  T  %% c`, the gap before the comment is printed as one space,
 since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment after something on its line, as Prettier prints `x = 1;   // c`
-as `x = 1; // c`.
+for spaces and tabs before a comment after something on its line, as Prettier
+prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: title/leading-directive-comment-gap]
 
@@ -2665,9 +2665,9 @@ spaces and tabs before each directive and before the comment is printed as one
 space, also where the comment holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -4028,13 +4028,13 @@ header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
 standalone comment line inside a block one level deeper than the line that opens
 it, as Prettier prints the lines inside a block. Inline comments keep their
 line. A comment that touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding
-for attachment. Native comments end at LF/CR and keep LS/PS as content. Earlier
-values own enclosed percent text; common lines stop at it. Removed common
-regions keep complete source and continuation columns. The first column reads
-better than the written indentation, for the reasons that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
+trailing padding for attachment. Native comments end at LF/CR and keep LS/PS as
+content. Earlier values own enclosed percent text; common lines stop at it.
+Removed common regions keep complete source and continuation columns. The first
+column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -4497,8 +4497,8 @@ architecture diagram]
 
 In `title a   b   style:#x;  %% c`, the gap before the comment is printed as one
 space, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space before a comment after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+one space for spaces and tabs before a comment after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [test: released output that the document does not state: a comment after the `;`
 that the line rule ignores in a title, of an architecture diagram]

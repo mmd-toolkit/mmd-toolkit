@@ -1091,9 +1091,9 @@ comments/text-kept] [fixture: member-bodies/comment-only-over-lines-kept]
 
 A comment after a statement stays on its line. A comment that touches a
 statement stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: comments/kept] [fixture: comments/whitespace-run-before-collapsed]
 [fixture: comments/after-header-touching-kept] [fixture:
@@ -1918,10 +1918,12 @@ The whitespace-only interior of a description block, including tabs, line breaks
 and Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The keyword and opening brace
 have one space between them: `accDescr{  }` becomes `accDescr {}`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
-prints braces that hold nothing with nothing inside (`x = { }` is printed
-`x = {};`) and one space before the `{` that opens a block (`class A{}` is
-printed `class A {}`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
+for an interior of spaces and tabs: Prettier prints braces that hold nothing
+with nothing inside (`x = { }` is printed `x = {};`) and one space before the
+`{` that opens a block (`class A{}` is printed `class A {}`). An interior that
+holds a line break or another whitespace character, such as a no-break space,
+U+2028, or U+2029, is printed `{}` too.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: class
 Unicode and tab interiors]
@@ -2068,9 +2070,9 @@ because changing it would change the diagram or the input would be rejected:
 
   [fixture: indentation/header-v2-kept]
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 A comment that touches a statement stays touching.
 

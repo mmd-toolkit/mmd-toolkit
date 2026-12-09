@@ -1055,9 +1055,9 @@ header-and-direction/description-block-after-the-header-without-direction-moves]
 A comment after the direction stays on the line (see [Comments](#comments)), and
 a directive before it or after it is placed as everywhere else (see
 [Directives](#directives)). The whitespace at the end of the line is dropped.
-Prettier prints no whitespace at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
-after the header.
+Prettier prints no spaces or tabs at the end of a line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
+tabs after the header.
 
 [fixture: header-and-direction/comment-after-the-direction] [fixture:
 header-and-direction/directive-before-the-direction] [fixture:
@@ -1195,10 +1195,12 @@ whitespace-only interior of a description block, including tabs, line breaks and
 Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The ordinary keyword/opener gap
 uses one space: `accDescr{  }` becomes `accDescr {}`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
-prints braces that hold nothing with nothing inside (`x = { }` is printed
-`x = {};`) and one space before the `{` that opens a block (`class A{}` is
-printed `class A {}`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
+for an interior of spaces and tabs: Prettier prints braces that hold nothing
+with nothing inside (`x = { }` is printed `x = {};`) and one space before the
+`{` that opens a block (`class A{}` is printed `class A {}`). An interior that
+holds a line break or another whitespace character, such as a no-break space,
+U+2028, or U+2029, is printed `{}` too.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: timeline
 Unicode and tab interiors] [fixture:
@@ -1545,9 +1547,9 @@ whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 [test: timeline: a tab beside the braces of a description block]
 
 The whitespace at the end of the header's line is dropped. Prettier prints no
-whitespace at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
-after the header.
+spaces or tabs at the end of a line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
+tabs after the header.
 
 [fixture: whitespace-between-tokens/trailing-whitespace-after-header]
 
@@ -1715,9 +1717,9 @@ a one-line block never (see
 A directive between two units stays in its authored gap, placed as under
 [Directives](#directives); before a directive after an event and before the next
 colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one
-space before a comment between two things. Structural continuation columns
-follow [Multi-line statements](#multi-line-statements). A directive inside a
-value is part of that text.
+space for spaces and tabs before a comment between two things. Structural
+continuation columns follow [Multi-line statements](#multi-line-statements). A
+directive inside a value is part of that text.
 
 [fixture: directives/between-units] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]
@@ -1955,9 +1957,9 @@ a period, they are characters of the text and stay. The lexer reads exactly one
 separator character after an event colon without including it in the event text,
 so replacing it with an ASCII space leaves the Db unchanged. Prettier prints one
 space after this kind of colon, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form. The
-examples are written as strings, in which `\u00a0` is U+00A0, `\u3000` is
-U+3000, and `\ufeff` is U+FEFF.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form where
+the separator is a space or a tab. The examples are written as strings, in which
+`\u00a0` is U+00A0, `\u3000` is U+3000, and `\ufeff` is U+FEFF.
 
 [corpus fixture: timeline/lex-event-separator-no-break-space]
 
