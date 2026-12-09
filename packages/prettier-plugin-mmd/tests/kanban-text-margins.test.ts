@@ -21,8 +21,8 @@ function board(column: string, card: string, label: string): DbSummary {
 
 const restored: readonly DbPair[] = [
   {
-    name: "the padding of a card and of a label",
-    before: board("todo ", "id1 ", " Create "),
+    name: "the padding of a label",
+    before: board("todo ", "id1", " Create "),
     after: {
       nodes: [
         { id: "todo ", label: " Todo ", isGroup: true },
@@ -45,6 +45,11 @@ const kept: readonly DbPair[] = [
     after: { nodes: [{ id: "todo", label: "T", isGroup: true }] },
   },
   {
+    name: "the id of a card",
+    before: board("todo", "id1 ", "x"),
+    after: board("todo", "id1", "x"),
+  },
+  {
     name: "a changed label",
     before: board("todo", "a", "x"),
     after: board("todo", "a", "y"),
@@ -58,7 +63,7 @@ describe("the spaces and tabs at the ends of kanban texts that the formatter tak
       nodes: [
         { id: "todo ", label: " Todo ", isGroup: true },
         {
-          id: "id1 ",
+          id: "id1",
           label: " Create ",
           isGroup: false,
           parentId: "todo ",

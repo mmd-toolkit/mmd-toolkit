@@ -52,7 +52,7 @@ Db は、ノードごとに、セクションかどうかと、どのセクシ�
 を参照）。
 パーサーは mermaid.js ではなく仕様に従うので、
 mermaid.js が受理する形も拒否します。
-空のアイコン（`::icon()`）、空のクラス行（`:::`）、
+空のアイコン（`::icon()`）、空のクラスの行（`:::`）、
 形の中の空の文字列と空の markdown 文字列（`S[""]`）です（既知の差異
 [`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.ja.md)）。
 印字はこれらを消しません。
@@ -315,15 +315,17 @@ id のない形（`[S]`）も同じです。
 [fixture: shapes/db-shape-mismatched] [fixture: shapes/lex-shape-dash-bare]
 [fixture: shapes/lex-shape-dash-string]
 
-カードの id と形の間の空白は落とし、`A [x]` は `A[x]` と印字します。
-Db はその空白を id の一部として保ちますが、カードは同じに描かれます（詳しくは、
+カードの id と形の間の空白は残します。
+`A [x]` の id は空白を含む `A ` で、
+SVG の中のカードの node の `id` がそれを持つので、`A[x]` にすると、
+対象にするどの版でも `id` が変わります（詳しくは、
 [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
-列の id と形の間の空白は残します。
+列の id と形の間の空白も残します。
 `S [x]` の id は空白を含む `S ` で、mermaid.js は id で 2 つの列を区別します。
 そのため、`todo [A]` と `todo[B]` は 2 つの列ですが、
 `todo[A]` と `todo[B]` は 1 つの列になり、描かれ方が変わります。
 
-[fixture: shapes/id-before-shape] [fixture: shapes/card-id-before-shape-dropped]
+[fixture: shapes/id-before-shape] [fixture: shapes/card-id-before-shape-kept]
 
 入力
 ([shapes/mismatched-input.mmd](../tests/fixtures/kanban/shapes/mismatched-input.mmd)):
@@ -528,15 +530,18 @@ mermaid.js は `:::` の後のテキストをノードのクラスとして持�
 [fixture: icons-and-classes/gram-whitespace-icon]
 [fixture: icons-and-classes/gram-whitespace-class]
 
-行のどこかにディレクティブがあるクラス行（`::: hot %%{x}%%`、`::: h%%{x}%%ot`、
-`%%{x}%%::: hot`）は、書かれたまま残します。
-ディレクティブのある行は、
-書かれたまま印字するからです（[ディレクティブ](#ディレクティブ)を参照）。
+行のどこかにディレクティブがあるクラスの行（`::: hot %%{x}%%`、
+`::: h%%{x}%%ot`、`%%{x}%%::: hot`）は、
+書かれたまま印字します（[ディレクティブ](#ディレクティブ)を参照）。
+ただし、ディレクティブで終わるカードのクラスの行の末尾は、
+[行末の空白](#行末の空白)のとおりに印字します。
+カードの `::: hot  %%{x}%%  ` は `::: hot %%{x}%%` と印字します。
 落とすのは空白とタブだけで、`:::` の後の空白と U+00A0 は、
 U+00A0 が `:::` に接する形で印字され、U+00A0 は残ります。
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped]
 [fixture: icons-and-classes/class-with-directive-kept]
+[fixture: trailing-whitespace/decoration-directives-end]
 [test: kanban: class-spaces-then-no-break-space]
 [test: kanban: class-padding-then-u2028]
 [test: kanban: class-padding-then-u2029]
@@ -1087,15 +1092,16 @@ mermaid.js はディレクティブをインデントとテキストを読む前
 行の 2 つの単位の間（`A  %%{init: {}}%%  B[x]`）、データブロックの間、id、
 アイコン、クラス、markdown ラベルの中のディレクティブ、
 閉じていないディレクティブと、それがつなぐ行は、書かれたまま残します。
-カードの裸の id に接するディレクティブは、接したまま残します。
+裸の id のカードの行のディレクティブの前後の空白は、書かれたまま残します。
 `card%%{wrap}%%` で id とディレクティブの間に空白を置くと、
-対象にするどの版でも、
-SVG の中のカードの node の `id` が `card` から `card ` に変わります。
+SVG の中のカードの node の `id` が `card` から `card ` に変わり、
+ディレクティブの後に空白を置いても変わります（対象にするどの版でも）。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
 [fixture: directives/card-directive-touching-kept]
+[fixture: trailing-whitespace/directives-bare-id-kept]
 [fixture: directives/leading-directive-kept]
 [fixture: directives/leading-directive-with-semicolon]
 [fixture: directives/two-leading-directives]
@@ -1262,63 +1268,80 @@ kanban
 [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)）。
 形の後（`S[x]   `）、アイコンの後（`::icon(z)  `）、
 データブロックの後（`A[y]@{ticket: X}   `）、閉じた文字列の後（`A["Work"]  `）、
-カードの裸の id の後（`A   ` は `A` と印字します）、
 クラスの後（`:::c   `）です。
 Db が保ち、図がその空白に依存する所では残します。
-列の裸の id の後（`S   ` は id `S   ` で、形の前の空白も同じです）、
+カードか列の裸の id の後（`A   ` と `S   ` は空白を含む id で、
+形の前の空白も同じです。SVG の中のカードの node の `id` がそれを持ちます）、
 コメントの中、ラベル、アイコン、データブロック、ディレクティブの中、
 複数行の値の続きの行です。
 これは [mindmap](./mindmap.ja.md#ノードのテキスト) の区別で、
-データブロックを加え、列の id は残します。
+データブロックを加え、列の id とカードの id は残します。
 保つ行でも同じです。
-カードの行では、最後のディレクティブの後の空白とタブを除き、
+形かデータブロックのあるカードの行と、カードのアイコンの行とクラスの行では、
+最後のディレクティブの後の空白とタブを除き、
 各ディレクティブの前の空白とタブの連なりは空白 1 つにして印字します。
 ただし、行のディレクティブのどれかに改行か `;` があるときを除きます。
 （[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)）。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `A[x]  %%{y}%%  ` は `A[x] %%{y}%%` と、
-`A[x] %%{y}%%  %%{z}%%  ` は `A[x] %%{y}%% %%{z}%%` と印字します。
+`A[x] %%{y}%%  %%{z}%%  ` は `A[x] %%{y}%% %%{z}%%` と、
+カードのクラスの行 `:::c  %%{y}%%  ` は `:::c %%{y}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
 空白を 1 つ置き、
 行の終わりでは最後のものの後に何も置きません（`x = 1;   /* c */   ` は
 `x = 1; /* c */` と印字します）。
-そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-前に空白かタブがあるカードの各ディレクティブの前の空白 1 つと、
+そのため[規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの行で、
+前に空白かタブがある各ディレクティブの前の空白 1 つと、
 最後のディレクティブの後の空白とタブの除去を与えます。
 ディレクティブの後の、空白でもタブでもない空白文字（U+000B、U+000C、
 改行しない空白、U+1680、U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、
-U+3000、U+FEFF）、裸の id のカードのディレクティブの後のテキスト、
-最後のディレクティブの後のコメントがあるときは、ディレクティブの後の空白を含め、
-行は書かれたまま残ります。
-`A[x] %%{y}%%`、U+3000、空白 2 つ、`t %%{x}%% u` と空白 2 つ、`A[x] %%{y}%%`、
-空白 2 つ、`%% c`、空白 2 つは、変えません。
-SVG の中のカードの node の `id` は、カードのテキストを空白ごと持ちます。
-そのため、`t %%{x}%% u` の `u` の後の空白 2 つを除くと、対象にするどの版でも、
-`id` が `t  u  ` から `t  u` に変わります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-最初のディレクティブの前の U+00A0 と U+3000 はそのまま残し、
-最後のディレクティブの後の空白は除きます。
-Prettier は、行末の空白とタブを落とします。
-最初のディレクティブの前の U+00A0 や U+3000 が残るときも、
-カードの最後のディレクティブの後の空白とタブを落とす形は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-列の行は、ディレクティブがあれば書かれたまま残ります。
-形のない列の要素の `id` は、カードの `id` と同じく、
+U+3000、U+FEFF）か、最後のディレクティブの後のコメントがあると、これらの行は、
+ディレクティブの後の空白を含めて、書かれたまま残ります。
+`A[x] %%{y}%%`、U+3000、空白 2 つと、`A[x] %%{y}%%`、空白 2 つ、`%% c`、
+空白 2 つは、変えません。
+これらの行の最初のディレクティブの前の U+00A0 と U+3000 はそのまま残し、
+最後のディレクティブの後の空白は、そのときも除きます。
+列の行、列のアイコンの行とクラスの行、裸の id のカードの行は、
+ディレクティブがあれば書かれたまま残ります。
+形のない列の要素の `id` は、裸の id のカードの `id` と同じく、
 ディレクティブの周りの空白を含むテキストを持つので、それを除くと、
 対象にするどの版でも `id` が変わります。
 `col  %%{init: {}}%%` と空白 2 つの `id` は `col    ` で、
-`col %%{init: {}}%%` の `id` は `col ` です。
+`col %%{init: {}}%%` の `id` は `col ` で、
+カード `t %%{x}%% u` の `u` の後の空白 2 つを除くと、
+その `id` は `t  u  ` から `t  u` に変わります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 `A[x] %%{y}%%` と空白 2 つ、`A %%{y}%%` と空白 2 つ、タブにした形は、
 変えません。
+カードの行の `A`、空白 2 つ、`%%{y}%%`、空白 2 つも変えません。
 
 [fixture: trailing-whitespace/directives-end-blanks-dropped]
+[fixture: trailing-whitespace/directives-bare-id-kept]
 [fixture: trailing-whitespace/column-directive-spaces-kept]
+[fixture: trailing-whitespace/decoration-directives-end]
+[test: kanban class line: U+3000 and spaces after the directive of a card]
+[test: kanban class line: a comment and spaces after the directive of a card]
+[test: kanban class line: a no-break space before the directive of a card]
+[test: kanban class line: a directive with a semicolon of a card]
+[test: kanban icon line: U+3000 and spaces after the directive of a card]
+[test: kanban icon line: a comment and spaces after the directive of a card]
+[test: kanban icon line: a no-break space before the directive of a card]
+[test: kanban icon line: a directive with a semicolon of a card]
+[test: kanban icon line: a directive with a line break of a card]
+[test: kanban class line: a directive with a line break of a card]
+[test: kanban class line: U+3000 before the directive of a card]
+[test: kanban class line: tabs around the directive of a card]
+[test: kanban class line: a directive that touches the text of a card]
+[test: kanban class line: two directives of a card]
+[test: a whitespace character that is no space or tab after the directive of a kanban class line]
+[test: kanban icon line: U+3000 before the directive of a card]
+[test: kanban icon line: tabs around the directive of a card]
+[test: kanban icon line: a directive that touches the text of a card]
+[test: kanban icon line: two directives of a card]
+[test: a whitespace character that is no space or tab after the directive of a kanban icon line]
 [test: a tab after the directive that ends the text of a card]
 [test: a tab before the directive that ends the text of a card]
 [test: spaces before and after the directive that ends the text of a card]
@@ -1332,7 +1355,9 @@ Prettier は、行末の空白とタブを落とします。
 [test: U+2028 after the directive that ends the text of a card]
 [test: a comment and spaces after the directive of a card]
 [test: a tab after the directive on the line of a column]
+[test: a tab after the directive on the line of a column with a bare id]
 [test: U+3000 before the first directive that ends the text of a card, with spaces after the last]
+[test: a no-break space before the first directive that ends the text of a card, with spaces after the last]
 [test: a no-break space between two directives that end the text of a card]
 [test: U+3000 between two directives that end the text of a card]
 [test: U+3000 after the last of two directives that end the text of a card]
@@ -1343,9 +1368,23 @@ Prettier は、行末の空白とタブを落とします。
 [test: spaces after the directive on the line of a column with a shape]
 [test: spaces after the directive on the line of a column with a bare id]
 [test: a whitespace character that is no space or tab after the directive that ends the text of a card]
-[test: kanban: bare-trailing-trim] [test: kanban: closed-trailing-trim]
-[test: kanban: closed-whitespace-trim]
+[test: kanban: bare-trailing-kept]
+[test: kanban card id: a tab before the shape]
+[test: kanban card id: a trailing directive with U+2028 after its name]
+[test: kanban card id: a trailing directive with a semicolon]
+[test: kanban card id: a trailing directive with a line break]
+[test: kanban card id: a no-break space before a trailing directive]
+[test: kanban card id: trailing spaces before a comment line and another card]
+[test: kanban card id: trailing spaces without a final line break]
+[test: kanban card id: trailing spaces under a deeply indented column]
+[test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
 [fixture: trailing-whitespace/class-trailing-trim]
+[fixture: trailing-whitespace/column-icon-trailing-trim]
+[fixture: trailing-whitespace/column-class-trailing-trim]
+[fixture: trailing-whitespace/card-label-line-end-kept]
+[fixture: trailing-whitespace/column-label-line-end-kept]
+[fixture: trailing-whitespace/icon-line-end-kept]
+[fixture: trailing-whitespace/directive-line-end-kept]
 [fixture: trailing-whitespace/lex-after-quoted-spaces]
 [fixture: trailing-whitespace/kept-line-kept]
 
@@ -1742,15 +1781,27 @@ Prettier は、テキストを改行 1 つで終えます。
 改行 1 つでテキストを終えます。
 `S[x] %%{unfinished` と空白 2 つは書かれたまま印字し、その後に改行が来ます。
 `S[x] %%{unfinished` の後に何もないときは変えません。
-カードの行にあるときは、ディレクティブの後の空白とタブを落とし、
-ほかの空白文字は残し、改行 1 つでテキストを終えます。
+形かデータブロックのあるカードの行と、カードのアイコンの行とクラスの行では、
+ディレクティブの後の行の残りに、空白でもタブでもない空白文字があるときと、
+ディレクティブが U+2028 か U+2029 で終わるときは、
+その残りを書かれたまま印字します。
+そうでないときは、残りの空白とタブを落とします。
+ディレクティブの後の最初の改行より後は落とします。
+ディレクティブの後に空白があるときと、
+ディレクティブが U+2028 か U+2029 で終わるときは、
+改行 1 つでテキストを終えます。
 `A[x] %%{unfinished` と空白 2 つは `A[x] %%{unfinished` と改行を印字し、
-`A[x] %%{unfinished` と U+00A0 は、U+00A0 とその後の改行を印字し、
-`A[x] %%{unfinished`、U+3000、空白 2 つは、そのまま印字して、
-その後に改行を足します。
+`A[x] %%{unfinished` と U+00A0 の後に何もないときは、
+U+00A0 とその後の改行を印字し、`A[x] %%{unfinished`、U+3000、空白 2 つは、
+そのまま印字して、その後に改行を足します。
 Prettier は、テキストを改行 1 つで終えます。
-閉じていないディレクティブがある、最後のカードの行の後の改行も、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+そのため、この改行は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+そのほかのときは、改行を足しません。
+`A[x] %%{unfinished` の後に何もないときは変えません。
+裸の id のカードの行は、列の行と列のアイコンの行とクラスの行と同じく、
+書かれたまま残ります。
+`A`、空白 2 つ、`%%{unfinished`、空白 2 つは、書かれたまま印字し、
+その後に改行が来ます。
 見出しの行か文の行のコメントの後で、改行が後ろになく、
 前に空行もない最後の空白だけの行（U+2028 と U+2029
 を含む行を除く）は落とします。
@@ -1832,16 +1883,52 @@ Markdown では、コードフェンスやリスト項目の字下げはホス�
 [test: an open directive on the line of a column and followed by U+2028 and a space]
 [test: an open directive on the line of a card with nothing after it]
 [test: an open directive on the line of a card followed by two spaces]
+[test: an open directive on the line of a card with a data block and no shape followed by two spaces]
 [test: an open directive on the line of a card followed by a tab]
 [test: an open directive on the line of a card followed by a no-break space]
 [test: an open directive on the line of a card followed by U+3000]
 [test: an open directive on the line of a card followed by U+3000 and two spaces]
+[test: an open directive on the line of a card followed by two spaces and U+3000]
 [test: an open directive on the line of a card followed by U+2003]
 [test: an open directive on the line of a card followed by spaces and a line break]
 [test: an open directive on the line of a card followed by a line break and spaces]
+[test: an open directive on the line of a card followed by a line break and U+3000]
+[test: an open directive on the line of a card followed by CR and LF]
+[test: an open directive on the line of a card followed by CR]
+[test: an open directive on the line of a card followed by empty lines]
 [test: an open directive on the line of a card followed by U+2028]
+[test: an open directive on the line of a card followed by U+2028 and two spaces]
+[test: an open directive on the line of a card followed by U+2029]
 [test: an open directive on the line of a card followed by U+0085]
+[test: an open directive on the line of a card followed by U+0085 and two spaces]
 [test: an open directive on the line of a card with a bare id and followed by two spaces]
+[test: an open directive on the line of a card with a bare id after two spaces and followed by two spaces]
+[test: kanban class line: an open directive of a card followed by two spaces]
+[test: kanban class line: an open directive of a column followed by two spaces]
+[test: kanban icon line: an open directive of a card followed by two spaces]
+[test: kanban icon line: an open directive of a column followed by two spaces]
+[test: kanban class line: an open directive of a card followed by a tab]
+[test: kanban class line: an open directive of a card followed by U+3000 and two spaces]
+[test: a whitespace character that is no space or tab after an open directive of a kanban class line]
+[test: kanban icon line: an open directive of a card followed by a tab]
+[test: kanban icon line: an open directive of a card followed by U+3000 and two spaces]
+[test: kanban icon line: an open directive of a card with nothing after it]
+[test: kanban class line: an open directive of a card with nothing after it]
+[test: kanban icon line: an open directive of a card followed by a line break and U+3000]
+[test: kanban class line: an open directive of a card followed by a line break and U+3000]
+[test: kanban icon line: an open directive of a card followed by CR and LF]
+[test: kanban icon line: an open directive of a card followed by CR]
+[test: kanban icon line: an open directive of a card followed by empty lines]
+[test: kanban icon line: an open directive of a card followed by U+2028 and two spaces]
+[test: kanban icon line: an open directive of a card followed by U+0085]
+[test: kanban icon line: an open directive of a card followed by U+0085 and two spaces]
+[test: kanban class line: an open directive of a card followed by CR and LF]
+[test: kanban class line: an open directive of a card followed by CR]
+[test: kanban class line: an open directive of a card followed by empty lines]
+[test: kanban class line: an open directive of a card followed by U+2028 and two spaces]
+[test: kanban class line: an open directive of a card followed by U+0085]
+[test: kanban class line: an open directive of a card followed by U+0085 and two spaces]
+[test: a whitespace character that is no space or tab after an open directive of a kanban icon line]
 [test: an open directive on the line of a column with a bare id and followed by two spaces]
 [test: an open directive on the line of a column and followed by U+2029]
 [test: an open directive on the line of a column and followed by U+3000]
