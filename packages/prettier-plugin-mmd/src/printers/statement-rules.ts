@@ -577,14 +577,14 @@ export function trimmedTextEnd(
  * printed as the same line with `%%{x}%%` in its place, whatever follows it, so
  * that it is printed the same with and without the whitespace after it.
  * `"ends"` takes the separator for the end of the text, so that the line stays
- * as written where whitespace follows the directive. The cards of a kanban
- * board take it because the element id of a card holds the run before the
- * directive: with one space in its place, `d-A    ` becomes `d-A ` in 11.7.0
- * to 12.3.0 with `securityLevel: "loose"`. The title and accessibility lines of
- * the diagram types of `common-layout.ts` and the nodes and classes of a
- * mindmap diagram take it too, and are drawn the same with one space in its
- * place, but for whitespace at the edge of an HTML block that the drawing
- * ignores; nothing in the drawing keeps them as written.
+ * as written where whitespace follows the directive. It is taken by the title
+ * and accessibility lines of the diagram types of `common-layout.ts`, by the
+ * nodes and classes of a mindmap diagram, and, in a kanban board, by the line
+ * of a card with a shape or a data block and by the icon and class lines of a
+ * card. All are drawn the same with one space before the directive and nothing
+ * after it (for the title, accessibility, and mindmap lines, but for
+ * whitespace at the edge of an HTML block that the drawing ignores); nothing in
+ * the drawing keeps them as written.
  */
 export function endsWithDirectives(
   source: Source,
