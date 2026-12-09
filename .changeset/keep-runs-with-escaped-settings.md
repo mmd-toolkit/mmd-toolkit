@@ -11,6 +11,5 @@ that holds the word `white-space` anywhere, so a title or a comment that
 mentions the word kept the runs while it changes no drawing, and a setting that
 spells the word `white\u002dspace` still lost them while the CSS applies. Now
 the runs stay where the frontmatter or a directive declares the property, also
-spelled with an escape, and where a `classDef` or a `style` of a `block`,
-`agentflow`, `er`, or `treemap` diagram names it for that text, and the word
-anywhere else changes nothing.
+spelled with an escape, and where the `classDef` or `style` of a `block`,
+`agentflow`, `er`, or `treemap` diagram sets it on that text.

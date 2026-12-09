@@ -159,6 +159,18 @@ Contents:
   sentence that says "wherever", "every", or "in all" is read against each
   fixture it cites and each diagram type it covers; the statement is written for
   the block diagram, and the others are named one by one.
+- "A `;` ends no style in a block diagram", stated from the one input
+  `fill:red;white-space:pre`, which is drawn the same. A block diagram takes the
+  first `;` of each style out and keeps the others, which end a declaration, so
+  `fill:red;;white-space:pre`, `fill:red;stroke:blue;white-space:pre`, and
+  `;;white-space:pre` declare the property. A sentence about how a character is
+  read is run with the character in each place it can stand (first, second,
+  leading), not with its first form.
+- "Each of these statements was also drawn with the word written plainly as a
+  control", after a list that names statements (`linkStyle`, `state`,
+  `requirement`, `Venn`) for which no such drawing was made. A sentence about
+  the controls names the statements whose control was drawn, and the others are
+  said to reach no text.
 - "The formatter reads a string as mermaid.js reads it", for the escapes of a
   frontmatter, and "a block scalar is no string". The formatter reads no kind of
   scalar, so it reads the escapes of a double-quoted scalar in a plain, a
@@ -326,6 +338,23 @@ Contents:
   composite block is not reached, where the shape that is not reached is the
   composite block itself (`class C k` for `block:C`) and the shapes inside it
   are reached by their own ids and classes.
+- A kept form limited to the texts that the styles of a statement reach, backed
+  by the statements that the document names and by the word written plainly. A
+  style gets to a text in two ways, as the `style` attribute of the element and
+  as a rule of the style sheet that CSS reads, and the element has classes that
+  mermaid.js gives it, besides the class that the author writes (`node`,
+  `label`, and `block` of a block diagram, `cluster` and `root` of an agentflow
+  diagram, `treemapNode` and `treemapSection` of a treemap). A `classDef` of one
+  of them reaches every text, an agentflow flow gets a class from `:::` after
+  its id, and the escape, the comment, and the second `;` of a block diagram
+  name the property in the rule. The ways to reach a text, the classes of each
+  element read from the rendered SVG of each version, and the places a class can
+  be written are listed first, and each is drawn with each spelling that
+  mermaid.js accepts.
+- "10.9.8 rejects the `classDef` of a class diagram", run with two styles only.
+  10.9.8 accepts a `classDef` with one style and draws it the same, and rejects
+  one with two or more. A sentence about the rejection of a version is run with
+  one form of each size that the grammar distinguishes.
 
 ## 4. Reviewing a change of these documents
 

@@ -3787,22 +3787,34 @@ These stay as written:
   directives is read with each escape of a string replaced by the character it
   writes (`\n`, `\t`, `\"`, `\\`, `\x`, `\u`, and `\U` with their digits, and
   the others of JSON and YAML), then with each escape of CSS replaced in the
-  same way; a `\` that writes nothing in a string is left for CSS. The formatter
-  does not read which kind of scalar a string of the frontmatter is, so it reads
-  the escapes of a double-quoted scalar in every scalar, also in a plain, a
-  single-quoted, and a block scalar, which have none and keep each `\` for CSS.
-  The frontmatter as written is read with the escapes of CSS alone as well, for
-  those scalars. The settings declare the property when one of these readings
-  does. `white\u002dspace`, `white\x2dspace`, `white\U0000002dspace`,
-  `white\\-space`, `w\\68 ite-space`, and, in a block scalar or a single-quoted
-  scalar of the frontmatter, `white\-space` spell it. A `\` before a quotation
-  mark (`it\'s`, `\"Courier New\"`) writes the mark, is no escape, or stays a
-  `\`, and a `\` that writes another character (`\u0041`, `\t`, `\u0074hemeCSS`
-  for `themeCSS`, a `\n` inside the word) is no letter of the word, so none of
-  them spells it: the figure was the same with a run in a label and with one
-  space, in every version that counts. A `\n` between the name and the `:` is
-  whitespace of CSS, so `white-space\n: pre` declares the property. An entity of
-  mermaid.js (`#45;`) is read in neither the frontmatter nor a directive.
+  same way; a `\` that writes nothing in a string is left for CSS. A `\` at the
+  end of a line of a double-quoted scalar of the frontmatter writes nothing and
+  joins the line to the next one, without the whitespace that starts it, so
+  `white\` at the end of a line and `-space: pre` at the start of the next spell
+  the word. The formatter does not read which kind of scalar a string of the
+  frontmatter is, so it reads the escapes of a double-quoted scalar in every
+  scalar, also in a plain, a single-quoted, and a block scalar, which have none
+  and keep each `\` for CSS. The frontmatter as written is read with the escapes
+  of CSS alone as well, for those scalars. The settings declare the property
+  when one of these readings does. `white\u002dspace`, `white\x2dspace`,
+  `white\U0000002dspace`, `white\\-space`, `w\\68 ite-space`, and, in a block
+  scalar or a single-quoted scalar of the frontmatter, `white\-space` spell it.
+  A `\` before a quotation mark (`it\'s`, `\"Courier New\"`) writes the mark, is
+  no escape, or stays a `\`, and a `\` that writes another character (`\u0041`,
+  `\t`, `\u0074hemeCSS` for `themeCSS`, a `\n` inside the word) is no letter of
+  the word, so none of them spells it: the figure was the same with a run in a
+  label and with one space, in every version that counts. A `\n`, a `\f`, or a
+  `\r` between the name and the `:` is whitespace of CSS, so
+  `white-space\n: pre`, `white-space\f: pre`, and `white-space\r: pre` declare
+  the property, and so does `w\\68\fite-space: pre`, where the form feed ends
+  the escape of CSS; a `\u000b` is no whitespace of CSS, so
+  `white-space\u000b: pre` declares none. An escape of CSS writes a character of
+  a name or of a value and never one of the syntax: the `:`, the `;`, the `}`,
+  and the whitespace that it writes end no name and no declaration, so
+  `white-space\\3a pre: pre`, `fill: red\\3b white-space: pre`,
+  `white-space\\20 : pre`, and `color: red\\7d white-space: pre`, as a directive
+  writes them, declare no property of the word. An entity of mermaid.js (`#45;`)
+  is read in neither the frontmatter nor a directive.
 
   [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
   [fixture: block/shapes/escaped-directive-theme-css-runs-kept] [fixture:
@@ -3831,7 +3843,18 @@ These stay as written:
   block/shapes/escaped-letter-directive-runs-collapsed] [fixture:
   block/shapes/escaped-tab-frontmatter-runs-collapsed] [fixture:
   block/shapes/escaped-newline-theme-css-runs-collapsed] [fixture:
-  block/shapes/escaped-theme-css-key-runs-collapsed]
+  block/shapes/escaped-theme-css-key-runs-collapsed] [fixture:
+  block/shapes/escaped-form-feed-directive-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-carriage-return-directive-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-css-and-form-feed-directive-theme-css-runs-kept]
+  [fixture:
+  block/shapes/escaped-vertical-tab-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-line-end-frontmatter-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-colon-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-semicolon-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-space-directive-theme-css-runs-collapsed]
+  [fixture:
+  block/shapes/escaped-closing-brace-directive-theme-css-runs-collapsed]
 
   The formatter reads neither the key that holds a declaration, nor its
   selector, nor its value, nor the kind of scalar or the directive that holds
@@ -3839,13 +3862,15 @@ These stay as written:
   sheet, keeps the runs too, though the figure was the same: one for a selector
   that no text of the diagram has (`.nothere { white-space: pre }`), one in the
   `fontFamily` of the theme variables, in a key under `config:` of the
-  frontmatter, or in its `title`, one with the value `normal`, one in a
-  directive that mermaid.js does not read (a name other than `init` and
-  `initialize`, and a text that is no JSON, such as a string with
-  `white\-space`, which JSON has no escape for), and one that a plain, a
-  single-quoted, or a block scalar of the frontmatter holds with an escape of a
-  double-quoted string (`'* { white\x2dspace: pre }'`), which mermaid.js reads
-  as it is written.
+  frontmatter, or in its `title`, one with the value `normal`, one that follows
+  the value of another declaration with no `;` between
+  (`* { color: red white-space: pre }`), which CSS reads as one declaration of
+  `color` that has the word in its value, one in a directive that mermaid.js
+  does not read (a name other than `init` and `initialize`, and a text that is
+  no JSON, such as a string with `white\-space`, which JSON has no escape for),
+  and one that a plain, a single-quoted, or a block scalar of the frontmatter
+  holds with an escape of a double-quoted string
+  (`'* { white\x2dspace: pre }'`), which mermaid.js reads as it is written.
 
   [fixture: block/shapes/white-space-other-selector-theme-css-runs-kept]
   [fixture: block/shapes/white-space-font-family-declaration-runs-kept]
@@ -3857,7 +3882,8 @@ These stay as written:
   block/shapes/escaped-plain-hex-theme-css-runs-kept] [fixture:
   block/shapes/escaped-block-scalar-hex-theme-css-runs-kept] [fixture:
   block/shapes/white-space-other-directive-theme-css-runs-kept] [fixture:
-  block/shapes/white-space-invalid-json-directive-runs-kept]
+  block/shapes/white-space-invalid-json-directive-runs-kept] [fixture:
+  block/shapes/white-space-after-value-theme-css-runs-kept]
 
   The runs of an accessibility text, the `accDescr`, are not kept by any style
   or setting: it is a `desc` element, and the browser computes the accessible
@@ -3928,23 +3954,25 @@ These stay as written:
 
   A statement reaches a text when one of its styles names `white-space` or
   `white-space-collapse` and the statement is written for the node that has the
-  text. The styles of a statement are what mermaid.js reads of it after its
-  name, without the comments and the directives. Each statement of the diagram
-  types that have styles was drawn with the word written plainly and, wherever
-  mermaid.js accepts them, with `white\-space` and with `white#45;space`,
-  together with each text of its diagram type that formatting changes written
-  with a run and with one space, in every version of the diagram type that
-  counts and with every layout that the version selects. The table gives what
-  each statement reaches and how it must spell the word for that.
+  text, or, for a `classDef`, for a class that mermaid.js gives to the element
+  of the text itself. The styles of a statement are what mermaid.js reads of it
+  after its name, without the comments and the directives. Each statement of the
+  diagram types that have styles was drawn with the word written plainly and,
+  wherever mermaid.js accepts them, with `white\-space` and with
+  `white#45;space`, together with each text of its diagram type that formatting
+  changes written with a run and with one space, in every version of the diagram
+  type that counts and with every layout that the version selects. The table
+  gives what each statement reaches and how it must spell the word for that.
 
-  | Statement                               | Text that formatting changes                    | Reached                                                                                    | Spelling that names the property                                                       |
-  | --------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-  | `classDef` of a block diagram           | the runs of the label of a shape                | a shape that has the class                                                                 | plain in any case, also `white-space-collapse`, and with an escape of CSS or an entity |
-  | `style` of a block diagram              | the runs of the label of a shape                | the shape whose id it names                                                                | plain, `white-space` in lowercase                                                      |
-  | `classDef` of an agentflow diagram      | the runs of the title of a flow                 | a flow that has the class                                                                  | plain in any case, also `white-space-collapse`                                         |
-  | `style` of an agentflow diagram         | the runs of the title of a flow                 | the flow whose id it names                                                                 | plain, `white-space` in lowercase                                                      |
-  | `classDef` and `style` of an ER diagram | the runs of the type of an attribute            | an entity that has the class, or that `default` names, and the entities that `style` names | plain, `white-space` in lowercase                                                      |
-  | `classDef` of a treemap                 | the runs of the name of a section and of a leaf | a section or a leaf that writes the class                                                  | plain, `white-space` in lowercase                                                      |
+  | Statement                                                  | Text that formatting changes                    | Reached                                                                                                                               | Spelling that names the property                                                                          |
+  | ---------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+  | `classDef` of a block diagram                              | the runs of the label of a shape                | a shape that has the class, and every shape for `default`, `node`, `label`, `block`, and, from 11.17.2, `nodeLabel`                   | as CSS reads it: in any case, also `white-space-collapse`, with an escape of CSS, a comment, or an entity |
+  | `style` of a block diagram                                 | the runs of the label of a shape                | the shape whose id it names                                                                                                           | plain, `white-space` in lowercase                                                                         |
+  | `classDef` of an agentflow diagram                         | the runs of the title of a flow                 | a flow that has the class, and every flow for `cluster`, `clusters`, `cluster-label`, `nodeLabel`, and `root`                         | as CSS reads it: in any case, also `white-space-collapse`, with an escape of CSS or a comment             |
+  | `style` of an agentflow diagram                            | the runs of the title of a flow                 | the flow whose id it names                                                                                                            | plain, `white-space` in lowercase                                                                         |
+  | `classDef` and `style` of an ER diagram                    | the runs of the type of an attribute            | an entity that has the class, or that `default` names, and the entities that `style` names                                            | plain, `white-space` in lowercase                                                                         |
+  | `classDef` of a treemap, for a class that `:::` writes     | the runs of the name of a section and of a leaf | a section or a leaf that writes the class                                                                                             | plain, `white-space` in lowercase                                                                         |
+  | `classDef` of a treemap, for a class that mermaid.js gives | the runs of the name of a section and of a leaf | every section for `treemapSection`, and every leaf for `treemapNode`, `treemapLeafGroup`, and `leaf` with a number and `x` (`leaf0x`) | as CSS reads it: in any case, also `white-space-collapse`, with an escape of CSS, a comment, or an entity |
 
   [fixture: block/shapes/white-space-classdef-runs-kept] [fixture:
   block/shapes/white-space-uppercase-classdef-runs-kept] [fixture:
@@ -4022,35 +4050,77 @@ These stay as written:
   [fixture: requirement/accessibility-statements/entity-classdef-runs-collapsed]
   [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]
 
-  Each of these statements was also drawn with the word written plainly as a
-  control, and with a text that the property changes: it changed the drawing of
-  the runs between the words of a text of the same kind (a node of a flowchart,
-  the title of a flow, a member of a class, a name of a treemap, the type of an
-  attribute of an ER diagram, a label of a C4 diagram written with a theme CSS
-  that declares the property), and never the runs at an end of such a title or
-  name, so a "never" does not come from a statement that mermaid.js ignores.
+  The `classDef` of an agentflow diagram, of a treemap, and of an ER diagram,
+  and the theme CSS of a C4 diagram were also drawn with the word written
+  plainly as a control, and with a text that the property changes: it changed
+  the drawing of the runs between the words of the title of a flow, a name of a
+  treemap, the type of an attribute of an ER diagram, and a label of a C4
+  diagram, and never the runs at an end of such a title or name, so a "never"
+  does not come from a statement that mermaid.js ignores.
 
-  [fixture: flowchart/accessibility-lines/white-space-classdef-runs-collapsed]
   [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
   [fixture: treemap/names/white-space-classdef-runs-kept] [fixture:
   er/attribute-spacing/white-space-classdef-type-runs-kept] [fixture:
   c4/argument-forms/white-space-theme-css-runs-kept]
 
-  Written plainly, a style names the property when the text before its first
+  A style gets to a text in one of two ways. A statement can write it into the
+  `style` attribute of the element: the `style` of a block diagram and of an
+  agentflow diagram, the `classDef` and `style` of an ER diagram, and the
+  `classDef` of a treemap for a class that `:::` writes do so, and so does the
+  `classDef` of a block diagram and of an agentflow diagram for the elements
+  that have the class. The `classDef` of a block diagram, of an agentflow
+  diagram, and of a treemap is also a rule of the style sheet, `.k > * { … }`,
+  which CSS reads. It reaches the elements whose `class` attribute holds `k`: in
+  a block diagram and an agentflow diagram the shapes and the flows that have
+  the class, and, in all three, the elements that mermaid.js gives a class of
+  its own, as the paragraphs below list them. A treemap writes the class of
+  `:::` into the attribute only, and an ER diagram has no rule.
+
+  In the attribute, a style names the property when the text before its first
   `:`, without the whitespace that JavaScript's `trim` takes off (a no-break
-  space is one), is `white-space`, in the case that the table gives, or is
-  `white-space-collapse` where the table names it. A statement reads its styles
-  one by one, separated at a `,` that no `\` escapes: the `classDef` of a
+  space is one), is `white-space`, in lowercase: `white-space-collapse`, another
+  case, an escape, and an entity name nothing there. A statement reads its
+  styles one by one, separated at a `,` that no `\` escapes: the `classDef` of a
   treemap holds them as one text and splits it the same way, so
-  `classDef k fill:red,white-space:pre` names the property. A `;` ends no style
-  in a block diagram: `fill:red;white-space:pre` is one style, whose property is
-  `fill`. An ER diagram and a treemap reject it, and in an agentflow diagram the
-  `;` ends the statement, so that the `white-space:pre` after it is a statement
-  of its own, which gives no style. The word in a value
-  (`font-family:white-space`) and the word after a longer name
-  (`white-space-x:pre`) do not name the property. A style that names it with a
-  value that collapses the runs (`white-space:normal`) stays as written too,
-  since the formatter does not read the value, though the figure was the same.
+  `classDef k fill:red,white-space:pre` names the property. The attribute holds
+  a `;` as written, so `style A fill:red;white-space:pre` of a block diagram is
+  one style, whose property is `fill`. An ER diagram and a treemap reject the
+  `;`, and in an agentflow diagram it ends the statement, so that the
+  `white-space:pre` after it is a statement of its own, which gives no style.
+  The word in a value (`font-family:white-space`) and the word after a longer
+  name (`white-space-x:pre`) do not name the property. A style that names it
+  with a value that collapses the runs (`white-space:normal`) stays as written
+  too, since the formatter does not read the value, though the figure was the
+  same; nor does it read the value that a `;` of a block diagram joins to the
+  next style, so `white-space:pre;fill:red`, which that diagram reads as the
+  value `prefill:red`, stays as written as well.
+
+  In the rule, CSS reads the styles of a `classDef` as the declarations of a
+  style sheet, so the property is named in any case, as `white-space-collapse`
+  too, with an escape of CSS or a comment, as the spelling paragraph below
+  spells out. A block diagram first takes the first `;` of each style out of it,
+  unless the `;` ends an entity, and keeps every other `;`, which ends a
+  declaration: `fill:red;white-space:pre` is the one declaration `fill` with the
+  value `redwhite-space:pre`, while `fill:red;;white-space:pre`,
+  `fill:red;stroke:blue;white-space:pre`, and `;;white-space:pre` declare the
+  property after their second `;`, and so does `fill:red;;white\-space:pre`,
+  which spells the word with an escape. A block diagram and a treemap take the
+  whitespace that JavaScript's `trim` takes off, a no-break space too, from the
+  ends of the text that holds the styles before they read them: each style of a
+  block diagram stands alone, and a treemap holds them as one text, so only its
+  first and its last style lose it. An agentflow diagram takes none off, so a
+  no-break space before the word in the rule of one of its classes keeps it from
+  naming the property.
+
+  A `}` in a style ends the rule in a block diagram of 11.7.0 and in a treemap
+  of 11.8.1, and the declaration after it stands in a rule of its own with the
+  selector that the style writes, so `fill:red} * {white-space:pre` reaches
+  every text of the diagram, not only those of its class; the other versions
+  that count reject the form, and the runs of every text stay for the two that
+  read it. 11.7.0 reads an entity, once the `;` is out, as its character, and no
+  later version does: `fill:red#59;;white-space:pre` declares the property in
+  11.7.0 alone, where the `;` that the entity writes ends the declaration, and
+  the runs stay for it.
 
   [fixture: block/shapes/white-space-semicolon-second-classdef-runs-collapsed]
   [fixture: block/shapes/white-space-semicolon-second-style-runs-collapsed]
@@ -4074,24 +4144,49 @@ These stay as written:
   an agentflow classDef] [test: a no-break space before the colon of an
   agentflow style] [test: a no-break space before the colon of an ER classDef]
   [test: a no-break space before the colon of an ER style] [test: a no-break
-  space before the colon of a treemap classDef]
+  space before the colon of a treemap classDef] [fixture:
+  block/shapes/white-space-semicolons-classdef-runs-kept] [fixture:
+  block/shapes/white-space-double-semicolon-classdef-runs-kept] [fixture:
+  block/shapes/white-space-leading-semicolons-classdef-runs-kept] [fixture:
+  block/shapes/escaped-double-semicolon-classdef-runs-kept] [fixture:
+  block/shapes/white-space-closing-brace-classdef-runs-kept] [fixture:
+  treemap/names/white-space-closing-brace-classdef-runs-kept] [fixture:
+  block/shapes/entity-double-semicolon-classdef-runs-kept] [fixture:
+  block/shapes/white-space-joined-value-classdef-runs-kept] [test: a no-break
+  space before the word in a block classDef of a class of mermaid.js] [test: a
+  no-break space before the word in the second style of a block classDef of a
+  class of mermaid.js] [test: a no-break space before the word spelled with an
+  escape in a block classDef of a class of mermaid.js] [test: a no-break space
+  before the word in an agentflow classDef of a class of mermaid.js] [test: a
+  no-break space before the word in the second style of an agentflow classDef of
+  a class of mermaid.js] [test: a no-break space before the word spelled with an
+  escape in an agentflow classDef of a class of mermaid.js] [test: a no-break
+  space before the word in a treemap classDef of a class of mermaid.js] [test: a
+  no-break space before the word in the second style of a treemap classDef of a
+  class of mermaid.js] [test: a no-break space before the word spelled with an
+  escape in a treemap classDef of a class of mermaid.js]
 
   The `classDef` of a block diagram reaches the label of a shape that has its
   class, and the `style` of a block diagram the label of the shape whose id it
   names, also inside a composite block. A shape has the class when a `class`
   statement names the id of the shape and the class among the words after the
   ids (`class A k m` names `k` and `m`), wherever the statement stands, also
-  before the `classDef`; or when the class is `default`, which every shape has.
-  The ids are separated by `,`: the whitespace at the end of an id is no part of
-  it, and the whitespace at its start is, so `class A, B k` gives the class to
-  `A` and to the id ` B`, which is no shape. The class is compared in the case
-  it is written in, and a second `classDef` of the class that names no property
-  of the two does not take the first one away. The label of another shape, the
-  labels of the shapes inside a composite block to which the class or the
-  `style` is given (`class C k` for `block:C`), a `classDef` that no `class`
-  statement and no `default` reaches, and a `style` that names the property in
-  another case or as `white-space-collapse` do not count: the figure was the
-  same with a run in a label and with one space, in every version that counts.
+  before the `classDef`; or when the class is one that mermaid.js gives to the
+  element of the label of every shape: `default`, `node`, `label`, and `block`,
+  and, from 11.17.2, `nodeLabel`, so that a `classDef` of one of them reaches
+  every shape, with no `class` statement. The ids are separated by `,`: the
+  whitespace at the end of an id is no part of it, and the whitespace at its
+  start is, so `class A, B k` gives the class to `A` and to the id ` B`, which
+  is no shape. The class is compared in the case it is written in, and a second
+  `classDef` of the class that names no property of the two does not take the
+  first one away. The label of another shape, the labels of the shapes inside a
+  composite block to which the class or the `style` is given (`class C k` for
+  `block:C`), a `classDef` of a class that no `class` statement names and that
+  mermaid.js does not give to the element of a label (`edgeLabel`), and a
+  `style` that names the property in another case or as `white-space-collapse`
+  do not count: the figure was the same with a run in a label and with one
+  space, in every version that counts. 10.9.8 and 11.7.0 draw `nodeLabel` the
+  same with the run and without it.
 
   [fixture: block/shapes/white-space-classdef-runs-kept] [fixture:
   block/shapes/white-space-default-classdef-runs-kept] [fixture:
@@ -4135,15 +4230,27 @@ These stay as written:
   block/shapes/white-space-class-ids-comma-runs-kept] [fixture:
   block/shapes/white-space-redefined-classdef-runs-kept] [fixture:
   block/shapes/white-space-class-before-classdef-runs-kept] [fixture:
-  block/shapes/white-space-class-case-runs-collapsed]
+  block/shapes/white-space-class-case-runs-collapsed] [fixture:
+  block/shapes/white-space-own-class-node-classdef-runs-kept] [fixture:
+  block/shapes/white-space-own-class-label-classdef-runs-kept] [fixture:
+  block/shapes/white-space-own-class-block-classdef-runs-kept] [fixture:
+  block/shapes/white-space-own-class-node-label-classdef-runs-kept] [fixture:
+  block/shapes/escaped-own-class-node-classdef-runs-kept] [fixture:
+  block/shapes/white-space-own-class-edge-label-classdef-runs-collapsed]
 
   The `classDef` of an agentflow diagram reaches the title of a flow that has
   its class, and the `style` of an agentflow diagram the title of the flow whose
-  id it names. A flow has the class when a `class` statement names its id; the
-  text after the ids is one class name, so `class F k,m` gives the class `k,m`,
-  while a `classDef k,m` names two classes. A second `classDef` of the class
-  that names no property does not take the first one away. The class `default`
-  reaches no flow, and a class given to a vertex reaches no title.
+  id it names. A flow has the class when a `class` statement names its id, or
+  when `:::` and the class follow its id (`F:::k`, also `F:::k --> Y`); the text
+  after the ids of a `class` statement is one class name, so `class F k m`, with
+  a space, is rejected, and `class F k,m` gives the class `k,m`, while a
+  `classDef k,m` names two classes. A flow has also the classes that mermaid.js
+  gives to the element of its title: `cluster`, `clusters`, `cluster-label`,
+  `nodeLabel`, and `root`, so that a `classDef` of one of them reaches every
+  flow, with no `class` statement. A second `classDef` of the class that names
+  no property does not take the first one away. The class `default` reaches no
+  flow, nor does `node`, which mermaid.js gives to the vertices, and a class
+  given to a vertex that is no flow reaches no title.
 
   [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
   [fixture: agentflow/containers/white-space-class-list-flow-title-runs-kept]
@@ -4187,6 +4294,25 @@ These stay as written:
   [fixture:
   agentflow/containers/white-space-normal-classdef-flow-title-runs-kept]
   [fixture: agentflow/containers/white-space-normal-style-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-triple-colon-class-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-triple-colon-class-edge-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-own-class-cluster-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-own-class-clusters-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-own-class-cluster-label-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-own-class-node-label-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-own-class-root-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/escaped-own-class-cluster-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-own-class-node-classdef-flow-title-runs-collapsed]
+  [corpus fixture: agentflow/gram-class-two-class-words]
 
   The `classDef` and the `style` of an ER diagram reach the type of the
   attributes of an entity. An entity has the class when a `class` statement
@@ -4238,10 +4364,19 @@ These stay as written:
 
   The `classDef` of a treemap reaches the name of the section or of the leaf
   that writes `:::` and the class, wherever the `classDef` stands, also after
-  it. The class is compared in the case it is written in, a second `classDef` of
-  the class that names no property does not take the first one away, a section
-  reaches its own name and not the names of its children, and the class
-  `default` reaches nothing.
+  it. It reaches the name of every section for the class `treemapSection`, and
+  the name of every leaf for `treemapNode` and `treemapLeafGroup`, and for the
+  class `leaf0x` of the leaf with the greatest value, `leaf1x` of the next one,
+  and so on, which mermaid.js gives a leaf by the place of its value among the
+  values. The formatter does not read the values, so it takes the class of every
+  number for a class of every leaf, though the figure was the same where the
+  number names no leaf or another leaf than the one with the runs (`leaf1x`
+  where that leaf is the only one or has the greatest value). The class is
+  compared in the case it is written in, a second `classDef` of the class that
+  names no property does not take the first one away, a section reaches its own
+  name and not the names of its children, and the classes `default` and
+  `treemapContainer`, which mermaid.js gives to the element that holds the
+  sections and the leaves, reach nothing.
 
   [fixture: treemap/names/white-space-classdef-runs-kept] [fixture:
   treemap/names/white-space-section-classdef-runs-kept] [fixture:
@@ -4256,41 +4391,58 @@ These stay as written:
   treemap/names/white-space-uppercase-classdef-runs-collapsed] [fixture:
   treemap/names/white-space-collapse-classdef-runs-collapsed] [fixture:
   treemap/names/white-space-default-classdef-runs-collapsed] [fixture:
-  treemap/names/white-space-normal-classdef-runs-kept]
+  treemap/names/white-space-normal-classdef-runs-kept] [fixture:
+  treemap/names/white-space-own-class-section-classdef-runs-kept] [fixture:
+  treemap/names/white-space-own-class-leaf-node-classdef-runs-kept] [fixture:
+  treemap/names/white-space-own-class-leaf-group-classdef-runs-kept] [fixture:
+  treemap/names/white-space-own-class-leaf-number-classdef-runs-kept] [fixture:
+  treemap/names/white-space-own-class-other-leaf-number-classdef-runs-kept]
+  [fixture:
+  treemap/names/white-space-own-class-absent-leaf-number-classdef-runs-kept]
+  [fixture: treemap/names/escaped-own-class-leaf-node-classdef-runs-kept]
+  [fixture:
+  treemap/names/white-space-own-class-container-classdef-runs-collapsed]
 
-  In the `classDef` of a block diagram the text before the first `:` that no `\`
-  escapes, without the comments and without the whitespace around it, in any
-  case, is the property when it is `white-space` or `white-space-collapse` after
-  each CSS escape in it is replaced by the character it writes (one to six
-  hexadecimal digits, `0` to `9` and `a` to `f` in either case, and one
-  whitespace after them, or any other character after the `\`), and after each
-  entity (`#`, the decimal digits of a character or `bsol`, and `;`) is replaced
-  by its character first. `white\-space`, `WHITE\-SPACE`, `w\hite-space`,
-  `\77hite-space`, `\0057 hite-space`, `\000077hite-space`, `\77` with a tab
-  before `hite-space`, `white\2dspace`, `white\2Dspace`,
-  `white\-space-collapse`, `/* x */white\-space`, `white/* x */-space`,
-  `white\-space ` before the colon, and the same after spaces at the start of
-  the style, and in the second style of a `classDef`
-  (`fill:red,white\-space:pre`) name it, and so do `white#45;space`,
-  `#119;hite-space`, `white#92;-space`, and `white#bsol;-space`.
-  `stroke\-width`, `fill:red\,x`, `fill:red\ ,stroke:blue`, `fill:red\\`,
-  `fill:red\31 ,stroke:blue`, `w\xhite-space`, `whit\e-space` and `white-spac\e`
-  (the escape takes the hexadecimal letter `e` and writes U+000E), `\77` with a
-  no-break space before `hite-space` (a no-break space is no whitespace of CSS,
-  so it does not end the escape), `\0000077hite-space` (the escape takes six of
-  the seven digits), `\77  hite-space` (the escape takes one of the two spaces),
-  `font-family:\'Courier\'`, a `\` at the end of the styles, an entity of
-  another character (`#46;`, `#hyphen;`), an entity without its `;`, the number
-  of a color that ends a style (`fill:#333;`), another property that starts with
-  the word (`white\-space-x`), the word in a value (`font-family:white\-space`),
-  a declaration after a `;` (`fill:red;white\-space:pre`), and a colon that an
-  escape writes (`white\-space\3a pre:pre`) do not: the figure was the same with
-  a run in a label and with one space, in every version that counts. A directive
-  inside the styles is read away, so `white\%%{init: {}}%%-space` names it. The
-  label of a shape that has the class was drawn differently with a run and with
-  one space when the `\` spells the word in every version that counts, and when
-  an entity spells it, or a comment stands inside the word, in 11.7.0 alone; the
-  runs stay for these spellings, since 11.7.0 counts.
+  In the rule of a `classDef` of a block diagram and of an agentflow diagram,
+  and in that of a treemap for a class that mermaid.js gives, the text before
+  the first `:` that no `\` escapes, without the comments and without the
+  whitespace around it, in any case, is the property when it is `white-space` or
+  `white-space-collapse` after each CSS escape in it is replaced by the
+  character it writes (one to six hexadecimal digits, `0` to `9` and `a` to `f`
+  in either case, and one whitespace after them, or any other character after
+  the `\`), and, in a block diagram and a treemap, after each entity (`#`, the
+  decimal digits of a character or `bsol`, and `;`) is replaced by its character
+  first. `white\-space`, `WHITE\-SPACE`, `w\hite-space`, `\77hite-space`,
+  `\0057 hite-space`, `\000077hite-space`, `\77` with a tab before `hite-space`,
+  `white\2dspace`, `white\2Dspace`, `white\-space-collapse`,
+  `/* x */white\-space`, `white/* x */-space`, `white\-space ` before the colon,
+  and the same after spaces at the start of the style, and in the second style
+  of a `classDef` (`fill:red,white\-space:pre`) name it, and so do
+  `white#45;space`, `#119;hite-space`, `white#92;-space`, and
+  `white#bsol;-space`. `stroke\-width`, `fill:red\,x`, `fill:red\ ,stroke:blue`,
+  `fill:red\\`, `fill:red\31 ,stroke:blue`, `w\xhite-space`, `whit\e-space` and
+  `white-spac\e` (the escape takes the hexadecimal letter `e` and writes
+  U+000E), `\77` with a no-break space before `hite-space` (a no-break space is
+  no whitespace of CSS, so it does not end the escape), `\0000077hite-space`
+  (the escape takes six of the seven digits), `\77  hite-space` (the escape
+  takes one of the two spaces), `font-family:\'Courier\'`, a `\` at the end of
+  the styles, an entity of another character (`#46;`, `#hyphen;`), an entity
+  without its `;`, the number of a color that ends a style (`fill:#333;`),
+  another property that starts with the word (`white\-space-x`), the word in a
+  value (`font-family:white\-space`), a declaration after the first `;` of a
+  style, which a block diagram takes out (`fill:red;white\-space:pre`), and a
+  colon that an escape writes (`white\-space\3a pre:pre`) do not: the figure was
+  the same with a run in a label and with one space, in every version that
+  counts. A directive inside the styles is read away, so
+  `white\%%{init: {}}%%-space` names it. The label of a shape that has the class
+  was drawn differently with a run and with one space when the `\` spells the
+  word in every version that counts, and when an entity spells it, or a comment
+  stands inside the word, in 11.7.0 alone, and in a treemap in 11.8.1 alone; the
+  runs stay for these spellings, since 11.7.0 and 11.8.1 count. An agentflow
+  diagram reads a comment inside the word as two names, so `white/* x */-space`
+  names no property there, while `white\-space`, `w\68 ite-space`, the word
+  spelled with an escape as the second style, and `/**/white-space` name it in
+  every version that counts.
 
   [fixture: block/shapes/escaped-classdef-runs-kept] [fixture:
   block/shapes/escaped-uppercase-classdef-runs-kept] [fixture:
@@ -4335,25 +4487,38 @@ These stay as written:
   block/shapes/escaped-code-letter-in-word-classdef-runs-collapsed] [fixture:
   block/shapes/escaped-code-letter-at-end-classdef-runs-collapsed] [test: a
   no-break space after the code of an escape in the property of a block
-  classDef]
+  classDef] [fixture:
+  agentflow/containers/escaped-classdef-flow-title-runs-kept] [fixture:
+  agentflow/containers/escaped-code-classdef-flow-title-runs-kept] [fixture:
+  agentflow/containers/escaped-second-style-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-comment-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-comment-in-name-classdef-flow-title-runs-collapsed]
+  [fixture: treemap/names/entity-own-class-classdef-runs-kept] [fixture:
+  treemap/names/white-space-comment-in-name-own-class-classdef-runs-kept]
 
   No other statement reads such a spelling as the word. The `style` of a block
-  diagram, the `classDef` and `style` of an agentflow diagram, the `classDef`
-  and `style` of an ER diagram, and the `classDef` of a treemap, and the
-  statements of the other diagram types, were drawn with `white\-space` and with
+  diagram, the `style` of an agentflow diagram, the `classDef` and `style` of an
+  ER diagram, the `classDef` of a treemap for a class that `:::` writes, and the
+  statements of the other diagram types, but for the two of a class diagram that
+  the next sentence names, were drawn with `white\-space` and with
   `white#45;space`, wherever mermaid.js accepts them, and the figure was the
-  same with a run in the text and with one space. A flowchart and an agentflow
-  diagram reject an entity in a `linkStyle`, and as the first style of a
-  `classDef` or a `style`, where the `;` of the entity ends the statement. After
-  another style they accept it and read it without its `;` (`white#45space`),
-  which is drawn the same. An ER diagram and a requirement diagram reject a `\`
-  in their styles, and a requirement diagram accepts an entity only after
-  another style. A use case diagram, a Venn diagram, and a quadrant chart reject
-  the word spelled with a `\` or with an entity in their styles, so that no
-  spelling stands there. 10.9.8 rejects the `classDef` of a class diagram, and
-  draws the `style` of a class diagram the same.
+  same with a run in the text and with one space. The `classDef` and the `style`
+  of a class diagram that spell the word `w\hite-space` change the drawing of
+  the runs between the words of a member in 11.7.0 and the versions after it;
+  the runs of a member stay as written, so formatting changes none that they
+  reach. A flowchart and an agentflow diagram reject an entity in a `linkStyle`,
+  and as the first style of a `classDef` or a `style`, where the `;` of the
+  entity ends the statement. After another style they accept it and read it
+  without its `;` (`white#45space`), which is drawn the same. An ER diagram and
+  a requirement diagram reject a `\` in their styles, and a requirement diagram
+  accepts an entity only after another style. A use case diagram, a Venn
+  diagram, and a quadrant chart reject the word spelled with a `\` or with an
+  entity in their styles, so that no spelling stands there. 10.9.8 rejects a
+  `classDef` of a class diagram that has two or more styles, and draws one with
+  a single style the same, as it draws the `style` of a class diagram.
 
-  [fixture: agentflow/containers/escaped-classdef-flow-title-runs-collapsed]
   [fixture: agentflow/containers/escaped-style-flow-title-runs-collapsed]
   [fixture: agentflow/containers/escaped-linkstyle-flow-title-runs-collapsed]
   [fixture:
