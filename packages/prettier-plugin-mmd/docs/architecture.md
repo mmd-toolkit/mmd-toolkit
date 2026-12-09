@@ -412,9 +412,11 @@ architecture-beta
 
 ### Label content
 
-Preserve bracket interiors, except the spaces, tabs, and no-break spaces next to
-the brackets of the title of a group or a service and of the label of an arrow
-(see [Arrow labels](#arrow-labels)): mermaid.js trims them, so
+Preserve bracket interiors, except for the runs of spaces and tabs inside them,
+which are printed as one space where the paragraphs below and [Quotes](#quotes)
+say so. The spaces, tabs, and no-break spaces next to the brackets of the title
+of a group or a service and of the label of an arrow (see
+[Arrow labels](#arrow-labels)) are dropped: mermaid.js trims them, so
 `group a(cloud)[ API ]` is printed `group a(cloud)[API]` and
 `service s(server)["x" ]` is printed `service s(server)["x"]`. For the spaces
 and tabs, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this

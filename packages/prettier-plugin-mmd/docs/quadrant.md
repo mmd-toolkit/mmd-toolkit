@@ -422,11 +422,13 @@ comma has no space before it and one after it. The brackets and comma follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
 JavaScript `x = [ 1 ,2 ];` as `x = [1, 2];`. A class name after `:::` touches
 the name and the `:` touches the class name (`A:::c1: [0.3, 0.6]`), whatever
-whitespace was written around them. The name before the `:` and the coordinates
-are kept as written (`0.30` stays `0.30`), apart from the whitespace at their
-ends, which is dropped. Each line adds a point, so the colon is not the colon of
-a key, and the examples in the documentation of mermaid.js decide the whitespace
-before it (step 3 of
+whitespace was written around them. The coordinates are kept as written (`0.30`
+stays `0.30`), apart from the whitespace at their ends, which is dropped. The
+name before the `:` is a text like any other: the whitespace at its ends is
+dropped, and a run of spaces and tabs inside it is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+Each line adds a point, so the colon is not the colon of a key, and the examples
+in the documentation of mermaid.js decide the whitespace before it (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of the
 examples that write a space after the colon, 9 write no space before it and none
 writes one (counted as under
@@ -633,14 +635,18 @@ The text of a point keeps its quotes where it holds a closed directive.
 [fixture: quotes/point-with-a-closed-directive]
 
 Any other string and a markdown string are printed as written: their quotes and
-their text, with a run of spaces and tabs inside them printed as one space.
-Removing the quotes from a markdown string, as in ``quadrant-1 "`a`" b``,
-changes the drawing in every version that counts, since the text is then no
-markdown string. A string can hold what a text without quotes cannot (`"a: b"`
-has a colon, which a text without quotes is rejected for), so the quotes of such
-a text stay, and a quote is never added.
+their text, with a run of spaces and tabs inside them printed as one space,
+unless the string holds a line break, which keeps the whole string as written
+(see [Multi-line values](#multi-line-values)). Removing the quotes from a
+markdown string, as in ``quadrant-1 "`a`" b``, changes the drawing in every
+version that counts, since the text is then no markdown string. A string can
+hold what a text without quotes cannot (`"a: b"` has a colon, which a text
+without quotes is rejected for), so the quotes of such a text stay, and a quote
+is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
+quotes/string-that-needs-quotes-runs-collapsed] [fixture:
+quotes/markdown-string-runs-collapsed] [fixture:
 quotes/plain-texts-without-quotes] [fixture:
 quotes/texts-with-hyphens-without-quotes] [fixture:
 quotes/texts-that-need-quotes] [fixture: quotes/quotes-not-added] [fixture:
@@ -949,9 +955,10 @@ inside the name of a class]
 
 ### Multi-line values
 
-Strings keep their authored line breaks and whitespace, which are part of their
-values. Description-body lines align one step inside their statement; Mermaid
-discards their indentation after LF.
+A string that holds a line break keeps its line breaks and its whitespace, runs
+of spaces and tabs included, which are part of its value (see
+[Quotes](#quotes)). Description-body lines align one step inside their
+statement; Mermaid discards their indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep the remaining text
@@ -960,6 +967,8 @@ stay as written.
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/string-with-line-breaks-kept] [fixture:
+multi-line-values/string-with-line-break-runs-kept] [fixture:
+multi-line-values/markdown-string-with-line-break-runs-kept] [fixture:
 multi-line-values/description-block-lines-kept] [fixture:
 multi-line-values/comment-line-inside-a-block-kept]
 

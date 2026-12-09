@@ -128,6 +128,13 @@ Contents:
 - A sentence that says a form is decided under rule 4, taken out with the links
   to section 4 of the printed-form document as if it said that no rule gives the
   form.
+- A sentence that keeps the whitespace inside a text of a kind that the list of
+  runs printed as one space holds, without naming the runs: "Formatting leaves
+  the whitespace inside quadrant labels and titles as written", "Strings keep
+  their authored line breaks and whitespace" for a string without a line break,
+  "Keep the interior of each flow as written" for a Wardley map, "The whitespace
+  inside the text stays as written" for a title, and "Every interior character
+  stays as written" for a Venn label.
 - A reason for the directives at the start of a text that left most of the cells
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to

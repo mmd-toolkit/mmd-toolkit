@@ -436,9 +436,11 @@ architecture-beta
 
 ### Label content
 
-角括弧の内側はそのまま保ちますが、group と service のタイトル、
+角括弧の内側はそのまま保ちますが、中の空白とタブの連なりは例外です。
+以下の段落と[Quotes](#quotes)が言う場合に、空白 1 つで印字します。
+group と service のタイトル、
 および矢印のラベル（[Arrow labels](#arrow-labels) を参照）の括弧に接する空白、
-タブ、改行しない空白は例外です。
+タブ、改行しない空白は落とします。
 mermaid.js が両端の空白を除くからです。
 `group a(cloud)[ API ]` は `group a(cloud)[API]` に、
 `service s(server)["x" ]` は `service s(server)["x"]` になります。

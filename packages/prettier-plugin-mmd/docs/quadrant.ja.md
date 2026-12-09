@@ -442,8 +442,11 @@ Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します
 `:::` の後のクラス名は名前に接し、
 `:` はクラス名に接します（`A:::c1: [0.3, 0.6]`）。
 周りにどんな空白が書かれていても同じです。
-`:` の前の名前と座標は、書かれたまま残します（`0.30` は `0.30` のままです）。
+座標は、書かれたまま残します（`0.30` は `0.30` のままです）。
 ただし、両端の空白は落とします。
+`:` の前の名前は、ほかのテキストと同じです。
+両端の空白は落とし、中の空白とタブの連なりは空白 1 つで印字します。
+（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 各行が点を 1 つ足すので、このコロンはキーのコロンではありません。
 コロンの前の空白は、mermaid.js の文書の例が決めます。
 コロンの後に空白を置いて書いた例のうち、前に空白を置くものは 0 件で、
@@ -660,6 +663,8 @@ mermaid.js の文書の例のとおりに、引用符なしで印字します。
 
 それ以外の文字列と markdown 文字列は、引用符とテキストを残し、
 中の空白とタブの連なりは空白 1 つにして、書かれたまま印字します。
+ただし、改行を含む文字列は、
+全体を書かれたまま残します（[複数行の値](#複数行の値)）。
 markdown 文字列の引用符を外す（``quadrant-1 "`a`" b``）と、
 markdown 文字列でなくなるため、対象にするどの版でも図が変わります。
 文字列は引用符なしのテキストが持てないものを持てます。
@@ -667,6 +672,8 @@ markdown 文字列でなくなるため、対象にするどの版でも図が�
 そのようなテキストの引用符は残し、引用符を付け加えることはありません。
 
 [fixture: quotes/strings-runs-collapsed]
+[fixture: quotes/string-that-needs-quotes-runs-collapsed]
+[fixture: quotes/markdown-string-runs-collapsed]
 [fixture: quotes/plain-texts-without-quotes]
 [fixture: quotes/texts-with-hyphens-without-quotes]
 [fixture: quotes/texts-that-need-quotes] [fixture: quotes/quotes-not-added]
@@ -982,7 +989,8 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 
 ### 複数行の値
 
-文字列の改行と空白は値の一部なので、原文どおり保ちます。
+改行を含む文字列は、改行と空白を保ちます。
+空白とタブの連なりも含み、どちらも値の一部です（[引用符](#引用符)）。
 説明本文の行は文より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
@@ -993,6 +1001,8 @@ Mermaid が LF 後の字下げを除くためです。
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/string-with-line-breaks-kept]
+[fixture: multi-line-values/string-with-line-break-runs-kept]
+[fixture: multi-line-values/markdown-string-with-line-break-runs-kept]
 [fixture: multi-line-values/description-block-lines-kept]
 [fixture: multi-line-values/comment-line-inside-a-block-kept]
 

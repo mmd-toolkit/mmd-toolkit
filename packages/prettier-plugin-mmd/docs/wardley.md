@@ -541,14 +541,18 @@ wardley-beta
 
 ### Flows
 
-Keep the interior of each +'label'>, +'label'< or +'label'<> flow as written:
-empty labels, padding, backslashes and physical continuation columns included. A
-backslash is an ordinary character in the label and no escape is read, so
-`A +'a\n\q'> B` has the label `a\n\q`; decoding the apparent `\n` or `\q` escape
-changes the drawing in every version that counts. A label over several lines
-stays as written. Root directives between its complete components retain their
-source boundaries. Ordinary inserted spaces reject the composite unit: every
-version of mermaid.js that counts rejects `Alpha+ ' F  G\n\q ' >Beta` (see
+A run of spaces and tabs inside the label of each +'label'>, +'label'< or
++'label'<> flow, in the padding at its ends too, is printed as one space, and so
+is a label of spaces and tabs only (see [Semicolon labels](#semicolon-labels)):
+`Alpha+'  F   G '>Beta` is printed `Alpha +' F G '> Beta`. An empty label and
+the backslashes in a label stay as written. A backslash is an ordinary character
+in the label and no escape is read, so `A +'a\n\q'> B` has the label `a\n\q`;
+decoding the apparent `\n` or `\q` escape changes the drawing in every version
+that counts. A label over several lines stays as written, with the runs and the
+physical continuation columns of its lines. Root directives between its complete
+components retain their source boundaries. Ordinary inserted spaces reject the
+composite unit: every version of mermaid.js that counts rejects
+`Alpha+ ' F  G\n\q ' >Beta` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep both ports and the semicolon label even when flow precedence hides them.
 
@@ -561,6 +565,12 @@ Keep both ports and the semicolon label even when flow precedence hides them.
 [fixture: wardley/flows/flow-empty]
 
 [fixture: wardley/flows/flow-padding-escapes]
+
+[fixture: wardley/flows/flow-padding-runs-collapsed]
+
+[fixture: wardley/flows/flow-blank-label-one-space]
+
+[fixture: wardley/multiline-values/multiline-flow-runs-kept]
 
 [fixture: wardley/flows/flow-derived-direction]
 
@@ -583,22 +593,24 @@ wardley-beta
 ### Semicolon labels
 
 Attach the grammatical label-opening ; to its preceding component and print
-everything after it through the physical line end as its source span. The `;` is
-printed touching what precedes it (`Alpha ->Beta ;label` is printed
+everything after it through the physical line end as the label of the link. The
+`;` is printed touching what precedes it (`Alpha ->Beta ;label` is printed
 `Alpha -> Beta;label`). Do not add padding or trim it: ; followed by space is
 accepted with a whitespace-only label, whereas bare ; rejects in every version
 of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Further semicolons use shared prefix protection; native-looking forms and
-percent text remain label text. A run of spaces and tabs inside the label of a
-link, after the `;` or between the quotes of a flow, is printed as one space
-(see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while the names of the components stay.
+percent text remain label text. A run of spaces and tabs inside the label after
+the `;`, at its ends too, is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
+`Alpha->Beta;   a   b` is printed `Alpha -> Beta; a b`. A label of spaces and
+tabs only stays as written, as said above. The label of a flow follows
+[Flows](#flows), and the names of the components stay.
 
 [fixture: wardley/flows/flow-padding-escapes] [fixture:
 wardley/flows/flow-ports-and-label] [fixture:
-wardley/semicolon-labels/label-exterior]
+wardley/semicolon-labels/label-exterior] [fixture:
+wardley/semicolon-labels/label-runs-collapsed]
 
 [fixture: wardley/semicolon-labels/label-whitespace]
 
@@ -4112,8 +4124,10 @@ JavaScript, CSS, and YAML, and [radar](./radar.md#trailing-whitespace),
 [gitgraph](./gitgraph.md#trailing-whitespace) print none after the header or a
 statement. Decide by owner: preserve link-label tails, string/flow contents,
 comments, directives, hidden interiors, required closer padding and protected
-stretches. Trimming every physical line rejects a whitespace-only link label in
-every version of mermaid.js that counts (see
+stretches. A run of spaces and tabs at the end of a link label is printed as one
+space (see [Semicolon labels](#semicolon-labels)). Trimming every physical line
+rejects a whitespace-only link label in every version of mermaid.js that counts
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A space or a tab at the end of a line inside a quoted note stays as written.
 
@@ -4122,6 +4136,8 @@ A space or a tab at the end of a line inside a quoted note stays as written.
 [fixture: wardley/trailing-whitespace/trailing-string]
 
 [fixture: wardley/trailing-whitespace/trailing-blank-label-keep]
+
+[fixture: wardley/semicolon-labels/label-runs-collapsed]
 
 [fixture: radar/trailing-whitespace/trailing-safe] [fixture:
 pie/trailing-whitespace/trailing-exterior] [fixture:
@@ -4248,6 +4264,8 @@ use Accessibility.
 [fixture: wardley/multiline-values/multiline-string-columns]
 
 [fixture: wardley/multiline-values/multiline-flow-columns]
+
+[fixture: wardley/multiline-values/multiline-flow-runs-kept]
 
 Input (escaped):
 `"wardley-beta\ncomponent A very long component name with repeated words[0.123456789012345,0.987654321098765]label[-13,24](build)inertia"`.

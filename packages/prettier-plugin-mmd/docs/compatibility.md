@@ -1742,15 +1742,18 @@ with one space after their keyword and without the spaces and tabs at the start
 or at the end of their text, in Gantt, user journey, timeline, sequence, Venn,
 and C4 diagrams (the description `accDescription` of a C4 diagram too):
 `title   Plan  ` is printed `title Plan`, and `dateFormat   YYYY-MM-DD` is
-printed `dateFormat YYYY-MM-DD`. The whitespace inside the text stays as
-written, and so does a text of spaces and tabs only. A no-break space, U+3000,
-or another whitespace character that is no space or tab at the start or at the
-end of the text stays too: removing one from the ends of a title or an axis
-format changes the drawing in every version that counts; removing one from an
-`accDescription` other than a form feed changes the accessible text in every
-version that counts; removing one from the second description of a state alias
-changes the drawing in every version that counts with its default layout and
-with `dagre` in 12.0.0 and 12.3.0 (see
+printed `dateFormat YYYY-MM-DD`. A run of spaces and tabs inside a title and
+inside an `accDescription` is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+while the whitespace inside a date format and an axis format stays as written,
+and so does a text of spaces and tabs only. A no-break space, U+3000, or another
+whitespace character that is no space or tab at the start or at the end of the
+text stays too: removing one from the ends of a title or an axis format changes
+the drawing in every version that counts; removing one from an `accDescription`
+other than a form feed changes the accessible text in every version that counts;
+removing one from the second description of a state alias changes the drawing in
+every version that counts with its default layout and with `dagre` in 12.0.0 and
+12.3.0 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A form feed stays at the start of a title, at the end of the title of a Gantt
 chart, and at either end of its axis format because removing it changes the
@@ -1789,8 +1792,12 @@ line or the second description of a state alias stand at the end of a line.
 Prettier prints no whitespace there, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives their removal.
 
-[fixture: timeline/periods-and-events/event-trailing-directive-blanks-dropped]
-[fixture: timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
+[fixture: gantt/titles-and-sections/title-padding-dropped] [fixture:
+c4/title-and-accdescription/accdescription-runs-collapsed] [fixture:
+gantt/settings/date-format-runs-kept] [fixture:
+gantt/settings/format-runs-kept-before-directives] [fixture:
+timeline/periods-and-events/event-trailing-directive-blanks-dropped] [fixture:
+timeline/periods-and-events/event-padding-kept-end-dropped] [fixture:
 timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:
 state/aliases/second-description-trailing-whitespace-dropped] [fixture:
 state/aliases/second-description-trailing-tab-dropped] [fixture:
@@ -9362,10 +9369,11 @@ Formatting changes most whitespace of an XY chart. See
 
 ## Quadrant chart lines that the texts, the quotes, or the lexer decide
 
-Formatting leaves the whitespace inside quadrant labels and titles as written;
-it leaves the runs inside the title that `accTitle:` sets as written, since the
-browser shows it as a tooltip and every version that counts draws the runs in
-it; it changes the whitespace around those texts. See
+Formatting prints a run of spaces and tabs inside a quadrant label, a title, a
+name, and the text of an `accDescr` as one space; it leaves the runs inside the
+title that `accTitle:` sets as written, since the browser shows it as a tooltip
+and every version that counts draws the runs in it, and a string with a line
+break in it as written; it changes the whitespace around those texts. See
 [Keywords and texts](./quadrant.md#keywords-and-texts) and
 [Quotes](./quadrant.md#quotes).
 
@@ -9396,16 +9404,21 @@ it; it changes the whitespace around those texts. See
 
   [fixture: axes/arrow-only]
 
-- A string, with the line breaks in it, and the quotes of a string that holds
-  what a text without quotes cannot (`"a: b"` has a colon, which a text without
-  quotes is rejected for), which stay, while a run of spaces and tabs in it is
-  printed as one space. A plain text loses its quotes, as
-  [The quotes of a text](#the-quotes-of-a-text) says.
+- A string with a line break in it stays as written, the runs of spaces and tabs
+  in it included, as does a text over several lines (see
+  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+  A string without a line break keeps its quotes where it holds what a text
+  without quotes cannot (`"a: b"` has a colon, which a text without quotes is
+  rejected for), and a run of spaces and tabs in it is printed as one space. A
+  plain text loses its quotes, as [The quotes of a text](#the-quotes-of-a-text)
+  says.
 
   [fixture: quotes/strings-runs-collapsed] [fixture:
+  quotes/string-that-needs-quotes-runs-collapsed] [fixture:
   quotes/texts-that-need-quotes] [fixture:
   quotes/keywords-and-arrows-in-strings] [fixture:
-  multi-line-values/string-with-line-breaks-kept]
+  multi-line-values/string-with-line-breaks-kept] [fixture:
+  multi-line-values/string-with-line-break-runs-kept]
 
 - A `;` inside a title or an accessibility text, which is a character of it, and
   an empty description block inside a title, which is part of it.

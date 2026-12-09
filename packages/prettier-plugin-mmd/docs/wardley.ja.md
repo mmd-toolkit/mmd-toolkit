@@ -582,13 +582,17 @@ wardley-beta
 
 ### flow
 
-+'label'>、+'label'<、+'label'<> の内側は書かれたまま保ちます。
-空ラベル、余白、バックスラッシュ、継続行の列も含みます。
++'label'>、+'label'<、+'label'<> のラベルの中の空白とタブの連なりは、
+両端の余白の中も含めて空白 1 つで印字します。
+空白とタブだけのラベルも、空白 1 つで印字します。
+（[セミコロンのラベル](#セミコロンのラベル)）。
+`Alpha+'  F   G '>Beta` は `Alpha +' F G '> Beta` になります。
+空ラベルとラベルの中のバックスラッシュは書かれたまま残します。
 バックスラッシュはラベルの中で普通の文字で、エスケープとしては読まれません。
 `A +'a\n\q'> B` のラベルは `a\n\q` です。
 エスケープに見える `\n` や `\q` を復号すると、
 対象にする版のすべてで図が変わります。
-複数行にわたるラベルは書かれたまま残します。
+複数行にわたるラベルは、各行の連なりと継続行の列も含めて、書かれたまま残します。
 完全な部品間の大域的なディレクティブの境界も保ちます。
 普通の空白を挿入すると複合単位が拒否されます。
 対象にする版の mermaid.js のすべてが、`Alpha+ ' F  G\n\q ' >Beta` を拒否します。
@@ -606,6 +610,12 @@ flow の優先順位で見えなくても、両 port とセミコロンラベル
 [fixture: wardley/flows/flow-empty]
 
 [fixture: wardley/flows/flow-padding-escapes]
+
+[fixture: wardley/flows/flow-padding-runs-collapsed]
+
+[fixture: wardley/flows/flow-blank-label-one-space]
+
+[fixture: wardley/multiline-values/multiline-flow-runs-kept]
 
 [fixture: wardley/flows/flow-derived-direction]
 
@@ -628,7 +638,7 @@ wardley-beta
 ### セミコロンのラベル
 
 文法上のラベル開始 ; は前の部品に付け、
-後ろは物理行末まで原文の範囲のまま印字します。
+後ろは物理行末までリンクのラベルとして印字します。
 `;` を前の文字に接して印字します（`Alpha ->Beta ;label` は `Alpha -> Beta;label`
 になります）。
 余白を足したり両端の空白を除いたりしません。; の後が空白なら、
@@ -639,14 +649,17 @@ wardley-beta
 を参照してください。
 後続のセミコロンには共有の前置部分保護を使います。
 図種固有の構文に見える形と `%` テキストもラベルのままです。
-リンクのラベルでは、`;` の後や flow の引用符の間の空白とタブの連なりは、
-空白 1 つにして印字します。
+`;` の後のラベルの中の空白とタブの連なりは、
+両端のものも含めて空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-component の名前はそのままです。
+`Alpha->Beta;   a   b` は `Alpha -> Beta; a b` になります。
+空白とタブだけのラベルは、上記のとおり書かれたまま残します。
+flow のラベルは[flow](#flow)に従い、component の名前はそのままです。
 
 [fixture: wardley/flows/flow-padding-escapes]
 [fixture: wardley/flows/flow-ports-and-label]
 [fixture: wardley/semicolon-labels/label-exterior]
+[fixture: wardley/semicolon-labels/label-runs-collapsed]
 
 [fixture: wardley/semicolon-labels/label-whitespace]
 
@@ -3299,6 +3312,8 @@ Prettier は JavaScript、CSS、YAML で行末に空白を印字せず、
 見出しや文の後に空白を印字しません。
 所属先ごとに判断し、link ラベルの末尾、文字列と flow、コメント、ディレクティブ、
 読み飛ばす部分の内部、閉じ記号後の必須の余白、保護区間は保ちます。
+link ラベルの末尾にある空白とタブの連なりは、
+空白 1 つで印字します（[セミコロンのラベル](#セミコロンのラベル)）。
 全行の末尾を削ると、空白だけの link ラベルは、
 対象にするどの版の mermaid.js も拒否します。
 詳しくは
@@ -3311,6 +3326,8 @@ Prettier は JavaScript、CSS、YAML で行末に空白を印字せず、
 [fixture: wardley/trailing-whitespace/trailing-string]
 
 [fixture: wardley/trailing-whitespace/trailing-blank-label-keep]
+
+[fixture: wardley/semicolon-labels/label-runs-collapsed]
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 [fixture: pie/trailing-whitespace/trailing-exterior]
@@ -3443,6 +3460,8 @@ flowchart も折り返しません（[折り返し](./flowchart.ja.md#折り返�
 [fixture: wardley/multiline-values/multiline-string-columns]
 
 [fixture: wardley/multiline-values/multiline-flow-columns]
+
+[fixture: wardley/multiline-values/multiline-flow-runs-kept]
 
 入力（エスケープ表記）:
 `"wardley-beta\ncomponent A very long component name with repeated words[0.123456789012345,0.987654321098765]label[-13,24](build)inertia"`

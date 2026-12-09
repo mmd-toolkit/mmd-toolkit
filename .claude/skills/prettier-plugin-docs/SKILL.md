@@ -216,6 +216,18 @@ The wrong forms of this section are listed in
   types it holds; types that print the same gap differently are named group by
   group. Wrong: "a directive that anything but spaces, tabs, and directives
   follows belongs to the text", which is not so in every type.
+- A sentence that says the whitespace inside a text stays, is kept, or is
+  printed as written names the runs of spaces and tabs that are printed as one
+  space, for every text of the kinds that
+  [Runs of whitespace in a text that are drawn the same](../../../packages/prettier-plugin-mmd/docs/compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+  lists. When that list changes, or a rules document is written, every rules
+  document, English and Japanese, is searched for such sentences with each kind
+  named in the list, and each one is run on a text with a run of spaces, with a
+  line break and without one. Wrong: "Formatting leaves the whitespace inside
+  quadrant labels and titles as written", "Strings keep their authored line
+  breaks and whitespace" (a string without a line break loses its runs), "Keep
+  the interior of each flow as written" for a Wardley map, "The whitespace
+  inside the text stays as written" for a title.
 - A reason stands right after the sentence it explains, not between a rule and
   its own reason. The section that a table row of
   [Forms kept for versions of mermaid.js that count](../../../packages/prettier-plugin-mmd/docs/compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)

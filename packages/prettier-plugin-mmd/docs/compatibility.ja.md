@@ -1818,7 +1818,9 @@ Gantt 図の日付書式と軸の書式を、キーワードの後に空白を 1
 C4 図の説明 `accDescription` も同じです。
 `title   Plan  ` は `title Plan` と印字し、
 `dateFormat   YYYY-MM-DD` は `dateFormat YYYY-MM-DD` と印字します。
-テキストの中の空白は書かれたままにし、
+タイトルと `accDescription` の中の空白とタブの連なりは、空白 1 つで印字します。
+（[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
+日付書式と軸の書式の中の空白は書かれたままにし、
 空白とタブだけのテキストも書かれたままにします。
 テキストの先頭と末尾にある、改行しない空白や U+3000 など、
 空白とタブ以外の空白文字も書かれたままです。
@@ -1872,6 +1874,10 @@ timeline の行の最後の event と、別名を持つ state の 2 つ目の説
 Prettier は、行末に空白を印字しないので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除く形を与えます。
 
+[fixture: gantt/titles-and-sections/title-padding-dropped]
+[fixture: c4/title-and-accdescription/accdescription-runs-collapsed]
+[fixture: gantt/settings/date-format-runs-kept]
+[fixture: gantt/settings/format-runs-kept-before-directives]
 [fixture: timeline/periods-and-events/event-trailing-directive-blanks-dropped]
 [fixture: timeline/periods-and-events/event-padding-kept-end-dropped]
 [fixture: timeline/periods-and-events/event-end-before-continuation-dropped]
@@ -9545,10 +9551,12 @@ mermaid.js は sankey 図を CSV として読みます。
 
 ## テキスト、引用符、字句解析器で決まる象限チャートの行
 
-整形は、象限チャートのラベルと title の中の空白を書かれたまま残します。
-`accTitle:` が設定するタイトルの中の連続は、書かれたまま残します。
+整形は、象限チャートのラベル、title、名前、`accDescr` のテキストの中の、
+空白とタブの連なりを空白 1 つで印字します。
+`accTitle:` が設定するタイトルの中の連なりは、書かれたまま残します。
 ブラウザがそれをツールチップとして表示し、
-対象にするどの版もその連続を描くからです。
+対象にするどの版もその連なりを描くからです。
+改行を含む文字列も、書かれたまま残します。
 それらのテキストの周りの空白は変えます。
 
 [キーワードとテキスト](./quadrant.ja.md#キーワードとテキスト)と
@@ -9583,17 +9591,22 @@ mermaid.js は sankey 図を CSV として読みます。
 
   [fixture: axes/arrow-only]
 
-- 文字列の中の改行と、引用符のないテキストが持てないものを含む文字列の引用符。
-  これらは保ちます。
+- 改行を含む文字列は、中の空白とタブの連なりも含めて、書かれたまま残します。
+  複数行のテキストと同じです。
+  （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
+  改行を含まない文字列は、
+  引用符のないテキストが持てないものを含むとき引用符を保ちます。
   `"a: b"` にはコロンがあり、引用符のないテキストはコロンがあると拒否されます。
   中の空白とタブの連なりは、空白 1 つで印字します。
   平易なテキストの引用符は、
   [テキストの引用符](#テキストの引用符)に従って外します。
 
   [fixture: quotes/strings-runs-collapsed]
+  [fixture: quotes/string-that-needs-quotes-runs-collapsed]
   [fixture: quotes/texts-that-need-quotes]
   [fixture: quotes/keywords-and-arrows-in-strings]
   [fixture: multi-line-values/string-with-line-breaks-kept]
+  [fixture: multi-line-values/string-with-line-break-runs-kept]
 
 - title とアクセシビリティのテキストの中の `;` はその文字で、
   title の中の空の説明ブロックは title の一部です。
