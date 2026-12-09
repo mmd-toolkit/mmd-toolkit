@@ -370,8 +370,11 @@ mermaid.js はそれらがなくても同じノードを描きます（詳しく
 実体（`a#35;b`）と HTML の属性（`<a href="x">`）はテキストで、そのまま残ります。
 形の外に書かれた `""` や `"``"` のノードも同じです。
 空の文字列に見える裸のノードでは、
-id とラベルの引用符とバッククォートを除くと図が変わるので、
+id とラベルの引用符とバッククォートを除くと対象にするどの版でも図が変わるので、
 これらの文字を残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [corpus fixture: kanban/db-grid-entity-item-label-quoted]
 [corpus fixture: kanban/db-empty-string-node]

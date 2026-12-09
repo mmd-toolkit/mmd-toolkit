@@ -327,8 +327,11 @@ treemap
 数値フィールドから印字し直しません。
 Mermaid は `1_000` を 1 と読みます。
 ほかの綴りも丸め、NaN、桁あふれ、小さすぎる値の丸めになりえます。
-値が NaN になる綴りと桁あふれする綴りは、
-印字し直した値を mermaid.js が拒否するので残します。
+値が NaN になる綴りと桁あふれする綴りは、対象にするどの版も、
+値に書いた `NaN` と `Infinity` を拒否するので残します。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 小さすぎる値に丸められる綴りは書かれたままです。
 
 [fixture: treemap/numbers/shortest-form] [fixture: treemap/numbers/forms-kept]
@@ -632,7 +635,11 @@ treemap
 を参照）。
 `url(#ABC)` の `#ABC` は要素を指すもので、
 このように色でない `#` は書かれたままにします。
-`url(#ABC)` のフラグメントを小文字にすると、SVG が変わります。
+`url(#ABC)` のフラグメントを小文字にすると、
+対象にするどの版でも SVG が変わります。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: colors/colors-in-lower-case]
 

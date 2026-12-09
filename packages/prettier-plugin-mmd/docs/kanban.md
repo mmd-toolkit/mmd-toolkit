@@ -338,7 +338,9 @@ the bare text `"x"` with its quotes and the spaces around it, and the printer
 does not move them. Entities (`a#35;b`) and HTML attributes (`<a href="x">`) are
 text and stay, and so does a node written `""` or `"``"` outside a shape. For
 bare nodes that look like empty strings, the quotes and backticks in both ids
-and labels stay because removing them changes the drawing.
+and labels stay because removing them changes the drawing in every version that
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: kanban/db-grid-entity-item-label-quoted] [corpus fixture:
 kanban/db-empty-string-node] [corpus fixture: kanban/db-empty-markdown-node]
