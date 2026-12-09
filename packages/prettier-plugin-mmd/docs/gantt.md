@@ -770,10 +770,8 @@ A run of spaces and tabs inside a date format stays as written. mermaid.js reads
 the dates of the tasks with the date format, its runs included
 ([`getStartDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L305-L359)):
 `dateFormat DD  MM  YYYY`, with two spaces in each run, reads a task that starts
-on `13  01  2024`, and every version that counts rejects that diagram with one
-space in each run (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A `%%` on that line is a character of the value, not a comment (see
+on `13  01  2024`, and mermaid.js rejects that diagram with one space in each
+run. A `%%` on that line is a character of the value, not a comment (see
 [Comments](#comments)), so the run before it, as before the `}}%%` that a U+2028
 or a U+2029 leaves of a directive, is inside the date format and stays too.
 
