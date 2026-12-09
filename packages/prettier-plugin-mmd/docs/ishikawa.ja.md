@@ -26,10 +26,9 @@ mermaid.js の文書には小文字の `ishikawa-beta` の例が 1 つあり、
 `-beta` のない見出しの名前も、この規則が与えます。
 この図を持つ対象の版は、どれも大文字小文字を問わずに名前を読み、
 同じに描くからです（詳しくは
+[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
-を参照してください。
 1 列目の見出しは、字下げした見出しより見つけやすくなります。
 
 [fixture: ishikawa/header/header-column]

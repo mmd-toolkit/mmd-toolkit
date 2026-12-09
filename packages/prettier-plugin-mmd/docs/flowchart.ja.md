@@ -1323,8 +1323,9 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 または 16 進数字が続かないときの次の 1 文字です。
 閉じていないコメントの中の連続は、書かれたまま残します。
 `fill:red/* a   b` と `fill:red/* a b` は、Db では違いますが、
-数えるどの版でも同じに描かれ、
-[スタイルの例外](./compatibility.ja.md#同じに描かれるスタイル)は、
+数えるどの版でも同じに描かれ（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）、[スタイルの例外](./compatibility.ja.md#同じに描かれるスタイル)は、
 スタイルの語と語の間の連続だけを挙げています。
 エスケープの後ろの連続は、ほかと同じ連続です。
 `font-family:a\   b` は `font-family: a\  b` と印字します。
@@ -3771,11 +3772,10 @@ subgraph の id への接続、id からの接続は、その subgraph を外に
 ほかの対象にする版は、2 つで同じに描きます。
 各版の既定の配置と、
 配置が 2 つある版ではもう一方の配置で確かめました（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
-詳しくは [描画に使った配置](./compatibility.ja.md#描画に使った配置) と
+[描画に使った配置](./compatibility.ja.md#描画に使った配置)、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 ヘッダーのキーワードも書かれたまま残します。
 詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
 を参照してください。
@@ -4299,11 +4299,9 @@ mermaid.js はどちらの形も同じ名前として読みます。
 対象にする mermaid.js の版は、`x-end`、`x_end`、`x1click`、`x_self` を、
 引用符の有無によらず同じに描くので、
 `subgraph "x_self"` は `subgraph x_self` と印字します（詳しくは
+[対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-詳しくは
-[対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版)
-を参照してください。
 同じ行で語が接する名前（`subgraph "S"accDescr {}`）は、
 引用符なしのテキストがその語を取り込んでしまうため、引用符を保ちます。
 タイトルのあるサブグラフでは、空白 2 文字だけからなる名前も引用符を保ちます。

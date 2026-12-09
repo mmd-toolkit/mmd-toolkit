@@ -1052,7 +1052,9 @@ mermaid.js はテキストを両端の空白を除いて読みます。
 を参照）。
 ノートと `links`・`link`・`properties`・`details` の文も同じです。
 Chromium で解析すると、その文字のない形を、対象にする版の一部は拒否し、
-ほかの版は読みました。
+ほかの版は読みました（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: colons/spaced] [fixture: colons/empty-text]
 [fixture: colons/whitespace-only-text]
@@ -1088,7 +1090,9 @@ Chromium で解析すると、その文字のない形を、対象にする版�
 `:` の直後が空白かタブなら、それが、そうした版が要る 1 文字なので、
 行は通常どおりに印字し、残りは除きます。
 `A->>B: %%{init: {}}%%` の後に空白が 2 つ続く形は、
-`A ->> B: %%{init: {}}%%` と印字します。
+`A ->> B: %%{init: {}}%%` と印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 コロンの直後の空白が、mermaid.js に要る 1 文字になります。
 ディレクティブの後の空白とタブは、Prettier が取り除く行末の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -1763,7 +1767,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ただし、次の単位の後では、mermaid.js がこの文字を、
   またはこの文字と `#` 以降を、その単位の一部として読むので、
   この文字を書かれたまま残します（`autonumber 5`、U+2028 か U+2029、
-  `#` コメントは、mermaid.js は拒否し、整形しません）。
+  `#` コメントは、mermaid.js は拒否し、整形しません。
+  詳しくは
+  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+  を参照）。
 
   - 別名もデータブロックもない `participant` と `actor`（`create` の後も同じ）、
     および `destroy`、`activate`、`deactivate` の ID。
