@@ -2872,7 +2872,7 @@ mermaid.js は行の最後のディレクティブを、
 `title A  <b  %%{z}%%  ` は `title A  <b %%{z}%%` と印字します。
 行の規則が無視する `;`: Gantt 図とタイムラインの
 `title style:#x;  b  C  %%{z}%%`。
-図のどこかにある `white-space`:
+[`white-space`](#同じに描かれるテキスト中の空白の連なり) を設定しうる図:
 ユーザージャーニーのタイトル（`title A  b  %%{z}%%`）、Gantt 図のタイトル、
 ishikawa 図のリテラル。
 単語の間のディレクティブ: Gantt 図、ユーザージャーニー、タイムライン、
@@ -3358,13 +3358,15 @@ mermaid.js が描ける 36 個も同じでした。
 図の CSS が空白を残すときは、描かれる図が異なります。
 `%%{init: {"themeCSS": ".taskText{white-space:pre}"}}%%` があると、
 2 つのテキストの画素は異なります。
-そのため、`white-space` を含む図では、ほかのテキストの空白の連なりと同じく、
-コロンを書かれたままにします。
+そのため、
+[`white-space`](#同じに描かれるテキスト中の空白の連なり) を設定しうる図では、
+ほかのテキストの空白の連なりと同じく、コロンを書かれたままにします。
 （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: gantt/task-data/colon-column-new-longest-name]
 [fixture: gantt/task-data/description-padding-tightened]
 [fixture: gantt/task-data/colon-column-white-space-kept]
+[fixture: gantt/task-data/colon-touching-name-escaped-white-space-kept]
 
 Gantt 図、ユーザージャーニー、タイムラインのタイトルでは、
 キーワードとテキストの間のディレクティブを、間の空白とタブがどうであれ、
@@ -3723,11 +3725,12 @@ mermaid.js がその連なりを描かずにテキストを描く場合に、空
 次の図種が連なりなしで描くテキストです。
 architecture 図のグループとサービスのラベルとアイコンのテキスト、
 象限チャートと radar チャートのラベル、
-テキストに `htmlLabels` がないブロック図のラベル、ブロック図のクラス名、
-下記の例外を除く agentflow 図の flow の題、ER 図の属性の型、
-requirement 図のクラスの並び、sequence 図のテキスト（メッセージ、ノート、
-ブロック、box、`as` の後の説明）、C4 図の引数のうち label、technology、type、
-description、Cynefin 図と ishikawa 図のリテラル、packet 図の 1 ビットのラベル、
+下で定義する `htmlLabels` を名指せないブロック図の形のラベル、
+ブロック図のクラス名、下記の例外を除く agentflow 図の flow の題、
+ER 図の属性の型、requirement 図のクラスの並び、
+sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
+C4 図の引数のうち label、technology、type、description、
+Cynefin 図と ishikawa 図のリテラル、packet 図の 1 ビットのラベル、
 Venn 図の `set` と `union` のラベル、Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
@@ -3791,13 +3794,28 @@ railroad 図の文字列と特殊シーケンスです。
 
 - `<` を含むテキスト。
   空白を保つ HTML タグ（`<pre>`）を始めるかもしれないからです。
-  どこかに `white-space` を含む図の、すべてのテキストも残します。
+  `white-space` を設定しうる図の、すべてのテキストも残します。
+  `white-space` を設定しうる図とは、次のいずれかを満たす図です。
+  語をどこかに含む図。
   ディレクティブや、行の規則が無視する `;` が語を分割していても同じです。
   `style` や `classDef` が、それを使ってラベルの連なりを保てるからです。
+  `style` か `classDef` を名指す行に `\` がある図。
+  CSS はそれで語のどの文字も書けます（`white\-space`）。
+  または、フロントマターかディレクティブに `\` がある図です。
+  mermaid.js はフロントマターを YAML、ディレクティブを JSON として読み、
+  そこでは `\` でキーや値のどの文字も書けるので（`"white\u002dspace"`）、
+  テキストから設定が分かりません。
+  引用符の直前の `\` は引用符だけを書くので、数えません。
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept]
   [fixture: pie/title/white-space-property-kept]
   [fixture: flowchart/label-inner-whitespace/white-space-split-by-ignored-semicolon-kept]
+  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-frontmatter-runs-kept]
+  [fixture: block/shapes/escaped-classdef-runs-kept]
+  [fixture: block/shapes/escaped-style-runs-kept]
+  [fixture: block/shapes/quote-only-escape-runs-collapsed]
+  [fixture: block/shapes/label-backslash-runs-collapsed]
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、
@@ -3840,7 +3858,7 @@ railroad 図の文字列と特殊シーケンスです。
   メンバーの可視性記号の後の空白は、空白 1 つで印字します。
   メソッドの記号の後の連なりは、対象にするどの版も描きません。
   属性の記号の後の連なりを描くのは `flowchart.htmlLabels: false` の 10.9.8
-  だけなので、`htmlLabels` と書く図では、そこを残します。
+  だけなので、下で定義する `htmlLabels` を名指しうる図では、そこを残します。
 
   [fixture: class/member-lines/long-attribute-runs-kept]
   [fixture: class/member-lines/long-method-runs-kept]
@@ -3849,6 +3867,12 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: requirement/fields/string-value-end-runs-kept]
   [fixture: class/member-lines/visibility-tab-kept]
   [fixture: class/member-lines/html-labels-mark-run-attribute-kept]
+  [fixture: class/member-lines/name-tabs-kept]
+  [fixture: requirement/fields/string-value-end-tabs-kept]
+  [fixture: class/member-lines/html-labels-mixed-mark-gap-kept]
+  [fixture: class/member-lines/html-labels-comment-mark-gap-kept]
+  [fixture: class/member-lines/uppercase-html-labels-mark-gap-collapsed]
+  [fixture: class/member-lines/escaped-html-labels-mark-gap-kept]
 
 - flowchart の subgraph の題（題になる名前を含みます）の、語の間の連なり。
   対象にする一部の版が、題を折り返すと連なりを描くので、どの長さでも残します。
@@ -3859,8 +3883,9 @@ railroad 図の文字列と特殊シーケンスです。
   12.3.0 が長い題の連なりを描きます。
   題の端の連なりは、その設定でも、対象にするどの版も空白 1 つと同じに描くので、
   空白 1 つで印字します。
-  Markdown の題、データブロックがある subgraph の題、
-  `swimlane` と書く図のすべての題は、書かれたまま残します。
+  Markdown の題、データブロックがある subgraph の題、`swimlane` と書く図や、
+  [`white-space`](#同じに描かれるテキスト中の空白の連なり)
+  を設定しうる図のすべての題は、書かれたまま残します。
 
   [fixture: flowchart/subgraph-header/long-title-with-member-runs-kept]
   [fixture: flowchart/subgraph-header/long-empty-title-runs-kept]
@@ -3877,17 +3902,34 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: flowchart/subgraph-header/collapsed-spaced-name-title-runs-kept]
   [fixture: flowchart/subgraph-header/collapsed-generated-id-title-runs-kept]
   [fixture: flowchart/subgraph-header/long-markdown-title-runs-kept]
+  [fixture: flowchart/subgraph-header/markdown-title-end-runs-kept]
+  [fixture: flowchart/subgraph-header/data-block-title-end-runs-kept]
+  [fixture: flowchart/subgraph-header/swimlane-title-end-runs-kept]
 
-- テキストのどこかに `htmlLabels` と書くブロック図の形のラベルの、
-  語の間の連なり。
-  mermaid.js がキーを大文字小文字を区別して読むので、
-  完全に一致するものを探します。
+- `htmlLabels` を名指しうるブロック図の形のラベルの、語の間の連なり。
+  `htmlLabels` を名指しうる図とは、mermaid.js が読むのと同じ大文字小文字で、
+  テキストのどこかにそのキーがある図か、フロントマターかディレクティブに、
+  上で定義した、キーを書ける `\` がある図です（`"html\u004cabels"`）。
   `flowchart.htmlLabels: false` では、10.9.8 と 11.7.0 が、
   composite block の中でも、短いラベルと長いラベルの連なりを描きます。
   設定は `%%{init: ...}%%`、`%%{initialize: ...}%%`、
   フロントマターの `config:` で描きました。
   最上位の `htmlLabels: false` は、どの結果も変えませんでした。
-  そのようなラベルの端の連なりは、どの版も描かないので、空白 1 つで印字します。
+  [`white-space`](#同じに描かれるテキスト中の空白の連なり) を設定しうる図では、
+  そのようなラベルの端の連なりも書かれたまま残します。
+  それ以外では、対象にするどの版も端の連なりを描かないので、
+  空白 1 つで印字します。
+
+  [fixture: block/shapes/html-labels-label-tabs]
+  [fixture: block/shapes/html-labels-long-label-runs-kept]
+  [fixture: block/shapes/html-labels-composite-label-runs-kept]
+  [fixture: block/shapes/html-labels-initialize-runs-kept]
+  [fixture: block/shapes/html-labels-comment-runs-kept]
+  [fixture: block/shapes/escaped-html-labels-directive-runs-kept]
+  [fixture: block/shapes/escaped-html-labels-frontmatter-runs-kept]
+  [fixture: block/shapes/uppercase-html-labels-runs-collapsed]
+  [fixture: block/shapes/escaped-frontmatter-runs-kept]
+
   図のテキストの外の設定は読みません。
 
   [fixture: block/shapes/html-labels-directive-runs-kept]
@@ -3918,6 +3960,12 @@ railroad 図の文字列と特殊シーケンスです。
   それ以外の題は、短いものと長いもののどちらも、
   設定なしでも `flowchart.htmlLabels: false` でも、
   連なりの有無で同じに描かれたので、空白 1 つで印字します。
+  ただし、
+  [`white-space`](#同じに描かれるテキスト中の空白の連なり) を設定しうる図では、
+  書かれたまま残します。
+
+  [fixture: agentflow/containers/escaped-swimlane-title-runs-kept]
+
   データブロックのキーは読みません。
   flow の id に書かれたブロックは、どれも題を書かれたままにします。
   文字列で名前を書く flow の id は、
@@ -7209,7 +7257,8 @@ requirement のフィールドの値と、
 これらを引用符の有無で同じに描きます。
 そのため、文字の間にタブがある requirement 図の `text: "a b"` は、
 タブを残して `text: a b` と印字します。
-`white-space` を含む図のテキストは、書かれた形で判定し、タブがあり、
+[`white-space`](#同じに描かれるテキスト中の空白の連なり)
+を設定しうる図のテキストは、書かれた形で判定し、タブがあり、
 角括弧のようにテキストを囲む 1 対の記号がなければ、
 引用符を残します（理由は
 [3. 綴り](./printed-form.ja.md#3-綴り)に書いています）。
@@ -7223,6 +7272,10 @@ requirement のフィールドの値と、
 [fixture: flowchart/quotes/subgraph-names-with-runs-without-quotes]
 [fixture: flowchart/quotes/subgraph-names-with-runs-in-swimlane-kept]
 [fixture: flowchart/quotes/subgraph-names-with-runs-and-data-block-kept]
+[fixture: requirement/fields/string-value-tabs-escaped-white-space-kept]
+[fixture: flowchart/quotes/bracketed-title-tab-quotes-dropped]
+[fixture: flowchart/quotes/bracketed-title-tab-white-space-quotes-kept]
+[fixture: flowchart/quotes/bracketed-title-tab-data-block-quotes-kept]
 
 `#` か `%` が後に続く文字列は、どの図種でも引用符を残します。
 後続の文字は、文字列の後にある空白、タブ、

@@ -180,6 +180,8 @@ flow のタイトルの中の空白とタブの連なりは、空白 1 つにし
 Markdown 文字列ではバッククォートの間の文字です。
 `flow "F"` と `flow " F "` の id は `F`）、`swimlane` を書く図では、
 mermaid.js がタイトルを折り返すので、書かれたまま残します。
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を設定しうる図も、すべてのタイトルを書かれたまま残します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: containers/flow-title-runs-collapsed]
@@ -188,6 +190,7 @@ mermaid.js がタイトルを折り返すので、書かれたまま残します
 [fixture: containers/flow-spaced-quoted-name-title-collapsed-runs-kept]
 [fixture: containers/flow-markdown-name-title-collapsed-runs-kept]
 [fixture: containers/flow-two-part-name-title-collapsed-runs-kept]
+[fixture: containers/escaped-swimlane-title-runs-kept]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nglobal\t \nA\nend B"`。
 

@@ -1039,12 +1039,16 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 
 [fixture: member-lines/long-attribute-runs-kept]
 [fixture: member-lines/long-method-runs-kept]
+[fixture: member-lines/name-tabs-kept]
 
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 属性と注釈の行は、本体内でもクラス名の `:` の後でも、
 可視性記号の後の空白（後述）を除き、中身を書かれたまま保ちます。
+
+[fixture: member-lines/colon-annotation-runs-kept]
+
 本体内の注釈の行も、空白とタブの連なりを残します。
 `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にする版の mermaid.js はすべて、
@@ -1054,6 +1058,9 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 を参照してください。
 メソッドの名前・引数・戻り値の中身も、語の間の連なりを含めて保ちます。
 総称型のつづりと分類記号に伴う末尾も保ちます。
+
+[fixture: member-lines/return-type-runs-kept]
+
 引数 `a ,  b` のコンマの前の空白は残します。
 `a, b` では、対象にする版の mermaid.js はすべて、
 引数のテキストと図形の形状を違って描くからです。
@@ -1082,8 +1089,9 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 `+\tm()` は `+m()` と印字します。
 空白で始まる隙間は、対象にするどの版も空白として読み、
 後に何が続いても空白 1 つと印字します（`+ \tint x` は `+ int x` と印字します）。
-図のどこかに `htmlLabels` がある場合、属性の記号の後の隙間は、
-空白で始まってもタブで始まっても、全体を書かれたまま残します。
+[`htmlLabels`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を名指しうる図では、属性の記号の後の隙間は、空白で始まってもタブで始まっても、
+全体を書かれたまま残します。
 `flowchart.htmlLabels: false` では 10.9.8 が連なりを描くからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -1091,6 +1099,10 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 
 [fixture: member-lines/visibility-tab-kept]
 [fixture: member-lines/html-labels-mark-run-attribute-kept]
+[fixture: member-lines/html-labels-mixed-mark-gap-kept]
+[fixture: member-lines/html-labels-comment-mark-gap-kept]
+[fixture: member-lines/uppercase-html-labels-mark-gap-collapsed]
+[fixture: member-lines/escaped-html-labels-mark-gap-kept]
 
 注釈の行 `<< y z >>` は、テキストの周りの空白も Db に残ります。
 

@@ -247,9 +247,10 @@ formatter does not know the width at which it wraps (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: fields/long-text-runs-kept] [fixture:
-fields/string-value-end-runs-kept] [fixture: fields/long-element-type-runs-kept]
-[fixture: fields/value-outer-whitespace-dropped] [fixture:
-fields/value-inner-runs-kept] [fixture: fields/string-values-runs-kept]
+fields/string-value-end-runs-kept] [fixture: fields/string-value-end-tabs-kept]
+[fixture: fields/long-element-type-runs-kept] [fixture:
+fields/value-outer-whitespace-dropped] [fixture: fields/value-inner-runs-kept]
+[fixture: fields/string-values-runs-kept]
 
 The value of an `id`, a `text`, a `type`, and a `docRef` in quotes is printed
 without them where it is words of letters, digits, and `_` with spaces between
@@ -258,13 +259,14 @@ is printed `text: the test text`, and `text: "risk high"` stays in quotes. A run
 of spaces and tabs between the words counts as one space here and stays as
 written, since the versions of mermaid.js that count draw the value the same
 with and without quotes whatever its runs are: `text: "a b"` with a tab between
-the letters is printed `text: a b` with the tab. In a diagram that holds
-`white-space`, a value is judged as it is written, so one with a tab keeps its
-quotes.
+the letters is printed `text: a b` with the tab. In a diagram that
+[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+a value is judged as it is written, so one with a tab keeps its quotes.
 
 [fixture: fields/plain-values-without-quotes] [fixture:
 fields/string-values-tabs-kept] [fixture:
-fields/string-values-tabs-kept-with-white-space]
+fields/string-values-tabs-kept-with-white-space] [fixture:
+fields/string-value-tabs-escaped-white-space-kept]
 
 A `#`, a `%`, and a `;` inside an unquoted value are characters of the value,
 not the start of a comment.

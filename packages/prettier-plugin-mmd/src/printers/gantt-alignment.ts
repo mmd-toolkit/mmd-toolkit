@@ -13,7 +13,7 @@ import {
   isStructural,
 } from "./source.ts"
 import { toAsciiLowerCase } from "./layout.ts"
-import { holdsWhiteSpaceProperty } from "./text-runs.ts"
+import { canSetWhiteSpace } from "./text-runs.ts"
 
 /**
  * A task line whose colon the printer may move: the width of its name, the
@@ -111,7 +111,7 @@ export function findColonColumns(
     tabWidth: options.tabWidth,
     columns,
   })
-  if (holdsWhiteSpaceProperty(source)) return columns
+  if (canSetWhiteSpace(source)) return columns
 
   /** Sets the column of the tasks of the sections, where every line fits. */
   function align(

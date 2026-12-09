@@ -969,16 +969,23 @@ width at which it wraps (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: member-lines/long-attribute-runs-kept] [fixture:
-member-lines/long-method-runs-kept]
+member-lines/long-method-runs-kept] [fixture: member-lines/name-tabs-kept]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
 their contents as written, apart from the whitespace after a visibility mark
-(see below). An annotation line in a body keeps its runs of spaces and tabs too:
-`<< y  z >>` stays, since every version of mermaid.js that counts draws
-different text and geometry for `<<y z>>` (see
+(see below).
+
+[fixture: member-lines/colon-annotation-runs-kept]
+
+An annotation line in a body keeps its runs of spaces and tabs too: `<< y  z >>`
+stays, since every version of mermaid.js that counts draws different text and
+geometry for `<<y z>>` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Methods preserve their name, parameter and return-type contents, including
 generic spelling, classifier-related tails, and the runs between their words.
+
+[fixture: member-lines/return-type-runs-kept]
+
 The space before the comma in the parameters `a ,  b` stays, since every version
 of mermaid.js that counts draws different parameter text and geometry for `a, b`
 (see
@@ -1003,12 +1010,17 @@ is neither printed `+int x` nor `+ int x` (see
 After the mark of a method every version that counts ignores it, so `+\tm()` is
 printed `+m()`. A gap that starts with a space is read as a space by all of
 them, and is printed as one space whatever follows it: `+ \tint x` is printed
-`+ int x`. A diagram that names `htmlLabels` anywhere keeps the whole gap after
-the mark of an attribute as written, whether it starts with a space or a tab:
-with `flowchart.htmlLabels: false`, 10.9.8 draws its run.
+`+ int x`. A diagram that
+[can name `htmlLabels`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+keeps the whole gap after the mark of an attribute as written, whether it starts
+with a space or a tab: with `flowchart.htmlLabels: false`, 10.9.8 draws its run.
 
 [fixture: member-lines/visibility-tab-kept] [fixture:
-member-lines/html-labels-mark-run-attribute-kept]
+member-lines/html-labels-mark-run-attribute-kept] [fixture:
+member-lines/html-labels-mixed-mark-gap-kept] [fixture:
+member-lines/html-labels-comment-mark-gap-kept] [fixture:
+member-lines/uppercase-html-labels-mark-gap-collapsed] [fixture:
+member-lines/escaped-html-labels-mark-gap-kept]
 
 An annotation line, `<< y z >>`, keeps the whitespace around its text in the Db.
 

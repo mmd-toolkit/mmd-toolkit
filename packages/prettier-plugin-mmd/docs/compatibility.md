@@ -2769,23 +2769,25 @@ that the section named above gives for a text to stay as written makes it so;
 these are examples. A `<`: `title A  <b  %%{z}%%` is printed as it is, and
 `title A  <b  %%{z}%%  ` is printed `title A  <b %%{z}%%`. A `;` that the line
 rule ignores: `title style:#x;  b  C  %%{z}%%` in a Gantt chart and a timeline.
-`white-space` anywhere in the diagram: the title of a user journey
-(`title A  b  %%{z}%%`), the title of a Gantt chart, and an ishikawa literal. A
-directive between the words: the title of a Gantt chart, a user journey, a
-timeline, and a sequence diagram. A U+2028 or U+2029 in the text: every line
-named here but the ishikawa literal. In the title of a sequence diagram, a
-directive that precedes the text is in the text, since mermaid.js reads that
-title from the keyword on, and the text after it does not stay as written by
-itself: `title %%{x}%%  A  b  %%{z}%%` is printed `title %%{x}%%A  b  %%{z}%%`,
-and where whitespace follows the last directive, the runs of spaces and tabs
-before it are printed as one space too, `title %%{x}%%  A  b  %%{z}%%  ` being
-printed `title %%{x}%%A b %%{z}%%`. A directive that holds a line break and ends
-the text is part of the text only where whitespace follows it, and keeps the
-text as written only then: `title A  b  %%{init: {`, a line break, and `}}%%` is
-printed `title A b %%{init: {`, a line break, and `}}%%`, and with whitespace
-after the `}}%%` the whole text stays as written. The title of a Venn diagram
-and an ishikawa literal print the text as in the first form whether or not
-whitespace follows.
+A diagram that
+[can set `white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same):
+the title of a user journey (`title A  b  %%{z}%%`), the title of a Gantt chart,
+and an ishikawa literal. A directive between the words: the title of a Gantt
+chart, a user journey, a timeline, and a sequence diagram. A U+2028 or U+2029 in
+the text: every line named here but the ishikawa literal. In the title of a
+sequence diagram, a directive that precedes the text is in the text, since
+mermaid.js reads that title from the keyword on, and the text after it does not
+stay as written by itself: `title %%{x}%%  A  b  %%{z}%%` is printed
+`title %%{x}%%A  b  %%{z}%%`, and where whitespace follows the last directive,
+the runs of spaces and tabs before it are printed as one space too,
+`title %%{x}%%  A  b  %%{z}%%  ` being printed `title %%{x}%%A b %%{z}%%`. A
+directive that holds a line break and ends the text is part of the text only
+where whitespace follows it, and keeps the text as written only then:
+`title A  b  %%{init: {`, a line break, and `}}%%` is printed
+`title A b %%{init: {`, a line break, and `}}%%`, and with whitespace after the
+`}}%%` the whole text stays as written. The title of a Venn diagram and an
+ishikawa literal print the text as in the first form whether or not whitespace
+follows.
 
 [fixture: gantt/titles-and-sections/title-angle-text-gap-kept] [fixture:
 gantt/titles-and-sections/title-angle-text-blanks-gap-one-space] [fixture:
@@ -3237,14 +3239,15 @@ were the same in 162 drawings and the SVG in 14, and mermaid.js stopped with an
 error, before and after, in the other 34. Where the CSS of the chart keeps
 whitespace, the figure differs: with
 `%%{init: {"themeCSS": ".taskText{white-space:pre}"}}%%` the pixels of the two
-texts differ. So the printer leaves the colons of a chart that holds
-`white-space` as written, as it leaves the runs of whitespace in the other texts
-(see
+texts differ. So the printer leaves the colons of a chart that
+[can set `white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+as written, as it leaves the runs of whitespace in the other texts (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: gantt/task-data/colon-column-new-longest-name] [fixture:
 gantt/task-data/description-padding-tightened] [fixture:
-gantt/task-data/colon-column-white-space-kept]
+gantt/task-data/colon-column-white-space-kept] [fixture:
+gantt/task-data/colon-touching-name-escaped-white-space-kept]
 
 In the title of a Gantt chart, a user journey, and a timeline, the directives
 between the keyword and the text are printed touching each other and the text,
@@ -3639,17 +3642,18 @@ and `quadrant-1 a    b` is printed `quadrant-1 a b`. The texts are the `title`
 and the `accDescr` of every diagram type, and the texts that these diagram types
 draw without the runs: the labels of the groups and services and the icon texts
 of an architecture diagram, the labels of a quadrant chart and a radar chart,
-the labels of a block diagram whose text does not name `htmlLabels`, the class
-names of a block diagram, the titles of the flows of an agentflow diagram with
-the exceptions below, the types of the attributes of an ER diagram, the class
-lists of a requirement diagram, the texts of a sequence diagram (the messages,
-notes, blocks, boxes, and descriptions after `as`), the labels, technologies,
-types, and descriptions among the arguments of a C4 diagram, the literals of a
-Cynefin diagram and an ishikawa diagram, the labels of the single bits of a
-packet diagram, the labels of the `set` and `union` statements of a Venn
-diagram, the links of a Wardley map, the names of a treemap, and the strings and
-special sequences of a railroad diagram. A string of spaces and tabs only is a
-string like any other: `["   "]` is printed `[" "]`.
+the shape labels of a block diagram that cannot name `htmlLabels` as defined
+below, the class names of a block diagram, the titles of the flows of an
+agentflow diagram with the exceptions below, the types of the attributes of an
+ER diagram, the class lists of a requirement diagram, the texts of a sequence
+diagram (the messages, notes, blocks, boxes, and descriptions after `as`), the
+labels, technologies, types, and descriptions among the arguments of a C4
+diagram, the literals of a Cynefin diagram and an ishikawa diagram, the labels
+of the single bits of a packet diagram, the labels of the `set` and `union`
+statements of a Venn diagram, the links of a Wardley map, the names of a
+treemap, and the strings and special sequences of a railroad diagram. A string
+of spaces and tabs only is a string like any other: `["   "]` is printed
+`[" "]`.
 
 [fixture: pie/title/title-inner-text] [fixture:
 railroad/quotes/ir-string-runs-collapsed] [fixture:
@@ -3700,13 +3704,26 @@ These stay as written:
   [fixture: pie/directives-and-semicolons/global-value]
 
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
-  (`<pre>`), and every text of a diagram that holds `white-space` anywhere, also
-  when a directive or a `;` that the line rule ignores splits the word, which a
-  `style` or a `classDef` can use to keep the runs of a label.
+  (`<pre>`), and every text of a diagram that can set `white-space`. A diagram
+  can set `white-space` when it holds the word anywhere, also when a directive
+  or a `;` that the line rule ignores splits it, which a `style` or a `classDef`
+  can use to keep the runs of a label; when a line that names `style` or
+  `classDef` holds a `\`, with which CSS can write any character of the word
+  (`white\-space`); or when its frontmatter or a directive holds a `\`.
+  mermaid.js reads the frontmatter as YAML and a directive as JSON, where a `\`
+  can write any character of a key or a value (`"white\u002dspace"`), so their
+  text does not show what they set. A `\` before a quotation mark writes the
+  mark alone and does not count.
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept] [fixture:
   pie/title/white-space-property-kept] [fixture:
   flowchart/label-inner-whitespace/white-space-split-by-ignored-semicolon-kept]
+  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-frontmatter-runs-kept] [fixture:
+  block/shapes/escaped-classdef-runs-kept] [fixture:
+  block/shapes/escaped-style-runs-kept] [fixture:
+  block/shapes/quote-only-escape-runs-collapsed] [fixture:
+  block/shapes/label-backslash-runs-collapsed]
 
 - The labels that mermaid.js draws as HTML: the nodes and the edges of a
   flowchart and an agentflow diagram, the descriptions, transitions, and notes
@@ -3742,7 +3759,7 @@ These stay as written:
   visibility mark of a member is printed as one space: no version that counts
   draws the run after the mark of a method, and the one after the mark of an
   attribute only 10.9.8 with `flowchart.htmlLabels: false`, so a diagram that
-  names `htmlLabels` keeps that one.
+  can name `htmlLabels` as defined below keeps that one.
 
   [fixture: class/member-lines/long-attribute-runs-kept] [fixture:
   class/member-lines/long-method-runs-kept] [fixture:
@@ -3750,7 +3767,13 @@ These stay as written:
   requirement/fields/long-element-type-runs-kept] [fixture:
   requirement/fields/string-value-end-runs-kept] [fixture:
   class/member-lines/visibility-tab-kept] [fixture:
-  class/member-lines/html-labels-mark-run-attribute-kept]
+  class/member-lines/html-labels-mark-run-attribute-kept] [fixture:
+  class/member-lines/name-tabs-kept] [fixture:
+  requirement/fields/string-value-end-tabs-kept] [fixture:
+  class/member-lines/html-labels-mixed-mark-gap-kept] [fixture:
+  class/member-lines/html-labels-comment-mark-gap-kept] [fixture:
+  class/member-lines/uppercase-html-labels-mark-gap-collapsed] [fixture:
+  class/member-lines/escaped-html-labels-mark-gap-kept]
 
 - The runs between the words of the titles of flowchart subgraphs, including a
   name that becomes the title. Some versions that count draw them once the title
@@ -3761,7 +3784,9 @@ These stay as written:
   with no setting and the dagre layout. A run at an end of a title, which every
   version that counts draws the same as one space, also with that setting, is
   printed as one space; a markdown title, the title of a subgraph with a data
-  block, and every title of a diagram that names `swimlane` stay as written.
+  block, and every title of a diagram that names `swimlane` or
+  [can set `white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+  stay as written.
 
   [fixture: flowchart/subgraph-header/long-title-with-member-runs-kept]
   [fixture: flowchart/subgraph-header/long-empty-title-runs-kept] [fixture:
@@ -3777,16 +3802,35 @@ These stay as written:
   flowchart/subgraph-header/collapsed-markdown-name-title-runs-kept] [fixture:
   flowchart/subgraph-header/collapsed-spaced-name-title-runs-kept] [fixture:
   flowchart/subgraph-header/collapsed-generated-id-title-runs-kept] [fixture:
-  flowchart/subgraph-header/long-markdown-title-runs-kept]
+  flowchart/subgraph-header/long-markdown-title-runs-kept] [fixture:
+  flowchart/subgraph-header/markdown-title-end-runs-kept] [fixture:
+  flowchart/subgraph-header/data-block-title-end-runs-kept] [fixture:
+  flowchart/subgraph-header/swimlane-title-end-runs-kept]
 
-- The runs between the words of the shape labels of a block diagram whose text
-  names `htmlLabels` anywhere, with an exact, case-sensitive match because
-  mermaid.js reads the key case-sensitively. With `flowchart.htmlLabels: false`,
+- The runs between the words of the shape labels of a block diagram that can
+  name `htmlLabels`. A diagram can name `htmlLabels` when its text holds the key
+  anywhere, in this case only, which is the one mermaid.js reads, or when its
+  frontmatter or a directive holds a `\` that can write it
+  (`"html\u004cabels"`), as defined above. With `flowchart.htmlLabels: false`,
   10.9.8 and 11.7.0 draw them in short and long labels, also inside a composite
   block. The setting was drawn in `%%{init: ...}%%`, in `%%{initialize: ...}%%`,
   and in the frontmatter `config:`; the top-level `htmlLabels: false` changed no
-  result. A run at an end of such a label, which none of them draws, is printed
-  as one space. A setting outside the diagram text is not read.
+  result. A run at an end of such a label stays as written in a diagram that
+  [can set `white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
+  Otherwise it is printed as one space: none of the versions that count draws
+  the run there.
+
+  [fixture: block/shapes/html-labels-label-tabs] [fixture:
+  block/shapes/html-labels-long-label-runs-kept] [fixture:
+  block/shapes/html-labels-composite-label-runs-kept] [fixture:
+  block/shapes/html-labels-initialize-runs-kept] [fixture:
+  block/shapes/html-labels-comment-runs-kept] [fixture:
+  block/shapes/escaped-html-labels-directive-runs-kept] [fixture:
+  block/shapes/escaped-html-labels-frontmatter-runs-kept] [fixture:
+  block/shapes/uppercase-html-labels-runs-collapsed] [fixture:
+  block/shapes/escaped-frontmatter-runs-kept]
+
+  A setting outside the diagram text is not read.
 
   [fixture: block/shapes/html-labels-directive-runs-kept] [fixture:
   block/shapes/html-labels-frontmatter-runs-kept] [fixture:
@@ -3812,13 +3856,20 @@ These stay as written:
   with the width). A long title of each of these three kinds was drawn otherwise
   with a run than with one space by 12.0.0 and 12.3.0. A title of any other kind
   was drawn the same with and without the runs, short and long, with no setting
-  and with `flowchart.htmlLabels: false`, so it is printed with one space. A
-  data block is not read for its keys: any block written for the id of the flow
-  keeps its title. The id of a flow named by a string is the text between the
-  quotes, without the whitespace at its ends, and for a markdown string the text
-  between its backquotes. A block written for a generated id like `subGraph0`
-  also keeps the title, and a diagram that names `swimlane` anywhere keeps every
-  title. A setting of the host of mermaid.js, outside the text, is not read.
+  and with `flowchart.htmlLabels: false`, so it is printed with one space,
+  except in a diagram that
+  [can set `white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+  where it stays as written.
+
+  [fixture: agentflow/containers/escaped-swimlane-title-runs-kept]
+
+  A data block is not read for its keys: any block written for the id of the
+  flow keeps its title. The id of a flow named by a string is the text between
+  the quotes, without the whitespace at its ends, and for a markdown string the
+  text between its backquotes. A block written for a generated id like
+  `subGraph0` also keeps the title, and a diagram that names `swimlane` anywhere
+  keeps every title. A setting of the host of mermaid.js, outside the text, is
+  not read.
 
   [fixture: agentflow/containers/flow-title-runs-collapsed] [fixture:
   agentflow/containers/flow-title-collapsed-runs-kept] [fixture:
@@ -7094,8 +7145,10 @@ runs: the versions that count draw them the same with and without quotes, with
 spaces or tabs, in short and long texts, with and without
 `flowchart.htmlLabels: false`. So `text: "a b"` of a requirement diagram with a
 tab between the letters is printed `text: a b` with the tab. A text in a diagram
-that holds `white-space` is judged as it is written, and keeps its quotes when
-it has a tab and no pair of marks, such as brackets, stands round it (see
+that
+[can set `white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+is judged as it is written, and keeps its quotes when it has a tab and no pair
+of marks, such as brackets, stands round it (see
 [A spelling](./printed-form.md#3-a-spelling), which gives the reason).
 
 [fixture: requirement/fields/string-values-tabs-kept] [fixture:
@@ -7106,7 +7159,11 @@ flowchart/quotes/subgraph-names-tabs-kept-with-white-space] [fixture:
 architecture/quotes/labels-with-runs-without-quotes] [fixture:
 flowchart/quotes/subgraph-names-with-runs-without-quotes] [fixture:
 flowchart/quotes/subgraph-names-with-runs-in-swimlane-kept] [fixture:
-flowchart/quotes/subgraph-names-with-runs-and-data-block-kept]
+flowchart/quotes/subgraph-names-with-runs-and-data-block-kept] [fixture:
+requirement/fields/string-value-tabs-escaped-white-space-kept] [fixture:
+flowchart/quotes/bracketed-title-tab-quotes-dropped] [fixture:
+flowchart/quotes/bracketed-title-tab-white-space-quotes-kept] [fixture:
+flowchart/quotes/bracketed-title-tab-data-block-quotes-kept]
 
 A string that a `#` or a `%` follows keeps its quotes in every diagram type,
 where what follows is the first character after the spaces, tabs, and directives

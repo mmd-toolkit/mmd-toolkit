@@ -445,12 +445,14 @@ A run of spaces and tabs in the text of a message, a note, a block, a `box`, and
 a description after `as` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while the whitespace in the JSON of `links` and `properties` is part of the
-value, and is kept. A text with a `<` or a diagram that holds `white-space`
+value, and is kept. A text with a `<` or a diagram that
+[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 stays as written there too.
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/values-of-other-statements-runs-collapsed] [fixture:
-whitespace-between-tokens/html-tag-runs-kept]
+whitespace-between-tokens/html-tag-runs-kept] [fixture:
+whitespace-between-tokens/escaped-theme-css-runs-kept]
 
 The text of a `box` is kept as a whole: when its first word is no colour,
 mermaid.js takes the whole text as the name of the box.
