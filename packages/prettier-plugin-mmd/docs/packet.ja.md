@@ -322,9 +322,9 @@ packet
 空白とタブの連なりを書かれたまま残します。
 両端が同じ範囲は位置 1 つで印字し、
 そのラベルも位置 1 つのラベルとして印字します。
-ただし、両端の間に空白と `-` 以外があるときは、
-その範囲を書かれたまま残し、ラベルも書かれたまま残します
-（[Block forms and order](#block-forms-and-order) を参照）。
+ただし、両端の間に空白と `-` 以外があるときは、その範囲を書かれたまま残し、
+ラベルも書かれたまま残します（[Block forms and order](#block-forms-and-order)
+を参照）。
 
 [fixture: packet/label-content/range-label-runs-kept]
 [fixture: packet/label-content/range-label-tabs-kept]
