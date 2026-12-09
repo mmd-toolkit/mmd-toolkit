@@ -19,24 +19,26 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
    fixture differently with no test failing. The script reads both texts of
    every fixture with the pinned mermaid.js, draws nothing, and lists the
    fixtures that it reads differently, in two tables:
-   - The Db differs, and the kinds of exception that `dbForFormattingComparison`
-     (`tests/db-comparison.ts`) applies make it the same: the table names the
-     kinds. These are the exceptions that
+   - The first table: the Db differs, and the kinds of exception that
+     `dbForFormattingComparison` (`tests/db-comparison.ts`) applies make it the
+     same, with the kinds named. These are the exceptions that
      [The check, and formatting that changes the Db](../../../../packages/prettier-plugin-mmd/docs/printed-form.md#the-check-and-formatting-that-changes-the-db)
      says to check again by drawing, and the kinds say which.
-   - The Db differs and no kind makes it the same, or only one of the two texts
-     is accepted, or the diagram type differs: the first case of step 4, except
-     a written text that the new mermaid.js rejects and the old one accepted,
-     which is the second. A fixture whose written text mermaid.js rejects and
-     whose printed text it accepts is listed too, since the formatter prints
-     some rejected texts in a form that mermaid.js accepts. A pair that is on
-     the output kept in step 1 as well is not new.
-   - A text of a fixture has no Db summary (`no Db summary`): mermaid.js
-     accepted both texts and one gave no summary, so there is nothing to
-     compare. Draw the pair as step 7 says. The comparison itself failed
-     (`the comparison failed`, with its message): the script or
-     `tests/db-comparison.ts` has a defect, which is fixed before the list is
-     read.
+   - The second table, with a group for each of these:
+     - The Db differs and no kind makes it the same, or only one of the two
+       texts is accepted, or the diagram type differs: the first case of step 4,
+       except a written text that the new mermaid.js rejects and the old one
+       accepted, which is the second. A fixture whose written text mermaid.js
+       rejects and whose printed text it accepts is listed too, since the
+       formatter prints some rejected texts in a form that mermaid.js accepts.
+     - A text of a fixture has no Db summary (`no Db summary`): mermaid.js
+       accepted both texts and one gave no summary, so there is nothing to
+       compare. Draw the pair as step 7 says.
+     - The comparison itself failed (`the comparison failed`, with its message):
+       the script or `tests/db-comparison.ts` has a defect, which is fixed
+       before the list is read.
+
+   A pair that is on the output kept in step 1 as well is not new.
 
    The script does not find a pair that is read alike and drawn differently,
    since it draws nothing. It does not find a text that is in no fixture file

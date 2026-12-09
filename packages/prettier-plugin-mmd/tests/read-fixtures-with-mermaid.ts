@@ -11,7 +11,9 @@
  * before and after formatting and is made the same by the functions of the
  * kinds of exception of `db-comparison.ts` (docs/printed-form.md, The check,
  * and formatting that changes the Db), each with the kinds. The second holds
- * the fixtures that no kind explains and those whose acceptance differs.
+ * the fixtures that no kind makes the same, those that mermaid.js accepts in
+ * one form and rejects in the other, those of another diagram type, those with
+ * no Db summary, and those whose comparison failed.
  *
  * Run it with
  * `pnpm --filter prettier-plugin-mmd run test:read-with-mermaid`.
@@ -109,4 +111,4 @@ process.stdout.write(
     `${Math.round((Date.now() - started) / 1000)} s\n`,
 )
 writeGroups("Explained by a kind of exception", explained)
-writeGroups("Not explained, or accepted differently", unexplained)
+writeGroups("Not explained, accepted differently, or not compared", unexplained)
