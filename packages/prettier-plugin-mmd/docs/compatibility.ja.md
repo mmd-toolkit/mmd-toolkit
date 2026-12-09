@@ -3730,8 +3730,9 @@ architecture 図のグループとサービスのラベルとアイコンのテ�
 ER 図の属性の型、requirement 図のクラスの並び、
 sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
 C4 図の引数のうち label、technology、type、description、
-Cynefin 図と ishikawa 図のリテラル、packet 図の 1 ビットのラベル、
-Venn 図の `set` と `union` のラベル、Wardley マップのリンク、treemap の名前、
+Cynefin 図と ishikawa 図のリテラル、packet 図の、
+位置を 1 つだけ書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
+Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
 `["   "]` は `[" "]` と印字します。
@@ -3749,6 +3750,10 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: treemap/names/whitespace]
 [fixture: c4/argument-forms/text-places-element-runs-collapsed]
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
+[fixture: packet/label-content/label-padding]
+[fixture: packet/label-content/range-label-runs-kept]
+[fixture: packet/label-content/count-label-runs-kept]
+[fixture: packet/label-content/count-one-label-runs-kept]
 
 次のものは、書かれたまま残します。
 

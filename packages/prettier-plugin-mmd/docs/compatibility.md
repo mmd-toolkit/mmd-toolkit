@@ -3649,11 +3649,11 @@ ER diagram, the class lists of a requirement diagram, the texts of a sequence
 diagram (the messages, notes, blocks, boxes, and descriptions after `as`), the
 labels, technologies, types, and descriptions among the arguments of a C4
 diagram, the literals of a Cynefin diagram and an ishikawa diagram, the labels
-of the single bits of a packet diagram, the labels of the `set` and `union`
-statements of a Venn diagram, the links of a Wardley map, the names of a
-treemap, and the strings and special sequences of a railroad diagram. A string
-of spaces and tabs only is a string like any other: `["   "]` is printed
-`[" "]`.
+of the fields of a packet diagram that are written with a single position, the
+labels of the `set` and `union` statements of a Venn diagram, the links of a
+Wardley map, the names of a treemap, and the strings and special sequences of a
+railroad diagram. A string of spaces and tabs only is a string like any other:
+`["   "]` is printed `[" "]`.
 
 [fixture: pie/title/title-inner-text] [fixture:
 railroad/quotes/ir-string-runs-collapsed] [fixture:
@@ -3666,7 +3666,11 @@ radar/quotes/padding-label] [fixture: railroad/quotes/ebnf-empty-and-text]
 [fixture: radar/quotes/whitespace-only-labels] [fixture:
 treemap/names/whitespace] [fixture:
 c4/argument-forms/text-places-element-runs-collapsed] [fixture:
-flowchart/accessibility-lines/swimlane-description-runs-collapsed]
+flowchart/accessibility-lines/swimlane-description-runs-collapsed] [fixture:
+packet/label-content/label-padding] [fixture:
+packet/label-content/range-label-runs-kept] [fixture:
+packet/label-content/count-label-runs-kept] [fixture:
+packet/label-content/count-one-label-runs-kept]
 
 These stay as written:
 
