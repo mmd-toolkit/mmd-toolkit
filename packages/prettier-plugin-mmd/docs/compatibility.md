@@ -5357,20 +5357,6 @@ block/styles/class-names-without-space-kept] [fixture:
 state/whitespace-between-tokens/comma-lists-without-space-kept] [fixture:
 gantt/click-statements/ids-touch-commas]
 
-A row of a sankey diagram stays without the space as well, though mermaid.js
-reads `a, b, 1` as `a,b,1`. The rows are CSV: the documentation of mermaid.js
-says that the diagram
-[implements the CSV standard](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sankey.md#L97),
-and RFC 4180 (section 2, item 4) counts the spaces beside a comma as part of the
-field. A comma between such fields is not a mark beside which Prettier prints a
-space, since Prettier formats no language with rows of this kind, and no other
-diagram type has one. A space would also be possible only in some rows:
-`a, "b c", 1` is rejected by the 14 versions that have sankey, since mermaid.js
-rejects a space before a quote.
-
-[fixture: sankey/commas/spaces-around-commas-dropped] [fixture:
-sankey/commas/quoted-fields-touch-commas]
-
 ## Spellings that are drawn the same
 
 mermaid.js reads some different spellings of a token as the same token and draws
