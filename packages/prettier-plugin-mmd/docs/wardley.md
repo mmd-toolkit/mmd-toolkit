@@ -255,11 +255,14 @@ there.
 wardley/gram-reference-same-whitespace]
 
 Collapsing the whitespace of a name changes the drawing in every version that
-counts where another name differs from it by a run. Two components, two anchors,
-or two components of a pipeline whose names differ by a run are drawn as two
-where the runs stay and as one where they become alike, and a link or an
-`evolve` statement whose name differs by a run from the id of its component is
-drawn without its line, which it has once the runs become alike (see
+counts where the name of a component, an anchor, or a component of a pipeline
+differs from another name of its kind only in the spaces and tabs between its
+words, and where the name in a link or an `evolve` statement differs from the id
+of its component only in the spaces and tabs between its words. Two components,
+two anchors, or two components of a pipeline whose names differ so are drawn as
+two where the whitespace stays and as one where it becomes alike, and a link or
+an `evolve` statement whose name differs so is drawn without its line, which it
+has once the whitespace becomes alike (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The names of an accelerator, a deaccelerator, and a stage of an evolution stay
 as written; string contents stay as written.
@@ -271,7 +274,22 @@ wardley/names-and-quotes/pipeline-components-differing-by-a-run] [fixture:
 wardley/names-and-quotes/evolve-name-differing-by-a-run] [fixture:
 wardley/names-and-quotes/link-source-differing-by-a-run] [fixture:
 wardley/names-and-quotes/link-target-differing-by-a-run] [fixture:
-wardley/names-and-quotes/stage-names-with-runs-kept]
+wardley/names-and-quotes/stage-names-with-runs-kept] [fixture:
+wardley/names-and-quotes/components-and-anchors-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/link-and-evolve-names-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/component-names-in-quotes-differing-by-a-run] [fixture:
+wardley/names-and-quotes/link-names-in-quotes-differing-by-a-run] [fixture:
+wardley/names-and-quotes/evolve-name-in-quotes-differing-by-a-run] [fixture:
+wardley/names-and-quotes/stage-first-name-with-a-run-kept] [fixture:
+wardley/names-and-quotes/names-differing-by-a-run-beside-directives] [fixture:
+wardley/names-and-quotes/names-differing-by-a-run-beside-a-comment-and-empty-lines]
+[fixture:
+wardley/names-and-quotes/names-differing-by-a-run-at-the-end-of-the-text]
+[fixture: wardley/names-and-quotes/link-name-differing-by-a-run-with-a-label]
+[test: a Wardley map with names that differ by a run and a comment that ends
+with U+2028] [test: a Wardley map with names that differ by a run and a comment
+that ends with U+2029]
 
 [fixture: wardley/names-and-quotes/name-parenthesis-ampersand]
 

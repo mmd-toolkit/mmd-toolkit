@@ -358,6 +358,17 @@ Contents:
   whitespace, in each layout, and with the header `flowchart-elk` of 10.9.8 only
   the id differs) with no row of the table of records, where the section that it
   cites describes layouts only.
+- A sentence that keeps a treeView bare name `A   B` for "some of the versions
+  that count" and links to the table of kept forms, where no row holds that
+  input; the pair is drawn in the table of records (11.14.0 rejects both, the
+  others draw them differently). A sentence links to the table that holds the
+  row of its input.
+- Six fixtures for a sentence about the names of a Wardley map that held only
+  runs of spaces in bare names, and in quotes only for anchors and for the
+  components of a pipeline: no tab in place of a space, no quoted component,
+  link name, or `evolve` name, no first name of an evolution, and none for a
+  directive, a `;`, a comment line, an empty line, U+2028, U+2029, or the last
+  line without a line break at the places of the sentence.
 - `[test: …]` citations in a Japanese document only, for tests that do not exist
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English

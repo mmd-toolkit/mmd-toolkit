@@ -1855,7 +1855,7 @@ name's final slash selects a directory, so dropping it selects a file. Under
 the end of a bare name's line are removed, where mermaid.js already trims them
 without changing the figure. For a bare name, `A   B` stays instead of `A B`,
 since some of the versions that count draw the two forms differently (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
