@@ -32,20 +32,79 @@ import {
   textSlots,
 } from "./text-slots.ts"
 
-const holdsProperty = new WeakMap<Source, boolean>()
-
-/** Whether the text of the diagram holds `white-space`, in any case. */
-export function holdsWhiteSpaceProperty(source: Source): boolean {
-  let holds = holdsProperty.get(source)
-  if (holds === undefined) {
-    holds =
-      source.text.toLowerCase().includes("white-space") ||
-      textRead(source, 0, source.text.length)
-        .toLowerCase()
-        .includes("white-space")
-    holdsProperty.set(source, holds)
+/**
+ * Whether the text holds a `\` that can write another character. A `\` before a
+ * quotation mark writes the mark alone, in JSON, in YAML, and in CSS.
+ */
+function holdsEscape(text: string): boolean {
+  for (
+    let index = text.indexOf("\\");
+    index !== -1;
+    index = text.indexOf("\\", index + 1)
+  ) {
+    const next = text[index + 1]
+    if (next !== '"' && next !== "'") return true
   }
-  return holds
+  return false
+}
+
+/**
+ * Whether the frontmatter or a directive holds an escape. mermaid.js reads them
+ * as YAML and JSON, so it can read there a key or a value that the text of the
+ * diagram does not spell (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same).
+ */
+function holdsEscapeInSettings(source: Source): boolean {
+  const { frontmatter, directives } = source.root
+  return (
+    (frontmatter !== null && holdsEscape(frontmatter.value)) ||
+    directives.some((directive) => holdsEscape(directive.value))
+  )
+}
+
+const htmlLabelsBySource = new WeakMap<Source, boolean>()
+
+/**
+ * Whether mermaid.js can read `htmlLabels`, a key that it reads in this case
+ * only, from the diagram.
+ */
+export function canNameHtmlLabels(source: Source): boolean {
+  let can = htmlLabelsBySource.get(source)
+  if (can === undefined) {
+    can = source.text.includes("htmlLabels") || holdsEscapeInSettings(source)
+    htmlLabelsBySource.set(source, can)
+  }
+  return can
+}
+
+const whiteSpaceBySource = new WeakMap<Source, boolean>()
+
+/**
+ * Whether the diagram can give a text the CSS property `white-space`: the word
+ * stands in its text, in any case, also as mermaid.js reads the text, or an
+ * escape can write it, in the settings or in a line of a `style` or a
+ * `classDef`.
+ */
+export function canSetWhiteSpace(source: Source): boolean {
+  let can = whiteSpaceBySource.get(source)
+  if (can === undefined) {
+    const read = textRead(source, 0, source.text.length)
+    can =
+      source.text.toLowerCase().includes("white-space") ||
+      read.toLowerCase().includes("white-space") ||
+      holdsEscapeInSettings(source) ||
+      read.split("\n").some(isStyleLineWithEscape)
+    whiteSpaceBySource.set(source, can)
+  }
+  return can
+}
+
+/** Whether the line names a `style` or a `classDef` and holds an escape. */
+function isStyleLineWithEscape(line: string): boolean {
+  const lower = line.toLowerCase()
+  return (
+    (lower.includes("style") || lower.includes("classdef")) && holdsEscape(line)
+  )
 }
 
 /**
@@ -180,7 +239,7 @@ function collapseEndRuns(text: string): string {
  * or the atom itself where it has none, or where the text is nothing but
  * spaces and tabs, or where the text stays as written (see
  * `staysAsWritten`), which a style that keeps the runs of a label can need
- * for every text of a diagram that holds `white-space`. An atom that has a
+ * for every text of a diagram that can set `white-space`. An atom that has a
  * planned layout keeps it, with the runs of its text printed as one space.
  * `label` tells that the atom is the label of a group, a service, or an edge of
  * an architecture diagram, with its brackets, whose words are drawn one by one
@@ -217,7 +276,7 @@ export function collapsedRunsAtom(
  * Whether the text at `[start, end)` stays as written: it holds a comment, a
  * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or U+2029, which are characters of the
  * text and mark where a rule of mermaid.js reads the line, or a `<`, which may
- * start an HTML tag that keeps the whitespace (`<pre>`), or the diagram holds
+ * start an HTML tag that keeps the whitespace (`<pre>`), or the diagram can set
  * `white-space`.
  */
 export function staysAsWritten(
@@ -228,7 +287,7 @@ export function staysAsWritten(
   const text = source.text.slice(start, end)
   return (
     text.includes("<") ||
-    holdsWhiteSpaceProperty(source) ||
+    canSetWhiteSpace(source) ||
     holdsRemoved(source, start, end) ||
     [...text].some(
       (character) =>
@@ -412,7 +471,9 @@ const subgraphFactsOfSource = new WeakMap<Source, SubgraphFacts>()
  * holds whitespace `subGraph0`, `subGraph1`, and so on), and a diagram that
  * names `swimlane`, which is the header of a swimlane diagram and the value of
  * the `layout` setting that draws the lanes of any flowchart; a setting can be
- * written in the frontmatter and in a directive.
+ * written in the frontmatter and in a directive. A setting that writes the value
+ * with an escape needs no check here: such a diagram keeps every text (see
+ * `canSetWhiteSpace`).
  */
 function findSubgraphFacts(source: Source): SubgraphFacts {
   let facts = subgraphFactsOfSource.get(source)
@@ -513,11 +574,11 @@ function subgraphId(
 
 /**
  * The fields of `node` whose runs are all printed as one space, and those of
- * which only the runs at the ends are. A diagram that names `htmlLabels`, a key
- * that mermaid.js reads in this case only, can make it draw the runs between the
- * words of a block label and the whitespace after the visibility mark of a class
- * attribute (docs/compatibility.md, Runs of whitespace in a text that are drawn
- * the same).
+ * which only the runs at the ends are. A diagram that can name `htmlLabels` can
+ * make mermaid.js draw the runs between the words of a block label and the
+ * whitespace after the visibility mark of a class attribute
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
  */
 function findSlots(
   source: Source,
@@ -525,7 +586,7 @@ function findSlots(
 ): { all: readonly string[]; ends: readonly string[] } {
   const all = textSlots[node.type] ?? []
   const ends = endTextSlots[node.type] ?? []
-  if (!source.text.includes("htmlLabels")) return { all, ends }
+  if (!canNameHtmlLabels(source)) return { all, ends }
   if (node.type === "BlockShape") return { all: [], ends: all }
   if (node.type === "ClassAttribute") return { all, ends: [] }
   return { all, ends }

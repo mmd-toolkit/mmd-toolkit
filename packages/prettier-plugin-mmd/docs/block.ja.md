@@ -592,22 +592,39 @@ mermaid.js は向きの後の空白と、
 
 ラベルは文字列で、文法の引用符の間にあり、
 中の改行を含めて書かれたまま印字しますが、中の空白とタブの連なりは、
-図のテキストのどこかに、大文字小文字も一致するキー `htmlLabels` がない限り、
-空白 1 つにして印字します。
-`htmlLabels` があれば、語の間の連なりは書かれたまま残します。
+図が
+[`htmlLabels`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を名指しえず、
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を設定しえない限り、空白 1 つにして印字します。
 `flowchart.htmlLabels: false` では、
 対象にする版の mermaid.js の一部が連なりを描くので、
-空白 1 つにすると図が変わるためです。
-ラベルの端の連なりは、どの版も描かないので、そこでも空白 1 つにして印字します。
+空白 1 つにすると図が変わります。
 
 [fixture: shapes/label-runs-collapsed]
 [fixture: shapes/html-labels-directive-runs-kept]
 [fixture: shapes/html-labels-frontmatter-runs-kept]
-[fixture: shapes/html-labels-label-end-runs-collapsed]
+[fixture: shapes/html-labels-long-label-runs-kept]
+[fixture: shapes/html-labels-composite-label-runs-kept]
+[fixture: shapes/html-labels-initialize-runs-kept]
+[fixture: shapes/html-labels-comment-runs-kept]
+[fixture: shapes/escaped-html-labels-directive-runs-kept]
+[fixture: shapes/escaped-html-labels-frontmatter-runs-kept]
+[fixture: shapes/uppercase-html-labels-runs-collapsed]
+[fixture: shapes/quote-only-escape-runs-collapsed]
+[fixture: shapes/label-backslash-runs-collapsed]
 
-詳しくは
-[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を参照してください。
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を設定しうる図では、ラベルの端の連なりも書かれたまま残します。
+それ以外では、対象にするどの版も端の連なりを描かないので、
+空白 1 つで印字します。
+
+[fixture: shapes/html-labels-label-end-runs-collapsed]
+[fixture: shapes/html-labels-label-tabs]
+[fixture: shapes/escaped-frontmatter-runs-kept]
+[fixture: shapes/escaped-classdef-runs-kept]
+[fixture: shapes/escaped-style-runs-kept]
+
 引用符の中の改行は、語の間の空白ではなくラベルの文字です。
 `a` と `b` の間に改行を書いたラベルは、Db で `a b` のラベルと違います。
 固定した版は、前者を 2 行に、後者を 1 行に描きます。

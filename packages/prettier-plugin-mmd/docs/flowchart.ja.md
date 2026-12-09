@@ -1006,8 +1006,9 @@ subgraph のタイトルと、タイトルになる名前は、
 データブロックがある subgraph（文字列で名前を書く subgraph の id は、
 引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
-`subgraph "S"` と `subgraph " S "` の id は `S`）、`swimlane` を書く図では、
-書かれたまま残します。
+`subgraph "S"` と `subgraph " S "` の id は `S`）、`swimlane` を書く図や、
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を設定しうる図では、書かれたまま残します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: subgraph-header/long-title-with-member-runs-kept]
@@ -1023,6 +1024,9 @@ Markdown 文字列ではバッククォートの間の文字です。
 [fixture: subgraph-header/collapsed-generated-id-title-runs-kept]
 [fixture: subgraph-header/swimlane-title-runs-kept]
 [fixture: subgraph-header/layout-swimlane-title-runs-kept]
+[fixture: subgraph-header/markdown-title-end-runs-kept]
+[fixture: subgraph-header/data-block-title-end-runs-kept]
+[fixture: subgraph-header/swimlane-title-end-runs-kept]
 
 `style`・`classDef`・`linkStyle` の文では、
 各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
@@ -4255,8 +4259,9 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 ここでは空白 1 つとして数え、書かれたまま残します。
 `subgraph "a  b"` は `subgraph a  b` と印字します。
 対象にする版の mermaid.js は、どちらの形も同じに描きます。
-題の連なりを書かれたままのテキストとして丸ごと残す場合（`swimlane` か
-`white-space` を書く図と、データブロックがある subgraph）は、
+題の連なりを書かれたままのテキストとして丸ごと残す場合（`swimlane` を書く図、
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を設定しうる図、データブロックがある subgraph）は、
 そのような連なりのある名前と、タブのある角括弧の題は引用符を保ちます。
 
 [fixture: quotes/subgraph-names-with-runs-without-quotes]
@@ -4264,6 +4269,9 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 [fixture: quotes/subgraph-names-with-runs-in-swimlane-kept]
 [fixture: quotes/subgraph-names-tabs-kept-with-white-space]
 [fixture: quotes/subgraph-names-with-runs-and-data-block-kept]
+[fixture: quotes/bracketed-title-tab-quotes-dropped]
+[fixture: quotes/bracketed-title-tab-white-space-quotes-kept]
+[fixture: quotes/bracketed-title-tab-data-block-quotes-kept]
 
 flowchart の名前 `"-a"` と `"direction"`、
 swimlane 図の名前 `"-S"` と `"direction"` は、
