@@ -2243,8 +2243,9 @@ the formatter keeps the character (see
 With a directive, for an entity with attributes, the SVG that mermaid.js draws
 holds the character in the style attribute of groups around the entity box, and
 the SVG of the text without it does not (`style A fill:red`, a U+2028, and
-`%%{x}%%`). With a comment and a statement on the next line, mermaid.js removes
-the comment with its line break and reads the statement as part of the style
+`%%{x}%%`). For an entity without attributes, those two texts draw the same SVG.
+With a comment and a statement on the next line, mermaid.js removes the comment
+with its line break and reads the statement as part of the style
 (`style A fill:red`, a U+2028, `%% d`, a line break, and `B` draw no entity
 `B`), so the text without the character, with the comment on a line of its own,
 is drawn differently (see
