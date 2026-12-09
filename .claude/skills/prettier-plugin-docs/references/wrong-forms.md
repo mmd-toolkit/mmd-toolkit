@@ -382,6 +382,19 @@ Contents:
   sheet, and the rule was not in it. The control has the same value without the
   part in question, or the style text of the SVG is read. Only `themeCSS`
   carries a selector in the drawings that were made.
+- A kept text drawn against a control that is the kept text itself. For the
+  mindmap `:::cls   %% x`, `:::c  %%{init: {}}%%  d`, `:::cls   ;`, and the
+  block and requirement classes with a directive inside, the "collapsed" text
+  was the printed text, which keeps the runs, so written and "collapsed" were
+  drawn the same and showed nothing. The control is the text with the runs the
+  sentence keeps collapsed (`:::cls %% x`, `:::c %%{init: {}}%% d`), and it is
+  drawn to differ before the keep is written.
+- A selector that cannot differ for the element it is drawn on: the mindmap icon
+  is the `class` of an `<i>` that has no descendants, so `[class*="c d"] * {…}`
+  colors nothing in any form. The selector for the icon is `[class*="c d"] {…}`
+  with a visible declaration (`display: inline-block`, a width, a height, a
+  background), and the control shows a difference in 10.9.8 and 11.7.0, the
+  versions that write the icon into the attribute.
 
 ## 4. Reviewing a change of these documents
 

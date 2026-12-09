@@ -47984,6 +47984,16 @@ function themeCssReadingClass(value: string): string {
 }
 
 /**
+ * The directive that puts a selector comparing the whole value of `class` into
+ * the `themeCSS` of a diagram and draws the element that holds it (the icon of
+ * a mindmap node has no descendants, so `themeCssReadingClass` cannot reach
+ * it).
+ */
+function themeCssReadingIcon(value: string): string {
+  return `%%{init: {"themeCSS": "[class*=\\"${value}\\"] { display: inline-block !important; width: 30px !important; height: 30px !important; background: blue !important }"}}%%\n`
+}
+
+/**
  * Each example is a diagram of a block, a requirement, or a mindmap whose
  * `themeCSS` holds such a selector. A line separator is whitespace to
  * mermaid.js, so it ends the text of the class and no attribute holds it; the
@@ -48017,8 +48027,8 @@ const classTextLineSeparatorExamples: readonly (readonly [
   ],
   [
     "U+2028 after the icon of a mindmap node",
-    `${themeCssReadingClass("c   d")}mindmap\n  root\n  ::icon(c   d)  \u2028\n`,
-    `${themeCssReadingClass("c   d")}mindmap\n  root\n  ::icon(c   d)\n`,
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)  \u2028\n`,
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)\n`,
   ],
   [
     "U+2029 after the class of a block diagram",
@@ -48042,8 +48052,8 @@ const classTextLineSeparatorExamples: readonly (readonly [
   ],
   [
     "U+2029 after the icon of a mindmap node",
-    `${themeCssReadingClass("c   d")}mindmap\n  root\n  ::icon(c   d)  \u2029\n`,
-    `${themeCssReadingClass("c   d")}mindmap\n  root\n  ::icon(c   d)\n`,
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)  \u2029\n`,
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)\n`,
   ],
 ]
 
