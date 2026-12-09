@@ -1879,6 +1879,8 @@ Prettier は、行末に空白を印字しないので、
 [fixture: state/aliases/second-description-trailing-tab-dropped]
 [fixture: state/aliases/second-description-kept]
 [fixture: state/aliases/second-description-leading-tab-kept]
+[test: a no-break space at the end of the last event of a line of a timeline]
+[test: a no-break space at the end of the second description of a state with an alias]
 
 timeline の period と、後ろに別のコロンが続く event は、末尾に空白がなければ、
 そのコロンの前に空白を 1 つ足します。

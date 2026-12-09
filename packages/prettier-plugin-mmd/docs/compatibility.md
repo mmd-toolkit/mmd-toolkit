@@ -1795,7 +1795,9 @@ timeline/periods-and-events/event-end-before-continuation-dropped] [fixture:
 state/aliases/second-description-trailing-whitespace-dropped] [fixture:
 state/aliases/second-description-trailing-tab-dropped] [fixture:
 state/aliases/second-description-kept] [fixture:
-state/aliases/second-description-leading-tab-kept]
+state/aliases/second-description-leading-tab-kept] [test: a no-break space at
+the end of the last event of a line of a timeline] [test: a no-break space at
+the end of the second description of a state with an alias]
 
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
