@@ -999,9 +999,10 @@ as part of the name, as it reads a space, and the others trim it, so `+\tint x`
 is neither printed `+int x` nor `+ int x` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After the mark of a method every version that counts ignores it, so `+\tm()` is
-printed `+m()`. A gap that starts with a space is read as a space by all of
-them, and is printed as one space whatever follows it: `+ \tint x` is printed
-`+ int x`.
+printed `+m()` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A gap that starts with a space is read as a space by all of them, and is printed
+as one space whatever follows it: `+ \tint x` is printed `+ int x`.
 
 [fixture: member-lines/visibility-tab-kept]
 
@@ -1621,9 +1622,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space; at the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:

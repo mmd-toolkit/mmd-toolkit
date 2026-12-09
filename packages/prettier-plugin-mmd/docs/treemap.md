@@ -16,13 +16,15 @@ Put the header at column one and an ordinary first statement on the next line,
 making the heading easy to find. The keyword is printed `treemap`, also where it
 was written `treemap-beta`: every version of mermaid.js that counts and has the
 diagram reads both names and draws them the same (see
-[The names of a header](./compatibility.md#the-names-of-a-header)). Add no
-colon: [rule 3](./printed-form.md#3-a-spelling) gives the header without one, as
-the examples in the documentation of mermaid.js write all 8 headers of the
-diagram without it, and every version of mermaid.js that counts rejects
+[The names of a header](./compatibility.md#the-names-of-a-header) and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Add no colon: [rule 3](./printed-form.md#3-a-spelling) gives the header without
+one, as the examples in the documentation of mermaid.js write all 8 headers of
+the diagram without it, and every version of mermaid.js that counts rejects
 `treemap:` and `treemap-beta:` (see
-[The colon after a header](./compatibility.md#the-colon-after-a-header)). An
-empty body stays empty. The empty body has no blank lines under
+[The colon after a header](./compatibility.md#the-colon-after-a-header) and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+An empty body stays empty. The empty body has no blank lines under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 `class A{`, two line breaks, and `}` as `class A {}`.
 
@@ -538,8 +540,7 @@ one space, and the style has no whitespace at its end.
 for spaces and tabs, and no spaces or tabs at the end of a value before the `,`
 or the end of the line. The Db keeps the whitespace in each style, so it
 changes, but the figure is the same (see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
-which was checked by drawing the chart before and after.
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: treemap/styles/spaced] [fixture: treemap/styles/trailing] [fixture:
 treemap/styles/trailing-before-semicolon] [fixture:
@@ -614,10 +615,11 @@ documentation examples use at least twice as often as any other: the examples
 write 64 hexadecimal colors with letters in lower case and none otherwise (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
 `classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. The versions
-that count draw `#ABCDEF` and `#abcdef` the same. A `#` that is no color, such
-as the `#ABC` of `url(#ABC)`, which refers to an element, stays as written.
-Lowercasing the fragment of `url(#ABC)` changes the SVG in every version that
-counts.
+that count draw `#ABCDEF` and `#abcdef` the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
+element, stays as written. Lowercasing the fragment of `url(#ABC)` changes the
+SVG in every version that counts.
 
 [fixture: colors/colors-in-lower-case]
 
@@ -748,7 +750,8 @@ comment line is removed, so the character is part of the style: with it, the
 rule of the class that CSS reads, and without it every one holds the rule, so it
 stays (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Dropping the `;` alone draws the same in every version that counts.
+Dropping the `;` alone draws the same in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: treemap/semicolons/class-terminator-after-separator-and-comment-kept]
 
@@ -1322,9 +1325,10 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps the other whitespace at the end of a line of
-text, such as a no-break space, as written, and drops it at the end of the last
-line of text.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
 
 [fixture: description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:

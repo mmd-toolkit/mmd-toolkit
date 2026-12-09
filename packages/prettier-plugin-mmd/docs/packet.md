@@ -119,11 +119,17 @@ its documentation write the position alone 7 times against none of the range
 with equal ends (see
 [Spellings that are drawn the same](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 A range with something other than whitespace and the `-` between its ends, a
-hidden YAML block for example, stays as written.
+hidden YAML block for example, stays as written. The label of a range that is
+printed as the position alone is printed as the label of a field written with a
+single position (see [Label content](#label-content)), so that a second
+formatting, which reads the position alone, changes nothing.
 
 [fixture: packet/block-forms-and-order/equal-range-single] [fixture:
 packet/block-forms-and-order/equal-range-yaml-between-ends-kept] [fixture:
-packet/block-forms-and-order/equal-range-yaml-after-single]
+packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
+packet/label-content/equal-range-label-runs] [fixture:
+packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
+packet/label-content/equal-range-label-runs-directive-kept]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
 Never merge or reconstruct statements: deleting empty assignments changes the
@@ -481,13 +487,15 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written, and drops it at the end of the last line
-of text. Rule 1 keeps the line breaks between the lines of text. The formatter
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written. The whitespace at the end of the last line of text is dropped
-where the closer stands on a line of its own, and is printed as one space where
-the closer follows it on that line. A separate `}` aligns with its statement.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
+run of empty lines and the empty lines at the start and the end of the block as
+written. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
+follows it on that line. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,

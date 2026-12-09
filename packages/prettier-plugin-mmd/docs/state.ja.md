@@ -413,7 +413,9 @@ state 図には文を区切るものがなく、
 `%a %b` は分け、`%a b %c` は残します。
 語の中の `%`（`a%b c`）、複合状態の波括弧の中の `%`、
 後ろに何もない `%`（`%a --> b`）は、対象にする版のどれも同じに読むので、
-その文は自分の行に移します。
+その文は自分の行に移します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `click A href "a:b" accDescr {}` は、
 固定した版では click と空の説明ブロックです。
 最も古い対象の版には click 文がなく、`:` を、
@@ -691,7 +693,10 @@ Prettier が CSS のコンマに置く空白と同じにします。
 
 ここでは、スタイルの末尾のバックスラッシュの後の空白は読まれません。
 `style S1 stroke-width:3px\ ,stroke:#0f0` は、
-`style S1 stroke-width: 3px\, stroke: #0f0` と印字し、画素は同じでした。
+`style S1 stroke-width: 3px\, stroke: #0f0` と印字します。
+画素は同じでした（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 コンマの前の空白をなくし、後ろに空白 1 つを置きます。
 Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
@@ -1015,6 +1020,15 @@ stateDiagram-v2
 [fixture: descriptions-and-labels/text-kept]
 [fixture: descriptions-and-labels/long-text-kept]
 
+説明を 2 つ以上持つ状態でも、空白の連なりは残します。
+`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
+連なりの空白をすべて描くからです。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+
+[fixture: descriptions-and-labels/several-descriptions-runs-kept]
+
 空白だけの説明は、`:` の後の空白を残します。
 `A : ` は説明を与えませんが、`A :` は拒否されるからです。
 
@@ -1258,6 +1272,10 @@ fixture が参照先の状態を宣言していない場合は、その状態を
 生成された id を除いた SVG と画素は同じでした。
 ただし、`notes/over-lines-empty-id-kept` のノートは空の id を参照しており、
 固定版の mermaid.js はどちらの形でも描けません。
+最初の行の余白が違うノートと、後続行の余白が違うノートは、
+対象にする版でも同じに描きました（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 テストは、印字したテキストの Db に、
 書かれたテキストの Db からノートの余白を戻して比べます。
 `tests/state-note-margins.ts` の関数、
@@ -1413,8 +1431,12 @@ id が空の場合も同じです。
 木が丸ごと持つテキストは、その中を書かれたまま印字するからです。
 `note ""floating" as N` の本文は `floating` で、
 `note "  floating   text  " as N` はそのまま残します。
-mermaid.js は、その空白によらず同じテキストを読み、同じノートを描きます。
-Db と画素が同じであることを確かめました。
+記録した `note "  floating   text  " as N` と `note "floating text" as N`
+の対では、対象にするどの版でも、mermaid.js は同じテキストを読み、
+同じノートを描きます。
+Db と画素が同じであることを確かめました（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
@@ -1525,12 +1547,22 @@ mermaid.js の文書の例に 2 つ目の説明を書くものがなく、
 コロンは 2 つのものの間に置く記号として印字するからです。
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 3 を参照してください。
-2 つ目の説明、つまり `:` の後のテキストは、末尾の空白を除き、
+2 つ目の説明、つまり `:` の後のテキストは、末尾のスペースとタブを除き、
 書かれたまま残します。
-mermaid.js は、それを両端の空白ごと読むので、
-`:short` と `: short` は違う説明になります。
-図では、末尾の空白を除いて描きます。
+mermaid.js は、説明を末尾のスペースとタブを除いて描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+
+[fixture: aliases/second-description-kept]
+[fixture: aliases/second-description-trailing-whitespace-dropped]
+[fixture: aliases/second-description-trailing-tab-dropped]
+[fixture: aliases/second-description-leading-tab-kept]
+
+2 つ目の説明の中の空白の連なりは残します。
+`flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
+連なりの空白をすべて描くからです。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
 ただし、行のディレクティブのどれかに `;`、U+2028、U+2029 があるときを除きます。
@@ -1553,10 +1585,9 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 を参照してください。
 
 [corpus fixture: state/db-alias-colon-spaces-second]
-[fixture: aliases/second-description-kept]
+[fixture: aliases/second-description-inner-run-kept]
 [fixture: aliases/second-description-trailing-directive-blanks-dropped]
 [fixture: aliases/second-description-two-directives-trailing-blanks-dropped]
-[fixture: aliases/second-description-trailing-whitespace-dropped]
 [fixture: aliases/second-description-blank-kept]
 [fixture: aliases/second-description-semicolon-kept]
 
@@ -1979,7 +2010,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 テキストの最後の行の行末の空白とタブは落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません。
+それらがなくても変わりません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 テキストの最後の行の行末にあるほかの空白（たとえば no-break space）は、
 落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2119,7 +2152,9 @@ Prettier が `x=a; /*c*/` を `x = a; /*c*/` と印字する形です。
 `;` が終わらせるスタイルのテキストがないので、通常どおり整形し、
 ディレクティブも残します。
 カンマの後に `;` を足すと、10.9.8 で図が変わるためです（詳しくは、
-[木](../../spec/docs/ast/state.ja.md#stateclassdefstatement)を参照）。
+[木](../../spec/docs/ast/state.ja.md#stateclassdefstatement)と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]
 
@@ -2397,7 +2432,10 @@ state 図では、mermaid.js が擬似状態の印、方向の行、
 `{` の前の 2 つ目の名前を探す範囲を、これらの文字が区切るからです。
 `state a`、U+2028、`b <<fork>>` は名前 `a` とフォーク `b` ですが、
 U+2028 の代わりに空白を置くと、フォーク `a b` になり、
-Db では id とラベルも違い、対象にする版のすべてで描画は同じです。
+Db では id とラベルも違い、
+対象にする版のすべてで描画は同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 
@@ -2445,17 +2483,19 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 変えると図が変わるか、入力が拒否されるからです。
 
 - 値のテキスト。
-  説明、ラベル、ノート、`as` の後の id、擬似状態の名前、
-  スタイル（最初の `:` と `,` の前後の空白と、文字列、コメント、`url(` の外で、
+  説明（別名の定義の 2 つ目の説明では、
+  テキストの前のスペースとタブを除きます）、ラベル、ノート、`as` の後の id、
+  擬似状態の名前、スタイル（最初の `:` と `,` の前後の空白と、文字列、コメント、
+  `url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
   `class` 文の CSS クラス、`accTitle` のテキスト。
 
   [fixture: whitespace-between-tokens/style-string-runs-kept]
   [fixture: descriptions-and-labels/acc-text-runs-collapsed]
-  [fixture: aliases/id-kept]
+  [fixture: aliases/id-kept] [fixture: aliases/second-description-kept]
+  [fixture: aliases/second-description-leading-tab-kept]
 
-- 1 行のノートの id の後、別名の定義の 2 つ目の説明、
-  空白だけの説明の `:` の後の空白。
+- 1 行のノートの id の後、空白だけの説明の `:` の後の空白。
 
 - `state` の後の名前と `""`。
   `state` の行に残す。

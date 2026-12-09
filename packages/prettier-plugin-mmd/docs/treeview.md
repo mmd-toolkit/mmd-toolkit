@@ -12,8 +12,10 @@ the Markdown host in fences. See [compatibility](./compatibility.md).
 
 11.14.0, the first version with the treeView diagram, reads a name in quotes
 only. It rejects both forms of a text with a bare name, so it shows no
-difference for such a text, and a sentence that names versions for a bare name
-names 11.17.2, 12.0.0, and 12.3.0.
+difference for such a text: a sentence that keeps a form of a bare name says in
+its own words that only some of the versions that count need it, and its row of
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+names the versions that do.
 
 ## Rules
 
@@ -2695,9 +2697,10 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps the other whitespace at the end of a line of
-text, such as a no-break space, as written, and drops it at the end of the last
-line of text.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
 
 [fixture: description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:

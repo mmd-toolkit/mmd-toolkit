@@ -1329,8 +1329,9 @@ space (see
 [ER lines that the place or the whitespace decides](./compatibility.md#er-lines-that-the-place-or-the-whitespace-decides)),
 and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 for spaces and tabs between a keyword and its text, as Prettier prints
-`return  x` as `return x;`. A `;` that the line rule ignores does not part the
-keyword and the `-` either.
+`return x` as `return x;` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A `;` that the line rule ignores does not part the keyword and the `-` either.
 
 [fixture: whitespace-between-tokens/class-then-dash-ignored-semicolon-kept]
 [fixture: whitespace-between-tokens/class-then-dash-directive-kept] [fixture:
@@ -1455,9 +1456,11 @@ relationship-spacing/symbols-and-words] [corpus fixture:
 er/lex-relationship-spaces-in-spec]
 
 `u` counts as a symbol and stays as written, and a space inside `many(0)` is
-rejected in every version that counts. A symbol written on the other side is
-printed as the symbol of its side: `o|` on the left is `|o`, the exception to
-[rule 3](./printed-form.md#3-a-spelling) that it gives for these symbols.
+rejected in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A symbol written on the other side is printed as the symbol of its side: `o|` on
+the left is `|o`, the exception to [rule 3](./printed-form.md#3-a-spelling) that
+it gives for these symbols.
 
 [fixture: relationship-spacing/symbols-on-the-other-side] [corpus fixture:
 er/lex-many-space-before-parenthesis]
@@ -1604,12 +1607,13 @@ is plain too, as the examples write 20 such names, `LINE-ITEM` and
 `LINE-ITEM`. A `_` may start a name (`"_x"` is printed `_x`): the examples write
 no such name, with quotes or without, so the count of the field decides (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)), and every
-version that counts reads it the same in both forms. The part before the first
-`-` is compared with the words that the lexer reads as a unit of its own, since
-a `-` ends a keyword (`"end-x"` is `end` and `-x`). A name with a letter outside
-ASCII (`"Zoë"`) keeps its quotes, since a version that counts rejects it without
-them, and so does a name with a `.` (`"a.b"`), which some versions that count
-reject without them (see
+version that counts reads it the same in both forms (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The part before the first `-` is compared with the words that the lexer reads as
+a unit of its own, since a `-` ends a keyword (`"end-x"` is `end` and `-x`). A
+name with a letter outside ASCII (`"Zoë"`) keeps its quotes, since a version
+that counts rejects it without them, and so does a name with a `.` (`"a.b"`),
+which some versions that count reject without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The other names are kept as written, quoted or not, numbers included, and so are
 a name with a `-` at its start or its end or two together, and a name that ends
@@ -2431,9 +2435,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops the other whitespace at the end of the last
-line of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space; at the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:

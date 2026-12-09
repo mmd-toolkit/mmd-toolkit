@@ -15,14 +15,16 @@ that counts, and the authored direction, since changing it changes the drawing
 in every version that counts. Print ordinary gaps as `gitGraph LR:` or
 `gitGraph`, with the one space between a keyword and what it takes that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
-tabs (Prettier prints `return  x;` as `return x;`); an ordinary inline first
+tabs (Prettier prints `return x;` as `return x;`); an ordinary inline first
 statement moves below the header. The colon of a header without a direction is
 left out, as the documentation of mermaid.js writes it (30 headers without it, 2
 with it): `gitGraph:` is printed `gitGraph`, and every version that counts reads
-and draws the two forms the same. The colon after a direction stays, since
-mermaid.js rejects `gitGraph LR` without it. So does a colon that a directive
-precedes, since a version that counts rejects such a header without the colon
-when a statement follows on the next line, and accepts it with the colon (see
+and draws the two forms the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The colon after a direction stays, since mermaid.js rejects `gitGraph LR`
+without it. So does a colon that a directive precedes, since a version that
+counts rejects such a header without the colon when a statement follows on the
+next line, and accepts it with the colon (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The directive stands after the space that the gap has without it, which is none
@@ -41,10 +43,12 @@ stay as they are, because the form without the colon is rejected in 11.7.0,
 
 A colon that a hidden YAML block precedes is left out like any other, since the
 versions that count read the header the same with it and without it, or reject
-both: `gitGraph ---`, the block, and `--- :` are printed with `---` and no
-colon. The header has the spelling that [rule 3](./printed-form.md#3-a-spelling)
-gives: the examples in the documentation of mermaid.js write it without the
-colon 30 times and with it twice.
+both: `gitGraph ---`, the block, and `--- :` are printed with `---` and no colon
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The header has the spelling that [rule 3](./printed-form.md#3-a-spelling) gives:
+the examples in the documentation of mermaid.js write it without the colon 30
+times and with it twice.
 
 [fixture: gitgraph/header/header-yaml-before-colon]
 
@@ -342,15 +346,17 @@ A branch, checkout and merge reference in quotes that the lexer of every version
 that counts reads whole without them is printed without quotes, as the examples
 in the documentation of mermaid.js write it (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)): `branch "dev"`
-is printed `branch dev`. The reference is plain where it is ASCII letters,
-digits, and `_`, with `-`, `.`, and `/` between them, it starts with a letter or
-`_`, and it is none of the names that a version that counts reads as something
-else: `gitGraph`, `HIGHLIGHT`, `REVERSE`, `NORMAL`, `LR`, and `TB`, in any case,
-alone or before a character that is no part of a word (`lr-x`); `commit`,
-`branch`, `merge`, `cherry-pick`, `checkout`, and `options`, in any case, as the
-whole name; `switch` and `BT` as written; and a name that starts with `title`.
-So `"commit-x"`, `"Title"`, and `"bt"` lose their quotes, and `"Merge"`,
-`"lr-x"`, `"switch"`, and `"title1"` keep them (see
+is printed `branch dev` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The reference is plain where it is ASCII letters, digits, and `_`, with `-`,
+`.`, and `/` between them, it starts with a letter or `_`, and it is none of the
+names that a version that counts reads as something else: `gitGraph`,
+`HIGHLIGHT`, `REVERSE`, `NORMAL`, `LR`, and `TB`, in any case, alone or before a
+character that is no part of a word (`lr-x`); `commit`, `branch`, `merge`,
+`cherry-pick`, `checkout`, and `options`, in any case, as the whole name;
+`switch` and `BT` as written; and a name that starts with `title`. So
+`"commit-x"`, `"Title"`, and `"bt"` lose their quotes, and `"Merge"`, `"lr-x"`,
+`"switch"`, and `"title1"` keep them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Other references keep their quotes, a string is printed between `"` as under
 Quotes, and empty, whitespace-only, Unicode, reserved-word, and numeric-looking
@@ -550,7 +556,9 @@ beside it are printed as one space each. The `title` of a gitGraph is printed as
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives, whatever stands before a `%%` after it: the oldest version that counts
 rejects it (see
-[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a no-break space before a comment after the accDescr line of a gitGraph]
 [test: U+3000 before a comment after the accDescr line of a gitGraph] [test:
@@ -587,16 +595,18 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written, and drops it at the end of the last line
-of text. Rule 1 keeps the line breaks between the lines of text. The formatter
-keeps a run of empty lines and the empty lines at the start and the end of the
-block as written. The whitespace at the end of the last line of text is dropped
-where the closer stands on a line of its own, and is printed as one space where
-the closer follows it on that line. Directives and shared removed comment
-regions keep their complete source. Whitespace-only interiors print `{}` because
-there is no text for interior whitespace to surround; tabs, line breaks and
-Unicode whitespace follow the same rule.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text. The formatter keeps a
+run of empty lines and the empty lines at the start and the end of the block as
+written. The whitespace at the end of the last line of text is dropped where the
+closer stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Directives and shared removed comment regions keep
+their complete source. Whitespace-only interiors print `{}` because there is no
+text for interior whitespace to surround; tabs, line breaks and Unicode
+whitespace follow the same rule.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}` for an
 interior of spaces and tabs: Prettier prints braces that hold nothing with
 nothing inside (`x = { }` is printed `x = {};`).
@@ -657,7 +667,8 @@ the value, and the oldest version that counts takes the `%%` line into the value
 that the drawing shows, while the pinned grammar reads it as a comment. A blank
 line, a directive line, or the end of the text after the region moves the line
 and the region onto lines of their own as before. The title of a gitGraph is not
-read so: the oldest version that counts rejects it.
+read so: the oldest version that counts rejects it (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: gitgraph/title-and-common-values/accdescr-ls-comment-at-end-moved] [test:
 gitgraph/title-and-common-values/acctitle-ls-comment-then-percent-line-kept]

@@ -127,10 +127,16 @@ mermaid.js は両方を同じに読み、文書の例は位置だけを 7 回使
 を参照）。
 両端の間に空白と `-` 以外（たとえば隠れた YAML ブロック）がある範囲は、
 書かれたままにします。
+位置だけで印字する範囲のラベルは、
+位置 1 つで書いたフィールドのラベルとして印字します（Label content を参照）。
+2 回目の整形は位置だけの形として読むので、こうすると何も変えません。
 
 [fixture: packet/block-forms-and-order/equal-range-single]
 [fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
 [fixture: packet/block-forms-and-order/equal-range-yaml-after-single]
+[fixture: packet/label-content/equal-range-label-runs]
+[fixture: packet/label-content/equal-range-label-runs-white-space-kept]
+[fixture: packet/label-content/equal-range-label-runs-directive-kept]
 
 同じラベルと空の共通代入を含め、全出現を順に残します。
 文を再構成したり併合したりしません。
@@ -519,7 +525,9 @@ mermaid.js は説明の中の改行を保ちます。
 テキストの最後の行の行末の空白とタブは落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
 の表の「行の終わり」の行がその形を与え、固定した版の Db も、数える版の図も、
-それらがなくても変わりません。
+それらがなくても変わりません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 整形器は、
 テキストの行末のほかの空白（たとえば no-break space）を書かれたまま残し、
 最後の行の行末では落とします。

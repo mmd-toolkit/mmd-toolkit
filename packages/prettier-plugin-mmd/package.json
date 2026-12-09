@@ -37,7 +37,8 @@
     "build": "tsdown",
     "clean": "rimraf lib",
     "test": "vitest run",
-    "test:update": "pnpm --filter @mmd-toolkit/parser run build && node tests/update-fixtures.ts"
+    "test:update": "pnpm --filter @mmd-toolkit/parser run build && node tests/update-fixtures.ts",
+    "test:read-with-mermaid": "pnpm --filter @mmd-toolkit/parser run build && pnpm --filter @mmd-toolkit/tests run build && node tests/read-fixtures-with-mermaid.ts"
   },
   "peerDependencies": {
     "@mmd-toolkit/ast": "*",

@@ -401,7 +401,8 @@ rest of the line, as a comment. A statement after it that starts with a `%` word
 is a comment on a line of its own as well, so `%a %b` is split and `%a b %c`
 stays. A `%` inside a word (`a%b c`), inside the braces of a composite state,
 and with nothing after it (`%a --> b`) is read the same by every version that
-counts, and its statements go to lines of their own.
+counts, and its statements go to lines of their own (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 `click A href "a:b" accDescr {}` is a click and an empty description block to
 the pinned version, and the oldest version that counts has no click statement
 and reads the `:` as the start of a description that runs on over the rest of
@@ -652,7 +653,8 @@ any further spaces and tabs before the key colon.
 
 A space after a backslash that ends a style is read as nothing here:
 `style S1 stroke-width:3px\ ,stroke:#0f0` is printed
-`style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same.
+`style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma, for
 spaces and tabs, no preceding whitespace and one following space, as Prettier
 prints CSS `font-family:a\ ,b` as `font-family: a\, b;`.
@@ -948,6 +950,13 @@ and
 [fixture: descriptions-and-labels/text-kept] [fixture:
 descriptions-and-labels/long-text-kept]
 
+In a state that has two or more descriptions, a run of spaces stays too: where
+`flowchart.htmlLabels` is `false`, some of the versions that count draw every
+space of the run (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: descriptions-and-labels/several-descriptions-runs-kept]
+
 A description of only whitespace keeps the whitespace after its `:`: `A : `
 gives no description, while `A :` is rejected.
 
@@ -1170,11 +1179,14 @@ the note refers to was declared where the fixture does not declare it, and with
 `handDrawnSeed` set, since the lines of the box of a note are random otherwise.
 The SVG, without the generated ids, and the pixels were the same, except for
 `notes/over-lines-empty-id-kept`, whose note refers to an empty id and which
-pinned mermaid.js cannot draw in either form. The tests compare the Db of the
-printed text with the margins of the notes restored from the Db of the written
-text (`stateDbForFormattingComparison` in `tests/state-note-margins.ts`). When
-the pinned mermaid.js is updated, draw both texts of each fixture again before
-the exception stays.
+pinned mermaid.js cannot draw in either form. A note whose first line, and one
+whose later lines, had other margins were also drawn the same by the versions
+that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The tests compare the Db of the printed text with the margins of the notes
+restored from the Db of the written text (`stateDbForFormattingComparison` in
+`tests/state-note-margins.ts`). When the pinned mermaid.js is updated, draw both
+texts of each fixture again before the exception stays.
 
 For example, the first line of the following note uses the configured four
 spaces. The trimmed first line follows the Lines inside a block row of
@@ -1316,9 +1328,11 @@ The quotes of a floating note are kept as written. The text between them is kept
 with its whitespace, as a text that the tree holds whole is printed as written
 inside ([rule 1](./printed-form.md#a-text-that-the-tree-holds-whole)):
 `note ""floating" as N` has the text `floating`, and
-`note "  floating   text  " as N` stays. mermaid.js reads the same text and
-draws the same note whatever the whitespace there; the Db and the pixels were
-the same.
+`note "  floating   text  " as N` stays. for the recorded pair
+`note "  floating   text  " as N` and `note "floating text" as N`, mermaid.js
+reads the same text and draws the same note in every version that counts; the Db
+and the pixels were the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
@@ -1426,11 +1440,19 @@ one space and the description after it as written: no example in the
 documentation of mermaid.js writes a second description, so the colon is printed
 as a mark that stands between two things (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The second
-description, the text after the `:`, is kept as written, except for the
-whitespace at its end: mermaid.js reads it with the whitespace at its ends, so
-`:short` and `: short` give different descriptions, and draws it without the
-whitespace at its end (see
+description, the text after the `:`, is kept as written, except for the spaces
+and tabs at its end: mermaid.js draws the description without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+
+[fixture: aliases/second-description-kept] [fixture:
+aliases/second-description-trailing-whitespace-dropped] [fixture:
+aliases/second-description-trailing-tab-dropped] [fixture:
+aliases/second-description-leading-tab-kept]
+
+A run of spaces inside the second description stays: where
+`flowchart.htmlLabels` is `false`, some of the versions that count draw every
+space of the run (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
 out, unless a directive of the line holds a `;`, a U+2028, or a U+2029 (see
@@ -1450,10 +1472,9 @@ spaces are removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/db-alias-colon-spaces-second] [fixture:
-aliases/second-description-kept] [fixture:
+aliases/second-description-inner-run-kept] [fixture:
 aliases/second-description-trailing-directive-blanks-dropped] [fixture:
 aliases/second-description-two-directives-trailing-blanks-dropped] [fixture:
-aliases/second-description-trailing-whitespace-dropped] [fixture:
 aliases/second-description-blank-kept] [fixture:
 aliases/second-description-semicolon-kept]
 
@@ -1858,9 +1879,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. Other whitespace at the end of the last line of text, such as a
-no-break space, is dropped; at the end of another line of text, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Other whitespace at the end of the last line of text, such as a no-break space,
+is dropped; at the end of another line of text, a no-break space and a U+3000
+change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -1990,7 +2013,9 @@ semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 A statement whose styles are all empty, such as `style A ,%%{init: {}}%%`, has
 no style text that a `;` could end, so it formats as usual and keeps its
 directive: adding a `;` after the comma changes the drawing in 10.9.8 (see
-[StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)).
+[StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-styles]
 
@@ -2258,7 +2283,8 @@ In a state diagram, these characters bound the text in which mermaid.js looks
 for a pseudostate mark, a direction line, and a second name before a `{`:
 `state a`, U+2028, and `b <<fork>>` is the name `a` and the fork `b`, while with
 a space in place of the U+2028, it is the fork `a b`, which has another id and
-label in the Db, while every version that counts draws the same figure.
+label in the Db, while every version that counts draws the same figure (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 
@@ -2301,18 +2327,20 @@ Apart from description-body indentation under
 the following text is kept as written because changing it would change the
 diagram or the input would be rejected:
 
-- the text of a value: a description, a label, a note, an id after `as`, a
-  pseudostate name, a style, apart from the whitespace around its first `:` and
-  its `,` and the runs between its words outside strings, comments, `url(`, and
-  the escape after a backslash, the CSS class of a `class` statement, and the
-  text of `accTitle`;
+- the text of a value: a description (excluding the spaces and tabs before the
+  text of the second description of an alias definition), a label, a note, an id
+  after `as`, a pseudostate name, a style, apart from the whitespace around its
+  first `:` and its `,` and the runs between its words outside strings,
+  comments, `url(`, and the escape after a backslash, the CSS class of a `class`
+  statement, and the text of `accTitle`;
 
   [fixture: whitespace-between-tokens/style-string-runs-kept] [fixture:
   descriptions-and-labels/acc-text-runs-collapsed] [fixture: aliases/id-kept]
+  [fixture: aliases/second-description-kept] [fixture:
+  aliases/second-description-leading-tab-kept]
 
-- what follows the id of a note on one line, the second description of an alias
-  definition, and the whitespace after the `:` of a description of only
-  whitespace;
+- what follows the id of a note on one line, and the whitespace after the `:` of
+  a description of only whitespace;
 
 - the names and the `""` after `state`, on the line of `state`;
 

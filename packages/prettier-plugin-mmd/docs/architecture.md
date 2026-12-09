@@ -363,20 +363,20 @@ quote, backslash, or line break, and has no space at its ends: a label without
 quotes runs to the next `]`, and one that starts and ends with a quote is read
 as a label in quotes, so `"a-b"`, `"A.B"`, and `"日本語"` are printed without
 quotes, while `"a[b"`, the empty label, and a label with padding inside the
-quotes (`[" padded "]`) keep theirs. The versions that were run reject
-`service s[]` and accept `service s[""]`, which is the reason for the empty
-label. A backslash and a quote keep theirs too: mermaid.js takes one pair of
-outer quotes, `"` or `'`, off the title that it reads, and turns `\"` and `\'`
-into `"` and `'` only in a title that had them, so `"a\"b"` printed `a\"b`, and
-`"'x'"` printed `'x'`, would be read as other titles. A label without quotes is
-never put in quotes. A run of spaces and tabs in a label is printed as one
-space, except where it makes a word of its own: mermaid.js draws a label word by
-word, split at single spaces, so a run of tabs alone, and a tab between two
-spaces, stay (`"A<tab>B"` is printed `A<tab>B`). The words are what mermaid.js
-keeps of the title: it takes the brackets off, trims, takes one pair of outer
-quotes off, and trims again. A quote inside the words, or beside a bracket
-inside them, is a character of a word like any other, so a tab beside it stays
-too (`["A'<tab>B"]` and `["A[<tab>B"]` are printed as written).
+quotes (`[" padded "]`) keep theirs. mermaid.js rejects `service s[]` and
+accepts `service s[""]`, which is the reason for the empty label. A backslash
+and a quote keep theirs too: mermaid.js takes one pair of outer quotes, `"` or
+`'`, off the title that it reads, and turns `\"` and `\'` into `"` and `'` only
+in a title that had them, so `"a\"b"` printed `a\"b`, and `"'x'"` printed `'x'`,
+would be read as other titles. A label without quotes is never put in quotes. A
+run of spaces and tabs in a label is printed as one space, except where it makes
+a word of its own: mermaid.js draws a label word by word, split at single
+spaces, so a run of tabs alone, and a tab between two spaces, stay (`"A<tab>B"`
+is printed `A<tab>B`). The words are what mermaid.js keeps of the title: it
+takes the brackets off, trims, takes one pair of outer quotes off, and trims
+again. A quote inside the words, or beside a bracket inside them, is a character
+of a word like any other, so a tab beside it stays too (`["A'<tab>B"]` and
+`["A[<tab>B"]` are printed as written).
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-with-punctuation-without-quotes] [fixture:
@@ -3910,10 +3910,12 @@ names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written, and drops it at the end of the last line
-of text. The whitespace at the end of the last line of text is dropped where the
-closer stands on a line of its own, and is printed as one space where the closer
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+The whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
 follows it on that line. Rule 1 gives the level of the description text and
 comment lines: the Db holds no indentation of them, so they are lines inside a
 block and stand one level inside the statement. Rule 1 keeps the line breaks

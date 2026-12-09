@@ -935,8 +935,9 @@ are messages. Ids such as `1a`, `1.234`, or `titles` are spaced as any other.
 Every version that counts rejects `1 ->> 2: x` and `1 ->>2: x`, and draws
 another figure for `title ->> B: x` and `title ->>B: x`, which are titles. A
 space after the arrow alone, as in `1->> 2: x` and `title->> B: x`, is accepted
-and drawn the same by every version that counts, and it is not printed. The
-arrow cannot have the space before it, and
+and drawn the same by every version that counts, and it is not printed (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The arrow cannot have the space before it, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, a mark between two things a space on each side, as Prettier prints
 `x = 1+ 2` and `x = 1 +2` as `x = 1 + 2;`, and none on one side only. So where
@@ -1001,7 +1002,8 @@ they reject a note and a `links`, `link`, `properties`, or `details` statement
 the same way (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Parsed in Chromium, the text without that character was rejected by some of the
-versions that count and read by the others.
+versions that count and read by the others (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: colons/spaced] [fixture: colons/empty-text] [fixture:
 colons/whitespace-only-text] [fixture: colons/semicolon-after-whitespace-kept]
@@ -1029,11 +1031,12 @@ character as a space, so it would leave `A->>B:`, which such a version rejects:
 counts, and the text without the spaces is rejected by some of them. A space or
 a tab right after the `:` is the character that such a version needs, so the
 line is printed as usual and the rest is left out: `A->>B: %%{init: {}}%%`
-followed by two spaces is printed `A ->> B: %%{init: {}}%%`. The space
-immediately after `:` already supplies the character that mermaid.js needs. The
-spaces and tabs after the directive are then line-end whitespace, which Prettier
-removes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
-form.
+followed by two spaces is printed `A ->> B: %%{init: {}}%%` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The space immediately after `:` already supplies the character that mermaid.js
+needs. The spaces and tabs after the directive are then line-end whitespace,
+which Prettier removes;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form.
 
 [fixture: colons/directive-then-whitespace-kept] [test: U+00A0 as the entire
 text of a message] [test: U+3000 as the entire text of a note] [test: U+FEFF as
@@ -1732,7 +1735,8 @@ characters as escapes too (see
   mermaid.js reads the character, or the character and the `#` with what
   follows, as part of the unit, and the character stays as written
   (`autonumber 5`, U+2028 or U+2029, and a `#` comment is rejected by every
-  version of mermaid.js that counts and is not formatted):
+  version of mermaid.js that counts and is not formatted; see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
 
   - The id of a `participant` or an `actor`, also after `create`, that has no
     alias and no data block, and of a `destroy`, an `activate`, and a
@@ -2299,9 +2303,11 @@ U+2028 or a U+2029, which does not end a line of the text. The spaces and tabs
 at the end of the last line of text are dropped, as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the Db
 of the pinned version and the figure of every version that counts are the same
-without them. The formatter drops other whitespace at the end of the last line
-of text, such as a no-break space; at the end of another line of text, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter drops other whitespace at the end of the last line of text, such
+as a no-break space; at the end of another line of text, a no-break space and a
+U+3000 change the accessible text, so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
