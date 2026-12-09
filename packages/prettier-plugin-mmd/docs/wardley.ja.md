@@ -280,9 +280,11 @@ mermaid.js がその場所で読む引用符は、それだけだからです。
 [corpus fixture: wardley/gram-reference-same-whitespace]
 
 名前の空白を畳むと、component、anchor、pipeline の component の名前が、
-同じ種類の別の名前と、単語の間の空白とタブだけ違うとき、また、
-link や `evolve` 文の名前が、component の id と、
-単語の間の空白とタブだけ違うとき、対象にするどの版でも図が変わります。
+同じ種類の別の名前と、
+両方の名前にある空白とタブの連なりの長さや文字だけ違うとき、また、
+link や `evolve` 文の名前が、component の id と、そのような連なりだけ違うとき、
+対象にするどの版でも図が変わります。
+連なりは、単語の間にあるものと、引用符の中の先頭か末尾にあるものです。
 そのように名前が違う 2 つの component、2 つの anchor、
 pipeline の 2 つの component は、空白を残せば 2 つ描かれ、
 空白をそろえると 1 つしか描かれません。
@@ -307,6 +309,16 @@ link や `evolve` 文の名前がそのように違うときは、空白を残�
 [fixture: wardley/names-and-quotes/component-names-in-quotes-differing-by-a-run]
 [fixture: wardley/names-and-quotes/link-names-in-quotes-differing-by-a-run]
 [fixture: wardley/names-and-quotes/evolve-name-in-quotes-differing-by-a-run]
+[fixture: wardley/names-and-quotes/component-names-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/component-names-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-end]
 [fixture: wardley/names-and-quotes/stage-first-name-with-a-run-kept]
 [fixture: wardley/names-and-quotes/names-differing-by-a-run-beside-directives]
 [fixture: wardley/names-and-quotes/names-differing-by-a-run-beside-a-comment-and-empty-lines]
