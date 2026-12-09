@@ -23,7 +23,7 @@ import {
   holdsRemoved,
   isSpaceOrTab,
 } from "./source.ts"
-import { writtenWithRespellings } from "./spelling.ts"
+import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
 import { findStyledTexts, subgraphId } from "./styled-texts.ts"
 import {
   accessibilityTextSlots,
@@ -713,6 +713,12 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
     node.type === "C4RelationshipStatement"
   ) {
     collectC4Texts(node, found)
+  }
+  if (
+    node.type === "PacketRangeBlockStatement" &&
+    findEqualRangeDash(source, node) !== undefined
+  ) {
+    found.push({ range: node.label.range, blank: false })
   }
   const { all, ends } = findSlots(source, node)
   const keptFields = keptTextSlots[node.type] ?? []
