@@ -521,8 +521,12 @@ for a `participant`: with one space before the `%%`, the older versions that
 count draw another name. The same holds for an `actor` and for a participant
 that `create` makes: with one space before the `%%`, the SVG of those versions
 holds another name, in the `name` attribute and in the label, though the pixels
-are the same, so the whitespace before their `%%` stays as written too. After
-the block, a `#` comment stands after one space.
+are the same, so the whitespace before their `%%` stays as written too. The gap
+before the block is one that
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) would
+close: [flowchart](./flowchart.md#whitespace-between-tokens) diagrams write the
+`@{` of `A@{ shape: rect }` touching the id, since mermaid.js rejects whitespace
+before it there. After the block, a `#` comment stands after one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 before a comment that stands after something on its line, as Prettier prints
 `x = 1;   // c` as `x = 1; // c`. mermaid.js removes the directives before it
@@ -803,7 +807,7 @@ as it is, `A   () ->> () B` keeps its three spaces, and `A()->>()B` is printed
 next to it, with the whitespace (see
 [Sequence messages with a central connection](./compatibility.md#sequence-messages-with-a-central-connection)
 and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: arrow-spacing/parentheses-touching] [fixture:
 arrow-spacing/parentheses-gap-run-kept] [fixture:
@@ -1019,13 +1023,10 @@ Where a directive or a whitespace character other than a space and a tab (a
 no-break space, an ideographic space, a byte order mark, U+2028, U+2029) follows
 the `:` directly, with whitespace in the place of the text, the line is printed
 as written. A version that counts takes a whitespace character of any kind for
-the character that it needs after the `:`, and removes a directive before it
-reads the line, so the whitespace after a directive is that character. The
-printer drops whitespace at the end of a line and prints another whitespace
-character as a space, so it would leave `A->>B:`, which such a version rejects:
-`A->>B:%%{init: {}}%%` followed by two spaces is accepted by every version that
-counts, and the text without the spaces is rejected by some of them (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+the character that it needs after the `:`: `A->>B:` followed by a no-break space
+is accepted by every version that counts, and `A->>B:` is rejected by some of
+them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A space or a tab right after the `:` is the character that such a version needs,
 so the line is printed as usual and the rest is left out:
 `A->>B: %%{init: {}}%%` followed by two spaces is printed
@@ -1346,25 +1347,21 @@ stays together.
 statements-one-per-line/comment-nonignored-semicolon-trailing-whitespace]
 
 Where the trigger of the line rule stands in another statement of the line, as
-`style:#x` does in `accDescr {style:#x} A->>B: x #a;`, the `;` is ignored only
-while the statements stand on one line: on a line of its own, the message has no
-trigger, and mermaid.js reads `#a;` as an entity of its text. So the line stays
-together, with the `;`, whether or not whitespace follows it, and the same holds
-for a `loop` header, since moving the header to a line of its own changes the
-drawing in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`style:#x` does in `accDescr {style:#x} A->>B: x #a;`, and the comment ends in
+an entity, the line stays together, with the `;`, whether or not whitespace
+follows it. The same holds for a `loop` header.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture:
 statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statement]
 
-Where the reading does not change on a line of its own, the line is split, with
-or without whitespace after the `;`, and the message is printed as it is printed
-on a line of its own, so that a second formatting prints it again. That is so
-where the comment ends in `#;`, `# a;`, or another form that is no entity, where
-the `;` follows a `style:#x` of the comment itself, and where the comment starts
-with `%%`, whose `#a;` is a character of the comment.
+The line is split where the comment ends in `#;`, `# a;`, or another form that
+is no entity, where the `;` follows a `style:#x` of the comment itself, and
+where the comment starts with `%%`, whose `#a;` is a character of the comment:
+it is split with or without whitespace after the `;`, and the message is printed
+as it is printed on a line of its own, so that a second formatting prints it
+again.
 
 [fixture:
 statements-one-per-line/message-comment-empty-entity-trigger-in-other-statement]
@@ -1427,9 +1424,7 @@ before the `end` is printed as `accDescr: …` where the `end` goes to a line of
 its own, also in a block that stands before the `else` or `and` of the block
 around it, and it stays as written where the `end` stays on its line.
 `accDescr {style:#x} end #a;` with two trailing spaces at the end of the text
-stays on one line, since every version of mermaid.js that counts rejects
-`accDescr: style:#x` followed by `end #a;` on its own line (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+stays on one line.
 
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
@@ -1461,9 +1456,7 @@ This also holds when `%%{init: {}}%%` follows an entity-shaped end of a `#`
 comment, such as `end #12;`, or U+2028 follows it before an `and` divider;
 without an entity, `end #; %%{init: {}}%%` moves to its own line as usual. At
 the end of the text, `accDescr {style:#x} end #12; %%{init: {}}%%` stays on one
-line, since every version of mermaid.js that counts rejects `accDescr: style:#x`
-followed by `end #12; %%{init: {}}%%` on its own line (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+line.
 
 [fixture: statements-one-per-line/end-comment-entity-before-directive] [fixture:
 statements-one-per-line/end-comment-no-entity-before-directive] [test: an
@@ -1597,10 +1590,7 @@ as any statement is: it holds no value of the line before it, so the `;` that
 ends that line is the last of it. `end #a;` followed by whitespace and `else` on
 the next line stays on the line of its trigger, as it does at the end of the
 text. After `accDescr {style:#x}`, `end #a;` followed by a space, a tab, and an
-`else` line stays on the same line as the block, since every version of
-mermaid.js that counts rejects `accDescr: style:#x` followed by `end #a;` on its
-own line before `else` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`else` line stays on the same line as the block.
 
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-trailing-whitespace-before-a-divider]
@@ -1608,18 +1598,14 @@ statements-one-per-line/end-comment-ignored-semicolon-trailing-whitespace-before
 An `end` or a divider (`else`, `and`, `option`) that touches the `}` of a
 description block or the `;` before it is decided in the same way as one that
 whitespace parts from them: `accDescr {style:#x}end #a;` stays on one line, with
-the block as written, since the form with the colon would take the `end` into
-the text, and `accDescr {style: x}end #;`, whose comment is read the same on a
-line of its own, is printed `accDescr: style: x` and `end #;`, following
+the block as written, and `accDescr {style: x}end #;`, whose comment is read the
+same on a line of its own, is printed `accDescr: style: x` and `end #;`,
+following
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [flowchart](./flowchart.md#statements-one-per-line) and
 [state](./state.md#statements-one-per-line) diagrams print the statement after a
 closed description block on a line of its own too. So is a divider:
-`accDescr {style:#x}else x#a;` stays on one line. In
-`accDescr {style:#x}else x#a;`, the divider stays on that line, since every
-version of mermaid.js that counts draws the divider text differently when
-`accDescr: style:#x` is followed by `else x#a;` on its own line (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`accDescr {style:#x}else x#a;` stays on one line.
 
 [fixture:
 statements-one-per-line/end-touching-description-block-without-trigger]
@@ -1630,16 +1616,9 @@ statements-one-per-line/else-touching-description-block-with-trigger-entity]
 [fixture: statements-one-per-line/end-touching-semicolon-comment-not-entity]
 [fixture: statements-one-per-line/end-touching-semicolon-comment-entity]
 
-`links A: {…} #a;` stays on one line with the trigger in the same way as a
-message does: moving it to a line of its own changes the SVG in every version
-that counts, since the popup menu with the link of the participant is no longer
-drawn (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-So does a `participant` with a data block and `as`, whose drawing changes in
-some of the versions that count when it moves to a line of its own
-(`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`) (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-`details A: https://example.com #a;` and `properties A: {…} #a;` also stay on
+`links A: {…} #a;`, a `participant` with a data block and `as`
+(`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`),
+`details A: https://example.com #a;`, and `properties A: {…} #a;` also stay on
 one line with the trigger, as a message does.
 
 [fixture:

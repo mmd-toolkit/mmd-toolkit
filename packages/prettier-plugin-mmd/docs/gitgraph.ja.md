@@ -42,15 +42,7 @@ mermaid.js はコロンのない `gitGraph LR` を拒否するためです。
 [fixture: gitgraph/header/header-directive-before-colon-kept]
 
 閉じていないディレクティブが後にあるコロンも、次の行に文が続く場合は残します。
-コロンを除いた形は、対象にする版の一部で拒否されます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 `gitGraph:%%{x y` と次の行の `commit` は書かれたまま残します。
-コロンを除いた形は、対象にする版の一部で拒否されるためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 

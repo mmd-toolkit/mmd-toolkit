@@ -257,10 +257,7 @@ there.
 [corpus fixture: wardley/space-name-values] [corpus fixture:
 wardley/gram-reference-same-whitespace]
 
-Collapsing name whitespace changes the drawing; string contents stay as written,
-and a requoting that needs another escape interpretation is not made because
-some of the versions that count reject it (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Collapsing name whitespace changes the drawing; string contents stay as written.
 
 [fixture: wardley/names-and-quotes/name-spaces] [fixture:
 wardley/names-and-quotes/names-differing-by-a-run]

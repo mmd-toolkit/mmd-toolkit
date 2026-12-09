@@ -118,9 +118,7 @@ composite-states/split-nested] [fixture: composite-states/split-alias-body]
 composite-states/split-directive-in-body]
 
 The `}` stays on the line of the last statement where a `;` that the line rule
-ignores follows it on the line (`state "style:#x" as S { B --> C };`): a line
-break before the `}` changes the drawing in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+ignores follows it on the line (`state "style:#x" as S { B --> C };`).
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
 
@@ -1173,11 +1171,14 @@ the note refers to was declared where the fixture does not declare it, and with
 `handDrawnSeed` set, since the lines of the box of a note are random otherwise.
 The SVG, without the generated ids, and the pixels were the same, except for
 `notes/over-lines-empty-id-kept`, whose note refers to an empty id and which
-pinned mermaid.js cannot draw in either form. The tests compare the Db of the
-printed text with the margins of the notes restored from the Db of the written
-text (`stateDbForFormattingComparison` in `tests/state-note-margins.ts`). When
-the pinned mermaid.js is updated, draw both texts of each fixture again before
-the exception stays.
+pinned mermaid.js cannot draw in either form. A note whose first line, and one
+whose later lines, had other margins were also drawn the same by the versions
+that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The tests compare the Db of the printed text with the margins of the notes
+restored from the Db of the written text (`stateDbForFormattingComparison` in
+`tests/state-note-margins.ts`). When the pinned mermaid.js is updated, draw both
+texts of each fixture again before the exception stays.
 
 For example, the first line of the following note uses the configured four
 spaces. The trimmed first line follows the Lines inside a block row of
@@ -2214,7 +2215,7 @@ printed as any other body: `state a b`, U+2028, and `{` keeps the character and
 indents the statements of the body. Replacing the separator in `state a b`,
 U+2028, and `{` with a space makes mermaid.js read two words before the brace
 and reject the state name (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The separator therefore stays, while the body follows the ordinary indentation
 rule. So does one on the closing line, as in `state A {`, a body line `B`, and
 `}` followed by U+2028: the whitespace after the `}` stays as written, with the

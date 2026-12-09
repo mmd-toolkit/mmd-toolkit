@@ -380,7 +380,7 @@ edge blanks follow [Blank lines](#blank-lines). Never insert a break before a
 form or format its opaque body as YAML. Ordinary opener indentation can change;
 interiors and unindented closers retain columns. An indented `---` closes no
 hidden yaml, so indenting a closer gets the text rejected (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Empty bodies, multiple forms, nonqualifying earlier closers and global cuts
 retain their written extent. Earlier line/block values keep priority over
 hidden-looking text.
@@ -687,7 +687,7 @@ hidden interiors, common-region joins and retained prefixes keep their breaks,
 since these can affect source roles. After a hidden form consumes LF, keep one
 spare LF only when a following statement needs it: removing it between
 statements is rejected in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 At the document end use one configured final newline; directly after the header
 remove blank lines, since the header needs no EOL before its first statement.
 Prettier removes blank lines at the start of a block and ends the text with one

@@ -790,10 +790,7 @@ were on the same line (see [Directives](#directives)).
 
 An ignored `;` keeps the line that makes the line rule ignore it: in
 `"style:#x" end;`, the `end` stays with the entity before it, also in upper
-case. On a line of its own, `end;` is rejected by every version that counts, and
-`end` alone is accepted by all of them (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-An ignored `;` between `class` or `subgraph` and its first name keeps the
+case. An ignored `;` between `class` or `subgraph` and its first name keeps the
 complete gap as written: `class;-A a`, `subgraph;-x`, and `subgraph;é` keep
 their contacts after the `;` is removed by the line rule. This also applies when
 U+2028 or U+2029 precedes the subgraph name. mermaid.js removes the `;` before
@@ -846,7 +843,9 @@ does the statement after an `end` that such a character follows, which stays on
 the line of the `end` with the gap as written: `endé` is the keyword `end` and
 the entity `é` to the pinned version, and one name to some versions that count
 (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A whitespace character of that kind that ends the line of an `end` stays exactly
 once, also before a comment or directive and before a blank line and another
 statement, for the same reason (see
@@ -3269,34 +3268,36 @@ break or a comment region joins are printed as
 [Multi-line statements](#multi-line-statements) say. The line stays where
 dropping the character could change what mermaid.js reads, and where a comment
 or a directive follows the character on its line. mermaid.js keeps the character
-in the text of the style, and for an entity with attributes the SVG that it
-draws holds it in the style attribute of the groups around the entity box:
-beside a directive the pictures are the same, and the SVG is not (the written
-form has `style="fill:red\u2028"` where the form without the character has
-`style="fill:red"`; see
+in the text of the style. For a `style` on an entity with attributes, the SVG
+that it draws holds it in the style attribute of the groups around the entity
+box, whether a comment or a directive follows: beside a directive the pictures
+are the same, and the SVG is not (the written form has `style="fill:red\u2028"`
+where the form without the character has `style="fill:red"`; see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 and formatting must not change the SVG (AGENTS.md, item 4; see
-[How the printed form is decided](./printed-form.md)). So a character that a
-comment or a directive follows stays with the style, and so does a second one,
+[How the printed form is decided](./printed-form.md)). So there a character that
+a comment or a directive follows stays with the style, and so does a second one,
 with the whitespace between them, and the comment or the directive stays on the
-line. The character stays for an entity without attributes too, though the SVG
-of the two texts with a directive is then the same. A comment line is removed by
-mermaid.js after a U+2028 or U+2029 too, together with the whitespace in front
-of it, so a comment after one character is a comment line only because the
-character stands before it: mermaid.js rejects a comment on the line of the
-style itself, and `style A fill:red %% c` is rejected. A directive is removed
-before the text is read and leaves its whitespace behind: where whitespace
-stands between the character and the directive, the text without the character
-is rejected where comment lines end the text, and where a statement follows, the
-style takes the statement into its text, as it does after whitespace between the
-character and the line break and after a comment line. A text that ends right
-after such a directive is rejected, by mermaid.js too, since the directive
-leaves its whitespace behind and the text ends in the style context. A directive
-that touches the character leaves nothing behind: `style A fill:red`, U+2028,
-and a directive are printed as written. A color before a dropped character is
-printed in lower case at once, by the rule of [Colors](#colors): the color then
-stands alone at the end of the printed text. `fill:#F9F` and U+2028 is printed
-`fill: #f9f`.
+line. The character stays for a `style` on an entity without attributes, and for
+a `classDef`, too; where the text ends after the comment or the directive, the
+texts with and without the character draw the same SVG there (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A comment line is removed by mermaid.js after a U+2028 or U+2029 too, together
+with the whitespace in front of it, so a comment after one character is a
+comment line only because the character stands before it: mermaid.js rejects a
+comment on the line of the style itself, and `style A fill:red %% c` is
+rejected. A directive is removed before the text is read and leaves its
+whitespace behind: where whitespace stands between the character and the
+directive, the text without the character is rejected where comment lines end
+the text, and where a statement follows, the style takes the statement into its
+text, as it does after whitespace between the character and the line break and
+after a comment line. A text that ends right after such a directive is rejected,
+by mermaid.js too, since the directive leaves its whitespace behind and the text
+ends in the style context. A directive that touches the character leaves nothing
+behind: `style A fill:red`, U+2028, and a directive are printed as written. A
+color before a dropped character is printed in lower case at once, by the rule
+of [Colors](#colors): the color then stands alone at the end of the printed
+text. `fill:#F9F` and U+2028 is printed `fill: #f9f`.
 
 [test: ER a style that no semicolon ends is printed without the U+2028 or U+2029
 that ends it, before a statement and at the end of the text] [test: ER a style
@@ -3323,7 +3324,10 @@ text ends] [test: ER a style that no semicolon ends is printed without the
 U+2028 and the no-break space after it before a comment line at the end of the
 text] [test: ER a terminator after U+2028 and whitespace of another kind is
 dropped with all of them] [test: ER a style that no semicolon ends keeps the
-U+2028 that a comment follows on its line] [test: ER a style that no semicolon
+U+2028 that a comment follows on its line] [test: ER a style on an entity with
+attributes keeps the U+2028 that a comment follows at the end of the text]
+[test: ER a classDef on an entity with attributes keeps the U+2028 that a
+directive follows at the end of the text] [test: ER a style that no semicolon
 ends prints two spaces between the U+2028 and a comment on its line as one
 space] [test: ER a style that no semicolon ends prints a tab between the U+2028
 and a comment on its line as one space] [test: ER a style that no semicolon ends

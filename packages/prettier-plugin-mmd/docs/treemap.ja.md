@@ -691,9 +691,9 @@ U+FEFF は残します。
 行の規則が無視する `;` の後ろにあるものも残します。
 CSS はこれらを空白として読まないので、最後のスタイルの末尾に残り、
 なくすと対象にする版の mermaid.js のすべてが違う図を描くからです。
-詳しくは、
-[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白) と
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+詳しくは、[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)、
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 消すのは `;` と、最後のそれらの文字の後ろの空白、タブ、改ページだけです。
 `classDef zz fill:red`、U+00A0、`;` は、`classDef zz fill: red`、
@@ -994,7 +994,7 @@ U+2029 があるときを除きます。
 title は `"A":1` になり、leaf はありません。
 コメントの前を空白 1 つにすると、title は空になり、その行は leaf になります。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 キーワードの後の 1 文字の空白は、mermaid.js にとってキーワードの一部なので、
 テキストのない title はキーワードで終わります。

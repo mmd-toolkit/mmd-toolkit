@@ -44,12 +44,8 @@ kind of the colon after a header, see
 printed between the header word, a directive and the colon. Two directives touch
 each other before a colon, and with no colon keep whether whitespace separates
 them, a run becoming one space. The colon stays before an unclosed directive
-too: `radar-beta:%%{x y`, a line break, and `axis North` stay as written, since
-mermaid.js takes the directive out with the line break after it and would read
-the header and `axis` as one word, and every version of mermaid.js that counts
-rejects that text (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Hidden forms, global trivia and protected semicolon segments keep their source
+too: `radar-beta:%%{x y`, a line break, and `axis North` stay as written. Hidden
+forms, global trivia and protected semicolon segments keep their source
 boundaries instead. Empty bodies remain empty.
 
 [fixture: radar/header/colon-removed] [fixture:
@@ -422,8 +418,8 @@ removes no colon (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Adding a colon is unsafe for axis names `accTitle` and `accDescr`: common
 composite tokens would take priority, and every version of mermaid.js that
-counts rejects `curve c{accTitle: 1, accDescr 2}` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+counts rejects `curve c{ accTitle: 1, accDescr 2 }` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: radar/named-entries/named-colon-gap]
 
