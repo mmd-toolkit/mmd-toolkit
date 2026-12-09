@@ -880,7 +880,11 @@ linkStyleの後とinterpolate名の前のタブは、
 
 `class`、`click`、`linkStyle` の文の `,` は、後ろに空白を置かず、
 書かれたまま残します。
-mermaid.js が `class A, B c` のような空白のある形を拒否するからです。
+対象にする版の mermaid.js のすべてが、
+`class A, B c` や `class A, , B c` のような空白のある形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `classDef` の名前の間の `,` の後ろに空白を置くと、
 その後ろの名前がスタイルに移ります。
 たとえば `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付けます。
@@ -1184,6 +1188,9 @@ agentflow-beta TB
 ID、形、:::、データの接触、プロパティのIdentifier、
 実際のコンマ区切りリストの穴と空の両端、コンマを含む単一ID、
 出現と順序を保ちます。
+`class` のリストは、空の項目の隣でも、
+`,` の後に空白を置きません（`class ,A,,B, c`）。
+詳しくは [Single space gaps](#single-space-gaps) を参照してください。
 agentflow の文法は、ID、形、`:::` の class 接尾辞、データの接尾辞を、
 空白で区切ると拒否するので、それらを接して印字します。
 IDの分割、並べ替え、末尾コンマの補完はしません。
@@ -1197,6 +1204,7 @@ mermaid.js は `class A, c` を `class A c` と同じに読み、
 プロパティのオペランドはIdentifierであり、書き換える数値ではありません。
 
 [fixture: vertices-and-lists/class-list-holes]
+[fixture: vertices-and-lists/class-list-holes-between-and-at-ends]
 [fixture: vertices-and-lists/class-id-no-comma-added]
 [fixture: vertices-and-lists/groups-suffixes]
 
@@ -1749,11 +1757,22 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 どちらの配置でも図が変わるため、書かれたまま残します。
 末尾の LF でテキストが増える場合と、空白の削除で減る場合も、
 書かれたまま残します。
+末尾の LF のない 50000 単位のテキストが前者で、
+LF を足すと 50001 単位になります。
+mermaid.js は、ラベルの中のコメントらしい文字を、50000 単位では保ち、
+50001 単位では落とします。
+後者は、末尾に空白 3 つがある 50003 単位のテキストで、
+空白を除くと 50000 単位になり、ラベルがコメントらしい文字を保ちますが、
+書かれたテキストは落とします。
+どちらも、対象にするどの版でも、描かれる文字と形が変わります（詳しくは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)）。
 上限に合わせて著者のコメントを消しません。
 frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のままです。
 ホストが戻すBOMはエスケープしたテストの文字列で、
 サイズ境界でのCRLFはcorpusで確認します。
 
+[fixture: default-size-branches/size-final-line-feed-crossing]
+[fixture: default-size-branches/size-trailing-spaces-crossing]
 [test: agentflow: size-bom-grow-unsafe]
 [corpus fixture: agentflow/comment-default-size-above-crlf]
 
@@ -2674,6 +2693,19 @@ click 文の `href` は、`click A call ()href click "/u"` のように、
 を参照してください。
 
 [fixture: click-statements/blank-call-then-href-kept]
+
+消された空の説明ブロック、空の markdown 文字列、空の文字列は、
+続く `href` か URL に接したまま残します。
+`click A accDescr {}href "/u"`、`click A "``"href "/u"`、
+`click A href """/u"` は変えません。
+対象にするどの版も、間に空白を置いた形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: click-statements/empty-description-then-href-kept]
+[fixture: click-statements/empty-markdown-then-href-kept]
+[fixture: click-statements/empty-string-then-url-kept]
 
 呼び出しの引数は、[flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
 両端と `,` の前に空白を置かず、後ろに空白を 1 つ置きます。
