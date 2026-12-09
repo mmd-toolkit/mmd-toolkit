@@ -263,9 +263,6 @@ component の名前は Db の id で、pipeline は同じ id で component を�
 そのため、空白の連なりが違う名前は別の名前です。
 Db は書かれたとおりの空白を持つ id を保ち、mermaid.js は、
 名前の空白がタブかスペースかで component と違う pipeline を拒否します。
-名前が空白の連なりだけ違う 2 つの component は、描かれる図も違います。
-mermaid.js は、連なりを残せば component を 2 つ描き、
-連なりをそろえると 1 つしか描きません。
 名前の文字列が `'` で囲まれていれば、`"` で囲んで印字しますが、内容に `'`、`"`、
 バックスラッシュ、改行、U+2028、U+2029、バッククォート、`&`、`#`、
 `<` が含まれる場合は書かれたままにします。
@@ -282,11 +279,27 @@ mermaid.js がその場所で読む引用符は、それだけだからです。
 [corpus fixture: wardley/space-name-values]
 [corpus fixture: wardley/gram-reference-same-whitespace]
 
-名前の空白を畳むと、図が変わります。
+名前の空白を畳むと、名前が空白の連なりだけ違う別の名前があるとき、
+対象にするどの版でも図が変わります。
+連なりだけ違う名前の 2 つの component、2 つの anchor、
+pipeline の 2 つの component は、連なりを残せば 2 つ描かれ、
+連なりをそろえると 1 つしか描かれません。
+link や `evolve` 文の名前が component の id と連なりだけ違うときは、
+連なりを残せばその線が描かれず、
+連なりをそろえると描かれます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`accelerator`、`deaccelerator`、evolution の段階の名前は書かれたまま残します。
 文字列の内容は書かれたまま残します。
 
 [fixture: wardley/names-and-quotes/name-spaces]
 [fixture: wardley/names-and-quotes/names-differing-by-a-run]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run]
+[fixture: wardley/names-and-quotes/pipeline-components-differing-by-a-run]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run]
+[fixture: wardley/names-and-quotes/link-source-differing-by-a-run]
+[fixture: wardley/names-and-quotes/link-target-differing-by-a-run]
+[fixture: wardley/names-and-quotes/stage-names-with-runs-kept]
 
 [fixture: wardley/names-and-quotes/name-parenthesis-ampersand]
 

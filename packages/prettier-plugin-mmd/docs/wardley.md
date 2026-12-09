@@ -239,12 +239,9 @@ of spaces and tabs as one space (see [Semicolon labels](#semicolon-labels)). The
 name of a component is its id in the Db, and a pipeline finds its component by
 the exact id, so a name with another run of whitespace is another name: the Db
 holds the id with the whitespace as written, and mermaid.js rejects a pipeline
-whose name differs from its component's by a tab for a space. The figures differ
-too for two components whose names differ by a run: mermaid.js draws two
-components where the names keep their runs, and one where the runs become alike.
-A string of a name between `'` is printed between `"` unless its text holds a
-`'`, a `"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or
-`<` (see
+whose name differs from its component's by a tab for a space. A string of a name
+between `'` is printed between `"` unless its text holds a `'`, a `"`, a
+backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 `"`: the examples in the documentation of mermaid.js write 408 of the 409
@@ -257,10 +254,24 @@ there.
 [corpus fixture: wardley/space-name-values] [corpus fixture:
 wardley/gram-reference-same-whitespace]
 
-Collapsing name whitespace changes the drawing; string contents stay as written.
+Collapsing the whitespace of a name changes the drawing in every version that
+counts where another name differs from it by a run. Two components, two anchors,
+or two components of a pipeline whose names differ by a run are drawn as two
+where the runs stay and as one where they become alike, and a link or an
+`evolve` statement whose name differs by a run from the id of its component is
+drawn without its line, which it has once the runs become alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The names of an accelerator, a deaccelerator, and a stage of an evolution stay
+as written; string contents stay as written.
 
 [fixture: wardley/names-and-quotes/name-spaces] [fixture:
-wardley/names-and-quotes/names-differing-by-a-run]
+wardley/names-and-quotes/names-differing-by-a-run] [fixture:
+wardley/names-and-quotes/anchors-differing-by-a-run] [fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-run] [fixture:
+wardley/names-and-quotes/evolve-name-differing-by-a-run] [fixture:
+wardley/names-and-quotes/link-source-differing-by-a-run] [fixture:
+wardley/names-and-quotes/link-target-differing-by-a-run] [fixture:
+wardley/names-and-quotes/stage-names-with-runs-kept]
 
 [fixture: wardley/names-and-quotes/name-parenthesis-ampersand]
 

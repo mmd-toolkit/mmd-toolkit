@@ -1854,9 +1854,10 @@ name's final slash selects a directory, so dropping it selects a file. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
 the end of a bare name's line are removed, where mermaid.js already trims them
 without changing the figure. For a bare name, `A   B` stays instead of `A B`,
-since mermaid.js draws the two forms differently. A string between `'` is
-printed between `"`, unless its text holds a `'`, a `"`, a backslash, a line
-break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+since some of the versions that count draw the two forms differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
+a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Quoting a padded bare directory can change its
 name and file/directory type. A name in quotes keeps its quotes, since some

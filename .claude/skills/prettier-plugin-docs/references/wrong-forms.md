@@ -119,6 +119,13 @@ Contents:
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to
   the text", stated for every diagram type, where some read it otherwise.
+- "Collapsing name whitespace changes the drawing" (wardley), stated for every
+  name of a map. The names of an accelerator, a deaccelerator, and a stage of an
+  evolution are drawn the same with a run and with one space; the names of two
+  components, of two anchors, or of two components of a pipeline draw
+  differently where they differ by a run, and a link or an `evolve` statement
+  whose name differs by a run from the id of its component is drawn without its
+  line. A sentence about a kind of name names the kinds that its drawings cover.
 - A sentence moved from an earlier text that said Prettier does not line up the
   columns of a Markdown table; it does.
 - A reason for a no-break space placed between two sentences of another topic;
