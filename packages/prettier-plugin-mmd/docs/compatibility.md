@@ -1103,7 +1103,7 @@ nodes of both texts were also clicked.
 | [kanban](./kanban.md#whitespace-characters)                                                 | `kanban\n  Todo\u2028%% c\n  A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `kanban\n  Todo\u2028%% c\n    A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                             |
 | [kanban](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)           | `kanban\n  S\n    %%{x}%%\tA  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `kanban\n  S\n   %%{x}%% A  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                             |
 | [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n todo [A]\n   x[one]\n todo[B]\n   y[two]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `kanban\n todo[A]\n   x[one]\n todo[B]\n   y[two]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                  |
-| [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n todo\n   id1 [x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `kanban\n todo\n   id1[x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                             |
+| [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n todo\n   id1 [x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `kanban\n todo\n   id1[x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | the SVG differs only in the `id` attributes of the cards                                                                                                   |
 | [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n todo\n   id1 [x]\n   id1[y]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `kanban\n todo\n   id1[x]\n   id1[y]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | the same pixels; the SVG differs only in the ids of the cards                                                                                              |
 | [kanban](./compatibility.md#layouts-that-the-versions-were-drawn-with)                      | `%%{init: {"layout":"dagre"}}%%\nkanban\n  Todo\n    A[Task]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"layout":"elk"}}%%\nkanban\n  Todo\n    A[Task]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                             |
 | [kanban](./compatibility.md#layouts-that-the-versions-were-drawn-with)                      | `kanban\n  Todo\n    A[Task]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"layout":"dagre"}}%%\nkanban\n  Todo\n    A[Task]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                             |
@@ -3147,23 +3147,24 @@ treeView, an info diagram, and a railroad diagram, for the `accTitle:` and
 and of a usecase diagram, for the text of a node of a mindmap and a treeView,
 and of an ishikawa diagram where its runs do not stay under
 [Inline directives](./ishikawa.md#inline-directives), and of a card of a kanban
-board (not the id of a column, which the figure depends on), for the date format
-and the axis format of a Gantt chart, for the `accDescription` of a C4 diagram,
-for the last event of a line of a timeline and the space that a period and an
-event before a colon gain, for the description of a task of a user journey,
-except that a task whose description holds a directive stays as written (see
-[Task data](./journey.md#task-data)), and for the second description of a state
-alias. Trailing directives in [mindmap](./mindmap.md#directives) nodes print
-with one space where spaces or tabs preceded them and keep touching where none
-did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
-and tabs after the last directive, as at other line ends. The runs of spaces and
-tabs inside a date format or an axis format stay as written before the
-directives as they do without them; the runs inside the value of an `accTitle:`
-line stay as written, since the browser shows the title as a tooltip with the
-runs in it: every version that counts draws them so in a Gantt chart, a user
-journey, a quadrant chart, a sequence diagram, and a use case diagram, and some
-of the versions that count draw them so in a pie chart and a gitGraph (see
+board (not the id of a column or of a card, which the figure depends on), for
+the date format and the axis format of a Gantt chart, for the `accDescription`
+of a C4 diagram, for the last event of a line of a timeline and the space that a
+period and an event before a colon gain, for the description of a task of a user
+journey, except that a task whose description holds a directive stays as written
+(see [Task data](./journey.md#task-data)), and for the second description of a
+state alias. Trailing directives in [mindmap](./mindmap.md#directives) nodes
+print with one space where spaces or tabs preceded them and keep touching where
+none did, and so do those of [kanban](./kanban.md#trailing-whitespace) cards
+that have a shape or a data block, and of the icon line and the class line of a
+card. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the
+spaces and tabs after the last directive, as at other line ends. The runs of
+spaces and tabs inside a date format or an axis format stay as written before
+the directives as they do without them; the runs inside the value of an
+`accTitle:` line stay as written, since the browser shows the title as a tooltip
+with the runs in it: every version that counts draws them so in a Gantt chart, a
+user journey, a quadrant chart, a sequence diagram, and a use case diagram, and
+some of the versions that count draw them so in a pie chart and a gitGraph (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A whitespace character that is no space or tab, such as U+00A0 or U+3000, that
 stands before the last directive that ends the text is printed as one space in
@@ -4877,6 +4878,51 @@ of a mindmap whose last directive holds a line break, with spaces after it]
 [test: a title whose last directive holds a semicolon, with spaces after it, in
 each group]
 
+A directive that holds a U+2028 or a U+2029 and that a `}%%` closes, such as
+`%%{x`, a U+2028, and `y}%%`, is removed whole by mermaid.js, as a directive
+that holds none is (see
+[Where a directive is](../../spec/docs/common.md#where-a-directive-is)). In the
+`accTitle:` and `accDescr:` lines of a use case diagram, in the text of an
+ishikawa node, and in the text of a treeView node, it is printed as a directive
+that holds none is: the line is printed as the same line with `%%{x}%%` in its
+place, and the directive stays as written, so that the second formatting prints
+what the first did. `accTitle: T`, a tab, `%%{x`, a U+2029, `y}%%`, and two
+spaces is printed `accTitle: T %%{x`, a U+2029, and `y}%%`, as `accTitle: T`, a
+tab, `%%{x}%%`, and two spaces is printed `accTitle: T %%{x}%%`. A directive
+that a U+2028 or a U+2029 cuts is not removed whole: the next paragraph says how
+mermaid.js reads it. How its line is printed is in
+[Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)
+for a use case diagram, and under Trailing whitespace for
+[ishikawa](./ishikawa.md#trailing-whitespace) and for
+[treeView](./treeview.md#trailing-whitespace).
+
+[test: usecase accTitle: a tab before a closed directive that holds a U+2029,
+two spaces after it] [test: usecase accTitle: U+00A0 before a closed directive
+that holds a U+2028, a tab after it] [test: usecase accDescr: a tab before a
+closed directive that holds a U+2029, two spaces after it] [test: usecase
+accTitle: two spaces before a closed directive whose closing follows a U+2028,
+two spaces after it] [test: usecase accTitle: two spaces before a closed
+directive whose name follows a U+2028, two spaces after it] [test: ishikawa root
+node: two spaces before a closed directive that holds a U+2028, two spaces after
+it] [test: ishikawa child node: two spaces before a closed directive that holds
+a U+2029, a tab after it] [test: treeView node: two spaces before a closed
+directive that holds a U+2028, two spaces after it] [test: usecase accTitle: two
+spaces before a directive that a U+2028 cuts, two spaces after it] [test:
+ishikawa root node: two spaces before a directive that a U+2028 cuts, two spaces
+after it] [test: usecase accTitle: a directive that a U+2028 cuts, a tab, a
+closed directive that holds a U+2029, two spaces after it] [test: ishikawa root
+node: a closed directive that holds a U+2028, a space, a directive that holds a
+semicolon, two spaces after it] [test: treeView node: a closed directive that
+holds a U+2029, a tab, a directive that holds a line break, two spaces after it]
+[test: usecase accDescr: a closed directive that holds a U+2028, a space, a
+directive that holds a semicolon, a tab after it] [test: usecase accTitle: two
+spaces before a closed directive that holds a U+2028, two spaces, an ordinary
+directive, two spaces after it] [test: ishikawa root node: two spaces before a
+closed directive that holds a U+2028, two spaces, an ordinary directive, two
+spaces after it] [test: treeView node: two spaces before a closed directive that
+holds a U+2029, a tab, an ordinary directive, two spaces after it] [test:
+treeview: a directive that holds U+2028 is no directive over lines]
+
 A U+2028 or a U+2029 in the argument of a directive ends the argument for
 mermaid.js, and the directive ends after the whitespace that follows it, unless
 a `}%%` comes next; what follows stays in the text (see
@@ -6163,14 +6209,20 @@ Prettier prints no padding inside brackets or parentheses, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
 and tabs just inside the brackets of a kanban column or card label and the
 parentheses of an icon where those margins draw the same. The id of a column is
-the exception: mermaid.js tells two columns apart by it. `todo [A]` and
-`todo[B]` are two columns, drawn apart, and with the space gone they were drawn
-differently. The id of a card is not compared, and `id1 [x]` and `id1[x]` were
-drawn the same, also where two cards got the same id by the change (see
+an exception: mermaid.js tells two columns apart by it. `todo [A]` and `todo[B]`
+are two columns, drawn apart, and with the space gone they were drawn
+differently. The id of a card is another: the `id` attribute of the node of a
+card in the SVG holds it with its spaces, so `id1 [x]` and `id1[x]`, and `A   `
+and `A`, were drawn with different `id` attributes in 11.7.0, 11.17.2, 12.0.0,
+and 12.3.0 with both layouts of 12.x, and the rest of the SVG was the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+A card with a shape that has spaces after its label, and a card with a shape or
+a data block that a directive ends, were drawn the same without the spaces.
 
-[fixture: kanban/shapes/card-id-before-shape-dropped] [fixture:
-kanban/shapes/id-before-shape]
+[fixture: kanban/shapes/card-id-before-shape-kept] [fixture:
+kanban/shapes/id-before-shape] [fixture:
+kanban/trailing-whitespace/directives-bare-id-kept] [fixture:
+kanban/trailing-whitespace/directives-end-blanks-dropped]
 
 The tests compare the Db of the printed text with the texts of the nodes
 restored from the Db of the written text (`mindmapDbForFormattingComparison` in
@@ -11687,23 +11739,22 @@ section, so a section stands one level deeper than the header and an item one
 level deeper than its section, as Prettier prints the lines inside a block. A
 run of whitespace inside a label, an icon, or a class text remains value text,
 and the spaces and tabs at the ends of a bare label, an icon, and a class text
-are dropped, and so are those after the bare id of a card, while those after the
-bare id of a column stay, and a bare label, an icon, or a class text of spaces
-and tabs only keeps one space (`A[ ]`), since every version that counts rejects
-an empty label `S[]`, and the parser rejects an empty icon or class text (a
-known divergence,
+are dropped, while those after the bare id of a card and of a column stay, and a
+bare label, an icon, or a class text of spaces and tabs only keeps one space
+(`A[ ]`), since every version that counts rejects an empty label `S[]`, and the
+parser rejects an empty icon or class text (a known divergence,
 [`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.md))
 (see [Trailing whitespace](./kanban.md#trailing-whitespace)). Brackets have no
 inner padding under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
 so eligible spaces and tabs at the edges of a bare kanban label are dropped. The
-same rule removes trailing line whitespace, so exterior spaces and tabs after a
-bare card id are dropped. Decorations align with their node; a decoration line
-is a line inside the block of its section, and rule 1 puts every line inside a
-block at the level of the lines around it, whatever it holds; an
-inline-directive line keeps its directives and the gaps beside them, and the
-printer chooses the whitespace before the first one. A data block with invalid
-YAML is accepted by the parser as opaque text, although mermaid.js rejects it
-(known divergence
+same rule removes trailing line whitespace where it is no part of the id of a
+card or of a column: after a bare card id it stays. Decorations align with their
+node; a decoration line is a line inside the block of its section, and rule 1
+puts every line inside a block at the level of the lines around it, whatever it
+holds; an inline-directive line keeps its directives and the gaps beside them,
+and the printer chooses the whitespace before the first one. A data block with
+invalid YAML is accepted by the parser as opaque text, although mermaid.js
+rejects it (known divergence
 [`embedded-data-opaque`](../../spec/docs/known-divergences/embedded-data-opaque.md)),
 and the printer retains its opaque content with only eligible margin movement.
 See the [kanban rules](./kanban.md).

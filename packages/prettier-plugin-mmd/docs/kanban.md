@@ -291,16 +291,16 @@ shapes/db-shape-cloud] [fixture: shapes/db-shape-cloud-alt] [fixture:
 shapes/db-shape-mismatched] [fixture: shapes/lex-shape-dash-bare] [fixture:
 shapes/lex-shape-dash-string]
 
-The whitespace between the id of a card and its shape is dropped: `A [x]` is
-printed `A[x]`. The Db keeps it as part of the id, but the card is drawn the
-same (see
+The whitespace between the id of a card and its shape stays: `A [x]` has the id
+`A ` with the space, and the `id` of the node of the card in the SVG holds it,
+so `A[x]` is drawn with another `id` in every version that counts (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
-The whitespace between the id of a column and its shape stays: `S [x]` has the
-id `S ` with the space, and mermaid.js tells two columns apart by their ids, so
-`todo [A]` and `todo[B]` are two columns, while `todo[A]` and `todo[B]` would be
-one, drawn differently.
+The whitespace between the id of a column and its shape stays too: `S [x]` has
+the id `S ` with the space, and mermaid.js tells two columns apart by their ids,
+so `todo [A]` and `todo[B]` are two columns, while `todo[A]` and `todo[B]` would
+be one, drawn differently.
 
-[fixture: shapes/id-before-shape] [fixture: shapes/card-id-before-shape-dropped]
+[fixture: shapes/id-before-shape] [fixture: shapes/card-id-before-shape-kept]
 
 Input
 ([shapes/mismatched-input.mmd](../tests/fixtures/kanban/shapes/mismatched-input.mmd)):
@@ -483,13 +483,16 @@ printed `:::` followed by one.
 icons-and-classes/gram-whitespace-class]
 
 A class line with a directive anywhere on it (`::: hot %%{x}%%`,
-`::: h%%{x}%%ot`, `%%{x}%%::: hot`): a line with a directive is printed as
-written (see [Directives](#directives)). Only spaces and tabs are dropped: `:::`
-followed by spaces and a U+00A0 is printed with the U+00A0 next to the `:::`,
-and it stays.
+`::: h%%{x}%%ot`, `%%{x}%%::: hot`) is printed as written (see
+[Directives](#directives)), except that the end of a card's class line that ends
+with a directive is printed as [Trailing whitespace](#trailing-whitespace) says:
+`::: hot  %%{x}%%  ` of a card is printed `::: hot %%{x}%%`. Only spaces and
+tabs are dropped: `:::` followed by spaces and a U+00A0 is printed with the
+U+00A0 next to the `:::`, and it stays.
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
-icons-and-classes/class-with-directive-kept] [test: kanban:
+icons-and-classes/class-with-directive-kept] [fixture:
+trailing-whitespace/decoration-directives-end] [test: kanban:
 class-spaces-then-no-break-space] [test: kanban: class-padding-then-u2028]
 [test: kanban: class-padding-then-u2029]
 
@@ -995,12 +998,14 @@ and `A` gets 4, so the last gap is shortened to 2, and nothing stands before the
 first directive. A directive between two units of a line
 (`A  %%{init: {}}%%  B[x]`), between data blocks, inside an id, an icon, a
 class, or a markdown label, a directive that is not closed, and its line joins
-stay exactly as written. A directive that touches the bare id of a card keeps
-touching it: in `card%%{wrap}%%`, a space between the id and the directive
-changes the `id` of the node of the card in the SVG, from `card` to `card `, in
-every version that counts.
+stay exactly as written. The whitespace around a directive on the line of a card
+with a bare id stays as written: in `card%%{wrap}%%`, a space between the id and
+the directive changes the `id` of the node of the card in the SVG, from `card`
+to `card `, and so does a space after the directive, in every version that
+counts.
 
 [fixture: directives/card-directive-touching-kept] [fixture:
+trailing-whitespace/directives-bare-id-kept] [fixture:
 directives/leading-directive-kept] [fixture:
 directives/leading-directive-with-semicolon] [fixture:
 directives/two-leading-directives] [fixture:
@@ -1160,51 +1165,70 @@ Whitespace at the end of a line is dropped where the node is drawn the same
 without it (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)):
 after a shape (`S[x]   `), after an icon (`::icon(z)  `), after a data block
-(`A[y]@{ticket: X}   `), after a closed string (`A["Work"]  `), after the bare
-id of a card (`A   ` is printed `A`), and after a class (`:::c   `). It stays
-where the Db keeps it and the figure depends on it: after the bare id of a
-column (`S   ` is the id `S   `, and so is the space before its shape), in a
-comment, and inside labels, icons, data blocks, directives, and the continuation
-lines of multi-line values. This is the distinction of
-[mindmap](./mindmap.md#node-text), with the data block added, and with the id of
-a column kept. On a kept line the same holds. On the line of a card, the spaces
-and tabs after the last directive are left out, and the run of spaces and tabs
-before each directive is printed as one space, unless a directive of the line
-holds a line break or a `;` (see
+(`A[y]@{ticket: X}   `), after a closed string (`A["Work"]  `), and after a
+class (`:::c   `). It stays where the Db keeps it and the figure depends on it:
+after the bare id of a card or of a column (`A   ` and `S   ` are ids with their
+spaces, and so is the space before a shape, and the `id` of the node of a card
+in the SVG holds it), in a comment, and inside labels, icons, data blocks,
+directives, and the continuation lines of multi-line values. This is the
+distinction of [mindmap](./mindmap.md#node-text), with the data block added, and
+with the id of a column and the id of a card kept. On a kept line the same
+holds. On the line of a card that has a shape or a data block, and on the icon
+line and the class line of a card, the spaces and tabs after the last directive
+are left out, and the run of spaces and tabs before each directive is printed as
+one space, unless a directive of the line holds a line break or a `;` (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
-`A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, and `A[x] %%{y}%%  %%{z}%%  ` is
-printed `A[x] %%{y}%% %%{z}%%`. A directive is a mark of the kind of a block
-comment, and Prettier prints a block comment that follows something on its line
-with one space before it and with nothing after the last one at the end of the
-line (`x = 1;   /* c */   ` is printed `x = 1; /* c */`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before each directive of a card that has spaces or tabs before it, and no spaces
-or tabs after the last one. A whitespace character that is no space or tab
-(U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
-U+202F, U+205F, U+3000, or U+FEFF) after a directive, text after a directive of
-a card with a bare id, and a comment after the last directive keep the line as
-written, the spaces after the directive included: `A[x] %%{y}%%`, U+3000, and
-two spaces, `t %%{x}%% u` and two spaces, and `A[x] %%{y}%%`, two spaces,
-`%% c`, and two spaces are not changed. The `id` of the node of a card in the
-SVG holds the text of the card with its spaces, so leaving out the two spaces
-after the `u` of `t %%{x}%% u` changes it, from `t  u  ` to `t  u`, in every
-version that counts. A no-break space or U+3000 before the first directive stays
-as it is, with the spaces after the last directive left out. Prettier omits
-spaces and tabs at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes them
-after the last directive of a card when a no-break space or U+3000 before the
-first directive stays. On the line of a column, the line stays as written where
-it holds a directive. The `id` of the element of a column without a shape holds
-its text with the whitespace around a directive, as that of a card does, so
-leaving it out changes it in every version that counts: `col  %%{init: {}}%%`
-and two spaces has the id `col    `, and `col %%{init: {}}%%` has the id `col `.
-`A[x] %%{y}%%` and two spaces, `A %%{y}%%` and two spaces, and the same with a
-tab are not changed.
+`A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, `A[x] %%{y}%%  %%{z}%%  ` is
+printed `A[x] %%{y}%% %%{z}%%`, and the class line `:::c  %%{y}%%  ` of a card
+is printed `:::c %%{y}%%`. A directive is a mark of the kind of a block comment,
+and Prettier prints a block comment that follows something on its line with one
+space before it and with nothing after the last one at the end of the line
+(`x = 1;   /* c */   ` is printed `x = 1; /* c */`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, on these
+lines, one space before each directive that has spaces or tabs before it, and no
+spaces or tabs after the last one. A whitespace character that is no space or
+tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
+U+202F, U+205F, U+3000, or U+FEFF) after a directive, and a comment after the
+last directive, keep one of these lines as written, the spaces after the
+directive included: `A[x] %%{y}%%`, U+3000, and two spaces, and `A[x] %%{y}%%`,
+two spaces, `%% c`, and two spaces are not changed. A no-break space or U+3000
+before the first directive of one of these lines stays as it is, and the spaces
+after the last directive are still left out. On the line of a column, on the
+icon line and the class line of a column, and on the line of a card with a bare
+id, the line stays as written where it holds a directive. The `id` of the
+element of a column without a shape holds its text with the whitespace around a
+directive, as that of a card with a bare id does, so leaving it out changes it
+in every version that counts: `col  %%{init: {}}%%` and two spaces has the id
+`col    `, and `col %%{init: {}}%%` has the id `col `, and leaving out the two
+spaces after the `u` of the card `t %%{x}%% u` changes its `id` from `t  u  ` to
+`t  u`. `A[x] %%{y}%%` and two spaces, `A %%{y}%%` and two spaces, and the same
+with a tab are not changed, and neither is `A`, two spaces, `%%{y}%%`, and two
+spaces on the line of a card.
 
 [fixture: trailing-whitespace/directives-end-blanks-dropped] [fixture:
-trailing-whitespace/column-directive-spaces-kept] [test: a tab after the
+trailing-whitespace/directives-bare-id-kept] [fixture:
+trailing-whitespace/column-directive-spaces-kept] [fixture:
+trailing-whitespace/decoration-directives-end] [test: kanban class line: U+3000
+and spaces after the directive of a card] [test: kanban class line: a comment
+and spaces after the directive of a card] [test: kanban class line: a no-break
+space before the directive of a card] [test: kanban class line: a directive with
+a semicolon of a card] [test: kanban icon line: U+3000 and spaces after the
+directive of a card] [test: kanban icon line: a comment and spaces after the
+directive of a card] [test: kanban icon line: a no-break space before the
+directive of a card] [test: kanban icon line: a directive with a semicolon of a
+card] [test: kanban icon line: a directive with a line break of a card] [test:
+kanban class line: a directive with a line break of a card] [test: kanban class
+line: U+3000 before the directive of a card] [test: kanban class line: tabs
+around the directive of a card] [test: kanban class line: a directive that
+touches the text of a card] [test: kanban class line: two directives of a card]
+[test: a whitespace character that is no space or tab after the directive of a
+kanban class line] [test: kanban icon line: U+3000 before the directive of a
+card] [test: kanban icon line: tabs around the directive of a card] [test:
+kanban icon line: a directive that touches the text of a card] [test: kanban
+icon line: two directives of a card] [test: a whitespace character that is no
+space or tab after the directive of a kanban icon line] [test: a tab after the
 directive that ends the text of a card] [test: a tab before the directive that
 ends the text of a card] [test: spaces before and after the directive that ends
 the text of a card] [test: a no-break space before the directive that ends the
@@ -1215,20 +1239,35 @@ directive that ends the bare id of a card] [test: U+2003 after the directive
 that ends the text of a card] [test: U+2002 after the directive that ends the
 text of a card] [test: U+2028 after the directive that ends the text of a card]
 [test: a comment and spaces after the directive of a card] [test: a tab after
-the directive on the line of a column] [test: U+3000 before the first directive
-that ends the text of a card, with spaces after the last] [test: a no-break
-space between two directives that end the text of a card] [test: U+3000 between
-two directives that end the text of a card] [test: U+3000 after the last of two
-directives that end the text of a card] [test: U+3000 and spaces after the
-directive of a card] [test: text after the directive of a bare card, with spaces
-at the end] [test: text between two directives of a bare card, with spaces at
-the end] [test: two spaces before the first directive of a bare card whose text
-follows it] [test: spaces after the directive on the line of a column with a
-shape] [test: spaces after the directive on the line of a column with a bare id]
-[test: a whitespace character that is no space or tab after the directive that
-ends the text of a card] [test: kanban: bare-trailing-trim] [test: kanban:
-closed-trailing-trim] [test: kanban: closed-whitespace-trim] [fixture:
-trailing-whitespace/class-trailing-trim] [fixture:
+the directive on the line of a column] [test: a tab after the directive on the
+line of a column with a bare id] [test: U+3000 before the first directive that
+ends the text of a card, with spaces after the last] [test: a no-break space
+before the first directive that ends the text of a card, with spaces after the
+last] [test: a no-break space between two directives that end the text of a
+card] [test: U+3000 between two directives that end the text of a card] [test:
+U+3000 after the last of two directives that end the text of a card] [test:
+U+3000 and spaces after the directive of a card] [test: text after the directive
+of a bare card, with spaces at the end] [test: text between two directives of a
+bare card, with spaces at the end] [test: two spaces before the first directive
+of a bare card whose text follows it] [test: spaces after the directive on the
+line of a column with a shape] [test: spaces after the directive on the line of
+a column with a bare id] [test: a whitespace character that is no space or tab
+after the directive that ends the text of a card] [test: kanban:
+bare-trailing-kept] [test: kanban card id: a tab before the shape] [test: kanban
+card id: a trailing directive with U+2028 after its name] [test: kanban card id:
+a trailing directive with a semicolon] [test: kanban card id: a trailing
+directive with a line break] [test: kanban card id: a no-break space before a
+trailing directive] [test: kanban card id: trailing spaces before a comment line
+and another card] [test: kanban card id: trailing spaces without a final line
+break] [test: kanban card id: trailing spaces under a deeply indented column]
+[test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
+[fixture: trailing-whitespace/class-trailing-trim] [fixture:
+trailing-whitespace/column-icon-trailing-trim] [fixture:
+trailing-whitespace/column-class-trailing-trim] [fixture:
+trailing-whitespace/card-label-line-end-kept] [fixture:
+trailing-whitespace/column-label-line-end-kept] [fixture:
+trailing-whitespace/icon-line-end-kept] [fixture:
+trailing-whitespace/directive-line-end-kept] [fixture:
 trailing-whitespace/lex-after-quoted-spaces] [fixture:
 trailing-whitespace/kept-line-kept]
 
@@ -1600,48 +1639,56 @@ break after the retained U+2028 or U+2029 at the end of an unfinished directive.
 On the line of a column, the whitespace after the directive stays up to the
 first line break instead: `S[x] %%{unfinished` and two spaces print as written,
 with a line break after them, and `S[x] %%{unfinished` with nothing after it is
-not changed. On the line of a card, the spaces and tabs after the directive are
-dropped and any other whitespace character stays, and one line break ends the
-text: `A[x] %%{unfinished` and two spaces print `A[x] %%{unfinished` and a line
-break, and `A[x] %%{unfinished`, a no-break space, and nothing else print the
-no-break space after it and a line break, and `A[x] %%{unfinished`, U+3000, and
-two spaces print them as written, with a line break after them. Prettier ends a
-text with one line break, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the final line
-break after a card line that holds an unfinished directive. After the comment of
-a statement or of the header line, a last line of whitespace that holds no
-U+2028 or U+2029, that has no line break after it and no empty line before it is
-left out (`S[x] %% c`, a line break, and a line of two spaces print `S[x] %% c`
-and a line break), while one that a line break follows stays, and so does one
-after an empty line, with a line break added after it (`S[x] %% c`, a line
-break, an empty line, and a line of two spaces print `S[x] %% c`, the empty
-line, and the line of two spaces with a line break after it). Prettier omits
-blank lines at the end of a text and leaves one final line break. For the
-whitespace-only line with no U+2028 or U+2029, no following line break, and no
-preceding empty line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-therefore gives the omission and the line break after the comment. A last line
-that holds a U+2028 or a U+2029, alone or beside whitespace, stays after the
-comment of the header line and of a statement, a column or a card, with a line
-break added after it where none follows (`S[x] %% c`, a line break, and a U+2028
-print the comment, the line of the U+2028, and a line break). A last line that
-holds only U+2028 or U+2029 stays as written there. Prettier ends a text with
-one line break. For a retained last line that holds U+2028 or U+2029 after a
-header or statement comment,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the missing
-final line break without replacing the retained character. After a comment line
-with text, every last line of whitespace is left out, one that holds a U+2028 or
-a U+2029 too (`S[x]`, a line break, `%% c`, a line break, and a U+2028 print
-`S[x]` and `%% c`, each followed by a line break), and after a line of `%%`
-only, a last line that holds a U+2028 or a U+2029, alone or beside whitespace,
-stays as written with the gap before it, and so does a last line of whitespace
-that a line break follows or an empty line precedes (the gap stays whole, see
-[Blank lines](#blank-lines)), while a last line of whitespace with neither is
-left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line break, and one
-space print `S[x]`, the `%%` aligned, and a line break). On the header line, an
-open directive that reaches the end of the text takes the rest as on a line of
-its own: `kanban %%{unfinished` and two spaces print `kanban %%{unfinished` and
-a line break. In Markdown, the indentation of the code fence or of its list item
-is the indentation of the host, and is not part of the indentation of the board.
+not changed. On the line of a card that has a shape or a data block, and on the
+icon line and the class line of a card, the rest of the line after the directive
+stays as written where it holds a whitespace character that is no space or tab,
+or where the directive ends with a U+2028 or a U+2029; its spaces and tabs are
+dropped otherwise. What follows the first line break after the directive is
+dropped. Where whitespace follows the directive, or it ends with a U+2028 or a
+U+2029, one line break ends the text: `A[x] %%{unfinished` and two spaces print
+`A[x] %%{unfinished` and a line break, and `A[x] %%{unfinished`, a no-break
+space, and nothing else print the no-break space after it and a line break, and
+`A[x] %%{unfinished`, U+3000, and two spaces print them as written, with a line
+break after them. Prettier ends a text with one line break, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line
+break. Elsewhere no line break is added: `A[x] %%{unfinished` with nothing after
+it is not changed. A card with a bare id keeps its line as written there, as a
+column and the icon line and the class line of a column do: `A`, two spaces,
+`%%{unfinished`, and two spaces print as written, with a line break after them.
+After the comment of a statement or of the header line, a last line of
+whitespace that holds no U+2028 or U+2029, that has no line break after it and
+no empty line before it is left out (`S[x] %% c`, a line break, and a line of
+two spaces print `S[x] %% c` and a line break), while one that a line break
+follows stays, and so does one after an empty line, with a line break added
+after it (`S[x] %% c`, a line break, an empty line, and a line of two spaces
+print `S[x] %% c`, the empty line, and the line of two spaces with a line break
+after it). Prettier omits blank lines at the end of a text and leaves one final
+line break. For the whitespace-only line with no U+2028 or U+2029, no following
+line break, and no preceding empty line,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore gives the
+omission and the line break after the comment. A last line that holds a U+2028
+or a U+2029, alone or beside whitespace, stays after the comment of the header
+line and of a statement, a column or a card, with a line break added after it
+where none follows (`S[x] %% c`, a line break, and a U+2028 print the comment,
+the line of the U+2028, and a line break). A last line that holds only U+2028 or
+U+2029 stays as written there. Prettier ends a text with one line break. For a
+retained last line that holds U+2028 or U+2029 after a header or statement
+comment, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+missing final line break without replacing the retained character. After a
+comment line with text, every last line of whitespace is left out, one that
+holds a U+2028 or a U+2029 too (`S[x]`, a line break, `%% c`, a line break, and
+a U+2028 print `S[x]` and `%% c`, each followed by a line break), and after a
+line of `%%` only, a last line that holds a U+2028 or a U+2029, alone or beside
+whitespace, stays as written with the gap before it, and so does a last line of
+whitespace that a line break follows or an empty line precedes (the gap stays
+whole, see [Blank lines](#blank-lines)), while a last line of whitespace with
+neither is left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line
+break, and one space print `S[x]`, the `%%` aligned, and a line break). On the
+header line, an open directive that reaches the end of the text takes the rest
+as on a line of its own: `kanban %%{unfinished` and two spaces print
+`kanban %%{unfinished` and a line break. In Markdown, the indentation of the
+code fence or of its list item is the indentation of the host, and is not part
+of the indentation of the board.
 
 [fixture: final-newline/accepted] [fixture: final-newline/no-final-lf] [fixture:
 final-newline/empty-board] [fixture: final-newline/open-directive-at-eof]
@@ -1675,21 +1722,58 @@ line break and spaces] [test: an open directive on the line of a column and
 followed by U+2028] [test: an open directive on the line of a column and
 followed by U+2028 and a space] [test: an open directive on the line of a card
 with nothing after it] [test: an open directive on the line of a card followed
-by two spaces] [test: an open directive on the line of a card followed by a tab]
-[test: an open directive on the line of a card followed by a no-break space]
-[test: an open directive on the line of a card followed by U+3000] [test: an
-open directive on the line of a card followed by U+3000 and two spaces] [test:
-an open directive on the line of a card followed by U+2003] [test: an open
-directive on the line of a card followed by spaces and a line break] [test: an
-open directive on the line of a card followed by a line break and spaces] [test:
+by two spaces] [test: an open directive on the line of a card with a data block
+and no shape followed by two spaces] [test: an open directive on the line of a
+card followed by a tab] [test: an open directive on the line of a card followed
+by a no-break space] [test: an open directive on the line of a card followed by
+U+3000] [test: an open directive on the line of a card followed by U+3000 and
+two spaces] [test: an open directive on the line of a card followed by two
+spaces and U+3000] [test: an open directive on the line of a card followed by
+U+2003] [test: an open directive on the line of a card followed by spaces and a
+line break] [test: an open directive on the line of a card followed by a line
+break and spaces] [test: an open directive on the line of a card followed by a
+line break and U+3000] [test: an open directive on the line of a card followed
+by CR and LF] [test: an open directive on the line of a card followed by CR]
+[test: an open directive on the line of a card followed by empty lines] [test:
 an open directive on the line of a card followed by U+2028] [test: an open
+directive on the line of a card followed by U+2028 and two spaces] [test: an
+open directive on the line of a card followed by U+2029] [test: an open
 directive on the line of a card followed by U+0085] [test: an open directive on
-the line of a card with a bare id and followed by two spaces] [test: an open
-directive on the line of a column with a bare id and followed by two spaces]
-[test: an open directive on the line of a column and followed by U+2029] [test:
-an open directive on the line of a column and followed by U+3000] [test: an open
-directive on the line of a column and followed by U+FEFF] [test: an open
-directive on the line of a column and followed by U+2003] [test: an open
+the line of a card followed by U+0085 and two spaces] [test: an open directive
+on the line of a card with a bare id and followed by two spaces] [test: an open
+directive on the line of a card with a bare id after two spaces and followed by
+two spaces] [test: kanban class line: an open directive of a card followed by
+two spaces] [test: kanban class line: an open directive of a column followed by
+two spaces] [test: kanban icon line: an open directive of a card followed by two
+spaces] [test: kanban icon line: an open directive of a column followed by two
+spaces] [test: kanban class line: an open directive of a card followed by a tab]
+[test: kanban class line: an open directive of a card followed by U+3000 and two
+spaces] [test: a whitespace character that is no space or tab after an open
+directive of a kanban class line] [test: kanban icon line: an open directive of
+a card followed by a tab] [test: kanban icon line: an open directive of a card
+followed by U+3000 and two spaces] [test: kanban icon line: an open directive of
+a card with nothing after it] [test: kanban class line: an open directive of a
+card with nothing after it] [test: kanban icon line: an open directive of a card
+followed by a line break and U+3000] [test: kanban class line: an open directive
+of a card followed by a line break and U+3000] [test: kanban icon line: an open
+directive of a card followed by CR and LF] [test: kanban icon line: an open
+directive of a card followed by CR] [test: kanban icon line: an open directive
+of a card followed by empty lines] [test: kanban icon line: an open directive of
+a card followed by U+2028 and two spaces] [test: kanban icon line: an open
+directive of a card followed by U+0085] [test: kanban icon line: an open
+directive of a card followed by U+0085 and two spaces] [test: kanban class line:
+an open directive of a card followed by CR and LF] [test: kanban class line: an
+open directive of a card followed by CR] [test: kanban class line: an open
+directive of a card followed by empty lines] [test: kanban class line: an open
+directive of a card followed by U+2028 and two spaces] [test: kanban class line:
+an open directive of a card followed by U+0085] [test: kanban class line: an
+open directive of a card followed by U+0085 and two spaces] [test: a whitespace
+character that is no space or tab after an open directive of a kanban icon line]
+[test: an open directive on the line of a column with a bare id and followed by
+two spaces] [test: an open directive on the line of a column and followed by
+U+2029] [test: an open directive on the line of a column and followed by U+3000]
+[test: an open directive on the line of a column and followed by U+FEFF] [test:
+an open directive on the line of a column and followed by U+2003] [test: an open
 directive on the line of a column and followed by a vertical tab] [test: an open
 directive on the line of a column and followed by a form feed] [test: an open
 directive on the line of a column and followed by CR and LF] [test: an open

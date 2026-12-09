@@ -568,11 +568,29 @@ export function trimmedTextEnd(
  * line that end with a directive, with no whitespace after it, stand. A text
  * printed so leaves out the whitespace at its end, and prints the whitespace
  * around the directives as the end of a line (see `trimTextAfterKeyword`).
+ *
+ * `separatorInDirective` says what a U+2028 or U+2029 in the range of a
+ * directive does. A directive that one cuts ends before it, so it is not in
+ * the range, and what follows is text; one in the range belongs to a directive
+ * that a `}%%` closes, which mermaid.js removes whole, as it removes one that
+ * holds none. `"removed"` takes the directive for an ordinary one: the line is
+ * printed as the same line with `%%{x}%%` in its place, whatever follows it, so
+ * that it is printed the same with and without the whitespace after it.
+ * `"ends"` takes the separator for the end of the text, so that the line stays
+ * as written where whitespace follows the directive. It is taken by the title
+ * and accessibility lines of the diagram types of `common-layout.ts`, by the
+ * nodes and classes of a mindmap diagram, and, in a kanban board, by the line
+ * of a card with a shape or a data block and by the icon and class lines of a
+ * card. All are drawn the same with one space before the directive and nothing
+ * after it (for the title, accessibility, and mindmap lines, but for
+ * whitespace at the edge of an HTML block that the drawing ignores); nothing in
+ * the drawing keeps them as written.
  */
 export function endsWithDirectives(
   source: Source,
   [from, to]: Range,
   isBlank: (character: string) => boolean = isSpaceOrTab,
+  separatorInDirective: "ends" | "removed" = "ends",
 ): boolean {
   const text = source.text.slice(from, to)
   if ([";", "\n", "\r"].some((c) => text.includes(c))) return false
@@ -584,20 +602,23 @@ export function endsWithDirectives(
     (item) => item.type === "Directive" && item.range[0] === to,
   )
   if (first === undefined && !follows) return false
-  // A U+2028 or U+2029 ends the text for mermaid.js where it stands in the
-  // text or in a directive; it is no such end in the blanks around the
-  // directives where `isBlank` takes it for a blank.
+  // A U+2028 or U+2029 that stands in the text ends it for mermaid.js; one in
+  // the blanks around the directives does not where `isBlank` takes it for a
+  // blank. Where `separatorInDirective` is `"ends"`, this function takes one in
+  // a directive for the end of the text too, which mermaid.js, removing the
+  // directive whole, does not.
   const contentEnd = first?.range[0] ?? to
   let blanksStart = contentEnd
   while (blanksStart > from && isBlank(source.text[blanksStart - 1]))
     blanksStart--
   if (
     [...source.text.slice(from, blanksStart)].some(isLineSeparator) ||
-    trivia.some((item) =>
-      [...source.text.slice(item.range[0], item.range[1])].some(
-        isLineSeparator,
-      ),
-    )
+    (separatorInDirective === "ends" &&
+      trivia.some((item) =>
+        [...source.text.slice(item.range[0], item.range[1])].some(
+          isLineSeparator,
+        ),
+      ))
   )
     return false
   return source.text.slice(from, contentEnd).trim() !== ""
@@ -677,10 +698,10 @@ export interface LineEndRules {
 /**
  * The edits that print the end of a line whose text, in `[from, to)`, ends with
  * directives and blanks, or null where it does not. mermaid.js removes a
- * directive before it reads the lines, and reads the last directive of a line
- * as part of its text only where whitespace follows it, so the line with and
- * without the blanks after its last directive is the same text, and is printed
- * the same: the blanks after the directive are left out, and the gaps before
+ * directive before it reads the lines, so the line with and without the blanks
+ * after its last directive differs only in blanks at its end, and is printed
+ * the same, though the value of the tree holds that directive only where blanks
+ * follow it: the blanks after the directive are left out, and the gaps before
  * the directives are printed as the same line without them has them. The one
  * exception is a text that stays as written (see `staysAsWritten`) and holds
  * no `;`, line break, or directive of its own, in an ishikawa literal. The
@@ -692,7 +713,10 @@ export interface LineEndRules {
  * precede the text are no part of it, and `runs` says which of its runs are
  * printed as one space (see `TextRuns`). The gaps between the directives at
  * its end stay, but the one before the last place (see
- * `endsWithPlaceAfterText`). The edits reach `editsEnd`, which is `to` unless
+ * `endsWithPlaceAfterText`). A directive that holds a U+2028 or U+2029 and is
+ * closed is an ordinary directive here (see `endsWithDirectives`), so that the
+ * line is printed the same with and without the blanks after it. The edits
+ * reach `editsEnd`, which is `to` unless
  * the layout reads the line further. This is the one place that decides it for
  * the lines of an ishikawa literal, a usecase accessibility line, and a
  * treeView node.
@@ -707,7 +731,7 @@ export function collectLineEndEdits(
   const text: Range = [start, to]
   if (
     !skipsDirective &&
-    (endsWithDirectives(source, text, isBlank) ||
+    (endsWithDirectives(source, text, isBlank, "removed") ||
       endsWithBreakingDirectives(source, text, isBlank))
   )
     return collectTextEndEdits(source, start, editsEnd, runs, false, isBlank)
@@ -772,7 +796,8 @@ function findPlace(
  * the text as written, and so does a directive or a text after the range on
  * its line: the place is then not the end of the line, and the text holds its
  * directives. False where the place holds neither, which `endsWithDirectives`
- * decides, and where it holds a U+2028 or U+2029.
+ * decides. A U+2028 or U+2029 in the place belongs to a closed directive,
+ * which is removed whole (see `endsWithDirectives`).
  */
 function endsWithBreakingDirectives(
   source: Source,
@@ -783,23 +808,22 @@ function endsWithBreakingDirectives(
   const { placeStart, afterPlace } = findPlace(source, [from, to])
   const place = [...source.text.slice(placeStart, afterPlace)]
   if (
-    place.some(isLineSeparator) ||
     !place.some(
       (character) =>
         character === "\n" || character === "\r" || character === ";",
     )
   )
     return false
-  return endsWithDirectives(source, [from, placeStart])
+  return endsWithDirectives(source, [from, placeStart], isSpaceOrTab, "removed")
 }
 
 /**
  * Whether the line in `range` ends with a place, after a text that
  * `endsWithDirectives` leaves out because it holds a `;`, a line break or
- * separator, or a directive of its own. mermaid.js reads the last directive as
- * part of the text only where whitespace follows it, so the same line without
- * that whitespace has the place after its text, and the gap before it is
- * printed as one space, which the line with the whitespace must print too (see
+ * separator, or a directive of its own. The value of the tree holds the last
+ * directive only where whitespace follows it, so the same line without that
+ * whitespace has the place after its text, and the gap before it is printed as
+ * one space, which the line with the whitespace must print too (see
  * `collectPlaceEdits`). The text before the place, and the directives in it
  * that whitespace separates from the place, stay as written. With
  * `gapBeforePlace` `"likeRuns"`, a text that stays as written (see
@@ -815,11 +839,7 @@ function endsWithPlaceAfterText(
 ): boolean {
   if (!holdsOnlyBlanksToLineEnd(source, to, isBlank)) return false
   const { placeStart, afterPlace, headEnd } = findPlace(source, [from, to])
-  if (
-    placeStart === afterPlace ||
-    [...source.text.slice(placeStart, afterPlace)].some(isLineSeparator)
-  )
-    return false
+  if (placeStart === afterPlace) return false
   if (headEnd <= from) return false
   return gapBeforePlace === "oneSpace" || !staysAsWritten(source, from, headEnd)
 }
