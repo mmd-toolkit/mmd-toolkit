@@ -391,7 +391,8 @@ task-data/no-people-no-score]
 The score is printed as written; whitespace inside a person's name stays because
 changing it changes the drawing. Two people whose names differ only by a run of
 spaces are two people, and with the run printed as one space they would be one:
-mermaid.js draws one person fewer in the legend.
+every version that counts draws one person fewer in the legend (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: task-data/people-inner-whitespace-kept] [fixture:
 task-data/people-differing-by-a-run-kept] [fixture: task-data/score-forms-kept]
