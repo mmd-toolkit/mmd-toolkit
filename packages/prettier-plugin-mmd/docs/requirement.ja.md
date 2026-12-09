@@ -654,7 +654,6 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 スタイル内部の改行区切り、所有する注釈類、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
 キーワード `style` と `classDef` は、書かれた大文字小文字を保ちます。
-（[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 
 [fixture: styles-and-classes/style-unit-padding]
 [fixture: styles-and-classes/class-def-names]
@@ -1050,6 +1049,24 @@ requirementDiagram
 
 ```mmd
 requirementDiagram
+requirement a {
+id: 1
+text: t
+risk: low
+verifymethod: test
+}
+element "style:#x" {
+type: t
+}
+element e {
+type: t
+}
+element "f;g" {
+type: t
+}
+element fg {
+type: t
+}
 a - satisfies -> "style:#x" accDescr {}   e - satisfies -> f;g
 ```
 
@@ -1058,6 +1075,24 @@ a - satisfies -> "style:#x" accDescr {}   e - satisfies -> f;g
 
 ```mmd
 requirementDiagram
+  requirement a {
+    id: 1
+    text: t
+    risk: low
+    verifymethod: test
+  }
+  element "style:#x" {
+    type: t
+  }
+  element e {
+    type: t
+  }
+  element "f;g" {
+    type: t
+  }
+  element fg {
+    type: t
+  }
   a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g
 ```
 
@@ -1729,7 +1764,6 @@ requirementDiagram
 キーワードは、参照先の表に示す大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `style` と `classDef` は表になく、書かれた大文字小文字を保ちます。
-（[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 mermaid.js は表のキーワードをどの大文字小文字でも読み、Db は同じです。
 
 [fixture: keyword-case/keywords-one-form] [fixture: keyword-case/types-one-form]

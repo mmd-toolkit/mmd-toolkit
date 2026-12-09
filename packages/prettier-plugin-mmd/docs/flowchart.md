@@ -1205,8 +1205,8 @@ would escape the `;`: `linkStyle 0 stroke-width:4px\ ,stroke:#0f0` is printed
 
 In a `classDef` a `,` after a backslash is part of its style, and a space
 between the backslash and the `,` stays, since removing it changes the drawing
-in some of the versions that count: `classDef c fill:a\ ,stroke:b` is printed
-`classDef c fill: a\ , stroke: b` (see
+in some of the versions that count: `classDef c fill:#f00\ ,stroke:#00f` is
+printed `classDef c fill: #f00\ , stroke: #00f` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 In a `style` and a `linkStyle` the `,` ends a style whatever stands before it.
 
@@ -3921,6 +3921,7 @@ end
 subgraph "V"accDescr {} %%{init: {}}%%;
 D
 end
+click U href "https://example.com"
 ```
 
 Output
@@ -3940,6 +3941,7 @@ flowchart LR
   subgraph "V"accDescr {} %%{init: {}}%%;
     D
   end
+  click U href "https://example.com"
 ```
 
 Input

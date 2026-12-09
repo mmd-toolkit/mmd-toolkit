@@ -1028,8 +1028,11 @@ this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
-Keep `classDef c fill:red;;` and `style A fill:red;`: removing the last
-semicolon changes the SVG.
+Keep `classDef c fill:red;;` and `style A fill:red;`. Removing the last
+semicolon of `classDef c fill:red;;` changes the SVG in every version that
+counts. Removing that of `style A fill:red;` changes it in some of the versions
+that count, and in the others only an empty declaration is left out (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1042,9 +1045,7 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept because removing it changes the
-drawing in every version that counts that reads the statement (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

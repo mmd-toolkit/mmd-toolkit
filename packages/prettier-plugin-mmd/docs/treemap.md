@@ -671,9 +671,9 @@ terminators dropped with a form feed, a space, and a tab]
 A U+00A0, U+2028, U+2029, U+3000, U+000B (a vertical tab), or U+FEFF before the
 `;` stays, and so does one after a `;` that the line rule ignores: CSS does not
 read it as whitespace, so it ends the last style, and every version of
-mermaid.js that counts draws another figure without it (see
-[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style),
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
+mermaid.js that counts writes another rule of the class into the style sheet of
+the SVG without it (see
+[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
