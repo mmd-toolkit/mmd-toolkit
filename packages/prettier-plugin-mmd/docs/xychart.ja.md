@@ -119,8 +119,8 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 印字した行には規則が読む `;` がないので、その空白はほかと同じに整え、
 続けて並ぶ値の間と値リストの前は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が続けて並ぶ値を印字するように、
-空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+続けて並ぶ値の間の空白とタブを印字するように、空白 1 つにします。
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
@@ -283,7 +283,7 @@ Prettier も、行コメントの後ろのものを次の行に印字します�
 mermaid.js は向きを、あらゆる種類の空白の後でも、空白と改行の後でも読みます。
 改行は字句解析器にとって空白なので、向きはヘッダーの行に移し、
 誰にも見えない行末の空白を残しません（[複数行の文](#複数行の文)を参照）。
-ヘッダーと向きの間の空白 1 つは、
+ヘッダーと向きの間の空白とタブに与える空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 向きは書かれた大文字小文字のまま印字します。
@@ -360,7 +360,7 @@ title は `Twowords`）。
 軸の title とその後ろのデータの間、分類の単語の間も同じです。
 軸の title とデータが離れて書かれているときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-並んで続く値の間に空白 1 つを与えます。
+並んで続く値の間の空白とタブに、空白 1 つを与えます。
 
 [fixture: text-units/title-words-apart]
 [fixture: text-units/title-words-apart-by-a-tab]
@@ -424,7 +424,7 @@ xychart
 ### 角括弧とコンマ
 
 分類と値は、角括弧の間に置きます。
-その空白は、Prettier がコードで印字するとおりに、
+空白とタブについて、その空白は、Prettier がコードで印字するとおりに、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 キーワードや文が取る値を開く `[` の前は、キーワードや title の後ろでも、
 `x-axis[a]`、`line T[1]`、`bar"Costs"[1,2]` のように接して書かれていても、
@@ -494,7 +494,7 @@ xychart
 
 範囲の矢印は、前後に空白 1 つを置きます（`4000 --> 11000`）。
 接して書かれていても（`4000-->11000`）、空白がいくつあっても同じです。
-矢印は、2 つのものの間の記号の前後に空白 1 つを置く、
+矢印は、2 つのものの間の記号の前後の空白とタブに空白 1 つを与える、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 Prettier は `x = 4000+11000` を `x = 4000 + 11000;` と印字します。
 矢印の周りの空白は Db に入りません。
@@ -538,13 +538,14 @@ xychart
 接して書かれていても（`10"peak"`）同じです。
 mermaid.js は、ラベルが値に接していても離れていても同じに読みます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
-並んで続く値の間を空白 1 つにします。
+並んで続く値の間の空白とタブを空白 1 つにします。
 Prettier が CSS の `margin: 1px    2px;` を印字すると、
 `margin: 1px 2px;` になるためです。
 
 ラベルの後ろのコンマの前に、空白は置きません。
 Prettier はコンマの前に空白を置かず、値のラベルの後ろのコンマにも、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについてこの形を与えます。
 
 [fixture: values-and-labels/label-touching-the-value]
 [fixture: values-and-labels/label-with-more-whitespace]

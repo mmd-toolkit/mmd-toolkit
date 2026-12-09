@@ -372,10 +372,10 @@ A score or a person stands after one space, after a colon and after a comma
 alike; a colon and a comma touch what is before them. Prettier prints a comma
 with no space before it and one space after it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
-spacing between people's names. The space is written only before a value, and a
-colon after the score touches it: of the colons that the examples in the
-documentation of mermaid.js write with a space after them, none has a space
-before it (10 colons; step 3 of
+spacing for spaces and tabs between people's names. The space is written only
+before a value, and a colon after the score touches it: of the colons that the
+examples in the documentation of mermaid.js write with a space after them, none
+has a space before it (10 colons; step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is); counted as
 under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
@@ -557,10 +557,10 @@ journey
 ### Titles and sections
 
 A `title` is printed with one space after the keyword, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between a
-keyword and its value (Prettier prints `return  x` as `return x;`), and the
-value without the spaces and tabs at its start or at its end, which the Db keeps
-and which are drawn without (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs between a keyword and its value (Prettier prints `return  x` as
+`return x;`), and the value without the spaces and tabs at its start or at its
+end, which the Db keeps and which are drawn without (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 `title   My trip  ` is printed `title My trip`. The spaces and tabs at the end
 of the value stand at the end of the line, where
@@ -683,9 +683,9 @@ journey
 ### Accessibility statements
 
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
-it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the
-colon of a key (Prettier prints `x = {a : 1}` as `x = { a: 1 };`); the text has
-no whitespace at its ends.
+it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
+spaces and tabs at the colon of a key (Prettier prints `x = {a : 1}` as
+`x = { a: 1 };`); the text has no whitespace at its ends.
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/text-whitespace-dropped]

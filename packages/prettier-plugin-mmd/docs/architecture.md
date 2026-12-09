@@ -2611,7 +2611,7 @@ below state, as the [paragraph on a directive before the text](#title) states,
 and as the [Semicolons](#semicolons) section states: the colon touches its
 keyword, with one space before a trimmed nonempty value; empty values end at the
 colon. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-colon: it is the colon of a key (step 2 of
+colon's spacing for spaces and tabs: it is the colon of a key (step 2 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is), and the table
 there has `accTitle: text`), so it touches the keyword and has one space after
 it. This keeps consistent outer spacing. A run of spaces and tabs inside the
@@ -3831,9 +3831,9 @@ Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces, separate the keyword and opening brace with
 one space so the block boundary is clear.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space:
-Prettier prints one space between a keyword and the `{` of its block
-(`try  { a }` is printed with `try {`, and `else   { z }` with `else {`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
+spaces and tabs: Prettier prints one space between a keyword and the `{` of its
+block (`try  { a }` is printed with `try {`, and `else   { z }` with `else {`).
 Whitespace-only interiors become `{}` because no text needs surrounding space.
 Plain opener whitespace can join; real trivia keeps its break.
 

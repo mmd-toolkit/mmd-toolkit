@@ -523,12 +523,12 @@ and
 
 [fixture: title-and-common-values/title-directives-end-blanks-dropped]
 
-`accTitle: value` and `accDescr: value` take the colon of a key
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
-`x = {a : 1}` as `x = { a: 1 };`), and an empty block is printed `{}`, as rule 1
-gives for braces that hold nothing (Prettier prints `x = { }` as `x = {};`).
-Where only directives follow the text of the value of such a line, they are
-printed as they are after the text of a title (see
+`accTitle: value` and `accDescr: value` take the colon of a key for spaces and
+tabs ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints `x = {a : 1}` as `x = { a: 1 };`), and an empty block is printed `{}`, as
+rule 1 gives for braces that hold only spaces and tabs (Prettier prints
+`x = { }` as `x = {};`). Where only directives follow the text of the value of
+such a line, they are printed as they are after the text of a title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title-and-common-values/acc-directives-end-blanks-dropped] [fixture:

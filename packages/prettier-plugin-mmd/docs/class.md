@@ -472,10 +472,10 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 [test: prints a form feed before a comment as one space] [test: keeps a form
 feed before a comment where a version that counts reads the text as words]
 
-As for the styles with a `:` above, rule 1 gives a `,` no whitespace before it
-and one space after it, and the words one space between them, in styles that are
-words without a `:`, which mermaid.js reads as tokens of their own:
-`style A bold ,italic` is printed `style A bold, italic`, and
+As for the styles with a `:` above, for spaces and tabs, rule 1 gives a `,` no
+whitespace before it and one space after it, and the words one space between
+them, in styles that are words without a `:`, which mermaid.js reads as tokens
+of their own: `style A bold ,italic` is printed `style A bold, italic`, and
 `style A fill   #f00` is printed `style A fill #f00`. Whether whitespace stands
 between two words stays as written: mermaid.js joins the words, so `fill #f00`
 and `fill#f00` are the same style, and a word that touches the next stays
@@ -704,9 +704,9 @@ classDiagram
 
 A relation has one space before and after its arrow, and one on each side of
 each cardinality, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space on each side of another mark between two things and one space
-between values that follow one another: `Customer"1"-->"*"Ticket` becomes
-`Customer "1" --> "*" Ticket`.
+gives, for spaces and tabs, one space on each side of another mark between two
+things and one space between values that follow one another:
+`Customer"1"-->"*"Ticket` becomes `Customer "1" --> "*" Ticket`.
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/cardinality-on-one-side]
 [fixture: arrow-spacing/whitespace-runs-collapsed]
@@ -836,8 +836,9 @@ A sequence diagram writes the `:` touching what comes before it (see
 [Colons in the sequence rules](./sequence.md#colons)); each follows the
 documentation of its diagram type. The `:` after `accTitle` and `accDescr`
 touches the keyword and has one space after it, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the colon
-of a key (Prettier prints `x = {a : 1}` as `x = { a: 1 };`).
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs beside the colon of a key (Prettier prints `x = {a : 1}` as
+`x = { a: 1 };`).
 
 [fixture: labels/accessibility-text-runs-collapsed] [fixture:
 multi-line-statements/joined] [fixture: multi-line-statements/acc-descr-joined]
@@ -861,10 +862,10 @@ the `[`, and nothing between the brackets and the string: `namespace Auth ["x"]`
 is printed `namespace Auth["x"]`, `namespace Auth[ "x" ]` is printed
 `namespace Auth["x"]`, and `class A["x" ]` is printed `class A["x"]`. mermaid.js
 reads every spelling as the same label.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a bracket that
-opens the label of a name no space before it, as the `[` of an index touches
-what it indexes, and the padding outside the label string lies inside square
-brackets, so rule 1 removes it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, a bracket that opens the label of a name no space before it, as the `[` of
+an index touches what it indexes, and the padding outside the label string lies
+inside square brackets, so rule 1 removes spaces and tabs from it.
 
 [fixture: labels/bracket-touches-name]
 
@@ -947,7 +948,8 @@ classDiagram
 
 For an ordinary method, remove padding before and just inside its parentheses,
 and put one space before a nonempty return type.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
+spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
 A run of spaces and tabs inside a field is printed as one space, and the one
 space after a visibility mark stays, since it is part of the name. Methods with
@@ -1871,9 +1873,9 @@ line): in a body, `direction LR` is a member line, and in a namespace body it is
 rejected. mermaid.js does not read the text before `direction` and after the
 value. That text is kept as written; the whitespace between it and `direction`,
 and between `direction` and the value, becomes one space, following
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)'s one space on each
-side of a keyword between two things and between a keyword and what it takes,
-and text that touches the value keeps touching it.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)'s one space for
+spaces and tabs on each side of a keyword between two things and between a
+keyword and what it takes, and text that touches the value keeps touching it.
 
 [fixture: direction-lines/text-kept] [fixture:
 direction-lines/text-after-value-separated] [fixture:

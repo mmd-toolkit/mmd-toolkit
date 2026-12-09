@@ -125,7 +125,8 @@ requirement と element の `{` は、種類のキーワード、名前、クラ
 空白 1 つの後に置きます。
 フィールドは次の行から 1 行に 1 つ置き、`}` は行に単独で置きます。
 Prettier は、CSS の `a{\ncolor:red;\n}` を、
-`a {\n  color: red;\n}` と印字するので、開始波括弧の前の空白 1 つは、
+`a {\n  color: red;\n}` と印字するので、空白とタブについては、
+開始波括弧の前の空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 コメントかディレクティブを含むヘッダーは改行を残し、
 構造の続きの行をキーワードより 1 段深く置きます。
@@ -241,7 +242,7 @@ requirementDiagram
 [fixture: fields/value-after-one-space]
 
 Prettier の行末の空白とタブの扱いと、キーのコロンの間隔に従って、
-引用符のない値の両端の空白を落とす形を、
+引用符のない値の両端の空白とタブを落とす形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 1 行の値の内部の空白とタブの連なりは、引用符の有無によらず、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
@@ -373,10 +374,10 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
 両端の空白は名前に入らないので落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 requirement と element のヘッダーのキーワードと名前の間に空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字し、
-開始波括弧の前の空白も同じ規則が与えます。
+開始波括弧の前の空白とタブにも、同じ規則が空白 1 つを与えます。
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -440,7 +441,7 @@ requirementDiagram
 書かれ方によらず空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
-2 つのものの間に置く、ほかの記号の両側に空白を 1 つずつ置きます。
+2 つのものの間に置く、ほかの記号の両側の空白とタブを、空白 1 つずつにします。
 単位を離す書き方は mermaid.js の文書の形です。
 引用符のない名前は `-` の前で終わるので、空白で名前は変わりません。
 
@@ -834,7 +835,7 @@ requirementDiagram
 を参照してください。
 テキストと `direction` の間は、離れて書かれていれば空白 1 つ、
 `direction` と値の間も空白 1 つにしますが、
-これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 2 つのものの間のキーワードの両側と、
 キーワードとそれが取るものの間に空白 1 つを与えるためです。
 値の `lr` は `LR` と印字します。
@@ -848,7 +849,7 @@ requirementDiagram
 
 次の行に書かれた値は、`direction` の後ろに寄せて 1 行にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-`direction` とその値の間に空白 1 つを与えます。
+`direction` とその値の間の空白とタブに、空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字します。
 
 [fixture: direction/value-on-next-line-joined]
@@ -1278,8 +1279,8 @@ Prettier も、行コメントの後ろのものを次の行に印字します�
 `accTitle %% c : T`、`accTitle %% c` の次の行に `: T`、
 `accTitle: %% c` の次の行に `T` を置いた形は拒否されます。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が `accTitle: text`
-の形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+`accTitle: text` の形を与えます。
 コロンの前に空白を置かず、後ろに空白を 1 つ置き、
 コロンやテキストが後の行に書かれていても同じです。
 ただし、コロンの前かテキストの前にコメント行があるときは、

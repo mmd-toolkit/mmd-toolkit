@@ -512,8 +512,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: prints a form feed before a comment as one space]
 [test: keeps a form feed before a comment where a version that counts reads the text as words]
 
-`:` のない語だけのスタイルでも、上の `:` のあるスタイルと同じく、規則 1 が、
-`,` の前に空白を置かず後ろに 1 つ置く形と、語の間の空白 1 つを与えます。
+`:` のない語だけのスタイルでも、上の `:` のあるスタイルと同じく、
+規則 1 が空白とタブについて、`,` の前に空白を置かず後ろに 1 つ置く形と、
+語の間の空白 1 つを与えます。
 mermaid.js はこれらを独立したトークンとして読み、
 `style A bold ,italic` は `style A bold, italic` と印字し、
 `style A fill   #f00` は `style A fill #f00` と印字します。
@@ -758,7 +759,7 @@ classDiagram
 ### 矢印の前後の空白
 
 関係の矢印の前後と、各多重度の両側には、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 2 つのものの間にあるほかの記号の両側と、続く値の間に空白を 1 つ与えるため、
 空白を 1 つずつ置きます。
 `Customer"1"-->"*"Ticket` は `Customer "1" --> "*" Ticket` になります。
@@ -898,7 +899,7 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 どちらも、その図種のドキュメントの書き方に従っています。
 `accTitle` と `accDescr` の後の `:` は、キーワードに接し、
 後に空白を 1 つ置きます。
-キーのコロンの形は、
+キーのコロンの脇の空白とタブの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます（Prettier は
 `x = {a : 1}` を `x = { a: 1 };` と印字します）。
 
@@ -926,11 +927,11 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 `namespace Auth[ "x" ]` は `namespace Auth["x"]` に、
 `class A["x" ]` は `class A["x"]` になります。
 mermaid.js はどの書き方も同じラベルとして読みます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 名前のラベルを開く括弧の前に、空白を置かない形を与えます（添字の `[` が、
 添字を付ける対象に接するのと同じです）。
 ラベルの文字列の外の余白は、角括弧の内側の空白なので、
-規則 1 が余白を除く形を与えます。
+規則 1 が余白の空白とタブを除く形を与えます。
 
 [fixture: labels/bracket-touches-name]
 
@@ -1016,6 +1017,7 @@ classDiagram
 
 通常のメソッドでは、括弧の直前と内側の外周の空白を除き、
 空でない戻り値型の前に空白を 1 つ置きます。
+空白とタブについては、
 これらの隙間は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 詳しくは
 [class のラベルとメンバーの行](./compatibility.ja.md#class-のラベルとメンバーの行)
@@ -1976,7 +1978,7 @@ namespace の本体の中では拒否されます。
 mermaid.js は `direction` の前のテキストと値の後のテキストを読みません。
 そのテキストは書かれたまま残します。
 それと `direction` の間、`direction` と値の間の空白は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 2 つのものの間にあるキーワードの両側と、
 キーワードとそれが取るものの間に空白を 1 つ与えるため空白 1 つにし、
 値に接したテキストは接したまま残します。

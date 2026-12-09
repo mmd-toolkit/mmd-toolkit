@@ -90,12 +90,13 @@ composite-states/multiline-alias-label-kept]
 The `{` of a composite state, and of an alias definition with a body, stands on
 the line of its name, after one space, as in a class diagram; a `{` written on
 the next line is moved there.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, as
-Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
-`class A {}`. Comments or directives between the name and the brace keep the
-line breaks; the brace aligns with the state keyword, and the intervening trivia
-stands one level deeper. The line that holds the `{` of a block, with its name
-or on a line of its own, stands at the level of its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
+spaces and tabs, and the line joining, as Prettier prints `class A{}`, and
+`class A`, a line break, and `{}`, as `class A {}`. Comments or directives
+between the name and the brace keep the line breaks; the brace aligns with the
+state keyword, and the intervening trivia stands one level deeper. The line that
+holds the `{` of a block, with its name or on a line of its own, stands at the
+level of its statement.
 
 [fixture: composite-states/split] [fixture:
 composite-states/brace-after-one-space] [fixture:
@@ -564,9 +565,9 @@ alias, as in `state A :::c` and `state C ::: c {`, mermaid.js reads a `:::` with
 whitespace before it, and the words after it, as names of their own after the
 name of the state (the specification's
 [The state context](../../spec/docs/diagrams/state.md#the-state-context)), and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between them, as between values that follow one another: Prettier prints
-`margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between them, as between values that follow one another:
+Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
 
 [fixture: whitespace-between-tokens/css-class-in-definition-kept]
 
@@ -652,9 +653,9 @@ any further whitespace before the key colon.
 A space after a backslash that ends a style is read as nothing here:
 `style S1 stroke-width:3px\ ,stroke:#0f0` is printed
 `style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma no
-preceding whitespace and one following space, as Prettier prints CSS
-`font-family:a\ ,b` as `font-family: a\, b;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma, for
+spaces and tabs, no preceding whitespace and one following space, as Prettier
+prints CSS `font-family:a\ ,b` as `font-family: a\, b;`.
 
 [fixture: whitespace-between-tokens/style-backslash-space-dropped] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
@@ -832,7 +833,7 @@ stateDiagram-v2
 A transition has one space before and after its arrow: `A-->B` becomes
 `A --> B`. Prettier prints an operator between two operands with one space on
 each side; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-transition arrow between its two ends the same spacing.
+transition arrow between its two ends the same spacing for spaces and tabs.
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/tabs-around-arrow]
 
@@ -876,7 +877,7 @@ follows step 3 of
 in the documentation of the pinned mermaid.js write four touching colons against
 one spaced colon, while
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the following
-space, as Prettier prints CSS `color:red` as `color: red;`.
+space for spaces and tabs, as Prettier prints CSS `color:red` as `color: red;`.
 
 Input
 ([arrow-spacing/touching-before-keyword-kept-input.mmd](../tests/fixtures/state/arrow-spacing/touching-before-keyword-kept-input.mmd)):
@@ -909,8 +910,8 @@ in the text of an `accDescr` is printed as one space (see
 while that of an `accTitle` stays as written, since the browser shows it as a
 tooltip. An accessibility line gives the diagram its one title or description,
 so its colon is a key colon.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that colon no
-preceding whitespace and one following space.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that colon, for
+spaces and tabs, no preceding whitespace and one following space.
 
 [fixture: descriptions-and-labels/acc-text-runs-collapsed] [fixture:
 descriptions-and-labels/acc-block-runs-collapsed]
@@ -1056,11 +1057,11 @@ state/lex-note-colon-then-one-character]
 
 The whitespace before the id becomes one space. A text that mermaid.js does not
 read right after the position, as in `note left of%%x A`, keeps touching the
-position. A note id follows its position with one space under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). With `%%x` touching
-the position, mermaid.js ignores it and reads the following id; whitespace
-before `%%x` makes the id empty and causes rejection of this note on one line.
-The ignored text therefore stays touching the position (see
+position. A note id follows its position with one space for spaces and tabs
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). With `%%x`
+touching the position, mermaid.js ignores it and reads the following id;
+whitespace before `%%x` makes the id empty and causes rejection of this note on
+one line. The ignored text therefore stays touching the position (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/lex-note-id-ignored-percent-after-position] [corpus
@@ -1328,8 +1329,8 @@ the id of an alias definition are printed in the same way (see
 [Aliases](#aliases)). A floating note uses `as` between its quoted text and its
 id, like a keyword between two things in Prettier;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that keyword
-one space on each side. A directive in the gap is placed as under
-[Directives](#directives), and a U+2028 or U+2029 stays where it is.
+one space for spaces and tabs on each side. A directive in the gap is placed as
+under [Directives](#directives), and a U+2028 or U+2029 stays where it is.
 
 [fixture: notes/floating-note-as-gaps-spaced] [fixture:
 notes/floating-note-as-beside-directive] [test: U+2028 before the `as` of a
@@ -1411,19 +1412,19 @@ The string, the `as`, and the id of an alias definition have one space between
 them, also where they were written touching. Prettier separates a keyword
 between two things with one space on each side;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the alias `as`
-the same spacing.
+the same spacing for spaces and tabs.
 
 [fixture: aliases/second-description-kept] [fixture: aliases/tabs-between-parts]
 [fixture: aliases/id-kept]
 
 The `""` that it does not read before and after the string stand apart from it
 in the same way. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives that space too, as between values that follow one another: Prettier prints
-`content:"a""b"` as `content: "a" "b";` in CSS. `asA` is no `as`, and is
-rejected. The `:` before the second description stands after one space and the
-description after it as written: no example in the documentation of mermaid.js
-writes a second description, so the colon is printed as a mark that stands
-between two things (step 3 of
+gives that space for spaces and tabs too, as between values that follow one
+another: Prettier prints `content:"a""b"` as `content: "a" "b";` in CSS. `asA`
+is no `as`, and is rejected. The `:` before the second description stands after
+one space and the description after it as written: no example in the
+documentation of mermaid.js writes a second description, so the colon is printed
+as a mark that stands between two things (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The second
 description, the text after the `:`, is kept as written, except for the
 whitespace at its end: mermaid.js reads it with the whitespace at its ends, so
@@ -1458,8 +1459,8 @@ aliases/second-description-semicolon-kept]
 
 The whitespace before the `:` becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this colon one
-preceding space as a mark between two things, as Prettier prints `y=c?d:e` as
-`y = c ? d : e;`; the text after it is the description.
+preceding space for spaces and tabs as a mark between two things, as Prettier
+prints `y=c?d:e` as `y = c ? d : e;`; the text after it is the description.
 
 Input
 ([aliases/second-description-kept-input.mmd](../tests/fixtures/state/aliases/second-description-kept-input.mmd)):
@@ -1784,7 +1785,8 @@ empty, and the keyword and opening brace have one space between them. The form
 follows [flowchart's accessibility lines](./flowchart.md#accessibility-lines),
 agentflow and usecase. An `accDescr` opening brace starts a block after its
 keyword, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-that brace one space before it. A prior description stays in the Db.
+that brace one space before it for spaces and tabs. A prior description stays in
+the Db.
 
 [fixture: multi-line-values/empty-description-interiors] [test: accessibility
 revisions: state empty-description-nbsp]

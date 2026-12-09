@@ -95,7 +95,7 @@ composite は 3 種類の行でできています。
 幅のコロンは、ブロック図のほかの箇所と同じくノードに接します。
 その理由は[形](#形)にあります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
-`block:` とそのノードの間に空白 1 つを与えます。
+`block:` とそのノードの間の空白とタブを、空白 1 つにします。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 mermaid.js は `block: G` と `block:G` を同じに読み、
 対象にする版もすべて同じなので、接する形が要る版はありません。
@@ -410,7 +410,7 @@ block-beta
 間に書かれた空白（タブ、改行）はどれも同じです。
 mermaid.js はそこのどの空白も同じに読み、形は 1 行になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-キーワードとその後ろのものの間に空白 1 つを与えます。
+キーワードとその後ろのものの間の空白とタブを、空白 1 つにします。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 `space:2` は `:` を接して印字します。
 この形は、
@@ -512,7 +512,7 @@ mermaid.js は向きの後の空白と、
 です）。
 `,` の後の空白はどの向きにも入らず、空白 1 つにします。
 `(right,down)` と `(right, down)` は `(right, down)` になります。
-規則 1 も、コンマの後ろに空白 1 つを与えます。
+規則 1 も、コンマの後ろの空白とタブを空白 1 つにします。
 詳しくは [記号の横の空白](./printed-form.ja.md#1-記号の横の空白)
 を参照してください。
 行の規則が読むかもしれない行の `:` と `#` の間では、
@@ -758,7 +758,7 @@ block-beta
 `classDef`、`style`、`class` の後には、空白 1 つ、クラスの名前か id、
 空白 1 つを置きます。
 キーワードの後と最初のスタイルの前の空白は Db に入らず、空白 1 つにします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 キーワードとその後ろのものの間と、続く値の間に空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字し、
 CSS の `margin: 1px    2px` を `margin: 1px 2px` と印字します。
@@ -952,7 +952,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 スタイルのない `style` は `style A` と出力し、id は 1 つの空白の後に置き、
 その後ろには何も置きません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
-`style` と ID の間に空白 1 個を与えます。
+`style` と ID の間の空白とタブを、空白 1 個にします。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]

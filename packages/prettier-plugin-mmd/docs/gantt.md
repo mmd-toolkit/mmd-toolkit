@@ -561,12 +561,12 @@ it and is followed by one space where an item follows: whitespace around the
 colon and the commas is not in the Db, and is not kept. The colon follows the
 name of the task, so it takes the space that Prettier prints after a colon that
 follows a name or a key.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the commas too:
-no whitespace before a comma and one space after it, as Prettier prints
-`f(a ,b)` as `f(a, b);`. The whitespace after the colon stays as written within
-the stretch that the line rule of mermaid.js reads, from the first `:` after
-`style` or `classDef` to the last `#` before the last `;` of the line, since a
-space after such a colon makes the rule ignore another `;`:
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the commas too,
+for spaces and tabs: no whitespace before a comma and one space after it, as
+Prettier prints `f(a ,b)` as `f(a, b);`. The whitespace after the colon stays as
+written within the stretch that the line rule of mermaid.js reads, from the
+first `:` after `style` or `classDef` to the last `#` before the last `;` of the
+line, since a space after such a colon makes the rule ignore another `;`:
 `classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks `classDef it` and `#y`,
 and with a space after the first colon it is three tasks. mermaid.js takes the
 directives out before it applies the rule, so a `style` that a directive splits
@@ -760,9 +760,9 @@ the value: mermaid.js keeps them in the Db, but draws the same figure without
 them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 `dateFormat   YYYY-MM-DD  ` is printed `dateFormat YYYY-MM-DD`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-after a keyword before what it takes and none at the end of a line, as Prettier
-prints `return  x;` and three spaces as `return x;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the one space after a keyword before what it takes and none at the end of
+a line, as Prettier prints `return  x;` and three spaces as `return x;`.
 
 [fixture: settings/format-padding-dropped]
 
@@ -853,11 +853,11 @@ value without the spaces and tabs at its start or at its end, which the Db keeps
 and which are drawn without (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 `title   Plan  ` is printed `title Plan`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-after a keyword before what it takes and none at the end of a line, as Prettier
-prints `return  x;` and three spaces as `return x;`. A run of spaces and tabs
-inside the title is printed as one space, so `title Plan  of   work` is printed
-`title Plan of work` (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the one space after a keyword before what it takes and none at the end of
+a line, as Prettier prints `return  x;` and three spaces as `return x;`. A run
+of spaces and tabs inside the title is printed as one space, so
+`title Plan  of   work` is printed `title Plan of work` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The name of a `section` is printed as written, the whitespace at its start and
 at its end included: two sections whose names differ by it are drawn apart, and
@@ -934,18 +934,18 @@ gantt
 The items of an `includes` or `excludes` statement stand after the keyword and
 one space, however much whitespace was written there. Prettier prints
 `return    x` as `return x;`, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the keyword and its list.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the keyword and its list.
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
 The items keep their separators: a `,` touches the item before it and is
 followed by one space, and items that are separated by whitespace only are
 separated by one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this spacing,
-as Prettier prints `f(a,b)` as `f(a, b);` and `margin: 1px    2px;` as
-`margin: 1px 2px;`. The Db is the same for every separator, and the kind of
-separator is kept as written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this spacing
+for spaces and tabs, as Prettier prints `f(a,b)` as `f(a, b);` and
+`margin: 1px    2px;` as `margin: 1px 2px;`. The Db is the same for every
+separator, and the kind of separator is kept as written.
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 
@@ -1165,11 +1165,11 @@ gantt
 
 A click statement is printed on one line with one space between `click`, its
 ids, and its parts, where it was written with more whitespace, a tab, or a line
-break. [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the gaps
-beside the keywords: one space between `click` and its ids, as between a keyword
-and what it takes (Prettier prints `return  x` as `return x;`), and one space on
-each side of `href` or `call`, as beside a keyword between two things (Prettier
-prints `a  in   b` as `a in b`).
+break. [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for
+spaces and tabs, the gaps beside the keywords: one space between `click` and its
+ids, as between a keyword and what it takes (Prettier prints `return  x` as
+`return x;`), and one space on each side of `href` or `call`, as beside a
+keyword between two things (Prettier prints `a  in   b` as `a in b`).
 
 [fixture: click-statements/one-space-between-parts] [fixture:
 click-statements/parts-over-lines-joined]
@@ -1320,8 +1320,8 @@ gantt
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it; the text has no whitespace at its ends. Prettier prints `x = {a   :   1}` as
 `x = { a: 1 };`, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts no space before these key colons and one after them; its line-end form
-removes terminal spaces and tabs.
+puts, for spaces and tabs, no space before these key colons and one after them;
+its line-end form removes terminal spaces and tabs.
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/text-whitespace-dropped]
@@ -1702,12 +1702,13 @@ whitespace-before-line-separators-kept]
 
 The parentheses of a call with blank arguments touch each other:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
-inside parentheses, as Prettier prints `f( )` as `f();`, so `f(    )` is printed
-`f()`, and mermaid.js reads it as the same call. A directive between them
-touches both parentheses, as under [Directives](#directives). The same holds for
-the parentheses with a line break between them, while a comment line there stays
-on its own line. Prettier joins the empty parentheses in `f(\n)` into `f()`,
-while a `//` comment inside the parentheses keeps its line, so
+for spaces and tabs inside parentheses, as Prettier prints `f( )` as `f();`, so
+`f(    )` is printed `f()`, and mermaid.js reads it as the same call. A
+directive between them touches both parentheses, as under
+[Directives](#directives). The same holds for the parentheses with a line break
+between them, while a comment line there stays on its own line. Prettier joins
+the empty parentheses in `f(\n)` into `f()`, while a `//` comment inside the
+parentheses keeps its line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these forms.
 
 [fixture: whitespace-between-tokens/blank-arguments] [fixture:

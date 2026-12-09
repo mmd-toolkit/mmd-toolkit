@@ -2572,18 +2572,19 @@ value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle` stays as written, since the browser shows it as a
 tooltip. The colon of `accTitle` and `accDescr` is the colon of a key, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
-`accTitle: text`: no whitespace before the colon and one space after it. Where a
-value has text and no directive stands before its text or inside it, and no
-U+2028 or U+2029 stands inside the text, the directives that end it are printed
-as follows, by what stands before them and after them, for lines that meet the
-conditions for directive layouts in the [title list](#title). A wide space is
-one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
-and U+FEFF. Where a U+2028 or U+2029 stands before the directives and a comment
-follows the last one, a line that meets those conditions is printed as under
-item 6 of the title list, and where item 6 of the title list splits it, none of
-the items below applies to it. The colon touches the keyword, so a gap before it
-is printed as no gap even where the line stays as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the form `accTitle: text`: no whitespace before the colon and one space
+after it. Where a value has text and no directive stands before its text or
+inside it, and no U+2028 or U+2029 stands inside the text, the directives that
+end it are printed as follows, by what stands before them and after them, for
+lines that meet the conditions for directive layouts in the
+[title list](#title). A wide space is one of U+000B, U+000C, U+00A0, U+1680,
+U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where a U+2028 or U+2029
+stands before the directives and a comment follows the last one, a line that
+meets those conditions is printed as under item 6 of the title list, and where
+item 6 of the title list splits it, none of the items below applies to it. The
+colon touches the keyword, so a gap before it is printed as no gap even where
+the line stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
   stands in the text before them or inside one of them, no directive holds a

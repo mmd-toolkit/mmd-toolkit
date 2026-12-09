@@ -418,15 +418,15 @@ quadrantChart
 
 A point is printed as `Name: [x, y]`: the `:` touches the name, the `[` has one
 space before it, there is no space after the `[` or before the `]`, and the
-comma has no space before it and one after it. The brackets and comma follow
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
-JavaScript `x = [ 1 ,2 ];` as `x = [1, 2];`. A class name after `:::` touches
-the name and the `:` touches the class name (`A:::c1: [0.3, 0.6]`), whatever
-whitespace was written around them. The name before the `:` and the coordinates
-are kept as written (`0.30` stays `0.30`), apart from the whitespace at their
-ends, which is dropped. Each line adds a point, so the colon is not the colon of
-a key, and the examples in the documentation of mermaid.js decide the whitespace
-before it (step 3 of
+comma has no space before it and one after it. For spaces and tabs, the brackets
+and comma follow [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints JavaScript `x = [ 1 ,2 ];` as `x = [1, 2];`. A class name after
+`:::` touches the name and the `:` touches the class name
+(`A:::c1: [0.3, 0.6]`), whatever whitespace was written around them. The name
+before the `:` and the coordinates are kept as written (`0.30` stays `0.30`),
+apart from the whitespace at their ends, which is dropped. Each line adds a
+point, so the colon is not the colon of a key, and the examples in the
+documentation of mermaid.js decide the whitespace before it (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of the
 examples that write a space after the colon, 9 write no space before it and none
 writes one (counted as under
@@ -1309,12 +1309,12 @@ gives for the `:`, the brackets, and the comma of a point, and that
 [Empty description blocks](#empty-description-blocks) give for the colon and the
 brace of an accessibility statement. An accessibility statement gives the
 diagram its one title or description, so its colon is the colon of a key.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
-inside a point's brackets or before its comma, one space after the comma, and no
-whitespace before an accessibility colon and one space after it. The same rule
-gives one space before the brace that opens a description block and none inside
-its empty braces. After the `]` of a point they are not accepted (see
-[Line separators](#line-separators)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, no whitespace inside a point's brackets or before its comma, one space
+after the comma, and no whitespace before an accessibility colon and one space
+after it. The same rule gives one space before the brace that opens a
+description block and none inside its empty braces. After the `]` of a point
+they are not accepted (see [Line separators](#line-separators)).
 
 [test: U+00A0 between the words of a text] [test: U+3000 between the words of a
 text] [test: U+FEFF between the words of a text] [test: a form feed between the

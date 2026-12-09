@@ -997,8 +997,8 @@ title の最初の区切りを ASCII 空白1つにします。
 mermaid.js はそれらを Db に残しますが、それらがなくても同じタイトルを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-`title` とテキストの間に空白 1 つを与えます（Prettier は `return  x` を
-`return x;` と印字する）。
+`title` とテキストの間の空白とタブに、
+空白 1 つを与えます（Prettier は `return  x` を `return x;` と印字する）。
 タイトル末尾の空白とタブは行末の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、それらを除く形を与えます。
 mermaid.js は、前後の空白とタブなしで同じタイトルを描くので、

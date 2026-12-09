@@ -947,20 +947,20 @@ and tabs after it, and the spaces and tabs at the end of the title are left out,
 except in the case below: mermaid.js keeps them in the Db, but draws the same
 title without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and its text, as Prettier prints `return  x` as `return x;`. The
-title's final spaces and tabs are whitespace at the end of a line, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes. The
-exception for title margins permits these Db changes because mermaid.js draws
-the title without those margins. Every later value character stays as written;
-statement-looking words stay because moving them to their own line changes the
-drawing in every version that counts. At the end of the title, U+2028 and U+2029
-are characters of the title and no spaces or tabs: the spaces after one are left
-out, and the spaces before it stay. Spaces before U+2028 and U+2029 stay because
-removing them changes the drawing in every version that counts. Spaces and tabs
-after the last title character form the removable margin, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
-without them.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and its text, as Prettier prints `return  x` as
+`return x;`. The title's final spaces and tabs are whitespace at the end of a
+line, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes.
+The exception for title margins permits these Db changes because mermaid.js
+draws the title without those margins. Every later value character stays as
+written; statement-looking words stay because moving them to their own line
+changes the drawing in every version that counts. At the end of the title,
+U+2028 and U+2029 are characters of the title and no spaces or tabs: the spaces
+after one are left out, and the spaces before it stay. Spaces before U+2028 and
+U+2029 stay because removing them changes the drawing in every version that
+counts. Spaces and tabs after the last title character form the removable
+margin, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+that line end without them.
 
 [test: venn: title-line-separator-spaces]
 

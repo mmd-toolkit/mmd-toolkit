@@ -6003,10 +6003,11 @@ packet, pie, radar, railroad, treemap, treeView, use case, and wardley diagram
 (the other 12); `accDescr %%{init: {}}%% {c}` is printed
 `accDescr %%{init: {}}%%: c` in a flowchart, an agentflow, and a swimlane
 diagram and `accDescr%%{init: {}}%%: c` in the other 23. Each of these is the
-output of the same text written with the colon. The whitespace of the forms of
-the second group, of the form between the keyword and the colon of a flowchart,
-an agentflow, and a swimlane diagram, and of a directive after the text is that
-of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which reads a
+output of the same text written with the colon. For spaces and tabs, the
+whitespace of the forms of the second group, of the form between the keyword and
+the colon of a flowchart, an agentflow, and a swimlane diagram, and of a
+directive after the text is that of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which reads a
 directive as a block comment. After the text it stands one space after it, as
 Prettier prints a comment after something on its line: `x = { a: 1/* c */ }` is
 printed `x = { a: 1 /* c */ };`. Between the colon and the text of the second
@@ -7512,8 +7513,8 @@ statements on it and its `;` where they are, whether the rule applies to it or
 not; the rule does not read the whitespace between other tokens, so that is
 formatted as usual. The semicolon line rule does not read the gaps beside a
 link, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-link one space on each side while the semicolons stay in place. See
-[Statements one per line](./flowchart.md#statements-one-per-line).
+link one space on each side for spaces and tabs while the semicolons stay in
+place. See [Statements one per line](./flowchart.md#statements-one-per-line).
 
 [fixture: flowchart/statements-one-per-line/line-with-semicolon-kept] [fixture:
 flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
@@ -8249,12 +8250,12 @@ types keep their written text because removing whitespace between two `~`
 changes the drawing in every version that counts, also with the layout `dagre`
 in 12.0.0 and 12.3.0. Ordinary methods remove padding around their parentheses
 and use one space before a nonempty return type.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps: no
-whitespace before the `(` and inside the parentheses, as Prettier prints
-`f (  a  )` as `f(a);`, and one space between the parentheses and the return
-type, which are values that follow one another, as Prettier prints
-`margin: 1px    2px;` in CSS as `margin: 1px 2px;`. Methods with trivia, ignored
-text, line separators or semicolon protection keep their source.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
+spaces and tabs: no whitespace before the `(` and inside the parentheses, as
+Prettier prints `f (  a  )` as `f(a);`, and one space between the parentheses
+and the return type, which are values that follow one another, as Prettier
+prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. Methods with trivia,
+ignored text, line separators or semicolon protection keep their source.
 
 [fixture: class/member-lines/method-padding] [fixture:
 class/member-lines/method-values-and-classifiers-runs-collapsed] [fixture:
@@ -8816,10 +8817,10 @@ See [Task data](./gantt.md#task-data), [Settings](./gantt.md#settings),
   or of the sections that share a column, and one space after a name that
   touches its colon (see
   [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
-  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-  between a keyword and what it takes, as Prettier prints `return  x` as
-  `return x;`: a nonempty Gantt `axisFormat` or `title` value has one space
-  before it.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+  spaces and tabs between a keyword and what it takes, as Prettier prints
+  `return  x` as `return x;`: a nonempty Gantt `axisFormat` or `title` value has
+  one space before it.
 
   [fixture: gantt/settings/trailing-whitespace-by-setting] [fixture:
   gantt/titles-and-sections/title-trailing-dropped-section-kept] [fixture:
@@ -8924,9 +8925,10 @@ See [Task data](./journey.md#task-data) and
   description in a section without padding is left out, as are the spaces and
   tabs at the ends of a `title` (see
   [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
-  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-  between a keyword and what it takes, as Prettier prints `return  x` as
-  `return x;`: a nonempty user journey `title` value has one space before it.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+  spaces and tabs between a keyword and what it takes, as Prettier prints
+  `return  x` as `return x;`: a nonempty user journey `title` value has one
+  space before it.
 
   [fixture: journey/titles-and-sections/title-trailing-dropped-section-kept]
   [fixture: journey/task-data/description-padding-kept]
@@ -8970,7 +8972,7 @@ them as they are written. See [Names](./requirement.md#names),
   is dropped, and a run inside a value, a class, or a string is printed as one
   space (see
   [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-  A requirement field's colon has one following space under
+  A requirement field's colon has one following space for spaces and tabs under
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which also removes
   trailing spaces and tabs from unquoted values and class lines. The ID-to-class
   gap has one space, as
@@ -10375,8 +10377,8 @@ c4/empty-entries/named-null-slots] [fixture: c4/number-like-text/excess-kept]
 Ordinary named-attribute gaps format as `$key = "value"`, keeping key and quoted
 contents intact. The `=` gives the named attribute its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space on
-each side, as Prettier prints JavaScript `function f(a=1) {}` as
-`function f(a = 1) {}`.
+each side for spaces and tabs, as Prettier prints JavaScript
+`function f(a=1) {}` as `function f(a = 1) {}`.
 
 [fixture: c4/named-attributes/named-equals] [fixture:
 c4/named-attributes/named-multiline]
@@ -10842,9 +10844,9 @@ Shared EOL, BOM, frontmatter, final-newline and Markdown handling apply.
 Accessibility exterior whitespace is trimmed in standalone files and Markdown.
 An accessibility line gives the title or description key one value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places the colon
-against that key and one space before a nonempty value. Prettier removes
-line-end whitespace, so spaces and tabs do not remain after the value, including
-an empty value.
+against that key and one space before a nonempty value for spaces and tabs.
+Prettier removes line-end whitespace, so spaces and tabs do not remain after the
+value, including an empty value.
 
 [fixture: usecase/final-newline/final-value-padding] [test: usecase Markdown:
 last-value-padding]
@@ -10857,7 +10859,7 @@ in one form (see
 retain escapes, value continuation columns, duplicates and source order. Common
 title/accessibility line edges compact like C4, but pie never joins a
 next-physical-line value. The colon of a pie accessibility key has no space
-before it and one space after it under
+before it and one space after it for spaces and tabs under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which also removes
 the spaces and tabs at the end of the line. These ordinary gaps therefore print
 as in `accTitle: Access`. Empty labels and description blocks are real syntax.

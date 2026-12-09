@@ -402,8 +402,8 @@ the value of an `accDescr` is printed as one space (see
 and that of an `accTitle` stays as written, since the browser shows it as a
 tooltip. An accessibility line gives the diagram one accessible title or
 description, so its colon is a key colon:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places it against the
-keyword with one space before a nonempty value.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places it, for spaces
+and tabs, against the keyword with one space before a nonempty value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes the
 spaces and tabs at the line end, so an empty value ends at the colon. Braces
 after the colon are line text. Never join a next-line value; hidden suffixes and

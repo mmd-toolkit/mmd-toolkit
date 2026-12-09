@@ -239,10 +239,10 @@ entity Shop.Beta
 Separate the frame keyword, digit-string name, entity-type word and qualified
 name by one ordinary space, including where native whitespace originally crossed
 lines (`01 evt`). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space between a keyword and what it takes, as Prettier prints
-`return  x` as `return x;`, and between values that follow one another, as
-Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`. A line break
-between two components is one space.
+gives one space for spaces and tabs between a keyword and what it takes, as
+Prettier prints `return  x` as `return x;`, and between values that follow one
+another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`. A
+line break between two components is one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
 `x = a + b;`. A required identifier exactly `title` keeps its successful
@@ -280,12 +280,12 @@ tf 01 evt Alpha
 ### Source references
 
 Print complete source arrows as `Name ->> 02 ->> 001`, with one ordinary space
-on each side. Rule 1 gives it: the `->>` stands between two things, and Prettier
-prints `x = a+b;` as `x = a + b;`, with one space on each side of the mark, as
-the table of rule 1 prints `A-->B` in a flowchart as `A --> B`. Preserve every
-source, its order and leading zeroes; do not reverse or resolve references. A
-comment beside an arrow keeps whether whitespace stands before and after it, and
-a run of spaces and tabs there is printed as one space.
+on each side. Rule 1 gives it for spaces and tabs: the `->>` stands between two
+things, and Prettier prints `x = a+b;` as `x = a + b;`, with one space on each
+side of the mark, as the table of rule 1 prints `A-->B` in a flowchart as
+`A --> B`. Preserve every source, its order and leading zeroes; do not reverse
+or resolve references. A comment beside an arrow keeps whether whitespace stands
+before and after it, and a run of spaces and tabs there is printed as one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side, as Prettier prints
 `x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form is drawn
@@ -312,13 +312,13 @@ tf 01 evt Alpha ->> 02 ->> 001
 ### Data references
 
 Use one ordinary space before a data reference and tight inner edges, `[[D]]`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: a data
-reference follows the other components of its frame as values follow one
-another, one space apart (`margin: 1px    2px;` is printed `margin: 1px 2px;`),
-and Prettier prints nested brackets with none inside (`f([[ D ]])` is printed
-`f([[D]]);`). Compact ordinary component newlines too; `[[title]]` also avoids a
-padded title composite. The one space that a line break between components
-becomes is the form that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both for spaces
+and tabs: a data reference follows the other components of its frame as values
+follow one another, one space apart (`margin: 1px    2px;` is printed
+`margin: 1px 2px;`), and Prettier prints nested brackets with none inside
+(`f([[ D ]])` is printed `f([[D]]);`). Compact ordinary component newlines too;
+`[[title]]` also avoids a padded title composite. The one space that a line
+break between components becomes is the form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, as Prettier
 prints `x = a +`, a line break, and `b;` as `x = a + b;`. Preserve hidden forms
 and trivia in their owned gaps, and never qualify a single reference name: a
@@ -357,10 +357,10 @@ another language; hidden forms and global trivia retain their boundaries.
 right after it stays touching where it touches, and a run of spaces and tabs
 before it becomes one space, also right after the opening backtick.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
-between two things one space on each side, as Prettier prints
-`x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the touching form is drawn
-the same in every version that counts. A run of spaces and tabs after a comment
-inside the tag becomes one space too, which
+between two things one space on each side for spaces and tabs, as Prettier
+prints `x = f(/*c*/a/*d*/);` as `x = f(/*c*/ a /*d*/);`, and the touching form
+is drawn the same in every version that counts. A run of spaces and tabs after a
+comment inside the tag becomes one space too, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before the next
 type word as one side of a comment between two things, while the gaps between
 the parts of the tag itself stay tight, whichever whitespace they hold (spaces,
@@ -550,13 +550,13 @@ slash comment that spans the line break, and a line that holds an ignored `;`).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
 `x = a + b;`. Put a block opener on its header line after one space. Rule 1
-gives it: Prettier prints one space before the `{` that opens a block, whether
-it was written touching its header or on the next line (`class A{}` and
-`class A`, a line break, `{}` are both printed `class A {}` in JavaScript).
-Values and closing boundaries follow the data rules. A required name `title`
-keeps its safe preceding boundary, as for frames. `eventmodeling data`, a line
-break and `title {` stay, since every version of mermaid.js that counts rejects
-`eventmodeling data title {` on one line (see
+gives it for spaces, tabs, and line breaks: Prettier prints one space before the
+`{` that opens a block, whether it was written touching its header or on the
+next line (`class A{}` and `class A`, a line break, `{}` are both printed
+`class A {}` in JavaScript). Values and closing boundaries follow the data
+rules. A required name `title` keeps its safe preceding boundary, as for frames.
+`eventmodeling data`, a line break and `title {` stay, since every version of
+mermaid.js that counts rejects `eventmodeling data title {` on one line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: eventmodeling/declarations-and-notes/entity-ordinary] [fixture:
@@ -605,9 +605,9 @@ shows the authored clause/item relationship without inventing closing
 punctuation. Keep required given/then, optional when, item order, repetition and
 type words. Swapping two clauses of one `gwt` statement is rejected in every
 version that counts. Ordinary item components use one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and what it takes (Prettier prints `return  x` as
-`return x;`). Required `title` boundaries, hidden forms, trivia and protected
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a keyword and what it takes (Prettier prints `return  x`
+as `return x;`). Required `title` boundaries, hidden forms, trivia and protected
 opening edges take precedence. `eventmodeling gwt 01 given evt`, a line break
 and `title then cmd accTitle tf 02 evt Alpha` stay, since every version of
 mermaid.js that counts rejects the same text with a space in place of the line
@@ -1667,15 +1667,16 @@ eventmodeling tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
 
 Keep at most one ordinary ASCII blank line between statements or items and
 remove ordinary blanks at document/body edges.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
-prints a run of empty lines as one and drops the empty lines at the start and
-the end of a file or of a block in code, and
-[flowchart](./flowchart.md#blank-lines), [sequence](./sequence.md#blank-lines),
-[gantt](./gantt.md#blank-lines), and [journey](./journey.md#blank-lines) print a
-run of empty lines as one empty line and drop the empty lines at the start and
-the end of the body. Whitespace-only ordinary lines become empty; data interiors
-follow [Data blocks](#data-blocks). Description, hidden and directive interiors,
-retained prefixes and common consumed-LF boundaries remain as written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it for empty
+lines and lines of spaces and tabs: Prettier prints a run of empty lines as one
+and drops the empty lines at the start and the end of a file or of a block in
+code, and [flowchart](./flowchart.md#blank-lines),
+[sequence](./sequence.md#blank-lines), [gantt](./gantt.md#blank-lines), and
+[journey](./journey.md#blank-lines) print a run of empty lines as one empty line
+and drop the empty lines at the start and the end of the body. Whitespace-only
+ordinary lines become empty; data interiors follow [Data blocks](#data-blocks).
+Description, hidden and directive interiors, retained prefixes and common
+consumed-LF boundaries remain as written.
 
 [fixture: eventmodeling/blank-lines/ordinary-blanks-bounded]
 
@@ -1705,9 +1706,10 @@ rf 02 cmd Beta
 ### Trailing whitespace
 
 Remove only harmless exterior ASCII padding after the header or structural
-components. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it:
-Prettier prints no whitespace at the end of a line in JavaScript, CSS, and YAML,
-and [requirement](./requirement.md#whitespace-between-tokens) and
+components. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it
+for spaces and tabs: Prettier prints no whitespace at the end of a line in
+JavaScript, CSS, and YAML, and
+[requirement](./requirement.md#whitespace-between-tokens) and
 [radar](./radar.md#trailing-whitespace) drop the whitespace at the end of a
 line. Decide by ownership rather than trimming every physical line. Keep
 metadata values and prefixes, data interiors apart from the permitted margin

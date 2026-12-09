@@ -569,13 +569,13 @@ whitespace, retain internal text and trivia contact, and keep braces after a
 colon as line-value text. These compact common forms do not reinterpret authored
 values. The accessibility colon assigns the diagram its single title or
 description value, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-prints it as a key colon, with one space before a nonempty value and no spaces
-or tabs at the line end. Braces after the colon remain value text: mermaid.js
-reads `accDescr: {A}` as `{A}`, whereas `accDescr {A}` has the description `A`.
-Where only directives follow the text of the value, they are printed with one
-space before each that has spaces or tabs before it, and the spaces and tabs
-after the last one are left out, unless a directive of the line holds a line
-break, a `;`, a U+2028, or a U+2029 (see
+prints it as a key colon for spaces and tabs, with one space before a nonempty
+value and no spaces or tabs at the line end. Braces after the colon remain value
+text: mermaid.js reads `accDescr: {A}` as `{A}`, whereas `accDescr {A}` has the
+description `A`. Where only directives follow the text of the value, they are
+printed with one space before each that has spaces or tabs before it, and the
+spaces and tabs after the last one are left out, unless a directive of the line
+holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -613,24 +613,24 @@ Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 Whitespace-only interiors become `{}`. Prettier leaves no whitespace inside
 empty braces, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-prints whitespace-only description interiors as `{}`. For blocks that keep their
-braces, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space between the keyword and the opening brace, as Prettier prints `class A{}`
-as `class A {}`. Join plain opener whitespace, as Prettier prints `class A`, a
-line break, and `{}` as `class A {}` too. A separate `}` aligns with its
-statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-depth: it puts the closing line at the level of the line that holds the `{`, as
-Prettier prints the closing line of a block, and that line is the `accDescr`
-line or, where a comment or a directive stands before the `{`, a later line at
-the level of the statement. Ordinary description body and standalone comment
-lines align one level inside it.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
-mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. Keep line breaks and
-interior blank lines, and the whitespace at the end of each line of text except
-the last one; a line of whitespace only becomes an empty line. The formatter
-keeps the spaces and tabs as written. The formatter keeps them as written also
-in the places where they meet another rule, which
+prints description interiors of only spaces and tabs as `{}`. For blocks that
+keep their braces, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space for spaces and tabs between the keyword and the opening brace,
+as Prettier prints `class A{}` as `class A {}`. Join plain opener whitespace, as
+Prettier prints `class A`, a line break, and `{}` as `class A {}` too. A
+separate `}` aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the line that holds the `{`, as Prettier
+prints the closing line of a block, and that line is the `accDescr` line or,
+where a comment or a directive stands before the `{`, a later line at the level
+of the statement. Ordinary description body and standalone comment lines align
+one level inside it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives this level: mermaid.js reads these lines without their indentation, so
+they are lines inside a block, one level deeper than the line that opens it.
+Keep line breaks and interior blank lines, and the whitespace at the end of each
+line of text except the last one; a line of whitespace only becomes an empty
+line. The formatter keeps the spaces and tabs as written. The formatter keeps
+them as written also in the places where they meet another rule, which
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 names. The spaces and tabs at the end of the last line of text are dropped, as
 the row The end of a line of

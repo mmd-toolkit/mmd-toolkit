@@ -1160,11 +1160,11 @@ The spaces at the end of each text line but the last in a multiline `accDescr`
 block stay as written. Empty and whitespace-only lines print the colon form
 without a value. An empty accessibility line ends at its colon, so a following
 space would be trailing whitespace;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form with
-nothing after the colon. The next physical line remains a separate statement;
-the siblings' next-line joining does not apply. In particular, direction text
-after an empty colon line remains a separate direction statement, rather than
-becoming accessibility value text.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the form with nothing after the colon. The next physical line remains a
+separate statement; the siblings' next-line joining does not apply. In
+particular, direction text after an empty colon line remains a separate
+direction statement, rather than becoming accessibility value text.
 
 [fixture: direction-and-accessibility/title-next-direction-separate] [fixture:
 direction-and-accessibility/description-next-direction-separate] [fixture:
@@ -1778,10 +1778,11 @@ and declined failures.
 
 Accessibility lines trim exterior whitespace in standalone files and Markdown:
 `accTitle:  Title  ` becomes `accTitle: Title` in both.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space after
-the colon of the key and removes spaces and tabs at the end of the line, as
-Prettier prints the YAML `accTitle:  Title  ` as `accTitle: Title`. Declined
-fences receive only the host's whitespace/EOL handling.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
+spaces and tabs after the colon of the key and removes spaces and tabs at the
+end of the line, as Prettier prints the YAML `accTitle:  Title  ` as
+`accTitle: Title`. Declined fences receive only the host's whitespace/EOL
+handling.
 
 [fixture: markdown-fences/markdown-top-payload] [fixture:
 markdown-fences/markdown-list-payload] [test: usecase Markdown: top-level]

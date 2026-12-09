@@ -3093,8 +3093,8 @@ drawing in every version that counts. Shared common-value edges still trim
 Notation whitespace. This follows native lexical ownership rather than
 converting Unicode separators into structural newlines. For a nonempty one-line
 accessibility value, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space after the key colon, and removes the spaces and tabs at the end
-of the line, so the value loses its trailing padding.
+gives one space for spaces and tabs after the key colon, and removes the spaces
+and tabs at the end of the line, so the value loses its trailing padding.
 
 [corpus fixture: railroad/ebnf-line-string-values] [corpus fixture:
 railroad/ir-space-string-values]

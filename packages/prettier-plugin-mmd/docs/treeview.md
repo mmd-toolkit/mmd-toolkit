@@ -2517,7 +2517,7 @@ description-blocks/block-ignored-semicolon-interior]
 For blocks that keep their braces, put one space between `accDescr` and `{`,
 even when originally touching, to distinguish the keyword from its body.
 `accDescr%%{init: {}}%%{│}` stays as written. Prettier puts one space before the
-brace that opens a block, so plain whitespace between `accDescr` and `{` becomes
+brace that opens a block, so spaces and tabs between `accDescr` and `{` become
 one space under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join
 plain opener whitespace, align ordinary body lines one step inside the
 statement, and preserve trivia contents.
@@ -3369,14 +3369,15 @@ Move structural carried runs once. Common line values use shared outer trimming;
 a branch-line tail already excluded from the value is removed rather than
 carried. A branch-line tail lies outside both the value and the indentation
 carried to the next node, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes it as
-whitespace at the end of the line. Adding a branch that would newly trim an
-owned tail retains the body. A no-break space or a U+3000 at the end of a name
-belongs to the name, so a branch would change the figure: in 11.17.2, 12.0.0,
-and 12.3.0, `├── a` followed by `b` and a no-break space is drawn differently
-from `├── a` followed by `└── b` and a no-break space, and likewise with a
-U+3000 (11.14.0 reads no name without quotes). This avoids confusing value text
-with structural padding; significant fixture tails are not shown in code blocks.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes its spaces
+and tabs as whitespace at the end of the line. Adding a branch that would newly
+trim an owned tail retains the body. A no-break space or a U+3000 at the end of
+a name belongs to the name, so a branch would change the figure: in 11.17.2,
+12.0.0, and 12.3.0, `├── a` followed by `b` and a no-break space is drawn
+differently from `├── a` followed by `└── b` and a no-break space, and likewise
+with a U+3000 (11.14.0 reads no name without quotes). This avoids confusing
+value text with structural padding; significant fixture tails are not shown in
+code blocks.
 
 [fixture: treeview/trailing-whitespace/trailing-bare-dropped]
 

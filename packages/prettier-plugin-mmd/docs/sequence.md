@@ -290,7 +290,8 @@ sequenceDiagram
 As in a flowchart: a run of empty lines becomes one, and empty lines at the
 start and the end of a block are dropped. Prettier treats a line of whitespace
 only as a blank line; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-therefore prints it empty and keeps at most one blank line between statements.
+therefore prints a line of spaces and tabs empty and keeps at most one blank
+line between statements.
 
 [fixture: blank-lines/collapsed] [fixture:
 blank-lines/around-comments-and-directives] [fixture:
@@ -344,13 +345,14 @@ also where they touched: `A->>B:wrap:x` is printed `A ->> B: wrap: x`, and so is
 the text of a note or of the alias of a participant. Prettier puts one space
 after a colon before a value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same space
-after `wrap:` and `nowrap:`. The text after the keyword of a block or a section
-(`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`, `option`, `break`,
-`rect`, `box`) stands after one space too: `loop$$x$$` is printed `loop $$x$$`,
-and `par-:<>,;# comment` is printed `par -:<>,;# comment`. The whitespace is not
-in the Db; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space between a block or section keyword and its text, as Prettier prints
-`return  x` as `return x;`.
+for spaces and tabs after `wrap:` and `nowrap:`. The text after the keyword of a
+block or a section (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
+`option`, `break`, `rect`, `box`) stands after one space too: `loop$$x$$` is
+printed `loop $$x$$`, and `par-:<>,;# comment` is printed `par -:<>,;# comment`.
+The whitespace is not in the Db;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a block or section keyword and its text, as Prettier
+prints `return  x` as `return x;`.
 
 [fixture: whitespace-between-tokens/wrap-text-spaced] [fixture:
 whitespace-between-tokens/block-text-touching-spaced]
@@ -786,8 +788,9 @@ sequenceDiagram
 
 A message has one space before and after its arrow, as a flowchart link does:
 `Alice->>Bob: hi` becomes `Alice ->> Bob: hi`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side of the arrow, as Prettier prints `x = a+b` as `x = a + b;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs on each side of the arrow, as Prettier prints `x = a+b` as
+`x = a + b;`.
 
 [fixture: arrow-spacing/spaced]
 
@@ -916,7 +919,8 @@ A message whose source is an id that whitespace after it would make another unit
 keeps its arrow touching on both sides, unless a `()` follows the id:
 `1() ->> B` and `title() ->> B` are spaced, since the `()` ends the id, and the
 arrow has the gaps that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives every arrow.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives every arrow for
+spaces and tabs.
 
 [fixture: arrow-spacing/central-connection-after-number-or-title]
 
@@ -932,11 +936,12 @@ another figure for `title ->> B: x` and `title ->>B: x`, which are titles. A
 space after the arrow alone, as in `1->> 2: x` and `title->> B: x`, is accepted
 and drawn the same by every version that counts, and it is not printed. The
 arrow cannot have the space before it, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
-two things a space on each side, as Prettier prints `x = 1+ 2` and `x = 1 +2` as
-`x = 1 + 2;`, and none on one side only. So where mermaid.js rejects the space
-before the arrow, none is printed after it either, as the colon of the width of
-a block has no space before it where mermaid.js rejects the space after it (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, a mark between two things a space on each side, as Prettier prints
+`x = 1+ 2` and `x = 1 +2` as `x = 1 + 2;`, and none on one side only. So where
+mermaid.js rejects the space before the arrow, none is printed after it either,
+as the colon of the width of a block has no space before it where mermaid.js
+rejects the space after it (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 A tab or a run of spaces after the arrow is dropped in the same way, and a
 directive after the arrow stays, touching it.

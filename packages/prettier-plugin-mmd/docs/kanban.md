@@ -1614,8 +1614,8 @@ and a line break), while one that a line break follows stays, and so does one
 after an empty line, with a line break added after it (`S[x] %% c`, a line
 break, an empty line, and a line of two spaces print `S[x] %% c`, the empty
 line, and the line of two spaces with a line break after it). Prettier omits
-blank lines at the end of a text and leaves one final line break. For the
-whitespace-only line with no U+2028 or U+2029, no following line break, and no
+blank lines at the end of a text and leaves one final line break. For the line
+of spaces and tabs with no U+2028 or U+2029, no following line break, and no
 preceding empty line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 therefore gives the omission and the line break after the comment. A last line
 that holds a U+2028 or a U+2029, alone or beside whitespace, stays after the

@@ -2069,8 +2069,8 @@ accTitle: Value と accDescr: Value は、下の段落と、
 書かれたまま残します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が `accTitle: text`
-の形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+`accTitle: text` の形を与えます。
 コロンの前に空白を置かず、後ろに空白を 1 つ置きます。
 
 値にテキストがあり、そのテキストの前にも中にもディレクティブがなく、

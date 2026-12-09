@@ -735,10 +735,10 @@ timeline
 ### Titles and sections
 
 A `title` is printed with one space after the keyword, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between a
-keyword and what it takes (Prettier prints `return  x` as `return x;`), and the
-value without the spaces and tabs at its start or at its end, which the Db keeps
-and which are drawn without (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs between a keyword and what it takes (Prettier prints `return  x` as
+`return x;`), and the value without the spaces and tabs at its start or at its
+end, which the Db keeps and which are drawn without (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs at the end of the value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
@@ -1099,10 +1099,10 @@ timeline %%{init: {}}%%TD
 ### Accessibility statements
 
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
-it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the
-colon of a key (Prettier prints `x = {a : 1}` as `x = { a: 1 };`); the text has
-no whitespace at its ends, and a run of spaces and tabs inside the text of an
-`accDescr` is printed as one space (see
+it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
+spaces and tabs beside the colon of a key (Prettier prints `x = {a : 1}` as
+`x = { a: 1 };`); the text has no whitespace at its ends, and a run of spaces
+and tabs inside the text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while that of an `accTitle` stays as written, since the browser shows it as a
 tooltip.

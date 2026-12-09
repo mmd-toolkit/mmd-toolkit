@@ -96,8 +96,8 @@ Prettier がブロックの中の行をそう印字するためです。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
 文と同じ段に置きます。
 `{` の前の空白 1 つは class 図と同じです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白と、
-次の行の `{` を名前の行に移す形を、どちらも与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白を空白とタブに与え、
+次の行の `{` を名前の行に移す形も与えます。
 Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 `class A {}` と印字します。
 
@@ -585,7 +585,7 @@ mermaid.js はどの書き方も同じ状態として読みます。
 前に空白がある `:::` とその後の語を、
 mermaid.js は状態の名前の後のそれぞれの名前として読みます（仕様の
 [state の文脈](../../spec/docs/diagrams/state.ja.md#state-の文脈)）。
-その間の空白 1 つは、続けて並ぶ値の間の空白として、
+その間の空白とタブに与える空白 1 つは、続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
@@ -691,8 +691,8 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 ここでは、スタイルの末尾のバックスラッシュの後の空白は読まれません。
 `style S1 stroke-width:3px\ ,stroke:#0f0` は、
 `style S1 stroke-width: 3px\, stroke: #0f0` と印字し、画素は同じでした。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、コンマの前の空白をなくし、
-後ろに空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
+コンマの前の空白をなくし、後ろに空白 1 つを置きます。
 Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 と印字する形です。
 
@@ -884,7 +884,7 @@ stateDiagram-v2
 遷移の矢印の前後には、空白を 1 つずつ置きます。
 `A-->B` は `A --> B` になります。
 Prettier は 2 つの被演算子の間の演算子に、前後 1 つずつの空白を置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 遷移の両端の間の矢印にもこの形を与えます。
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/tabs-around-arrow]
@@ -933,7 +933,8 @@ stateDiagram-v2
 の手順 3 に従います。
 固定した mermaid.js の文書の例は、コロンの前を詰める形が 4 件、
 空白を置く形が 1 件です。
-後ろの空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+後ろの空白とタブには、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
 Prettier が CSS の `color:red` を `color: red;` と印字する形です。
 
 入力
@@ -969,8 +970,8 @@ stateDiagram-v2
 その連なりは書かれたまま残します。
 図に 1 つのタイトルか説明を与える行なので、
 `accTitle` と `accDescr` の `:` はキーのコロンです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、前は空白なし、
-後は空白 1 つの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+前は空白なし、後は空白 1 つの形を与えます。
 
 [fixture: descriptions-and-labels/acc-text-runs-collapsed]
 [fixture: descriptions-and-labels/acc-block-runs-collapsed]
@@ -1130,7 +1131,7 @@ ASCII 以外の文字を含むノートも書かれたままにします。
 id の前の空白は空白 1 つにします。
 `note left of%%x A` のように位置の直後にある、mermaid.js が読まないテキストは、
 位置に接したまま残します。
-ノートの位置から id までの通常の隙間は、
+ノートの位置から id までの通常の隙間の空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って空白 1 つにします。
 mermaid.js は位置に接した `%%x` を無視して次の id を読みますが、
 前に空白を入れると、id が空になり、この 1 行のノートを拒否します。
@@ -1423,7 +1424,8 @@ mermaid.js はこの 3 つの書き方を同じに読み、
 別名の定義の `as` と id も同じ形で印字します（[別名](#別名)を参照）。
 浮遊ノートの `as` は、引用符で囲む本文と id の間にあるキーワードです。
 Prettier が 2 つのものの間のキーワードに置く空白と同じく、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が前後に空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が前後の空白とタブに、
+空白 1 つを与えます。
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 U+2028 と U+2029 はそのまま残します。
 
@@ -1506,14 +1508,14 @@ stateDiagram-v2
 
 別名の定義の文字列、`as`、id の間は、接して書かれていても、空白 1 つにします。
 Prettier は 2 つのものの間のキーワードを、前後 1 つずつの空白で離します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 別名の `as` にもこの形を与えます。
 
 [fixture: aliases/second-description-kept] [fixture: aliases/tabs-between-parts]
 [fixture: aliases/id-kept]
 
 文字列の前後の、mermaid.js が読まない `""` も、同じように離します。
-この空白も、続けて並ぶ値の間の空白として、
+空白とタブについては、この空白も、続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は CSS の `content:"a""b"` を `content: "a" "b";` と印字します。
 `asA` は `as` ではなく、拒否されます。
@@ -1559,7 +1561,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 
 `:` の前の空白は空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-このコロンを 2 つのものの間に立つ記号として、前に空白 1 つを置きます。
+このコロンを 2 つのものの間に立つ記号として、前の空白とタブを空白 1 つにします。
 Prettier が `y=c?d:e` を `y = c ? d : e;` と印字する形で、
 後ろのテキストは説明です。
 
@@ -1898,7 +1900,8 @@ Unicode の空白だけの内側も同じです。
 [flowchart のアクセシビリティの行](./flowchart.ja.md#アクセシビリティの行)、
 agentflow、usecase に合わせます。
 説明ブロック `accDescr` の開始括弧は、キーワードの後に置くので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が前の空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が前の空白とタブに、
+空白 1 つを与えます。
 前の説明は Db に残ります。
 
 [fixture: multi-line-values/empty-description-interiors]

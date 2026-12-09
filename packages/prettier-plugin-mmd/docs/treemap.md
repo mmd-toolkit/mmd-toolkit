@@ -1235,12 +1235,12 @@ Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces, put one space between `accDescr` and `{`,
 even when they originally touched.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, as Prettier
-prints `class A{}` as `class A {}`. Whitespace-only interiors become `{}`
-because no text needs surrounding padding. Join plain opener whitespace, keep
-comment/directive contents and their boundaries, and align body lines one step
-inside the statement while retaining internal blank lines. Mermaid discards
-indentation after LF from the description.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it for spaces
+and tabs, as Prettier prints `class A{}` as `class A {}`. Whitespace-only
+interiors become `{}` because no text needs surrounding padding. Join plain
+opener whitespace, keep comment/directive contents and their boundaries, and
+align body lines one step inside the statement while retaining internal blank
+lines. Mermaid discards indentation after LF from the description.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Rule 1 keeps the line

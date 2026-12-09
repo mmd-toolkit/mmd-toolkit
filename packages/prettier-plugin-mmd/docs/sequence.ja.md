@@ -291,7 +291,7 @@ sequenceDiagram
 flowchart と同じです。
 空行の連続は 1 つにし、ブロックの先頭と末尾の空行は取り除きます。
 Prettier は空白だけの行も、空行として扱います。
-その行を空にし、文の間の空行を 1 つまでにする形は、
+空白とタブだけの行を空にし、文の間の空行を 1 つまでにする形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 
 [fixture: blank-lines/collapsed]
@@ -348,7 +348,7 @@ flowchart と同じです。
 `A->>B:wrap:x` は `A ->> B: wrap: x` と印字し、
 ノートや参加者の別名のテキストも同じにします。
 Prettier は値の前のコロンの後に、空白を 1 つ置きます。
-折り返しの接頭辞 `wrap:` と `nowrap:` の後も、
+折り返しの接頭辞 `wrap:` と `nowrap:` の後の空白とタブにも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 ブロックや節のキーワード（`loop`、`alt`、`else`、`opt`、`par`、`and`、
 `critical`、`option`、`break`、`rect`、`box`）の後のテキストも、
@@ -357,7 +357,7 @@ Prettier は値の前のコロンの後に、空白を 1 つ置きます。
 `par-:<>,;# comment` は `par -:<>,;# comment` と印字します。
 この空白は Db に入りません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-ブロックや節のキーワードとそのテキストの間に空白 1 つを与えます。
+ブロックや節のキーワードとそのテキストの間の空白とタブに、空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
 
 [fixture: whitespace-between-tokens/wrap-text-spaced]
@@ -812,8 +812,8 @@ sequenceDiagram
 
 メッセージの矢印の前後には、flowchart の辺と同じく、空白を 1 つずつ置きます。
 `Alice->>Bob: hi` は `Alice ->> Bob: hi` になります。
-[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
-矢印の前後に空白を 1 つずつ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、矢印の前後の空白とタブを、
+空白 1 つずつにします。
 Prettier が `x = a+b` を `x = a + b;` と印字する形です。
 
 [fixture: arrow-spacing/spaced]
@@ -953,7 +953,7 @@ sequenceDiagram
 `1() ->> B` と `title() ->> B` には空白を置きます。
 `()` が id を終わらせるためです。
 このときの矢印には、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える空白を、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与える空白を、
 どの矢印とも同じに置きます。
 
 [fixture: arrow-spacing/central-connection-after-number-or-title]
@@ -972,7 +972,8 @@ sequenceDiagram
 矢印の後だけの空白、つまり `1->> 2: x` と `title->> B: x` は、
 対象の版のどれでも受け付けられ、同じに描かれますが、印字しません。
 矢印の前には空白を置けず、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-2 つのものの間にある印に両側の空白を与え、片側だけの空白は与えません。
+空白とタブについて、2 つのものの間にある印に両側の空白を与え、
+片側だけの空白は与えません。
 Prettier は `x = 1+ 2` と `x = 1 +2` を `x = 1 + 2;` に印字します。
 したがって、mermaid.js が矢印の前の空白を拒否する所では、
 後ろにも空白を置きません。

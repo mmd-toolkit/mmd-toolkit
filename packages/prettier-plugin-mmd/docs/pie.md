@@ -1009,11 +1009,12 @@ saying "The text of a comment, after its mark, is printed as written".
 [corpus fixture: pie/review-common-all-whitespace-trim]
 
 Plain block-opener whitespace joins.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before the `{` that opens a block: Prettier prints `class A{}` as `class A {}`.
-Native colon gaps remain ASCII: a native colon gap takes only ASCII whitespace,
-and NBSP there is rejected. Invalid structural Unicode stays rejected. A leading
-BOM is handled by Prettier, so byte identity is not promised.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before the `{` that opens a block: Prettier prints `class A{}`
+as `class A {}`. Native colon gaps remain ASCII: a native colon gap takes only
+ASCII whitespace, and NBSP there is rejected. Invalid structural Unicode stays
+rejected. A leading BOM is handled by Prettier, so byte identity is not
+promised.
 
 [test: pie/line-terminators-and-unicode/eol-cr] [test:
 pie/line-terminators-and-unicode/eol-crlf-hidden] [test:

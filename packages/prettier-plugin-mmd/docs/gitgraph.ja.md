@@ -563,10 +563,10 @@ U+2029 があるときを除きます。
 
 [fixture: title-and-common-values/title-directives-end-blanks-dropped]
 
-`accTitle: value` と `accDescr: value` は、
+`accTitle: value` と `accDescr: value` は、空白とタブについて、
 キーのコロンの形で印字します（[規則 1](./printed-form.ja.md#1-記号の横の空白)。
 Prettier は `x = {a : 1}` を `x = { a: 1 };` と印字します）。
-空ブロックは、規則 1 が何も入れない波括弧に与えるとおり、
+空ブロックは、内側が空白とタブだけの波括弧に規則 1 が与えるとおり、
 `{}` と印字します（Prettier は `x = { }` を `x = {};` と印字します）。
 これらの行の値のテキストの後にディレクティブだけが続くときは、
 題の場合と同じように印字します。

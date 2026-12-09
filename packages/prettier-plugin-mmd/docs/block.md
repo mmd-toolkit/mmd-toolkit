@@ -88,18 +88,18 @@ printed as written, for the reason given under [Header](#header). The keyword
 printed `block: G`, and `block:G:2` is printed `block: G:2`, the colon of the
 width touching the node as it does elsewhere in a block diagram, for the reason
 given under [Shapes](#shapes).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `block:` and its node, as Prettier prints `return  x` as `return x;`.
-mermaid.js reads `block: G` and `block:G` alike, and so do all the versions that
-count, so none needs the touching form. Every version that counts rejects a
-space before the colon (`block : G`), so the printer never writes it. Whitespace
-may stand after `block:`, line feeds included, and a gap of spaces, tabs, or a
-line break is printed as the one space: `block:`, a line break, and `G` become
-`block: G`. A directive in that gap stands after the space and touches the node
-(see [Directives](#directives)). The first statement after the head, and the
-statement after `end`, go to lines of their own, also where the composite was
-written on one line (`block:G a b end`), so that every composite is laid out in
-the same way and the indentation shows its body:
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `block:` and its node, as Prettier prints `return  x` as
+`return x;`. mermaid.js reads `block: G` and `block:G` alike, and so do all the
+versions that count, so none needs the touching form. Every version that counts
+rejects a space before the colon (`block : G`), so the printer never writes it.
+Whitespace may stand after `block:`, line feeds included, and a gap of spaces,
+tabs, or a line break is printed as the one space: `block:`, a line break, and
+`G` become `block: G`. A directive in that gap stands after the space and
+touches the node (see [Directives](#directives)). The first statement after the
+head, and the statement after `end`, go to lines of their own, also where the
+composite was written on one line (`block:G a b end`), so that every composite
+is laid out in the same way and the indentation shows its body:
 [state diagrams](./state.md#composite-states) split a nonempty body written on
 one line too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -386,9 +386,10 @@ block-beta
 `columns` is followed by its number or `auto` after one space, whatever
 whitespace was written between them (a tab, a line break): mermaid.js reads any
 whitespace there, and the form is one line;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `columns` and what it takes, as Prettier prints `return  x` as
-`return x;`. `space:2` is printed with the `:` touching, by the rule of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `columns` and what it takes, as Prettier prints
+`return  x` as `return x;`. `space:2` is printed with the `:` touching, by the
+rule of
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace):
 every version of mermaid.js that counts rejects `space: 2`, so no space follows
 the colon, and none stands before it either (`a :2` is printed `a:2`) (see
@@ -475,7 +476,7 @@ one (`(right down)` has the direction `right ` and `( up)` has ` up`), so
 whitespace there is in the Db, and so is the lack of a `,` (`(rightdown)` has
 the directions `right` and `down`). The whitespace after a `,` is in no
 direction; one space stands there: `(right,down)` and `(right, down)` are
-printed `(right, down)`, as rule 1 gives after a comma (see
+printed `(right, down)`, as rule 1 gives for spaces and tabs after a comma (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 Between a `:` and a `#` of a line that the line rule may read, the gap keeps
 whether it holds whitespace, so no space is added there: in
@@ -710,9 +711,9 @@ block-beta
 `classDef`, `style`, and `class` are followed by one space, the name of the
 class or the id, and one space; the whitespace after the keyword and before the
 first style is not in the Db; it becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and what it takes (Prettier prints `return  x` as `return x;`)
-and between values that follow one another (Prettier prints CSS
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, one space between a keyword and what it takes (Prettier prints `return  x`
+as `return x;`) and between values that follow one another (Prettier prints CSS
 `margin: 1px    2px` as `margin: 1px 2px`). The styles of `classDef` and `style`
 use the spacing below; the value of a `class` is printed as written, except that
 a run of spaces and tabs inside a class name is printed as one space: the Db
@@ -893,8 +894,9 @@ above). `style A :  red   x` is printed `style A : red x`.
 
 A `style` with no styles is printed as `style A`: the id stands after one space
 and nothing follows it.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `style` and its ID, as Prettier prints `return  x` as `return x;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `style` and its ID, as Prettier prints `return  x` as
+`return x;`.
 
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
 

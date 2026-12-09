@@ -181,11 +181,11 @@ Reuse the [shared accessibility layout](./pie.md#accessibility-lines): the colon
 touches `accTitle` or `accDescr`, followed by one space and the trimmed nonempty
 value. An accessibility line gives the diagram its one accessible title or
 description, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-prints the colon as the colon of a key: no space before it and one before a
-nonempty value. Empty values end at the colon. This consistent compact form
-preserves interior text and touching comments. A brace after the colon remains
-line content. Empty values never take the next physical line across
-blank/comment/directive gaps:
+prints the colon, for spaces and tabs, as the colon of a key: no space before it
+and one before a nonempty value. Empty values end at the colon. This consistent
+compact form preserves interior text and touching comments. A brace after the
+colon remains line content. Empty values never take the next physical line
+across blank/comment/directive gaps:
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 each statement its own line, as a
 [packet diagram](./packet.md#statements-one-per-line) prints an empty
@@ -242,11 +242,11 @@ For blocks that keep their braces, separate the keyword and opening brace with
 one space so the block boundary is clear. Collapse exterior runs to one space,
 including plain opener whitespace across physical or Unicode line boundaries.
 The `accDescr` keyword takes a description block, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives plain
-whitespace before its opening brace the one-space gap that Prettier prints
-between a keyword and what it takes. Real opener trivia keeps its break and uses
-the shared continuation indentation. For example, `accDescr`, `%% c` and `{D}`
-on successive lines stay separate, since mermaid.js rejects `accDescr %% c`
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives spaces and tabs
+before its opening brace the one-space gap that Prettier prints between a
+keyword and what it takes. Real opener trivia keeps its break and uses the
+shared continuation indentation. For example, `accDescr`, `%% c` and `{D}` on
+successive lines stay separate, since mermaid.js rejects `accDescr %% c`
 followed by `{D}` on the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Empty whitespace-only blocks print `{}` because no text needs surrounding
@@ -845,11 +845,11 @@ normalizes CR/CRLF and emits configured LF/CRLF/CR, including in values, hidden
 text and frontmatter. Preserve internal LS/PS/NBSP/BOM according to their
 lexical role; common line edges trim and plain block-opener whitespace joins.
 Prettier prints one space between a keyword and what it takes, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) makes plain
-whitespace between `accDescr` and its block opener one space. Invalid native
-Unicode gaps remain rejected. Prettier removes and restores a leading BOM; an
-opening-fence BOM can therefore let the host read hidden YAML as real
-frontmatter. Byte identity is not guaranteed.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) makes spaces and tabs
+between `accDescr` and its block opener one space. Invalid native Unicode gaps
+remain rejected. Prettier removes and restores a leading BOM; an opening-fence
+BOM can therefore let the host read hidden YAML as real frontmatter. Byte
+identity is not guaranteed.
 
 [test: info/line-terminators-and-unicode/eol-cr-body]
 

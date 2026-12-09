@@ -126,10 +126,11 @@ multi-line-statements/header-directive-continuation]
 The `{` of a requirement or an element stands on the line of its keyword, name,
 and classes, after one space; the fields follow on lines of their own, and the
 `}` closes the body on a line of its own. The opening brace follows one space
-under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier
-prints CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing
-comments or directives keeps its line breaks and indents other structural
-continuations one level inside the keyword.
+for spaces and tabs under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing comments
+or directives keeps its line breaks and indents other structural continuations
+one level inside the keyword.
 
 [fixture: multi-line-statements/header-directive-continuation]
 
@@ -240,9 +241,9 @@ fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
 
 The field colon is a key colon, and Prettier removes trailing spaces and tabs;
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes the
-padding outside an unquoted value. Internal runs of spaces and tabs inside
-quoted and unquoted single-line values are printed as one space, subject to the
-exclusions in
+spaces and tabs outside an unquoted value. Internal runs of spaces and tabs
+inside quoted and unquoted single-line values are printed as one space, subject
+to the exclusions in
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: fields/value-outer-whitespace-dropped] [fixture:
@@ -368,9 +369,10 @@ names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and its name in requirement and element headers, as Prettier
-prints `return  x` as `return x;`, and the space before their opening brace.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, one space between a keyword and its name in requirement and element
+headers, as Prettier prints `return  x` as `return x;`, and the space before
+their opening brace.
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -432,10 +434,11 @@ requirementDiagram
 
 A relationship has one space between its units: the left name, the `-` or `<-`,
 the relation, the `->` or `-`, and the right name, however it was written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side of another mark between two things, as Prettier prints `x = a+b` as
-`x = a + b;`. The documentation of mermaid.js writes the units apart, and an
-unquoted name ends before the `-`, so the space does not change the name.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs on each side of another mark between two things, as Prettier
+prints `x = a+b` as `x = a + b;`. The documentation of mermaid.js writes the
+units apart, and an unquoted name ends before the `-`, so the space does not
+change the name.
 
 [fixture: relationship-spacing/spaces-and-touching] [fixture:
 relationship-spacing/one-space-between-units] [fixture:
@@ -810,10 +813,10 @@ does not read before and after them. The text is kept as written (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 One space stands between it and `direction`, where they were written apart, and
 between `direction` and the value, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side of a keyword between two things and between a keyword and what it
-takes; the value `lr` is printed `LR`; the other values keep the case in which
-they are written, since the examples use only `LR` (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs on each side of a keyword between two things and between a
+keyword and what it takes; the value `lr` is printed `LR`; the other values keep
+the case in which they are written, since the examples use only `LR` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
@@ -822,9 +825,9 @@ direction/text-both-sides-inner-whitespace-kept] [fixture:
 direction/case-one-form]
 
 A value written on a later line is printed after `direction` on one line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `direction` and its value, as Prettier prints `return  x` as
-`return x;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `direction` and its value, as Prettier prints
+`return  x` as `return x;`.
 
 [fixture: direction/value-on-next-line-joined]
 
@@ -1258,11 +1261,11 @@ version that counts, `accTitle: %% c T` has the title `%% c T`, and
 `accTitle` and `accDescr` is the colon of a key (the title and the description
 of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
-`accTitle: text`: no whitespace before the colon and one space after it, also
-where the colon or the text was written on a later line, except that a comment
-line before the colon or before the text keeps what follows it on a line of its
-own, one level deeper.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the form `accTitle: text`: no whitespace before the colon and one space
+after it, also where the colon or the text was written on a later line, except
+that a comment line before the colon or before the text keeps what follows it on
+a line of its own, one level deeper.
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/text-with-comment-line-kept] [fixture:

@@ -466,27 +466,28 @@ The parts are not aligned in columns: aligning would change every line of a
 block when one attribute changes, the width of a name cannot be counted in
 characters, and the examples in the documentation of mermaid.js are not aligned
 either. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space between the parts of an attribute as values that follow one another, as
-Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`; the `?`
-touching its type is the form of those examples. The `?` of an optional type
-touches the type, however it was written.
+space for spaces and tabs between the parts of an attribute as values that
+follow one another, as Prettier prints CSS `margin: 1px    2px;` as
+`margin: 1px 2px;`; the `?` touching its type is the form of those examples. The
+`?` of an optional type touches the type, however it was written.
 
 [fixture: attribute-spacing/optional-touching]
 
 The keys are separated by a `,` followed by one space, with no space before it,
 as Prettier prints a comma where mermaid.js reads the list the same
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and keep the case
-in which they are written, because changing it changes the drawing in every
-version that counts, including with the layout `dagre` in 12.0.0 and 12.3.0.
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
+tabs), and keep the case in which they are written, because changing it changes
+the drawing in every version that counts, including with the layout `dagre` in
+12.0.0 and 12.3.0.
 
 [fixture: attribute-spacing/keys-comma-space] [fixture:
 attribute-spacing/keys-case-kept]
 
 A comment stands after one space, also where it was written touching its name or
 its keys: the comment is a value that follows the name or the keys, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between values that follow one another, as Prettier prints the CSS
-`margin: 1px    2px;` as `margin: 1px 2px;`.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between values that follow one another, as Prettier prints the
+CSS `margin: 1px    2px;` as `margin: 1px 2px;`.
 
 [fixture: attribute-spacing/comment-one-space]
 
@@ -505,10 +506,11 @@ attribute-spacing/backquoted-word-runs-collapsed]
 
 An attribute written over several lines is printed on one, since the attribute
 block is read without regard to line breaks.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between its type, its name, its keys, and its comment, as between values that
-follow one another, also where a line break was written: Prettier prints
-`margin: 1px`, a line break, and `2px;` in CSS as `margin: 1px 2px;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces, tabs, and line breaks between its type, its name, its keys, and its
+comment, as between values that follow one another, also where a line break was
+written: Prettier prints `margin: 1px`, a line break, and `2px;` in CSS as
+`margin: 1px 2px;`.
 
 [fixture: attribute-spacing/over-lines-joined] [corpus fixture:
 er/gram-attribute-split-lines] [corpus fixture: er/gram-name-then-key-next-line]
@@ -1864,11 +1866,11 @@ A direction line is `direction` and its value, with the text that mermaid.js
 does not read before and after them. The text is kept as written. One space
 stands between it and `direction`, where they were written apart, and between
 `direction` and the value, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and its text (Prettier prints `return  x` as `return x;`); the
-value keeps the case in which it is written (`lr` stays `lr`), since a version
-that counts reads the line as entities and draws `direction tb` and
-`direction TB` differently (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a keyword and its text (Prettier prints `return  x` as
+`return x;`); the value keeps the case in which it is written (`lr` stays `lr`),
+since a version that counts reads the line as entities and draws `direction tb`
+and `direction TB` differently (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -1941,8 +1943,8 @@ erDiagram
 Name and class lists use a comma that touches the name before it and has one
 space after it, as Prettier prints a comma where mermaid.js reads the list the
 same. The first style stands after one space:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between values that follow one another, as Prettier prints CSS
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between values that follow one another, as Prettier prints CSS
 `margin: 1px    2px` as `margin: 1px 2px`. For ordinary single-line
 property/value styles in `style` or `classDef`, put no space before the first
 colon of each style and one before its nonempty value; separate styles with a
@@ -1950,17 +1952,17 @@ comma and one following space: the colon of a style is the colon of a key
 (`fill: #f00` in a style, see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), and a comma
 has no whitespace before it and one space after it
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Print a run of
-spaces or tabs between two words of a style as one space, in a style with a `:`
-and in one without: `stroke-dasharray:  5    5` becomes `stroke-dasharray: 5 5`,
-and `4px    wide` becomes `4px wide`. Rule 1 gives that one space, the space it
-gives between values that follow one another (see above). Whether whitespace
-stands between two words stays as written: `fill #f00` and `fill#f00` are kept
-apart, since a word that touches the next stays touching, as a gap does
-elsewhere (see [Directives](#directives)), and joining the words would hide
-where one word ends. Mermaid concatenates the native style units whatever
-whitespace separates them: `stroke-dasharray: 5 5` still means
-`stroke-dasharray:55`, so the Db does not change. For example,
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
+tabs). Print a run of spaces or tabs between two words of a style as one space,
+in a style with a `:` and in one without: `stroke-dasharray:  5    5` becomes
+`stroke-dasharray: 5 5`, and `4px    wide` becomes `4px wide`. Rule 1 gives that
+one space, the space it gives between values that follow one another (see
+above). Whether whitespace stands between two words stays as written:
+`fill #f00` and `fill#f00` are kept apart, since a word that touches the next
+stays touching, as a gap does elsewhere (see [Directives](#directives)), and
+joining the words would hide where one word ends. Mermaid concatenates the
+native style units whatever whitespace separates them: `stroke-dasharray: 5 5`
+still means `stroke-dasharray:55`, so the Db does not change. For example,
 `fill   : navy, stroke  : black` becomes `fill: navy, stroke: black`. A header
 or exterior line break that ordinarily joins does not delay this spacing until
 another formatting. Style interiors containing line separators, owned trivia,
@@ -2133,10 +2135,11 @@ stands on the next line: `accTitle: %% a comment line T` has the title
 of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
-`accTitle: text`: no whitespace before the colon and one space after it, also
-where the colon or the text was written on a later line; where a comment line
-stands before the text, the line breaks stay and the comment and the text stand
-one level deeper, as said above.
+`accTitle: text`: no whitespace before the colon, for spaces and tabs, and one
+space after it, for spaces, tabs, and line breaks, so a text written on a later
+line follows the colon. The colon is printed after the keyword too where it was
+written on a later line. Where a comment line stands before the text, the line
+breaks stay and the comment and the text stand one level deeper, as said above.
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/text-with-comment-line-kept] [corpus fixture:
