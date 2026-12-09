@@ -97,8 +97,8 @@ Section numbers below are those of [SKILL.md](../SKILL.md).
 
    Draw the texts of one version one after another in one page that is reused,
    and take the picture of each text there; a new page for each text takes about
-   six times as long (about 41 minutes against about 7.5 minutes for the 5,264
-   drawings that the records need for one new version of 12.x, in the two
+   six times as long (about 41 minutes against about 7.5 minutes for the roughly
+   5,300 drawings that the records need for one new version of 12.x, in the two
    layouts, the default and `dagre`). Do not compare the ids that mermaid.js
    generates: a text drawn in a reused page and in a new page differs in the ids
    of Iconify, in the numbers in the ids of the nodes of a class diagram, and in
