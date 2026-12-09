@@ -631,8 +631,10 @@ railroad、swimlane、agentflow、use case。
 描画が無視する空白は、CSS の宣言の周りの空白、HTML または SVG（`text`、`tspan`、
 `desc`）のテキストの中の空白の連なりと両端の空白、
 `class` 属性の語の間の空白です。
-両方の描画の画素も比べるので、
-テキストが CSS で `white-space` を設定する場合のように、
+両方の描画の画素と、
+Chromium が図と各要素について計算するアクセシビリティの名前と説明も比べるので、
+テキストが CSS で `white-space` を設定する場合や、
+アクセシビリティの説明が空白を残す場合のように、
 描画が無視しない空白は差として出ます。
 セルの中の `\n` は改行、`\t` はタブ、4 桁の数字が続く `\u` はその文字です。
 関数に同じ引数が渡るかを結果に書いた行は、
@@ -7220,22 +7222,6 @@ mermaid.js が空白を拒否するか、別のものとして読む所では、
 [fixture: block/styles/class-names-without-space-kept]
 [fixture: state/whitespace-between-tokens/comma-lists-without-space-kept]
 [fixture: gantt/click-statements/ids-touch-commas]
-
-sankey 図の行も、mermaid.js が `a, b, 1` を `a,b,1` と同じに読むのに、
-空白なしのままです。
-行は CSV で、mermaid.js の文書は、
-この図が
-[CSV の標準を実装している](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/sankey.md#L97)
-と書いていて、RFC 4180（2 節の項目 4）は、コンマの隣の空白を欄の一部とします。
-このような欄を区切るコンマは、Prettier が空白を置く記号ではありません。
-Prettier はこの種類の行を持つ言語を整形しませんし、
-ほかの図の種類にもこの種類の行はありません。
-空白を置けるのは一部の行だけでもあります。
-`a, "b c", 1` は、引用符の前の空白を拒否するので、
-sankey のある 14 版がすべて拒否します。
-
-[fixture: sankey/commas/spaces-around-commas-dropped]
-[fixture: sankey/commas/quoted-fields-touch-commas]
 
 ## 同じに描かれる綴り
 
