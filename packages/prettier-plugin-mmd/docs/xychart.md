@@ -326,16 +326,18 @@ is made of units: a run of letters, a run of digits, or one of `-`, `_`, `.`,
 of whitespace becomes one space. Units that touch keep touching, because whether
 they touch is in the reading: a keyword is a keyword only where no character of
 a word follows it, so `x-axis Title1 --> 5` has the title `Title` and the range,
-while mermaid.js rejects `x-axis Title 1 --> 5`, since `Title` is then a
-keyword; `x-axis a-1 --> 2` has the title `a` and a range from the number `-1`,
-and a space between the `-` and the `1` would make the word `-` and the number
-`1`, which is another chart. Units apart cannot be joined, either: `title ba r`
-is the title `bar`, which `title bar` is not, since `bar` is a keyword. So the
-printer changes the amount of whitespace and nothing else, and one space is the
-least that keeps the units apart. The same holds between the title of an axis
-and the data after it, and between the words of a category; for the axis title
-and its data, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space between values that follow one another where they were written apart.
+while every version that counts rejects `x-axis Title 1 --> 5` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+since `Title` is then a keyword; `x-axis a-1 --> 2` has the title `a` and a
+range from the number `-1`, and a space between the `-` and the `1` would make
+the word `-` and the number `1`, which is another chart. Units apart cannot be
+joined, either: `title ba r` is the title `bar`, which `title bar` is not, since
+`bar` is a keyword. So the printer changes the amount of whitespace and nothing
+else, and one space is the least that keeps the units apart. The same holds
+between the title of an axis and the data after it, and between the words of a
+category; for the axis title and its data,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between values that follow one another where they were written apart.
 
 [fixture: text-units/title-words-apart] [fixture:
 text-units/title-words-apart-by-a-tab] [fixture: text-units/words-touching-kept]

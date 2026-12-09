@@ -1237,8 +1237,9 @@ A `;` that the line rule ignores between two statements stands against the token
 before it with one space after it, whatever whitespace was written around it, as
 the gap has one space; the gap right after the keyword keeps its whitespace as
 written. After `%%{%%{wrap}%%init: {"label":"style:#x"}}%%`,
-`cynefin-beta ;complex "A"` keeps its space, since mermaid.js rejects
-`cynefin-beta;complex "A"`.
+`cynefin-beta ;complex "A"` keeps its space, since every version that counts
+rejects `cynefin-beta;complex "A"` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: semicolons/ignored-semicolon-space-before-attached] [fixture:
 semicolons/ignored-semicolon-space-both-attached] [fixture:

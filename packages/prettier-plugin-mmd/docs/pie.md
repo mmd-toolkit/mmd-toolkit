@@ -462,21 +462,23 @@ gap between `accDescr` and `{`. A gap made only of whitespace has that form even
 across line breaks. Protected trivia and semicolon layouts keep their gaps.
 Plain whitespace before the opener can join, including across physical or
 Unicode line boundaries; a real comment/directive keeps its break. The form with
-`accDescr`, `%% c`, and `{D}` on separate lines stays, since mermaid.js rejects
-the form with `accDescr %% c` and `{D}` on separate lines. Empty whitespace-only
-interiors print `{}` because no text needs surrounding whitespace. Prettier
-prints empty braces without interior whitespace, so
+`accDescr`, `%% c`, and `{D}` on separate lines stays, since every version that
+counts rejects the form with `accDescr %% c` and `{D}` on separate lines (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Empty whitespace-only interiors print `{}` because no text needs surrounding
+whitespace. Prettier prints empty braces without interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `{}` for a
 description block whose interior contains only whitespace. Keep comment-only
 blocks with comments one level inside. In `accDescr {%% c` followed by `}` or
 `D}` on the next line, `%% c` stays after `{` as description text, since moving
 it to its own line one level inside the block, with `D` and `}` also on separate
-lines in the second case, makes mermaid.js read it as a comment, leaving the
-description empty or just `D`, respectively. Ordinary later-line text and
-standalone comment lines align one level inside the statement. Keep line breaks
-and interior blank lines, and the whitespace at the end of each line of text
-except the last one. The spaces and tabs at the end of a line of text stay as
-written (see
+lines in the second case, makes every version that counts read it as a comment,
+leaving the description empty or just `D`, respectively (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Ordinary later-line text and standalone comment lines align one level inside the
+statement. Keep line breaks and interior blank lines, and the whitespace at the
+end of each line of text except the last one. The spaces and tabs at the end of
+a line of text stay as written (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
 They stay also beside a `;` that the line rule ignores, beside a directive that
 closes on the line, at the end of the text on the line of the `{`, and before a

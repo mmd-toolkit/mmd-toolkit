@@ -1293,7 +1293,10 @@ cynefin-beta
 キーワードの直後の隙間は、書かれたままの空白を保ちます。
 `%%{%%{wrap}%%init: {"label":"style:#x"}}%%` の後では、
 `cynefin-beta ;complex "A"` の空白を保ちます。
-mermaid.js が、`cynefin-beta;complex "A"` を拒否するためです。
+対象にするどの版も、
+`cynefin-beta;complex "A"` を拒否するためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: semicolons/ignored-semicolon-space-before-attached]
 [fixture: semicolons/ignored-semicolon-space-both-attached]
