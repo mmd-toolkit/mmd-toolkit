@@ -229,8 +229,13 @@ Contents:
   SVG differs in something that the preface of the table does not leave out: the
   `class` attribute of a block node (`c\t\td` against `c d`), the `id` and the
   text of the label of a kanban column, the text of a mindmap node (`a` and a
-  tab against `a`). Such a row says "the same pixels; the SVG differs only in
-  …".
+  tab against `a`), the whitespace at the ends of a text (`title   Plan  `
+  against `title Plan` in Gantt, user journey, timeline, sequence, C4, and Venn
+  diagrams), the `class` attribute of a mindmap node and of its icon, and the
+  `id` of a state fork. Such a row says "the same pixels; the SVG differs only
+  in …". They were found by drawing every row that says "drawn the same" and
+  comparing the SVG element by element; the pixels, and the SVG with its runs of
+  whitespace normalized, do not show them.
 - "a space before `!important`" for a style sheet that holds a form feed there
   (class and flowchart in 11.7.0, treemap in 11.8.1): the characters of the
   drawn SVG are read, not taken from the written form.

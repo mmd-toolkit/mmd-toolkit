@@ -228,8 +228,13 @@
   表の前置きが比べないとしていない所で SVG が違った。
   block のノードの `class` 属性（`c\t\td` と `c d`）、
   kanban の列のラベルの `id` と文字、mindmap のノードの文字（`a` とタブ、
-  対 `a`）である。
+  対 `a`）、テキストの両端の空白（Gantt、user journey、timeline、sequence、C4、
+  Venn の `title   Plan  ` と `title Plan`）、
+  mindmap のノードとアイコンの `class` 属性、state の fork の `id` である。
   その行は、「画素は同じ。SVG の違いは…だけ」と書く。
+  これらは、「同じに描く」と書いた行をすべて描き、
+  SVG を要素ごとに比べて見つけた。
+  画素や、空白の連なりをそろえた SVG の比べでは、見つからない。
 - 改ページがある所のスタイルシートを、
   「`!important` の前に空白」と書いた（11.7.0 の class と flowchart、
   11.8.1 の treemap）。
