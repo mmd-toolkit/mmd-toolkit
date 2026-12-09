@@ -1004,6 +1004,9 @@ stateDiagram-v2
 
 説明と遷移のラベルのテキストは、連なりも含めて書かれたまま残します。
 折り返すラベルは連なりを描くからです。
+説明を 2 つ以上持つ状態でも、空白の連なりは残します。
+`flowchart.htmlLabels` が `false` のとき、10.9.8 と 11.7.0 は、
+連なりの空白をすべて描くからです。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 と
@@ -1012,6 +1015,7 @@ stateDiagram-v2
 
 [fixture: descriptions-and-labels/text-kept]
 [fixture: descriptions-and-labels/long-text-kept]
+[fixture: descriptions-and-labels/several-descriptions-runs-kept]
 
 空白だけの説明は、`:` の後の空白を残します。
 `A : ` は説明を与えませんが、`A :` は拒否されるからです。
@@ -1522,10 +1526,16 @@ mermaid.js の文書の例に 2 つ目の説明を書くものがなく、
 コロンは 2 つのものの間に置く記号として印字するからです。
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 3 を参照してください。
-2 つ目の説明、つまり `:` の後のテキストは、末尾の空白を除き、
+2 つ目の説明、つまり `:` の後のテキストは、末尾のスペースとタブを除き、
 書かれたまま残します。
-mermaid.js は、説明を末尾の空白を除いて描きます。
+mermaid.js は、説明を末尾のスペースとタブを除いて描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+説明の中の空白の連なりは残します。
+`flowchart.htmlLabels` が `false` のとき、10.9.8 と 11.7.0 は、
+連なりの空白をすべて描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
 ただし、行のディレクティブのどれかに `;`、U+2028、U+2029 があるときを除きます。
@@ -1549,6 +1559,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 
 [corpus fixture: state/db-alias-colon-spaces-second]
 [fixture: aliases/second-description-kept]
+[fixture: aliases/second-description-inner-run-kept]
 [fixture: aliases/second-description-trailing-directive-blanks-dropped]
 [fixture: aliases/second-description-two-directives-trailing-blanks-dropped]
 [fixture: aliases/second-description-trailing-whitespace-dropped]
@@ -2438,7 +2449,9 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 変えると図が変わるか、入力が拒否されるからです。
 
 - 値のテキスト。
-  説明、ラベル、ノート、`as` の後の id、擬似状態の名前、
+  説明（別名の定義の 2 つ目の説明では、
+  テキストの前のスペースとタブを除きます）、ラベル、ノート、`as` の後の id、
+  擬似状態の名前、
   スタイル（最初の `:` と `,` の前後の空白と、文字列、コメント、`url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
   `class` 文の CSS クラス、`accTitle` のテキスト。
