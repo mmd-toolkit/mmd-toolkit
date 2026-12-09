@@ -1571,7 +1571,10 @@ arrow-spacing/edge-id-arrow-like-chain] [fixture:
 arrow-spacing/edge-id-arrow-like-after-whitespace-is-link-text]
 
 Any other edge id has one space before it, such as `=a`, `~~a`, `.a`, `x-a`, and
-`x~~~a`.
+`x~~~a`. Some of the versions that count reject an edge id that touches the
+closing bracket of a shape, as in `A[x]e1@-->B`, and read it with the space, as
+in `A[x] e1@--> B` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
 
@@ -3833,13 +3836,21 @@ and a `;`, as in `subgraph "S"accDescr {} accDescr {}` and
 [fixture: subgraph-header/whitespace-before-first-block-kept]
 
 The blocks read no token, so that whitespace follows the name: the subgraph has
-the id `subGraph0`, and the id `S` without it. Removing whitespace before the
-first block, between two blocks, or between the last block and a `;` changes the
-SVG, with each version's default layout, with `dagre`, and with the bundled ELK
-layout where it is not the default (see
+the id `subGraph0`, and the id `S` without it. The id shows where a statement
+names it. After `click S href "u"`, the cluster of the form without the
+whitespace before the first block, between two blocks, or between the last block
+and a `;` is the target of the link, its class holding `clickable`, and the
+cluster of the form with the whitespace is not. This holds in every version that
+counts, with the layout that each version uses by default, and in 12.0.0 and
+12.3.0 with `dagre` too (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)
+and
 [Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with)).
-That the whitespace is there is kept, and a run of it before the first block,
-between two blocks, or before a `;` becomes one space, the least that keeps it.
+With the header `flowchart-elk` of 10.9.8 the two forms differ only in the id of
+the subgraph. Where no statement names the id, the two forms differ only in that
+id. That the whitespace is there is kept, and a run of it before the first
+block, between two blocks, or before a `;` becomes one space, the least that
+keeps it.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
@@ -3849,10 +3860,15 @@ break, and does not count.
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
 
 The blocks stay on the line of the header, as written, with the `;` and the
-directives after them: moving them, with the following directives and `;`, to a
-line of their own changes the SVG or is rejected in every version that counts
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+directives that follow them. Where whitespace follows the name or a block
+(before the first block, between two blocks, before a `;`, or before a
+directive), the subgraph has a generated id. Putting the blocks, with the
+directives that follow them and without the `;`, on a line of their own gives it
+the id that the title names, so that a `click U` after the subgraph links it,
+and draws a different SVG in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 The whitespace before a name of one word, written without a title, stays as
 written when more than one whitespace character stands between `subgraph` and

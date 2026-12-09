@@ -820,7 +820,8 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 そうした文字で始まる文も、対象にする版の一部がテキストを、
 空白の終わりから `class` の文、または方向の行として読む場合は、
 後ろの文と一緒に残します。
-最初の名前の後で分けた形は、対象にする版の一部が拒否するからです。
+`class` の 2 つ目の名前を別の行にした形は、対象にする版の一部が拒否し、
+方向の行の値の後の文を別の行にした形は、一部の版が違う図を描くからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -923,8 +924,6 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 [test: U+3000 in place of the separator: a line of two ER statements that starts with U+2028]
 [test: U+00A0 in place of the separator: a line that starts with U+2029 and class, and two more statements]
 [test: U+3000 in place of the separator: a line that starts with U+2029 and class, and two more statements]
-[test: U+00A0 in place of the separator: a line that starts with U+2028 and direction, and two more statements]
-[test: U+3000 in place of the separator: a line that starts with U+2028 and direction, and two more statements]
 [test: U+00A0 in place of the separator: a statement with U+2028 and class after a space, and two more statements]
 [test: U+00A0 in place of the separator: a line that starts with U+2028, class and a character outside ASCII, and one more statement]
 [test: U+00A0 in place of the separator: a line that starts with U+2028 and CLASS in upper case, and two more statements]
