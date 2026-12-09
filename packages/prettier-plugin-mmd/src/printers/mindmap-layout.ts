@@ -139,9 +139,10 @@ function printMindmapText(
   end: number,
 ): string | undefined {
   if (!isPlainLine(source, line.range[0], end)) return undefined
-  // The text of an icon and of a class is the value of a `class` attribute,
-  // whose whitespace the CSS of the diagram can read (docs/compatibility.md,
-  // Class texts that CSS can read).
+  // The text of a class is the value of a `class` attribute in every version
+  // that counts, and the text of an icon is in 10.9.8 and 11.7.0. The CSS of
+  // the diagram can read the whitespace in it (docs/compatibility.md, Class
+  // texts that CSS can read).
   if (
     (line.type === "MindmapIconStatement" ||
       line.type === "MindmapClassStatement") &&

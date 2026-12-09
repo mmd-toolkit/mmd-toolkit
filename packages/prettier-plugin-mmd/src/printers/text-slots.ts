@@ -129,11 +129,11 @@ export const blankTextSlots: TextSlots = {
 
 /**
  * The fields of `textSlots` and `blankTextSlots` whose text mermaid.js writes
- * whole into the `class` attribute of an element. Where the CSS of the diagram
- * can read that attribute (`canReadClassAttribute`), the whitespace inside the
- * text stays as written. The class and the icon of a kanban card are left out:
- * the two texts were drawn the same in every version that counts
- * (docs/compatibility.md, Class texts that CSS can read).
+ * whole into the `class` attribute of an element (the icon of a mindmap node
+ * in 10.9.8 and 11.7.0 only). Where the CSS of the diagram can read that
+ * attribute (`canReadClassAttribute`), the whitespace inside the text stays as
+ * written. The class and the icon of a kanban card are left out: neither
+ * appears in the SVG (docs/compatibility.md, Class texts that CSS can read).
  */
 export const classAttributeSlots: TextSlots = {
   BlockClassStatement: ["cssClass"],

@@ -529,6 +529,7 @@ mermaid.js は `:::` の後のテキストをノードのクラスとして持�
 を参照してください。
 
 [fixture: icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+[fixture: icons-and-classes/class-and-icon-tabs-dropped-where-css-reads-class]
 
 行のどこかにディレクティブがあるクラスの行（`::: hot %%{x}%%`、
 `::: h%%{x}%%ot`、`%%{x}%%::: hot`）は、

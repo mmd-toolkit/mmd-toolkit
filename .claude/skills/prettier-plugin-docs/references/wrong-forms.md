@@ -246,6 +246,12 @@ Contents:
   element for one text and not for the other. The same holds for the mindmap
   `:::` class and, in 10.9.8 and 11.7.0, the mindmap `::icon(`. Kanban cards and
   the text of a node are drawn the same.
+- A selector after the `}` of a block `classDef`
+  (`classDef k fill:red}[class*="c d"] * {fill:blue`), a `style` statement, and
+  a `fontFamily` reported as having no effect on the `class` attribute, where
+  the control wrote its own `!important` after the last declaration, which
+  mermaid.js adds itself, and the rule was invalid. With a control that works,
+  the `classDef` acts in 11.7.0, and the other versions reject the value.
 - A drawing tool that passed one options object to `initialize()` again: 10.9.8
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported

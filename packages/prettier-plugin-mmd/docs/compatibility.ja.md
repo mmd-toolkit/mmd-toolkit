@@ -4909,7 +4909,10 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
   素の一覧でも、文字列でも、名前とクラスだけの文でも、11.7.0、11.17.2、12.0.0、
   12.3.0 で入ります（10.9.8 は `:::` を拒否します）。
   属性は `node default c   d ` です。
-  両端の空白とタブは書かれません。
+  引用符のない一覧の両端の空白とタブは書かれません。
+  文字列は、引用符の中の両端の空白とタブも、
+  残りの部分と一緒に書かれます（`"  c  d  "` は `node default   c  d   `
+  になります）。
 - mindmap のノードの class。
   どの版でも、両端の空白とタブも含めて入ります。
   `:::   c d   ` は、
@@ -4924,43 +4927,80 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
   11.17.2、12.0.0、12.3.0 は、アイコンのテキストを属性に書きません。
 
 mindmap のノードのテキストと形のテキスト、kanban のカードの class とアイコンは、
-両端の空白とタブを除いても同じに描かれました。
-それぞれ、値の全体を比べる CSS を付けて、
-対象にするどの版でも両方のテキストを描き、SVG も画素も同じでした。
+CSS が `class` 属性を読めない図と同じに印字します。
+詳しくは
+[同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)と
+[Kanban](./kanban.ja.md#アイコンとクラス) を参照してください。
+ノードのテキストの末尾の空白とタブと形の前の空白、
+形のテキストの括弧のすぐ内側の空白と末尾のタブは、
+値の全体を比べる CSS を付けて、対象にするどの版でも描いたところ、
+印字したテキストと SVG も画素も同じでした。
 kanban のカードの class とアイコンは、
 どちらも mermaid.js が描く SVG のどこにも現れません（11.7.0 から 12.3.0。
 10.9.8 は `kanban` を描きません）。
 
 [fixture: block/styles/class-name-runs-kept-selector-contains]
+[fixture: block/styles/class-name-runs-kept-with-tabs]
 [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
 [fixture: requirement/class-lists/string-classes-kept-where-css-reads-class]
 [fixture: requirement/class-lists/shorthand-classes-kept-where-css-reads-class]
+[fixture: requirement/class-lists/class-tabs-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-class-ends-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-tabs-kept-where-css-reads-class]
 [fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/icon-tabs-kept-where-css-reads-class]
 [fixture: mindmap/decorations/node-text-padding-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/node-and-shape-padding-dropped-where-css-reads-class]
 [fixture: kanban/icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+[fixture: kanban/icons-and-classes/class-and-icon-tabs-dropped-where-css-reads-class]
 
-CSS は、設定 `themeCSS` を通して描画に届きます。
+CSS が `class` 属性に届く経路は 2 つです。
+1 つは設定 `themeCSS` です。
 `themeCSS` は、フロントマターでは `config: themeCSS`、
 ディレクティブでは `init: themeCSS` として書きます。
 mermaid.js は、ディレクティブをテキストのどこにあっても読みます。
-コメント行の中でも、ヘッダーと最初の文の間でも同じです。
-ラベルの中の `<style>` 要素と設定 `fontFamily` （block 図、requirement 図、
-mindmap）、`themeVariables` のフォントファミリー（block 図）、
-値が規則を閉じて次の規則を開く `classDef` と `style`
-の文（`fill:red}[class*="c d"] * {`、block 図）に、
-それぞれこのようなセレクターを書いて試しました。
-対象にするどの版でも、テキストを受け付ける限り両方のテキストを描き、
-SVG も画素も 2 つのテキストで同じでした。
+コメント行の中でも、ヘッダーの行でも、ヘッダーと最初の文の間でも同じです。
+もう 1 つは、11.7.0 の block 図の `classDef` です。
+`classDef` は、クラスのスタイルを書かれたままスタイルシートに入れます。
+そのため `}` がクラスの規則を閉じ、その後ろのセレクターは別の規則になります。
+例は `classDef k fill:red}[class*="c d"] * {fill:blue` です。
+ほかの版は、このような値を拒否します。
+どちらも、このようなセレクターを付けて両方のテキストを描くと、図が違いました。
+`themeCSS` は対象にするすべての版で、`classDef` は 11.7.0 で違いました。
+
+[fixture: block/styles/class-name-runs-kept-selector-contains]
+[fixture: block/styles/class-name-runs-kept-selector-after-header]
+[fixture: block/styles/class-name-runs-kept-selector-on-the-header-line]
+[fixture: block/styles/class-name-runs-kept-selector-in-comment-line]
+[fixture: block/styles/class-name-runs-kept-selector-in-frontmatter]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule]
+
+次のものは `class` 属性に届きません。
+ラベルの中の `<style>` 要素、
+要素の `style` 属性になる値を持つ block 図の `style` 文、
+`classDef` の最初の `}` より前の宣言にあるセレクターです。
+これらのどれでも、すべてのクラスのテキストに一致するセレクターは、
+一致しないセレクターと同じ図を描いたので、CSS は効いておらず、
+テキストを受け付ける、対象にするどの版でも、両方のテキストが同じに描かれました。
+requirement 図の `classDef` と `style` の文はセレクターを持てません。
+それらがある 11.7.0 以降の版は、`}`、`[`、`"`、`*` を拒否します。
 mermaid.js を使う側の設定のうち、テキストの外にあるものは読みません。
 
+[fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
+[fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
+
 上のクラスのテキストは、フロントマターかディレクティブに、
+または block 図の `classDef` の `}` の後ろに、
 `class` の値を比べる属性セレクターがあれば、書かれたまま残します。
 属性セレクターは、`[`、大文字小文字を問わない名前 `class`、演算子 `=`、`|=`、
 `^=`、`$=`、`*=` のどれかからなります。
 これらの間に、CSS の空白とコメントがあってもかまいません。
 名前の前に、名前空間の接頭辞 `*|` か `|` があってもかまいません。
-セレクターは、設定のテキストを書かれたまま読んで探します。
+名前の文字は、CSS のエスケープでもかまいません（`[\63 lass*="c d"]`）。
+セレクターは、設定のテキストは書かれたまま、
+`classDef` は図の字句解析が読むとおりに読んで探します。
 答えは図ごとに 1 つです。
 CSS は図全体に適用されるので、
 上の種類のクラスのテキストはすべて書かれたまま残し、
@@ -4980,23 +5020,29 @@ CSS は図全体に適用されるので、
 [fixture: block/styles/class-name-runs-kept-selector-after-header]
 [fixture: block/styles/class-name-runs-kept-selector-in-comment-line]
 [fixture: block/styles/class-name-runs-kept-selector-reads-another-text]
+[fixture: block/styles/class-name-runs-kept-class-def-escape-in-selector-name]
 
 設定の中のエスケープは、テキストに現れないセレクターを書けます。
 ディレクティブの JSON の `\u005b` とフロントマターの YAML の `\x5b` は `[`
-を書き、CSS の `\5b ` も同じです。
-整形はエスケープを解読しないので、フロントマターかディレクティブに、
+を書き、CSS の `\63 ` は名前 `class` の `c` を書きます。
+整形は設定のエスケープを解読しないので、フロントマターかディレクティブに、
 引用符の前にない `\` があれば、クラスのテキストを書かれたまま残します。
 
 [fixture: block/styles/class-name-runs-kept-escape-in-directive]
 [fixture: block/styles/class-name-runs-kept-escape-in-frontmatter]
+[fixture: block/styles/class-name-runs-kept-escape-in-selector-name]
 
 次のものは連なりを残しません。
-印字した形は、書かれた形と、対象にするどの版でも同じに描かれました。
+印字した形は、書かれた形と、テキストを受け付ける、
+対象にするどの版でも同じに描かれました。
 語を読むセレクター（`[class~="c"]`）、
 属性があることだけを読むセレクター（`[class]`）、クラスセレクター（`.c`）、
 ほかの属性のセレクター（`[data-class*="c d"]`）、
 名前付きの名前空間のセレクター（`[svg|class*="c d"]`）、設定の外、
 つまりラベルやコメント行に書かれたセレクターです。
+`classDef` のセレクターで、
+名前のエスケープが別の文字を書くもの（`[\c lass*="c d"]`。
+`\c ` は U+000C）も同じです。
 
 [fixture: block/styles/class-name-runs-collapsed-selector-words]
 [fixture: block/styles/class-name-runs-collapsed-selector-presence]
@@ -5005,25 +5051,31 @@ CSS は図全体に適用されるので、
 [fixture: block/styles/class-name-runs-collapsed-selector-named-namespace]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-label]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-comment]
+[fixture: block/styles/class-name-runs-collapsed-class-def-escape-is-another-character]
 
 クラスのテキストを書かれたまま残すとき、印字したテキストの Db は、
 書かれたテキストの Db と同じです。
-block 図と requirement 図のクラスの両端の空白とタブは、
+block 図のクラスと、requirement 図の引用符のないクラスの両端の空白とタブは、
 それを持つ属性がないので、そのときも落とします。
 アイコンの閉じ括弧の後ろの空白と、mindmap のノードのテキストの余白も、
 同じように落とします。
+requirement 図の文字列の引用符の中の両端の空白とタブは、属性が持つので残します。
 
 [fixture: block/styles/class-name-ends-dropped-where-runs-kept]
 [fixture: block/styles/class-name-with-a-comma-runs-kept]
+[fixture: block/styles/class-name-runs-kept-with-tabs]
 [fixture: requirement/class-lists/class-padding-dropped-where-css-reads-class]
+[fixture: requirement/class-lists/class-tabs-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-class-ends-kept-where-css-reads-class]
 [fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]
 [fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]
 [fixture: mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
 
 各場合の両方のテキストを、フィクスチャーにある CSS を付けて、10.9.8、11.7.0、
 11.17.2、12.0.0、12.3.0（12.x は両方のレイアウト）で、Chromium に描きました。
-SVG は `class` 属性が違い、連なりを残す場合は画素も違い、
-残さない場合は画素が同じでした。
+テキストを拒否する版は除きます。
+2 つのテキストの SVG は、`class` 属性だけが違いました。
+連なりを残す場合は画素も違い、残さない場合は画素が同じでした。
 アイコンのテキストを属性に書かない 11.17.2、12.0.0、12.3.0 では、
 アイコンの 2 つのテキストが同じに描かれました。
 固定している mermaid.js の版を上げるときは、

@@ -236,17 +236,21 @@ mermaid.js は空白とタブの数によらず、同じテキストを読むか
 
 図の CSS が `class` 属性の値を読める場合は、アイコンと class のテキストを、
 両端の空白とタブも、空白とタブだけのテキストも、書かれたまま残します。
-mermaid.js がそれを属性に書き、CSS が区別できるからです。
+mermaid.js がそれを属性に書き（アイコンは 10.9.8 と 11.7.0）、
+CSS が区別できるからです。
 詳しくは
 [CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
 を参照してください。
-ノードのテキストと形のテキストは、どの場合でも余白を除いて印字します。
+ノードのテキストと形のテキストは、そのような CSS がない図と同じに印字します。
 
 [fixture: decorations/icon-padding-kept-where-css-reads-class]
+[fixture: decorations/icon-tabs-kept-where-css-reads-class]
 [fixture: decorations/class-padding-kept-where-css-reads-class]
+[fixture: decorations/class-tabs-kept-where-css-reads-class]
 [fixture: decorations/blank-icon-kept-where-css-reads-class]
 [fixture: decorations/blank-class-kept-where-css-reads-class]
 [fixture: decorations/node-text-padding-dropped-where-css-reads-class]
+[fixture: decorations/node-and-shape-padding-dropped-where-css-reads-class]
 
 アイコンの閉じ括弧の後ろの空白は落とします。
 

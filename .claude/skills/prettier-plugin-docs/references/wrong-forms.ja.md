@@ -239,6 +239,12 @@
 - 複数の所、文字、種類を挙げる文を、最初の 1 つだけ描いて確かめた。
   描かなかった所は違う結果になる（Gantt の title の末尾のフォームフィードと、
   user journey の title の末尾）。
+- block の `classDef` の `}` の後ろのセレクター、`style` 文、`fontFamily` を、
+  `class` 属性に効かないと報告した。
+  セレクターの例は `classDef k fill:red}[class*="c d"] * {fill:blue` である。
+  対照が、最後の宣言の後に自分で `!important` を書いていた。
+  mermaid.js も補うので、規則が不正になっていた。
+  効く対照で描くと、`classDef` は 11.7.0 で効き、ほかの版は値を拒否する。
 - block の `class A c   d` と requirement の `r:::c   d` を、
   連なりを 1 つにして印字した。
   描画の道具が、比べる前に `class` 属性の連なりを 1 つにしていたため、

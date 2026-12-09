@@ -4949,7 +4949,9 @@ version wrote was read from the SVG):
 - The classes after `:::` of a requirement diagram, whether a bare list, a
   string, or the statement of a name and its classes, in 11.7.0, 11.17.2,
   12.0.0, and 12.3.0 (10.9.8 rejects the `:::`). The attribute is
-  `node default c   d `. The spaces and tabs at the ends are not written.
+  `node default c   d `. The spaces and tabs at the ends of a bare list are not
+  written; those inside the quotes of a string are, with the rest of the string
+  (`"  c  d  "` gives `node default   c  d   `).
 - The class of a mindmap node, in every version, with the spaces and tabs at
   both its ends: `:::   c d   ` gives
   `   c d    mindmap-node section--1 section-root` in 10.9.8 and 11.7.0, and
@@ -4961,42 +4963,78 @@ version wrote was read from the SVG):
   and 12.3.0 write no text of the icon into an attribute.
 
 The text of a node and the text of its shape in a mindmap, and the class and the
-icon of a kanban card, are printed without the spaces and tabs at their ends
-also where such CSS stands: the text with them and the text without them were
-drawn with CSS that compares whole values, in every version that counts, and
-neither the SVG nor the pixels differed. Neither the class nor the icon of a
+icon of a kanban card, are printed as where no such CSS stands (see
+[Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)
+and [Kanban](./kanban.md#icons-and-classes)). The text of a node with spaces and
+tabs at its end and before its shape, and the text of a shape with spaces just
+inside its brackets and a tab at its end, were drawn with CSS that compares
+whole values, in every version that counts, and neither the SVG nor the pixels
+differed from those of the printed text. Neither the class nor the icon of a
 kanban card appears anywhere in the SVG that mermaid.js draws (11.7.0 to 12.3.0;
 10.9.8 draws no `kanban` diagram).
 
 [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+block/styles/class-name-runs-kept-with-tabs] [fixture:
 requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
 [fixture: requirement/class-lists/string-classes-kept-where-css-reads-class]
 [fixture: requirement/class-lists/shorthand-classes-kept-where-css-reads-class]
+[fixture: requirement/class-lists/class-tabs-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-class-ends-kept-where-css-reads-class]
 [fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
-[fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture:
+[fixture: mindmap/decorations/class-tabs-kept-where-css-reads-class] [fixture:
+mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture:
+mindmap/decorations/icon-tabs-kept-where-css-reads-class] [fixture:
 mindmap/decorations/node-text-padding-dropped-where-css-reads-class] [fixture:
+mindmap/decorations/node-and-shape-padding-dropped-where-css-reads-class]
+[fixture:
 kanban/icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+[fixture:
+kanban/icons-and-classes/class-and-icon-tabs-dropped-where-css-reads-class]
 
-CSS reaches the drawing through the setting `themeCSS`. It stands in the
-frontmatter, as `config: themeCSS`, or in a directive, as `init: themeCSS`, and
-mermaid.js reads a directive wherever its text holds one, also in a comment line
-and between the header and the first statement. A `<style>` element in a label
-and the setting `fontFamily` (in a block diagram, a requirement diagram, and a
-mindmap), a font family in `themeVariables` (in a block diagram), and a
-`classDef` or a `style` statement whose value closes its rule and opens another
-(`fill:red}[class*="c d"] * {`, in a block diagram) were each written with such
-a selector. Both texts were drawn in every version that counts and accepts the
-text, and neither the SVG nor the pixels differed between them. A setting of the
-host of mermaid.js, outside the text, is not read.
+CSS reaches the class attribute in two ways. One is the setting `themeCSS`,
+which stands in the frontmatter, as `config: themeCSS`, or in a directive, as
+`init: themeCSS`; mermaid.js reads a directive wherever its text holds one, also
+in a comment line, on the line of the header, and between the header and the
+first statement. The other is a `classDef` of a block diagram in 11.7.0: it puts
+the styles of a class into the style sheet as they are written, so a `}` closes
+the rule of the class and a selector after it is a rule of its own
+(`classDef k fill:red}[class*="c d"] * {fill:blue`); the other versions that
+count reject such a value. Both texts were drawn with such a selector in each
+way, and the figures differed: in every version that counts for `themeCSS`, and
+in 11.7.0 for the `classDef`.
+
+[fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+block/styles/class-name-runs-kept-selector-after-header] [fixture:
+block/styles/class-name-runs-kept-selector-on-the-header-line] [fixture:
+block/styles/class-name-runs-kept-selector-in-comment-line] [fixture:
+block/styles/class-name-runs-kept-selector-in-frontmatter] [fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule]
+
+These do not reach the class attribute: a `<style>` element in a label, a
+`style` statement of a block diagram, whose value is the `style` attribute of an
+element, and a selector in the declarations of a `classDef`, before its first
+`}`. A selector that matches every class text, in each of them, drew the same
+figure as one that matches none, so the CSS did not apply, and both texts were
+drawn the same in every version that counts and accepts the text. A `classDef`
+and a `style` statement of a requirement diagram cannot hold a selector: the
+versions that have them, 11.7.0 and later, reject a `}`, a `[`, a `"`, and a `*`
+in them. A setting of the host of mermaid.js, outside the text, is not read.
+
+[fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
+[fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
 
 The class texts above stay as written where the frontmatter or a directive holds
-an attribute selector that compares the value of `class`: `[`, the name `class`
-in any case, and one of the operators `=`, `|=`, `^=`, `$=`, and `*=`. Blanks
-and comments of CSS may stand between these parts, and the namespace prefix `*|`
-or `|` before the name. The selector is looked for in the text of the settings
-as it is written. The answer is one for the diagram, since the CSS applies to
-the whole figure: every class text of the kinds above stays as written, also one
-that the selector does not match.
+an attribute selector that compares the value of `class`, or a `classDef` of a
+block diagram holds one after a `}`: `[`, the name `class` in any case, and one
+of the operators `=`, `|=`, `^=`, `$=`, and `*=`. Blanks and comments of CSS may
+stand between these parts, and the namespace prefix `*|` or `|` before the name,
+and a letter of the name may be an escape of CSS (`[\63 lass*="c d"]`). The
+selector is looked for in the text of the settings as it is written, and in the
+`classDef` as the lexer of the diagram reads it. The answer is one for the
+diagram, since the CSS applies to the whole figure: every class text of the
+kinds above stays as written, also one that the selector does not match.
 
 [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
 block/styles/class-name-runs-kept-selector-equals] [fixture:
@@ -5011,23 +5049,28 @@ block/styles/class-name-runs-kept-selector-empty-namespace] [fixture:
 block/styles/class-name-runs-kept-selector-in-frontmatter] [fixture:
 block/styles/class-name-runs-kept-selector-after-header] [fixture:
 block/styles/class-name-runs-kept-selector-in-comment-line] [fixture:
-block/styles/class-name-runs-kept-selector-reads-another-text]
+block/styles/class-name-runs-kept-selector-reads-another-text] [fixture:
+block/styles/class-name-runs-kept-class-def-escape-in-selector-name]
 
 An escape in the settings can spell a selector that the text does not show:
 `\u005b` in the JSON of a directive and `\x5b` in the YAML of the frontmatter
-write the `[`, and `\5b ` in CSS writes it too. The formatter does not decode
-escapes, so a `\` in the frontmatter or in a directive that is not followed by a
-quotation mark keeps the class texts as written.
+write the `[`, and `\63 ` in CSS writes the `c` of the name `class`. The
+formatter does not decode the escapes of the settings, so a `\` in the
+frontmatter or in a directive that is not followed by a quotation mark keeps the
+class texts as written.
 
 [fixture: block/styles/class-name-runs-kept-escape-in-directive] [fixture:
-block/styles/class-name-runs-kept-escape-in-frontmatter]
+block/styles/class-name-runs-kept-escape-in-frontmatter] [fixture:
+block/styles/class-name-runs-kept-escape-in-selector-name]
 
 These do not keep the runs, and the printed form was drawn the same as the
-written one in every version that counts: a selector that reads words
-(`[class~="c"]`), the presence of the attribute (`[class]`), a class selector
-(`.c`), a selector on another attribute (`[data-class*="c d"]`), a selector with
-a named namespace (`[svg|class*="c d"]`), and a selector that is written outside
-the settings, in a label or in a comment line.
+written one in every version that counts and accepts the text: a selector that
+reads words (`[class~="c"]`), the presence of the attribute (`[class]`), a class
+selector (`.c`), a selector on another attribute (`[data-class*="c d"]`), a
+selector with a named namespace (`[svg|class*="c d"]`), a selector that is
+written outside the settings, in a label or in a comment line, and a `classDef`
+selector whose name holds an escape that spells another character
+(`[\c lass*="c d"]`, where `\c ` is U+000C).
 
 [fixture: block/styles/class-name-runs-collapsed-selector-words] [fixture:
 block/styles/class-name-runs-collapsed-selector-presence] [fixture:
@@ -5035,28 +5078,35 @@ block/styles/class-name-runs-collapsed-class-selector] [fixture:
 block/styles/class-name-runs-collapsed-selector-other-attribute] [fixture:
 block/styles/class-name-runs-collapsed-selector-named-namespace] [fixture:
 block/styles/class-name-runs-collapsed-selector-in-label] [fixture:
-block/styles/class-name-runs-collapsed-selector-in-comment]
+block/styles/class-name-runs-collapsed-selector-in-comment] [fixture:
+block/styles/class-name-runs-collapsed-class-def-escape-is-another-character]
 
 Where the class texts stay as written, the Db of the printed text is the Db of
 the written text. The spaces and tabs at the ends of a class of a block diagram
-and of a requirement diagram are dropped also there, since no attribute holds
-them, and so are the spaces and tabs after the closing parenthesis of an icon
-and the padding of the text of a node of a mindmap.
+and of a bare class of a requirement diagram are dropped also there, since no
+attribute holds them, and so are the spaces and tabs after the closing
+parenthesis of an icon and the padding of the text of a node of a mindmap. The
+spaces and tabs inside the quotes of a string class of a requirement diagram
+stay, since the attribute holds them.
 
 [fixture: block/styles/class-name-ends-dropped-where-runs-kept] [fixture:
 block/styles/class-name-with-a-comma-runs-kept] [fixture:
+block/styles/class-name-runs-kept-with-tabs] [fixture:
 requirement/class-lists/class-padding-dropped-where-css-reads-class] [fixture:
+requirement/class-lists/class-tabs-kept-where-css-reads-class] [fixture:
+requirement/class-lists/string-class-ends-kept-where-css-reads-class] [fixture:
 mindmap/decorations/blank-icon-kept-where-css-reads-class] [fixture:
 mindmap/decorations/blank-class-kept-where-css-reads-class] [fixture:
 mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
 
 Both texts of each case were drawn with the CSS that the fixture holds, in
 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (with both layouts of the 12.x
-versions in Chromium), and the SVG differed in the `class` attribute and the
-pixels differed where the run is kept, and were the same where it is not. The
-two texts of an icon were drawn the same in 11.17.2, 12.0.0, and 12.3.0, which
-write no text of the icon into an attribute. When the pinned mermaid.js is
-updated, draw both texts of each kind again.
+versions in Chromium), leaving out a version that rejects the text. The SVG of
+the two texts differed in the `class` attribute only. The pixels differed where
+the run is kept, and were the same where it is not. The two texts of an icon
+were drawn the same in 11.17.2, 12.0.0, and 12.3.0, which write no text of the
+icon into an attribute. When the pinned mermaid.js is updated, draw both texts
+of each kind again.
 
 ## Labels that are drawn the same
 

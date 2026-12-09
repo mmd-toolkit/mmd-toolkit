@@ -239,16 +239,20 @@ decorations/blank-icon-and-class-one-space]
 Where the CSS of the diagram can read the value of a `class` attribute, the text
 of an icon and the text of a class stay as written, with the spaces and tabs at
 their ends and the text of nothing but spaces and tabs, since mermaid.js writes
-them into the attribute and CSS can tell them apart (see
+them into the attribute (an icon in 10.9.8 and 11.7.0) and CSS can tell them
+apart (see
 [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
-The text of a node and the text of its shape are printed without padding in
-every case.
+The text of a node and the text of its shape are printed as they are printed
+where no such CSS stands.
 
 [fixture: decorations/icon-padding-kept-where-css-reads-class] [fixture:
+decorations/icon-tabs-kept-where-css-reads-class] [fixture:
 decorations/class-padding-kept-where-css-reads-class] [fixture:
+decorations/class-tabs-kept-where-css-reads-class] [fixture:
 decorations/blank-icon-kept-where-css-reads-class] [fixture:
 decorations/blank-class-kept-where-css-reads-class] [fixture:
-decorations/node-text-padding-dropped-where-css-reads-class]
+decorations/node-text-padding-dropped-where-css-reads-class] [fixture:
+decorations/node-and-shape-padding-dropped-where-css-reads-class]
 
 The whitespace after the closing parenthesis of an icon is dropped.
 

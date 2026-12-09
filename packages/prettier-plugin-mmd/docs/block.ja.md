@@ -937,8 +937,8 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 この節の初めに書いたとおり、Db は変わりますが、
 対象にする版の mermaid.js のすべてが、同じ図を描きます。
 例外は、図の CSS が `class` 属性の値を読める図です。
-mermaid.js は連なりを属性に書き、
-フロントマターかディレクティブにある `[class*="c d"]` のようなセレクターが、
+mermaid.js は連なりを属性に書き、フロントマター、ディレクティブ、
+`classDef` の `}` の後ろにある `[class*="c d"]` のようなセレクターが、
 2 つのテキストを区別するので、連なりは書かれたまま残します。
 詳しくは
 [CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
@@ -951,8 +951,13 @@ mermaid.js は連なりを属性に書き、
 [fixture: styles/trailing-whitespace-dropped]
 [fixture: styles/styles-with-a-directive]
 [fixture: styles/class-name-runs-kept-selector-contains]
+[fixture: styles/class-name-runs-kept-selector-on-the-header-line]
+[fixture: styles/class-name-runs-kept-class-def-closes-its-rule]
 [fixture: styles/class-name-runs-kept-escape-in-directive]
+[fixture: styles/class-name-runs-kept-escape-in-selector-name]
+[fixture: styles/class-name-runs-kept-with-tabs]
 [fixture: styles/class-name-runs-collapsed-selector-words]
+[fixture: styles/class-name-runs-collapsed-style-element-in-label]
 [fixture: styles/class-name-with-a-comma-runs-kept]
 [fixture: styles/class-name-ends-dropped-where-runs-kept]
 

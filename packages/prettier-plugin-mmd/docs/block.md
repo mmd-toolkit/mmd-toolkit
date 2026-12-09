@@ -882,8 +882,8 @@ for the reason given at the start of this section: the Db changes, but every
 version of mermaid.js that counts draws the same figure. The exception is a
 diagram whose CSS can read the value of a `class` attribute: mermaid.js writes
 the run into the attribute, a selector such as `[class*="c d"]` in the
-frontmatter or in a directive tells the two texts apart, and the run stays as
-written (see
+frontmatter, in a directive, or after the `}` in a `classDef` tells the two
+texts apart, and the run stays as written (see
 [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
 The spaces and tabs at the ends of the class name are dropped in every case,
 since mermaid.js does not write them into the attribute.
@@ -892,8 +892,13 @@ since mermaid.js does not write them into the attribute.
 styles/class-name-runs-collapsed] [fixture: styles/trailing-whitespace-dropped]
 [fixture: styles/styles-with-a-directive] [fixture:
 styles/class-name-runs-kept-selector-contains] [fixture:
+styles/class-name-runs-kept-selector-on-the-header-line] [fixture:
+styles/class-name-runs-kept-class-def-closes-its-rule] [fixture:
 styles/class-name-runs-kept-escape-in-directive] [fixture:
+styles/class-name-runs-kept-escape-in-selector-name] [fixture:
+styles/class-name-runs-kept-with-tabs] [fixture:
 styles/class-name-runs-collapsed-selector-words] [fixture:
+styles/class-name-runs-collapsed-style-element-in-label] [fixture:
 styles/class-name-with-a-comma-runs-kept] [fixture:
 styles/class-name-ends-dropped-where-runs-kept]
 

@@ -489,6 +489,7 @@ selector to read (see
 
 [fixture:
 icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+[fixture: icons-and-classes/class-and-icon-tabs-dropped-where-css-reads-class]
 
 A class line with a directive anywhere on it (`::: hot %%{x}%%`,
 `::: h%%{x}%%ot`, `%%{x}%%::: hot`) is printed as written (see

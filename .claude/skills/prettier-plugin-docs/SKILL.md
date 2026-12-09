@@ -294,8 +294,13 @@ The wrong forms of this section are listed in
   (`structuredClone`): 10.9.8 writes `themeVariables` into the object that it is
   given, and a theme that the text sets then has no effect. A "same" between two
   configurations is written only after the same tool drew a pair that must
-  differ and showed the difference. Wrong: two theme directives reported as
-  drawn the same in 10.9.8.
+  differ and showed the difference. A text that mermaid.js completes before it
+  reaches the drawing is written without that completion: a `classDef` gets
+  `!important` after its last declaration, and one written by hand makes the
+  value invalid. Wrong: two theme directives reported as drawn the same in
+  10.9.8; a selector after the `}` of a `classDef` reported as having no effect,
+  where the control's own `!important` had made the rule invalid (the rule acts
+  in 11.7.0).
 - The printed side of a drawing pair comes from running the formatter on the
   written input, never from typing it by analogy.
 - A claim that a whitespace character draws like a space covers only what was
