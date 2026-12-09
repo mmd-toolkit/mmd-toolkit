@@ -1,0 +1,17 @@
+{
+  "message": "A style must be radius, color, stroke-color, or stroke-width with a value of its form",
+  "range": [
+    92,
+    97
+  ],
+  "loc": {
+    "start": {
+      "line": 6,
+      "column": 13
+    },
+    "end": {
+      "line": 6,
+      "column": 18
+    }
+  }
+}

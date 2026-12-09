@@ -476,17 +476,23 @@ The colons stay where they are in these cases. A section in which no name has
 more than one space before its colon is left: no colon moves, and a name that
 touches its colon gets its one space as above. A section is left where the
 aligned lines would be longer than `printWidth` and longer than they are. A
-chart that holds `white-space` is left, with its names that touch their colons,
-since the CSS of the chart may draw the whitespace at the end of a name, and the
-figure then depends on it. A section where a name holds a tab is left too, since
-a tab reaches the next tab stop of the editor, and no width that Prettier counts
-lines the colons up.
+chart whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+is left, with its names that touch their colons, since the CSS of the chart may
+draw the whitespace at the end of a name, and the figure then depends on it. The
+word in a comment declares nothing, and the colons of such a chart are lined up.
+
+[fixture: task-data/colon-touching-name-escaped-white-space-kept]
+
+A section where a name holds a tab is left too, since a tab reaches the next tab
+stop of the editor, and no width that Prettier counts lines the colons up.
 
 [fixture: task-data/colon-column-tab-in-name-kept] [fixture:
 task-data/colon-column-single-space-kept] [fixture:
 task-data/colon-column-too-wide-kept] [fixture:
 task-data/colon-column-white-space-kept] [fixture:
-task-data/colon-touching-name-white-space-kept]
+task-data/colon-touching-name-white-space-kept] [fixture:
+task-data/colon-column-white-space-comment-aligned]
 
 A task keeps the whitespace before its colon as written, and is not one of the
 tasks that the others are aligned with, so its padding does not decide their

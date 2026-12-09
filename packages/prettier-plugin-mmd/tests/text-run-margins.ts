@@ -56,18 +56,10 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
       "title",
     ]),
   ],
-  [
-    "classDiagram",
-    new Set([
-      "accDescr",
-      "classes.annotations",
-      "classes.members.id",
-      "classes.methods.parameters",
-    ]),
-  ],
+  ["classDiagram", new Set(["accDescr"])],
   ["cynefin", new Set(["accDescr", "domains.items.label", "title"])],
   ["er", new Set(["accDescr", "entities.attributes.type"])],
-  ["flowchart-v2", new Set(["accDescr", "subgraphs.title"])],
+  ["flowchart-v2", new Set(["accDescr"])],
   ["gantt", new Set(["accDescr", "title"])],
   ["ishikawa", new Set(["root.children.text", "root.text", "title"])],
   ["journey", new Set(["accDescr", "title"])],
@@ -95,17 +87,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
       new Set(["accDescr", ...railroadStringPaths, "title"]),
     ],
   ),
-  [
-    "requirement",
-    new Set([
-      "accDescr",
-      "elements.docRef",
-      "elements.type",
-      "requirements.classes",
-      "requirements.requirementId",
-      "requirements.text",
-    ]),
-  ],
+  ["requirement", new Set(["accDescr", "requirements.classes"])],
   [
     "sequence",
     new Set([
@@ -118,8 +100,6 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     ]),
   ],
   ["stateDiagram", new Set(["accDescr"])],
-  // A swimlane diagram has the grammar of a flowchart, but the title of a
-  // subgraph keeps its runs (docs/flowchart.md, Subgraph header).
   ["swimlane", new Set(["accDescr"])],
   ["timeline", new Set(["accDescr", "title"])],
   [
@@ -163,6 +143,18 @@ export function withoutRuns(text: string): string {
 }
 
 /**
+ * The text with the whitespace at each end of it replaced as `withoutRuns`
+ * replaces it, and the runs between its words as written.
+ */
+function withoutEndRuns(text: string): string {
+  const core = withoutBlanks(text)
+  if (core === "") return text
+  const start = text.indexOf(core)
+  const end = start + core.length
+  return withoutRuns(text.slice(0, start)) + core + withoutRuns(text.slice(end))
+}
+
+/**
  * Checks the texts of a formatted diagram even though their runs of spaces and
  * tabs became one space. mermaid.js keeps the runs in the Db and draws the text
  * without them (docs/compatibility.md, Runs of whitespace in a text that are
@@ -178,7 +170,10 @@ export function textRunDbForFormattingComparison(
   if (before === null || after === null || paths === undefined) return after
   return restoreStrings(before, after, (written, printed, path) => {
     if (!paths.has(withoutRepeats(path))) return printed
+    // All the runs, or those at the ends alone, as in a block label of a
+    // diagram that names `htmlLabels`.
     if (withoutRuns(written) === printed) return written
+    if (withoutEndRuns(written) === printed) return written
     // A text that also lost the whitespace at its ends, or kept one space at an
     // end where it had a run, gets its runs back: mermaid.js draws a text
     // without the whitespace at its ends and without the runs in it. The ends

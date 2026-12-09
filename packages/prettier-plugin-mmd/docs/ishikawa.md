@@ -746,7 +746,9 @@ spaces and tabs after the last directive left out, as does one whose last
 directive a space or a tab separates from the directive before it:
 `A;b  %%{x}%%  %%{z}%%  ` is printed `A;b  %%{x}%%  %%{z}%%`. Where a literal
 that holds a `;` stays as written, because it holds a `<` too, which may start
-an HTML tag that keeps whitespace, or the diagram holds `white-space` (see
+an HTML tag that keeps whitespace, or the diagram declares
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in its frontmatter or directives (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 the gap before the last directive stays as written too, as it does without the
 spaces and tabs after the directive: `A;  <b  %%{z}%%  ` is printed
@@ -767,12 +769,14 @@ ishikawa/trailing-whitespace/directive-after-semicolon-white-space-text-gap-kept
 ishikawa: U+2029 in the literal before the last directive]
 
 Without a `;`, a literal that stays as written, because it holds a `<` or the
-diagram holds `white-space`, prints the gap before its last directive as written
-where no whitespace follows that directive, and as one space where whitespace
-follows it: `A  <b  %%{z}%%` stays as it is, and `A  <b  %%{z}%%  ` is printed
-`A  <b %%{z}%%`. The same holds after a directive that precedes the literal:
-`%%{x}%% A  <b  %%{z}%%` stays, and `%%{x}%% A  <b  %%{z}%%  ` is printed
-`%%{x}%% A  <b %%{z}%%`.
+diagram declares
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+in its frontmatter or directives, prints the gap before its last directive as
+written where no whitespace follows that directive, and as one space where
+whitespace follows it: `A  <b  %%{z}%%` stays as it is, and `A  <b  %%{z}%%  `
+is printed `A  <b %%{z}%%`. The same holds after a directive that precedes the
+literal: `%%{x}%% A  <b  %%{z}%%` stays, and `%%{x}%% A  <b  %%{z}%%  ` is
+printed `%%{x}%% A  <b %%{z}%%`.
 
 [fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-kept]
 [fixture:

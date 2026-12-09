@@ -13,7 +13,7 @@ import {
   isStructural,
 } from "./source.ts"
 import { toAsciiLowerCase } from "./layout.ts"
-import { holdsWhiteSpaceProperty } from "./text-runs.ts"
+import { settingsDeclareWhiteSpace } from "./text-runs.ts"
 
 /**
  * A task line whose colon the printer may move: the width of its name, the
@@ -67,8 +67,9 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * where the aligned lines would be longer than `printWidth` and longer than
  * they are, which only a section whose colons are not all in one column can
  * come to: the colons of a group stand at least one space after its longest
- * name, so its lines only get shorter. A chart that holds `white-space` is left
- * as it is, since its CSS may draw the whitespace.
+ * name, so its lines only get shorter. A chart whose frontmatter or directives
+ * declare `white-space` is left as it is, since its CSS may draw the
+ * whitespace.
  *
  * A task is no part of a section's tasks where the diagram keeps its line as
  * written (`kept.verbatim`), where it runs over lines, where it does not start
@@ -88,7 +89,7 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * gets one space before it: its column is one more than the width of its name.
  * Whether the colons of its section are lined up is no matter to it, since the
  * space neither moves another colon nor depends on a width (docs/gantt.md, Task
- * data). The tasks that are left as written, and the charts that hold
+ * data). The tasks that are left as written, and the charts that declare
  * `white-space`, are left out as above.
  */
 export function findColonColumns(
@@ -111,7 +112,7 @@ export function findColonColumns(
     tabWidth: options.tabWidth,
     columns,
   })
-  if (holdsWhiteSpaceProperty(source)) return columns
+  if (settingsDeclareWhiteSpace(source)) return columns
 
   /** Sets the column of the tasks of the sections, where every line fits. */
   function align(

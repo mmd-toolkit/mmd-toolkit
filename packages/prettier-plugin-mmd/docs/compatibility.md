@@ -230,6 +230,14 @@ The table also names the pinned version where it needs the kept form.
 | [state](./state.md#line-separators)                                                                                                             | `state a b`, U+2028, `{`                                                                                                                                                     | `state a b {`                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                           | [test: U+2028 before the brace of a composite statement]                                                                                                                              |
 | [state](./state.md#descriptions-and-labels)                                                                                                     | two spaces in a description or a transition label long enough to wrap                                                                                                        | one space                                                                        | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw a wider gap; 12.3.0 changes the Db's states and transitions                                        | [fixture: state/descriptions-and-labels/long-text-kept]                                                                                                                               |
 | [state](./state.md#notes)                                                                                                                       | two spaces in the text of a note long enough to wrap                                                                                                                         | one space                                                                        | none                                                                 | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw a wider gap; 12.3.0 changes the Db's notes                                                         | [fixture: state/notes/long-text-kept]                                                                                                                                                 |
+| [class](./class.md#member-lines)                                                                                                                | two spaces in an attribute name long enough to wrap                                                                                                                          | one space                                                                        | none                                                                 | 11.7.0 and 11.17.2 draw the runs with no setting; 10.9.8 also draws them with `flowchart.htmlLabels: false`                                | [fixture: class/member-lines/long-attribute-runs-kept]                                                                                                                                |
+| [class](./class.md#member-lines)                                                                                                                | two spaces in a method name long enough to wrap                                                                                                                              | one space                                                                        | none                                                                 | 11.7.0 and 11.17.2 draw the runs with no setting; 10.9.8 also draws them with `flowchart.htmlLabels: false`                                | [fixture: class/member-lines/long-method-runs-kept]                                                                                                                                   |
+| [class](./class.md#member-lines)                                                                                                                | two spaces in method parameters long enough to wrap                                                                                                                          | one space                                                                        | none                                                                 | 11.7.0 and 11.17.2 draw the runs with no setting; 10.9.8 also draws them with `flowchart.htmlLabels: false`                                | [fixture: class/member-lines/long-method-runs-kept]                                                                                                                                   |
+| [class](./class.md#member-lines)                                                                                                                | a run of spaces after the visibility mark of an attribute, with `flowchart.htmlLabels: false`                                                                                | one space                                                                        | none                                                                 | 10.9.8 draws the run                                                                                                                       | [fixture: class/member-lines/html-labels-mark-run-attribute-kept]                                                                                                                     |
+| [requirement](./requirement.md#fields)                                                                                                          | two spaces in a requirement or element field value long enough to wrap                                                                                                       | one space                                                                        | none                                                                 | 10.9.8, 11.7.0, and 11.17.2 draw the runs with no setting and with `flowchart.htmlLabels: false`                                           | [fixture: requirement/fields/long-text-runs-kept] [fixture: requirement/fields/long-element-type-runs-kept]                                                                           |
+| [flowchart](./flowchart.md#whitespace-between-tokens)                                                                                           | two spaces in the title or name of a subgraph with a member, long enough to wrap                                                                                             | one space                                                                        | none                                                                 | 11.7.0 draws the runs with no setting; 10.9.8 draws them with `flowchart.htmlLabels: false`, also with its ELK renderer                    | [fixture: flowchart/subgraph-header/long-title-with-member-runs-kept]                                                                                                                 |
+| [flowchart](./flowchart.md#whitespace-between-tokens)                                                                                           | two spaces in a long title of an empty subgraph                                                                                                                              | one space                                                                        | none                                                                 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the runs with no setting and the dagre layout                                                     | [fixture: flowchart/subgraph-header/long-empty-title-runs-kept]                                                                                                                       |
+| [block](./block.md#shapes)                                                                                                                      | two spaces between the words of a shape label with `flowchart.htmlLabels: false`                                                                                             | one space                                                                        | none                                                                 | 10.9.8 and 11.7.0 draw them in short and long labels, also inside composite blocks                                                         | [fixture: block/shapes/html-labels-directive-runs-kept] [fixture: block/shapes/html-labels-frontmatter-runs-kept]                                                                     |
 | [state](./state.md#notes)                                                                                                                       | `note left of%%x A`                                                                                                                                                          | `note left of %%x A`                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                           | [fixture: state/notes/kept]                                                                                                                                                           |
 | [state](./state.md#multi-line-statements)                                                                                                       | `accTitle:` or `accDescr:`, a line break, and `direction LR`                                                                                                                 | `accTitle: direction LR` or `accDescr: direction LR`                             | none                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 read the joined text as a direction statement and draw the diagram with no title or description | [fixture: state/multi-line-statements/next-line-direction-title] [fixture: state/multi-line-statements/next-line-direction-description]                                               |
 | [flowchart, swimlane](./flowchart.md#label-inner-whitespace)                                                                                    | `A[ user@example.com ]`                                                                                                                                                      | `A[user@example.com]`                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | flowchart: 11.7.0, 11.17.2, 12.0.0; swimlane: 11.16.1, 11.17.2, 12.0.0; they reject the tight form                                         | [fixture: flowchart/label-inner-whitespace/leading-whitespace-at-sign-kept]                                                                                                           |
@@ -259,8 +267,8 @@ The table also names the pinned version where it needs the kept form.
 | [class](./class.md#member-lines)                                                                                                                | `+<tab>int x`, the tab after the mark of an attribute                                                                                                                        | `+int x`                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 reads the tab as part of the name                                                                                                   | [fixture: class/member-lines/visibility-tab-kept]                                                                                                                                     |
 | [class](./class.md#whitespace-between-tokens)                                                                                                   | `style A fill:#f00 %%{x}%% ,color:white`                                                                                                                                     | `style A fill: #f00 %%{x}%%, color: white`                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 draws different styles                                                                                                              | [fixture: class/whitespace-between-tokens/style-comma-beside-directive-kept]                                                                                                          |
 | [class](./class.md#whitespace-between-tokens)                                                                                                   | `style A fill:#f00`, U+2028, and `,color:white`                                                                                                                              | `style A fill: #f00`, U+2028, and `, color: white`                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 draws another figure                                                                                                                | [test: class: U+2028 inside a style statement] [test: class: U+2029 inside a style statement] [test: U+2028 before the comma of a class style statement]                              |
-| [class](./class.md#member-lines)                                                                                                                | `<< y z >>` in a body                                                                                                                                                        | `<<y z>>`                                                                        | none                                                                 | 10.9.8 to 12.3.0 draw different text and geometry; 12.3.0 changes the Db's `classes[0].annotations[0]`                                     | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
-| [class](./class.md#member-lines)                                                                                                                | `+foo(a , b) int$`                                                                                                                                                           | `+foo(a, b) int$`                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different text and geometry                                                                                          | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
+| [class](./class.md#member-lines)                                                                                                                | `<< y z >>` in a body                                                                                                                                                        | `<<y z>>`                                                                        | none                                                                 | 10.9.8 to 12.3.0 draw different text and geometry; 12.3.0 changes the Db's `classes[0].annotations[0]`                                     | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
+| [class](./class.md#member-lines)                                                                                                                | `+foo(a , b) int$`                                                                                                                                                           | `+foo(a, b) int$`                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 draw different text and geometry                                                                                          | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.md#comments)                                                                                                                    | `classDiagram accDescr {} %% c`, a line of two spaces, then `class A`                                                                                                        | the same with an empty line                                                      | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 reject the empty-line form                                                                                                | [fixture: class/comments/whitespace-line-after-header-comment-kept]                                                                                                                   |
 | [class](./class.md#member-bodies)                                                                                                               | `class A { }`                                                                                                                                                                | `class A {}`                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 reject the other form                                                                                                    | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
 | [class](./class.md#member-bodies)                                                                                                               | `class C:::c { }`                                                                                                                                                            | `class C:::c {}`                                                                 | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 to 12.3.0 reject the other form                                                                                                     | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
@@ -2776,23 +2784,25 @@ that the section named above gives for a text to stay as written makes it so;
 these are examples. A `<`: `title A  <b  %%{z}%%` is printed as it is, and
 `title A  <b  %%{z}%%  ` is printed `title A  <b %%{z}%%`. A `;` that the line
 rule ignores: `title style:#x;  b  C  %%{z}%%` in a Gantt chart and a timeline.
-`white-space` anywhere in the diagram: the title of a user journey
-(`title A  b  %%{z}%%`), the title of a Gantt chart, and an ishikawa literal. A
-directive between the words: the title of a Gantt chart, a user journey, a
-timeline, and a sequence diagram. A U+2028 or U+2029 in the text: every line
-named here but the ishikawa literal. In the title of a sequence diagram, a
-directive that precedes the text is in the text, since mermaid.js reads that
-title from the keyword on, and the text after it does not stay as written by
-itself: `title %%{x}%%  A  b  %%{z}%%` is printed `title %%{x}%%A  b  %%{z}%%`,
-and where whitespace follows the last directive, the runs of spaces and tabs
-before it are printed as one space too, `title %%{x}%%  A  b  %%{z}%%  ` being
-printed `title %%{x}%%A b %%{z}%%`. A directive that holds a line break and ends
-the text is part of the text only where whitespace follows it, and keeps the
-text as written only then: `title A  b  %%{init: {`, a line break, and `}}%%` is
-printed `title A b %%{init: {`, a line break, and `}}%%`, and with whitespace
-after the `}}%%` the whole text stays as written. The title of a Venn diagram
-and an ishikawa literal print the text as in the first form whether or not
-whitespace follows.
+A diagram whose frontmatter or directives
+[declare `white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same):
+the title of a user journey (`title A  b  %%{z}%%`), the title of a Gantt chart,
+and an ishikawa literal. A directive between the words: the title of a Gantt
+chart, a user journey, a timeline, and a sequence diagram. A U+2028 or U+2029 in
+the text: every line named here but the ishikawa literal. In the title of a
+sequence diagram, a directive that precedes the text is in the text, since
+mermaid.js reads that title from the keyword on, and the text after it does not
+stay as written by itself: `title %%{x}%%  A  b  %%{z}%%` is printed
+`title %%{x}%%A  b  %%{z}%%`, and where whitespace follows the last directive,
+the runs of spaces and tabs before it are printed as one space too,
+`title %%{x}%%  A  b  %%{z}%%  ` being printed `title %%{x}%%A b %%{z}%%`. A
+directive that holds a line break and ends the text is part of the text only
+where whitespace follows it, and keeps the text as written only then:
+`title A  b  %%{init: {`, a line break, and `}}%%` is printed
+`title A b %%{init: {`, a line break, and `}}%%`, and with whitespace after the
+`}}%%` the whole text stays as written. The title of a Venn diagram and an
+ishikawa literal print the text as in the first form whether or not whitespace
+follows.
 
 [fixture: gantt/titles-and-sections/title-angle-text-gap-kept] [fixture:
 gantt/titles-and-sections/title-angle-text-blanks-gap-one-space] [fixture:
@@ -3244,14 +3254,19 @@ were the same in 162 drawings and the SVG in 14, and mermaid.js stopped with an
 error, before and after, in the other 34. Where the CSS of the chart keeps
 whitespace, the figure differs: with
 `%%{init: {"themeCSS": ".taskText{white-space:pre}"}}%%` the pixels of the two
-texts differ. So the printer leaves the colons of a chart that holds
-`white-space` as written, as it leaves the runs of whitespace in the other texts
-(see
+texts differ. So the printer leaves the colons of a chart whose frontmatter or
+directives
+[declare `white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+as written, as it leaves the runs of whitespace in the other texts (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The word in a comment is no setting, and the colons of such a chart are lined
+up.
 
 [fixture: gantt/task-data/colon-column-new-longest-name] [fixture:
 gantt/task-data/description-padding-tightened] [fixture:
-gantt/task-data/colon-column-white-space-kept]
+gantt/task-data/colon-column-white-space-kept] [fixture:
+gantt/task-data/colon-touching-name-escaped-white-space-kept] [fixture:
+gantt/task-data/colon-column-white-space-comment-aligned]
 
 In the title of a Gantt chart, a user journey, and a timeline, the directives
 between the keyword and the text are printed touching each other and the text,
@@ -3644,32 +3659,38 @@ draws the text without the run: `title Sales   report` is printed
 `title Sales report`, `accDescr: A`, a tab, and `B` is printed `accDescr: A B`,
 and `quadrant-1 a    b` is printed `quadrant-1 a b`. The texts are the `title`
 and the `accDescr` of every diagram type, and the texts that these diagram types
-draw as SVG text: the labels of an architecture diagram, a block diagram, a
-quadrant chart, and a radar chart, the class names of a block diagram, the
-titles of the subgraphs of a flowchart and the flows of an agentflow diagram,
-the members and annotations of a class diagram, the types of the attributes of
-an ER diagram, the fields and class lists of a requirement diagram, the texts of
-a sequence diagram (the messages, notes, blocks, boxes, and descriptions after
-`as`), the labels, technologies, types, and descriptions among the arguments of
-a C4 diagram, the literals of a Cynefin diagram and an ishikawa diagram, the
-labels of a packet and a Venn diagram, the links of a Wardley map, the names of
-a treemap, and the strings and special sequences of a railroad diagram. A string
-of spaces and tabs only is a string like any other: `["   "]` is printed
-`[" "]`.
+draw without the runs: the labels of the groups and services and the icon texts
+of an architecture diagram, the labels of a quadrant chart and a radar chart,
+the shape labels of a block diagram that cannot name `htmlLabels`, as defined
+below, the class names of a block diagram, the titles of the flows of an
+agentflow diagram with the exceptions below, the types of the attributes of an
+ER diagram, the class lists of a requirement diagram, the texts of a sequence
+diagram (the messages, notes, blocks, boxes, and descriptions after `as`), the
+labels, technologies, types, and descriptions among the arguments of a C4
+diagram, the literals of a Cynefin diagram and an ishikawa diagram, the labels
+of the fields of a packet diagram that are written with a single position, the
+labels of the `set` and `union` statements of a Venn diagram, the links of a
+Wardley map, the names of a treemap, and the strings and special sequences of a
+railroad diagram. A string of spaces and tabs only is a string like any other:
+`["   "]` is printed `[" "]`.
 
 [fixture: pie/title/title-inner-text] [fixture:
 railroad/quotes/ir-string-runs-collapsed] [fixture:
 pie/accessibility-lines/accessibility-inner-tab] [fixture:
 quadrant/keywords-and-texts/inner-runs-collapsed] [fixture:
 sequence/whitespace-between-tokens/values-runs-collapsed] [fixture:
-class/member-lines/runs-collapsed] [fixture: block/shapes/label-runs-collapsed]
-[fixture: er/attribute-spacing/tilde-word-runs-collapsed] [fixture:
-requirement/fields/value-inner-runs-collapsed] [fixture:
+block/shapes/label-runs-collapsed] [fixture:
+er/attribute-spacing/tilde-word-runs-collapsed] [fixture:
 radar/quotes/padding-label] [fixture: railroad/quotes/ebnf-empty-and-text]
 [fixture: radar/quotes/whitespace-only-labels] [fixture:
 treemap/names/whitespace] [fixture:
 c4/argument-forms/text-places-element-runs-collapsed] [fixture:
-flowchart/accessibility-lines/swimlane-description-runs-collapsed]
+flowchart/accessibility-lines/swimlane-description-runs-collapsed] [fixture:
+packet/label-content/label-padding] [fixture:
+packet/label-content/range-label-runs-kept] [fixture:
+packet/label-content/count-label-runs-kept] [fixture:
+packet/label-content/count-one-label-runs-kept] [fixture:
+venn/labels/union-label-runs-collapsed]
 
 These stay as written:
 
@@ -3714,13 +3735,704 @@ These stay as written:
   requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
 
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
-  (`<pre>`), and every text of a diagram that holds `white-space` anywhere, also
-  when a directive or a `;` that the line rule ignores splits the word, which a
-  `style` or a `classDef` can use to keep the runs of a label.
+  (`<pre>`), and a text that CSS can give `white-space` or
+  `white-space-collapse`, the two properties that keep the runs of a text. CSS
+  reaches a text in one of two ways: the frontmatter or a directive of the
+  diagram declares one of the properties, which reaches every text that the
+  diagram draws but the accessibility texts, or a statement of the diagram names
+  one in its styles and is written for the node that has the text, as defined
+  below. The word anywhere else, in a label, a title, a comment, a key, or a
+  value, reaches no text: `A["white-space  x"]` and `%% white-space` leave the
+  runs of the texts of the diagram to be printed as one space.
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept] [fixture:
-  pie/title/white-space-property-kept] [fixture:
-  flowchart/label-inner-whitespace/white-space-split-by-ignored-semicolon-kept]
+  block/shapes/white-space-in-label-runs-collapsed] [fixture:
+  block/shapes/white-space-in-comment-runs-collapsed] [fixture:
+  pie/title/white-space-comment-runs-collapsed] [fixture:
+  gantt/titles-and-sections/title-white-space-comment-text-gap-one-space]
+  [fixture:
+  journey/titles-and-sections/title-white-space-comment-text-gap-one-space]
+  [fixture:
+  ishikawa/trailing-whitespace/directive-after-white-space-comment-text-gap-one-space]
+
+  The settings declare a property when a string of the frontmatter or of a
+  directive holds its name, in any case, and only whitespace and comments come
+  between the name and a `:`, as in the declaration of a style sheet. The
+  formatter does not read which key holds the string, so a `themeCSS` and a
+  value of `themeVariables` count alike: `.slice { white-space: pre }`,
+  `WHITE-SPACE: pre`, `white-space-collapse: preserve`, `white-space : pre`,
+  `white-space/* x */: pre`, `* { color: red; white-space: pre }`, and
+  `white/* x */-space: pre` declare the property. 11.7.0 reads the last as the
+  property and the other versions that count read no property there, so the runs
+  stay as 11.7.0 counts. A directive that is not closed counts as one that is,
+  since mermaid.js reads it (`%%{init: {"themeCSS": "* { white-space: pre }"}`
+  at the end of the text). The word with no `:` after it, the name of another
+  property that holds it (`white-space-x: pre`, `x-white-space: pre`), the word
+  in a value (`font-family: white-space`), the word in a comment
+  (`/* white-space */`), the word in the `title` of the frontmatter with no `:`
+  after it, and the word as a key of a directive (`{"white-space": "pre"}`)
+  declare nothing: the figure was the same with a run in a label and with one
+  space, in every version that counts.
+
+  [fixture: pie/title/white-space-property-kept] [fixture:
+  pie/title/uppercase-white-space-property-kept] [fixture:
+  pie/title/white-space-collapse-property-kept] [fixture:
+  pie/title/white-space-space-before-colon-property-kept] [fixture:
+  pie/title/white-space-comment-before-colon-property-kept] [fixture:
+  pie/title/white-space-comment-in-name-property-kept] [fixture:
+  block/shapes/white-space-second-declaration-theme-css-runs-kept] [fixture:
+  block/shapes/white-space-unclosed-directive-theme-css-runs-kept] [fixture:
+  c4/argument-forms/white-space-theme-css-runs-kept] [fixture:
+  pie/title/white-space-longer-property-runs-collapsed] [fixture:
+  pie/title/white-space-font-family-runs-collapsed] [fixture:
+  pie/title/white-space-theme-css-value-runs-collapsed] [fixture:
+  pie/title/white-space-theme-css-comment-runs-collapsed] [fixture:
+  pie/title/white-space-frontmatter-title-runs-collapsed] [fixture:
+  pie/title/white-space-key-runs-collapsed] [fixture:
+  block/shapes/white-space-name-before-theme-css-runs-collapsed]
+
+  mermaid.js reads the frontmatter as YAML and a directive as JSON, where an
+  escape can write any character of a key or a value (`"white\u002dspace"`), and
+  it reads the style sheet that such a value holds (`themeCSS`) as CSS, where a
+  `\` writes a character too. So the text of the frontmatter and of the
+  directives is read with each escape of a string replaced by the character it
+  writes (`\n`, `\t`, `\"`, `\\`, `\x`, `\u`, and `\U` with their digits, and
+  the others of JSON and YAML), then with each escape of CSS replaced in the
+  same way; a `\` that writes nothing in a string is left for CSS. The formatter
+  does not read which kind of scalar a string of the frontmatter is, so it reads
+  the escapes of a double-quoted scalar in every scalar, also in a plain, a
+  single-quoted, and a block scalar, which have none and keep each `\` for CSS.
+  The frontmatter as written is read with the escapes of CSS alone as well, for
+  those scalars. The settings declare the property when one of these readings
+  does. `white\u002dspace`, `white\x2dspace`, `white\U0000002dspace`,
+  `white\\-space`, `w\\68 ite-space`, and, in a block scalar or a single-quoted
+  scalar of the frontmatter, `white\-space` spell it. A `\` before a quotation
+  mark (`it\'s`, `\"Courier New\"`) writes the mark, is no escape, or stays a
+  `\`, and a `\` that writes another character (`\u0041`, `\t`, `\u0074hemeCSS`
+  for `themeCSS`, a `\n` inside the word) is no letter of the word, so none of
+  them spells it: the figure was the same with a run in a label and with one
+  space, in every version that counts. A `\n` between the name and the `:` is
+  whitespace of CSS, so `white-space\n: pre` declares the property. An entity of
+  mermaid.js (`#45;`) is read in neither the frontmatter nor a directive.
+
+  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-directive-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-initialize-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-frontmatter-runs-kept] [fixture:
+  block/shapes/escaped-json-and-css-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-css-code-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-block-scalar-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-long-unicode-frontmatter-runs-kept] [fixture:
+  block/shapes/escaped-single-quoted-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-newline-before-colon-theme-css-runs-kept] [fixture:
+  requirement/fields/string-value-tabs-escaped-white-space-kept] [fixture:
+  gantt/task-data/colon-touching-name-escaped-white-space-kept] [fixture:
+  block/shapes/escaped-frontmatter-title-runs-collapsed] [fixture:
+  block/shapes/escaped-initialize-directive-runs-collapsed] [fixture:
+  block/shapes/escaped-inline-directive-runs-collapsed] [fixture:
+  block/shapes/escaped-key-directive-runs-collapsed] [fixture:
+  block/shapes/escaped-other-directive-runs-collapsed] [fixture:
+  block/shapes/escaped-unclosed-directive-runs-collapsed] [fixture:
+  block/shapes/escaped-apostrophe-frontmatter-runs-collapsed] [fixture:
+  block/shapes/quote-only-escape-runs-collapsed] [fixture:
+  block/shapes/frontmatter-entity-runs-collapsed] [fixture:
+  block/shapes/entity-in-directive-with-classdef-runs-collapsed] [fixture:
+  block/shapes/entity-directive-theme-css-runs-collapsed] [fixture:
+  block/shapes/entity-frontmatter-theme-css-runs-collapsed] [fixture:
+  block/shapes/escaped-letter-directive-runs-collapsed] [fixture:
+  block/shapes/escaped-tab-frontmatter-runs-collapsed] [fixture:
+  block/shapes/escaped-newline-theme-css-runs-collapsed] [fixture:
+  block/shapes/escaped-theme-css-key-runs-collapsed]
+
+  The formatter reads neither the key that holds a declaration, nor its
+  selector, nor its value, nor the kind of scalar or the directive that holds
+  it. A declaration that reaches no text, or that mermaid.js reads in no style
+  sheet, keeps the runs too, though the figure was the same: one for a selector
+  that no text of the diagram has (`.nothere { white-space: pre }`), one in the
+  `fontFamily` of the theme variables, in a key under `config:` of the
+  frontmatter, or in its `title`, one with the value `normal`, one in a
+  directive that mermaid.js does not read (a name other than `init` and
+  `initialize`, and a text that is no JSON, such as a string with
+  `white\-space`, which JSON has no escape for), and one that a plain, a
+  single-quoted, or a block scalar of the frontmatter holds with an escape of a
+  double-quoted string (`'* { white\x2dspace: pre }'`), which mermaid.js reads
+  as it is written.
+
+  [fixture: block/shapes/white-space-other-selector-theme-css-runs-kept]
+  [fixture: block/shapes/white-space-font-family-declaration-runs-kept]
+  [fixture: block/shapes/white-space-config-key-runs-kept] [fixture:
+  block/shapes/white-space-frontmatter-title-declaration-runs-kept] [fixture:
+  block/shapes/white-space-normal-theme-css-runs-kept] [fixture:
+  er/attribute-spacing/white-space-normal-theme-css-type-runs-kept] [fixture:
+  block/shapes/escaped-single-quoted-hex-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-plain-hex-theme-css-runs-kept] [fixture:
+  block/shapes/escaped-block-scalar-hex-theme-css-runs-kept] [fixture:
+  block/shapes/white-space-other-directive-theme-css-runs-kept] [fixture:
+  block/shapes/white-space-invalid-json-directive-runs-kept]
+
+  The runs of an accessibility text, the `accDescr`, are not kept by any style
+  or setting: it is a `desc` element, and the browser computes the accessible
+  description of the figure from it with the runs collapsed, whatever CSS the
+  figure has. With a theme CSS of `* { white-space: pre !important }`, written
+  with the word and written with an escape, the description of a flowchart and
+  of a sequence diagram was `A b` for `A  b` and for `A b` in 10.9.8, 11.7.0,
+  11.17.2, 12.0.0, and 12.3.0. So an `accDescr` is printed with one space in a
+  diagram whose settings or styles name the property, in the plain spelling or
+  with an escape.
+
+  [fixture:
+  sequence/whitespace-between-tokens/escaped-theme-css-description-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escaped-classdef-second-style-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escaped-classdef-before-statement-by-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escaped-classdef-after-statement-by-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escaped-classdef-split-by-directive-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-linkstyle-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escaped-default-linkstyle-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-classdef-runs-collapsed] [fixture:
+  agentflow/accessibility/escaped-classdef-trailing-comment-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/escaped-classdef-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/escaped-style-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture:
+  state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/style-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escape-and-style-joined-by-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/classdef-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/linkstyle-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escape-and-classdef-joined-by-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escape-and-linkstyle-joined-by-semicolon-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/style-and-escape-on-other-lines-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-name-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/escaped-classdef-in-comment-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
+  [fixture:
+  flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/white-space-classdef-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/white-space-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/white-space-linkstyle-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/theme-css-description-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/theme-css-description-runs-collapsed]
+
+  A statement reaches a text when one of its styles names `white-space` or
+  `white-space-collapse` and the statement is written for the node that has the
+  text. The styles of a statement are what mermaid.js reads of it after its
+  name, without the comments and the directives. Each statement of the diagram
+  types that have styles was drawn with the word written plainly and, wherever
+  mermaid.js accepts them, with `white\-space` and with `white#45;space`,
+  together with each text of its diagram type that formatting changes written
+  with a run and with one space, in every version of the diagram type that
+  counts and with every layout that the version selects. The table gives what
+  each statement reaches and how it must spell the word for that.
+
+  | Statement                               | Text that formatting changes                    | Reached                                                                                    | Spelling that names the property                                                       |
+  | --------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+  | `classDef` of a block diagram           | the runs of the label of a shape                | a shape that has the class                                                                 | plain in any case, also `white-space-collapse`, and with an escape of CSS or an entity |
+  | `style` of a block diagram              | the runs of the label of a shape                | the shape whose id it names                                                                | plain, `white-space` in lowercase                                                      |
+  | `classDef` of an agentflow diagram      | the runs of the title of a flow                 | a flow that has the class                                                                  | plain in any case, also `white-space-collapse`                                         |
+  | `style` of an agentflow diagram         | the runs of the title of a flow                 | the flow whose id it names                                                                 | plain, `white-space` in lowercase                                                      |
+  | `classDef` and `style` of an ER diagram | the runs of the type of an attribute            | an entity that has the class, or that `default` names, and the entities that `style` names | plain, `white-space` in lowercase                                                      |
+  | `classDef` of a treemap                 | the runs of the name of a section and of a leaf | a section or a leaf that writes the class                                                  | plain, `white-space` in lowercase                                                      |
+
+  [fixture: block/shapes/white-space-classdef-runs-kept] [fixture:
+  block/shapes/white-space-uppercase-classdef-runs-kept] [fixture:
+  block/shapes/white-space-collapse-classdef-runs-kept] [fixture:
+  block/shapes/escaped-classdef-runs-kept] [fixture:
+  block/shapes/entity-classdef-runs-kept] [fixture:
+  block/shapes/white-space-style-runs-kept] [fixture:
+  agentflow/containers/white-space-classdef-flow-title-runs-kept] [fixture:
+  agentflow/containers/white-space-uppercase-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-collapse-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-style-flow-title-runs-kept]
+  [fixture: er/attribute-spacing/white-space-classdef-type-runs-kept] [fixture:
+  er/attribute-spacing/white-space-style-type-runs-kept] [fixture:
+  treemap/names/white-space-classdef-runs-kept]
+
+  Every other statement that gives styles reaches no text that formatting
+  changes, whatever its spelling: the figure was the same with a run in the text
+  and with one space. They are the `classDef`, `style`, `linkStyle`, and
+  `linkStyle default` of a flowchart, which could reach the runs at the ends of
+  the title of a subgraph; the `linkStyle` and `linkStyle default` of an
+  agentflow diagram, the runs of the title of a flow; the `classDef` and `style`
+  of a class diagram, the runs at the ends of the name of a member; the
+  `classDef` and `style` of a state diagram, which has no such text; the
+  `classDef` and `style` of a requirement diagram, whose class list is an
+  attribute and is not drawn; the `style` of a Venn diagram, the runs of the
+  label of a set; and the `UpdateElementStyle` and `UpdateRelStyle` of a C4
+  diagram, the runs of its labels and descriptions. A quadrant chart takes no
+  style but `radius`, `color`, `stroke-color`, and `stroke-width`, and a use
+  case diagram draws every text as HTML, which keeps its runs.
+
+  [fixture:
+  flowchart/subgraph-header/white-space-classdef-title-end-runs-collapsed]
+  [fixture:
+  flowchart/subgraph-header/white-space-style-title-end-runs-collapsed]
+  [fixture:
+  flowchart/subgraph-header/white-space-linkstyle-title-end-runs-collapsed]
+  [fixture:
+  flowchart/subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-linkstyle-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-default-linkstyle-flow-title-runs-collapsed]
+  [fixture: class/member-lines/white-space-classdef-member-runs-collapsed]
+  [fixture: class/member-lines/white-space-style-member-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-style-runs-collapsed]
+  [fixture:
+  requirement/accessibility-statements/white-space-classdef-runs-collapsed]
+  [fixture:
+  requirement/accessibility-statements/white-space-style-runs-collapsed]
+  [fixture: requirement/class-lists/white-space-classdef-runs-collapsed]
+  [fixture: requirement/class-lists/white-space-style-runs-collapsed] [fixture:
+  venn/labels/white-space-style-runs-collapsed] [fixture:
+  c4/argument-forms/white-space-update-element-style-runs-collapsed] [fixture:
+  c4/argument-forms/white-space-update-rel-style-runs-collapsed] [fixture:
+  c4/argument-forms/white-space-update-element-style-description-runs-collapsed]
+  [fixture: usecase/labels/label-quote-kinds] [fixture:
+  flowchart/subgraph-header/escaped-classdef-title-end-runs-collapsed] [fixture:
+  flowchart/subgraph-header/escaped-style-title-end-runs-collapsed] [fixture:
+  flowchart/subgraph-header/escaped-linkstyle-title-end-runs-collapsed]
+  [fixture:
+  flowchart/subgraph-header/escaped-default-linkstyle-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/entity-classdef-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/entity-style-title-end-runs-collapsed]
+  [fixture: class/member-lines/escaped-classdef-member-runs-collapsed] [fixture:
+  class/member-lines/escaped-style-member-runs-collapsed] [fixture:
+  class/member-lines/entity-classdef-member-runs-collapsed] [fixture:
+  class/member-lines/entity-style-member-runs-collapsed] [fixture:
+  state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture:
+  state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
+  [fixture: requirement/accessibility-statements/entity-classdef-runs-collapsed]
+  [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]
+
+  Each of these statements was also drawn with the word written plainly as a
+  control, and with a text that the property changes: it changed the drawing of
+  the runs between the words of a text of the same kind (a node of a flowchart,
+  the title of a flow, a member of a class, a name of a treemap, the type of an
+  attribute of an ER diagram, a label of a C4 diagram written with a theme CSS
+  that declares the property), and never the runs at an end of such a title or
+  name, so a "never" does not come from a statement that mermaid.js ignores.
+
+  [fixture: flowchart/accessibility-lines/white-space-classdef-runs-collapsed]
+  [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
+  [fixture: treemap/names/white-space-classdef-runs-kept] [fixture:
+  er/attribute-spacing/white-space-classdef-type-runs-kept] [fixture:
+  c4/argument-forms/white-space-theme-css-runs-kept]
+
+  Written plainly, a style names the property when the text before its first
+  `:`, without the whitespace that JavaScript's `trim` takes off (a no-break
+  space is one), is `white-space`, in the case that the table gives, or is
+  `white-space-collapse` where the table names it. A statement reads its styles
+  one by one, separated at a `,` that no `\` escapes: the `classDef` of a
+  treemap holds them as one text and splits it the same way, so
+  `classDef k fill:red,white-space:pre` names the property. A `;` ends no style
+  in a block diagram: `fill:red;white-space:pre` is one style, whose property is
+  `fill`. An ER diagram and a treemap reject it, and in an agentflow diagram the
+  `;` ends the statement, so that the `white-space:pre` after it is a statement
+  of its own, which gives no style. The word in a value
+  (`font-family:white-space`) and the word after a longer name
+  (`white-space-x:pre`) do not name the property. A style that names it with a
+  value that collapses the runs (`white-space:normal`) stays as written too,
+  since the formatter does not read the value, though the figure was the same.
+
+  [fixture: block/shapes/white-space-semicolon-second-classdef-runs-collapsed]
+  [fixture: block/shapes/white-space-semicolon-second-style-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+  [corpus fixture: er/gram-white-space-semicolon-second-classdef] [corpus
+  fixture: er/gram-white-space-semicolon-second-style] [corpus fixture:
+  treemap/gram-white-space-semicolon-second-classdef] [fixture:
+  block/shapes/white-space-value-classdef-runs-collapsed] [fixture:
+  block/shapes/white-space-longer-property-classdef-runs-collapsed] [fixture:
+  agentflow/containers/white-space-value-classdef-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-value-classdef-type-runs-collapsed]
+  [fixture:
+  er/attribute-spacing/white-space-longer-property-classdef-type-runs-collapsed]
+  [fixture: treemap/names/white-space-value-classdef-runs-collapsed] [fixture:
+  treemap/names/white-space-longer-property-classdef-runs-collapsed] [test: a
+  no-break space before the colon of a block classDef] [test: a no-break space
+  before the colon of a block style] [test: a no-break space before the colon of
+  an agentflow classDef] [test: a no-break space before the colon of an
+  agentflow style] [test: a no-break space before the colon of an ER classDef]
+  [test: a no-break space before the colon of an ER style] [test: a no-break
+  space before the colon of a treemap classDef]
+
+  The `classDef` of a block diagram reaches the label of a shape that has its
+  class, and the `style` of a block diagram the label of the shape whose id it
+  names, also inside a composite block. A shape has the class when a `class`
+  statement names the id of the shape and the class among the words after the
+  ids (`class A k m` names `k` and `m`), wherever the statement stands, also
+  before the `classDef`; or when the class is `default`, which every shape has.
+  The ids are separated by `,`: the whitespace at the end of an id is no part of
+  it, and the whitespace at its start is, so `class A, B k` gives the class to
+  `A` and to the id ` B`, which is no shape. The class is compared in the case
+  it is written in, and a second `classDef` of the class that names no property
+  of the two does not take the first one away. The label of another shape, the
+  labels of the shapes inside a composite block to which the class or the
+  `style` is given (`class C k` for `block:C`), a `classDef` that no `class`
+  statement and no `default` reaches, and a `style` that names the property in
+  another case or as `white-space-collapse` do not count: the figure was the
+  same with a run in a label and with one space, in every version that counts.
+
+  [fixture: block/shapes/white-space-classdef-runs-kept] [fixture:
+  block/shapes/white-space-default-classdef-runs-kept] [fixture:
+  block/shapes/white-space-second-style-classdef-runs-kept] [fixture:
+  block/shapes/white-space-uppercase-classdef-runs-kept] [fixture:
+  block/shapes/white-space-collapse-classdef-runs-kept] [fixture:
+  block/shapes/white-space-split-by-directive-classdef-runs-kept] [fixture:
+  block/shapes/white-space-split-by-ignored-semicolon-classdef-runs-kept]
+  [fixture: block/shapes/white-space-semicolon-second-classdef-runs-collapsed]
+  [fixture: block/shapes/white-space-style-runs-kept] [fixture:
+  block/shapes/white-space-second-style-runs-kept] [fixture:
+  block/shapes/white-space-space-before-colon-style-runs-kept] [fixture:
+  block/shapes/white-space-split-by-directive-style-runs-kept] [fixture:
+  block/shapes/white-space-style-in-composite-runs-kept] [fixture:
+  block/shapes/white-space-classdef-in-composite-runs-kept] [fixture:
+  block/shapes/white-space-style-other-shape-runs-collapsed] [fixture:
+  block/shapes/white-space-style-composite-runs-collapsed] [fixture:
+  block/shapes/white-space-uppercase-style-runs-collapsed] [fixture:
+  block/shapes/white-space-collapse-style-runs-collapsed] [fixture:
+  block/shapes/white-space-semicolon-second-style-runs-collapsed] [fixture:
+  block/shapes/white-space-normal-classdef-runs-kept] [fixture:
+  block/shapes/white-space-normal-style-runs-kept] [fixture:
+  block/shapes/escaped-classdef-runs-kept] [fixture:
+  block/shapes/escaped-default-classdef-runs-kept] [fixture:
+  block/shapes/escaped-class-list-classdef-runs-kept] [fixture:
+  block/shapes/escaped-class-before-classdef-runs-kept] [fixture:
+  block/shapes/escaped-class-two-words-classdef-runs-kept] [fixture:
+  block/shapes/escaped-redefined-classdef-runs-kept] [fixture:
+  block/shapes/escaped-class-directive-classdef-runs-kept] [fixture:
+  block/shapes/escaped-class-comment-line-classdef-runs-kept] [fixture:
+  block/shapes/escaped-class-space-before-id-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-other-shape-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-composite-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-unused-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-class-name-case-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-style-runs-collapsed] [fixture:
+  block/shapes/entity-style-runs-collapsed] [fixture:
+  block/shapes/white-space-class-two-words-runs-kept] [fixture:
+  block/shapes/white-space-class-id-after-space-runs-collapsed] [fixture:
+  block/shapes/white-space-class-id-before-comma-runs-kept] [fixture:
+  block/shapes/white-space-class-ids-comma-runs-kept] [fixture:
+  block/shapes/white-space-redefined-classdef-runs-kept] [fixture:
+  block/shapes/white-space-class-before-classdef-runs-kept] [fixture:
+  block/shapes/white-space-class-case-runs-collapsed]
+
+  The `classDef` of an agentflow diagram reaches the title of a flow that has
+  its class, and the `style` of an agentflow diagram the title of the flow whose
+  id it names. A flow has the class when a `class` statement names its id; the
+  text after the ids is one class name, so `class F k,m` gives the class `k,m`,
+  while a `classDef k,m` names two classes. A second `classDef` of the class
+  that names no property does not take the first one away. The class `default`
+  reaches no flow, and a class given to a vertex reaches no title.
+
+  [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-class-list-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-class-before-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-classdef-list-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-redefined-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-second-style-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-uppercase-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-collapse-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-space-before-colon-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-split-by-directive-classdef-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-split-by-ignored-semicolon-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-style-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-second-style-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-split-by-directive-style-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-class-other-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-class-with-comma-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-default-classdef-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-vertex-class-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-style-other-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-uppercase-style-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-collapse-style-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-normal-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-normal-style-flow-title-runs-kept]
+
+  The `classDef` and the `style` of an ER diagram reach the type of the
+  attributes of an entity. An entity has the class when a `class` statement
+  names it, when `:::` and the class follow its name (`A:::k {`, `A:::k,m {`,
+  and `A:::k ||--o{ B : x`, where the name is the id and not the alias that
+  follows it), or when the class is `default`, which every entity has. A name of
+  an entity in quotes is the text between them. The type of an attribute of
+  another entity does not count.
+
+  [fixture: er/attribute-spacing/white-space-classdef-type-runs-kept] [fixture:
+  er/attribute-spacing/white-space-class-statement-type-runs-kept] [fixture:
+  er/attribute-spacing/white-space-class-list-type-runs-kept] [fixture:
+  er/attribute-spacing/white-space-class-before-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-classdef-list-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-default-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-header-after-block-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-header-two-classes-type-runs-kept]
+  [fixture:
+  er/attribute-spacing/white-space-header-class-only-its-entity-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-relationship-class-type-runs-kept]
+  [fixture:
+  er/attribute-spacing/white-space-quoted-entity-header-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-quoted-entity-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-alias-name-class-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-two-blocks-type-runs-kept]
+  [fixture:
+  er/attribute-spacing/white-space-second-style-classdef-type-runs-kept]
+  [fixture:
+  er/attribute-spacing/white-space-space-before-colon-classdef-type-runs-kept]
+  [fixture:
+  er/attribute-spacing/white-space-split-by-directive-classdef-type-runs-kept]
+  [fixture:
+  er/attribute-spacing/white-space-split-by-ignored-semicolon-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-style-type-runs-kept] [fixture:
+  er/attribute-spacing/white-space-style-list-type-runs-kept] [fixture:
+  er/attribute-spacing/white-space-class-other-entity-type-runs-collapsed]
+  [fixture:
+  er/attribute-spacing/white-space-style-other-entity-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-alias-class-type-runs-collapsed]
+  [fixture:
+  er/attribute-spacing/white-space-uppercase-classdef-type-runs-collapsed]
+  [fixture:
+  er/attribute-spacing/white-space-uppercase-style-type-runs-collapsed]
+  [fixture:
+  er/attribute-spacing/white-space-collapse-classdef-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-collapse-style-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-normal-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-normal-style-type-runs-kept]
+
+  The `classDef` of a treemap reaches the name of the section or of the leaf
+  that writes `:::` and the class, wherever the `classDef` stands, also after
+  it. The class is compared in the case it is written in, a second `classDef` of
+  the class that names no property does not take the first one away, a section
+  reaches its own name and not the names of its children, and the class
+  `default` reaches nothing.
+
+  [fixture: treemap/names/white-space-classdef-runs-kept] [fixture:
+  treemap/names/white-space-section-classdef-runs-kept] [fixture:
+  treemap/names/white-space-classdef-after-runs-kept] [fixture:
+  treemap/names/white-space-redefined-classdef-runs-kept] [fixture:
+  treemap/names/white-space-second-style-classdef-runs-kept] [fixture:
+  treemap/names/white-space-space-before-colon-classdef-runs-kept] [fixture:
+  treemap/names/white-space-split-by-directive-classdef-runs-kept] [fixture:
+  treemap/names/white-space-other-leaf-runs-collapsed] [fixture:
+  treemap/names/white-space-section-class-child-runs-collapsed] [fixture:
+  treemap/names/white-space-class-case-runs-collapsed] [fixture:
+  treemap/names/white-space-uppercase-classdef-runs-collapsed] [fixture:
+  treemap/names/white-space-collapse-classdef-runs-collapsed] [fixture:
+  treemap/names/white-space-default-classdef-runs-collapsed] [fixture:
+  treemap/names/white-space-normal-classdef-runs-kept]
+
+  In the `classDef` of a block diagram the text before the first `:` that no `\`
+  escapes, without the comments and without the whitespace around it, in any
+  case, is the property when it is `white-space` or `white-space-collapse` after
+  each CSS escape in it is replaced by the character it writes (one to six
+  hexadecimal digits, `0` to `9` and `a` to `f` in either case, and one
+  whitespace after them, or any other character after the `\`), and after each
+  entity (`#`, the decimal digits of a character or `bsol`, and `;`) is replaced
+  by its character first. `white\-space`, `WHITE\-SPACE`, `w\hite-space`,
+  `\77hite-space`, `\0057 hite-space`, `\000077hite-space`, `\77` with a tab
+  before `hite-space`, `white\2dspace`, `white\2Dspace`,
+  `white\-space-collapse`, `/* x */white\-space`, `white/* x */-space`,
+  `white\-space ` before the colon, and the same after spaces at the start of
+  the style, and in the second style of a `classDef`
+  (`fill:red,white\-space:pre`) name it, and so do `white#45;space`,
+  `#119;hite-space`, `white#92;-space`, and `white#bsol;-space`.
+  `stroke\-width`, `fill:red\,x`, `fill:red\ ,stroke:blue`, `fill:red\\`,
+  `fill:red\31 ,stroke:blue`, `w\xhite-space`, `whit\e-space` and `white-spac\e`
+  (the escape takes the hexadecimal letter `e` and writes U+000E), `\77` with a
+  no-break space before `hite-space` (a no-break space is no whitespace of CSS,
+  so it does not end the escape), `\0000077hite-space` (the escape takes six of
+  the seven digits), `\77  hite-space` (the escape takes one of the two spaces),
+  `font-family:\'Courier\'`, a `\` at the end of the styles, an entity of
+  another character (`#46;`, `#hyphen;`), an entity without its `;`, the number
+  of a color that ends a style (`fill:#333;`), another property that starts with
+  the word (`white\-space-x`), the word in a value (`font-family:white\-space`),
+  a declaration after a `;` (`fill:red;white\-space:pre`), and a colon that an
+  escape writes (`white\-space\3a pre:pre`) do not: the figure was the same with
+  a run in a label and with one space, in every version that counts. A directive
+  inside the styles is read away, so `white\%%{init: {}}%%-space` names it. The
+  label of a shape that has the class was drawn differently with a run and with
+  one space when the `\` spells the word in every version that counts, and when
+  an entity spells it, or a comment stands inside the word, in 11.7.0 alone; the
+  runs stay for these spellings, since 11.7.0 counts.
+
+  [fixture: block/shapes/escaped-classdef-runs-kept] [fixture:
+  block/shapes/escaped-uppercase-classdef-runs-kept] [fixture:
+  block/shapes/escaped-letter-classdef-runs-kept] [fixture:
+  block/shapes/escaped-code-classdef-runs-kept] [fixture:
+  block/shapes/escaped-code-letter-classdef-runs-kept] [fixture:
+  block/shapes/escaped-code-upper-letter-classdef-runs-kept] [fixture:
+  block/shapes/escaped-code-with-terminator-classdef-runs-kept] [fixture:
+  block/shapes/escaped-code-six-digits-classdef-runs-kept] [fixture:
+  block/shapes/escaped-code-tab-terminator-classdef-runs-kept] [fixture:
+  block/shapes/escaped-collapse-classdef-runs-kept] [fixture:
+  block/shapes/escaped-space-before-colon-classdef-runs-kept] [fixture:
+  block/shapes/escaped-comment-classdef-runs-kept] [fixture:
+  block/shapes/white-space-comment-in-name-classdef-runs-kept] [fixture:
+  block/shapes/escaped-leading-spaces-classdef-runs-kept] [fixture:
+  block/shapes/escaped-second-style-classdef-runs-kept] [fixture:
+  block/shapes/escaped-directive-in-name-classdef-runs-kept] [fixture:
+  block/shapes/entity-classdef-runs-kept] [fixture:
+  block/shapes/entity-letter-classdef-runs-kept] [fixture:
+  block/shapes/entity-uppercase-classdef-runs-kept] [fixture:
+  block/shapes/entity-leading-zeros-classdef-runs-kept] [fixture:
+  block/shapes/entity-backslash-classdef-runs-kept] [fixture:
+  block/shapes/entity-named-backslash-classdef-runs-kept] [fixture:
+  block/shapes/escaped-width-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-comma-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-space-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-backslash-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-other-letter-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-digit-code-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-end-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-apostrophe-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-code-seven-digits-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-code-two-whitespaces-classdef-runs-collapsed] [fixture:
+  block/shapes/entity-other-character-runs-collapsed] [fixture:
+  block/shapes/entity-named-other-character-runs-collapsed] [fixture:
+  block/shapes/entity-without-semicolon-runs-collapsed] [fixture:
+  block/shapes/entity-hex-color-runs-collapsed] [fixture:
+  block/shapes/escaped-other-property-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-value-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-semicolon-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-code-colon-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-code-letter-in-word-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-code-letter-at-end-classdef-runs-collapsed] [test: a
+  no-break space after the code of an escape in the property of a block
+  classDef]
+
+  No other statement reads such a spelling as the word. The `style` of a block
+  diagram, the `classDef` and `style` of an agentflow diagram, the `classDef`
+  and `style` of an ER diagram, and the `classDef` of a treemap, and the
+  statements of the other diagram types, were drawn with `white\-space` and with
+  `white#45;space`, wherever mermaid.js accepts them, and the figure was the
+  same with a run in the text and with one space. A flowchart and an agentflow
+  diagram reject an entity in a `linkStyle`, and as the first style of a
+  `classDef` or a `style`, where the `;` of the entity ends the statement. After
+  another style they accept it and read it without its `;` (`white#45space`),
+  which is drawn the same. An ER diagram and a requirement diagram reject a `\`
+  in their styles, and a requirement diagram accepts an entity only after
+  another style. A use case diagram, a Venn diagram, and a quadrant chart reject
+  the word spelled with a `\` or with an entity in their styles, so that no
+  spelling stands there. 10.9.8 rejects the `classDef` of a class diagram, and
+  draws the `style` of a class diagram the same.
+
+  [fixture: agentflow/containers/escaped-classdef-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/escaped-style-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/escaped-linkstyle-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/escaped-default-linkstyle-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/entity-classdef-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/entity-style-flow-title-runs-collapsed]
+  [fixture: er/attribute-spacing/entity-classdef-type-runs-collapsed] [fixture:
+  er/attribute-spacing/entity-style-type-runs-collapsed] [fixture:
+  er/whitespace-between-tokens/entity-classdef-runs-collapsed] [fixture:
+  er/whitespace-between-tokens/entity-style-runs-collapsed] [fixture:
+  treemap/names/escaped-classdef-runs-collapsed] [fixture:
+  treemap/names/entity-classdef-runs-collapsed] [fixture:
+  flowchart/accessibility-lines/escaped-style-runs-collapsed] [fixture:
+  flowchart/accessibility-lines/entity-style-runs-collapsed] [fixture:
+  flowchart/accessibility-lines/entity-classdef-runs-collapsed] [fixture:
+  flowchart/accessibility-lines/escaped-width-classdef-runs-collapsed] [fixture:
+  flowchart/accessibility-lines/escaped-width-linkstyle-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-style-runs-collapsed] [fixture:
+  agentflow/accessibility/entity-style-runs-collapsed] [fixture:
+  agentflow/accessibility/entity-classdef-runs-collapsed] [fixture:
+  agentflow/accessibility/escaped-linkstyle-runs-collapsed] [fixture:
+  agentflow/accessibility/escaped-default-linkstyle-runs-collapsed] [fixture:
+  class/whitespace-between-tokens/escaped-width-style-runs-collapsed] [fixture:
+  class/whitespace-between-tokens/entity-classdef-runs-collapsed] [fixture:
+  class/whitespace-between-tokens/entity-style-runs-collapsed] [corpus fixture:
+  flowchart/db-white-space-entity-second-classdef] [corpus fixture:
+  flowchart/db-white-space-entity-second-style] [corpus fixture:
+  flowchart/gram-white-space-entity-classdef] [corpus fixture:
+  flowchart/gram-white-space-entity-default-linkstyle] [corpus fixture:
+  flowchart/gram-white-space-entity-linkstyle] [corpus fixture:
+  flowchart/gram-white-space-entity-style] [corpus fixture:
+  agentflow/db-white-space-entity-second-classdef] [corpus fixture:
+  agentflow/db-white-space-entity-second-style] [corpus fixture:
+  agentflow/gram-white-space-entity-classdef] [corpus fixture:
+  agentflow/gram-white-space-entity-default-linkstyle] [corpus fixture:
+  agentflow/gram-white-space-entity-linkstyle] [corpus fixture:
+  agentflow/gram-white-space-entity-style] [corpus fixture:
+  er/gram-white-space-backslash-classdef] [corpus fixture:
+  er/gram-white-space-backslash-style] [corpus fixture:
+  requirement/db-white-space-entity-second-classdef] [corpus fixture:
+  requirement/db-white-space-entity-second-style] [corpus fixture:
+  requirement/gram-white-space-backslash-classdef] [corpus fixture:
+  requirement/gram-white-space-backslash-style] [corpus fixture:
+  requirement/gram-white-space-entity-classdef] [corpus fixture:
+  requirement/gram-white-space-entity-style] [corpus fixture:
+  usecase/gram-white-space-backslash-classdef] [corpus fixture:
+  usecase/gram-white-space-backslash-style] [corpus fixture:
+  usecase/gram-white-space-entity-classdef] [corpus fixture:
+  usecase/gram-white-space-entity-style] [corpus fixture:
+  quadrant/db-white-space-classdef] [corpus fixture:
+  quadrant/gram-white-space-backslash-classdef] [corpus fixture:
+  quadrant/gram-white-space-entity-classdef] [corpus fixture:
+  venn/gram-grid-backslash-style-key] [corpus fixture:
+  venn/gram-grid-entity-style-key] [corpus fixture:
+  venn/gram-white-space-backslash-style] [corpus fixture:
+  venn/gram-white-space-entity-style]
+
+  A `\` or an entity in a label or in a comment does not count as a style:
+  mermaid.js reads no statement in a comment, and a label is no style.
+
+  [fixture: block/shapes/label-backslash-runs-collapsed] [fixture:
+  block/shapes/label-spelled-with-backslash-runs-collapsed] [fixture:
+  block/shapes/label-spelled-with-entity-runs-collapsed] [fixture:
+  block/shapes/entity-in-label-runs-collapsed] [fixture:
+  block/shapes/entity-in-label-with-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-classdef-in-label-runs-collapsed] [fixture:
+  block/shapes/entity-in-comment-with-classdef-runs-collapsed] [fixture:
+  block/shapes/escaped-classdef-in-comment-runs-collapsed]
 
 - The labels that mermaid.js draws as HTML: the nodes and the edges of a
   flowchart and an agentflow diagram, the descriptions, transitions, and notes
@@ -3753,60 +4465,149 @@ These stay as written:
   [fixture: state/aliases/second-description-inner-run-kept] [fixture:
   state/descriptions-and-labels/several-descriptions-runs-kept]
 
-- The title of a subgraph of a flowchart, and of a `flow` of an agentflow
-  diagram, that mermaid.js draws with the width of the subgraph, which wraps it:
-  the title is a markdown string
+- The attribute names, method names, and parameters of class members, and the
+  values of requirement and element fields. Some versions that count draw their
+  runs once the text wraps, so they keep the runs at any length: the formatter
+  does not know the width at which they wrap. Class members draw the runs in
+  long texts in 11.7.0 and 11.17.2 with no setting, and in 10.9.8, 11.7.0, and
+  11.17.2 with `flowchart.htmlLabels: false`; 10.9.8 also draws them in short
+  texts with that setting. Requirement and element field values draw the runs in
+  long texts in 10.9.8, 11.7.0, and 11.17.2 both with no setting and with
+  `flowchart.htmlLabels: false`. In a value in quotes, these three draw a run at
+  its start too, and 11.7.0 and 11.17.2 one at its end. The whitespace after the
+  visibility mark of a member is printed as one space: no version that counts
+  draws the run after the mark of a method, and the one after the mark of an
+  attribute only 10.9.8 with `flowchart.htmlLabels: false`, so a diagram that
+  can name `htmlLabels` as defined below keeps that one.
+
+  [fixture: class/member-lines/long-attribute-runs-kept] [fixture:
+  class/member-lines/long-method-runs-kept] [fixture:
+  requirement/fields/long-text-runs-kept] [fixture:
+  requirement/fields/long-element-type-runs-kept] [fixture:
+  requirement/fields/string-value-end-runs-kept] [fixture:
+  class/member-lines/visibility-tab-kept] [fixture:
+  class/member-lines/html-labels-mark-run-attribute-kept] [fixture:
+  class/member-lines/name-tabs-kept] [fixture:
+  requirement/fields/string-value-end-tabs-kept] [fixture:
+  class/member-lines/html-labels-mixed-mark-gap-kept] [fixture:
+  class/member-lines/html-labels-comment-mark-gap-kept] [fixture:
+  class/member-lines/uppercase-html-labels-mark-gap-collapsed] [fixture:
+  class/member-lines/escaped-html-labels-mark-gap-kept]
+
+- The runs between the words of the titles of flowchart subgraphs, including a
+  name that becomes the title. Some versions that count draw them once the title
+  wraps, so they stay at any length. For a subgraph with a member, 11.7.0 draws
+  them in a long title with no setting; 10.9.8 draws them in short and long
+  titles with `flowchart.htmlLabels: false`, also with its ELK renderer. For an
+  empty subgraph, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them in a long title
+  with no setting and the dagre layout. A run at an end of a title, which every
+  version that counts draws the same as one space, also with that setting, is
+  printed as one space; a markdown title, the title of a subgraph with a data
+  block, and every title of a diagram that names `swimlane`, also with an escape
+  in a setting (`swim\u006cane`), or whose frontmatter or directives declare
+  [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same), stay
+  as written. The `classDef`, `style`, `linkStyle`, and `linkStyle default` of
+  the flowchart reach no title, whatever they spell: the figure was the same
+  with a run at an end of a title and with one space.
+
+  [fixture: flowchart/subgraph-header/long-title-with-member-runs-kept]
+  [fixture: flowchart/subgraph-header/long-empty-title-runs-kept] [fixture:
+  flowchart/whitespace-between-tokens/subgraph-name-runs-kept] [fixture:
+  flowchart/whitespace-between-tokens/subgraph-quoted-name-runs-kept] [fixture:
+  flowchart/subgraph-header/title-end-runs-collapsed] [fixture:
+  flowchart/subgraph-header/name-trailing-run-collapsed] [fixture:
+  flowchart/subgraph-header/markdown-title-runs-kept] [fixture:
+  flowchart/subgraph-header/collapsed-title-runs-kept] [fixture:
+  flowchart/subgraph-header/swimlane-title-runs-kept] [fixture:
+  flowchart/subgraph-header/layout-swimlane-title-runs-kept] [fixture:
+  flowchart/subgraph-header/collapsed-quoted-name-title-runs-kept] [fixture:
+  flowchart/subgraph-header/collapsed-markdown-name-title-runs-kept] [fixture:
+  flowchart/subgraph-header/collapsed-spaced-name-title-runs-kept] [fixture:
+  flowchart/subgraph-header/collapsed-generated-id-title-runs-kept] [fixture:
+  flowchart/subgraph-header/long-markdown-title-runs-kept] [fixture:
+  flowchart/subgraph-header/markdown-title-end-runs-kept] [fixture:
+  flowchart/subgraph-header/data-block-title-end-runs-kept] [fixture:
+  flowchart/subgraph-header/swimlane-title-end-runs-kept] [fixture:
+  flowchart/subgraph-header/white-space-classdef-title-end-runs-collapsed]
+  [fixture:
+  flowchart/subgraph-header/white-space-style-title-end-runs-collapsed]
+  [fixture:
+  flowchart/subgraph-header/white-space-linkstyle-title-end-runs-collapsed]
+  [fixture:
+  flowchart/subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
+
+- The runs between the words of the shape labels of a block diagram that can
+  name `htmlLabels`. A diagram can name `htmlLabels` when its text holds the key
+  anywhere, in this case only, which is the one mermaid.js reads, or when its
+  frontmatter or a directive writes it with an escape of a string
+  (`"html\u004cabels"`), read as defined above. With
+  `flowchart.htmlLabels: false`, 10.9.8 and 11.7.0 draw them in short and long
+  labels, also inside a composite block. The setting was drawn in
+  `%%{init: ...}%%`, in `%%{initialize: ...}%%`, and in the frontmatter
+  `config:`; the top-level `htmlLabels: false` changed no result. A run at an
+  end of such a label stays as written in a diagram whose frontmatter or
+  directives declare
+  [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same), and in
+  the label of a shape that a `classDef` or a `style` reaches. Otherwise it is
+  printed as one space: none of the versions that count draws the run there.
+
+  [fixture: block/shapes/html-labels-label-tabs] [fixture:
+  block/shapes/html-labels-long-label-runs-kept] [fixture:
+  block/shapes/html-labels-composite-label-runs-kept] [fixture:
+  block/shapes/html-labels-initialize-runs-kept] [fixture:
+  block/shapes/html-labels-comment-runs-kept] [fixture:
+  block/shapes/escaped-html-labels-directive-runs-kept] [fixture:
+  block/shapes/escaped-html-labels-frontmatter-runs-kept] [fixture:
+  block/shapes/uppercase-html-labels-runs-collapsed]
+
+  A setting outside the diagram text is not read.
+
+  [fixture: block/shapes/html-labels-directive-runs-kept] [fixture:
+  block/shapes/html-labels-frontmatter-runs-kept] [fixture:
+  block/shapes/html-labels-label-end-runs-collapsed]
+
+- The title of a `flow` of an agentflow diagram that mermaid.js draws with the
+  width of the flow, which wraps it: the title is a markdown string
   ([`rect`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters.js#L40-L50)
   and
   [`createContainerGroup`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters.js#L555-L564)
   pass a markdown title to `createText` with the width, and any other title to
   [`createLabel`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/createLabel.js#L38-L50),
-  which passes none); the subgraph has a data block (`S@{ view: collapsed }`
-  draws it as a collapsed group, whose title
+  which passes none); the flow has a data block (`S@{ view: collapsed }` draws
+  it as a collapsed group, whose title
   [`labelHelper`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/shapes/util.ts#L89-L104)
   passes to `createText` with a width;
-  [`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/flowchart/flowDb.ts#L1288-L1301)
-  of a flowchart and
   [`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1794-L1815)
-  of an agentflow diagram choose it); or the diagram draws lanes (the header
-  `swimlane-beta`, or the setting `layout: swimlane`, which can stand in the
-  frontmatter and in a directive, and which
+  chooses it); or the diagram draws lanes (the setting `layout: swimlane`, which
+  can stand in the frontmatter and in a directive, also written with an escape
+  (`swim\u006cane`), and which
   [sets the shape of every group to a lane](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/swimlanes/helpers.ts#L174),
   drawn by
   [`swimlane`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters/swimlane.js#L50-L55)
-  with the width). A title with runs was drawn with and without them in each of
-  the cases, and the pixels differed in each. A long markdown title, as the name
-  of a subgraph or in the brackets after its id, was drawn otherwise with a run
-  by 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
-  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  A title of any other kind was drawn the same in nine cases of an ordinary
-  subgraph (a long title, a small `wrappingWidth`, `htmlLabels: false`,
-  `layout: elk`, `look: neo`, nested subgraphs, edges, the keyword `graph`) and
-  in an agentflow `flow`, so it is printed with one space. A data block is not
-  read for its keys: any block written for the id of the subgraph keeps its
-  title (the id of a subgraph or a flow named by a string is the text between
-  the quotes, without the whitespace at its ends, and for a markdown string the
-  text between its backquotes: `subgraph "S"` and `subgraph " S "` have the id
-  `S`), and so does a block written for an id like `subGraph0`, which mermaid.js
-  gives to a subgraph whose name holds whitespace; a diagram that names
-  `swimlane` anywhere keeps every title. A setting of the host of mermaid.js,
-  outside the text, is not read.
+  with the width). A long title of each of these three kinds was drawn otherwise
+  with a run than with one space by 12.0.0 and 12.3.0. A title of any other kind
+  was drawn the same with and without the runs, short and long, with no setting
+  and with `flowchart.htmlLabels: false`, so it is printed with one space,
+  except in a diagram whose frontmatter or directives declare
+  [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) and for
+  a flow that a `classDef` or a `style` reaches, where it stays as written.
 
-  [fixture: flowchart/subgraph-header/markdown-title-runs-kept] [fixture:
-  flowchart/subgraph-header/collapsed-title-runs-kept] [fixture:
-  flowchart/subgraph-header/swimlane-title-runs-kept] [fixture:
-  flowchart/subgraph-header/layout-swimlane-title-runs-kept] [fixture:
-  agentflow/containers/flow-title-runs-collapsed] [fixture:
+  [fixture: agentflow/containers/escaped-swimlane-title-runs-kept]
+
+  A data block is not read for its keys: any block written for the id of the
+  flow keeps its title. The id of a flow named by a string is the text between
+  the quotes, without the whitespace at its ends, and for a markdown string the
+  text between its backquotes. A block written for a generated id like
+  `subGraph0` also keeps the title, and a diagram that names `swimlane`
+  anywhere, also with an escape in a setting, keeps every title. A setting of
+  the host of mermaid.js, outside the text, is not read.
+
+  [fixture: agentflow/containers/flow-title-runs-collapsed] [fixture:
   agentflow/containers/flow-title-collapsed-runs-kept] [fixture:
-  flowchart/subgraph-header/collapsed-quoted-name-title-runs-kept] [fixture:
-  flowchart/subgraph-header/collapsed-markdown-name-title-runs-kept] [fixture:
-  flowchart/subgraph-header/collapsed-spaced-name-title-runs-kept] [fixture:
-  flowchart/subgraph-header/collapsed-generated-id-title-runs-kept] [fixture:
   agentflow/containers/flow-quoted-name-title-collapsed-runs-kept] [fixture:
   agentflow/containers/flow-spaced-quoted-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-markdown-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-two-part-name-title-collapsed-runs-kept]
-  [fixture: flowchart/subgraph-header/long-markdown-title-runs-kept]
 
 - The `accTitle`. mermaid.js puts it into the `title` element of the SVG, which
   the browser shows as a tooltip when the pointer rests on the figure, and
@@ -3857,13 +4658,13 @@ in the card row of a [kanban](./kanban.md#comments).
 | a note                                                                                                     | sequence                                                                                                                                                                                                                                                                                                                                                                              | `Note over A: A  b  %% c`                                               | `Note over A: A b %% c`                                           |
 | the label of a `loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`, `option`, `break`, `rect`, or `box` | sequence                                                                                                                                                                                                                                                                                                                                                                              | `loop A  b  %% c`                                                       | `loop A b %% c`                                                   |
 | the name after `as`                                                                                        | sequence                                                                                                                                                                                                                                                                                                                                                                              | `participant A as A  b  %% c`                                           | `participant A as A b %% c`                                       |
-| the `text` field                                                                                           | requirement                                                                                                                                                                                                                                                                                                                                                                           | `text: A  b  %% c`                                                      | `text: A b %% c`                                                  |
-| the `type:` and `docRef:` fields                                                                           | requirement                                                                                                                                                                                                                                                                                                                                                                           | `type: A  b  %% c`, `docRef: A  b  %% c`                                | `type: A b %% c`, `docRef: A b %% c`                              |
+| the `text` field                                                                                           | requirement                                                                                                                                                                                                                                                                                                                                                                           | `text: A  b  %% c`                                                      | `text: A  b  %% c`                                                |
+| the `type:` and `docRef:` fields                                                                           | requirement                                                                                                                                                                                                                                                                                                                                                                           | `type: A  b  %% c`, `docRef: A  b  %% c`                                | `type: A  b  %% c`, `docRef: A  b  %% c`                          |
 | a link text                                                                                                | Wardley map                                                                                                                                                                                                                                                                                                                                                                           | `A -> B; A  b  %% c`                                                    | `A -> B; A b %% c`                                                |
 | a `title`                                                                                                  | block diagram                                                                                                                                                                                                                                                                                                                                                                         | `title A  b  %% c`                                                      | `title A b %% c`                                                  |
 | a quadrant label, an axis label                                                                            | quadrant                                                                                                                                                                                                                                                                                                                                                                              | `quadrant-1 A  b  %% c`, `x-axis A  b  %% c`, `x-axis L --> A  b  %% c` | `quadrant-1 A b %% c`, `x-axis A b %% c`, `x-axis L --> A b %% c` |
-| a member                                                                                                   | class                                                                                                                                                                                                                                                                                                                                                                                 | `+x  y  %% c`                                                           | `+x y %% c`                                                       |
-| the title of a subgraph                                                                                    | flowchart                                                                                                                                                                                                                                                                                                                                                                             | `subgraph A  b  %% c`                                                   | `subgraph A b %% c`                                               |
+| a member                                                                                                   | class                                                                                                                                                                                                                                                                                                                                                                                 | `+x  y  %% c`                                                           | `+x  y  %% c`                                                     |
+| the title of a subgraph                                                                                    | flowchart                                                                                                                                                                                                                                                                                                                                                                             | `subgraph A  b  %% c`                                                   | `subgraph A  b  %% c`                                             |
 | a literal                                                                                                  | ishikawa                                                                                                                                                                                                                                                                                                                                                                              | `A  b  %% c`                                                            | `A b %% c`                                                        |
 | a node                                                                                                     | mindmap, treeView                                                                                                                                                                                                                                                                                                                                                                     | `A  b  %% c`                                                            | as written                                                        |
 | a card                                                                                                     | kanban                                                                                                                                                                                                                                                                                                                                                                                | `A  b  %% c`                                                            | as written                                                        |
@@ -3963,23 +4764,24 @@ vertical tab, and a form feed after a directive at the start of the label of a
 quadrant, of an axis, or of the right end of an axis of a quadrant chart, and
 formatting reports a syntax error there.
 
-| Texts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b` | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b` | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | ------------- | ---------------------- | -------------------- | ----------------------- | ------------------------ |
-| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, and an info diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | as written             | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| the `title` of a Wardley map and a railroad diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | as written             | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%% A b`  |
-| the `title` of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | as written              | `%%{init: {a;b}}%%A b`   |
-| the `title` of a Gantt chart, a user journey, and a timeline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%%A b`  | –                      | `%%{x}%%%%{y}%%A b`  | as written              | `%%{init: {a;b}}%%A b`   |
-| the `title` of a sequence diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | as written          | as written          | as written    | `%%{x}%%%%{y}%%A  b`   | as written           | as written              | `%%{init: {a;b}}%%A  b`  |
-| the `title` of a Venn diagram and a C4 diagram; the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, an ishikawa diagram, and a use case diagram; the link text of a Wardley map; the text of a mindmap node                                                                                                                                                                                                                                                | as written     | as written      | as written      | as written          | as written          | as written    | as written             | as written           | as written              | as written               |
-| the text of a literal of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`  | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| the text of a card of a kanban board                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | as written     | as written      | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | as written    | as written             | as written           | as written              | as written               |
-| the text of a node of a treeView                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | as written     | as written      | `%%{x}%% A  b`  | as written          | as written          | as written    | as written             | as written           | as written              | as written               |
-| the `title` of a block diagram; the `accDescr:` line of a flowchart, a class diagram, an ER diagram, a Gantt chart, a user journey, a timeline, a sequence diagram, a requirement diagram, a quadrant chart, an XY chart, a C4 diagram, and an agentflow diagram; a message, a note, the label of a `loop`, an `alt` and an `else`, an `opt`, a `par` and an `and`, a `critical` and an `option`, a `break`, a `rect`, and a `box`, and the name after `as` of a participant of a sequence diagram; the `text:`, `type:`, and `docRef:` fields of a requirement diagram; the title of a subgraph of a flowchart | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| the `accDescr:` line of a state diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | as written          | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%%A b`   | `%%{x}%%A b`    | rejected        | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | as written              | `%%{init: {a;b}}%%A b`   |
-| a member in the body of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%% +x y` | `%%{x}%% +x y`  | `%%{x}%% +x y`  | `%%{x}%% +x y`      | `%%{x}%% +x y`      | `%%{x}%%+x y` | `%%{x}%% %%{y}%% +x y` | `%%{x}%%%%{y}%%+x y` | `%%{init: {\n}}%% +x y` | as written               |
-| a member line of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%%+x y`  | `%%{x}%%+x y`   | `%%{x}%%+x y`   | `%%{x}%%+x y`       | `%%{x}%%\u2028+x y` | `%%{x}%%+x y` | `%%{x}%%%%{y}%%+x y`   | `%%{x}%%%%{y}%%+x y` | `%%{init: {\n}}%%+x y`  | `%%{init: {a;b}}%%+x  y` |
-| the label of a relation of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | as written          | as written    | `%%{x}%%%%{y}%%A  b`   | as written           | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
+| Texts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%% A  b`  | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b`  | `%%{x}%%A  b`  | `%%{x}%% %%{y}%% A  b`  | `%%{x}%%%%{y}%%A  b`  | `%%{init: {\n}}%% A  b`  | `%%{init: {a;b}}%% A  b` |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------- | --------------- | ------------------- | -------------------- | -------------- | ----------------------- | --------------------- | ------------------------ | ------------------------ |
+| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, and an info diagram                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | as written              | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
+| the `title` of a Wardley map and a railroad diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | as written              | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%% A b`  |
+| the `title` of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | as written               | `%%{init: {a;b}}%%A b`   |
+| the `title` of a Gantt chart, a user journey, and a timeline                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%\u00a0A b`  | as written           | `%%{x}%%A b`   | –                       | `%%{x}%%%%{y}%%A b`   | as written               | `%%{init: {a;b}}%%A b`   |
+| the `title` of a sequence diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | as written          | as written           | as written     | `%%{x}%%%%{y}%%A  b`    | as written            | as written               | `%%{init: {a;b}}%%A  b`  |
+| the `title` of a Venn diagram and a C4 diagram; the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, a railroad diagram, an ishikawa diagram, and a use case diagram; the link text of a Wardley map; the text of a mindmap node                                                                                                                                   | as written      | as written      | as written      | as written          | as written           | as written     | as written              | as written            | as written               | as written               |
+| the text of a literal of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`   | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`        | `%%{x}%%A b`   | `%%{x}%% %%{y}%% A b`   | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%% A b`   | `%%{init: {a;b}}%% A b`  |
+| the text of a card of a kanban board                                                                                                                                                                                                                                                                                                                                                                                                                                                               | as written      | as written      | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`       | as written     | as written              | as written            | as written               | as written               |
+| the text of a node of a treeView                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | as written      | as written      | `%%{x}%% A  b`  | as written          | as written           | as written     | as written              | as written            | as written               | as written               |
+| the `title` of a block diagram; the `accDescr:` line of a flowchart, a class diagram, an ER diagram, a Gantt chart, a user journey, a timeline, a sequence diagram, a requirement diagram, a quadrant chart, an XY chart, a C4 diagram, and an agentflow diagram; a message, a note, the label of a `loop`, an `alt` and an `else`, an `opt`, a `par` and an `and`, a `critical` and an `option`, a `break`, a `rect`, and a `box`, and the name after `as` of a participant of a sequence diagram | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
+| the `text:`, `type:`, and `docRef:` fields of a requirement diagram; the title of a subgraph of a flowchart                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | `%%{x}%%\u2028A  b`  | `%%{x}%%A  b`  | `%%{x}%%%%{y}%%A  b`    | `%%{x}%%%%{y}%%A  b`  | `%%{init: {\n}}%%A  b`   | `%%{init: {a;b}}%%A  b`  |
+| the `accDescr:` line of a state diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | as written           | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
+| the label of a quadrant, of an axis, and of the right end of an axis of a quadrant chart                                                                                                                                                                                                                                                                                                                                                                                                           | `%%{x}%%A b`    | `%%{x}%%A b`    | rejected        | `%%{x}%%\u00a0A b`  | as written           | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | as written               | `%%{init: {a;b}}%%A b`   |
+| a member in the body of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`      | `%%{x}%%+x  y` | `%%{x}%% %%{y}%% +x  y` | `%%{x}%%%%{y}%%+x  y` | `%%{init: {\n}}%% +x  y` | as written               |
+| a member line of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%%+x  y`  | `%%{x}%%+x  y`  | `%%{x}%%+x  y`  | `%%{x}%%+x  y`      | `%%{x}%%\u2028+x  y` | `%%{x}%%+x  y` | `%%{x}%%%%{y}%%+x  y`   | `%%{x}%%%%{y}%%+x  y` | `%%{init: {\n}}%%+x  y`  | `%%{init: {a;b}}%%+x  y` |
+| the label of a relation of a class diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | as written           | as written     | `%%{x}%%%%{y}%%A  b`    | as written            | `%%{init: {\n}}%%A  b`   | `%%{init: {a;b}}%%A  b`  |
 
 [test: runs after a directive at the start of the text of a pie chart] [test:
 runs after a directive at the start of the text of a radar chart] [test: runs
@@ -4667,15 +5469,14 @@ between a block comment and what it stands before: it prints `f( /* c */ a )` as
 `f(/* c */ a);`. So the spaces and tabs that were written after the directive
 are printed as one space, also after the last of two directives with a space
 between them and after a directive that holds a line break: `%%{x}%%`, two
-spaces, and `+x  y` is printed `%%{x}%% +x y`; `%%{x}%% %%{y}%% +x  y` is
-printed `%%{x}%% %%{y}%% +x y`; and `%%{init: {`, a line break, and `}}%% +x  y`
-is printed with `}}%% +x y` on its second line. mermaid.js takes the directive
-out before it reads the line, and the whitespace at the start of the line of a
-member is no part of the member, so it reads the same member with one space
-after the directive, with several, and with none: the Db of 12.3.0 has the same
-member, but for the run of spaces inside it, which the formatter prints as one
-space, and 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the same figure from
-the three.
+spaces, and `+x  y` is printed `%%{x}%% +x  y`; `%%{x}%% %%{y}%% +x  y` is
+printed `%%{x}%% %%{y}%% +x  y`; and `%%{init: {`, a line break, and
+`}}%% +x  y` is printed with `}}%% +x  y` on its second line. mermaid.js takes
+the directive out before it reads the line, and the whitespace at the start of
+the line of a member is no part of the member, so it reads the same member with
+one space after the directive, with several, and with none: the Db of 12.3.0 has
+the same member, including the run of spaces inside it, and 10.9.8, 11.7.0,
+11.17.2, 12.0.0, and 12.3.0 draw the same figure from the three.
 
 [test: two spaces after a directive at the start of a member of a class diagram]
 [test: a tab after a directive at the start of a member of a class diagram]
@@ -4740,28 +5541,35 @@ rejects the printed text too, but for a run of spaces in the label of a `loop`,
 draws the printed text, so it does not count for this form (see
 [The versions of mermaid.js that count](./printed-form.md#the-versions-of-mermaidjs-that-count)).
 
-mermaid.js keeps the runs in the Db. The renderers put these texts into `text`
-elements of the SVG, whose whitespace the browser collapses
+mermaid.js keeps the runs in the Db. The renderers put the collapsed texts into
+`text` elements of the SVG, whose whitespace the browser collapses
 ([`drawText`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/svgDraw.js#L259-L303)
 is one of them), and the `accDescr` into a `desc` element, whose runs the
-accessible description also collapses. Both texts of each case were drawn with
-mermaid.js 12.3.0 in Chromium, once as written and once with about 140
-characters after the run to see the wrap, and the pixels were the same, and so
-was the SVG without the generated ids, the curves drawn at random, and the
-whitespace in text nodes. The accessible description that a `desc` gives was the
-same for both texts in the accessibility tree of Chromium. The SVG differs in
-the text of one attribute only for the class list of a block diagram and a
-requirement diagram (`class="node c   d"`) and for the arguments of a color of a
-sequence diagram (`fill="rgb(1,   2, 3)"`): the browser reads the `class`
-attribute as words, except for a selector of the CSS of the diagram that
-compares the whole value (see
-[Class texts that CSS can read](#class-texts-that-css-can-read)), and ignores
-whitespace in the arguments of a CSS color, like the whitespace around a CSS
-declaration, which AGENTS.md does not compare. The two texts of `class A c   d`
-and `class A c d`, and of `class   A , B   c1` and `class A , B c1`, were also
-drawn with 10.9.8, 11.7.0, 11.17.2, and 12.0.0, which count for a block diagram
-together with 12.3.0: in each of the five versions the SVG was the same except
-for the whitespace of the `class` attribute.
+accessible description also collapses. Each collapsed text that mermaid.js draws
+as characters was drawn both ways, short and long, in every version that counts
+for its diagram type: with no setting, with `htmlLabels: false`, and with
+`flowchart.htmlLabels: false`; the long text also with both keys `true`; and the
+texts of a sequence diagram and a C4 diagram also with `textPlacement` `fo` and
+`old` and with wrapping on (`wrap`, `sequence.wrap`, `c4.wrap`, and the `wrap:`
+prefix). The pixels were the same, and so was the SVG without the generated ids
+and the whitespace in text nodes. The one exception is 10.9.8, which stops with
+an error on the written text and draws the printed one for the labels of the
+blocks and sections of a sequence diagram, for its other texts with wrapping on,
+and for the texts of a C4 diagram with `wrap`; it does not count for these
+forms. The accessible description that a `desc` gives was the same for both
+texts in the accessibility tree of Chromium. The SVG differs in the text of one
+attribute only for the class list of a block diagram and a requirement diagram
+(`class="node c   d"`) and for the arguments of a color of a sequence diagram
+(`fill="rgb(1,   2, 3)"`): the browser reads the `class` attribute as words,
+except for a selector of the CSS of the diagram that compares the whole value
+(see [Class texts that CSS can read](#class-texts-that-css-can-read)), and
+ignores whitespace in the arguments of a CSS color, like the whitespace around a
+CSS declaration, which AGENTS.md does not compare. The two texts of
+`class A c   d` and `class A c d`, and of `class   A , B   c1` and
+`class A , B c1`, were also drawn with 10.9.8, 11.7.0, 11.17.2, and 12.0.0,
+which count for a block diagram together with 12.3.0: in each of the five
+versions the SVG was the same except for the whitespace of the `class`
+attribute.
 
 [fixture: block/styles/class-name-runs-collapsed] [fixture:
 requirement/class-lists/classes-with-spaces] [fixture:
@@ -4773,10 +5581,19 @@ of the written text (`textRunDbForFormattingComparison` in
 diagram type, which differs from the written one only by the runs, takes the
 written text, and so does a text that also lost the whitespace at its ends (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
-The names that other statements refer to are not in the lists, so a difference
-in one of them fails. When the pinned mermaid.js is updated, draw both texts of
-each kind again, with a short text and a long one, and compare the SVG and the
-pixels before the exception stays.
+The lists contain the places whose runs are all collapsed, and at these a text
+that lost only the runs at its ends is restored too. Class members, requirement
+and element field values, flowchart subgraph titles, and the names that other
+statements refer to are not in them, so a change of a run between their words
+fails; the Db of 12.3.0 holds none of the runs at the ends that the formatter
+changes in a class member or a subgraph title. The block-label place remains in
+the list because its runs are collapsed unless the diagram can name
+`htmlLabels`, declares `white-space` in its frontmatter or directives, or has a
+`classDef` or a `style` that reaches the label, as defined above; exact-output
+fixtures check that a diagram that does keeps the runs between the words. When
+the pinned mermaid.js is updated, draw both texts of each kind again, with a
+short text and a long one, and compare the SVG and the pixels before the
+exception stays.
 
 ## Call arguments that are drawn the same
 
@@ -7241,20 +8058,34 @@ read by a version that reads the text as it is written (see
 Where the printer writes the runs of spaces and tabs of a text as one space (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 the text is judged as it is then written, so that a second formatting reads what
-the first one wrote: `text: "a b"` of a requirement diagram with a tab between
-the letters is printed `text: a b`, and so are `quadrant-2 "c d"` of a quadrant
-chart and `service s(server)["a b"]` of an architecture diagram. A text that
-stays as written, such as one in a diagram that holds `white-space`, is judged
+the first one wrote: `quadrant-2 "c d"` of a quadrant chart with a tab between
+the letters is printed `quadrant-2 c d`, and `service s(server)["a b"]` of an
+architecture diagram is printed `service s(server)[a b]`. A requirement field
+value, and the title of a flowchart subgraph that keeps the runs between its
+words, are judged with each run read as one space, and are printed with their
+runs: the versions that count draw them the same with and without quotes, with
+spaces or tabs, in short and long texts, with and without
+`flowchart.htmlLabels: false`. So `text: "a b"` of a requirement diagram with a
+tab between the letters is printed `text: a b` with the tab. A text in a diagram
+whose frontmatter or directives declare
+[`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) is judged
 as it is written, and keeps its quotes when it has a tab and no pair of marks,
 such as brackets, stands round it (see
 [A spelling](./printed-form.md#3-a-spelling), which gives the reason).
 
-[fixture: requirement/fields/string-values-tabs-collapsed] [fixture:
+[fixture: requirement/fields/string-values-tabs-kept] [fixture:
 requirement/fields/string-values-tabs-kept-with-white-space] [fixture:
 quadrant/quotes/strings-runs-collapsed] [fixture:
 quadrant/quotes/strings-tabs-kept-with-white-space] [fixture:
 flowchart/quotes/subgraph-names-tabs-kept-with-white-space] [fixture:
-architecture/quotes/labels-with-runs-without-quotes]
+architecture/quotes/labels-with-runs-without-quotes] [fixture:
+flowchart/quotes/subgraph-names-with-runs-without-quotes] [fixture:
+flowchart/quotes/subgraph-names-with-runs-in-swimlane-kept] [fixture:
+flowchart/quotes/subgraph-names-with-runs-and-data-block-kept] [fixture:
+requirement/fields/string-value-tabs-escaped-white-space-kept] [fixture:
+flowchart/quotes/bracketed-title-tab-quotes-dropped] [fixture:
+flowchart/quotes/bracketed-title-tab-white-space-quotes-kept] [fixture:
+flowchart/quotes/bracketed-title-tab-data-block-quotes-kept]
 
 A string that a `#` or a `%` follows keeps its quotes in every diagram type,
 where what follows is the first character after the spaces, tabs, and directives
@@ -8484,9 +9315,9 @@ type, which are values that follow one another, as Prettier prints
 text, line separators or semicolon protection keep their source.
 
 [fixture: class/member-lines/method-padding] [fixture:
-class/member-lines/method-values-and-classifiers-runs-collapsed] [fixture:
+class/member-lines/method-values-and-classifiers-runs-kept] [fixture:
 class/member-lines/method-trivia-and-semicolon-kept] [fixture:
-class/member-lines/runs-collapsed] [fixture: class/generic-types/kept]
+class/member-lines/runs-kept] [fixture: class/generic-types/kept]
 
 A label of only whitespace keeps the whitespace after its `:`, at the end of its
 line, since every version that counts rejects `A --> B :` and `A :` with nothing
@@ -9196,8 +10027,9 @@ them as they are written. See [Names](./requirement.md#names),
 - The whitespace inside an unquoted name. The Db keeps it, and it is drawn:
   `requirement spaced  name` with two spaces is not the same requirement as the
   one with one space. The whitespace at the ends of a name, a value, or a class
-  is dropped, and a run inside a value, a class, or a string is printed as one
-  space (see
+  is dropped. A run inside a field value stays, since some versions that count
+  draw it once the text wraps; a run inside a class list is printed as one space
+  (see
   [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
   A requirement field's colon has one following space under
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which also removes
@@ -9205,11 +10037,10 @@ them as they are written. See [Names](./requirement.md#names),
   gap has one space, as
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for values
   that follow one another (Prettier prints `margin: 1px    2px;` in CSS as
-  `margin: 1px 2px;`). Runs between words of a value, a class, or a string
-  become one space.
+  `margin: 1px 2px;`). Runs between words of a class list become one space.
 
   [fixture: requirement/names/inner-whitespace-kept] [fixture:
-  requirement/fields/value-inner-runs-collapsed] [fixture:
+  requirement/fields/value-inner-runs-kept] [fixture:
   requirement/class-lists/classes-with-spaces]
 
 - A `#` or a `%` after an unquoted name or value. Moving `#c` in `id: 1 #c` to a

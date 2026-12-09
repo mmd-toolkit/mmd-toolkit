@@ -251,6 +251,14 @@ ELK の配置のパッケージのどのリリースも、
 | [state](./state.ja.md#行区切り文字)                                                                                                   | `state a b`、U+2028、`{`                                                                                                                 | `state a b {`                                                             | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                             | [test: U+2028 before the brace of a composite statement]                                                                                                                              |
 | [state](./state.ja.md#説明とラベル)                                                                                                   | 折り返すほど長い説明か遷移のラベルの中の空白 2 つ                                                                                        | 空白 1 つ                                                                 | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が隙間を広く描く。12.3.0 は Db の states と transitions も変える                         | [fixture: state/descriptions-and-labels/long-text-kept]                                                                                                                               |
 | [state](./state.ja.md#ノート)                                                                                                         | 折り返すほど長いノートの本文の中の空白 2 つ                                                                                              | 空白 1 つ                                                                 | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が隙間を広く描く。12.3.0 は Db の notes も変える                                         | [fixture: state/notes/long-text-kept]                                                                                                                                                 |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 折り返す長さの属性名の空白 2 つ                                                                                                          | 空白 1 つ                                                                 | なし                                                  | 11.7.0 と 11.17.2 が設定なしで連なりを描き、10.9.8 も `flowchart.htmlLabels: false` で連なりを描く                       | [fixture: class/member-lines/long-attribute-runs-kept]                                                                                                                                |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 折り返す長さのメソッド名の空白 2 つ                                                                                                      | 空白 1 つ                                                                 | なし                                                  | 11.7.0 と 11.17.2 が設定なしで連なりを描き、10.9.8 も `flowchart.htmlLabels: false` で連なりを描く                       | [fixture: class/member-lines/long-method-runs-kept]                                                                                                                                   |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 折り返す長さのメソッドの引数の空白 2 つ                                                                                                  | 空白 1 つ                                                                 | なし                                                  | 11.7.0 と 11.17.2 が設定なしで連なりを描き、10.9.8 も `flowchart.htmlLabels: false` で連なりを描く                       | [fixture: class/member-lines/long-method-runs-kept]                                                                                                                                   |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | `flowchart.htmlLabels: false` を使う属性の、可視性記号の後の空白の連なり                                                                 | 空白 1 つ                                                                 | なし                                                  | 10.9.8 が連なりを描く                                                                                                    | [fixture: class/member-lines/html-labels-mark-run-attribute-kept]                                                                                                                     |
+| [requirement](./requirement.ja.md#フィールド)                                                                                         | 折り返す長さの requirement か element のフィールドの値の空白 2 つ                                                                        | 空白 1 つ                                                                 | なし                                                  | 10.9.8、11.7.0、11.17.2 が、設定なしでも `flowchart.htmlLabels: false` でも連なりを描く                                  | [fixture: requirement/fields/long-text-runs-kept] [fixture: requirement/fields/long-element-type-runs-kept]                                                                           |
+| [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | メンバーのある subgraph の、折り返す長さの題や名前の空白 2 つ                                                                            | 空白 1 つ                                                                 | なし                                                  | 11.7.0 が設定なしで連なりを描き、10.9.8 が ELK レンダラーでも `flowchart.htmlLabels: false` で連なりを描く               | [fixture: flowchart/subgraph-header/long-title-with-member-runs-kept]                                                                                                                 |
+| [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                                     | 空の subgraph の長い題の空白 2 つ                                                                                                        | 空白 1 つ                                                                 | なし                                                  | 11.7.0、11.17.2、12.0.0、12.3.0 が、設定なしで dagre の配置を使うと連なりを描く                                          | [fixture: flowchart/subgraph-header/long-empty-title-runs-kept]                                                                                                                       |
+| [block](./block.ja.md#形)                                                                                                             | `flowchart.htmlLabels: false` を使う形のラベルの、語の間の空白 2 つ                                                                      | 空白 1 つ                                                                 | なし                                                  | 10.9.8 と 11.7.0 が、composite block の中でも、短いラベルと長いラベルの連なりを描く                                      | [fixture: block/shapes/html-labels-directive-runs-kept] [fixture: block/shapes/html-labels-frontmatter-runs-kept]                                                                     |
 | [state](./state.ja.md#ノート)                                                                                                         | `note left of%%x A`                                                                                                                      | `note left of %%x A`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 11.17.2、12.0.0、12.3.0 がほかの形を拒否する                                                                             | [fixture: state/notes/kept]                                                                                                                                                           |
 | [state](./state.ja.md#複数行の文)                                                                                                     | `accTitle:` か `accDescr:`、改行、`direction LR`                                                                                         | `accTitle: direction LR` か `accDescr: direction LR`                      | なし                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、結合したテキストを方向文として読み、タイトルや説明なしで、その方向に図を描く | [fixture: state/multi-line-statements/next-line-direction-title] [fixture: state/multi-line-statements/next-line-direction-description]                                               |
 | [flowchart、swimlane](./flowchart.ja.md#ラベルの内側の空白)                                                                           | `A[ user@example.com ]`                                                                                                                  | `A[user@example.com]`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)            | flowchart: 11.7.0、11.17.2、12.0.0; swimlane: 11.16.1、11.17.2、12.0.0 が、空白のない形を拒否する                        | [fixture: flowchart/label-inner-whitespace/leading-whitespace-at-sign-kept]                                                                                                           |
@@ -280,8 +288,8 @@ ELK の配置のパッケージのどのリリースも、
 | [class](./class.ja.md#メンバーの行)                                                                                                   | `+<タブ>int x`（属性の記号の後のタブ）                                                                                                   | `+int x`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が、タブを名前の一部として読む                                                                                    | [fixture: class/member-lines/visibility-tab-kept]                                                                                                                                     |
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00 %%{x}%% ,color:white`                                                                                                 | `style A fill: #f00 %%{x}%%, color: white`                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 がスタイルを違って描く                                                                                            | [fixture: class/whitespace-between-tokens/style-comma-beside-directive-kept]                                                                                                          |
 | [class](./class.ja.md#トークンの間の空白)                                                                                             | `style A fill:#f00`、U+2028、`,color:white`                                                                                              | `style A fill: #f00`、U+2028、`, color: white`                            | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 が別の図を描く                                                                                                    | [test: class: U+2028 inside a style statement] [test: class: U+2029 inside a style statement] [test: U+2028 before the comma of a class style statement]                              |
-| [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の `<< y z >>`                                                                                                                     | `<<y z>>`                                                                 | なし                                                  | 10.9.8 から 12.3.0 がテキストと形状を違って描き、12.3.0 は Db の `annotations[0]` も変わる                               | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
-| [class](./class.ja.md#メンバーの行)                                                                                                   | `+foo(a , b) int$`                                                                                                                       | `+foo(a, b) int$`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がテキストと形状を違って描く                                                                          | [fixture: class/member-lines/runs-collapsed]                                                                                                                                          |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | 本体内の `<< y z >>`                                                                                                                     | `<<y z>>`                                                                 | なし                                                  | 10.9.8 から 12.3.0 がテキストと形状を違って描き、12.3.0 は Db の `annotations[0]` も変わる                               | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
+| [class](./class.ja.md#メンバーの行)                                                                                                   | `+foo(a , b) int$`                                                                                                                       | `+foo(a, b) int$`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がテキストと形状を違って描く                                                                          | [fixture: class/member-lines/runs-kept]                                                                                                                                               |
 | [class](./class.ja.md#コメント)                                                                                                       | `classDiagram accDescr {} %% c`、空白 2 つの行、`class A`                                                                                | 空白だけの行を空行にした形                                                | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 が空行にした形を拒否する                                                                              | [fixture: class/comments/whitespace-line-after-header-comment-kept]                                                                                                                   |
 | [class](./class.ja.md#メンバーの本体)                                                                                                 | `class A { }`                                                                                                                            | `class A {}`                                                              | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 がもう一方の形を拒否する                                                                                | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
 | [class](./class.ja.md#メンバーの本体)                                                                                                 | `class C:::c { }`                                                                                                                        | `class C:::c {}`                                                          | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 から 12.3.0 がもう一方の形を拒否する                                                                              | [fixture: class/member-bodies/empty-unified]                                                                                                                                          |
@@ -2878,7 +2886,8 @@ mermaid.js は行の最後のディレクティブを、
 `title A  <b  %%{z}%%  ` は `title A  <b %%{z}%%` と印字します。
 行の規則が無視する `;`: Gantt 図とタイムラインの
 `title style:#x;  b  C  %%{z}%%`。
-図のどこかにある `white-space`:
+フロントマターかディレクティブが
+[`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図:
 ユーザージャーニーのタイトル（`title A  b  %%{z}%%`）、Gantt 図のタイトル、
 ishikawa 図のリテラル。
 単語の間のディレクティブ: Gantt 図、ユーザージャーニー、タイムライン、
@@ -3364,13 +3373,19 @@ mermaid.js が描ける 36 個も同じでした。
 図の CSS が空白を残すときは、描かれる図が異なります。
 `%%{init: {"themeCSS": ".taskText{white-space:pre}"}}%%` があると、
 2 つのテキストの画素は異なります。
-そのため、`white-space` を含む図では、ほかのテキストの空白の連なりと同じく、
+そのため、
+フロントマターかディレクティブが
+[`white-space`](#同じに描かれるテキスト中の空白の連なり)
+を宣言するチャートでは、ほかのテキストの空白の連なりと同じく、
 コロンを書かれたままにします。
+コメントの中の語は設定ではなく、そのようなチャートのコロンはそろえます。
 （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: gantt/task-data/colon-column-new-longest-name]
 [fixture: gantt/task-data/description-padding-tightened]
 [fixture: gantt/task-data/colon-column-white-space-kept]
+[fixture: gantt/task-data/colon-touching-name-escaped-white-space-kept]
+[fixture: gantt/task-data/colon-column-white-space-comment-aligned]
 
 Gantt 図、ユーザージャーニー、タイムラインのタイトルでは、
 キーワードとテキストの間のディレクティブを、間の空白とタブがどうであれ、
@@ -3726,14 +3741,17 @@ mermaid.js がその連なりを描かずにテキストを描く場合に、空
 `B` は `accDescr: A B` と印字し、
 `quadrant-1 a    b` は `quadrant-1 a b` と印字します。
 対象は、すべての図種の `title` と `accDescr` と、
-次の図種が SVG のテキストとして描くテキストです。
-architecture 図、ブロック図、象限チャート、radar チャートのラベル、
-ブロック図のクラス名、flowchart の subgraph と agentflow 図の flow の題、
-class 図のメンバーと注釈、ER 図の属性の型、
-requirement 図のフィールドとクラスの並び、sequence 図のテキスト（メッセージ、
-ノート、ブロック、box、`as` の後の説明）、C4 図の引数のうち label、technology、
-type、description、Cynefin 図と ishikawa 図のリテラル、
-packet 図と Venn 図のラベル、Wardley マップのリンク、treemap の名前、
+次の図種が連なりなしで描くテキストです。
+architecture 図のグループとサービスのラベルとアイコンのテキスト、
+象限チャートと radar チャートのラベル、
+下で定義するとおり `htmlLabels` を名指せないブロック図の形のラベル、
+ブロック図のクラス名、下記の例外を除く agentflow 図の flow の題、
+ER 図の属性の型、requirement 図のクラスの並び、
+sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
+C4 図の引数のうち label、technology、type、description、
+Cynefin 図と ishikawa 図のリテラル、packet 図の、
+位置を 1 つだけ書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
+Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
 `["   "]` は `[" "]` と印字します。
@@ -3743,16 +3761,19 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: pie/accessibility-lines/accessibility-inner-tab]
 [fixture: quadrant/keywords-and-texts/inner-runs-collapsed]
 [fixture: sequence/whitespace-between-tokens/values-runs-collapsed]
-[fixture: class/member-lines/runs-collapsed]
 [fixture: block/shapes/label-runs-collapsed]
 [fixture: er/attribute-spacing/tilde-word-runs-collapsed]
-[fixture: requirement/fields/value-inner-runs-collapsed]
 [fixture: radar/quotes/padding-label]
 [fixture: railroad/quotes/ebnf-empty-and-text]
 [fixture: radar/quotes/whitespace-only-labels]
 [fixture: treemap/names/whitespace]
 [fixture: c4/argument-forms/text-places-element-runs-collapsed]
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
+[fixture: packet/label-content/label-padding]
+[fixture: packet/label-content/range-label-runs-kept]
+[fixture: packet/label-content/count-label-runs-kept]
+[fixture: packet/label-content/count-one-label-runs-kept]
+[fixture: venn/labels/union-label-runs-collapsed]
 
 次のものは、書かれたまま残します。
 
@@ -3804,15 +3825,679 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: block/styles/class-name-runs-kept-selector-contains]
   [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
 
-- `<` を含むテキスト。
-  空白を保つ HTML タグ（`<pre>`）を始めるかもしれないからです。
-  どこかに `white-space` を含む図の、すべてのテキストも残します。
-  ディレクティブや、行の規則が無視する `;` が語を分割していても同じです。
-  `style` や `classDef` が、それを使ってラベルの連なりを保てるからです。
+- `<` を含むテキストと、
+  CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2
+  つのプロパティ）を与えうるテキスト。
+  `<` は、空白を保つ HTML タグ（`<pre>`）を始めるかもしれません。
+  CSS がテキストに届くのは、次の 2 つの場合です。
+  図のフロントマターかディレクティブが 2 つのどちらかを宣言するとき、CSS は、
+  アクセシビリティのテキストを除く、図が描くすべてのテキストに届きます。
+  または、図の文がスタイルでどちらかを名指し、
+  その文がテキストを持つノードに向けて書かれているときです（下で定めます）。
+  語がそれ以外の場所、つまりラベル、題、コメント、キー、値にあっても、
+  どのテキストにも届きません。
+  `A["white-space  x"]` と `%% white-space` は、
+  図のテキストの連なりを空白 1 つで印字することを妨げません。
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept]
+  [fixture: block/shapes/white-space-in-label-runs-collapsed]
+  [fixture: block/shapes/white-space-in-comment-runs-collapsed]
+  [fixture: pie/title/white-space-comment-runs-collapsed]
+  [fixture: gantt/titles-and-sections/title-white-space-comment-text-gap-one-space]
+  [fixture: journey/titles-and-sections/title-white-space-comment-text-gap-one-space]
+  [fixture: ishikawa/trailing-whitespace/directive-after-white-space-comment-text-gap-one-space]
+
+  設定がプロパティを宣言するのは、フロントマターかディレクティブの文字列が、
+  大文字小文字を問わず、その名前を含み、
+  名前と `:` の間に空白とコメントしかないときです。
+  スタイルシートの宣言と同じです。
+  フォーマッターは、どのキーが文字列を持つかを読みません。
+  そのため `themeCSS` と `themeVariables` の値は同じに扱います。
+  `.slice { white-space: pre }`、`WHITE-SPACE: pre`、
+  `white-space-collapse: preserve`、`white-space : pre`、
+  `white-space/* x */: pre`、`* { color: red; white-space: pre }`、
+  `white/* x */-space: pre` は、プロパティを宣言しています。
+  最後の形を 11.7.0 はプロパティとして読み、
+  対象にするほかの版はプロパティを読みません。
+  そのため、連なりは 11.7.0 が数えるとおりに残します。
+  閉じていないディレクティブも、閉じたものと同じに数えます。
+  mermaid.js が読むからです（テキストの最後にある
+  `%%{init: {"themeCSS": "* { white-space: pre }"}`）。
+  `:` が後ろにない語、語を含むほかのプロパティの名前（`white-space-x: pre`、
+  `x-white-space: pre`）、値の中の語（`font-family: white-space`）、
+  コメントの中の語（`/* white-space */`）、フロントマターの `title` の、
+  後ろに `:` がない語、
+  ディレクティブのキーとしての語（`{"white-space": "pre"}`）は、
+  何も宣言していません。
+  ラベルに連なりがあるときと空白 1 つのときで、
+  対象にするどの版でも図は同じでした。
+
   [fixture: pie/title/white-space-property-kept]
-  [fixture: flowchart/label-inner-whitespace/white-space-split-by-ignored-semicolon-kept]
+  [fixture: pie/title/uppercase-white-space-property-kept]
+  [fixture: pie/title/white-space-collapse-property-kept]
+  [fixture: pie/title/white-space-space-before-colon-property-kept]
+  [fixture: pie/title/white-space-comment-before-colon-property-kept]
+  [fixture: pie/title/white-space-comment-in-name-property-kept]
+  [fixture: block/shapes/white-space-second-declaration-theme-css-runs-kept]
+  [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
+  [fixture: c4/argument-forms/white-space-theme-css-runs-kept]
+  [fixture: pie/title/white-space-longer-property-runs-collapsed]
+  [fixture: pie/title/white-space-font-family-runs-collapsed]
+  [fixture: pie/title/white-space-theme-css-value-runs-collapsed]
+  [fixture: pie/title/white-space-theme-css-comment-runs-collapsed]
+  [fixture: pie/title/white-space-frontmatter-title-runs-collapsed]
+  [fixture: pie/title/white-space-key-runs-collapsed]
+  [fixture: block/shapes/white-space-name-before-theme-css-runs-collapsed]
+
+  mermaid.js はフロントマターを YAML、ディレクティブを JSON として読みます。
+  そこでは、エスケープでキーや値のどの文字も書けます（`"white\u002dspace"`）。
+  そのような値が持つスタイルシート（`themeCSS`）は CSS として読み、
+  そこでも `\` が文字を書きます。
+  そこで、フロントマターとディレクティブのテキストは、文字列のエスケープを、
+  それが書く文字に置き換えて読みます（`\n`、`\t`、`\"`、`\\`、桁数をとる `\x`、
+  `\u`、`\U`、そのほかの JSON と YAML のエスケープ）。
+  そのあとで、CSS のエスケープも同じように置き換えて読みます。
+  文字列の中で何も書かない `\` は、CSS に任せて残します。
+  フォーマッターは、フロントマターの文字列がどの種類のスカラーかを読みません。
+  そのため、二重引用符のスカラーのエスケープを、どのスカラーでも読みます。
+  プレーンスカラー、単一引用符のスカラー、ブロックスカラーにはエスケープがなく、
+  どの `\` も CSS に任せて残すスカラーです。
+  書かれたままのフロントマターは、そのスカラーのために、
+  CSS のエスケープだけでも読みます。
+  設定がプロパティを宣言するのは、これらの読み方のどれかがそう読めるときです。
+  `white\u002dspace`、`white\x2dspace`、`white\U0000002dspace`、
+  `white\\-space`、`w\\68 ite-space`、
+  フロントマターのブロックスカラーや単一引用符のスカラーの中の `white\-space`
+  は、語を書いています。
+  引用符の前の `\`（`it\'s`、`\"Courier New\"`）は、引用符を書くか、
+  エスケープにならないか、`\` のまま残るかのどれかです。
+  ほかの文字を書く `\`（`\u0041`、`\t`、`themeCSS` を書く `\u0074hemeCSS`、
+  語の中の `\n`）は、語の文字ではありません。
+  したがって、どれも語を書いていません。
+  ラベルに連なりがあるときと空白 1 つのときで、
+  対象にするどの版でも図は同じでした。
+  名前と `:` の間の `\n` は CSS の空白なので、
+  `white-space\n: pre` はプロパティを宣言します。
+  mermaid.js の実体（`#45;`）は、
+  フロントマターでもディレクティブでも読みません。
+
+  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-directive-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-initialize-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-frontmatter-runs-kept]
+  [fixture: block/shapes/escaped-json-and-css-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-css-code-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-block-scalar-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-long-unicode-frontmatter-runs-kept]
+  [fixture: block/shapes/escaped-single-quoted-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-newline-before-colon-theme-css-runs-kept]
+  [fixture: requirement/fields/string-value-tabs-escaped-white-space-kept]
+  [fixture: gantt/task-data/colon-touching-name-escaped-white-space-kept]
+  [fixture: block/shapes/escaped-frontmatter-title-runs-collapsed]
+  [fixture: block/shapes/escaped-initialize-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-inline-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-key-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-other-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-unclosed-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-apostrophe-frontmatter-runs-collapsed]
+  [fixture: block/shapes/quote-only-escape-runs-collapsed]
+  [fixture: block/shapes/frontmatter-entity-runs-collapsed]
+  [fixture: block/shapes/entity-in-directive-with-classdef-runs-collapsed]
+  [fixture: block/shapes/entity-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/entity-frontmatter-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-letter-directive-runs-collapsed]
+  [fixture: block/shapes/escaped-tab-frontmatter-runs-collapsed]
+  [fixture: block/shapes/escaped-newline-theme-css-runs-collapsed]
+  [fixture: block/shapes/escaped-theme-css-key-runs-collapsed]
+
+  フォーマッターは、宣言を持つキーも、そのセレクターも、値も、
+  それを持つスカラーの種類やディレクティブも読みません。
+  どのテキストにも届かない宣言や、
+  mermaid.js がどのスタイルシートでも読まない宣言も、
+  図が同じに描かれても連なりを残します。
+  図のどのテキストも持たないセレクター（`.nothere { white-space: pre }`）、
+  テーマ変数の `fontFamily`、フロントマターの `config:` の下のキー、
+  `title` の中の宣言、値 `normal` の宣言がそうです。
+  mermaid.js が読まないディレクティブの宣言もそうです（`init` と `initialize`
+  以外の名前、JSON ではないテキスト。
+  たとえば JSON にエスケープのない `white\-space` を持つ文字列）。
+  二重引用符の文字列のエスケープを持つ、プレーンスカラー、単一引用符のスカラー、
+  ブロックスカラーの宣言（`'* { white\x2dspace: pre }'`）もそうで、
+  mermaid.js は書かれたとおりに読みます。
+
+  [fixture: block/shapes/white-space-other-selector-theme-css-runs-kept]
+  [fixture: block/shapes/white-space-font-family-declaration-runs-kept]
+  [fixture: block/shapes/white-space-config-key-runs-kept]
+  [fixture: block/shapes/white-space-frontmatter-title-declaration-runs-kept]
+  [fixture: block/shapes/white-space-normal-theme-css-runs-kept]
+  [fixture: er/attribute-spacing/white-space-normal-theme-css-type-runs-kept]
+  [fixture: block/shapes/escaped-single-quoted-hex-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-plain-hex-theme-css-runs-kept]
+  [fixture: block/shapes/escaped-block-scalar-hex-theme-css-runs-kept]
+  [fixture: block/shapes/white-space-other-directive-theme-css-runs-kept]
+  [fixture: block/shapes/white-space-invalid-json-directive-runs-kept]
+
+  アクセシビリティのテキストである `accDescr` の連なりは、
+  どのスタイルも設定も保ちません。
+  `desc` 要素で、ブラウザーは図のアクセシブルな説明をそこから、
+  図の CSS に関係なく、連なりをつぶして計算するからです。
+  テーマ CSS `* { white-space: pre !important }` を、語のままと、
+  エスケープで書いた場合の両方で、flowchart と sequence 図の説明は、
+  `A  b` でも `A b` でも 10.9.8、11.7.0、11.17.2、12.0.0、
+  12.3.0 で `A b` でした。
+  そのため `accDescr` は、設定かスタイルがプロパティを名指す図でも、
+  語のままでも、エスケープで書いても、空白 1 つで印字します。
+
+  [fixture: sequence/whitespace-between-tokens/escaped-theme-css-description-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-second-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-before-statement-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-after-statement-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-split-by-directive-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-linkstyle-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-default-linkstyle-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-classdef-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-classdef-trailing-comment-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/escaped-classdef-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/escaped-style-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-and-style-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/linkstyle-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-and-classdef-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-and-linkstyle-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-and-escape-on-other-lines-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/style-text-and-escape-joined-by-semicolon-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-name-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-in-comment-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escape-in-comment-with-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-classdef-in-comment-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/style-in-directive-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-in-comment-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/classdef-in-directive-with-escape-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/white-space-classdef-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/white-space-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/white-space-linkstyle-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/theme-css-description-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/theme-css-description-runs-collapsed]
+
+  文がテキストに届くのは、
+  文のスタイルのどれかが `white-space` か `white-space-collapse` を名指し、
+  その文がテキストを持つノードに向けて書かれているときです。
+  文のスタイルは、mermaid.js が文の名前の後ろから読む部分で、
+  コメントとディレクティブを含みません。
+  スタイルを持つ図種のそれぞれの文を、語を書いたままの形と、
+  mermaid.js が受け付けるかぎり `white\-space` と `white#45;space` で、
+  その図種の整形が変えるテキストのそれぞれに、
+  連なりがあるときと空白 1 つのときの両方を置いて描きました。
+  図種の対象にするすべての版で、その版が選ぶすべてのレイアウトで描いています。
+  表は、各文が何に届くかと、そのためにどう語を書く必要があるかです。
+
+  | 文                            | 整形が変えるテキスト         | 届く先                                                                                 | プロパティを名指す書き方                                                            |
+  | ----------------------------- | ---------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+  | ブロック図の `classDef`       | 図形のラベルの連なり         | そのクラスを持つ図形                                                                   | 語のまま（大文字小文字は問わない）、`white-space-collapse` も、CSS エスケープと実体 |
+  | ブロック図の `style`          | 図形のラベルの連なり         | id を名指された図形                                                                    | 語のまま、`white-space` は小文字                                                    |
+  | agentflow 図の `classDef`     | flow の題の連なり            | そのクラスを持つ flow                                                                  | 語のまま（大文字小文字は問わない）、`white-space-collapse` も                       |
+  | agentflow 図の `style`        | flow の題の連なり            | id を名指された flow                                                                   | 語のまま、`white-space` は小文字                                                    |
+  | ER 図の `classDef` と `style` | 属性の型の連なり             | クラスを持つエンティティ、`default` が名指すエンティティ、`style` が名指すエンティティ | 語のまま、`white-space` は小文字                                                    |
+  | treemap の `classDef`         | セクションと葉の名前の連なり | そのクラスを書いたセクションか葉                                                       | 語のまま、`white-space` は小文字                                                    |
+
+  [fixture: block/shapes/white-space-classdef-runs-kept]
+  [fixture: block/shapes/white-space-uppercase-classdef-runs-kept]
+  [fixture: block/shapes/white-space-collapse-classdef-runs-kept]
+  [fixture: block/shapes/escaped-classdef-runs-kept]
+  [fixture: block/shapes/entity-classdef-runs-kept]
+  [fixture: block/shapes/white-space-style-runs-kept]
+  [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-uppercase-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-collapse-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-style-flow-title-runs-kept]
+  [fixture: er/attribute-spacing/white-space-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-style-type-runs-kept]
+  [fixture: treemap/names/white-space-classdef-runs-kept]
+
+  スタイルを与えるほかの文は、どの書き方でも、整形が変えるテキストに届きません。
+  テキストに連なりがあるときと空白 1 つのときで、図は同じでした。
+  flowchart の `classDef`、`style`、`linkStyle`、
+  `linkStyle default` （subgraph の題の両端の連なりに届きうる文です）、
+  agentflow 図の `linkStyle` と `linkStyle default`（flow の題の連なり）、
+  class 図の `classDef` と `style`（メンバー名の両端の連なり）、
+  state 図の `classDef` と `style`（そのようなテキストがありません）、
+  requirement 図の `classDef` と `style`（クラスの並びは属性で、描かれません）、
+  Venn 図の `style`（集合のラベルの連なり）、
+  C4 の `UpdateElementStyle` と `UpdateRelStyle`（ラベルと説明の連なり）です。
+  quadrant チャートは `radius`、`color`、`stroke-color`、
+  `stroke-width` のほかのスタイルを取らず、usecase 図はすべてのテキストを、
+  連なりを保つ HTML として描きます。
+
+  [fixture: flowchart/subgraph-header/white-space-classdef-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/white-space-style-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/white-space-linkstyle-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
+  [fixture: agentflow/containers/white-space-linkstyle-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-default-linkstyle-flow-title-runs-collapsed]
+  [fixture: class/member-lines/white-space-classdef-member-runs-collapsed]
+  [fixture: class/member-lines/white-space-style-member-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-style-runs-collapsed]
+  [fixture: requirement/accessibility-statements/white-space-classdef-runs-collapsed]
+  [fixture: requirement/accessibility-statements/white-space-style-runs-collapsed]
+  [fixture: requirement/class-lists/white-space-classdef-runs-collapsed]
+  [fixture: requirement/class-lists/white-space-style-runs-collapsed]
+  [fixture: venn/labels/white-space-style-runs-collapsed]
+  [fixture: c4/argument-forms/white-space-update-element-style-runs-collapsed]
+  [fixture: c4/argument-forms/white-space-update-rel-style-runs-collapsed]
+  [fixture: c4/argument-forms/white-space-update-element-style-description-runs-collapsed]
+  [fixture: usecase/labels/label-quote-kinds]
+  [fixture: flowchart/subgraph-header/escaped-classdef-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/escaped-style-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/escaped-linkstyle-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/escaped-default-linkstyle-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/entity-classdef-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/entity-style-title-end-runs-collapsed]
+  [fixture: class/member-lines/escaped-classdef-member-runs-collapsed]
+  [fixture: class/member-lines/escaped-style-member-runs-collapsed]
+  [fixture: class/member-lines/entity-classdef-member-runs-collapsed]
+  [fixture: class/member-lines/entity-style-member-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
+  [fixture: requirement/accessibility-statements/entity-classdef-runs-collapsed]
+  [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]
+
+  これらの文は、語を書いたままの形でも、対照として、
+  プロパティが変えるテキストとあわせて描きました。
+  同じ種類のテキストの語の間の連なり（flowchart のノード、flow の題、
+  class のメンバー、treemap の名前、ER 図の属性の型、
+  プロパティを宣言するテーマ CSS で書いた C4 のラベル）では描画が変わり、
+  そのようなタイトルや名前の両端の連なりでは変わりませんでした。
+  そのため、「届かない」は、mermaid.js が無視する文から来たものではありません。
+
+  [fixture: flowchart/accessibility-lines/white-space-classdef-runs-collapsed]
+  [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
+  [fixture: treemap/names/white-space-classdef-runs-kept]
+  [fixture: er/attribute-spacing/white-space-classdef-type-runs-kept]
+  [fixture: c4/argument-forms/white-space-theme-css-runs-kept]
+
+  語のままで書くとき、スタイルがプロパティを名指すのは、
+  最初の `:` より前のテキストから、
+  JavaScript の `trim`
+  が除く空白（ノーブレークスペースも含みます）を除いたものが、
+  表が示す大文字小文字で `white-space` であるか、
+  表が挙げる場合に `white-space-collapse` であるときです。
+  文は、`\` でエスケープされていない `,` で区切って、
+  スタイルを 1 つずつ読みます。
+  treemap の `classDef` はスタイルを 1 つのテキストとして持ち、
+  同じように区切って読みます。
+  そのため `classDef k fill:red,white-space:pre` はプロパティを名指しています。
+  block 図では、`;` はスタイルを終えません。
+  `fill:red;white-space:pre` は 1 つのスタイルで、そのプロパティは `fill` です。
+  ER 図と treemap はこれを拒否します。
+  agentflow 図では `;` が文を終えるので、その後ろの `white-space:pre` は、
+  スタイルを与えない別の文です。
+  値の中の語（`font-family:white-space`）や、
+  より長い名前の後ろの語（`white-space-x:pre`）は、プロパティを名指しません。
+  連なりをつぶす値（`white-space:normal`）で名指すスタイルも、
+  フォーマッターが値を読まないため、図が同じでも、書かれたまま残します。
+
+  [fixture: block/shapes/white-space-semicolon-second-classdef-runs-collapsed]
+  [fixture: block/shapes/white-space-semicolon-second-style-runs-collapsed]
+  [fixture: agentflow/containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+  [corpus fixture: er/gram-white-space-semicolon-second-classdef]
+  [corpus fixture: er/gram-white-space-semicolon-second-style]
+  [corpus fixture: treemap/gram-white-space-semicolon-second-classdef]
+  [fixture: block/shapes/white-space-value-classdef-runs-collapsed]
+  [fixture: block/shapes/white-space-longer-property-classdef-runs-collapsed]
+  [fixture: agentflow/containers/white-space-value-classdef-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-value-classdef-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-longer-property-classdef-type-runs-collapsed]
+  [fixture: treemap/names/white-space-value-classdef-runs-collapsed]
+  [fixture: treemap/names/white-space-longer-property-classdef-runs-collapsed]
+  [test: a no-break space before the colon of a block classDef]
+  [test: a no-break space before the colon of a block style]
+  [test: a no-break space before the colon of an agentflow classDef]
+  [test: a no-break space before the colon of an agentflow style]
+  [test: a no-break space before the colon of an ER classDef]
+  [test: a no-break space before the colon of an ER style]
+  [test: a no-break space before the colon of a treemap classDef]
+
+  ブロック図の `classDef` は、そのクラスを持つ図形のラベルに届き、
+  `style` は id を名指した図形のラベルに届きます。
+  ブロックの複合の中でも同じです。
+  図形がクラスを持つのは、`class` 文が図形の id と、
+  id の後ろの語のうちそのクラスを名指すときです（`class A k m` は `k` と `m`
+  を名指します）。
+  文がどこにあっても、`classDef` より前にあっても同じです。
+  または、クラスが `default` のときで、すべての図形がそれを持ちます。
+  id は `,` で区切ります。
+  id の末尾の空白は id の一部ではなく、先頭の空白は一部なので、
+  `class A, B k` は、`A` と、図形ではない id ` B` にクラスを与えます。
+  クラスは書かれた大文字小文字のまま比べます。
+  また、プロパティを名指さない 2 つ目の `classDef` は、1 つ目を取り消しません。
+  別の図形のラベル、
+  クラスか `style` を与えられた複合ブロック（`block:C` への
+  `class C k`）の中の図形のラベル、
+  どの `class` 文も `default` も届かない `classDef`、
+  別の大文字小文字か `white-space-collapse` で名指す `style` は届きません。
+  ラベルに連なりがあるときと空白 1 つのときで、
+  対象にするどの版でも図は同じでした。
+
+  [fixture: block/shapes/white-space-classdef-runs-kept]
+  [fixture: block/shapes/white-space-default-classdef-runs-kept]
+  [fixture: block/shapes/white-space-second-style-classdef-runs-kept]
+  [fixture: block/shapes/white-space-uppercase-classdef-runs-kept]
+  [fixture: block/shapes/white-space-collapse-classdef-runs-kept]
+  [fixture: block/shapes/white-space-split-by-directive-classdef-runs-kept]
+  [fixture: block/shapes/white-space-split-by-ignored-semicolon-classdef-runs-kept]
+  [fixture: block/shapes/white-space-semicolon-second-classdef-runs-collapsed]
+  [fixture: block/shapes/white-space-style-runs-kept]
+  [fixture: block/shapes/white-space-second-style-runs-kept]
+  [fixture: block/shapes/white-space-space-before-colon-style-runs-kept]
+  [fixture: block/shapes/white-space-split-by-directive-style-runs-kept]
+  [fixture: block/shapes/white-space-style-in-composite-runs-kept]
+  [fixture: block/shapes/white-space-classdef-in-composite-runs-kept]
+  [fixture: block/shapes/white-space-style-other-shape-runs-collapsed]
+  [fixture: block/shapes/white-space-style-composite-runs-collapsed]
+  [fixture: block/shapes/white-space-uppercase-style-runs-collapsed]
+  [fixture: block/shapes/white-space-collapse-style-runs-collapsed]
+  [fixture: block/shapes/white-space-semicolon-second-style-runs-collapsed]
+  [fixture: block/shapes/white-space-normal-classdef-runs-kept]
+  [fixture: block/shapes/white-space-normal-style-runs-kept]
+  [fixture: block/shapes/escaped-classdef-runs-kept]
+  [fixture: block/shapes/escaped-default-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-list-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-before-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-two-words-classdef-runs-kept]
+  [fixture: block/shapes/escaped-redefined-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-directive-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-comment-line-classdef-runs-kept]
+  [fixture: block/shapes/escaped-class-space-before-id-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-other-shape-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-composite-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-unused-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-class-name-case-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-style-runs-collapsed]
+  [fixture: block/shapes/entity-style-runs-collapsed]
+  [fixture: block/shapes/white-space-class-two-words-runs-kept]
+  [fixture: block/shapes/white-space-class-id-after-space-runs-collapsed]
+  [fixture: block/shapes/white-space-class-id-before-comma-runs-kept]
+  [fixture: block/shapes/white-space-class-ids-comma-runs-kept]
+  [fixture: block/shapes/white-space-redefined-classdef-runs-kept]
+  [fixture: block/shapes/white-space-class-before-classdef-runs-kept]
+  [fixture: block/shapes/white-space-class-case-runs-collapsed]
+
+  agentflow 図の `classDef` は、そのクラスを持つ flow の題に届き、
+  `style` は id を名指した flow の題に届きます。
+  flow がクラスを持つのは、`class` 文がその id を名指すときです。
+  id の後ろのテキストは 1 つのクラス名で、`class F k,m` はクラス `k,m` を与え、
+  `classDef k,m` は 2 つのクラスを名指します。
+  プロパティを名指さない 2 つ目の `classDef` は、1 つ目を取り消しません。
+  クラス `default` はどの flow にも届かず、頂点に与えたクラスは題に届きません。
+
+  [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-class-list-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-class-before-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-classdef-list-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-redefined-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-second-style-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-uppercase-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-collapse-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-space-before-colon-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-split-by-directive-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-split-by-ignored-semicolon-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-style-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-second-style-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-split-by-directive-style-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-class-other-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-class-with-comma-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-default-classdef-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-vertex-class-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-style-other-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-uppercase-style-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-collapse-style-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-normal-classdef-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-normal-style-flow-title-runs-kept]
+
+  ER 図の `classDef` と `style` は、エンティティの属性の型に届きます。
+  エンティティがクラスを持つのは、`class` 文がそれを名指すとき、
+  名前の後ろに `:::` とクラスが続くとき（`A:::k {`、`A:::k,m {`、
+  `A:::k ||--o{ B : x`。id になるのは名前で、後ろに続く別名ではありません）、
+  またはクラスが `default` のときで、すべてのエンティティがそれを持ちます。
+  引用符で書いたエンティティの名前は、引用符の間のテキストです。
+  別のエンティティの属性の型には届きません。
+
+  [fixture: er/attribute-spacing/white-space-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-class-statement-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-class-list-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-class-before-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-classdef-list-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-default-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-header-after-block-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-header-two-classes-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-header-class-only-its-entity-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-relationship-class-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-quoted-entity-header-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-quoted-entity-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-alias-name-class-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-two-blocks-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-second-style-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-space-before-colon-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-split-by-directive-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-split-by-ignored-semicolon-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-style-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-style-list-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-class-other-entity-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-style-other-entity-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-alias-class-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-uppercase-classdef-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-uppercase-style-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-collapse-classdef-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-collapse-style-type-runs-collapsed]
+  [fixture: er/attribute-spacing/white-space-normal-classdef-type-runs-kept]
+  [fixture: er/attribute-spacing/white-space-normal-style-type-runs-kept]
+
+  treemap の `classDef` は、
+  `:::` とそのクラスを書いたセクションか葉の名前に届きます。
+  `classDef` が後ろにあっても同じです。
+  クラスは書かれた大文字小文字のまま比べます。
+  プロパティを名指さない 2 つ目の `classDef` は、1 つ目を取り消しません。
+  セクションは自分の名前に届き、子の名前には届きません。
+  クラス `default` はどれにも届きません。
+
+  [fixture: treemap/names/white-space-classdef-runs-kept]
+  [fixture: treemap/names/white-space-section-classdef-runs-kept]
+  [fixture: treemap/names/white-space-classdef-after-runs-kept]
+  [fixture: treemap/names/white-space-redefined-classdef-runs-kept]
+  [fixture: treemap/names/white-space-second-style-classdef-runs-kept]
+  [fixture: treemap/names/white-space-space-before-colon-classdef-runs-kept]
+  [fixture: treemap/names/white-space-split-by-directive-classdef-runs-kept]
+  [fixture: treemap/names/white-space-other-leaf-runs-collapsed]
+  [fixture: treemap/names/white-space-section-class-child-runs-collapsed]
+  [fixture: treemap/names/white-space-class-case-runs-collapsed]
+  [fixture: treemap/names/white-space-uppercase-classdef-runs-collapsed]
+  [fixture: treemap/names/white-space-collapse-classdef-runs-collapsed]
+  [fixture: treemap/names/white-space-default-classdef-runs-collapsed]
+  [fixture: treemap/names/white-space-normal-classdef-runs-kept]
+
+  ブロック図の `classDef` では、
+  `\` でエスケープされていない最初の `:` より前のテキストが、
+  コメントと両端の空白を除き、大文字小文字を問わず、CSS エスケープを、
+  それが書く文字に置き換えたあとで（16 進数字 1〜6 桁（`0`〜`9` と、
+  大文字小文字を問わない `a`〜`f`）とその後ろの空白 1 つか、
+  `\` の後ろのそれ以外の 1 文字）、さらに先に実体（`#`、
+  文字の 10 進数字か `bsol`、`;`）を、それが書く文字に置き換えたあとで、
+  `white-space` か `white-space-collapse` になるとき、
+  プロパティを名指しています。
+  `white\-space`、`WHITE\-SPACE`、`w\hite-space`、`\77hite-space`、
+  `\0057 hite-space`、`\000077hite-space`、
+  `\77` の後ろにタブを置いて `hite-space` を続けた形、`white\2dspace`、
+  `white\2Dspace`、`white\-space-collapse`、`/* x */white\-space`、
+  `white/* x */-space`、コロンの前に空白を置いた `white\-space `、
+  スタイルの先頭に空白を置いた同じ形、
+  `classDef` の 2 つ目のスタイル（`fill:red,white\-space:pre`）は、
+  プロパティを名指しています。
+  `white#45;space`、`#119;hite-space`、`white#92;-space`、
+  `white#bsol;-space` も同じです。
+  `stroke\-width`、`fill:red\,x`、`fill:red\ ,stroke:blue`、`fill:red\\`、
+  `fill:red\31 ,stroke:blue`、`w\xhite-space`、
+  `whit\e-space` と `white-spac\e`（エスケープは 16 進の文字 `e` を取り、
+  U+000E を書きます）、
+  `\77` の後ろにノーブレークスペースを置いて `hite-space`
+  を続けた形（ノーブレークスペースは CSS の空白ではないので、
+  エスケープを終えません）、
+  `\0000077hite-space`（エスケープは 7 桁のうち 6 桁を取ります）、
+  `\77  hite-space`（エスケープは 2 つの空白のうち 1 つを取ります）、
+  `font-family:\'Courier\'`、スタイルの末尾の `\`、ほかの文字の実体（`#46;`、
+  `#hyphen;`）、`;` のない実体、スタイルを閉じる色の数（`fill:#333;`）、
+  語で始まるほかのプロパティ（`white\-space-x`）、
+  値の中の語（`font-family:white\-space`）、
+  `;` の後ろの宣言（`fill:red;white\-space:pre`）、
+  エスケープが書くコロン（`white\-space\3a pre:pre`）は、
+  プロパティを名指していません。
+  ラベルに連なりがあるときと空白 1 つのときで、
+  対象にするどの版でも図は同じでした。
+  スタイルの中のディレクティブは読まれないので、
+  `white\%%{init: {}}%%-space` はプロパティを名指しています。
+  そのクラスを持つ図形のラベルは、`\` で語を書くと対象にするすべての版で、
+  実体で書くか語の中にコメントを置くと 11.7.0 だけで、
+  連なりがあるときと空白 1 つのときで図が異なりました。
+  連なりは、11.7.0 が対象にする版なので、これらの書き方でも残します。
+
+  [fixture: block/shapes/escaped-classdef-runs-kept]
+  [fixture: block/shapes/escaped-uppercase-classdef-runs-kept]
+  [fixture: block/shapes/escaped-letter-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-letter-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-upper-letter-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-with-terminator-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-six-digits-classdef-runs-kept]
+  [fixture: block/shapes/escaped-code-tab-terminator-classdef-runs-kept]
+  [fixture: block/shapes/escaped-collapse-classdef-runs-kept]
+  [fixture: block/shapes/escaped-space-before-colon-classdef-runs-kept]
+  [fixture: block/shapes/escaped-comment-classdef-runs-kept]
+  [fixture: block/shapes/white-space-comment-in-name-classdef-runs-kept]
+  [fixture: block/shapes/escaped-leading-spaces-classdef-runs-kept]
+  [fixture: block/shapes/escaped-second-style-classdef-runs-kept]
+  [fixture: block/shapes/escaped-directive-in-name-classdef-runs-kept]
+  [fixture: block/shapes/entity-classdef-runs-kept]
+  [fixture: block/shapes/entity-letter-classdef-runs-kept]
+  [fixture: block/shapes/entity-uppercase-classdef-runs-kept]
+  [fixture: block/shapes/entity-leading-zeros-classdef-runs-kept]
+  [fixture: block/shapes/entity-backslash-classdef-runs-kept]
+  [fixture: block/shapes/entity-named-backslash-classdef-runs-kept]
+  [fixture: block/shapes/escaped-width-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-comma-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-space-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-backslash-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-other-letter-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-digit-code-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-end-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-apostrophe-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-seven-digits-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-two-whitespaces-classdef-runs-collapsed]
+  [fixture: block/shapes/entity-other-character-runs-collapsed]
+  [fixture: block/shapes/entity-named-other-character-runs-collapsed]
+  [fixture: block/shapes/entity-without-semicolon-runs-collapsed]
+  [fixture: block/shapes/entity-hex-color-runs-collapsed]
+  [fixture: block/shapes/escaped-other-property-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-value-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-semicolon-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-colon-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-letter-in-word-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-code-letter-at-end-classdef-runs-collapsed]
+  [test: a no-break space after the code of an escape in the property of a block classDef]
+
+  ほかの文は、そのような書き方を語として読みません。
+  ブロック図の `style`、agentflow 図の `classDef` と `style`、
+  ER 図の `classDef` と `style`、treemap の `classDef`、ほかの図種の文を、
+  mermaid.js が受け付けるかぎり `white\-space` と `white#45;space` で描くと、
+  テキストに連なりがあるときと空白 1 つのときで図は同じでした。
+  flowchart と agentflow 図は、`linkStyle` の実体と、
+  `classDef` や `style` の最初のスタイルの実体を拒否します。
+  実体の `;` が文を終えるからです。
+  別のスタイルの後ろでは受け付け、`;` なしで読みます（`white#45space`）。
+  それも同じに描かれます。
+  ER 図と requirement 図はスタイルの中の `\` を拒否し、
+  requirement 図は別のスタイルの後ろでだけ実体を受け付けます。
+  usecase 図、Venn 図、quadrant チャートは、
+  スタイルの中の語を `\` や実体で書くと拒否するので、
+  そのような書き方はありません。
+  10.9.8 は class 図の `classDef` を拒否し、
+  class 図の `style` は同じに描きます。
+
+  [fixture: agentflow/containers/escaped-classdef-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/escaped-style-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/escaped-linkstyle-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/escaped-default-linkstyle-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/entity-classdef-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/entity-style-flow-title-runs-collapsed]
+  [fixture: er/attribute-spacing/entity-classdef-type-runs-collapsed]
+  [fixture: er/attribute-spacing/entity-style-type-runs-collapsed]
+  [fixture: er/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture: er/whitespace-between-tokens/entity-style-runs-collapsed]
+  [fixture: treemap/names/escaped-classdef-runs-collapsed]
+  [fixture: treemap/names/entity-classdef-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/entity-style-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/entity-classdef-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-width-classdef-runs-collapsed]
+  [fixture: flowchart/accessibility-lines/escaped-width-linkstyle-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-style-runs-collapsed]
+  [fixture: agentflow/accessibility/entity-style-runs-collapsed]
+  [fixture: agentflow/accessibility/entity-classdef-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-linkstyle-runs-collapsed]
+  [fixture: agentflow/accessibility/escaped-default-linkstyle-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/escaped-width-style-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture: class/whitespace-between-tokens/entity-style-runs-collapsed]
+  [corpus fixture: flowchart/db-white-space-entity-second-classdef]
+  [corpus fixture: flowchart/db-white-space-entity-second-style]
+  [corpus fixture: flowchart/gram-white-space-entity-classdef]
+  [corpus fixture: flowchart/gram-white-space-entity-default-linkstyle]
+  [corpus fixture: flowchart/gram-white-space-entity-linkstyle]
+  [corpus fixture: flowchart/gram-white-space-entity-style]
+  [corpus fixture: agentflow/db-white-space-entity-second-classdef]
+  [corpus fixture: agentflow/db-white-space-entity-second-style]
+  [corpus fixture: agentflow/gram-white-space-entity-classdef]
+  [corpus fixture: agentflow/gram-white-space-entity-default-linkstyle]
+  [corpus fixture: agentflow/gram-white-space-entity-linkstyle]
+  [corpus fixture: agentflow/gram-white-space-entity-style]
+  [corpus fixture: er/gram-white-space-backslash-classdef]
+  [corpus fixture: er/gram-white-space-backslash-style]
+  [corpus fixture: requirement/db-white-space-entity-second-classdef]
+  [corpus fixture: requirement/db-white-space-entity-second-style]
+  [corpus fixture: requirement/gram-white-space-backslash-classdef]
+  [corpus fixture: requirement/gram-white-space-backslash-style]
+  [corpus fixture: requirement/gram-white-space-entity-classdef]
+  [corpus fixture: requirement/gram-white-space-entity-style]
+  [corpus fixture: usecase/gram-white-space-backslash-classdef]
+  [corpus fixture: usecase/gram-white-space-backslash-style]
+  [corpus fixture: usecase/gram-white-space-entity-classdef]
+  [corpus fixture: usecase/gram-white-space-entity-style]
+  [corpus fixture: quadrant/db-white-space-classdef]
+  [corpus fixture: quadrant/gram-white-space-backslash-classdef]
+  [corpus fixture: quadrant/gram-white-space-entity-classdef]
+  [corpus fixture: venn/gram-grid-backslash-style-key]
+  [corpus fixture: venn/gram-grid-entity-style-key]
+  [corpus fixture: venn/gram-white-space-backslash-style]
+  [corpus fixture: venn/gram-white-space-entity-style]
+
+  ラベルやコメントの中の `\` や実体は、スタイルとして数えません。
+  mermaid.js はコメントの中の文を読まず、ラベルはスタイルではないからです。
+
+  [fixture: block/shapes/label-backslash-runs-collapsed]
+  [fixture: block/shapes/label-spelled-with-backslash-runs-collapsed]
+  [fixture: block/shapes/label-spelled-with-entity-runs-collapsed]
+  [fixture: block/shapes/entity-in-label-runs-collapsed]
+  [fixture: block/shapes/entity-in-label-with-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-classdef-in-label-runs-collapsed]
+  [fixture: block/shapes/entity-in-comment-with-classdef-runs-collapsed]
+  [fixture: block/shapes/escaped-classdef-in-comment-runs-collapsed]
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、
@@ -3846,62 +4531,163 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: state/aliases/second-description-inner-run-kept]
   [fixture: state/descriptions-and-labels/several-descriptions-runs-kept]
 
-- flowchart の subgraph と agentflow 図の `flow` の題のうち、
-  mermaid.js が subgraph の幅つきで描いて折り返すもの。
+- class のメンバーの属性名、メソッド名、引数と、
+  requirement と element のフィールドの値。
+  対象にする一部の版が、テキストを折り返すと連なりを描くので、
+  どの長さでも連なりを残します。
+  フォーマッターは、折り返す幅を知らないからです。
+  class のメンバーは、
+  設定なしでは 11.7.0 と 11.17.2 が長いテキストの連なりを描き、
+  `flowchart.htmlLabels: false` では 10.9.8、11.7.0、
+  11.17.2 が長いテキストの連なりを描きます。
+  この設定の 10.9.8 は短いテキストの連なりも描きます。
+  requirement と element のフィールドの値は、設定なしでも、
+  `flowchart.htmlLabels: false` でも、10.9.8、11.7.0、
+  11.17.2 が長いテキストの連なりを描きます。
+  引用符で囲んだ値の先頭の連なりも同じで、
+  末尾の連なりは 11.7.0 と 11.17.2 が描きます。
+  メンバーの可視性記号の後の空白は、空白 1 つで印字します。
+  メソッドの記号の後の連なりは、対象にするどの版も描きません。
+  属性の記号の後の連なりを描くのは `flowchart.htmlLabels: false` の 10.9.8
+  だけなので、下で定義する `htmlLabels` を名指しうる図では、そこを残します。
+
+  [fixture: class/member-lines/long-attribute-runs-kept]
+  [fixture: class/member-lines/long-method-runs-kept]
+  [fixture: requirement/fields/long-text-runs-kept]
+  [fixture: requirement/fields/long-element-type-runs-kept]
+  [fixture: requirement/fields/string-value-end-runs-kept]
+  [fixture: class/member-lines/visibility-tab-kept]
+  [fixture: class/member-lines/html-labels-mark-run-attribute-kept]
+  [fixture: class/member-lines/name-tabs-kept]
+  [fixture: requirement/fields/string-value-end-tabs-kept]
+  [fixture: class/member-lines/html-labels-mixed-mark-gap-kept]
+  [fixture: class/member-lines/html-labels-comment-mark-gap-kept]
+  [fixture: class/member-lines/uppercase-html-labels-mark-gap-collapsed]
+  [fixture: class/member-lines/escaped-html-labels-mark-gap-kept]
+
+- flowchart の subgraph の題（題になる名前を含みます）の、語の間の連なり。
+  対象にする一部の版が、題を折り返すと連なりを描くので、どの長さでも残します。
+  メンバーのある subgraph では、設定なしの 11.7.0 が長い題の連なりを描きます。
+  `flowchart.htmlLabels: false` の 10.9.8 は、ELK レンダラーでも、
+  短い題と長い題の連なりを描きます。
+  空の subgraph では、設定なしで dagre の配置を使う 11.7.0、11.17.2、12.0.0、
+  12.3.0 が長い題の連なりを描きます。
+  題の端の連なりは、その設定でも、対象にするどの版も空白 1 つと同じに描くので、
+  空白 1 つで印字します。
+  Markdown の題、データブロックがある subgraph の題、
+  `swimlane` と書く図（設定の中でエスケープを使った `swim\u006cane`
+  も含みます）や、
+  フロントマターかディレクティブが
+  [`white-space`](#同じに描かれるテキスト中の空白の連なり)
+  を宣言する図のすべての題は、書かれたまま残します。
+  flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
+  どの書き方でもどの題にも届きません。
+  題の端に連なりがあるときと空白 1 つのときで、図は同じでした。
+
+  [fixture: flowchart/subgraph-header/long-title-with-member-runs-kept]
+  [fixture: flowchart/subgraph-header/long-empty-title-runs-kept]
+  [fixture: flowchart/whitespace-between-tokens/subgraph-name-runs-kept]
+  [fixture: flowchart/whitespace-between-tokens/subgraph-quoted-name-runs-kept]
+  [fixture: flowchart/subgraph-header/title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/name-trailing-run-collapsed]
+  [fixture: flowchart/subgraph-header/markdown-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-title-runs-kept]
+  [fixture: flowchart/subgraph-header/swimlane-title-runs-kept]
+  [fixture: flowchart/subgraph-header/layout-swimlane-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-quoted-name-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-markdown-name-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-spaced-name-title-runs-kept]
+  [fixture: flowchart/subgraph-header/collapsed-generated-id-title-runs-kept]
+  [fixture: flowchart/subgraph-header/long-markdown-title-runs-kept]
+  [fixture: flowchart/subgraph-header/markdown-title-end-runs-kept]
+  [fixture: flowchart/subgraph-header/data-block-title-end-runs-kept]
+  [fixture: flowchart/subgraph-header/swimlane-title-end-runs-kept]
+  [fixture: flowchart/subgraph-header/white-space-classdef-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/white-space-style-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/white-space-linkstyle-title-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
+
+- `htmlLabels` を名指しうるブロック図の形のラベルの、語の間の連なり。
+  `htmlLabels` を名指しうる図とは、mermaid.js が読むのと同じ大文字小文字で、
+  テキストのどこかにそのキーがある図か、フロントマターかディレクティブが、
+  文字列のエスケープでキーを書いている図です（`"html\u004cabels"`）。
+  読み方は上で定義したとおりです。
+  `flowchart.htmlLabels: false` では、10.9.8 と 11.7.0 が、
+  composite block の中でも、短いラベルと長いラベルの連なりを描きます。
+  設定は `%%{init: ...}%%`、`%%{initialize: ...}%%`、
+  フロントマターの `config:` で描きました。
+  最上位の `htmlLabels: false` は、どの結果も変えませんでした。
+  フロントマターかディレクティブが
+  [`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図と、
+  `classDef` か `style` が届くラベルでは、
+  そのようなラベルの端の連なりも書かれたまま残します。
+  それ以外では、対象にするどの版も端の連なりを描かないので、
+  空白 1 つで印字します。
+
+  [fixture: block/shapes/html-labels-label-tabs]
+  [fixture: block/shapes/html-labels-long-label-runs-kept]
+  [fixture: block/shapes/html-labels-composite-label-runs-kept]
+  [fixture: block/shapes/html-labels-initialize-runs-kept]
+  [fixture: block/shapes/html-labels-comment-runs-kept]
+  [fixture: block/shapes/escaped-html-labels-directive-runs-kept]
+  [fixture: block/shapes/escaped-html-labels-frontmatter-runs-kept]
+  [fixture: block/shapes/uppercase-html-labels-runs-collapsed]
+
+  図のテキストの外の設定は読みません。
+
+  [fixture: block/shapes/html-labels-directive-runs-kept]
+  [fixture: block/shapes/html-labels-frontmatter-runs-kept]
+  [fixture: block/shapes/html-labels-label-end-runs-collapsed]
+
+- agentflow 図の `flow` の題のうち、
+  mermaid.js が flow の幅つきで描いて折り返すもの。
   題が Markdown 文字列の場合は、`rect` と `createContainerGroup` が、
   Markdown の題を幅つきの `createText` に渡し、
   それ以外の題は幅を渡さない `createLabel` に渡します。
   （[`rect`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters.js#L40-L50)、
   [`createContainerGroup`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters.js#L555-L564)、
   [`createLabel`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/createLabel.js#L38-L50)）。
-  subgraph にデータブロックがある場合は、`S@{ view: collapsed }` が、
-  subgraph を折り畳んだグループとして描き、
+  flow にデータブロックがある場合は、`S@{ view: collapsed }` が、
+  flow を折り畳んだグループとして描き、
   `labelHelper` が題を幅つきの `createText` に渡します。
-  flowchart の `getData` と agentflow 図の `getData` が、その形を選びます。
+  `getData` が、その形を選びます。
   （[`labelHelper`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/shapes/util.ts#L89-L104)、
-  [flowchart の `getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/flowchart/flowDb.ts#L1288-L1301)、
-  [agentflow 図の `getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1794-L1815)）。
-  図がレーンを描く場合は、ヘッダー `swimlane-beta`、
-  またはフロントマターとディレクティブに書ける設定 `layout: swimlane` で、
+  [`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1794-L1815)）。
+  図がレーンを描く場合は、
+  フロントマターとディレクティブに書ける設定
+  `layout: swimlane`（エスケープで書いた `swim\u006cane` も含みます）で、
   すべてのグループの形がレーンになり、`swimlane` が幅つきで描きます。
   （[すべてのグループの形をレーンにする](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/swimlanes/helpers.ts#L174)、
   [`swimlane`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/rendering-elements/clusters/swimlane.js#L50-L55)）。
-  各場合で、連なりがある題とない題を描き比べると、どの場合も画素が異なりました。
-  長い markdown の題は、subgraph の名前でも、id の後の角括弧の中でも、10.9.8、
-  11.7.0、11.17.2、12.0.0、12.3.0 が、連なりのある形を違う形に描きました。
-  詳しくは
-  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-  を参照してください。
-  それ以外の題は、通常の subgraph の 9 つの場合（長い題、
-  小さい `wrappingWidth`、`htmlLabels: false`、`layout: elk`、`look: neo`、
-  入れ子の subgraph、辺、キーワード `graph`）と agentflow の `flow` で、
-  同じに描かれたので、空白 1 つで印字します。
+  この 3 種類の長い題は、どれも、12.0.0 と 12.3.0 が、
+  連なりのある形を空白 1 つの形と違う形に描きました。
+  それ以外の題は、短いものと長いもののどちらも、
+  設定なしでも `flowchart.htmlLabels: false` でも、
+  連なりの有無で同じに描かれたので、空白 1 つで印字します。
+  ただし、
+  フロントマターかディレクティブが
+  [`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図と、
+  `classDef` か `style` が届く flow では、書かれたまま残します。
+
+  [fixture: agentflow/containers/escaped-swimlane-title-runs-kept]
+
   データブロックのキーは読みません。
-  subgraph の id に書かれたブロックは、
-  どれも題を書かれたままにし（文字列で名前を書く subgraph や flow の id は、
+  flow の id に書かれたブロックは、どれも題を書かれたままにします。
+  文字列で名前を書く flow の id は、
   引用符の間の文字から両端の空白を除いたもので、
   Markdown 文字列ではバッククォートの間の文字です。
-  `subgraph "S"` も `subgraph " S "` も id は `S`）、
-  mermaid.js が空白を含む名前の subgraph に付ける `subGraph0` のような id に、
-  ブロックが書かれた場合も同じです。
-  どこかに `swimlane` を書く図は、すべての題を書かれたままにします。
+  `subGraph0` のような生成された id
+  にブロックが書かれた場合も題を書かれたままにし、
+  図のどこかに `swimlane` と書く場合は、設定の中でエスケープを使ったときも、
+  すべての題を書かれたままにします。
   mermaid.js を使う側の設定は、テキストの外にあるので読みません。
 
-  [fixture: flowchart/subgraph-header/markdown-title-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-title-runs-kept]
-  [fixture: flowchart/subgraph-header/swimlane-title-runs-kept]
-  [fixture: flowchart/subgraph-header/layout-swimlane-title-runs-kept]
   [fixture: agentflow/containers/flow-title-runs-collapsed]
   [fixture: agentflow/containers/flow-title-collapsed-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-quoted-name-title-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-markdown-name-title-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-spaced-name-title-runs-kept]
-  [fixture: flowchart/subgraph-header/collapsed-generated-id-title-runs-kept]
   [fixture: agentflow/containers/flow-quoted-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-spaced-quoted-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-markdown-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-two-part-name-title-collapsed-runs-kept]
-  [fixture: flowchart/subgraph-header/long-markdown-title-runs-kept]
 
 - `accTitle`。
   mermaid.js は SVG の `title` 要素に入れ、
@@ -3958,13 +4744,13 @@ railroad 図の文字列と特殊シーケンスです。
 | ノート                                                                                            | sequence                                                                                                                                                                                                                                                                                                                                                                              | `Note over A: A  b  %% c`                                               | `Note over A: A b %% c`                                           |
 | `loop`、`alt`、`else`、`opt`、`par`、`and`、`critical`、`option`、`break`、`rect`、`box` のラベル | sequence                                                                                                                                                                                                                                                                                                                                                                              | `loop A  b  %% c`                                                       | `loop A b %% c`                                                   |
 | `as` の後の名前                                                                                   | sequence                                                                                                                                                                                                                                                                                                                                                                              | `participant A as A  b  %% c`                                           | `participant A as A b %% c`                                       |
-| `text` のフィールド                                                                               | requirement                                                                                                                                                                                                                                                                                                                                                                           | `text: A  b  %% c`                                                      | `text: A b %% c`                                                  |
-| `type:` と `docRef:` のフィールド                                                                 | requirement                                                                                                                                                                                                                                                                                                                                                                           | `type: A  b  %% c`、`docRef: A  b  %% c`                                | `type: A b %% c`、`docRef: A b %% c`                              |
+| `text` のフィールド                                                                               | requirement                                                                                                                                                                                                                                                                                                                                                                           | `text: A  b  %% c`                                                      | `text: A  b  %% c`                                                |
+| `type:` と `docRef:` のフィールド                                                                 | requirement                                                                                                                                                                                                                                                                                                                                                                           | `type: A  b  %% c`、`docRef: A  b  %% c`                                | `type: A  b  %% c`、`docRef: A  b  %% c`                          |
 | リンクのテキスト                                                                                  | Wardley map                                                                                                                                                                                                                                                                                                                                                                           | `A -> B; A  b  %% c`                                                    | `A -> B; A b %% c`                                                |
 | `title`                                                                                           | block diagram                                                                                                                                                                                                                                                                                                                                                                         | `title A  b  %% c`                                                      | `title A b %% c`                                                  |
 | 象限のラベル、軸のラベル                                                                          | quadrant                                                                                                                                                                                                                                                                                                                                                                              | `quadrant-1 A  b  %% c`、`x-axis A  b  %% c`、`x-axis L --> A  b  %% c` | `quadrant-1 A b %% c`、`x-axis A b %% c`、`x-axis L --> A b %% c` |
-| メンバー                                                                                          | class                                                                                                                                                                                                                                                                                                                                                                                 | `+x  y  %% c`                                                           | `+x y %% c`                                                       |
-| subgraph のタイトル                                                                               | flowchart                                                                                                                                                                                                                                                                                                                                                                             | `subgraph A  b  %% c`                                                   | `subgraph A b %% c`                                               |
+| メンバー                                                                                          | class                                                                                                                                                                                                                                                                                                                                                                                 | `+x  y  %% c`                                                           | `+x  y  %% c`                                                     |
+| subgraph のタイトル                                                                               | flowchart                                                                                                                                                                                                                                                                                                                                                                             | `subgraph A  b  %% c`                                                   | `subgraph A  b  %% c`                                             |
 | リテラル                                                                                          | ishikawa                                                                                                                                                                                                                                                                                                                                                                              | `A  b  %% c`                                                            | `A b %% c`                                                        |
 | ノード                                                                                            | mindmap、treeView                                                                                                                                                                                                                                                                                                                                                                     | `A  b  %% c`                                                            | 書かれたまま                                                      |
 | カード                                                                                            | kanban                                                                                                                                                                                                                                                                                                                                                                                | `A  b  %% c`                                                            | 書かれたまま                                                      |
@@ -4068,23 +4854,24 @@ quadrant chart の象限、軸、
 軸の右端のラベルの先頭のディレクティブの後ろにあるタブ、垂直タブ、
 フォームフィードは mermaid.js が拒否するので、整形は構文エラーを報告します。
 
-| テキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{x}%% A  b` | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b` | `%%{x}%%A  b` | `%%{x}%% %%{y}%% A  b` | `%%{x}%%%%{y}%%A  b` | `%%{init: {\n}}%% A  b` | `%%{init: {a;b}}%% A  b` |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------- | --------------- | ------------------- | ------------------- | ------------- | ---------------------- | -------------------- | ----------------------- | ------------------------ |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram の `title`                                                                                                                                                                                                                                                                                                                                                           | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | 書かれたまま           | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| Wardley map と railroad diagram の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | 書かれたまま           | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%% A b`  |
-| quadrant chart の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | 書かれたまま            | `%%{init: {a;b}}%%A b`   |
-| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%%A b`  | –                      | `%%{x}%%%%{y}%%A b`  | 書かれたまま            | `%%{init: {a;b}}%%A b`   |
-| sequence diagram の `title`                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | 書かれたまま        | 書かれたまま        | 書かれたまま  | `%%{x}%%%%{y}%%A  b`   | 書かれたまま         | 書かれたまま            | `%%{init: {a;b}}%%A  b`  |
-| Venn diagram と C4 diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram、ishikawa diagram、use case diagram の `accDescr:` の行、Wardley map のリンクのテキスト、mindmap のノードのテキスト                                                                                                                                                                            | 書かれたまま   | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま        | 書かれたまま  | 書かれたまま           | 書かれたまま         | 書かれたまま            | 書かれたまま             |
-| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`  | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | 書かれたまま  | 書かれたまま           | 書かれたまま         | 書かれたまま            | 書かれたまま             |
-| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 書かれたまま   | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | 書かれたまま  | 書かれたまま           | 書かれたまま         | 書かれたまま            | 書かれたまま             |
-| block diagram の `title`、flowchart、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram、agentflow diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル、participant の `as` の後の名前、requirement diagram の `text:`、`type:`、`docRef:`、flowchart の subgraph のタイトル | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`  | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%%A b`   | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | 書かれたまま        | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | `%%{init: {\n}}%%A b`   | `%%{init: {a;b}}%%A b`   |
-| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%%A b`   | `%%{x}%%A b`    | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%%A b`  | `%%{x}%%%%{y}%%A b`    | `%%{x}%%%%{y}%%A b`  | 書かれたまま            | `%%{init: {a;b}}%%A b`   |
-| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%% +x y` | `%%{x}%% +x y`  | `%%{x}%% +x y`  | `%%{x}%% +x y`      | `%%{x}%% +x y`      | `%%{x}%%+x y` | `%%{x}%% %%{y}%% +x y` | `%%{x}%%%%{y}%%+x y` | `%%{init: {\n}}%% +x y` | 書かれたまま             |
-| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{x}%%+x y`  | `%%{x}%%+x y`   | `%%{x}%%+x y`   | `%%{x}%%+x y`       | `%%{x}%%\u2028+x y` | `%%{x}%%+x y` | `%%{x}%%%%{y}%%+x y`   | `%%{x}%%%%{y}%%+x y` | `%%{init: {\n}}%%+x y`  | `%%{init: {a;b}}%%+x  y` |
-| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{x}%%A  b`  | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま        | 書かれたまま  | `%%{x}%%%%{y}%%A  b`   | 書かれたまま         | `%%{init: {\n}}%%A  b`  | `%%{init: {a;b}}%%A  b`  |
+| テキスト                                                                                                                                                                                                                                                                                                                                                                                                | `%%{x}%% A  b`  | `%%{x}%%  A  b` | `%%{x}%%\tA  b` | `%%{x}%%\u00a0A  b` | `%%{x}%%\u2028A  b`  | `%%{x}%%A  b`  | `%%{x}%% %%{y}%% A  b`  | `%%{x}%%%%{y}%%A  b`  | `%%{init: {\n}}%% A  b`  | `%%{init: {a;b}}%% A  b` |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------- | --------------- | ------------------- | -------------------- | -------------- | ----------------------- | --------------------- | ------------------------ | ------------------------ |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram の `title`                                                                                                                                                                                                                                                                     | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | 書かれたまま            | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
+| Wardley map と railroad diagram の `title`                                                                                                                                                                                                                                                                                                                                                              | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | 書かれたまま            | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%% A b`  |
+| quadrant chart の `title`                                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | 書かれたまま             | `%%{init: {a;b}}%%A b`   |
+| Gantt chart、user journey、timeline の `title`                                                                                                                                                                                                                                                                                                                                                          | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%\u00a0A b`  | 書かれたまま         | `%%{x}%%A b`   | –                       | `%%{x}%%%%{y}%%A b`   | 書かれたまま             | `%%{init: {a;b}}%%A b`   |
+| sequence diagram の `title`                                                                                                                                                                                                                                                                                                                                                                             | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | 書かれたまま        | 書かれたまま         | 書かれたまま   | `%%{x}%%%%{y}%%A  b`    | 書かれたまま          | 書かれたまま             | `%%{init: {a;b}}%%A  b`  |
+| Venn diagram と C4 diagram の `title`、pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、Wardley map、treeView、info diagram、railroad diagram、ishikawa diagram、use case diagram の `accDescr:` の行、Wardley map のリンクのテキスト、mindmap のノードのテキスト                                                                                      | 書かれたまま    | 書かれたまま    | 書かれたまま    | 書かれたまま        | 書かれたまま         | 書かれたまま   | 書かれたまま            | 書かれたまま          | 書かれたまま             | 書かれたまま             |
+| ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%% A b`   | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`        | `%%{x}%%A b`   | `%%{x}%% %%{y}%% A b`   | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%% A b`   | `%%{init: {a;b}}%% A b`  |
+| kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                               | 書かれたまま    | 書かれたまま    | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`       | 書かれたまま   | 書かれたまま            | 書かれたまま          | 書かれたまま             | 書かれたまま             |
+| treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                             | 書かれたまま    | 書かれたまま    | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま         | 書かれたまま   | 書かれたまま            | 書かれたまま          | 書かれたまま             | 書かれたまま             |
+| block diagram の `title`、flowchart、class diagram、ER diagram、Gantt chart、user journey、timeline、sequence diagram、requirement diagram、quadrant chart、XY chart、C4 diagram、agentflow diagram の `accDescr:` の行、sequence diagram のメッセージ、ノート、`loop`、`alt` と `else`、`opt`、`par` と `and`、`critical` と `option`、`break`、`rect`、`box` のラベル、participant の `as` の後の名前 | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | `%%{x}%%\u2028A b`   | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
+| requirement 図の `text:`、`type:`、`docRef:` のフィールド、flowchart の subgraph の題                                                                                                                                                                                                                                                                                                                   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | `%%{x}%%\u2028A  b`  | `%%{x}%%A  b`  | `%%{x}%%%%{y}%%A  b`    | `%%{x}%%%%{y}%%A  b`  | `%%{init: {\n}}%%A  b`   | `%%{init: {a;b}}%%A  b`  |
+| state diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`    | `%%{x}%%A b`        | 書かれたまま         | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | `%%{init: {\n}}%%A b`    | `%%{init: {a;b}}%%A b`   |
+| quadrant chart の象限のラベル、軸のラベル、軸の右端のラベル                                                                                                                                                                                                                                                                                                                                             | `%%{x}%%A b`    | `%%{x}%%A b`    | 拒否            | `%%{x}%%\u00a0A b`  | 書かれたまま         | `%%{x}%%A b`   | `%%{x}%%%%{y}%%A b`     | `%%{x}%%%%{y}%%A b`   | 書かれたまま             | `%%{init: {a;b}}%%A b`   |
+| class diagram の本体のメンバー                                                                                                                                                                                                                                                                                                                                                                          | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y` | `%%{x}%% +x  y`     | `%%{x}%% +x  y`      | `%%{x}%%+x  y` | `%%{x}%% %%{y}%% +x  y` | `%%{x}%%%%{y}%%+x  y` | `%%{init: {\n}}%% +x  y` | 書かれたまま             |
+| class diagram のメンバーの行                                                                                                                                                                                                                                                                                                                                                                            | `%%{x}%%+x  y`  | `%%{x}%%+x  y`  | `%%{x}%%+x  y`  | `%%{x}%%+x  y`      | `%%{x}%%\u2028+x  y` | `%%{x}%%+x  y` | `%%{x}%%%%{y}%%+x  y`   | `%%{x}%%%%{y}%%+x  y` | `%%{init: {\n}}%%+x  y`  | `%%{init: {a;b}}%%+x  y` |
+| class diagram の関係のラベル                                                                                                                                                                                                                                                                                                                                                                            | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`   | `%%{x}%%A  b`       | 書かれたまま         | 書かれたまま   | `%%{x}%%%%{y}%%A  b`    | 書かれたまま          | `%%{init: {\n}}%%A  b`   | `%%{init: {a;b}}%%A  b`  |
 
 [test: runs after a directive at the start of the text of a pie chart]
 [test: runs after a directive at the start of the text of a radar chart]
@@ -4602,15 +5389,14 @@ Prettier は、ブロックコメントと、その後ろに立つものの間�
 そのため、ディレクティブの後ろに書かれた空白とタブは、空白 1 つに印字します。
 空白をはさんだ 2 つのディレクティブの最後の後ろでも、
 改行を含むディレクティブの後ろでも同じです。
-`%%{x}%%`、空白 2 つ、`+x  y` は `%%{x}%% +x y` と印字します。
-`%%{x}%% %%{y}%% +x  y` は `%%{x}%% %%{y}%% +x y` と印字します。
-`%%{init: {`、改行、`}}%% +x  y` は、2 行目を `}}%% +x y` と印字します。
+`%%{x}%%`、空白 2 つ、`+x  y` は `%%{x}%% +x  y` と印字します。
+`%%{x}%% %%{y}%% +x  y` は `%%{x}%% %%{y}%% +x  y` と印字します。
+`%%{init: {`、改行、`}}%% +x  y` は、2 行目を `}}%% +x  y` と印字します。
 mermaid.js は、行を読む前にディレクティブを外します。
 メンバーの行の先頭の空白は、メンバーの一部ではありません。
 そのため、ディレクティブの後ろが空白 1 つでも、いくつかでも、なくても、
 同じメンバーを読みます。
-12.3.0 の Db のメンバーは同じで、違うのは中の空白の連なりだけです。
-その連なりは、整形器が空白 1 つに印字します。
+12.3.0 の Db のメンバーは、中の空白の連なりも含めて同じです。
 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は、この 3 つの形から同じ図を描きます。
 
 [test: two spaces after a directive at the start of a member of a class diagram]
@@ -4675,16 +5461,24 @@ SVG は、生成された id とテキストノードの空白を除いて同じ
 を参照してください。
 
 mermaid.js は連なりを Db に残します。
-レンダラーは、これらのテキストを SVG の `text` 要素に入れ、
+レンダラーは、詰めるテキストを SVG の `text` 要素に入れ、
 その空白をブラウザーが詰めます。
 （[`drawText`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/svgDraw.js#L259-L303)
 など）。
 `accDescr` は `desc` 要素に入れ、アクセシブルな説明でも連なりを詰めます。
-各場合の両方のテキストを mermaid.js 12.3.0 で Chromium に描きました。
-書かれた形で 1 回、
-折り返しを見るために連なりの後に約 140 文字を足して 1 回です。
-画素は同じで、生成された id、ランダムに描かれる曲線、
-テキストノードの空白を除いた SVG も同じでした。
+mermaid.js が文字として描く詰めるテキストは、その図種で対象にするすべての版で、
+短いものと長いものの両方の形を描きました。
+設定なし、`htmlLabels: false`、`flowchart.htmlLabels: false` で描きました。
+長いテキストは両方のキーを `true` にしたものも描きました。
+sequence 図と C4 図のテキストは、`textPlacement` を `fo` と `old` にしたものと、
+折り返しを有効にしたもの（`wrap`、`sequence.wrap`、`c4.wrap`、
+`wrap:` 接頭辞）も描きました。
+画素は同じで、生成された id とテキストノードの空白を除いた SVG も同じでした。
+例外は 10.9.8 だけで、sequence 図のブロックと節のラベル、
+折り返しを有効にした sequence 図のほかのテキスト、
+`wrap` を指定した C4 図のテキストでは、書かれた形を描くとエラーで止まり、
+印字した形は描きます。
+その版は、これらの形については対象にしません。
 Chromium のアクセシビリティツリーで、`desc` が与えるアクセシブルな説明は、
 両方のテキストで同じでした。
 ブロック図と requirement 図のクラスの並び（`class="node c   d"`）と、
@@ -4713,7 +5507,19 @@ CSS の色の引数の空白は無視します。
 書かれたものと連なりだけが違うときは、書かれた方を採ります。
 両端の空白も除かれたテキストも同じです。
 （[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)）。
-ほかの文が参照する名前は一覧に含まれないので、その違いは失敗とします。
+一覧には、連なりをすべて詰める場所を含めます。
+そこでは、端の連なりだけを詰めたテキストも元に戻します。
+class のメンバー、requirement と element のフィールドの値、
+flowchart の subgraph の題、ほかの文が参照する名前は一覧に含まれないので、
+語の間の連なりの違いは失敗とします。
+class のメンバーと subgraph の題で、フォーマッターが変える端の連なりは、
+12.3.0 の Db に残りません。
+ブロック図のラベルは、`htmlLabels` を名指せず、
+フロントマターかディレクティブで `white-space` を宣言せず、
+`classDef` も `style` も届かないラベルは連なりを詰めるので、一覧に残します。
+どれも上で定義したとおりです。
+それらを満たす図が語の間の連なりを残すことは、
+出力全体を比べる fixture が確かめます。
 固定している mermaid.js の版を上げるときは、それぞれの種類の両方のテキストを、
 短いものと長いものの両方で描き直し、SVG と画素を比べてから、例外を残します。
 
@@ -7357,21 +8163,37 @@ treeView のノードの名前は、例では引用符なしが 58 回、引用�
 テキストをその印字された形で判定し、
 2 回目の整形が 1 回目の印字したものを読むようにします。
 （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
+そのため、文字の間にタブがある象限チャートの `quadrant-2 "c d"` は、
+`quadrant-2 c d` と印字し、architecture 図の `service s(server)["a b"]` は、
+`service s(server)[a b]` と印字します。
+requirement のフィールドの値と、
+語の間の連なりを残す flowchart の subgraph の題は、
+連なりを空白 1 つとして読んで判定し、連なりを残して印字します。
+対象にする版は、空白でもタブでも、短いテキストでも長いテキストでも、
+`flowchart.htmlLabels: false` の有無にかかわらず、
+これらを引用符の有無で同じに描きます。
 そのため、文字の間にタブがある requirement 図の `text: "a b"` は、
-`text: a b` と印字し、象限チャートの `quadrant-2 "c d"` と、
-architecture 図の `service s(server)["a b"]` も同じように印字します。
-`white-space` を含む図のテキストなど、書かれたまま残すテキストは、
-書かれた形で判定し、タブがあり、
+タブを残して `text: a b` と印字します。
+フロントマターかディレクティブが
+[`white-space`](#同じに描かれるテキスト中の空白の連なり)
+を宣言する図のテキストは、書かれた形で判定し、タブがあり、
 角括弧のようにテキストを囲む 1 対の記号がなければ、
 引用符を残します（理由は
 [3. 綴り](./printed-form.ja.md#3-綴り)に書いています）。
 
-[fixture: requirement/fields/string-values-tabs-collapsed]
+[fixture: requirement/fields/string-values-tabs-kept]
 [fixture: requirement/fields/string-values-tabs-kept-with-white-space]
 [fixture: quadrant/quotes/strings-runs-collapsed]
 [fixture: quadrant/quotes/strings-tabs-kept-with-white-space]
 [fixture: flowchart/quotes/subgraph-names-tabs-kept-with-white-space]
 [fixture: architecture/quotes/labels-with-runs-without-quotes]
+[fixture: flowchart/quotes/subgraph-names-with-runs-without-quotes]
+[fixture: flowchart/quotes/subgraph-names-with-runs-in-swimlane-kept]
+[fixture: flowchart/quotes/subgraph-names-with-runs-and-data-block-kept]
+[fixture: requirement/fields/string-value-tabs-escaped-white-space-kept]
+[fixture: flowchart/quotes/bracketed-title-tab-quotes-dropped]
+[fixture: flowchart/quotes/bracketed-title-tab-white-space-quotes-kept]
+[fixture: flowchart/quotes/bracketed-title-tab-data-block-quotes-kept]
 
 `#` か `%` が後に続く文字列は、どの図種でも引用符を残します。
 後続の文字は、文字列の後にある空白、タブ、
@@ -8645,9 +9467,9 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 セミコロンの保護があるメソッドは原文を保ちます。
 
 [fixture: class/member-lines/method-padding]
-[fixture: class/member-lines/method-values-and-classifiers-runs-collapsed]
+[fixture: class/member-lines/method-values-and-classifiers-runs-kept]
 [fixture: class/member-lines/method-trivia-and-semicolon-kept]
-[fixture: class/member-lines/runs-collapsed] [fixture: class/generic-types/kept]
+[fixture: class/member-lines/runs-kept] [fixture: class/generic-types/kept]
 
 空白だけのラベルは、行末の、`:` の後の空白を残します。
 数える版のすべてが、
@@ -9387,8 +10209,10 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
 - 引用符のない名前の中の空白。
   Db が持ち、図にも描かれるので、空白 2 つの `requirement spaced  name` は、
   空白 1 つのものとは別の requirement です。
-  名前、値、クラスの両端の空白を落とし、値、クラス、
-  文字列の中の連なりは空白 1 つで印字します。
+  名前、値、クラスの両端の空白を落とします。
+  フィールドの値の中の連なりは、
+  対象にする一部の版がテキストを折り返すと描くので残し、
+  クラスの並びの中の連なりは空白 1 つで印字します。
   （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
   requirement のフィールドのコロンの後を空白 1 つにし、
   引用符のない値とクラス行の末尾の空白とタブを除き、
@@ -9397,10 +10221,10 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
   並んで続く値に与える形です。
   Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-  値、クラス、文字列の単語間の連なりは、空白 1 つにします。
+  クラスの並びの単語間の連なりは、空白 1 つにします。
 
   [fixture: requirement/names/inner-whitespace-kept]
-  [fixture: requirement/fields/value-inner-runs-collapsed]
+  [fixture: requirement/fields/value-inner-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
 
 - 引用符のない名前や値の後ろの `#` と `%`。

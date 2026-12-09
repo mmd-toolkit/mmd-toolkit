@@ -243,26 +243,46 @@ requirementDiagram
 Prettier の行末の空白とタブの扱いと、キーのコロンの間隔に従って、
 引用符のない値の両端の空白を落とす形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-1 行の値の内部の空白とタブの連なりは、引用符の有無によらず、
+フィールドの値は、引用符の有無によらず、空白とタブの連なりを保ちます。
+引用符で囲んだ値の端の連なりも保ちます。
+対象にする版の mermaid.js の一部は、長いテキストを折り返すと連なりを描き、
+フォーマッターは折り返す幅を知らないためです。
+
+[fixture: fields/long-text-runs-kept]
+[fixture: fields/string-value-end-runs-kept]
+[fixture: fields/string-value-end-tabs-kept]
+[fixture: fields/long-element-type-runs-kept]
+
+詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-の除外条件に従って、空白 1 つで印字します。
+を参照してください。
 
 [fixture: fields/value-outer-whitespace-dropped]
-[fixture: fields/value-inner-runs-collapsed]
-[fixture: fields/string-values-runs-collapsed]
+[fixture: fields/value-inner-runs-kept]
+[fixture: fields/string-values-runs-kept]
 
 引用符で囲まれた `id`、`text`、`type`、`docRef` の値が、英字、数字、
 `_` からなる語を空白で区切ったもので、最初の語が図のキーワードでなければ、
 引用符なしで印字します。
 `text: "the test text"` は `text: the test text` と印字し、
 `text: "risk high"` は引用符を残します。
-値は印字される形で判定するので、
-文字の間にタブがある `text: "a b"` は `text: a b` と印字しますが、
-図に `white-space` がある場合は値の連なりを保つので、引用符も残します。
+語の間の空白とタブの連なりは、ここでは空白 1 つとして数え、
+書かれたまま残します。
+対象にする版の mermaid.js は、どんな連なりがあっても、
+引用符の有無で値を同じに描くからです。
+文字の間にタブがある `text: "a b"` は、タブを残して `text: a b` と印字します。
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図では、値を書かれたままで判定するので、
+タブのある値は引用符を保ちます。
+`white-space` を名指す `style` と `classDef` はどの値にも届かないので、
+そこでは何も変えません。
 
 [fixture: fields/plain-values-without-quotes]
-[fixture: fields/string-values-tabs-collapsed]
+[fixture: fields/string-values-tabs-kept]
 [fixture: fields/string-values-tabs-kept-with-white-space]
+[fixture: fields/string-value-tabs-escaped-white-space-kept]
+[fixture: fields/string-values-tabs-white-space-style-quotes-dropped]
 
 引用符のない値の中の `#`、`%`、`;` は値の文字で、
 コメントの始まりではありません。
@@ -324,7 +344,7 @@ requirementDiagram
 ```
 
 入力
-([fields/string-values-runs-collapsed-input.mmd](../tests/fixtures/requirement/fields/string-values-runs-collapsed-input.mmd)):
+([fields/string-values-runs-kept-input.mmd](../tests/fixtures/requirement/fields/string-values-runs-kept-input.mmd)):
 
 ```mmd
 requirementDiagram
@@ -339,16 +359,16 @@ docref: "http://x.test/a-b"
 ```
 
 出力
-([fields/string-values-runs-collapsed-output.mmd](../tests/fixtures/requirement/fields/string-values-runs-collapsed-output.mmd)):
+([fields/string-values-runs-kept-output.mmd](../tests/fixtures/requirement/fields/string-values-runs-kept-output.mmd)):
 
 ```mmd
 requirementDiagram
   requirement r {
     id: 1
-    text: " a: b, c "
+    text: " a:  b, c "
   }
   element e {
-    type: a b
+    type: a  b
     docRef: "http://x.test/a-b"
   }
 ```
