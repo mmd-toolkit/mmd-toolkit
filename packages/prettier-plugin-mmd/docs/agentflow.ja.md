@@ -178,10 +178,14 @@ flow のタイトルの中の空白とタブの連なりは、空白 1 つにし
 ただし、Markdown 文字列、データブロックがある flow（`F@{ view: "collapsed" }`。
 文字列で名前を書く flow の id は、引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
-`flow "F"` と `flow " F "` の id は `F`）、`swimlane` を書く図では、
-mermaid.js がタイトルを折り返すので、書かれたまま残します。
+`flow "F"` と `flow " F "` の id は `F`）、
+`swimlane` を書く図（設定の中でエスケープを使った `swim\u006cane`
+も含みます）では、mermaid.js がタイトルを折り返すので、書かれたまま残します。
+フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を設定しうる図も、すべてのタイトルを書かれたまま残します。
+を宣言する図も、すべてのタイトルを書かれたまま残します。
+`white-space` か `white-space-collapse` を名指す `classDef` か `style` が、
+クラスか id で届く flow のタイトルも、書かれたまま残します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: containers/flow-title-runs-collapsed]
@@ -191,6 +195,32 @@ mermaid.js がタイトルを折り返すので、書かれたまま残します
 [fixture: containers/flow-markdown-name-title-collapsed-runs-kept]
 [fixture: containers/flow-two-part-name-title-collapsed-runs-kept]
 [fixture: containers/escaped-swimlane-title-runs-kept]
+[fixture: containers/white-space-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-class-list-flow-title-runs-kept]
+[fixture: containers/white-space-class-before-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-classdef-list-flow-title-runs-kept]
+[fixture: containers/white-space-redefined-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-second-style-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-uppercase-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-collapse-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-space-before-colon-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-split-by-directive-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-split-by-ignored-semicolon-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-style-flow-title-runs-kept]
+[fixture: containers/white-space-second-style-flow-title-runs-kept]
+[fixture: containers/white-space-split-by-directive-style-flow-title-runs-kept]
+[fixture: containers/white-space-class-other-flow-title-runs-collapsed]
+[fixture: containers/white-space-class-with-comma-flow-title-runs-collapsed]
+[fixture: containers/white-space-default-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-vertex-class-flow-title-runs-collapsed]
+[fixture: containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-value-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-style-other-flow-title-runs-collapsed]
+[fixture: containers/white-space-uppercase-style-flow-title-runs-collapsed]
+[fixture: containers/white-space-collapse-style-flow-title-runs-collapsed]
+[fixture: containers/white-space-normal-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-normal-style-flow-title-runs-kept]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nglobal\t \nA\nend B"`。
 

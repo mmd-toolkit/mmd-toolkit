@@ -595,8 +595,13 @@ mermaid.js は向きの後の空白と、
 図が
 [`htmlLabels`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を名指しえず、
+フロントマターかディレクティブで
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を設定しえない限り、空白 1 つにして印字します。
+を宣言せず、
+`white-space` か `white-space-collapse` を名指す `classDef` か `style`
+が届く図形のラベルでもない限り、空白 1 つにして印字します。
+`classDef k white\-space:pre` と `class A k`、
+または `style A white-space:pre` で届くラベルは、連なりを残します。
 `flowchart.htmlLabels: false` では、
 対象にする版の mermaid.js の一部が連なりを描くので、
 空白 1 つにすると図が変わります。
@@ -613,9 +618,46 @@ mermaid.js は向きの後の空白と、
 [fixture: shapes/uppercase-html-labels-runs-collapsed]
 [fixture: shapes/quote-only-escape-runs-collapsed]
 [fixture: shapes/label-backslash-runs-collapsed]
+[fixture: shapes/escaped-classdef-runs-kept]
+[fixture: shapes/escaped-other-shape-classdef-runs-collapsed]
+[fixture: shapes/escaped-unused-classdef-runs-collapsed]
+[fixture: shapes/escaped-composite-classdef-runs-collapsed]
+[fixture: shapes/white-space-classdef-runs-kept]
+[fixture: shapes/white-space-default-classdef-runs-kept]
+[fixture: shapes/white-space-second-style-classdef-runs-kept]
+[fixture: shapes/white-space-uppercase-classdef-runs-kept]
+[fixture: shapes/white-space-collapse-classdef-runs-kept]
+[fixture: shapes/white-space-split-by-directive-classdef-runs-kept]
+[fixture: shapes/white-space-split-by-ignored-semicolon-classdef-runs-kept]
+[fixture: shapes/white-space-semicolon-second-classdef-runs-collapsed]
+[fixture: shapes/white-space-comment-in-name-classdef-runs-kept]
+[fixture: shapes/white-space-value-classdef-runs-collapsed]
+[fixture: shapes/white-space-longer-property-classdef-runs-collapsed]
+[fixture: shapes/white-space-style-runs-kept]
+[fixture: shapes/white-space-second-style-runs-kept]
+[fixture: shapes/white-space-space-before-colon-style-runs-kept]
+[fixture: shapes/white-space-split-by-directive-style-runs-kept]
+[fixture: shapes/white-space-style-in-composite-runs-kept]
+[fixture: shapes/white-space-classdef-in-composite-runs-kept]
+[fixture: shapes/white-space-style-other-shape-runs-collapsed]
+[fixture: shapes/white-space-style-composite-runs-collapsed]
+[fixture: shapes/white-space-uppercase-style-runs-collapsed]
+[fixture: shapes/white-space-collapse-style-runs-collapsed]
+[fixture: shapes/white-space-semicolon-second-style-runs-collapsed]
+[fixture: shapes/white-space-normal-classdef-runs-kept]
+[fixture: shapes/white-space-normal-style-runs-kept]
+[fixture: shapes/white-space-class-two-words-runs-kept]
+[fixture: shapes/white-space-class-id-after-space-runs-collapsed]
+[fixture: shapes/white-space-class-id-before-comma-runs-kept]
+[fixture: shapes/white-space-class-ids-comma-runs-kept]
+[fixture: shapes/white-space-redefined-classdef-runs-kept]
+[fixture: shapes/white-space-class-before-classdef-runs-kept]
+[fixture: shapes/white-space-class-case-runs-collapsed]
 
+フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を設定しうる図では、ラベルの端の連なりも書かれたまま残します。
+を宣言する図と、`classDef` か `style` が届くラベルでは、
+ラベルの端の連なりも書かれたまま残します。
 それ以外では、対象にするどの版も端の連なりを描かないので、
 空白 1 つで印字します。
 
@@ -623,7 +665,7 @@ mermaid.js は向きの後の空白と、
 [fixture: shapes/html-labels-label-tabs]
 [fixture: shapes/escaped-frontmatter-runs-kept]
 [fixture: shapes/escaped-classdef-runs-kept]
-[fixture: shapes/escaped-style-runs-kept]
+[fixture: shapes/escaped-style-runs-collapsed]
 
 引用符の中の改行は、語の間の空白ではなくラベルの文字です。
 `a` と `b` の間に改行を書いたラベルは、Db で `a b` のラベルと違います。

@@ -271,14 +271,18 @@ Prettier の行末の空白とタブの扱いと、キーのコロンの間隔�
 対象にする版の mermaid.js は、どんな連なりがあっても、
 引用符の有無で値を同じに描くからです。
 文字の間にタブがある `text: "a b"` は、タブを残して `text: a b` と印字します。
+フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を設定しうる図では、値を書かれたままで判定するので、
+を宣言する図では、値を書かれたままで判定するので、
 タブのある値は引用符を保ちます。
+`white-space` を名指す `style` と `classDef` はどの値にも届かないので、
+そこでは何も変えません。
 
 [fixture: fields/plain-values-without-quotes]
 [fixture: fields/string-values-tabs-kept]
 [fixture: fields/string-values-tabs-kept-with-white-space]
 [fixture: fields/string-value-tabs-escaped-white-space-kept]
+[fixture: fields/string-values-tabs-white-space-style-quotes-dropped]
 
 引用符のない値の中の `#`、`%`、`;` は値の文字で、
 コメントの始まりではありません。

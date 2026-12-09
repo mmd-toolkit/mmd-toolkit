@@ -1,0 +1,11 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "An entity in the name of a property of a classDef is rejected: the parser expects the colon."
+  },
+  "accepted": false,
+  "error": {
+    "name": "Error",
+    "message": "Error parsing usecase diagram: Expecting token of type --> COLON <-- but found --> 'ﬂ°°' <-- at line 3, column 19 [41,44)"
+  }
+}

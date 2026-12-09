@@ -140,8 +140,8 @@ Contents:
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
 - "Where `style` stands is not asked" for a test of the text without its
-  comments and directives: `%% style A fill:red` and a label with a `\` draw the
-  runs collapsed.
+  comments and directives: `%% style A fill:red` and a label with a `\` print
+  the runs collapsed.
 - `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`: the
   example was written as `white\u002dspace` through a tool parameter, which
   turned it into a hyphen.
@@ -164,6 +164,36 @@ Contents:
   of a requirement and in a statement of a name and its classes; the list after
   the `:::` of an element, and the names of a `class` statement (a string, or an
   unquoted name on a line after a line break), stay as written.
+- "The frontmatter counts only as the last clause says", beside the clause that
+  makes the word `white-space` itself count wherever it stands, in a comment, in
+  a label, and in the title of the frontmatter. A sentence that names one place
+  as the only one is false where another clause counts it too.
+- A keep given to every text of a diagram because one of its statements (a
+  `classDef`, a `linkStyle`) spells a property. The statement reaches some texts
+  only: the label of a shape of a block diagram, the title of a flow of an
+  agentflow diagram, the type of an attribute of an ER diagram, and the name of
+  a section or a leaf of a treemap, in the shapes, flows, entities, and nodes
+  that it is written for; the statements of the other diagram types reach no
+  text that formatting collapses. The sentence names, for each statement, the
+  text it reaches, in a table.
+- "A diagram that can set `white-space`" as the condition that keeps every text
+  of a diagram, read from the word anywhere in it: a title, a label, or a
+  comment that mentions the word kept the runs of every other text, though only
+  a declaration in the frontmatter or a directive reaches every text, a
+  `classDef` or a `style` reaches the node that it is written for, and the word
+  elsewhere reaches none.
+- "A `;` ends no style: `fill:red;white-space:pre` is one style, wherever
+  mermaid.js accepts it", cited with a fixture of an agentflow diagram, where
+  the `;` ends the statement and the text after it is a statement of its own. A
+  sentence that says "wherever", "every", or "in all" is read against each
+  fixture it cites and each diagram type it covers; the statement is written for
+  the block diagram, and the others are named one by one.
+- "The formatter reads a string as mermaid.js reads it", for the escapes of a
+  frontmatter, and "a block scalar is no string". The formatter reads no kind of
+  scalar, so it reads the escapes of a double-quoted scalar in a plain, a
+  single-quoted, and a block scalar too, which have none, and each of those
+  scalars is a string. The sentence says what the formatter reads and the
+  declarations that it keeps though the figure is the same.
 
 ## 3. How a sentence is backed
 
@@ -264,6 +294,67 @@ Contents:
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
   as drawn the same.
+- A comparison of the SVG with the runs of its text normalized, taken for "drawn
+  the same" about whether runs are drawn: it hides the difference in question.
+  The pixels of the figure decide it (flowchart `A["x  y"]:::c` with
+  `classDef c white\-space:pre`, against `A["x y"]:::c`: the SVG is the same
+  after the normalization in 12.0.0, and the pixels differ).
+- A condition that keeps the runs, judged on a unit larger than what the drawing
+  reads: the lines of the text, or the whole diagram, with a word `style` or
+  `classDef` anywhere and a `\` anywhere. It kept the runs of a diagram with a
+  label `lifestyle` or a node `Style` and a `\` in a label or in another
+  statement, and of a `classDef` with `stroke\-width`, `fill:red\,x`, or `\31 `,
+  which are drawn the same. The unit is the value of the statement in the tree,
+  read as the style sheet reads it, after the entities and the `\` are replaced
+  by the characters they write.
+- A sentence that gives the range a decoder takes ("one to six hexadecimal
+  digits and one whitespace") with fixtures for the examples only: the largest
+  count (six digits), the first count over it (seven), a tab as the whitespace,
+  and a second whitespace had none.
+- A fixture of one sentence (a `\` in a label does not count) cited in the
+  paragraph of citations of the next sentence (the frontmatter and the
+  directives), so that the sentence it shows had no citation.
+
+- A "no" (a statement keeps no run) backed by a pair in which the statement was
+  not shown to act: the `white\-space` of a flowchart `style` was drawn the same
+  with any text of a subgraph title, where the plain `white-space` changed the
+  runs between its words in 11.7.0 and later. The control is the statement
+  written plainly, drawn beside it, which changes the runs between the words of
+  a text of the same kind (a node of a flowchart, the title of a flow, a member
+  of a class, a name of a treemap, the type of an ER attribute).
+- An `accDescr` or an `accTitle` used to probe whether a style or a setting
+  keeps runs. The browser computes the description of the figure from the
+  `<desc>` with the runs collapsed whatever CSS the figure has (`A b` for `A  b`
+  and for `A b` under `* { white-space: pre !important }` in 10.9.8, 11.7.0,
+  11.17.2, 12.0.0, and 12.3.0), so the probe shows nothing about a style, and
+  the keeps that it seemed to support reached texts that no style reaches.
+- A sentence that names the escapes `\u0041`, `\t`, and `\u0074hemeCSS` as not
+  spelling the word, with no fixture for each of them.
+- A condition widened one input at a time, from the diagram to the statement to
+  the value, each time with a new sentence. The unit is decided first, from the
+  texts that each statement reaches, and the cases are listed from that unit.
+- A sentence that says a diagram type rejects a spelling (an ER diagram rejects
+  a `\` in its styles, a use case diagram rejects an entity) and cites only
+  formatting fixtures. The rejection of each input is a record of the corpus,
+  taken from the pinned mermaid.js, and is cited as `[corpus fixture: …]`; a
+  result that was only run once for the work is no record.
+- A sentence that defines which characters an escape takes (one to six
+  hexadecimal digits, then one whitespace) with fixtures for digits alone. The
+  letters `a` to `f` (`white\2dspace`), a letter that is no code of the word
+  (`whit\e-space`), and a character beside the class that is not in it (a
+  no-break space after `\77`) are cases of the same sentence. A character that
+  no fixture file may hold is written as an escape in a test, and the document
+  cites the test as `[test: …]`.
+- A sentence that says how a statement finds the node it reaches (the words
+  after the ids of a block `class`, a second `classDef` of a class, an id after
+  a space in `class A, B k`, a `class` statement before its `classDef`, the
+  class `default`, a class written in another case), taken from the code that
+  was written for it, with no drawing and no fixture. Each is drawn in every
+  version that counts, with the plain word beside it, and has a fixture.
+- A sentence about composite blocks that says the label of a shape inside a
+  composite block is not reached, where the shape that is not reached is the
+  composite block itself (`class C k` for `block:C`) and the shapes inside it
+  are reached by their own ids and classes.
 
 ## 4. Reviewing a change of these documents
 

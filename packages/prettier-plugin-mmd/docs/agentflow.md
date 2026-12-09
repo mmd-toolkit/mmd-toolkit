@@ -165,9 +165,11 @@ in a markdown string, in a flow with a data block (`F@{ view: "collapsed" }`;
 the id of a flow named by a string is the text between the quotes, without the
 whitespace at its ends, and for a markdown string the text between its
 backquotes: `flow "F"` and `flow " F "` have the id `F`), and in a diagram that
-names `swimlane`, where mermaid.js wraps the title. A diagram that
-[can set `white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-also keeps every title as written (see
+names `swimlane`, also with an escape in a setting (`swim\u006cane`), where
+mermaid.js wraps the title. A diagram whose frontmatter or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+also keeps every title as written, and so does a flow that a `classDef` or a
+`style` that names the property reaches, by its class or by its id (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: containers/flow-title-runs-collapsed] [fixture:
@@ -176,7 +178,36 @@ containers/flow-quoted-name-title-collapsed-runs-kept] [fixture:
 containers/flow-spaced-quoted-name-title-collapsed-runs-kept] [fixture:
 containers/flow-markdown-name-title-collapsed-runs-kept] [fixture:
 containers/flow-two-part-name-title-collapsed-runs-kept] [fixture:
-containers/escaped-swimlane-title-runs-kept]
+containers/escaped-swimlane-title-runs-kept] [fixture:
+containers/white-space-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-class-list-flow-title-runs-kept] [fixture:
+containers/white-space-class-before-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-classdef-list-flow-title-runs-kept] [fixture:
+containers/white-space-redefined-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-second-style-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-uppercase-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-collapse-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-space-before-colon-classdef-flow-title-runs-kept]
+[fixture:
+containers/white-space-split-by-directive-classdef-flow-title-runs-kept]
+[fixture:
+containers/white-space-split-by-ignored-semicolon-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-style-flow-title-runs-kept] [fixture:
+containers/white-space-second-style-flow-title-runs-kept] [fixture:
+containers/white-space-split-by-directive-style-flow-title-runs-kept] [fixture:
+containers/white-space-class-other-flow-title-runs-collapsed] [fixture:
+containers/white-space-class-with-comma-flow-title-runs-collapsed] [fixture:
+containers/white-space-default-classdef-flow-title-runs-collapsed] [fixture:
+containers/white-space-vertex-class-flow-title-runs-collapsed] [fixture:
+containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-value-classdef-flow-title-runs-collapsed]
+[fixture:
+containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-style-other-flow-title-runs-collapsed]
+[fixture: containers/white-space-uppercase-style-flow-title-runs-collapsed]
+[fixture: containers/white-space-collapse-style-flow-title-runs-collapsed]
+[fixture: containers/white-space-normal-classdef-flow-title-runs-kept] [fixture:
+containers/white-space-normal-style-flow-title-runs-kept]
 
 Input (escaped): `"agentflow-beta TB\nglobal\t \nA\nend B"`.
 

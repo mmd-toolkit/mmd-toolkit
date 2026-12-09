@@ -1007,8 +1007,11 @@ subgraph のタイトルと、タイトルになる名前は、
 引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
 `subgraph "S"` と `subgraph " S "` の id は `S`）、`swimlane` を書く図や、
+フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を設定しうる図では、書かれたまま残します。
+を宣言する図では、書かれたまま残します。
+flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
+どの題にも届きません。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: subgraph-header/long-title-with-member-runs-kept]
@@ -4260,9 +4263,10 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 `subgraph "a  b"` は `subgraph a  b` と印字します。
 対象にする版の mermaid.js は、どちらの形も同じに描きます。
 題の連なりを書かれたままのテキストとして丸ごと残す場合（`swimlane` を書く図、
+フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を設定しうる図、データブロックがある subgraph）は、
-そのような連なりのある名前と、タブのある角括弧の題は引用符を保ちます。
+を宣言する図、データブロックがある subgraph）は、そのような連なりのある名前と、
+タブのある角括弧の題は引用符を保ちます。
 
 [fixture: quotes/subgraph-names-with-runs-without-quotes]
 [fixture: whitespace-between-tokens/subgraph-quoted-name-runs-kept]
