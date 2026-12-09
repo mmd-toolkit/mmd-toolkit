@@ -923,6 +923,8 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 [test: U+3000 in place of the separator: a line of two ER statements that starts with U+2028]
 [test: U+00A0 in place of the separator: a line that starts with U+2029 and class, and two more statements]
 [test: U+3000 in place of the separator: a line that starts with U+2029 and class, and two more statements]
+[test: U+00A0 in place of the separator: a line that starts with U+2028 and direction, and two more statements]
+[test: U+3000 in place of the separator: a line that starts with U+2028 and direction, and two more statements]
 [test: U+00A0 in place of the separator: a statement with U+2028 and class after a space, and two more statements]
 [test: U+00A0 in place of the separator: a line that starts with U+2028, class and a character outside ASCII, and one more statement]
 [test: U+00A0 in place of the separator: a line that starts with U+2028 and CLASS in upper case, and two more statements]
@@ -3086,10 +3088,6 @@ style の続きになります。
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 
 無視される `;` が別の `;` の隣にある場合は、残します。
-取り除くと、対象にする版の一部で図が変わるからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

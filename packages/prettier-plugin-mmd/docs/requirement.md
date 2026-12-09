@@ -636,8 +636,7 @@ A header or exterior line break that ordinarily joins does not delay this
 spacing until another formatting. Style interiors containing line separators,
 owned trivia, and statements with a kept semicolon on their physical line retain
 the existing style layout. The keywords `style` and `classDef` keep the case in
-which they are written (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)).
+which they are written.
 
 [fixture: styles-and-classes/style-unit-padding] [fixture:
 styles-and-classes/class-def-names] [fixture: styles-and-classes/style-names]
@@ -1038,6 +1037,24 @@ Input
 
 ```mmd
 requirementDiagram
+requirement a {
+id: 1
+text: t
+risk: low
+verifymethod: test
+}
+element "style:#x" {
+type: t
+}
+element e {
+type: t
+}
+element "f;g" {
+type: t
+}
+element fg {
+type: t
+}
 a - satisfies -> "style:#x" accDescr {}   e - satisfies -> f;g
 ```
 
@@ -1046,6 +1063,24 @@ Output
 
 ```mmd
 requirementDiagram
+  requirement a {
+    id: 1
+    text: t
+    risk: low
+    verifymethod: test
+  }
+  element "style:#x" {
+    type: t
+  }
+  element e {
+    type: t
+  }
+  element "f;g" {
+    type: t
+  }
+  element fg {
+    type: t
+  }
   a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g
 ```
 
@@ -1695,9 +1730,8 @@ requirementDiagram
 The keywords of the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 are printed in the case shown there. `style` and `classDef` are not in the table
-and keep the case in which they are written (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)). mermaid.js
-reads the keywords of the table in any case and the Db is the same.
+and keep the case in which they are written. mermaid.js reads the keywords of
+the table in any case and the Db is the same.
 
 [fixture: keyword-case/keywords-one-form] [fixture: keyword-case/types-one-form]
 
