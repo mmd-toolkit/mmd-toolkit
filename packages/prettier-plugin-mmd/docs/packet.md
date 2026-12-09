@@ -121,14 +121,14 @@ with equal ends (see
 A range with something other than whitespace and the `-` between its ends, a
 hidden YAML block for example, stays as written. The label of a range that is
 printed as the position alone is printed as the label of a field written with a
-single position: its runs of spaces and tabs are printed as one space (see
-[Label content](#label-content)), so that a second formatting, which reads the
-position alone, changes nothing.
+single position (see [Label content](#label-content)), so that a second
+formatting, which reads the position alone, changes nothing.
 
 [fixture: packet/block-forms-and-order/equal-range-single] [fixture:
 packet/block-forms-and-order/equal-range-yaml-between-ends-kept] [fixture:
 packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
-packet/label-content/equal-range-label-runs]
+packet/label-content/equal-range-label-runs] [fixture:
+packet/label-content/equal-range-label-runs-white-space-kept]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
 Never merge or reconstruct statements: deleting empty assignments changes the
