@@ -119,11 +119,16 @@ its documentation write the position alone 7 times against none of the range
 with equal ends (see
 [Spellings that are drawn the same](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 A range with something other than whitespace and the `-` between its ends, a
-hidden YAML block for example, stays as written.
+hidden YAML block for example, stays as written. The label of a range that is
+printed as the position alone is printed as the label of a field written with a
+single position: its runs of spaces and tabs are printed as one space (see
+[Label content](#label-content)), so that a second formatting, which reads the
+position alone, changes nothing.
 
 [fixture: packet/block-forms-and-order/equal-range-single] [fixture:
 packet/block-forms-and-order/equal-range-yaml-between-ends-kept] [fixture:
-packet/block-forms-and-order/equal-range-yaml-after-single]
+packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
+packet/label-content/equal-range-label-runs]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
 Never merge or reconstruct statements: deleting empty assignments changes the
