@@ -60,12 +60,14 @@ agentflow とユースケース図は 12.0.0 から読まれます。
 最上位に指定した `htmlLabels: false` です。
 10.9.8 は、flowchart と state の図では最上位の指定を読まないので、
 この 2 つの対は `flowchart.htmlLabels: false` でも描きました。
-`defaultRenderer` の設定のほかは、対の 2 つのテキストは、
-同じに描かれるか、どちらも拒否されました（詳しくは
+`defaultRenderer` の設定のほかは、対の 2 つのテキストは、同じに描かれるか、
+どちらも拒否されました（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-`defaultRenderer` は結果を変え、
-[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)の、
-初めの 2 つの対の行がそれを挙げています。
+`defaultRenderer` は結果を変えます。
+それを挙げているのは、
+初めの 2 つの対の行です（詳しくは
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 `theme` や図種ごとの設定など、ほかの設定は描いていません。
 描画に使った配置は、[描画に使った配置](#描画に使った配置)にあります。
 
@@ -2378,14 +2380,13 @@ block 図、state 図の `style` と `classDef` と、agentflow 図の `style` �
 その文字がなくても図が同じなので、取り除きます。
 agentflow 図の `style` では、対象にする版が、U+2028 と U+2029 も含め、
 末尾のどの空白がなくても同じ図を描きます。
-requirement 図、use case 図、Venn 図の、
-4 つの文字のどれかがあるテキストと、
+requirement 図、use case 図、Venn 図の、4 つの文字のどれかがあるテキストと、
 象限チャートの、no-break space、U+3000、BOM のどれかがあるテキストは、
 固定した版が拒否するので、フォーマッターも拒否し、何も変えません。
 象限チャートの `classDef` の末尾の垂直タブは取り除きます。
 それがないテキストを読む対象の版は、どれも、あるテキストも読み、
-同じ図を描きます（詳しくは
-[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+同じ図を描きます（詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
+を参照）。
 
 [test: keeps whitespace other than a space and a tab at the end of a style]
 [test: keeps a vertical tab and a form feed at the end of the classDef of an ER diagram]
