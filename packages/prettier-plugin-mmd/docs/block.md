@@ -912,8 +912,8 @@ styles/style-spaces] [fixture: styles/class-spaces] [fixture:
 styles/style-commas-spaced] [fixture: styles/class-definition-commas-spaced]
 [fixture: styles/class-definition-comma-spaced] [fixture:
 styles/class-definition-comma-beside-directive-kept] [fixture:
-styles/style-statement-commas-spaced] [test: U+2029 before the comma of a block
-classDef statement] [test: block:
+styles/style-statement-commas-spaced] [fixture: styles/styles-with-a-directive]
+[test: U+2029 before the comma of a block classDef statement] [test: block:
 a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors]
 [test: block: a-directive-inside-a-style-lowers-the-colors] [test: block:
 a-color-that-a-directive-and-a-character-follow-stays] [test: block:
@@ -954,8 +954,7 @@ since mermaid.js does not write them into the attribute.
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed] [fixture:
 styles/class-name-runs-collapsed] [fixture: styles/trailing-whitespace-dropped]
-[fixture: styles/styles-with-a-directive] [fixture:
-styles/class-name-runs-kept-selector-contains] [fixture:
+[fixture: styles/class-name-runs-kept-selector-contains] [fixture:
 styles/class-name-runs-kept-selector-on-the-header-line] [fixture:
 styles/class-name-runs-kept-class-def-closes-its-rule] [fixture:
 styles/class-name-runs-kept-escape-in-directive] [fixture:
