@@ -1245,7 +1245,7 @@ railroad、swimlane、agentflow、use case。
 | [kanban](./kanban.ja.md#空白文字)                                              | `kanban\n  Todo\u2028%% c\n  A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `kanban\n  Todo\u2028%% c\n    A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 11.7.0、11.17.2、12.0.0、12.3.0         | 同じに描く                                                                                                                             |
 | [kanban](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)         | `kanban\n  S\n    %%{x}%%\tA  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `kanban\n  S\n   %%{x}%% A  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 11.7.0、11.17.2、12.0.0、12.3.0         | 同じに描く                                                                                                                             |
 | [kanban](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)              | `kanban\n todo [A]\n   x[one]\n todo[B]\n   y[two]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `kanban\n todo[A]\n   x[one]\n todo[B]\n   y[two]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 11.7.0、11.17.2、12.0.0、12.3.0         | 11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                           |
-| [kanban](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)              | `kanban\n todo\n   id1 [x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `kanban\n todo\n   id1[x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 11.7.0、11.17.2、12.0.0、12.3.0         | 同じに描く                                                                                                                             |
+| [kanban](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)              | `kanban\n todo\n   id1 [x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `kanban\n todo\n   id1[x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 11.7.0、11.17.2、12.0.0、12.3.0         | SVG の違いはカードの `id` 属性だけ                                                                                                     |
 | [kanban](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)              | `kanban\n todo\n   id1 [x]\n   id1[y]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `kanban\n todo\n   id1[x]\n   id1[y]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.7.0、11.17.2、12.0.0、12.3.0         | 画素は同じ。SVG の違いはカードの id だけ                                                                                               |
 | [kanban](./compatibility.ja.md#描画に使った配置)                               | `%%{init: {"layout":"dagre"}}%%\nkanban\n  Todo\n    A[Task]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"layout":"elk"}}%%\nkanban\n  Todo\n    A[Task]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 11.7.0、11.17.2、12.0.0、12.3.0         | 同じに描く                                                                                                                             |
 | [kanban](./compatibility.ja.md#描画に使った配置)                               | `kanban\n  Todo\n    A[Task]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"layout":"dagre"}}%%\nkanban\n  Todo\n    A[Task]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 11.7.0、11.17.2、12.0.0、12.3.0         | 同じに描く                                                                                                                             |
@@ -3400,7 +3400,7 @@ info、railroad の図のタイトル、
 `accDescr:` の行、mindmap、treeView のノードのテキスト、
 ishikawa 図のノードのテキスト（連なりが書かれたままになる場合は除く。
 [Inline directives](./ishikawa.ja.md#inline-directives)を参照）、
-kanban ボードのカードのテキスト（図が依存する列の id は除く）、
+kanban ボードのカードのテキスト（図が依存する列とカードの id は除く）、
 Gantt 図の日付書式と軸の書式、C4 図の `accDescription`、
 timeline の行の最後の event と、period およびコロンの前の event が足す空白、
 user journey
@@ -3410,7 +3410,8 @@ user journey
 [mindmap](./mindmap.ja.md#ディレクティブ)
 のノードのテキストの末尾のディレクティブは、
 前に空白かタブがあれば空白 1 つを置き、接していれば接したままにします。
-[kanban](./kanban.ja.md#行末の空白) のカードも同じです。
+[kanban](./kanban.ja.md#行末の空白) の、形かデータブロックのあるカードと、
+カードのアイコンの行とクラスの行も同じです。
 最後のディレクティブの後の空白とタブは、ほかの行末と同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
 日付書式や軸の書式の中の空白とタブの連続は、ディレクティブの前でも、
@@ -5099,6 +5100,47 @@ kanban のカードのテキスト、user journey のタスクの説明、
 [test: a card of a kanban board and a node of a mindmap whose last directive holds a line break, with spaces after it]
 [test: a title whose last directive holds a semicolon, with spaces after it, in each group]
 
+U+2028 か U+2029 を持ち、`}%%` が閉じるディレクティブは、持たないものと同じく、
+mermaid.js が丸ごと取り除きます（詳しくは
+[ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)
+を参照）。
+`%%{x`、U+2028、`y}%%` がその例です。
+use case 図の `accTitle:` と `accDescr:` の行と、
+ishikawa と treeView の節点のテキストでは、持たないものと同じに印字します。
+行は、そのディレクティブを `%%{x}%%` に置き換えた同じ行と同じに印字し、
+ディレクティブは書かれたまま残すので、2 回目の整形は 1 回目の印字を変えません。
+`accTitle: T`、タブ、`%%{x`、U+2029、`y}%%`、空白 2 つは、`accTitle: T`、タブ、
+`%%{x}%%`、空白 2 つを `accTitle: T %%{x}%%` と印字するのと同じに、
+`accTitle: T %%{x`、U+2029、`y}%%` と印字します。
+U+2028 か U+2029 が切るディレクティブは、丸ごとは取り除かれません。
+mermaid.js の読み方は、次の段落にあります。
+その行の印字は、use case 図については、
+[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
+を参照してください。
+ishikawa と treeView については、
+[ishikawa の Trailing whitespace](./ishikawa.ja.md#trailing-whitespace) と、
+[treeView の Trailing whitespace](./treeview.ja.md#trailing-whitespace)
+を参照してください。
+
+[test: usecase accTitle: a tab before a closed directive that holds a U+2029, two spaces after it]
+[test: usecase accTitle: U+00A0 before a closed directive that holds a U+2028, a tab after it]
+[test: usecase accDescr: a tab before a closed directive that holds a U+2029, two spaces after it]
+[test: usecase accTitle: two spaces before a closed directive whose closing follows a U+2028, two spaces after it]
+[test: usecase accTitle: two spaces before a closed directive whose name follows a U+2028, two spaces after it]
+[test: ishikawa root node: two spaces before a closed directive that holds a U+2028, two spaces after it]
+[test: ishikawa child node: two spaces before a closed directive that holds a U+2029, a tab after it]
+[test: treeView node: two spaces before a closed directive that holds a U+2028, two spaces after it]
+[test: usecase accTitle: two spaces before a directive that a U+2028 cuts, two spaces after it]
+[test: ishikawa root node: two spaces before a directive that a U+2028 cuts, two spaces after it]
+[test: usecase accTitle: a directive that a U+2028 cuts, a tab, a closed directive that holds a U+2029, two spaces after it]
+[test: ishikawa root node: a closed directive that holds a U+2028, a space, a directive that holds a semicolon, two spaces after it]
+[test: treeView node: a closed directive that holds a U+2029, a tab, a directive that holds a line break, two spaces after it]
+[test: usecase accDescr: a closed directive that holds a U+2028, a space, a directive that holds a semicolon, a tab after it]
+[test: usecase accTitle: two spaces before a closed directive that holds a U+2028, two spaces, an ordinary directive, two spaces after it]
+[test: ishikawa root node: two spaces before a closed directive that holds a U+2028, two spaces, an ordinary directive, two spaces after it]
+[test: treeView node: two spaces before a closed directive that holds a U+2029, a tab, an ordinary directive, two spaces after it]
+[test: treeview: a directive that holds U+2028 is no directive over lines]
+
 U+2028 か U+2029 がディレクティブの引数の中にあるとき、
 mermaid.js はそこで引数を終え、その後ろの空白までで、`}%%` が続かなければ、
 ディレクティブも終えます。
@@ -6261,12 +6303,20 @@ Prettier は、角括弧と丸括弧の内側に余白を置きません。
 列の id は例外で、mermaid.js はそれで 2 つの列を区別します。
 `todo [A]` と `todo[B]` は別々に描かれる 2 つの列で、
 空白を除くと描かれ方が異なりました。
-カードの id は比べないので、`id1 [x]` と `id1[x]` は同じに描かれ、
-変更で 2 つのカードの id が同じになる場合も同じでした（詳しくは
+カードの id も例外で、
+SVG の中のカードの node の `id` 属性が id を空白ごと持つので、
+`id1 [x]` と `id1[x]`、`A   ` と `A` は、11.7.0、11.17.2、12.0.0、
+12.3.0（12.x は両方のレイアウト）で `id` 属性が違って描かれ、
+SVG のほかの部分は同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+形のラベルの後に空白があるカードと、
+形かデータブロックのあるカードをディレクティブが終えるときは、
+空白を除いても同じに描かれました。
 
-[fixture: kanban/shapes/card-id-before-shape-dropped]
+[fixture: kanban/shapes/card-id-before-shape-kept]
 [fixture: kanban/shapes/id-before-shape]
+[fixture: kanban/trailing-whitespace/directives-bare-id-kept]
+[fixture: kanban/trailing-whitespace/directives-end-blanks-dropped]
 
 テストは、印字したテキストの Db に、
 書かれたテキストの Db からノードのテキストを戻して比べます。
@@ -11954,8 +12004,7 @@ Markdown では、コードブロックを Prettier に任せます。
 Prettier がブロックの中の行を印字する形です。
 ラベル、アイコン、class のテキストの中の空白の連なりは値として残します。
 裸のラベル、アイコン、class のテキストの末尾の空白とタブは落とし、
-カードの裸の id の後の空白とタブも落としますが、
-列の裸の id の後の空白は残します。
+カードと列の裸の id の後の空白とタブは残します。
 空白とタブだけの裸のラベル、アイコン、class のテキストは、
 空白 1 つを残します（`A[ ]`）。
 空のラベル `S[]` は数える版のすべてが拒否するためです。
@@ -11966,8 +12015,9 @@ Prettier がブロックの中の行を印字する形です。
 詳しくは [Trailing whitespace](./kanban.ja.md#行末の空白) を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 角括弧の内側と行末に余白を置きません。
-裸の kanban ラベルの両端の対象となる空白とタブと、
-裸のカードの id の後の外側の空白とタブは、その余白として除きます。
+裸の kanban ラベルの両端の対象となる空白とタブは、その余白として除きます。
+同じ規則は、カードや列の id の一部でない行末の空白も除きます。
+裸のカードの id の後の空白は残ります。
 装飾の行は、そのセクションのブロックの中の行で、規則 1 は、ブロックの中の行を、
 何を持っていても周りの行と同じ段に置きます。
 そのため装飾はノードの桁に揃え、インラインディレクティブの行は、

@@ -3349,8 +3349,11 @@ Prettier が `x = 1;  /* c */` の後に空白とタブを続けた形を、
 最後のディレクティブの後の空白とタブを除いて印字します。
 そのようなディレクティブの後のノーブレークスペースと行区切りは、
 テキストの文字なので、書かれたままにします。
-U+2028 か U+2029 を含むディレクティブは改行を含まないので、
+U+2028 か U+2029 が切るディレクティブは改行を含まないので、
 行の末尾の空白とタブを除くほかは、書かれたままにします。
+U+2028 か U+2029 を含み、`}%%` が閉じるディレクティブは、丸ごと取り除かれます。
+行は、持たないものと同じに印字します。
+（[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 
 [fixture: trailing-whitespace/directive-semicolon-end-blanks-dropped]
 [fixture: trailing-whitespace/directive-unclosed-end-runs-collapsed]
@@ -3374,6 +3377,7 @@ U+2028 か U+2029 を含むディレクティブは改行を含まないので�
 [test: treeview: U+2028 after a directive over lines stays]
 [test: treeview: a directive that holds U+2028 is no directive over lines]
 [test: treeview: a directive that holds U+2029 is no directive over lines]
+[test: treeView node: two spaces before a closed directive that holds a U+2028, two spaces after it]
 
 名前や description の末尾の U+2028 と U+2029 は、
 空白やタブではなくテキストの文字なので、その後の空白は除き、
