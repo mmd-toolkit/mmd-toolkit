@@ -5362,8 +5362,8 @@ The text of a node of a mindmap stays as written in the columns with spaces or a
 tab after the last directive, the spaces before the directive included. A node
 text long enough to wrap is drawn otherwise with the spaces and tabs after the
 last directive than without them, and, with them, otherwise with two spaces
-before a directive than with one, in 11.17.2, 12.0.0, and 12.3.0; a tab after
-the last directive does so in 11.7.0 too (see
+before a directive than with one, in some of the versions that count, and a tab
+after the last directive does so in more of them (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [test: the title of a pie chart with a directive that holds a line break or a
@@ -5742,7 +5742,8 @@ These stay as written:
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   The id of a subgraph of an ER diagram in quotes is drawn otherwise with a run
   inside it than without it by every version that counts, and with a run at its
-  start or end by 10.9.8 and 11.7.0 only.
+  start or end by some of the versions that count only (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: pie/labels/label-quotes] [fixture:
   requirement/names/inner-whitespace-kept] [fixture: state/aliases/id-kept]
@@ -5781,8 +5782,8 @@ in the card row of a [kanban](./kanban.md#comments).
 A node of a mindmap and the label of a relation of a class diagram stay as
 written, the gap before the comment included: a text long enough to wrap, with a
 run inside it or with a run before the comment, is drawn otherwise than with one
-space, by 11.17.2, 12.0.0, and 12.3.0 for a node, and by 11.7.0, 11.17.2,
-12.0.0, and 12.3.0 for a label (see
+space, by some of the versions that count for a node, and by more of them for a
+label (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: mindmap/node-text/long-text-runs-kept] [fixture:
@@ -6181,8 +6182,8 @@ directives with a space between them, which the table marks with a dash.
 
 A member of a class diagram that stands after a directive that holds a `;`, in
 the body of a class and in a line of its own, keeps the runs inside its text:
-11.7.0 and 11.17.2 draw a long member with a run otherwise than with one space,
-and 10.9.8, 12.0.0, and 12.3.0 draw both forms the same (see
+some of the versions that count draw a long member with a run otherwise than
+with one space, and the others draw both forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: class/directives/long-member-run-after-semicolon-directive-kept]
@@ -6793,7 +6794,7 @@ written, except that the directives that end the text of a node, of a class, or
 of a card are printed as in
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same).
 A string stays with a run at its end, and a text over lines with its padding,
-since a long node text is drawn with them in 11.17.2, 12.0.0, and 12.3.0, and
+since some of the versions that count draw a long node text with them
 differently from the text without them (`d["q  "]`, and `c[ x`, a line break,
 and ` y ]`); `a[ "x" ]` and `a["x"]` are drawn differently in every version that
 counts (see
@@ -12940,9 +12941,9 @@ usecase/direction-and-accessibility/a11y-closer-aligned]
 A stereotype declaration suffix has one space before the `<<` and none inside
 the delimiters, also inside system boundaries: `Reader<<human>>` is printed
 `Reader <<human>>`, and `<<  staff  member  >>` is printed `<<staff  member>>`,
-with the run inside the text kept, since 12.0.0 and 12.3.0, the versions that
-count for a use case diagram, draw a long stereotype with the run otherwise than
-with one space (see
+with the run inside the text kept, since every version that counts for a use
+case diagram draws a long stereotype with the run otherwise than with one space
+(see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Mermaid trims the text, so the Db is the same. Beside a directive (`%%{x}%%`),
 the whitespace is printed as the table below gives. A directive before the `<<`
@@ -13010,9 +13011,10 @@ text of a stereotype]
 
 Written labels, the padding inside the quotes of a boundary title, and
 continuation columns remain authored even where trimming would have equal Db:
-12.0.0 and 12.3.0 draw a long label with a run inside it, or with padding inside
-its quotes, otherwise than without it, and give a boundary another accessible
-name where the padding stands inside the quotes of its title (see
+every version that counts draws a long label with a run inside it, or with
+padding inside its quotes, otherwise than without it, and gives a boundary
+another accessible name where the padding stands inside the quotes of its title
+(see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A label between `'` is printed between `"` as under
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same). Common

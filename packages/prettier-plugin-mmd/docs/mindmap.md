@@ -830,9 +830,9 @@ break, a `;`, a U+2028, or a U+2029, and spaces or tabs follow the last
 directive, the line stays as written, with the spaces and tabs before each
 directive as well. A node text long enough to wrap is drawn otherwise with the
 spaces and tabs after the last directive than without them, and, with them,
-otherwise with a run of spaces before a directive than with one space, in
-11.17.2, 12.0.0, and 12.3.0; a tab after the last directive does so in 11.7.0
-too, and 10.9.8 draws the forms the same (see
+otherwise with a run of spaces before a directive than with one space, in some
+of the versions that count; a tab after the last directive does so in more of
+them, and the others draw the forms the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 A comment that touches the last directive stays touching. `a[t] %%{x}%%%% c` is
