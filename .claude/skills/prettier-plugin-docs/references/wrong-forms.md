@@ -242,6 +242,12 @@ Contents:
   "drawn the same" when the pixels, and the accessible name and description, are
   the same; where a text sets `white-space` in its CSS, the pixels differ and
   the row says so.
+- A preface of the records of drawings that gives the pixels as the only
+  comparison that shows the whitespace that the drawing does not ignore. The
+  accessible name and description that the browser computes can differ where no
+  pixel does (an `aria-label` keeps the whitespace at its ends), so the preface
+  compares them too, and a row whose text gives the figure or an element an
+  accessible name or description is drawn with that comparison.
 - "a space before `!important`" for a style sheet that holds a form feed there
   (class and flowchart in 11.7.0, treemap in 11.8.1): the characters of the
   drawn SVG are read, not taken from the written form.
