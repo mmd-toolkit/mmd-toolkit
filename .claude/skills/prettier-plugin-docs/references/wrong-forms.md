@@ -330,9 +330,8 @@ Contents:
   (`c\t\td` against `c d`), and a run of whitespace in a text of the SVG. Item 4
   of AGENTS.md leaves out "whitespace that the drawing ignores", and the two
   places in its brackets are examples of it, not a closed list. Such a row says
-  "drawn the same" when the pixels, and the accessible name and description, are
-  the same; where a text sets `white-space` in its CSS, the pixels differ and
-  the row says so.
+  "drawn the same" when the pixels are the same; where a text sets `white-space`
+  in its CSS, the pixels differ and the row says so.
 - A preface of the records of drawings that says that the accessible names and
   descriptions of every row were compared, where they were compared in every
   version that counts for some of the rows only. Its example, an `aria-label`
