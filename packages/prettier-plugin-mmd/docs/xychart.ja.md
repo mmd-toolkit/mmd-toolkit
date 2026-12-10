@@ -633,9 +633,13 @@ bar の title は、文書の例にないので書かれたまま残します。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-ただし title が、改行、ディレクティブ、U+2028、U+2029 を含むときや、
-その節が書かれたまま残すほかのテキストのときは、
+ただし title が、改行、U+2028、U+2029 を含むときと、
+引用符の中のディレクティブ（先頭、途中、末尾のどこでも）を含むとき、
+`<` を含むとき、`white-space` の設定が届くときは、
 title の全体を書かれたまま残します。
+引用符の中の `%%` はコメントではなく、
+引用符の外のディレクティブは文字列の一部ではないので、
+どちらかを持つ title の連なりは、空白 1 つにして印字します。
 空の文字列は、mermaid.js にとってはトークンのないものですが、残し、
 何もない所に引用符は足しません。
 空の文字列は、文法が受け入れる位置にだけ置かれます。
@@ -647,6 +651,9 @@ title の全体を書かれたまま残します。
 [fixture: quotes/title-with-directive-runs-kept]
 [fixture: quotes/title-with-tag-runs-kept]
 [fixture: quotes/title-with-white-space-runs-kept]
+[fixture: quotes/title-with-directive-at-ends-runs-kept]
+[fixture: quotes/title-with-white-space-frontmatter-runs-kept]
+[fixture: quotes/title-beside-marks-runs-collapsed]
 [test: U+2028 and a run of spaces in the title of a chart]
 [test: U+2029 and a run of spaces in the title of a chart]
 [fixture: quotes/axis-and-plot-titles-runs-kept]

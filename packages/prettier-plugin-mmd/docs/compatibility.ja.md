@@ -12153,11 +12153,16 @@ mermaid.js は sankey 図を CSV として読みます。
   書かれたまま残します。
   `"a b"` と `a b` は同じテキストではないので、書かれたまま残します。
   文字列の中の空白とタブの連なりは書かれたまま残します。
-  例外は、改行、ディレクティブ、U+2028、U+2029 を含まないグラフの title です。
-  ただし、
+  例外はグラフの title で、空白 1 つで印字します。
+  ただし title が、改行、U+2028、U+2029 を含むときと、
+  引用符の中のディレクティブを含むとき、`<` を含むときは、書かれたまま残します。
+  `white-space` の設定が届くときも、書かれたまま残します。
+  設定が届くときは、
   [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
-  が書かれたまま残すほかのテキストは、書かれたまま残します。
-  例外の title は、空白 1 つで印字します。
+  が定めます。
+  引用符の中の `%%` はコメントではなく、
+  引用符の外のディレクティブは文字列の一部ではないので、
+  どちらかを持つ title も空白 1 つで印字します。
   1 語のテキストの引用符は、
   [テキストの引用符](#テキストの引用符)に従う場合だけ変えます。
 
@@ -12166,6 +12171,9 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: quotes/title-with-directive-runs-kept]
   [fixture: quotes/title-with-tag-runs-kept]
   [fixture: quotes/title-with-white-space-runs-kept]
+  [fixture: quotes/title-with-directive-at-ends-runs-kept]
+  [fixture: quotes/title-with-white-space-frontmatter-runs-kept]
+  [fixture: quotes/title-beside-marks-runs-collapsed]
   [test: U+2028 and a run of spaces in the title of a chart]
   [test: U+2029 and a run of spaces in the title of a chart]
   [fixture: quotes/axis-and-plot-titles-runs-kept]

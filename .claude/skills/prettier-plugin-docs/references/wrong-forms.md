@@ -185,8 +185,11 @@ Contents:
   category, and the label of a value stay as written. A sentence about a group
   of places names the places that the printer changes, and the places it leaves.
   The exception for the title of a chart that names only a line break leaves out
-  the other texts that stay as written: a title that holds a directive, a
-  U+2028, or a U+2029 is printed as written too.
+  the other cases that keep the title as written: a directive inside its quotes
+  (at any place), a U+2028, a U+2029, a `<`, and a `white-space` setting. It
+  also leaves out the two marks that keep nothing there: a `%%` inside the
+  quotes is no comment, and a directive beside the quotes is no part of the
+  string.
 - "A run inside a class list is printed as one space", and "Runs between words
   of a class list become one space", stated for every class list of a
   requirement diagram, where the formatter prints one space only after the `:::`

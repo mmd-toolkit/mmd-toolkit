@@ -11978,17 +11978,22 @@ Formatting changes most whitespace of an XY chart. See
   words stay as written because removing them changes the drawing in every
   version that counts: `"a b"` and `a b` are not the same text, so they stay as
   written. A run of spaces and tabs in a string stays as written, except in the
-  title of a chart that holds no line break, directive, U+2028, or U+2029 and is
-  no other text that stays as written (see
-  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-  where it is printed as one space. A text of one word changes its quotes only
-  as [The quotes of a text](#the-quotes-of-a-text) says.
+  title of a chart, where it is printed as one space (see
+  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same))
+  unless the title holds a line break, a U+2028, a U+2029, or a directive inside
+  its quotes, or a `<`, or a `white-space` setting reaches it. A `%%` inside the
+  quotes is no comment, and a directive beside the quotes is no part of the
+  string, so a title with either is printed with one space. A text of one word
+  changes its quotes only as [The quotes of a text](#the-quotes-of-a-text) says.
 
   [fixture: quotes/strings-runs-collapsed] [fixture:
   quotes/title-with-line-break-runs-kept] [fixture:
   quotes/title-with-directive-runs-kept] [fixture:
   quotes/title-with-tag-runs-kept] [fixture:
-  quotes/title-with-white-space-runs-kept] [test: U+2028 and a run of spaces in
+  quotes/title-with-white-space-runs-kept] [fixture:
+  quotes/title-with-directive-at-ends-runs-kept] [fixture:
+  quotes/title-with-white-space-frontmatter-runs-kept] [fixture:
+  quotes/title-beside-marks-runs-collapsed] [test: U+2028 and a run of spaces in
   the title of a chart] [test: U+2029 and a run of spaces in the title of a
   chart] [fixture: quotes/axis-and-plot-titles-runs-kept] [fixture:
   quotes/category-and-label-runs-kept] [fixture: quotes/markdown-strings-runs]
