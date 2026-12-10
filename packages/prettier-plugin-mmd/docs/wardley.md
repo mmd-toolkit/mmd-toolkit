@@ -239,14 +239,9 @@ of spaces and tabs as one space (see [Semicolon labels](#semicolon-labels)). The
 name of a component is its id in the Db, and a pipeline finds its component by
 the exact id, so a name with another run of whitespace is another name: the Db
 holds the id with the whitespace as written, and mermaid.js rejects a pipeline
-whose name differs from its component's by a tab for a space. The figures differ
-too for two components whose names differ by a run: every version that counts
-draws two components where the names keep their runs, and one where the runs
-become alike (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A string of a name between `'` is printed between `"` unless its text holds a
-`'`, a `"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or
-`<` (see
+whose name differs from its component's by a tab for a space. A string of a name
+between `'` is printed between `"` unless its text holds a `'`, a `"`, a
+backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 `"`: the examples in the documentation of mermaid.js write 408 of the 409
@@ -259,10 +254,79 @@ there.
 [corpus fixture: wardley/space-name-values] [corpus fixture:
 wardley/gram-reference-same-whitespace]
 
-Collapsing name whitespace changes the drawing; string contents stay as written.
+Collapsing the whitespace of a name changes the drawing in every version that
+counts where two components outside a pipeline, two anchors, a component and an
+anchor, or two components of one pipeline have names that differ only in the
+length or the characters of a run of spaces and tabs that both names have,
+between its words or at its start or end between quotes, and where the name in a
+link or an `evolve` statement differs only in such a run from the id of the
+anchor, or of the component outside a pipeline, that it names. Two names that
+differ so are drawn as two where the whitespace stays and as one where it
+becomes alike, and a link or an `evolve` statement whose name differs so is
+drawn without its line, which it has once the whitespace becomes alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A link to a component of a pipeline gets its line so in some of the versions
+that count only. An `evolve` statement that names a component of a pipeline has
+no line with either name. The names of an accelerator, a deaccelerator, and a
+stage of an evolution stay as written; string contents stay as written.
 
 [fixture: wardley/names-and-quotes/name-spaces] [fixture:
-wardley/names-and-quotes/names-differing-by-a-run]
+wardley/names-and-quotes/names-differing-by-a-run] [fixture:
+wardley/names-and-quotes/anchors-differing-by-a-run] [fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-run] [fixture:
+wardley/names-and-quotes/evolve-name-differing-by-a-run] [fixture:
+wardley/names-and-quotes/link-source-differing-by-a-run] [fixture:
+wardley/names-and-quotes/link-target-differing-by-a-run] [fixture:
+wardley/names-and-quotes/stage-names-with-runs-kept] [fixture:
+wardley/names-and-quotes/components-and-anchors-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/link-and-evolve-names-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/component-names-in-quotes-differing-by-a-run] [fixture:
+wardley/names-and-quotes/link-names-in-quotes-differing-by-a-run] [fixture:
+wardley/names-and-quotes/evolve-name-in-quotes-differing-by-a-run] [fixture:
+wardley/names-and-quotes/component-names-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run-at-the-start]
+[fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-start]
+[fixture:
+wardley/names-and-quotes/component-names-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run-at-the-end]
+[fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/stage-first-name-with-a-run-kept] [fixture:
+wardley/names-and-quotes/names-differing-by-a-run-beside-directives] [fixture:
+wardley/names-and-quotes/names-differing-by-a-run-beside-a-comment-and-empty-lines]
+[fixture:
+wardley/names-and-quotes/names-differing-by-a-run-at-the-end-of-the-text]
+[fixture: wardley/names-and-quotes/link-name-differing-by-a-run-with-a-label]
+[test: a Wardley map with names that differ by a run and a comment that ends
+with U+2028] [test: a Wardley map with names that differ by a run and a comment
+that ends with U+2029] [fixture:
+wardley/names-and-quotes/component-and-anchor-differing-by-a-run] [fixture:
+wardley/names-and-quotes/component-and-anchor-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/component-and-anchor-differing-at-the-start] [fixture:
+wardley/names-and-quotes/component-and-anchor-differing-at-the-end] [fixture:
+wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-by-a-run]
+[fixture:
+wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-by-a-tab]
+[fixture:
+wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-at-the-start]
+[fixture:
+wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-at-the-end]
+[fixture:
+wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-by-a-run]
+[fixture:
+wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-by-a-tab]
+[fixture:
+wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-at-the-start]
+[fixture:
+wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-at-the-end]
+[fixture: wardley/names-and-quotes/names-differing-by-a-tab-at-the-start]
+[fixture: wardley/names-and-quotes/names-differing-by-a-tab-at-the-end]
 
 [fixture: wardley/names-and-quotes/name-parenthesis-ampersand]
 
