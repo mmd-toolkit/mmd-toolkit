@@ -1320,7 +1320,7 @@ agentflow の後の振り分けや別名解決を根拠に YAML を書き換え�
 [fixture: metadata-blocks/label-tabs-kept]
 
 リテラルブロック、折り畳みブロック、
-行をまたいで書いた文字列の `label` の行末の空白も、
+行をまたいで書いた二重引用符の文字列の `label` の行末の空白も、
 [データブロック](./flowchart.ja.md#データブロック)と同じく、
 書かれたまま残します。
 label はその空白を持ち、持っている空白のとおりに描かれます。
@@ -1336,7 +1336,9 @@ label はその空白を持ち、持っている空白のとおりに描かれ�
 [fixture: metadata-blocks/label-literal-last-line-tab-end-kept]
 [fixture: metadata-blocks/label-literal-line-end-kept]
 [fixture: metadata-blocks/label-folded-line-end-kept]
+[fixture: metadata-blocks/label-folded-line-tab-end-kept]
 [fixture: metadata-blocks/label-quoted-lines-line-end-kept]
+[fixture: metadata-blocks/label-quoted-lines-line-tab-end-kept]
 
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 書かれたままにする場合は、

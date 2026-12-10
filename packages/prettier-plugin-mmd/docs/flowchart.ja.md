@@ -3237,14 +3237,15 @@ Mermaid はブロック全体の両端の空白を除いて最初の行の字下
 [fixture: data-blocks/body-line-trailing-whitespace-kept]
 
 頂点の `label` では、リテラルブロック、折り畳みブロック、
-行をまたいで書いた文字列の行末の空白は label の一部になり、
+行をまたいで書いた二重引用符の文字列の行末の空白は label の一部になり、
 label は持っている空白のとおりに描かれます。
 折り返される label で、行の末尾に空白 2 つかタブがあると、その行の最後の単語は、
 空白やタブがない同じ label と別の位置に描かれます。
+固定している mermaid.js は、
 リテラルブロックの 1 行に `Alpha` と空白 3 つがあり、
-次の行が `Beta` の label は、`Alpha Beta` の 1 行に描かれ、
-空白 3 つがない同じ label は 2 行に描かれます。
-これらの描画は、データブロックを読むどの版でも違い、
+次の行が `Beta` の label を `Alpha Beta` の 1 行に描き、
+空白 3 つがない同じ label を 2 行に描きます。
+これらの描画は、データブロックを読む、対象にするどの版でも違い、
 flowchart でも swimlane 図でも同じです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
@@ -3253,12 +3254,16 @@ flowchart でも swimlane 図でも同じです（詳しくは
 [fixture: data-blocks/label-literal-last-line-tab-end-kept]
 [fixture: data-blocks/label-literal-line-end-kept]
 [fixture: data-blocks/label-folded-line-end-kept]
+[fixture: data-blocks/label-folded-line-tab-end-kept]
 [fixture: data-blocks/label-quoted-lines-line-end-kept]
+[fixture: data-blocks/label-quoted-lines-line-tab-end-kept]
 [fixture: data-blocks/label-literal-last-line-end-kept-swimlane]
 [fixture: data-blocks/label-literal-last-line-tab-end-kept-swimlane]
 [fixture: data-blocks/label-literal-line-end-kept-swimlane]
 [fixture: data-blocks/label-folded-line-end-kept-swimlane]
+[fixture: data-blocks/label-folded-line-tab-end-kept-swimlane]
 [fixture: data-blocks/label-quoted-lines-line-end-kept-swimlane]
+[fixture: data-blocks/label-quoted-lines-line-tab-end-kept-swimlane]
 
 前後のディレクティブ、コメント、空行、空の説明ブロック、
 捨てる文区切りの `;` はそれぞれの規則に従います。

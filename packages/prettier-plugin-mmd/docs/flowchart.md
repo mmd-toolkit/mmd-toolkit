@@ -3076,27 +3076,31 @@ and `Alpha` followed by three spaces stay with the three spaces, and so does
 [fixture: data-blocks/body-line-trailing-whitespace-kept]
 
 In the `label` of a vertex, the whitespace at the end of a line of a literal
-block, of a folded block, and of a string written over several lines is part of
-the label, and a label is drawn with the whitespace that it holds. A label that
-wraps, with two spaces or a tab at the end of one of its lines, is drawn with
-the last word of that line at another place than the same label without them.
-The label `Alpha` followed by three spaces on one line of a literal block, with
-`Beta` on the next line, is drawn on one line, `Alpha Beta`, where the same
-label without the three spaces is drawn on two lines. These drawings differ in
-every version that counts and reads a data block, in a flowchart and in a
-swimlane diagram alike (see
+block, of a folded block, and of a string in double quotes written over several
+lines is part of the label, and a label is drawn with the whitespace that it
+holds. A label that wraps, with two spaces or a tab at the end of one of its
+lines, is drawn with the last word of that line at another place than the same
+label without them. The pinned mermaid.js draws the label `Alpha` followed by
+three spaces on one line of a literal block, with `Beta` on the next line, on
+one line, `Alpha Beta`, and the same label without the three spaces on two
+lines. These drawings differ in every version that counts and reads a data
+block, in a flowchart and in a swimlane diagram alike (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: data-blocks/label-literal-last-line-end-kept] [fixture:
 data-blocks/label-literal-last-line-tab-end-kept] [fixture:
 data-blocks/label-literal-line-end-kept] [fixture:
 data-blocks/label-folded-line-end-kept] [fixture:
+data-blocks/label-folded-line-tab-end-kept] [fixture:
 data-blocks/label-quoted-lines-line-end-kept] [fixture:
+data-blocks/label-quoted-lines-line-tab-end-kept] [fixture:
 data-blocks/label-literal-last-line-end-kept-swimlane] [fixture:
 data-blocks/label-literal-last-line-tab-end-kept-swimlane] [fixture:
 data-blocks/label-literal-line-end-kept-swimlane] [fixture:
 data-blocks/label-folded-line-end-kept-swimlane] [fixture:
-data-blocks/label-quoted-lines-line-end-kept-swimlane]
+data-blocks/label-folded-line-tab-end-kept-swimlane] [fixture:
+data-blocks/label-quoted-lines-line-end-kept-swimlane] [fixture:
+data-blocks/label-quoted-lines-line-tab-end-kept-swimlane]
 
 Directives, comments, blank lines, empty description blocks and a discarded
 statement `;` beside the block keep their own rules. CRLF and CR follow
