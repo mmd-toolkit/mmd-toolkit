@@ -11,12 +11,12 @@ import type { Doc } from "prettier"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { canReadClassAttribute } from "./class-attribute.ts"
-import {
-  declaresWhiteSpaceProperty,
-  decodeCssEscapes,
-  isHexDigit,
-} from "./css-reading.ts"
 import type { TextEdit } from "./layout.ts"
+import {
+  drawsSwimlanes,
+  settingsDeclareWhiteSpace,
+  settingsDisableHtmlLabels,
+} from "./settings.ts"
 import type { Source } from "./source.ts"
 import {
   findCoveringRange,
@@ -37,177 +37,6 @@ import {
   keptTextSlots,
   textSlots,
 } from "./text-slots.ts"
-
-/** The number of hexadecimal digits after the letter of an escape of a string. */
-const hexDigitsOfStringEscapes: Readonly<Record<string, number | undefined>> = {
-  x: 2,
-  u: 4,
-  U: 8,
-}
-
-/**
- * The character that the letter after a `\` writes in a JSON or YAML string:
- * the escapes of the two formats together.
- */
-const charactersOfStringEscapes: Readonly<Record<string, string | undefined>> =
-  {
-    "0": "\0",
-    a: "\u0007",
-    b: "\b",
-    t: "\t",
-    "\t": "\t",
-    n: "\n",
-    v: "\v",
-    f: "\f",
-    r: "\r",
-    e: "\u001b",
-    " ": " ",
-    '"': '"',
-    "'": "'",
-    "/": "/",
-    "\\": "\\",
-    N: "\u0085",
-    _: "\u00a0",
-    L: "\u2028",
-    P: "\u2029",
-  }
-
-/**
- * The text with each escape of a JSON or YAML string replaced by the character
- * it writes: `\n`, `\t`, `\"`, `\\`, and the others of the two formats, and
- * `\x`, `\u`, and `\U` with their hexadecimal digits. A `\` before a line break
- * is dropped with the break and the whitespace after it, as in a YAML string. A
- * `\` that writes nothing in either format stays as written, for the reading of
- * CSS to take (see `settingsDeclareWhiteSpace`).
- */
-function decodeStringEscapes(text: string): string {
-  let decoded = ""
-  let index = 0
-  while (index < text.length) {
-    const next = text.charAt(index + 1)
-    if (text[index] !== "\\" || next === "") {
-      decoded += text[index]
-      index++
-      continue
-    }
-    const digits = hexDigitsOfStringEscapes[next]
-    if (digits !== undefined) {
-      const code = text.slice(index + 2, index + 2 + digits)
-      if (code.length === digits && [...code].every(isHexDigit)) {
-        decoded += String.fromCodePoint(
-          Math.min(Number.parseInt(code, 16), 0x10ffff),
-        )
-        index += 2 + digits
-        continue
-      }
-    }
-    if (next === "\n" || next === "\r") {
-      index += next === "\r" && text.charAt(index + 2) === "\n" ? 3 : 2
-      while (isSpaceOrTab(text.charAt(index))) index++
-      continue
-    }
-    decoded += charactersOfStringEscapes[next] ?? `\\${next}`
-    index += 2
-  }
-  return decoded
-}
-
-/** The text of the frontmatter and of each directive, as written. */
-function writtenSettings(source: Source): readonly string[] {
-  const { frontmatter, directives } = source.root
-  return [
-    ...(frontmatter === null ? [] : [frontmatter.value]),
-    ...directives.map((directive) => directive.value),
-  ]
-}
-
-const settingsBySource = new WeakMap<Source, string>()
-
-/**
- * The text of the frontmatter and of the directives of the diagram with the
- * escapes of its strings replaced by the characters they write, as mermaid.js
- * reads a key or a value in a double-quoted string (`"html\u004cabels"` is
- * `htmlLabels`). The parser does not read YAML and JSON (common.md,
- * `embedded-data-opaque`), so a setting that the text of the diagram does not
- * spell can be read only here, and the formatter does not read which kind of
- * scalar a string of the frontmatter is: it replaces the escapes wherever they
- * stand, also in a plain, a single-quoted, or a block scalar, where YAML has
- * none (docs/compatibility.md, Runs of whitespace in a text that are drawn the
- * same).
- */
-export function readSettings(source: Source): string {
-  let settings = settingsBySource.get(source)
-  if (settings === undefined) {
-    settings = writtenSettings(source).map(decodeStringEscapes).join("\n")
-    settingsBySource.set(source, settings)
-  }
-  return settings
-}
-
-const htmlLabelsBySource = new WeakMap<Source, boolean>()
-
-/**
- * Whether mermaid.js can read `htmlLabels`, a key that it reads in this case
- * only, from the diagram.
- */
-export function canNameHtmlLabels(source: Source): boolean {
-  let can = htmlLabelsBySource.get(source)
-  if (can === undefined) {
-    can =
-      source.text.includes("htmlLabels") ||
-      readSettings(source).includes("htmlLabels")
-    htmlLabelsBySource.set(source, can)
-  }
-  return can
-}
-
-const settingsDeclarationBySource = new WeakMap<Source, boolean>()
-
-/**
- * Whether the frontmatter or a directive declares `white-space`: a string of a
- * setting holds the property as a declaration of a style sheet (see
- * `declaresWhiteSpaceProperty`), however it is spelled. The theme CSS that a
- * setting holds is a style sheet, which reads the escapes of a JSON or YAML
- * string first (`readSettings`) and then its own (`decodeCssEscapes`). A
- * directive is JSON, whose strings have escapes; the frontmatter is YAML, where
- * only a double-quoted scalar has them and a plain, a single-quoted, or a block
- * scalar keeps each `\` for CSS, so its text as written is read with the
- * escapes of CSS only as well. The formatter does not read which key holds a
- * string, nor which kind of scalar it is, nor whether mermaid.js reads the
- * directive that holds it: a value of any setting can reach the style sheet
- * (`themeCSS`, a value of `themeVariables`), so a string that declares the
- * property counts wherever it stands, and the word without a `:` after it, such
- * as the value of a `title` or the name of a key, does not
- * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
- * same). The declaration reaches every text that the diagram draws; the styles
- * of a statement reach some texts only (see `findStyledTexts`), and no
- * accessibility statement reaches a text that is drawn (see
- * `accessibilityTextSlots`).
- */
-export function settingsDeclareWhiteSpace(source: Source): boolean {
-  let declares = settingsDeclarationBySource.get(source)
-  if (declares === undefined) {
-    declares = settingsAsStyleSheets(source).some((text) =>
-      declaresWhiteSpaceProperty(decodeCssEscapes(text), true),
-    )
-    settingsDeclarationBySource.set(source, declares)
-  }
-  return declares
-}
-
-/**
- * The texts that a style sheet of the settings can be read from: the settings
- * with the escapes of JSON and YAML strings replaced (`readSettings`), and the
- * frontmatter as written, whose plain, single-quoted, and block scalars keep
- * each `\` for the escapes of CSS (see `settingsDeclareWhiteSpace`).
- */
-export function settingsAsStyleSheets(source: Source): readonly string[] {
-  const { frontmatter } = source.root
-  return [
-    readSettings(source),
-    ...(frontmatter === null ? [] : [frontmatter.value]),
-  ]
-}
 
 /**
  * Whether a run of spaces and tabs that stands between two words of a label
@@ -609,11 +438,8 @@ const subgraphFactsOfSource = new WeakMap<Source, SubgraphFacts>()
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same): a data block written for the id of a subgraph (`S@{ view: collapsed }`
  * draws it as a collapsed group, and mermaid.js names a subgraph whose name
- * holds whitespace `subGraph0`, `subGraph1`, and so on), and a diagram that
- * names `swimlane`, which is the header of a swimlane diagram and the value of
- * the `layout` setting that draws the lanes of any flowchart; a setting can be
- * written in the frontmatter and in a directive, and its value with an escape
- * (see `readSettings`).
+ * holds whitespace `subGraph0`, `subGraph1`, and so on), and whether the diagram
+ * draws lanes (see `drawsSwimlanes`).
  */
 function findSubgraphFacts(source: Source): SubgraphFacts {
   let facts = subgraphFactsOfSource.get(source)
@@ -623,9 +449,7 @@ function findSubgraphFacts(source: Source): SubgraphFacts {
     facts = {
       dataIds,
       generatedId: [...dataIds].some(isGeneratedSubgraphId),
-      swimlane:
-        source.text.toLowerCase().includes("swimlane") ||
-        readSettings(source).toLowerCase().includes("swimlane"),
+      swimlane: drawsSwimlanes(source),
     }
     subgraphFactsOfSource.set(source, facts)
   }
@@ -663,11 +487,11 @@ function collectDataIds(source: Source, node: Node, ids: Set<string>): void {
  * Records the range of the title of a subgraph, or of a flow of an agentflow
  * diagram, where mermaid.js draws it without a width: a title that is not a
  * markdown string, of a subgraph with no data block, in a diagram that does not
- * name `swimlane`. The three others, a markdown title, a collapsed group, and a
- * lane, pass the width of the subgraph to `createText`, which wraps the title
- * and draws its runs there. The title of a subgraph of a flowchart keeps the
- * runs between its words in every case: some versions that count draw them once
- * the title wraps.
+ * draw lanes (see `drawsSwimlanes`). The three others, a markdown title, a
+ * collapsed group, and a lane, pass the width of the subgraph to `createText`,
+ * which wraps the title and draws its runs there. The title of a subgraph of a
+ * flowchart keeps the runs between its words in every case: some versions that
+ * count draw them once the title wraps.
  */
 function collectSubgraphTexts(
   source: Source,
@@ -695,11 +519,11 @@ function collectSubgraphTexts(
 
 /**
  * The fields of `node` whose runs are all printed as one space, and those of
- * which only the runs at the ends are. A diagram that can name `htmlLabels` can
- * make mermaid.js draw the runs between the words of a block label and the
- * whitespace after the visibility mark of a class attribute
- * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
- * same).
+ * which only the runs at the ends are. A diagram whose settings set
+ * `flowchart.htmlLabels` to false can make mermaid.js draw the runs between the
+ * words of a block label and the whitespace after the visibility mark of a
+ * class attribute (docs/compatibility.md, Runs of whitespace in a text that are
+ * drawn the same).
  */
 function findSlots(
   source: Source,
@@ -707,7 +531,7 @@ function findSlots(
 ): { all: readonly string[]; ends: readonly string[] } {
   const all = textSlots[node.type] ?? []
   const ends = endTextSlots[node.type] ?? []
-  if (!canNameHtmlLabels(source)) return { all, ends }
+  if (!settingsDisableHtmlLabels(source)) return { all, ends }
   if (node.type === "BlockShape") return { all: [], ends: all }
   if (node.type === "ClassAttribute") return { all, ends: [] }
   return { all, ends }

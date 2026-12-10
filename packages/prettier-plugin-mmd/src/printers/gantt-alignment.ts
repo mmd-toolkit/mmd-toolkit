@@ -13,7 +13,7 @@ import {
   isStructural,
 } from "./source.ts"
 import { toAsciiLowerCase } from "./layout.ts"
-import { settingsDeclareWhiteSpace } from "./text-runs.ts"
+import { settingsDeclareWhiteSpace } from "./settings.ts"
 
 /**
  * A task line whose colon the printer may move: the width of its name, the

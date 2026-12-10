@@ -2,9 +2,13 @@ import type { Node } from "@mmd-toolkit/ast"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { textRead } from "./source.ts"
-import { readCssEscape, withoutCssComments } from "./css-reading.ts"
+import {
+  findOpeningBrackets,
+  readCssEscape,
+  skipSpaceAndComments,
+} from "./css-reading.ts"
+import { readStyleSheets } from "./settings.ts"
 import { classAttributeSlots } from "./text-slots.ts"
-import { settingsAsStyleSheets } from "./text-runs.ts"
 
 const readsClassBySource = new WeakMap<Source, boolean>()
 
@@ -14,22 +18,19 @@ const readsClassBySource = new WeakMap<Source, boolean>()
  * that reads the words (`.a`, `[class~="a"]`, `[class]`) is drawn the same for
  * any whitespace between them; an attribute selector that compares the whole
  * value (`[class*="a b"]`, `[class^=" a"]`, `[class="a"]`) is not. CSS reaches
- * the drawing in two ways that were drawn: the setting `themeCSS`, which
- * stands in the frontmatter or in a directive, wherever mermaid.js finds one,
- * and the styles of a `classDef` of a block diagram in 11.7.0. The settings are
- * read as the white-space reach reads them (`settingsAsStyleSheets`): an escape
- * of a JSON or YAML string can spell a selector in a way that the text does not
- * show, and a string counts wherever it stands, whichever key holds it. The
- * unit is the diagram: the CSS applies to the whole figure, and formatting
- * never writes a selector, so the answer is the same for the written text and
- * for the printed text (docs/compatibility.md, Class texts that CSS can read).
- * A setting of the host of mermaid.js, outside the text, is not read.
+ * the drawing in two ways that were drawn: the style sheets of the settings,
+ * which are read as for `white-space` (`readStyleSheets`), and the styles of a
+ * `classDef` of a block diagram in 11.7.0. The unit is the diagram: the CSS
+ * applies to the whole figure, and formatting never writes a selector, so the
+ * answer is the same for the written text and for the printed text
+ * (docs/compatibility.md, Class texts that CSS can read). A setting of the host
+ * of mermaid.js, outside the text, is not read.
  */
 export function canReadClassAttribute(source: Source): boolean {
   let can = readsClassBySource.get(source)
   if (can === undefined) {
     can =
-      settingsAsStyleSheets(source).some(holdsClassSelector) ||
+      readStyleSheets(source).some(holdsClassSelector) ||
       holdsClassSelectorInClassDefs(source)
     readsClassBySource.set(source, can)
   }
@@ -80,19 +81,17 @@ function holdsClassSelectorInClassDefs(source: Source): boolean {
  * prefix (`[svg|class*="a b"]`) and `~=` are left out: both were drawn the same
  * for either whitespace (docs/compatibility.md, Class texts that CSS can read).
  */
-function holdsClassSelector(text: string): boolean {
-  const lower = withoutCssComments(text, " ").toLowerCase()
-  for (
-    let open = lower.indexOf("[");
-    open !== -1;
-    open = lower.indexOf("[", open + 1)
-  ) {
-    const nameStart = skipNamespacePrefix(lower, skipBlanks(lower, open + 1))
-    const nameEnd = skipClassName(lower, nameStart)
-    if (nameEnd !== -1 && readsWholeValue(lower, skipBlanks(lower, nameEnd)))
-      return true
-  }
-  return false
+function holdsClassSelector(css: string): boolean {
+  return findOpeningBrackets(css).some((open) => {
+    const nameStart = skipNamespacePrefix(
+      css,
+      skipSpaceAndComments(css, open + 1),
+    )
+    const nameEnd = skipClassName(css, nameStart)
+    return (
+      nameEnd !== -1 && readsWholeValue(css, skipSpaceAndComments(css, nameEnd))
+    )
+  })
 }
 
 /** Whether the operator of an attribute selector at `index` compares the whole value. */
@@ -127,20 +126,6 @@ function skipClassName(text: string, from: number): number {
 }
 
 /**
- * Whether a character is a blank of CSS: a space, a tab, a line feed, a
- * carriage return, or a form feed.
- */
-function isBlank(character: string | undefined): boolean {
-  return (
-    character === " " ||
-    character === "\t" ||
-    character === "\n" ||
-    character === "\r" ||
-    character === "\f"
-  )
-}
-
-/**
  * Where the name of an attribute selector starts: after the namespace prefix
  * `*|` or `|` that stands before it, or at `from` where there is none.
  */
@@ -149,11 +134,4 @@ function skipNamespacePrefix(text: string, from: number): number {
   return text[wildcard] === "|" && text[wildcard + 1] !== "="
     ? wildcard + 1
     : from
-}
-
-/** Where the blanks of CSS that start at `from` end. */
-function skipBlanks(text: string, from: number): number {
-  let index = from
-  while (isBlank(text[index])) index++
-  return index
 }
