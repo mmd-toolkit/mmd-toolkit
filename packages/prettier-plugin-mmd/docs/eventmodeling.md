@@ -313,7 +313,7 @@ tf 01 evt Alpha ->> 02 ->> 001
 Use one ordinary space before a data reference and tight inner edges, `[[D]]`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both for spaces
 and tabs: a data reference follows the other components of its frame as values
-follow one another, one space apart (`margin: 1px 2px;` is printed
+follow one another, one space apart (`margin: 1px    2px;` is printed
 `margin: 1px 2px;`), and Prettier prints nested brackets with none inside
 (`f([[ D ]])` is printed `f([[D]]);`). Compact ordinary component newlines too;
 `[[title]]` also avoids a padded title composite. The one space that a line

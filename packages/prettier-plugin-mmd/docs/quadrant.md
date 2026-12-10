@@ -527,7 +527,7 @@ styles, which are laid out as those of a point. Removing the whitespace after
 `classDef` is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; the name and the
 first style are values that follow one another, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-between them for spaces and tabs, as Prettier prints `margin: 1px 2px;` as
+between them for spaces and tabs, as Prettier prints `margin: 1px    2px;` as
 `margin: 1px 2px;`, and more than one space is drawn the same in 11.7.0,
 11.17.2, 12.0.0, and 12.3.0 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
