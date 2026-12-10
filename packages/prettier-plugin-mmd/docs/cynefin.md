@@ -19,14 +19,9 @@ documentation write the header without the colon 3 times against none (see
 colon stays where a hidden form or a global directive lies between it and the
 word, and where a `;`, the `---` of a hidden YAML block, or a directive that is
 not closed touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
-`cynefin-beta:;complex 'Kept colon'` keeps its colon, since some of the versions
-of mermaid.js that count reject `cynefin-beta;complex 'Kept colon'` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The colon stays before an unclosed directive too: `cynefin-beta:%%{x y`, a line
-break, and `complex "A"` stay as written, since mermaid.js takes the directive
-out with the line break after it and would read the header and `complex` as one
-word, and every version of mermaid.js that counts rejects that text (see the
-same table).
+`cynefin-beta:;complex 'Kept colon'` keeps its colon. The colon stays before an
+unclosed directive too: `cynefin-beta:%%{x y`, a line break, and `complex "A"`
+stay as written.
 
 [fixture: cynefin/header/colon-removed] [fixture:
 cynefin/header/colon-semicolon-kept] [fixture:
@@ -153,13 +148,12 @@ level deeper than its domain line, as Prettier prints the lines inside a block.
 The grammar requires no EOL between a domain and its items, adjacent strings or
 adjacent domains, so splitting these units keeps the Db. Keep empty strings,
 repeated items and multiline strings. An empty string and each occurrence of a
-repeated item stay because deleting an occurrence changes the drawing in every
-version that counts. Removing an empty item or a duplicate changes the drawing
-in every version that counts. Comments, directives, blanks and hidden forms
-between items leave the sequence open. Protected or hidden inline neighbors take
-precedence; add no closing delimiter. The Cynefin grammar has no braces around a
-domain, and mermaid.js rejects braces used as domain delimiters, so no closing
-delimiter is added.
+repeated item stay because deleting an occurrence changes the drawing. Removing
+an empty item or a duplicate changes the drawing. Comments, directives, blanks
+and hidden forms between items leave the sequence open. Protected or hidden
+inline neighbors take precedence; add no closing delimiter. The Cynefin grammar
+has no braces around a domain, and mermaid.js rejects braces used as domain
+delimiters, so no closing delimiter is added.
 
 [corpus fixture: cynefin/gram-domain-braces]
 
@@ -251,9 +245,8 @@ an ordinary domain, so no semicolon is added. Transitions and common statements
 need visible EOL. A title containing apparent domain syntax remains one value,
 and an empty description block remains a statement that ends an item sequence.
 Swapping two transition statements or two `title` assignments changes the
-drawing in every version that counts. Swapping two `accTitle` lines, two
-`accDescr` lines, or two `accDescr` blocks changes the accessible text in every
-version that counts.
+drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr`
+blocks changes the accessible text.
 
 [corpus fixture: cynefin/tail-domain-semicolon]
 
@@ -320,11 +313,10 @@ write a space after the colon write a space before it (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Retain an absent label, an empty quoted label and a whitespace-only label as
 distinct authored forms. A whitespace-only transition label stays because
-removing its space changes the SVG in every version that counts; empty and
-absent labels stay as written. Hidden and global trivia gaps override ordinary
-spacing; before the label colon, a space between the endpoint name and a global
-directive keeps the name separate from the directive instead of joining them as
-`clear%%{wrap}%%`.
+removing its space changes the SVG; empty and absent labels stay as written.
+Hidden and global trivia gaps override ordinary spacing; before the label colon,
+a space between the endpoint name and a global directive keeps the name separate
+from the directive instead of joining them as `clear%%{wrap}%%`.
 
 [corpus fixture: cynefin/db-empty-texts]
 
@@ -434,11 +426,10 @@ cynefin-beta
 
 Keep every domain block and item in source order, including duplicate items and
 all confusion items. A later declaration replaces its predecessor; reordering
-repeated domain blocks changes the drawing in every version that counts. For
-each authored item, mermaid.js records an entry in an ordered list, including
-confusion items beyond the displayed subset. Reordering items, removing
-duplicates or truncating confusion items changes the drawing in every version
-that counts, so item order and all these occurrences stay.
+repeated domain blocks changes the drawing. For each authored item, mermaid.js
+records an entry in an ordered list, including confusion items beyond the
+displayed subset. Reordering items, removing duplicates or truncating confusion
+items changes the drawing, so item order and all these occurrences stay.
 
 [corpus fixture: cynefin/db-all-fields] [corpus fixture:
 cynefin/gram-item-duplicates]
@@ -815,7 +806,7 @@ changing which node owns the form.
 
 Print each semicolon-protected stretch once, even when a native suffix keeps the
 same line. Retain that suffix at its owner; duplicating an item before it
-changes the drawing in every version that counts.
+changes the drawing.
 
 [fixture: cynefin/hidden-boundaries/semicolon-hidden-header-directive]
 
@@ -1154,9 +1145,10 @@ The first protected line uses its body depth, including item depth; content and
 later columns remain written. Count segments as Mermaid reads them, including
 directives and comment-region joins. Cynefin has no grammatical semicolon, so
 verbatimStyleLines is false: ordinary style/classDef word lines still format.
-Deleting a selected semicolon changes the drawing in every version that counts.
-Its triggers stay in place: every version that counts rejects the text where the
-trigger `style:#` moves from one quoted item to the next.
+Where another `;` stands on the line, deleting a selected semicolon changes the
+drawing, since the line rule of mermaid.js then ignores the other one. Its
+triggers stay in place: mermaid.js rejects the text where the trigger `style:#`
+moves from one quoted item to the next.
 
 [fixture: cynefin/hidden-boundaries/semicolon-hidden-header-directive]
 
@@ -1246,9 +1238,9 @@ A `;` that the line rule ignores between two statements stands against the token
 before it with one space after it, whatever whitespace was written around it, as
 the gap has one space; the gap right after the keyword keeps its whitespace as
 written. After `%%{%%{wrap}%%init: {"label":"style:#x"}}%%`,
-`cynefin-beta ;complex "A"` keeps its space, since some of the versions of
-mermaid.js that count reject `cynefin-beta;complex "A"` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`cynefin-beta ;complex "A"` keeps its space, since every version that counts
+rejects `cynefin-beta;complex "A"` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: semicolons/ignored-semicolon-space-before-attached] [fixture:
 semicolons/ignored-semicolon-space-both-attached] [fixture:
@@ -1265,13 +1257,13 @@ the form that [Line wrapping](./flowchart.md#line-wrapping) decides under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). Apart from
 domain/item splitting, retain physical string and transition-label contents,
 continuation columns and interior blanks. Description bodies use the shared
-indentation above. Transition components stay on their written lines: every
-version that counts rejects a line break before the arrow. A separate `}` aligns
-with its statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives this depth: it puts the closing line at the level of the line that holds
-the `{`, as Prettier prints the closing line of a block, and that line is the
-`accDescr` line or, where a comment or a directive stands before the `{`, a
-later line at the level of the statement.
+indentation above. Transition components stay on their written lines: mermaid.js
+rejects a line break before the arrow. A separate `}` aligns with its statement.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the line that holds the `{`, as Prettier
+prints the closing line of a block, and that line is the `accDescr` line or,
+where a comment or a directive stands before the `{`, a later line at the level
+of the statement.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line]
 
@@ -1374,10 +1366,9 @@ frontmatter status and byte identity are not guaranteed.
 
 Keep every domain, item, transition, common assignment and body hidden
 occurrence in source order. Swapping two transition statements, two items in a
-`complex` domain, or two `title` assignments changes the drawing in every
-version that counts. Swapping two `accTitle` lines, two `accDescr` lines, or two
-`accDescr` blocks, an empty one included, changes the accessible text in every
-version that counts. Empty common assignments remain resets.
+`complex` domain, or two `title` assignments changes the drawing. Swapping two
+`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks, an empty one
+included, changes the accessible text. Empty common assignments remain resets.
 
 [fixture: cynefin/source-order/source-interleaving]
 

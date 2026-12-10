@@ -20,8 +20,10 @@ organized and checked is described in
 With spaces, one configured indentation level is at least one character, even
 with `tabWidth: 0`; `useTabs` still supplies a tab. With no character for a
 level, a node stands at the column of the root, and every version that counts
-rejects the text: there can be only one root. The root uses this configured
-level; each other node keeps its written character difference from the root.
+rejects the text (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+there can be only one root. The root uses this configured level; each other node
+keeps its written character difference from the root.
 
 [fixture: mindmap/indentation/tab-width-0] [fixture:
 mindmap/indentation/tab-width-0-kept] [fixture:
@@ -229,8 +231,9 @@ draws the same node (see
 The whitespace inside the text stays. An icon of nothing but spaces and tabs is
 printed as one space, which is the least that keeps it, since `::icon()` draws
 another SVG than `::icon( )` in every version that counts, and mermaid.js reads
-the same text for any number of spaces and tabs. A class of nothing but spaces
-and tabs is printed `:::` and one space.
+the same text for any number of spaces and tabs (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A class of nothing but spaces and tabs is printed `:::` and one space.
 
 [fixture: decorations/padding-in-icon-and-class-dropped] [fixture:
 decorations/blank-icon-and-class-one-space]
@@ -326,9 +329,10 @@ with the whitespace around the directives that end it: `root` followed by three
 spaces is not changed. A node text that reaches its maximum width wraps and
 draws its runs and the whitespace at its ends, and whether it does depends on
 the font and on the width setting, which the formatter does not know, so a short
-text keeps them too. 11.17.2, 12.0.0, and 12.3.0 draw a long node text with a
-run otherwise than with one space, and with spaces or a tab at its end otherwise
-than without them (see
+text keeps them too. Some of the versions that count draw a long node text with
+a run otherwise than with one space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and with spaces or a tab at its end otherwise than without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: node-text/inner-whitespace-kept] [fixture:
@@ -390,10 +394,10 @@ mindmap
 ### Shapes
 
 The opener and the closer of a shape are printed as written because matching
-them changes the figure that every version that counts draws: `b(z]` and `b(z)`
-are drawn as different shapes, and the Db has type `4` for the first and type
-`1` for the second. The closer need not match the opener: `[text)` is a
-rectangle and `((x)` a circle.
+them changes the figure that mermaid.js draws: `b(z]` and `b(z)` are drawn as
+different shapes, and the Db has type `4` for the first and type `1` for the
+second. The closer need not match the opener: `[text)` is a rectangle and `((x)`
+a circle.
 
 [fixture: shapes/openers-and-closers-kept] [fixture:
 shapes/mismatched-closers-kept]
@@ -417,7 +421,10 @@ and a string whose text is plain is printed without its quotes (see
 over lines stay as written (a markdown string for the reason that
 [Quotes](#quotes) gives). A text of nothing but spaces and tabs is printed as
 one space, since every version that counts rejects an empty shape text (`a[]`)
-and draws the same for any number of spaces and tabs.
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count))
+and draws the same for any number of spaces and tabs (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: shapes/inner-padding-kept] [fixture: shapes/text-and-string-forms]
 [fixture: shapes/markdown-string] [fixture: shapes/quote-and-line-padding-kept]
@@ -487,10 +494,11 @@ and a `-` before a `)` closes one); a string next to a dash of the dash form
 line break; and an empty string. A string after the opener `(-` loses its
 quotes, since mermaid.js reads `f(-x)` as it reads `f(-"x")`. A markdown string
 stays as written: removing the quotes from ``a["`z`"]`` changes the drawing in
-every version that counts, since the text is then no markdown string. Directives
-between the string and the dash change nothing, since mermaid.js removes them
-before it reads the text: `f("x"%%{init: {}}%%-)` keeps its quotes, and
-`f(-%%{init: {}}%%"y z")` loses them.
+every version that counts, since the text is then no markdown string (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Directives between the string and the dash change nothing, since mermaid.js
+removes them before it reads the text: `f("x"%%{init: {}}%%-)` keeps its quotes,
+and `f(-%%{init: {}}%%"y z")` loses them.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:

@@ -10,16 +10,15 @@ cases.
 
 ### Header
 
-Keep the exact `gitGraph` word, since changing it is rejected in every version
-that counts, and the authored direction, since changing it changes the drawing
-in every version that counts. Print ordinary gaps as `gitGraph LR:` or
-`gitGraph`, with the one space between a keyword and what it takes that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
-tabs (Prettier prints `return x;` as `return x;`); an ordinary inline first
-statement moves below the header. The colon of a header without a direction is
-left out, as the documentation of mermaid.js writes it (30 headers without it, 2
-with it): `gitGraph:` is printed `gitGraph`, and every version that counts reads
-and draws the two forms the same (see
+Keep the exact `gitGraph` word, since changing it is rejected, and the authored
+direction, since changing it changes the drawing. Print ordinary gaps as
+`gitGraph LR:` or `gitGraph`, with the one space between a keyword and what it
+takes that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
+spaces and tabs (Prettier prints `return  x;` as `return x;`); an ordinary
+inline first statement moves below the header. The colon of a header without a
+direction is left out, as the documentation of mermaid.js writes it (30 headers
+without it, 2 with it): `gitGraph:` is printed `gitGraph`, and every version
+that counts reads and draws the two forms the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The colon after a direction stays, since mermaid.js rejects `gitGraph LR`
 without it. So does a colon that a directive precedes, since a version that
@@ -34,10 +33,8 @@ before a colon (see [Directives](./flowchart.md#directives)):
 [fixture: gitgraph/header/header-directive-before-colon-kept]
 
 A colon that a directive that is not closed follows stays too, when a statement
-follows on the next line: the form without the colon is rejected in 11.7.0,
-11.17.2, 12.0.0, and 12.3.0. `gitGraph:%%{x y` and `commit` on the next line
-stay as they are, because the form without the colon is rejected in 11.7.0,
-11.17.2, 12.0.0, and 12.3.0.
+follows on the next line: `gitGraph:%%{x y` and `commit` on the next line stay
+as they are.
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
@@ -72,8 +69,8 @@ gitgraph/header-hidden-before-colon]
 Hidden gaps and protected header/body groups retain their source boundaries.
 
 A hidden form between `gitGraph` and the direction keeps the gap after it as
-written, because moving the space after the line feed to before it produces a
-form rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
+written, because mermaid.js rejects the form with the space after the line feed
+moved to before it (see
 [Hidden DIRECTIVE and line endings](../../spec/docs/diagrams/gitgraph.md#hidden-directive-and-line-endings)),
 while the gap before it is an ordinary gap: `gitGraph  %%{}%%  LR:` is printed
 as `gitGraph %%{}%%  LR:`.
@@ -168,15 +165,14 @@ to ordinary blank lines, including those beside comments. Quoted values,
 description blocks, directive/hidden interiors and retained prefixes keep their
 authored blanks because those belong to source values or lexical roles. After a
 hidden form consumes LF, keep one spare LF only when a following statement needs
-it: removing it between statements is rejected in 11.7.0, 11.17.2, 12.0.0, and
-12.3.0. At the document end use one configured final newline; directly after the
-header remove blank lines, since the header needs no EOL before its first
-statement. The blank-line and text-end rows of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these edges:
-Prettier drops the empty lines at the start and the end of a block and ends the
-text with one line break. Elsewhere apply the ordinary blank-line rules after
-the spare LF: collapse a run to one blank line and clear whitespace-only lines.
-The spare LF meets the grammar.
+it: removing it between statements is rejected. At the document end use one
+configured final newline; directly after the header remove blank lines, since
+the header needs no EOL before its first statement. The blank-line and text-end
+rows of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these
+edges: Prettier drops the empty lines at the start and the end of a block and
+ends the text with one line break. Elsewhere apply the ordinary blank-line rules
+after the spare LF: collapse a run to one blank line and clear whitespace-only
+lines. The spare LF meets the grammar.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
@@ -269,13 +265,11 @@ gitGraph
 Print every option and statement occurrence in source order, including
 overwritten ids/types/messages and repeated or empty tags. Do not sort or reduce
 scalar options to their final values. Changing scalar or tag option order
-changes the drawing in 11.7.0, 11.17.2, 12.0.0 and 12.3.0; changing the order of
-two `commit`, `branch`, `merge`, or `cherry-pick` statements changes the drawing
-in every version that counts. Swapping two `tag` options or two `id` options of
-a `cherry-pick` changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
-Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
-changes the accessible text in every version that counts. Swapping two `title`
-assignments changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+changes the drawing; changing the order of two `commit`, `branch`, `merge`, or
+`cherry-pick` statements changes the drawing. Swapping two `tag` options or two
+`id` options of a `cherry-pick` changes the drawing. Swapping two `accTitle`
+lines, two `accDescr` lines, or two `accDescr` blocks changes the accessible
+text. Swapping two `title` assignments changes the drawing.
 
 [fixture: gitgraph/order-and-repetitions/order-reverse-id] [fixture:
 gitgraph/order-and-repetitions/order-reverse-type] [fixture:
@@ -390,11 +384,11 @@ case, escapes, HTML and entities. Empty values remain leaves. These spellings
 can change identity, lookup and tag values: two commits whose ids differ only by
 a run of spaces are two commits, and with the run printed as one space every
 version that counts draws one (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 U+FEFF in a commit id stays as written; U+2028, U+2029 and NBSP in a commit id
-stay because changing them changes the drawing in every version that counts. Do
-not reconstruct string or reference values from converted Db values or decode
-escapes as JavaScript. Physical CR conversion is handled separately by the host.
+stay because changing them changes the drawing. Do not reconstruct string or
+reference values from converted Db values or decode escapes as JavaScript.
+Physical CR conversion is handled separately by the host.
 
 [fixture: gitgraph/authored-values/inner-padding-change] [fixture:
 gitgraph/authored-values/ids-differing-by-a-run-kept] [fixture:
@@ -482,11 +476,11 @@ gitGraph
 
 Keep all cherry-pick id/parent/tag options in source order and apply the
 ordinary operation/colon spacing. Swapping two `tag` options or two `id` options
-of a `cherry-pick` changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
-Keep overwritten invalid references, empty parents, repeated tags and empty
-tags. The id names the source, and deleting an empty tag can restore a default
-tag and change the drawing. Merge-source parent requirements belong to
-acceptance, not to printer reconstruction.
+of a `cherry-pick` changes the drawing. Keep overwritten invalid references,
+empty parents, repeated tags and empty tags. The id names the source, and
+deleting an empty tag can restore a default tag and change the drawing.
+Merge-source parent requirements belong to acceptance, not to printer
+reconstruction.
 
 [fixture: gitgraph/cherry-pick-options/cherry-spacing] [corpus fixture:
 gitgraph/gram-cherry-pick-repeated-options] [corpus fixture:
@@ -636,7 +630,9 @@ no line form on the next physical line, even across blanks/comments/directives,
 and the oldest version that counts reads the statement after an empty
 `accTitle:` or `accDescr:` as its value, so that statement and the whitespace
 before a `%%` or a `%%{}%%` after an `accTitle` value stay as written (see
-[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end));
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
+and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 colon-form braces stay line text. These choices compact equivalent outer
 whitespace without changing the description text or lexical ownership.
 
@@ -664,10 +660,11 @@ with a comment region after it and a line of `%%` and nothing else after the
 region, is printed as written, up to that `%%`: mermaid.js removes the comment
 region with the line feed that ends it, so the line after it goes on the line of
 the value, and the oldest version that counts takes the `%%` line into the value
-that the drawing shows, while the pinned grammar reads it as a comment. A blank
-line, a directive line, or the end of the text after the region moves the line
-and the region onto lines of their own as before. The title of a gitGraph is not
-read so: the oldest version that counts rejects it (see
+that the drawing shows, while the pinned grammar reads it as a comment (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A blank line, a directive line, or the end of the text after the region moves
+the line and the region onto lines of their own as before. The title of a
+gitGraph is not read so: the oldest version that counts rejects it (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: gitgraph/title-and-common-values/accdescr-ls-comment-at-end-moved] [test:
@@ -716,10 +713,9 @@ gitGraph
 ### Multiline values
 
 Do not wrap operations/options/values at printWidth: wrapping an option onto the
-next line is rejected in every version that counts. Keep physical quoted lines,
-their continuation columns and internal blank lines. Description bodies use the
-shared indentation above; hidden consumed-LF gaps follow their own preservation
-rules.
+next line is rejected. Keep physical quoted lines, their continuation columns
+and internal blank lines. Description bodies use the shared indentation above;
+hidden consumed-LF gaps follow their own preservation rules.
 
 [fixture: gitgraph/multiline-values/long-kept] [fixture:
 gitgraph/multiline-values/multiline-string] [fixture:
@@ -785,12 +781,12 @@ gitGraph %% header
 ### Global directives
 
 Keep global directive content, order and authored gaps. Swapping two global
-`init` directives that set the same option changes the drawing in every version
-that counts. Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken.
-Ordinary standalone starting indentation becomes one body step.
+`init` directives that set the same option changes the drawing. Within a printed
+line, place a directive as under [Directives](./flowchart.md#directives). When
+formatting splits units that were on the same line, a directive in their gap
+moves with the following unit: its right boundary stays touching or separated,
+while its left contact is broken. Ordinary standalone starting indentation
+becomes one body step.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Preserve directives inside strings, word/colon boundaries and
@@ -1071,8 +1067,9 @@ positive indentation minimum even at tabWidth zero. If retained preheader hidden
 text exists, keep the entire prefix, including leading LF, comments, bare-line
 trivia, second-scan forms and real/hidden order: removing the leading LF from
 the prefix with `title: Ignored` makes every version that counts draw the title
-`Ignored` where the written form draws none. Hidden forms never enter the YAML
-formatter.
+`Ignored` where the written form draws none (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Hidden forms never enter the YAML formatter.
 
 [fixture: gitgraph/frontmatter-yaml/frontmatter-safe] [fixture:
 gitgraph/frontmatter-yaml/prefix-promote-change] [fixture:

@@ -4,10 +4,11 @@ Japanese version: [journey.ja.md](./journey.ja.md)
 
 How prettier-plugin-mmd formats a user journey. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
-kept as written, and the rule says where. Many values of a user journey are
-printed with the whitespace at their ends as written because changing it changes
-the drawing in every version that counts; the rules say which whitespace is
-formatted.
+kept as written, and the rule says where. The whitespace at the ends of the name
+of a `section` stays as written, because every version that counts draws another
+figure without it where another section has the same name without it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+the rules say which other whitespace stays.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -393,11 +394,10 @@ empty people stay, since mermaid.js reads each as a name.
 task-data/no-people-no-score]
 
 The score is printed as written; whitespace inside a person's name stays because
-changing it changes the drawing in every version that counts. Two people whose
-names differ only by a run of spaces are two people, and with the run printed as
-one space they would be one: every version that counts draws one person fewer in
-the legend (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+changing it changes the drawing. Two people whose names differ only by a run of
+spaces are two people, and with the run printed as one space they would be one:
+every version that counts draws one person fewer in the legend (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: task-data/people-inner-whitespace-kept] [fixture:
 task-data/people-differing-by-a-run-kept] [fixture: task-data/score-forms-kept]
@@ -569,11 +569,13 @@ end, which the Db keeps and which are drawn without (see
 of the value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
 Prettier removes spaces and tabs at the end of a line. The name of a `section`
-is printed as written, the whitespace at its start and at its end included: two
-sections whose names differ by it are drawn apart, and would not be once it is
-left out. A title of spaces and tabs only stays as written. For `title` followed
-by two spaces, a tab, and a space, every version of mermaid.js that counts
-rejects `title` with nothing after it (see
+is printed as written, the whitespace at its start and at its end included:
+every version that counts draws two sections whose names differ by it apart, and
+as one section once it is left out (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A title of spaces and tabs only stays as written. For `title` followed by two
+spaces, a tab, and a space, every version of mermaid.js that counts rejects
+`title` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
@@ -718,11 +720,19 @@ block.
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
 
-A run of spaces and tabs inside the text is printed as one space (see
+A run of spaces and tabs inside the text of an `accDescr` is printed as one
+space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: accessibility-statements/block-inner-runs-collapsed] [fixture:
 accessibility-statements/accessibility-lines-runs-collapsed]
+
+The runs inside the value of an `accTitle` stay as written, since every version
+that counts draws them in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: accessibility-statements/acctitle-runs-kept] [test: journey accTitle
+runs beside U+2028, U+2029, and U+00A0]
 
 A directive between the keyword and the colon or the brace, or after them, stays
 where it is, and a block on one line with a directive beside its braces is
@@ -870,13 +880,13 @@ does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written: moving a line makes every version that counts reject the changed form.
-The runs of spaces and tabs inside the value of an `accTitle` stay as written,
-since the browser shows the title as a tooltip and every version that counts
-draws the runs in it. Joining comment regions keep their original layout. In
-such a region, every version that counts accepts `accDescr`, U+2028, `%% c`, a
-line break, and `{ D }`, but rejects the same text with a space in place of
-U+2028 (see
+written, where mermaid.js rejects the form with a line moved. The runs of spaces
+and tabs inside the value of an `accTitle` stay as written, since every version
+that counts draws them in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Joining comment regions keep their original layout. In such a region, mermaid.js
+accepts `accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the
+same text with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A `;` does not keep a statement over several lines from being joined: no `;`
 separates statements in a journey, and the first line of such a statement holds
@@ -1379,9 +1389,9 @@ text. Where the lexer reads one whitespace character, such as the separator
 after a keyword, a space stands for it; around the score and the people of a
 task they are dropped like spaces; and before the colon of a task, the
 description keeps them. U+00A0 before the first colon of a task stays because
-removing it changes the drawing in every version that counts; U+FEFF there also
-stays as written. The examples are written as strings, in which `\u00a0` is
-U+00A0 and `\ufeff` is U+FEFF.
+removing it changes the drawing; U+FEFF there also stays as written. The
+examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
+U+FEFF.
 
 [corpus fixture: journey/lex-task-text-nbsp]
 

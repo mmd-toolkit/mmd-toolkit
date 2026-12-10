@@ -370,6 +370,7 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 [fixture: names/plain-names-without-quotes]
 [fixture: names/names-that-need-quotes]
 [fixture: names/names-next-to-a-direction-line]
+[fixture: names/name-in-quotes-before-a-direction-line-kept]
 
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
@@ -481,8 +482,11 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 [fixture: relationship-spacing/directive-continuation-four-spaces]
 [fixture: relationship-spacing/multiline-directive-line-tail]
 
-改行をつなぐと 11.7.0、11.17.2、12.0.0、12.3.0 で図が変わる場合と、
+改行をつなぐと対象にする版の一部で図が変わる場合と、
 最後の行を `;` が終える場合は、その改行を残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 物理行を結ぶコメント領域は、元の配置を保ちます。
 
 [fixture: multi-line-statements/relationship-last-line-semicolon-kept]
@@ -653,7 +657,6 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 スタイル内部の改行区切り、所有する注釈類、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
 キーワード `style` と `classDef` は、書かれた大文字小文字を保ちます。
-（[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 
 [fixture: styles-and-classes/style-unit-padding]
 [fixture: styles-and-classes/class-def-names]
@@ -668,9 +671,10 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 行の規則が無視しないスタイル末尾の `;` は、スタイルの文字です。
-削除すると、11.7.0 と 11.17.2 で、
-また 12.0.0 と 12.3.0 の ELK と `dagre` のどちらでも SVG が変わるので、
-残します。
+削除すると対象にする版の一部で SVG が変わるので、残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -1051,6 +1055,24 @@ requirementDiagram
 
 ```mmd
 requirementDiagram
+requirement a {
+id: 1
+text: t
+risk: low
+verifymethod: test
+}
+element "style:#x" {
+type: t
+}
+element e {
+type: t
+}
+element "f;g" {
+type: t
+}
+element fg {
+type: t
+}
 a - satisfies -> "style:#x" accDescr {}   e - satisfies -> f;g
 ```
 
@@ -1059,6 +1081,24 @@ a - satisfies -> "style:#x" accDescr {}   e - satisfies -> f;g
 
 ```mmd
 requirementDiagram
+  requirement a {
+    id: 1
+    text: t
+    risk: low
+    verifymethod: test
+  }
+  element "style:#x" {
+    type: t
+  }
+  element e {
+    type: t
+  }
+  element "f;g" {
+    type: t
+  }
+  element fg {
+    type: t
+  }
   a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g
 ```
 
@@ -1260,12 +1300,17 @@ requirementDiagram
 テキストの両端の空白は落とします。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: accessibility-statements/colon-touches-keyword]
 [fixture: accessibility-statements/title-and-description]
 [fixture: accessibility-statements/inner-runs-collapsed]
+[fixture: accessibility-statements/acctitle-runs-kept]
+[test: requirement accTitle runs beside U+2028, U+2029, and U+00A0]
 
 テキストの中の `;`、`#`、`%%` は文字です。
 
@@ -1276,8 +1321,8 @@ requirementDiagram
 コロンとテキストの間でも、改行を残し、コメントと後ろの行を 1 段深く置きます。
 コメントは行の終わりまでを取るので、その後ろは次の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します。
-数える版のすべてで、`accTitle: %% c T` の題は `%% c T` になり、
-`accTitle %% c : T`、`accTitle %% c` の次の行に `: T`、
+`accTitle: %% c T` の題は `%% c T` になり、`accTitle %% c : T`、
+`accTitle %% c` の次の行に `: T`、
 `accTitle: %% c` の次の行に `T` を置いた形は拒否されます。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
@@ -1356,17 +1401,24 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 そのため、`accTitle`、`accDescr:`、`accDescr {` の文で、
 印字する最初の行に `direction` と、1 つ以上の空白と、`TB`、`BT`、`RL`、
 `LR` のどれか（大文字小文字は問わない）があるものは、1 桁目を保ちます。
-`accTitle: direction LR` を字下げすると、11.7.0、11.17.2、12.0.0、
-12.3.0 でアクセシビリティのテキストが変わるためです。
+`accTitle: direction LR` を字下げすると、
+対象にする版の一部でアクセシビリティのテキストが変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 行は、ディレクティブとコメント行を除いて字句解析器が読むとおりに判断します。
 
 [fixture: accessibility-statements/first-column-kept]
+[fixture: accessibility-statements/first-column-description-kept]
 
 後の行に書かれたテキストは `:` の後ろに寄せるので、`accTitle:`、改行、
 `direction LR` は、`accTitle:` が字下げの後に書かれていた場合も、
 1 桁目の `accTitle: direction LR` として印字します。
-`accTitle: direction LR` を字下げすると、11.7.0、11.17.2、12.0.0、
-12.3.0 でアクセシビリティのテキストが変わるためです。
+`accTitle: direction LR` を字下げすると、
+対象にする版の一部でアクセシビリティのテキストが変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
 
@@ -1504,8 +1556,10 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 行の規則が無視しないセミコロンは、スタイルの文字として、
 `classDef c fill:red;` と `style r fill:red;` に残します。
-削除すると、11.7.0 と 11.17.2 で、
-また 12.0.0 と 12.3.0 の ELK と `dagre` のどちらでも SVG が変わるためです。
+削除すると、対象にする版の一部で SVG が変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1726,7 +1780,6 @@ requirementDiagram
 キーワードは、参照先の表に示す大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `style` と `classDef` は表になく、書かれた大文字小文字を保ちます。
-（[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 mermaid.js は表のキーワードをどの大文字小文字でも読み、Db は同じです。
 
 [fixture: keyword-case/keywords-one-form] [fixture: keyword-case/types-one-form]
@@ -2015,11 +2068,6 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 `#ABCDE` のように色でない語は、大文字小文字も残します。
-Db はスタイルのテキストを書かれたまま持つので、`#ABCDE` と `#abcde` は別の値で、
-対象にする版のうち後の版の SVG も、そのテキストを書かれたまま持つからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
@@ -2176,6 +2224,9 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 行を終える改行を取り除く所では、引用符を保ちます。
 その行は次の行と合わせて読まれるので、書かれたまま印字します。
 引用符を外すと、対象にするどの版もその形を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: U+2028 and a comment after the target in quotes of a relationship, with a statement after the comment]
 [test: U+2028 and a comment after a value in quotes, with a statement after the comment]
@@ -2185,7 +2236,10 @@ U+2028 か U+2029 の後のコメント行が途中で切る文は、
 終わりまで書かれたまま印字します。
 `style`、`classDef`、`class` の文の後で最後の行にそのコメント行があり、
 その後にテキストが続く文も同じで、スタイルに続く文字列と改行はその場に残ります。
-文字列を独立した行に移した形は、11.7.0、11.17.2、12.0.0、12.3.0 が拒否します。
+文字列を独立した行に移した形は、対象にする版の一部が拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 コメント行の後に何も続かないとき（テキストの終わりなど）は、
 文とコメント行をほかと同じに印字します。
 切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前は、
