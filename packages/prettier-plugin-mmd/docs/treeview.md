@@ -1067,12 +1067,12 @@ from the tree that mermaid.js reads, on the row of the node that it marks. The
 space before a directive on a line with a branch stays where no comment follows
 it on the line: `├── "a" %%{x}%%`, `─`, and `"b"` print `├── "a" %%{x}%%`, `│`,
 and `└── "b"`. The space before the directive follows
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-`x = 1;  /* c */` as `x = 1; /* c */`. Where a comment follows, the spaces
-before the directives and between them go too, since mermaid.js removes the
-directives and those spaces join the run after the quote, and the form that
-keeps them is rejected: `├── "a" %%{x}%% %% c`, `─`, and `"b"` print
-`├── "a"%%{x}%%%% c`, `│`, and `└── "b"`, and two directives print
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as Prettier prints `x = 1;  /* c */` as `x = 1; /* c */`. Where a comment
+follows, the spaces before the directives and between them go too, since
+mermaid.js removes the directives and those spaces join the run after the quote,
+and the form that keeps them is rejected: `├── "a" %%{x}%% %% c`, `─`, and `"b"`
+print `├── "a"%%{x}%%%% c`, `│`, and `└── "b"`, and two directives print
 `├── "a"%%{x}%%%%{y}%%%% c`. A node that ends the text, a node named `End`, and
 a node named `}` are given the branch in the same way. A line that holds a `;`
 that the line rule ignores, as in `"a" ## style:#x; %% c`, stays as written with
@@ -2002,16 +2002,17 @@ and
 `title T  %%{x}%%  %%{y}%%  ` is printed `title T %%{x}%% %%{y}%%`. A comment
 after the last directive stands after one space where spaces or tabs separate
 them (`title T  %%{x}%%  %% c` is printed `title T %%{x}%% %% c`).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches the last directive
-stays touching: `title T  %%{x}%%%% c` is printed `title T %%{x}%%%% c`. The
-whitespace between them is printed as the second table below gives (a no-break
-space keeps the line as written, `T %%{x}%%\u00a0%% c`). The other forms of a
-title with a directive, and the forms of an `accTitle:` and an `accDescr:` line
-(see [Accessibility lines](#accessibility-lines)), are printed as the table
-below gives: `%%{x}%%` and `%%{y}%%` are directives, `\u00a0` is a no-break
-space, and the other `\u` forms are the characters of that number.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
+last directive stays touching: `title T  %%{x}%%%% c` is printed
+`title T %%{x}%%%% c`. The whitespace between them is printed as the second
+table below gives (a no-break space keeps the line as written,
+`T %%{x}%%\u00a0%% c`). The other forms of a title with a directive, and the
+forms of an `accTitle:` and an `accDescr:` line (see
+[Accessibility lines](#accessibility-lines)), are printed as the table below
+gives: `%%{x}%%` and `%%{y}%%` are directives, `\u00a0` is a no-break space, and
+the other `\u` forms are the characters of that number.
 
 | Written after the keyword | `title `            | `accTitle: `        | `accDescr: `        |
 | ------------------------- | ------------------- | ------------------- | ------------------- |
@@ -2214,9 +2215,9 @@ on a line of its own after the first one, and a U+0085 after the first one keeps
 the run as written. The forms with an empty line, a comment line, a line of
 spaces, or a line of a directive after the line are not given.
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [test: treeview: the whitespace before the last directive, with nothing after
 it] [test: treeview: the whitespace before the last directive, with spaces after
@@ -2254,15 +2255,15 @@ nothing or a mark that touches it after it] [test: treeview: the whitespace
 around a last directive that holds a line break or a semicolon, with spaces or a
 tab after it, or a mark after a space]
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and a nonempty value, as Prettier prints `return  x` as
-`return x;`. Follow AST boundaries for `titlex` and `title"node"`: mermaid.js
-reads them as an empty title followed by the node `x` or `node`, and a space
-before the node would make it the text of the title and take it out of the tree.
-Title still stays written when the summary omits it. A `;` that the line rule
-ignores before the first character of the value is a gap item whether one
-whitespace character or more comes before it: `title  ;T` and `title ;T` are
-printed alike.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and a nonempty value, as Prettier prints
+`return  x` as `return x;`. Follow AST boundaries for `titlex` and
+`title"node"`: mermaid.js reads them as an empty title followed by the node `x`
+or `node`, and a space before the node would make it the text of the title and
+take it out of the tree. Title still stays written when the summary omits it. A
+`;` that the line rule ignores before the first character of the value is a gap
+item whether one whitespace character or more comes before it: `title  ;T` and
+`title ;T` are printed alike.
 
 [fixture: treeview/semicolons/ignored-semicolon-title-value-second-space]
 [fixture: treeview/title/title-prefix] [fixture:
@@ -2281,9 +2282,9 @@ changes the drawing. The one whitespace character after the keyword is part of
 the keyword to mermaid.js, so a title with no text ends at its keyword, and that
 character is a gap of the line like the whitespace after a title with text.
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: title/bare-title-directive-one-space] [fixture:
 title/bare-title-directive-spaces] [fixture: title/bare-title-directive-tab]
@@ -2355,8 +2356,8 @@ The colon gives the diagram its one accessibility title or description, so it
 touches the keyword and has one space before a nonempty value. An empty value
 ends at the colon without line-end whitespace. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), these are the forms
-of a key's colon and a line end. Print a run of spaces and tabs inside the value
-of an `accDescr` as one space (see
+of a key's colon for spaces and tabs and of a line end. Print a run of spaces
+and tabs inside the value of an `accDescr` as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but not that of an `accTitle`, and retain brace-looking line values and trivia
 boundaries. The common converter permits these equivalent outer gaps. An
@@ -2371,12 +2372,12 @@ and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `accTitle: T  %%{x}%%  ` is printed `accTitle: T %%{x}%%`,
 `accDescr: T  %%{x}%%  %% c` is printed `accDescr: T %%{x}%% %% c`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches the last directive
-stays touching: `accDescr: T  %%{x}%%%% c` is printed `accDescr: T %%{x}%%%% c`.
-In the ordinary `accTitle:` and `accDescr:` forms that end with a directive,
-only line-end spaces and tabs follow it, so
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
+last directive stays touching: `accDescr: T  %%{x}%%%% c` is printed
+`accDescr: T %%{x}%%%% c`. In the ordinary `accTitle:` and `accDescr:` forms
+that end with a directive, only line-end spaces and tabs follow it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects their
 removal. The table of [Title](#title) gives the other forms of these lines. They
 are printed as a title is, but for a value that starts with one directive and
@@ -2501,8 +2502,9 @@ glyph inside a directive does not keep the braces.
 
 [fixture: description-blocks/block-hidden-box-glyph]
 
-Ordinary whitespace-only interiors become `{}`, as Prettier prints `x = { }` as
-`x = {}` ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). A `;`
+Ordinary whitespace-only interiors become `{}`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that for an
+interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. A `;`
 that the line rule ignores is no text either; when its written source prevents
 compaction, retain the `;` and use the empty block layout.
 
@@ -2512,7 +2514,7 @@ description-blocks/block-ignored-semicolon-interior]
 For blocks that keep their braces, put one space between `accDescr` and `{`,
 even when originally touching, to distinguish the keyword from its body.
 `accDescr%%{init: {}}%%{│}` stays as written. Prettier puts one space before the
-brace that opens a block, so plain whitespace between `accDescr` and `{` becomes
+brace that opens a block, so spaces and tabs between `accDescr` and `{` become
 one space under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Join
 plain opener whitespace, align ordinary body lines one step inside the
 statement, and preserve trivia contents.
@@ -3364,10 +3366,10 @@ Move structural carried runs once. Common line values use shared outer trimming;
 a branch-line tail already excluded from the value is removed rather than
 carried. A branch-line tail lies outside both the value and the indentation
 carried to the next node, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes it as
-whitespace at the end of the line. Adding a branch that would newly trim an
-owned tail retains the body. A no-break space or a U+3000 at the end of a name
-belongs to the name, so a branch would change the figure: in some of the
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes its spaces
+and tabs as whitespace at the end of the line. Adding a branch that would newly
+trim an owned tail retains the body. A no-break space or a U+3000 at the end of
+a name belongs to the name, so a branch would change the figure: in some of the
 versions that count, `├── a` followed by `b` and a no-break space is drawn
 differently from `├── a` followed by `└── b` and a no-break space, and likewise
 with a U+3000 (see
@@ -3869,13 +3871,13 @@ character and it is no U+2028 or U+2029. Prettier ends a file with one line
 break, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 final line break that follows an unfinished directive once its trailing
 whitespace is removed. `%%{unfinished` and two spaces print `%%{unfinished` and
-a line break, `%%{unfinished` and U+2028 print `%%{unfinished`, U+2028, and a
-line break, and `"R"%%{unfinished` and two spaces print `"R"%%{unfinished` and a
-line break. Prettier ends a file with one line break, so
+a line break, and `"R"%%{unfinished` and two spaces print `"R"%%{unfinished` and
+a line break. Prettier ends a file with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the final line
-break after an unfinished directive that ends in U+2028 or U+2029, and after one
-that touches a quoted node name. Rejected unused indentation runs are not
-trimmed into accepted input.
+break after an unfinished directive that touches a quoted node name. The final
+line break follows an unfinished directive that ends in U+2028 or U+2029 as
+well: `%%{unfinished` and U+2028 print `%%{unfinished`, U+2028, and a line
+break. Rejected unused indentation runs are not trimmed into accepted input.
 
 [fixture: treeview/final-newline/eof-node] [fixture:
 treeview/final-newline/eof-open-directive] [fixture:

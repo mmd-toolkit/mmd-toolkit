@@ -44,14 +44,17 @@ Prettier がブロックの中の行を印字する形です。
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれたインデントは残しません。
-ブロックの中の行は、
+ブロックの中にある、行頭に空白があっても空白とタブだけの行は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が深さを与えます。
 Prettier は、`if (a) {` と `}` の間の `x();` を空白 2 つで字下げします。
 行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
+先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、
+U+FEFF のどれかがある行も、同じ字下げで印字し、その文字は残しません。
 
 [fixture: indentation/written-indentation-dropped]
+[test: journey indentation written with another whitespace character]
 
 ヘッダーは、前に空白が書かれていても 1 桁目に置きます。
 1 桁目のヘッダーは、字下げしたヘッダーより見つけやすくなります。
@@ -187,7 +190,7 @@ mermaid.js の行の規則は、`style`、その後の `:`、
 [fixture: statements-one-per-line/protected-description-task-gap]
 
 `accDescr { style:#x } A ; : 5` では、`A ; : 5` を `A;: 5` にします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、空白とタブについて、
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 3 により、タスクの最初のコロンを前に接する形にします。
 一方の形がもう一方の 2 倍以上書かれるならその形を印字するという規定で、
@@ -380,7 +383,7 @@ mermaid.js の文書の例は、このコロンを説明に接して書きます
 score と人は、コロンの後でも `,` の後でも、空白 1 つの後に置き、
 コロンと `,` は前の値に接します。
 Prettier は、`,` の前に空白を置かず、後ろに空白 1 つを置きます。
-人の名前の間の `,` も同じに印字する形は、
+人の名前の間の `,` も、空白とタブについて同じに印字する形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 空白は値の前にだけ置きます。
 スコアの後のコロンは、前に空白を置きません。
@@ -574,7 +577,7 @@ journey
 
 `title` は、キーワードの後に、書かれた空白によらず空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-キーワードと値の間に空白 1 つを与えます。
+キーワードと値の間の空白とタブに空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
 値は、先頭と末尾の空白とタブを除いて印字します。
 Db はそれらを持ちますが、図では描かれません。
@@ -605,9 +608,6 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
 間にコメント行があれば、
 文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
-改行のあった所の空白 1 個は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 
 [fixture: titles-and-sections/value-on-next-line]
 [fixture: titles-and-sections/comment-line-inside-kept]
@@ -622,7 +622,7 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 `#` の前に空白 1 つを置きます。
 `section` では残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
@@ -708,7 +708,7 @@ journey
 
 `accTitle` と `accDescr` の `:` はキーワードに接し、後ろに空白 1 つを置きます。
 テキストの両端に空白は置きません。
-このコロンの形は、
+空白とタブについてのこのコロンの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンに与える形です。
 Prettier は、`x = {a : 1}` を `x = { a: 1 };` と印字します。
 
@@ -816,8 +816,12 @@ journey
 通常のキーワードと開き括弧の間には空白 1 つを置き、
 `accDescr{  }` は `accDescr {}` にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がどちらも与えます。
+ただし 1 つ目は空白とタブの内側について、2 つ目は空白、タブ、
+改行の隙間についてです。
 Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` は `x = {};`）、
 ブロックを開く `{` の前に空白を 1 つ置きます（`class A{}` は `class A {}`）。
+改行や、改行しない空白、U+2028、U+2029 のようなほかの空白文字を含む内側も、
+`{}` と印字します。
 
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: journey Unicode and tab interiors]
@@ -1075,9 +1079,9 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 [test: journey: a tab beside the braces of a description block]
 
 ヘッダーの行末の空白は落とします。
-Prettier は、行末に空白を置かずに印字するので、
+Prettier は、行末に空白とタブを置かずに印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-この空白を落とす形を与えます。
+この空白とタブを落とす形を与えます。
 [radar](./radar.ja.md#trailing-whitespace) と
 [architecture](./architecture.ja.md#trailing-whitespace)も、
 ヘッダーの後ろの空白を落とします。
@@ -1141,7 +1145,7 @@ Prettier は、テキストの末尾に改行 1 つを置きます。
 文やヘッダーの後ろのコメントは、同じ行に残します。
 接するコメントは接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 コメントは文の行に残す 1 つの規則にして、Gantt 図と同じにします。
 `#` のコメントが後ろにある 1 行の `accDescr` ブロックは、
@@ -1414,7 +1418,7 @@ U+2028 と U+2029 は、journey の単位の間の空白であり、
 なければ空白を置きません。
 Prettier は、`/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-ディレクティブとコメントの間に空白が書かれていた所は空白 1 つにします。
+ディレクティブとコメントの間に空白かタブが書かれていた所は、空白 1 つにします。
 
 [test: journey: a hash comment line, U+2028, a directive, two spaces, a comment, and a line of whitespace only after it]
 [test: journey: a hash comment line, U+2028, a directive, two spaces, and a comment]

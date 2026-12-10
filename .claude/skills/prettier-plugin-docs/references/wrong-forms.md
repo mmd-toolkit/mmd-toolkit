@@ -85,6 +85,69 @@ Contents:
 - All whitespace after an open directive dropped as rule 1 (treeView), and the
   removal of a final U+2028 or U+2029 given to rule 1. At the end of a line,
   rule 1 covers spaces and tabs.
+- A rule 1 reason for the one space before a comment or a directive, for whether
+  whitespace stands before a `;`, and for the `{}` of an empty description
+  block, where the written gap or interior holds a form feed, a vertical tab, a
+  no-break space, U+3000, U+2028, U+2029, or a line break; a rule 1 reason for
+  the empty line of a line made of such characters, and for the one space after
+  the colon of an event whose separator is one of them. The rows of rule 1 hold
+  spaces and tabs. For another character the form is printed with no reason of
+  rule 1, unless every language that has the mark or the place prints it alike,
+  which is run for that place (the dot of an event is one).
+- A rule 1 reason limited to spaces and tabs for a place where every language
+  that has it prints a line break alike, so that the line break written in the
+  sentence's own example has no reason: the `{` that opens a block, the value
+  after the colon of a key, and values that follow one another. A line break
+  before the colon of a key is no such place, since YAML rejects it.
+- A rule 1 reason for a line break that becomes one space, with the example
+  `x = a +`, a line break, and `b;`, written at a place that is none of those:
+  after a keyword before what it takes, at a keyword between two things, and
+  before the colon of a key. JavaScript prints `return`, a line break, and `x;`
+  as `return;` and `x;`, TypeScript prints `a`, a line break, `as`, a line
+  break, and `b` as three statements, and YAML rejects a line break before the
+  colon of a key. There rule 1 gives the one space for spaces and tabs only.
+- A rule 1 reason for the final line break of a text that ends with a U+2028 or
+  a U+2029: JavaScript drops such a character at the end of a text and YAML
+  keeps it, so the line break after it has no reason of rule 1. The same holds
+  for a text that ends with any character of the list of whitespace other than a
+  space, a tab, and a line feed.
+- "Whitespace-only lines are empty lines" given to rule 1. Only a line of spaces
+  and tabs is a blank line in JavaScript, CSS, YAML, and Markdown; a line that
+  holds a form feed alone is not.
+- A rule 1 reason for the indentation of a line whose leading whitespace holds a
+  form feed, a vertical tab, a no-break space, U+3000, U+2003, or U+FEFF (gantt,
+  journey, state, timeline). The row gives the indentation of a line whose
+  leading whitespace, if any, is spaces and tabs only; for a line whose leading
+  whitespace holds another character the form is printed with no reason of
+  rule 1.
+- A sentence "spaces, tabs, and line breaks there are joined into that space:"
+  followed by the reason of rule 1 (treemap `classDef`), and a line break
+  between the parts of an eventmodeling frame (`tf`, a line break, and
+  `01 evt Shop.Buy`) given to rule 1 as values that follow one another. The
+  reason covers spaces and tabs. `evt` is a keyword, so a line break beside it
+  is after a keyword before what it takes or at a keyword between two things,
+  and is printed with no reason.
+- The list of the places where rule 1 prints a line break as a space lacking a
+  place that another document credits to rule 1: the `(` of a call (railroad). A
+  sentence and the list name the same places.
+- A row of the table of forms kept for versions that count that names rule 1 for
+  a form that rule 1 gives only for spaces and tabs, or for a line break at a
+  place where rule 1 gives none: a `style` line that ends in a no-break space, a
+  U+2028 before a `{` or before a comma, a line break after `data` or after
+  `given evt`, and a line break after `click style`. The Rule column says none
+  for such a form. A row that holds a form of each kind (two spaces and a
+  no-break space after a directive; two spaces and a line break before a `#`
+  text) is one row for each.
+- A scope sentence for the row of rule 1 for the lines inside a block that says
+  "a line that starts with spaces and tabs". The scope is the leading
+  whitespace, spaces and tabs only if there is any: a line with none is covered,
+  and so is not a line of spaces followed by a form feed.
+- A drawn fact written as "once the run is gone" where the record compares the
+  run with one space (pie `"A  b"` and `"A b"`). The sentence says what the
+  record draws.
+- "A form feed is whitespace in CSS and the figure is the same" as the reason
+  for leaving a form feed out at the end of a line. A figure that is the same
+  makes both forms printable and picks neither.
 - A C4 `$key = "value"` changed to `$key="value"` because the examples of the
   documentation write it tight. The examples decide a spelling, not a gap.
 - A Venn `set A:3` counted as an example of the third kind of colon; a journey
@@ -103,7 +166,11 @@ Contents:
   `style A fill:#f00;`, ER and requirement) where the formatter prints
   `style A fill: #f00`: the form of rules 1 to 3 is the whole print, and the
   rule cell names every rule that gives a part of it.
-- "A text that the tree holds whole" given as the reason of a pie form.
+- "A text that the tree holds whole" given as the reason of a pie form, of the
+  whitespace inside the quotes of a floating note of a state diagram, and of the
+  whitespace at the end of a line of a flowchart data block. A pie label keeps
+  its whitespace because two labels that differ by a run are two slices; the
+  other two forms are printed with no reason.
 - A table row of kept forms for `autonumber 5%% c` (sequence), which rule 2
   already prints touching; a row for a form that no wrapping rule would print
   otherwise.

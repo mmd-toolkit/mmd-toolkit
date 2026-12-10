@@ -41,14 +41,18 @@ default.
 
 The indentation written in the input is not kept. The Lines inside a block row
 of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) determines these
-levels, as Prettier indents `x();` two spaces between `if (a) {` and `}`.
-Whitespace at the start of a line is nothing to mermaid.js, so the printer
-chooses the indentation from the structure alone, and one rule per level prints
-the same text whatever the input was indented with, and a period that is
-indented more than the one before it is another period (diagrams/timeline.md,
-Lexical structure).
+levels of a line whose leading whitespace, if any, is spaces and tabs only, as
+Prettier indents `x();` two spaces between `if (a) {` and `}`. Whitespace at the
+start of a line is nothing to mermaid.js, so the printer chooses the indentation
+from the structure alone, and one rule per level prints the same text whatever
+the input was indented with, and a period that is indented more than the one
+before it is another period (diagrams/timeline.md, Lexical structure). A line
+whose leading whitespace holds a form feed, a vertical tab, a no-break space,
+U+3000, U+2003, U+FEFF, U+2028, or U+2029 is printed with the same indentation,
+and the character is not kept.
 
-[fixture: indentation/written-indentation-dropped]
+[fixture: indentation/written-indentation-dropped] [test: timeline indentation
+written with another whitespace character]
 
 The header stands at the first column, also where whitespace was written before
 it. A header at the first column is easier to find than an indented one.
@@ -738,10 +742,10 @@ timeline
 ### Titles and sections
 
 A `title` is printed with one space after the keyword, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between a
-keyword and what it takes (Prettier prints `return  x` as `return x;`), and the
-value without the spaces and tabs at its start or at its end, which the Db keeps
-and which are drawn without (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs between a keyword and what it takes (Prettier prints `return  x` as
+`return x;`), and the value without the spaces and tabs at its start or at its
+end, which the Db keeps and which are drawn without (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The spaces and tabs at the end of the value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
@@ -768,9 +772,6 @@ titles-and-sections/one-space-after-keyword]
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
 [Multi-line statements](#multi-line-statements)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
-`x = a + b;`.
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
 titles-and-sections/comment-line-inside-kept]
@@ -781,7 +782,9 @@ and an indentation, and then `# c`. Some versions that count read `title`, that
 whitespace, and `# c` as a title of whitespace only and a comment, and
 `title # c` with one whitespace character as the period `title` and a comment,
 while the others read both as the title `# c` (drawn the same; see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and, for the line break,
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `#` at the start of its line is no such text to them, and both forms are the
 period `title`, so the value is joined to the keyword; and one whitespace
 character before the `#`, a space or a tab, is printed as one space. Prettier
@@ -885,8 +888,8 @@ The header may carry a direction, `LR` or `TD` in any case, after whitespace on
 its line. It is printed on the line of the header after one space, in the case
 in which it was written; the Db reads it in upper case. The space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which gives one
-space between a keyword and what it takes: Prettier prints `return    x` as
-`return x;`.
+space for spaces and tabs between a keyword and what it takes: Prettier prints
+`return    x` as `return x;`.
 
 [fixture: header-and-direction/direction-kept] [fixture:
 header-and-direction/direction-case-kept] [fixture:
@@ -1064,9 +1067,9 @@ header-and-direction/description-block-after-the-header-without-direction-moves]
 A comment after the direction stays on the line (see [Comments](#comments)), and
 a directive before it or after it is placed as everywhere else (see
 [Directives](#directives)). The whitespace at the end of the line is dropped.
-Prettier prints no whitespace at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
-after the header.
+Prettier prints no spaces or tabs at the end of a line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
+tabs after the header.
 
 [fixture: header-and-direction/comment-after-the-direction] [fixture:
 header-and-direction/directive-before-the-direction] [fixture:
@@ -1108,10 +1111,10 @@ timeline %%{init: {}}%%TD
 ### Accessibility statements
 
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
-it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the
-colon of a key (Prettier prints `x = {a : 1}` as `x = { a: 1 };`); the text has
-no whitespace at its ends, and a run of spaces and tabs inside the text of an
-`accDescr` is printed as one space (see
+it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
+spaces and tabs beside the colon of a key (Prettier prints `x = {a : 1}` as
+`x = { a: 1 };`); the text has no whitespace at its ends, and a run of spaces
+and tabs inside the text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 while that of an `accTitle` stays as written.
 
@@ -1203,10 +1206,13 @@ whitespace-only interior of a description block, including tabs, line breaks and
 Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The ordinary keyword/opener gap
 uses one space: `accDescr{  }` becomes `accDescr {}`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
-prints braces that hold nothing with nothing inside (`x = { }` is printed
-`x = {};`) and one space before the `{` that opens a block (`class A{}` is
-printed `class A {}`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
+for an interior of spaces and tabs and the second for a gap of spaces, tabs, and
+line breaks: Prettier prints braces that hold nothing with nothing inside
+(`x = { }` is printed `x = {};`) and one space before the `{` that opens a block
+(`class A{}` is printed `class A {}`). An interior that holds a line break or
+another whitespace character, such as a no-break space, U+2028, or U+2029, is
+printed `{}` too.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: timeline
 Unicode and tab interiors] [fixture:
@@ -1274,10 +1280,11 @@ where the line break is whitespace to the lexer: after `title`, `section`,
 after the colon of an event, where the line break is the one whitespace
 character that the lexer reads after the colon. Prettier puts one space between
 a keyword and what it takes, and none before and one after a key's colon.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives those gaps when
-these lines join, and one space after an event colon, leaving the event text
-beyond its separator unchanged. The text then goes to the line of the colon,
-with the whitespace at its start, which is part of the event.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives those gaps for
+spaces and tabs when these lines join, and the one space after the colon of a
+key and after an event colon for line breaks too, leaving the event text beyond
+its separator unchanged. The text then goes to the line of the colon, with the
+whitespace at its start, which is part of the event.
 
 [fixture: multi-line-statements/value-on-next-line-joined] [fixture:
 multi-line-statements/event-text-on-next-line-keeps-its-whitespace]
@@ -1554,9 +1561,9 @@ whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 [test: timeline: a tab beside the braces of a description block]
 
 The whitespace at the end of the header's line is dropped. Prettier prints no
-whitespace at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
-after the header.
+spaces or tabs at the end of a line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
+tabs after the header.
 
 [fixture: whitespace-between-tokens/trailing-whitespace-after-header]
 
@@ -1615,11 +1622,12 @@ gives.
 A comment after the header or a direction, after the `}` of an accessibility
 block, or after a period stays on the line. Where whitespace was written, it
 becomes one space, except after a period.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches the preceding text
-stays touching. After a period, the whitespace before the `#` is part of the
-period, and stays as it is (see [Periods and events](#periods-and-events)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
+preceding text stays touching. After a period, the whitespace before the `#` is
+part of the period, and stays as it is (see
+[Periods and events](#periods-and-events)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
@@ -1722,9 +1730,9 @@ a one-line block never (see
 A directive between two units stays in its authored gap, placed as under
 [Directives](#directives); before a directive after an event and before the next
 colon, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one
-space before a comment between two things. Structural continuation columns
-follow [Multi-line statements](#multi-line-statements). A directive inside a
-value is part of that text.
+space for spaces and tabs before a comment between two things. Structural
+continuation columns follow [Multi-line statements](#multi-line-statements). A
+directive inside a value is part of that text.
 
 [fixture: directives/between-units] [fixture: directives/inside-values-kept]
 [fixture: directives/over-lines-kept]
@@ -1936,11 +1944,11 @@ line are printed as on a line after a line feed: with one space between them
 where the source has whitespace there, and none where it has none. Prettier
 prints `/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where whitespace was written. Two comment
-lines on the next lines with no empty line between keep the line as written. The
-line stays as written because splitting it changes the drawing: `# c`, U+2028,
-`%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on lines of their
-own as
+between the directive and the comment where spaces or tabs were written. Two
+comment lines on the next lines with no empty line between keep the line as
+written. The line stays as written because splitting it changes the drawing:
+`# c`, U+2028, `%%{x}%%`, two spaces, `%% c`, and two comment lines, printed on
+lines of their own as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 gives, are drawn differently in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -1963,9 +1971,9 @@ a period, they are characters of the text and stay. The lexer reads exactly one
 separator character after an event colon without including it in the event text,
 so replacing it with an ASCII space leaves the Db unchanged. Prettier prints one
 space after this kind of colon, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form. The
-examples are written as strings, in which `\u00a0` is U+00A0, `\u3000` is
-U+3000, and `\ufeff` is U+FEFF.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form where
+the separator is a space or a tab. The examples are written as strings, in which
+`\u00a0` is U+00A0, `\u3000` is U+3000, and `\ufeff` is U+FEFF.
 
 [corpus fixture: timeline/lex-event-separator-no-break-space]
 

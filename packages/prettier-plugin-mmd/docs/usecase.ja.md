@@ -179,7 +179,7 @@ usecase-beta
 ### Declarations
 
 `actor` の後の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-キーワードとその値の間に与える空白 1 個です。
+キーワードとその値の間の空白とタブに与える空白 1 個です。
 Prettier が `return  x` を `return x;` と印字するためです。
 それ以外は、ER の[実体](./er.ja.md#実体)を再利用します。
 `actor` の後は空白 1 個、id と形の区切りは詰め、
@@ -592,7 +592,8 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: system-boundaries/boundary-header-comment-empty]
 
 タイトルの開き `[` または `(` は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が添字の `[` に与える形と同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+添字の `[` に与える形と同じく、
 id に接します（Prettier は `x [ 0 ];` を `x[0];` と印字します）。
 `systemBoundary S [t]` は `systemBoundary S["t"]` に、
 `systemBoundary S (t)` は `systemBoundary S("t")` になります。
@@ -676,7 +677,7 @@ class の[矢印の前後の空白](./class.ja.md#矢印の前後の空白)を�
 完全な矢印は二つの端点の間の記号であり、
 Prettier の二項演算子 `+` と同じ種類です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-矢印の両側の空白 1 個を与えます。
+矢印の両側の空白とタブに空白 1 個を与えます。
 方向、マーカー、ダッシュと点の数を保ちます。
 Db の長さが固定される分割矢印の長い右半分も同じです。
 意味を持つ演算子は、コロンの前後に空白を 1 つ置き、キーワードを小文字にして、
@@ -808,7 +809,7 @@ usecase-beta
 flowchart
 の[辺のラベルの書き方](./flowchart.ja.md#辺のラベルの書き方)を保つ考え方を使い、
 分割ラベルの外側は空白 1 個とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 2 つのものの間のほかの記号に与える形です（Prettier は `x = a+b` を `x = a + b;`
 と印字します）。
 明示 id は `@` と、分割した矢印の開始側または単独の矢印に接して置きます。
@@ -851,7 +852,7 @@ usecase-beta
 構造の空白だけを整え、対象と `@{` は詰め、プロパティのコロンの前は詰め、
 後は空白 1 個、同じ行のコンマの後と波括弧の内側も空白 1 個にします。
 空の場合は `@{ }` です。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 値を持つプロパティの空白を与えます。
 キーのコロンの前は詰め、
 後は空白 1 個にします（Prettier は `x = {a : 1}` を `x = { a: 1 };`
@@ -1137,19 +1138,20 @@ usecase-beta
 
 ### Classes and styles
 
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、キーワードとその値の間と、
-続く値同士の間に空白 1 個を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+キーワードとその値の間と、続く値同士の間に空白 1 個を与えます。
 Prettier は `return  x` を `return x;` と印字し、
 CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 対象名と class 名の間のコンマは前の名前に接して後ろに空白 1 個を置き、
-[規則 1](./printed-form.ja.md#1-記号の横の空白) が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が、空白とタブについて、
 一覧同士と最初の宣言の前を空白 1 個にします。
 Prettier が CSS の `margin: 1px    2px;` を印字すると、
 `margin: 1px 2px;` になるためです。
 CSS 宣言同士はコンマと空白で区切ります。
 
 宣言の最初のコロンの前には空白を置かず、後ろには空白を 1 つ置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンに与える形です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについてキーのコロンに与える形です。
 （[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)）。
 Mermaid はコロンの前後の余白を保存するため Db は変わりますが、
 描かれる図は同じです。
@@ -1227,8 +1229,8 @@ usecase-beta
 通常のラベルは、引用符で囲んで印字します（[引用符](#quotes) を参照）。
 値の原文を保つ理由は、
 class の[トークンの間の空白](./class.ja.md#トークンの間の空白)と同じです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、キーワードとその値の間と、
-続く値である対象とラベルの間に、空白 1 個を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+キーワードとその値の間と、続く値である対象とラベルの間に、空白 1 個を与えます。
 Prettier は `return  x` を `return x;` と印字し、
 CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 同じ対象の 2 つの `note` 文を入れ替えると、図が変わります。
@@ -1269,7 +1271,7 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 書かれたまま残します。
 空と空白だけの行は、値のないコロン形式にします。
 空のアクセシビリティ行はコロンで終わり、その後ろの空白は行末の空白になります。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 コロンの後ろに空白を置かない形を与えます。
 次の物理行は別の文のままで、兄弟の次行の結合は取り込みません。
 空のコロン行の次の方向の文字も、値の文字ではなく独立した方向文のままです。
@@ -1326,8 +1328,9 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [test: accessibility revisions: usecase keyword-brace-tab]
 
 空と空白だけの内側は `{}` にします。
-Prettier が `x = { }` を `x = {}`
-と印字するのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+空白とタブの内側については、
+Prettier が `x = { }` を `x = {}` と印字するのと同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 
 [fixture: direction-and-accessibility/empty-block-lines]
 
@@ -1573,7 +1576,7 @@ usecase-beta
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-ディレクティブとコメントの間に空白が書かれていれば空白 1 つにします。
+ディレクティブとコメントの間に空白かタブが書かれていれば、空白 1 つにします。
 
 [test: usecase: an accTitle line, U+2028, a directive, two spaces, and a comment]
 [test: usecase: an accTitle line, U+2028 right after the text, a directive, two spaces, and a comment]
@@ -1908,7 +1911,7 @@ usecase-beta
 アクセシビリティ行の外側の空白は、単独ファイルと Markdown の両方で除きます。
 例えば `accTitle:  Title  ` は、どちらでも `accTitle: Title` になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-キーのコロンの後ろには空白 1 つを置き、行末の空白とタブを除きます。
+キーのコロンの後ろの空白とタブには空白 1 つを置き、行末の空白とタブを除きます。
 Prettier は YAML の `accTitle:  Title  ` を `accTitle: Title` と印字します。
 拒否したコードブロックには、ホストの空白と改行の処理だけを適用します。
 

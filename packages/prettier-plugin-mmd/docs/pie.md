@@ -10,9 +10,9 @@ output reparsing. Invisible-character examples are escaped test cases.
 ### Header
 
 An exact lower-case `pie` starts at column one;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `pie` and a written `showData`, as Prettier prints `return  x` as
-`return x;`. An ordinary inline first statement moves below it.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `pie` and a written `showData`, as Prettier prints
+`return  x` as `return x;`. An ordinary inline first statement moves below it.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the first statement its line, as
 [sequence](./sequence.md#statements-one-per-line) and
@@ -103,9 +103,9 @@ pie
 Print a section as `"label": value`, with the colon touching the label, one
 space after it, and no width alignment. The colon of a section is the colon of a
 key: what follows it is the one value of the label before it, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the whitespace
-that Prettier prints beside the colon of a key, none before it and one space
-after it. Both quoted label forms and empty labels follow this rule. A gap
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives spaces and tabs
+the form that Prettier prints beside the colon of a key, none before it and one
+space after it. Both quoted label forms and empty labels follow this rule. A gap
 containing a directive is placed as under
 [Directives](./flowchart.md#directives); a hidden form keeps its physical
 boundary, since these items supply no separator.
@@ -129,17 +129,21 @@ pie
 
 ### Labels
 
-Keep complete quoted source spans:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints a text that
-the tree holds whole as written inside. Preserve escapes without decoding, empty
-and whitespace-only labels, entities/HTML and hidden-looking percent text; a
-string between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+Keep complete quoted source spans, with the whitespace inside the quotes: a
+label is the name of a slice, and two labels that differ by a run, such as
+`"A  b"` and `"A b"`, are two slices, and one slice once the run is one space
+(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+Preserve escapes without decoding, empty and whitespace-only labels,
+entities/HTML and hidden-looking percent text; a string between `'` is printed
+between `"`, unless its text holds a `'`, a `"`, a backslash, a line break,
+U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Keep converted-label collisions as separate
 occurrences; the resolved Map is not source.
 
 [fixture: pie/labels/single-quote-sensitive-kept] [fixture:
+pie/labels/label-names-differing-in-whitespace] [fixture:
 pie/labels/label-quotes] [fixture: pie/labels/label-escapes] [fixture:
 pie/labels/label-inner-trim-kept] [fixture: pie/labels/label-quote-one-form]
 [fixture: pie/labels/label-hidden-looking] [fixture: pie/labels/div-c4-label]
@@ -194,13 +198,13 @@ pie showData
 ### Title
 
 For equivalent exterior whitespace,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and its value, as Prettier prints `return  x` as `return x;`.
-Print `title`, one space, and a trimmed nonempty value; a
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and its value, as Prettier prints `return  x` as
+`return x;`. Print `title`, one space, and a trimmed nonempty value; a
 null/empty/whitespace-only value prints bare `title`, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no whitespace
-at the end of a line. Print a run of spaces and tabs inside the value as one
-space (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no spaces or
+tabs at the end of a line. Print a run of spaces and tabs inside the value as
+one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and preserve quotes and backslashes, and all repeated assignments, including
 frontmatter fallback. The quotes in a title stay because removing them changes
@@ -229,13 +233,13 @@ is not changed, and `title T`, two spaces, and `%%{}%%` print `title T %%{}%%`
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 Where whitespace follows a directive that follows the text, one space stands
 before the comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. `title    T`, a no-break
-space, `%%{x}%%`, two spaces, and `%% c` print `title T`, the no-break space,
-and `%%{x}%% %% c`. Where only directives follow the text of a title, they are
-printed with one space before each that has spaces or tabs before it, and the
-spaces and tabs after the last one are left out, unless a directive of the line
-holds a line break, a `;`, a U+2028, or a U+2029 (see
+gives one space for spaces and tabs before a comment that stands after something
+on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. `title    T`,
+a no-break space, `%%{x}%%`, two spaces, and `%% c` print `title T`, the
+no-break space, and `%%{x}%% %% c`. Where only directives follow the text of a
+title, they are printed with one space before each that has spaces or tabs
+before it, and the spaces and tabs after the last one are left out, unless a
+directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -458,22 +462,23 @@ inside a block, one level deeper than the line that opens it. The keyword and
 opener use one ordinary space, even when written touching. Prettier puts one
 space before the opening brace of a block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one-space
-gap between `accDescr` and `{`. A gap made only of whitespace has that form even
-across line breaks. Protected trivia and semicolon layouts keep their gaps.
-Plain whitespace before the opener can join, including across physical or
-Unicode line boundaries; a real comment/directive keeps its break. The form with
-`accDescr`, `%% c`, and `{D}` on separate lines stays, since every version that
-counts rejects the form with `accDescr %% c` and `{D}` on separate lines (see
+gap for spaces and tabs between `accDescr` and `{`. A gap made only of
+whitespace has that form even across line breaks. Protected trivia and semicolon
+layouts keep their gaps. Plain whitespace before the opener can join, including
+across physical or Unicode line boundaries; a real comment/directive keeps its
+break. The form with `accDescr`, `%% c`, and `{D}` on separate lines stays,
+since every version that counts rejects the form with `accDescr %% c` and `{D}`
+on separate lines (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Empty whitespace-only interiors print `{}` because no text needs surrounding
 whitespace. Prettier prints empty braces without interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `{}` for a
-description block whose interior contains only whitespace. Keep comment-only
-blocks with comments one level inside. In `accDescr {%% c` followed by `}` or
-`D}` on the next line, `%% c` stays after `{` as description text, since moving
-it to its own line one level inside the block, with `D` and `}` also on separate
-lines in the second case, makes every version that counts read it as a comment,
-leaving the description empty or just `D`, respectively (see
+description block whose interior contains only spaces and tabs. Keep
+comment-only blocks with comments one level inside. In `accDescr {%% c` followed
+by `}` or `D}` on the next line, `%% c` stays after `{` as description text,
+since moving it to its own line one level inside the block, with `D` and `}`
+also on separate lines in the second case, makes every version that counts read
+it as a comment, leaving the description empty or just `D`, respectively (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Ordinary later-line text and standalone comment lines align one level inside the
 statement. Keep line breaks and interior blank lines, and the whitespace at the
@@ -714,11 +719,11 @@ touching. Standalone comments align with body statements, or at column one
 before the header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives the depth of a standalone comment line inside the diagram body, as
 Prettier prints the lines inside a block.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%` or a `%%{}%%`
-that follows an `accTitle` value is the exception: the oldest version that
-counts reads it as part of the title (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%`
+or a `%%{}%%` that follows an `accTitle` value is the exception: the oldest
+version that counts reads it as part of the title (see
 [Accessibility lines](#accessibility-lines) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep bare/triple-percent marks and trailing comment spaces. The whitespace at
@@ -1014,11 +1019,12 @@ saying "The text of a comment, after its mark, is printed as written".
 [corpus fixture: pie/review-common-all-whitespace-trim]
 
 Plain block-opener whitespace joins.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before the `{` that opens a block: Prettier prints `class A{}` as `class A {}`.
-Native colon gaps remain ASCII: a native colon gap takes only ASCII whitespace,
-and NBSP there is rejected. Invalid structural Unicode stays rejected. A leading
-BOM is handled by Prettier, so byte identity is not promised.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before the `{` that opens a block: Prettier prints `class A{}`
+as `class A {}`. Native colon gaps remain ASCII: a native colon gap takes only
+ASCII whitespace, and NBSP there is rejected. Invalid structural Unicode stays
+rejected. A leading BOM is handled by Prettier, so byte identity is not
+promised.
 
 [test: pie/line-terminators-and-unicode/eol-cr] [test:
 pie/line-terminators-and-unicode/eol-crlf-hidden] [test:

@@ -299,11 +299,12 @@ A node text is printed without the spaces and tabs at its end, as
 end of a line, and so is the id before a shape, which takes the space before the
 shape with it: `root` followed by three spaces is printed `root`, and `a (x)` is
 printed `a(x)`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-no whitespace before the `(` of a call or the `[` of an index, as Prettier
-prints `f (a)` as `f(a);` and `x [ 0 ];` as `x[0];`, which is the gap between an
-id and a shape that opens with `(` or `[`. The Db keeps the whitespace as part
-of the id, but the node is drawn the same: the id is not drawn where a shape
-stands, and the text of a node is drawn without the whitespace at its end (see
+no whitespace for spaces and tabs before the `(` of a call or the `[` of an
+index, as Prettier prints `f (a)` as `f(a);` and `x [ 0 ];` as `x[0];`, which is
+the gap between an id and a shape that opens with `(` or `[`. The Db keeps the
+whitespace as part of the id, but the node is drawn the same: the id is not
+drawn where a shape stands, and the text of a node is drawn without the
+whitespace at its end (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
 [fixture: node-text/trailing-whitespace-dropped] [fixture:
@@ -718,9 +719,9 @@ gives.
 
 A comment after the header, a shape, or an icon stays on its line. A run of
 spaces and tabs before it becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 A comment that touches what precedes it stays touching.
 
@@ -821,10 +822,10 @@ directive included: `a`, `%%{x}%%`, U+3000, and two spaces are not changed, and
 neither is `a`, two spaces, `%%{x}%%`, two spaces, `%% c`, and two spaces. After
 a shape, a run before a directive becomes one space, for the same reason. A run
 before a comment after the last directive becomes one space too.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is printed
-`a[t] %%{x}%% %% c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is
+printed `a[t] %%{x}%% %% c`.
 
 A comment that touches the last directive stays touching. `a[t] %%{x}%%%% c` is
 not changed.

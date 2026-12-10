@@ -46,12 +46,16 @@ Prettier がブロックの中の行を印字する形です。
 
 入力に書かれたインデントは残しません。
 Prettier は `function f(){\na();\n}` の `a();` を関数より 1 段深く印字するので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により、構造が各段を決めます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+行頭に空白があっても空白とタブだけの行の各段は、構造が決めます。
 行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
+先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、U+FEFF、U+2028、
+U+2029 のどれかがある行も、同じ字下げで印字し、その文字は残しません。
 
 [fixture: indentation/written-indentation-dropped]
+[test: gantt indentation written with another whitespace character]
 
 ヘッダーは、前に空白が書かれていても 1 桁目に置きます。
 1 桁目のヘッダーは、字下げしたヘッダーより見つけやすくなります。
@@ -582,8 +586,9 @@ Prettier は行の前にあるものの幅を引かずに `printWidth` をその
 コロンと `,` の周りの空白は Db に入らないので、残しません。
 コロンはタスクの名前に続くので、
 Prettier が名前やキーに続くコロンの後ろに印字する空白 1 つを置きます。
-`,` も[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
-前に空白を置かず、後ろに空白 1 つを置きます。
+`,` も、空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、前に空白を置かず、
+後ろに空白 1 つを置きます。
 Prettier は `f(a ,b)` を `f(a, b);` と印字します。
 mermaid.js の行の規則が読む範囲では、コロンの後ろと `,` の前後の空白を保ちます。
 接していれば接したままにし、空白の連続は空白 1 つにします。
@@ -785,7 +790,7 @@ gantt
 mermaid.js はそれらを Db に残しますが、それらがなくても同じ図を描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `dateFormat   YYYY-MM-DD  ` は `dateFormat YYYY-MM-DD` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 取るものの前に置くキーワードの後の空白 1 つと、
 行末に空白を置かない形を与えます。
 Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
@@ -905,7 +910,7 @@ gantt
 Db はそれらを持ちますが、図では描かれません。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `title   Plan  ` は `title Plan` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 取るものの前に置くキーワードの後の空白 1 つと、
 行末に空白を置かない形を与えます。
 Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
@@ -944,9 +949,6 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
 間にコメント行があれば、
 文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
-改行のあった所の空白 1 個は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 
 [fixture: titles-and-sections/comment-line-inside-kept]
 
@@ -994,13 +996,14 @@ gantt
 空白がいくつ書かれていても同じです。
 Prettier は `return    x` を `return x;` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-キーワードとリストの間に空白 1 つを与えます。
+キーワードとリストの間の空白とタブに空白 1 つを与えます。
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
 項目の区切りは書かれたままにします。
 `,` は前の項目に接し、後ろに空白 1 つを置き、
 空白だけで区切られた項目は空白 1 つで区切ります。
+空白とタブについて、
 この空白は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は `f(a,b)` を `f(a, b);` と、
 `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
@@ -1041,7 +1044,7 @@ mermaid.js がリストを読む前にディレクティブを取り除き、
 を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
 Prettier が `return  x` を `return x;` と印字するのと同じく、
-キーワードとそのテキストの間を空白 1 個とします。
+キーワードとそのテキストの間の空白とタブを、空白 1 個とします。
 空白 1 個の形が拒否されるので、この 2 個の空白は残ります。
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
@@ -1231,7 +1234,7 @@ gantt
 
 click 文は、`click`、ID、部分の間に空白 1 つを置いて 1 行に印字します。
 空白が多く書かれていたり、タブや改行で書かれていたりしても同じです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 キーワードの横の隙間を与えます。
 `click` とその ID の間は、キーワードとそれが取るものの間として、
 空白 1 つです（Prettier は `return  x` を `return x;` と印字します）。
@@ -1278,7 +1281,7 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 同じ引数で関数を呼ぶからです。
 （[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)）。
 Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置きます。
-呼び出しの引数の `,` の前後にも、
+呼び出しの引数の `,` の前後の空白とタブにも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 引用符の中の空白は残し、空の部分を含む引数も書かれたままにします。
 空白だけの引数は落とします。
@@ -1392,7 +1395,7 @@ gantt
 `accTitle` と `accDescr` の `:` はキーワードに接し、後ろに空白 1 つを置きます。
 テキストの両端に空白は置きません。
 Prettier は `x = {a   :   1}` を `x = { a: 1 };` と印字するので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 これらのキーのコロンの前に空白を置かず、後ろに空白 1 つを置く形を与えます。
 行末の形により、末尾の空白とタブを除きます。
 
@@ -1503,16 +1506,17 @@ gantt
 
 何も変えない空のブロックは、文の 1 つです。
 内側が空白だけなら、タブ、改行、Unicode の空白を含めて `{}` と印字します。
-Prettier が `x = { }` を `x = {}`
-と印字するのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 囲む空白を要する本文がないためです。
+空白とタブの内側については、
+Prettier が `x = { }` を `x = {}` と印字するのと同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 すでに空の内側は空のままです。
 通常のキーワードと開き括弧の間には空白 1 つを置き、
 `accDescr{  }` は `accDescr {}` にします。
 Prettier は、
 ブロックを開く `{` の前に空白を 1 つ置いて印字する（`class A{}` を `class A {}`
-と印字する）ので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの空白を与えます。
+と印字する）ので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブにこの空白を与えます。
 
 [fixture: gantt/empty-description-blocks/touching-comment-body]
 [fixture: empty-description-blocks/empty-whitespace-interiors]
@@ -1589,9 +1593,9 @@ mermaid.js が複数行にわたって読む文は、
 `title`、`section`、設定、`weekday`、`weekend`、`includes`、`excludes`、
 `accTitle:`、`accDescr:` の後、click 文の部分の間、
 `accTitle` と `accDescr` の `:` の前後が該当し、そこの空行も落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 キーワードとそれが取るものの間に空白 1 つを与えます。
-Prettier が `return  x` を `return x;` と印字するのと同じなので、
+Prettier が `return  x` を `return x;` と印字するのと同じです。
 後の行にあった値は、キーワードの後に空白 1 つで印字します。
 
 [fixture: multi-line-statements/value-on-next-line-joined]
@@ -1618,7 +1622,7 @@ click 文では、この改行がリンク先を保ちます。
 同じ文を 1 行にすると、`x:#y#z` にリンクします。
 対象にする版はどれも同じです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 最終行の別の文にある `;` も、同じ判定をします。
 物理行を結ぶコメント領域とリスト区切りの U+FEFF も、元の配置を保ちます。
@@ -1800,7 +1804,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 ### トークンの間の空白
 
 引数が空白だけの呼び出しの括弧は互いに接します。
-括弧の内側に空白を置かない形は、
+括弧の内側の空白とタブについて、空白を置かない形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます（Prettier は `f( )` を
 `f();` と印字します）。
 そのため `f(    )` は `f()` になります。
@@ -1846,9 +1850,9 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 [test: gantt: a tab beside the braces of a description block]
 
 ヘッダーの行末の空白は落とします。
-Prettier は、行末に空白を置かずに印字するので、
+Prettier は、行末に空白とタブを置かずに印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-この空白を落とす形を与えます。
+この空白とタブを落とす形を与えます。
 [radar](./radar.ja.md#trailing-whitespace) と
 [architecture](./architecture.ja.md#trailing-whitespace)も、
 ヘッダーの後ろの空白を落とします。
@@ -1951,7 +1955,7 @@ mermaid.js は、その `%%{` を、前の空白が 1 文字か、
 文やヘッダーの後ろのコメントは、その行に残します。
 空白が書かれていれば空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接するコメントは接したままにします。
 文に接するコメントを mermaid.js が別に読むことがあるためです。
@@ -2294,7 +2298,7 @@ U+2028 と U+2029 は空白やタブではなくテキストの文字なので�
 なければ空白を置きません。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-ディレクティブとコメントの間に空白が書かれている所を、空白 1 つにします。
+ディレクティブとコメントの間に空白かタブが書かれている所を、空白 1 つにします。
 
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment at the end of the text]
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment]
