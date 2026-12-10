@@ -95,7 +95,7 @@ composite は 3 種類の行でできています。
 幅のコロンは、ブロック図のほかの箇所と同じくノードに接します。
 その理由は[形](#形)にあります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
-`block:` とそのノードの間に空白 1 つを与えます。
+`block:` とそのノードの間の空白とタブを、空白 1 つにします。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 mermaid.js は `block: G` と `block:G` を同じに読み、
 対象にする版もすべて同じなので、
@@ -413,7 +413,7 @@ block-beta
 間に書かれた空白（タブ、改行）はどれも同じです。
 mermaid.js はそこのどの空白も同じに読み、形は 1 行になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-キーワードとその後ろのものの間に空白 1 つを与えます。
+キーワードとその後ろのものの間の空白とタブを、空白 1 つにします。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 `space:2` は `:` を接して印字します。
 この形は、
@@ -516,7 +516,7 @@ mermaid.js は向きの後の空白と、
 です）。
 `,` の後の空白はどの向きにも入らず、空白 1 つにします。
 `(right,down)` と `(right, down)` は `(right, down)` になります。
-規則 1 も、コンマの後ろに空白 1 つを与えます。
+規則 1 も、コンマの後ろの空白とタブを空白 1 つにします。
 詳しくは [記号の横の空白](./printed-form.ja.md#1-記号の横の空白)
 を参照してください。
 行の規則が読むかもしれない行の `:` と `#` の間では、
@@ -852,7 +852,7 @@ block-beta
 `classDef`、`style`、`class` の後には、空白 1 つ、クラスの名前か id、
 空白 1 つを置きます。
 キーワードの後と最初のスタイルの前の空白は Db に入らず、空白 1 つにします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 キーワードとその後ろのものの間と、続く値の間に空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字し、
 CSS の `margin: 1px    2px` を `margin: 1px 2px` と印字します。
@@ -885,7 +885,7 @@ Db は変わりますが、対象にする版の mermaid.js のすべてが、�
 `classDef c fill:#f00 , color:white` は、
 `classDef c fill: #f00, color: white` になります。
 `style` 文のスタイルも、同じ形で印字します。
-規則 1 が両方を与えます。
+規則 1 が、空白とタブについて両方を与えます。
 キーの `:` は、前に空白を置かず、
 後ろに空白を 1 つ置きます（CSS の `color: red`）。
 `,` も、前に空白を置かず、
@@ -902,7 +902,7 @@ Db は変わりますが、対象にする版の mermaid.js のすべてが、�
 または 16 進数字が続かないときの次の 1 文字です。
 Db は変わりますが、mermaid.js が描く図は同じです。
 スタイルの語と語の間の空白 1 つは、上と同じく、
-続けて並ぶ値の間に規則 1 が与える空白です。
+続けて並ぶ値の間の空白とタブに規則 1 が与える空白です。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
@@ -916,7 +916,7 @@ Db は変わりますが、mermaid.js が描く図は同じです。
 を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [test: prints a form feed before a comment as one space]
@@ -925,7 +925,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 `fill:a\,b ,stroke:c` は `fill: a\, b, stroke: c` と印字します。
 バックスラッシュの後で `:` の前にある空白は残します。
 その空白の後ろの空白は除きます。
-キーの `:` の前に空白は置かないからです（上の規則 1）。
+キーの `:` の前に空白は置かないからです（空白とタブについては上の規則 1）。
 
 [fixture: styles/style-backslash-before-comma]
 [fixture: styles/style-colon-escaped-space-kept]
@@ -940,8 +940,8 @@ block arrow と group の形が、スタイルを書かれたまま `;` でつ�
 `style A stroke-width:3px\ ,stroke:#0f0` は、
 `style A stroke-width: 3px\ , stroke: #0f0` と印字します。
 連なりの最初の 1 文字はバックスラッシュがエスケープする文字で、
-残りは `,` の前か文末にあり、そこには空白を印字しません（規則 1 と、
-下の文末の規則）。
+残りは `,` の前か文末にあり、
+そこには空白を印字しません（空白とタブについての規則 1 と、下の文末の規則）。
 
 [fixture: styles/style-backslash-space-kept]
 [fixture: styles/style-backslash-at-end-kept]
@@ -1041,8 +1041,8 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [fixture: styles/styles-with-a-directive]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
-`:` の後ろに空白を 1 つ置き（上の規則 1）、
-語と語の間の連続は空白 1 つで印字します（上の規則 1）。
+`:` の後ろに空白を 1 つ置き（空白とタブについては上の規則 1）、
+語と語の間の連続は空白 1 つで印字します（空白とタブについては上の規則 1）。
 `style A :  red   x` は `style A : red x` と印字します。
 
 [fixture: styles/style-colon-first-run-spaced]
@@ -1050,7 +1050,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 スタイルのない `style` は `style A` と出力し、id は 1 つの空白の後に置き、
 その後ろには何も置きません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
-`style` と ID の間に空白 1 個を与えます。
+`style` と ID の間の空白とタブを、空白 1 個にします。
 Prettier が `return  x` を `return x;` と印字するのと同じです。
 
 [fixture: styles/style-without-styles] [corpus fixture: block/db-style-none]
