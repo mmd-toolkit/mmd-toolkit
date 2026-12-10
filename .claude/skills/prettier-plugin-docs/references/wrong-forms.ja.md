@@ -519,7 +519,7 @@
   差の隣に別の文があるフィクスチャである。
   また「要る版」のセルが、行の 2 つの形が違って描かれない版を名指した。
 - 1 つの印字形について 11 の図種を挙げた文が、
-  そのうち 6 つのフィクスチャしか持たなかった。
+  そのうち 6 図種のフィクスチャしか持たなかった。
   1 行の `accDescr { a   b style:#x; }` を、pie、gitGraph、C4、use case、
   architecture、cynefin、info、packet、radar、treemap、
   treeView の各図で述べた文である。
