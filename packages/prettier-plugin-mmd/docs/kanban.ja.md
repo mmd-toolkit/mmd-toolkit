@@ -382,8 +382,7 @@ id とラベルの引用符とバッククォートを除くと対象にする�
 [fixture: labels/db-grid-html-attribute-item-label-quoted]
 [fixture: labels/db-grid-entity-item-label-quoted]
 
-印字は、ラベルに引用符や余白を足すことも、符号化することも、
-戻すこともしません。
+印字は、ラベルに引用符や余白を足すことも、符号化することも、戻すこともしません。
 空白とタブだけのラベルを除き、両端の空白とタブは、
 この節の最初の段落のとおり残ります。
 `A[x y]` と `A["x y"]` の Db は同じで、書き方は [引用符](#quotes) に従います。
