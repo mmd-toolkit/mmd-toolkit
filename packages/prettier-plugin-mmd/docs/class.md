@@ -856,7 +856,7 @@ The text of a label after a relation is kept as written: a label that wraps
 draws its runs, so a run is not one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
-[fixture: labels/spaced]
+[fixture: labels/spaced] [fixture: labels/long-text-run-kept]
 
 A run of spaces and tabs in the text of `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
@@ -1818,14 +1818,17 @@ continuations and intervening trivia stand one level deeper.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 
-Whitespace inside values remains unchanged, including a run of spaces inside the
-text of a note (`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and
-`b`). The whitespace before the first line break of each gap is retained;
-joining regions keep the whole statement as written. A `;` does not keep a
-statement over several lines from being joined: no `;` separates statements in a
-class diagram, and the first line of such a statement holds only its keyword, so
-joining its lines cannot change which `;` the line rule ignores. The colon after
-`accTitle` or `accDescr` gives a key its value, so
+Joining lines leaves the whitespace inside a value as it is, except for a run of
+spaces and tabs in the text of `accDescr`, which is printed as one space where
+no directive stands in the text (see [Labels](#labels)). A run inside the text
+of `accTitle` or of a note stays, including the two spaces of a note
+(`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The
+whitespace before the first line break of each gap is retained; joining regions
+keep the whole statement as written. A `;` does not keep a statement over
+several lines from being joined: no `;` separates statements in a class diagram,
+and the first line of such a statement holds only its keyword, so joining its
+lines cannot change which `;` the line rule ignores. The colon after `accTitle`
+or `accDescr` gives a key its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary
 next-line value with one space after that colon. A `;` inside the value remains
 part of it.
