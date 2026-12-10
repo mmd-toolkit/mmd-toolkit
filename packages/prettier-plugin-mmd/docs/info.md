@@ -12,13 +12,13 @@ Invisible characters and physical CR examples are escaped test cases.
 Print exact `info` at column one and a written `showInfo` after one space. A
 header at column one is easier to find than an indented one. Join ordinary
 whitespace and line breaks before the flag;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `info` and its flag, as Prettier prints `return  x` as `return x;`;
-never add or remove the flag. Comments, global directives, hidden forms and
-protected segments keep their boundaries instead of being crossed. A comment
-takes the rest of its line, as a line comment does in Prettier, so `showInfo`
-after a comment line stays on the next line: in `info %% c showInfo` the comment
-would take the flag.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `info` and its flag, as Prettier prints `return  x` as
+`return x;`; never add or remove the flag. Comments, global directives, hidden
+forms and protected segments keep their boundaries instead of being crossed. A
+comment takes the rest of its line, as a line comment does in Prettier, so
+`showInfo` after a comment line stays on the next line: in `info %% c showInfo`
+the comment would take the flag.
 
 [fixture: info/header/header-only]
 
@@ -114,9 +114,9 @@ info
 Print `title`, one space and a value trimmed at its common-whitespace edges; a
 null or whitespace-only value prints bare `title`. For equivalent exterior
 whitespace, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space between `title` and its value, as Prettier prints `return  x` as
-`return x;`, and a run of spaces and tabs inside the value is printed as one
-space (see
+space between `title` and its value for spaces and tabs, as Prettier prints
+`return  x` as `return x;`, and a run of spaces and tabs inside the value is
+printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Never take a value from the next physical line, including across empty, comment
 or directive lines:
@@ -182,11 +182,11 @@ Reuse the [shared accessibility layout](./pie.md#accessibility-lines): the colon
 touches `accTitle` or `accDescr`, followed by one space and the trimmed nonempty
 value. An accessibility line gives the diagram its one accessible title or
 description, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-prints the colon as the colon of a key: no space before it and one before a
-nonempty value. Empty values end at the colon. This consistent compact form
-preserves interior text and touching comments. A brace after the colon remains
-line content. Empty values never take the next physical line across
-blank/comment/directive gaps:
+prints the colon, for spaces and tabs, as the colon of a key: no space before it
+and one before a nonempty value. Empty values end at the colon. This consistent
+compact form preserves interior text and touching comments. A brace after the
+colon remains line content. Empty values never take the next physical line
+across blank/comment/directive gaps:
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 each statement its own line, as a
 [packet diagram](./packet.md#statements-one-per-line) prints an empty
@@ -243,18 +243,18 @@ For blocks that keep their braces, separate the keyword and opening brace with
 one space so the block boundary is clear. Collapse exterior runs to one space,
 including plain opener whitespace across physical or Unicode line boundaries.
 The `accDescr` keyword takes a description block, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives plain
-whitespace before its opening brace the one-space gap that Prettier prints
-between a keyword and what it takes. Real opener trivia keeps its break and uses
-the shared continuation indentation. For example, `accDescr`, `%% c` and `{D}`
-on successive lines stay separate, since some of the versions that count reject
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives spaces and tabs
+before its opening brace the one-space gap that Prettier prints between a
+keyword and what it takes. Real opener trivia keeps its break and uses the
+shared continuation indentation. For example, `accDescr`, `%% c` and `{D}` on
+successive lines stay separate, since some of the versions that count reject
 `accDescr %% c` followed by `{D}` on the next line (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Empty whitespace-only blocks print `{}` because no text needs surrounding
 spaces. Prettier prints empty braces without interior whitespace, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a
-whitespace-only description block the form `{}`. Comment-only blocks keep their
-comments one level inside. A separate `}` aligns with its statement.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a description
+block of spaces and tabs the form `{}`. Comment-only blocks keep their comments
+one level inside. A separate `}` aligns with its statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -380,7 +380,8 @@ boundaries can remove EOL and reject the next statement. Exterior spare LF and
 edge blanks follow [Blank lines](#blank-lines). Never insert a break before a
 form or format its opaque body as YAML. Ordinary opener indentation can change;
 interiors and unindented closers retain columns. An indented `---` closes no
-hidden yaml, so indenting a closer gets the text rejected (see
+hidden yaml, so indenting a closer gets the text rejected by some of the
+versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Empty bodies, multiple forms, nonqualifying earlier closers and global cuts
 retain their written extent. Earlier line/block values keep priority over
@@ -450,9 +451,9 @@ after the first directive are rejected by some of the versions that count, and
 the others read none of the three texts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 All four common statements retain hidden textAfter forms, including space/tab,
-spare-LF and EOF boundaries. For example, mermaid.js rejects removing the
-trailing space after `title Topic%%{}%%` when `accTitle: Access` follows on the
-next line (see
+spare-LF and EOF boundaries. For example, some of the versions that count reject
+the text without the trailing space after `title Topic%%{}%%` when
+`accTitle: Access` follows on the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
@@ -524,10 +525,10 @@ their line. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. Preheader comments start at column one. A run of
 spaces and tabs before an inline comment becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. The first column reads better than the written
-indentation, for the reasons that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. The first column reads better
+than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -853,11 +854,11 @@ normalizes CR/CRLF and emits configured LF/CRLF/CR, including in values, hidden
 text and frontmatter. Preserve internal LS/PS/NBSP/BOM according to their
 lexical role; common line edges trim and plain block-opener whitespace joins.
 Prettier prints one space between a keyword and what it takes, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) makes plain
-whitespace between `accDescr` and its block opener one space. Invalid native
-Unicode gaps remain rejected. Prettier removes and restores a leading BOM; an
-opening-fence BOM can therefore let the host read hidden YAML as real
-frontmatter. Byte identity is not guaranteed.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) makes spaces and tabs
+between `accDescr` and its block opener one space. Invalid native Unicode gaps
+remain rejected. Prettier removes and restores a leading BOM; an opening-fence
+BOM can therefore let the host read hidden YAML as real frontmatter. Byte
+identity is not guaranteed.
 
 [test: info/line-terminators-and-unicode/eol-cr-body]
 

@@ -19,26 +19,35 @@ function board(column: string, card: string, label: string): DbSummary {
   }
 }
 
+/** The Db of a board with a card of an icon. */
+function cardOf(label: string, icon: string): DbSummary {
+  return {
+    nodes: [
+      { id: "todo", label: "T", isGroup: true },
+      { id: "id1", label, isGroup: false, parentId: "todo", icon },
+    ],
+  }
+}
+
 const restored: readonly DbPair[] = [
   {
-    name: "the padding of a label",
-    before: board("todo ", "id1", " Create "),
-    after: {
-      nodes: [
-        { id: "todo ", label: " Todo ", isGroup: true },
-        {
-          id: "id1",
-          label: "Create",
-          isGroup: false,
-          parentId: "todo ",
-          icon: " fa ",
-        },
-      ],
-    },
+    name: "the padding of an icon",
+    before: cardOf("x", " fa "),
+    after: cardOf("x", "fa"),
+  },
+  {
+    name: "a label of nothing but spaces and tabs",
+    before: cardOf(" \t  ", "fa"),
+    after: cardOf(" ", "fa"),
   },
 ]
 
 const kept: readonly DbPair[] = [
+  {
+    name: "the padding of a label",
+    before: cardOf(" Create ", "fa"),
+    after: cardOf("Create", "fa"),
+  },
   {
     name: "the id of a column",
     before: { nodes: [{ id: "todo ", label: "T", isGroup: true }] },
@@ -56,21 +65,9 @@ const kept: readonly DbPair[] = [
   },
 ]
 
-describe("the spaces and tabs at the ends of kanban texts that the formatter takes away", () => {
+describe("the whitespace of kanban texts that the formatter takes away", () => {
   it.each(restored)("restores $name", ({ before, after }) => {
-    const result = kanbanDbForFormattingComparison(before, after)
-    expect(result).toEqual({
-      nodes: [
-        { id: "todo ", label: " Todo ", isGroup: true },
-        {
-          id: "id1",
-          label: " Create ",
-          isGroup: false,
-          parentId: "todo ",
-          icon: " fa ",
-        },
-      ],
-    })
+    expect(kanbanDbForFormattingComparison(before, after)).toEqual(before)
   })
 
   it.each(kept)("keeps $name as a difference", ({ before, after }) => {

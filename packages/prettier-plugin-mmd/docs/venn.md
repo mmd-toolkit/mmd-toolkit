@@ -49,11 +49,11 @@ those denote characters, not backslashes in a diagram. See
 The exact `venn-beta` header stands at column one so the diagram is easy to
 find; ordinary header-line statements move to body lines, while attached
 fragments, directives and kept parts retain their relations.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`; the comment after the `;` that follows the
-header (`venn-beta;%% c`) stays touching it all the same, since every version
-that counts rejects `venn-beta; %% c` (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`; the comment after the `;` that
+follows the header (`venn-beta;%% c`) stays touching it all the same, since
+every version that counts rejects `venn-beta; %% c` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: venn/header-before-comment] [corpus fixture:
@@ -110,9 +110,12 @@ with `tabWidth: 0`; `useTabs` still supplies a tab. Removing the last
 indentation character from implicit text is rejected in every version that
 counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Only implicit text needs that positive marker: removing the space between its
-leading directives is rejected; the other statements stand at the level that
-`tabWidth` gives them, which is none with `tabWidth: 0`.
+Only implicit text needs that positive marker: every version that counts rejects
+it without the space between its leading directives, where nothing else indents
+it (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+the other statements stand at the level that `tabWidth` gives them, which is
+none with `tabWidth: 0`.
 
 [fixture: venn/indentation/tab-width-0] [fixture:
 venn/indentation/tab-width-0-leading-directive] [fixture:
@@ -299,11 +302,11 @@ venn-beta
 Standalone comments align with the next statement, or the last statement at EOF.
 [Indentation](#indentation) gives the reason for their level. A trailing comment
 that touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A swallowed `VennIgnoredText` fragment remains
-touching its comment because detaching the swallowed `Q` fragment from its
-comment is rejected in every version that counts (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A swallowed `VennIgnoredText`
+fragment remains touching its comment because detaching the swallowed `Q`
+fragment from its comment is rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The lexer swallows a preceding fragment by position, so adding or removing the
 gap before a comment can change which fragment is swallowed. A required
@@ -350,18 +353,18 @@ venn-beta
 Keywords and operands use one separator; name commas touch the preceding name
 and take one following space, as Prettier prints a comma, where mermaid.js reads
 the list the same. This follows
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
-JavaScript `return  x;` as `return x;` and `f(a,b)` as `f(a, b);`. Quoted
-padding stays because changing it changes the SVG; empty names stay because
-mermaid.js rejects the changed form without them; source order stays as written;
-repeated members stay because mermaid.js rejects the changed form without them.
-A name is printed with or without quotes as [Quotes](#quotes) says; padding
-inside quotes stays because changing it changes the SVG, the written target
-order stays, and a repeated union member stays because mermaid.js rejects the
-changed form without it. Venn reads a list the same with or without spaces
-beside its commas, quoted names included, so, unlike a sankey list, a space
-after each comma is safe. Directives and ignored semicolons override ordinary
-gap spacing.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs:
+Prettier prints JavaScript `return  x;` as `return x;` and `f(a,b)` as
+`f(a, b);`. Quoted padding stays because changing it changes the SVG; empty
+names stay because mermaid.js rejects the changed form without them; source
+order stays as written; repeated members stay because mermaid.js rejects the
+changed form without them. A name is printed with or without quotes as
+[Quotes](#quotes) says; padding inside quotes stays because changing it changes
+the SVG, the written target order stays, and a repeated union member stays
+because mermaid.js rejects the changed form without it. Venn reads a list the
+same with or without spaces beside its commas, quoted names included, so, unlike
+a sankey list, a space after each comma is safe. Directives and ignored
+semicolons override ordinary gap spacing.
 
 [corpus fixture: venn/db-case-distinct-ids] [corpus fixture:
 venn/db-empty-identifiers] [corpus fixture: venn/db-union-repeated-member]
@@ -394,22 +397,23 @@ text A, "B" item
 ### Labels
 
 A bracket label touches its name or text id, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: a bracket that
-opens the label of a name touches the name, as Prettier prints `x [ 0 ];` as
-`x[0];`. Every interior character stays as written, except the spaces, tabs, and
-no-break spaces next to the brackets, which mermaid.js trims, and a label is
-printed in quotes as [Quotes](#quotes) says: `set A[ L ]` is printed
-`set A["L"]`. A label that holds a directive stays as written. The padding is
-dropped on a line with a kept `;` too, apart from the stretch read by the line
-rule (see [Line rule and kept lines](#line-rule-and-kept-lines)): dropping it
-outside that stretch moves no `;`, so the line rule selects the same one.
-`set A[ a; ]` is printed `set A[a;]` and `set B[ a;b ]` is printed `set B[a;b]`.
-One space stays where the padding lies between a `:` and a `#` of a line that
-the line rule may read, since whether it is there decides which `;` is ignored:
-`set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while `set "a:b"[ #x; ]`
-has no `style` before the `:` and is printed `set "a:b"[#x;]`. A `style`, a `:`,
-a `#`, or a `;` inside a directive is not read by the rule, so it makes no
-stretch: `set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs: a bracket that opens the label of a name touches the name, as Prettier
+prints `x [ 0 ];` as `x[0];`. Every interior character stays as written, except
+the spaces, tabs, and no-break spaces next to the brackets, which mermaid.js
+trims, and a label is printed in quotes as [Quotes](#quotes) says: `set A[ L ]`
+is printed `set A["L"]`. A label that holds a directive stays as written. The
+padding is dropped on a line with a kept `;` too, apart from the stretch read by
+the line rule (see [Line rule and kept lines](#line-rule-and-kept-lines)):
+dropping it outside that stretch moves no `;`, so the line rule selects the same
+one. `set A[ a; ]` is printed `set A[a;]` and `set B[ a;b ]` is printed
+`set B[a;b]`. One space stays where the padding lies between a `:` and a `#` of
+a line that the line rule may read, since whether it is there decides which `;`
+is ignored: `set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while
+`set "a:b"[ #x; ]` has no `style` before the `:` and is printed
+`set "a:b"[#x;]`. A `style`, a `:`, a `#`, or a `;` inside a directive is not
+read by the rule, so it makes no stretch:
+`set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
 `set "style:"[#x]%%{init:{"a":";"}}%%`.
 
 [fixture: labels/bracket-padding-line-rule-chars-in-directive]
@@ -490,7 +494,8 @@ A color function that stands alone as the value of a property, `rgb(` with three
 numbers or `rgba(` with four, in lower case, is printed with one space after
 each comma: `style A fill:rgb(1,2,3)` is printed `style A fill: rgb(1, 2, 3)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-after the comma, as Prettier prints `f(a,b)` as `f(a, b);` (see
+for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`
+(see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 The whitespace before a comma, immediately after the opening `(`, and
 immediately before the closing `)` stays as written, and so does a function in
@@ -655,11 +660,13 @@ A zero at the start of the integer part and signed zero retain their spelling.
 An overflowing decimal size has the numeric value `Infinity` in the Db, but
 mermaid.js rejects `Infinity` written as a size. The overflowing size therefore
 keeps its decimal spelling. Numeric text ids also retain their spelling because
-rewriting them changes the drawing; the numbers of a `text` or `style` statement
-(`text A 1.50`, `opacity:0.50`) retain their spelling too. Absent size and
-written zero remain distinct written forms. A set without a size has Db size 10
-in mermaid.js, while a set with `: 0` has size 0. The omitted size and written
-zero stay distinct because replacing one with the other changes the drawing.
+rewriting them changes the drawing in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+the numbers of a `text` or `style` statement (`text A 1.50`, `opacity:0.50`)
+retain their spelling too. Absent size and written zero remain distinct written
+forms. A set without a size has Db size 10 in mermaid.js, while a set with `: 0`
+has size 0. The omitted size and written zero stay distinct because replacing
+one with the other changes the drawing.
 
 [corpus fixture: venn/db-form-set] [corpus fixture: venn/db-size-zero]
 
@@ -704,7 +711,7 @@ whitespace that was there, and the contents of the directive and the whitespace
 after it stay as written (`rgb(1,%%{x}%%  2,3)` is printed
 `rgb(1, %%{x}%%  2, 3)`).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-after the comma, as Prettier prints `f(a,b)` as `f(a, b);`.
+for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`.
 
 [fixture: style-properties/word-run-directive-parenthesis-kept]
 
@@ -713,14 +720,14 @@ it, and the properties are separated by a comma and one space
 (`style A fill: #f00, stroke: #000`). The documentation of mermaid.js writes
 `fill:#ff6b6b` in its three examples of a property; the colon of a property is
 the colon of a key (`fill: #f00` in a style), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space after
-it, and the Db holds the properties as a map, without the whitespace. On a line
-with a `;` that the printer keeps, the gap after the colon stays as written
-(`style A fill:#f00;%% c`), since the line rule of mermaid.js ignores a `;` by
-whether whitespace lies between a `:` and a `#`. Each bare value is one written
-`VennLiteral`. A run of spaces and tabs between its atoms, outside the
-parentheses of an rgb/rgba token, is printed as one space, and whether
-whitespace stands between two atoms stays as written.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs after it, and the Db holds the properties as a map, without the
+whitespace. On a line with a `;` that the printer keeps, the gap after the colon
+stays as written (`style A fill:#f00;%% c`), since the line rule of mermaid.js
+ignores a `;` by whether whitespace lies between a `:` and a `#`. Each bare
+value is one written `VennLiteral`. A run of spaces and tabs between its atoms,
+outside the parentheses of an rgb/rgba token, is printed as one space, and
+whether whitespace stands between two atoms stays as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space,
 as between values that follow one another: Prettier prints `margin: 1px    2px;`
 in CSS as `margin: 1px 2px;`. A comment line inside the parentheses
@@ -732,9 +739,10 @@ runs of whitespace inside it stay as written:
 written, as Prettier prints `//    spaced   text` as written. Whole rgb/rgba
 tokens, including their component gaps, stay as written; a quoted value is
 printed without quotes as [Quotes](#quotes) says; key case stays because
-changing it changes the drawing; repetitions and separate statements stay as
-written. A kept prefix overrides punctuation spacing so colon-to-hash gaps
-cannot change semicolon selection.
+changing it changes the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+repetitions and separate statements stay as written. A kept prefix overrides
+punctuation spacing so colon-to-hash gaps cannot change semicolon selection.
 
 [corpus fixture: venn/div-c4-bare-style-value] [corpus fixture:
 venn/db-style-case-and-order] [corpus fixture:
@@ -947,19 +955,20 @@ and tabs after it, and the spaces and tabs at the end of the title are left out,
 except in the case below: mermaid.js keeps them in the Db, but draws the same
 title without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and its text, as Prettier prints `return  x` as `return x;`. The
-title's final spaces and tabs are whitespace at the end of a line, which
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes. The
-exception for title margins permits these Db changes because mermaid.js draws
-the title without those margins. Every later value character stays as written;
-statement-looking words stay because moving them to their own line changes the
-drawing. At the end of the title, U+2028 and U+2029 are characters of the title
-and no spaces or tabs: the spaces after one are left out, and the spaces before
-it stay. Spaces before U+2028 and U+2029 stay because removing them changes the
-drawing. Spaces and tabs after the last title character form the removable
-margin, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-that line end without them.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and its text, as Prettier prints `return  x` as
+`return x;`. The title's final spaces and tabs are whitespace at the end of a
+line, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes.
+The exception for title margins permits these Db changes because mermaid.js
+draws the title without those margins. Every later value character stays as
+written; statement-looking words stay because moving them to their own line
+changes the drawing. At the end of the title, U+2028 and U+2029 are characters
+of the title and no spaces or tabs: the spaces after one are left out, and the
+spaces before it stay. Spaces before U+2028 and U+2029 stay because removing
+them changes the drawing. Spaces and tabs after the last title character form
+the removable margin, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
+without them.
 
 [test: venn: title-line-separator-spaces]
 
@@ -1001,11 +1010,12 @@ U+2029 (see
 After the text, spaces and tabs before a comment are printed as one space, and
 the spaces and tabs after the comment are left out: `title T  %% c  ` is printed
 `title T %% c`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space before a comment that stands after something on its line, as Prettier
-prints `x = 1;   // c` as `x = 1; // c`. For an eligible title ending in a
-comment, the exception for title margins permits dropping the final spaces and
-tabs; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line
-end without whitespace. A comment that follows a directive, a no-break space,
+one space for spaces and tabs before a comment that stands after something on
+its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. For an eligible
+title ending in a comment, the exception for title margins permits dropping the
+final spaces and tabs;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
+without whitespace. A comment that follows a directive, a no-break space,
 U+3000, U+2003, U+2028, U+2029, or text after the last directive, spaces after a
 directive that starts the title, and a title of directives only stay as written
 (`title T %%{x}%% U` and two spaces is not changed).
@@ -1077,7 +1087,8 @@ venn/directives/function-as-written-directive-kept]
 An internal gap, including between two leading directives, already supplies the
 positive marker. Only where no internal gap supplies it does an implicit line
 gain a configured step before the first directive, on ordinary and kept lines
-alike, because mermaid.js rejects the text without that step.
+alike, because every version that counts rejects the text without that step (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 On a header or statement line, a directive stays with the preceding text when
 the following statement moves to a new line; its written gap before the

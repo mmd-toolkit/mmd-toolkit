@@ -290,7 +290,8 @@ sequenceDiagram
 As in a flowchart: a run of empty lines becomes one, and empty lines at the
 start and the end of a block are dropped. Prettier treats a line of whitespace
 only as a blank line; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-therefore prints it empty and keeps at most one blank line between statements.
+therefore prints a line of spaces and tabs empty and keeps at most one blank
+line between statements.
 
 [fixture: blank-lines/collapsed] [fixture:
 blank-lines/around-comments-and-directives] [fixture:
@@ -344,13 +345,14 @@ also where they touched: `A->>B:wrap:x` is printed `A ->> B: wrap: x`, and so is
 the text of a note or of the alias of a participant. Prettier puts one space
 after a colon before a value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same space
-after `wrap:` and `nowrap:`. The text after the keyword of a block or a section
-(`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`, `option`, `break`,
-`rect`, `box`) stands after one space too: `loop$$x$$` is printed `loop $$x$$`,
-and `par-:<>,;# comment` is printed `par -:<>,;# comment`. The whitespace is not
-in the Db; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space between a block or section keyword and its text, as Prettier prints
-`return  x` as `return x;`.
+for spaces and tabs after `wrap:` and `nowrap:`. The text after the keyword of a
+block or a section (`loop`, `alt`, `else`, `opt`, `par`, `and`, `critical`,
+`option`, `break`, `rect`, `box`) stands after one space too: `loop$$x$$` is
+printed `loop $$x$$`, and `par-:<>,;# comment` is printed `par -:<>,;# comment`.
+The whitespace is not in the Db;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a block or section keyword and its text, as Prettier
+prints `return  x` as `return x;`.
 
 [fixture: whitespace-between-tokens/wrap-text-spaced] [fixture:
 whitespace-between-tokens/block-text-touching-spaced]
@@ -527,15 +529,15 @@ before the block is one that
 close: [flowchart](./flowchart.md#whitespace-between-tokens) diagrams write the
 `@{` of `A@{ shape: rect }` touching the id, since mermaid.js rejects whitespace
 before it there. After the block, a `#` comment stands after one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. mermaid.js removes the directives before it
-reads the name, so the name runs over a directive in that whitespace, one that
-is not closed included, and the whitespace on both sides of it stays:
-`participant B@{x}   %%{init: {}}%%   %% c`. A directive that ends the line,
-with no comment after it, is an ordinary gap, printed
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. mermaid.js removes the
+directives before it reads the name, so the name runs over a directive in that
+whitespace, one that is not closed included, and the whitespace on both sides of
+it stays: `participant B@{x}   %%{init: {}}%%   %% c`. A directive that ends the
+line, with no comment after it, is an ordinary gap, printed
 `participant E@{z} %%{init: {}}%%`. A directive after the last unit of a line
-has one space before it under
+has one space before it where spaces or tabs were written, under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 `x = a;   /*c*/` as `x = a; /*c*/`. A block with one of these characters or with
 a line break is printed as above (see
@@ -677,11 +679,7 @@ all in lower case. `box rgb(33,66,99) Team (x)` stays as written, since the
 pattern of mermaid.js reads up to the last `)`, and so do
 `box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`, and a `rect` with more text
 than the function. The whitespace before a comma, immediately after the opening
-`(`, and immediately before the closing `)` stays as written. The whitespace
-immediately after the `(` and before the `)` of a `rect` stays too, since every
-version that counts draws another `fill` attribute for `rect rgb( 1,2,3)` and
-`rect rgb(1,2,3 )` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`(`, and immediately before the closing `)` stays as written.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept] [fixture:
@@ -696,7 +694,8 @@ A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one
 space after each comma in a call, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the commas of a
-color function the same gap when a directive stands in a channel. See
+color function the same gap for spaces and tabs when a directive stands in a
+channel. See
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)
 for the versions that were run and the Db.
 
@@ -790,8 +789,9 @@ sequenceDiagram
 
 A message has one space before and after its arrow, as a flowchart link does:
 `Alice->>Bob: hi` becomes `Alice ->> Bob: hi`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side of the arrow, as Prettier prints `x = a+b` as `x = a + b;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs on each side of the arrow, as Prettier prints `x = a+b` as
+`x = a + b;`.
 
 [fixture: arrow-spacing/spaced]
 
@@ -920,7 +920,8 @@ A message whose source is an id that whitespace after it would make another unit
 keeps its arrow touching on both sides, unless a `()` follows the id:
 `1() ->> B` and `title() ->> B` are spaced, since the `()` ends the id, and the
 arrow has the gaps that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives every arrow.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives every arrow for
+spaces and tabs.
 
 [fixture: arrow-spacing/central-connection-after-number-or-title]
 
@@ -939,11 +940,12 @@ accepted and drawn the same by every version that counts, and it is not printed
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The arrow cannot have the space before it, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
-two things a space on each side, as Prettier prints `x = 1+ 2` and `x = 1 +2` as
-`x = 1 + 2;`, and none on one side only. So where mermaid.js rejects the space
-before the arrow, none is printed after it either, as the colon of the width of
-a block has no space before it where mermaid.js rejects the space after it (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, a mark between two things a space on each side, as Prettier prints
+`x = 1+ 2` and `x = 1 +2` as `x = 1 + 2;`, and none on one side only. So where
+mermaid.js rejects the space before the arrow, none is printed after it either,
+as the colon of the width of a block has no space before it where mermaid.js
+rejects the space after it (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 A tab or a run of spaces after the arrow is dropped in the same way, and a
 directive after the arrow stays, touching it.
@@ -1091,11 +1093,16 @@ space, and at its end, where
 `title   My diagram  ` is printed `title My diagram`, and a run of spaces and
 tabs inside the text is printed as one space too. The `accDescr` follows, and
 the `accTitle` stays as written: the browser shows it as a tooltip, and a run of
-spaces in it is part of the `accTitle` in the Db and in the SVG (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+spaces in it is part of the `accTitle` in the Db and, in every version that
+counts, in the SVG (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: title/accessibility-runs-collapsed] [fixture:
 title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
+[fixture: title/acctitle-runs-kept] [test: sequence accTitle runs beside U+2028,
+U+2029, and U+00A0]
 
 A title of spaces and tabs only stays as written. At the end of the text,
 `title` followed by two spaces, a tab, and a space stays, since every version of
@@ -1231,10 +1238,10 @@ sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 
 A comment after a statement stays on its line. A comment that touches stays
 touching. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space before a comment that stands after something on its line, as Prettier
-prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%` matters
-after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without the number 5
-(see
+space for spaces and tabs before a comment that stands after something on its
+line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before
+a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c` without
+the number 5 (see
 [A comment right after a character](./compatibility.md#a-comment-right-after-a-character)).
 Whitespace that belongs to an id or an `accTitle` value stays as written, as
 does whitespace before a `%%` comment after the data block of a participant that
@@ -1849,8 +1856,8 @@ characters as escapes too (see
   comment, which is kept as written, and the rest of the line is formatted. A
   `;` on the next line, after the line break that follows the character, stays
   as written too: `participant Z@{ "style": "x:#y" };`, U+2028, a line break,
-  and `;`, followed by a statement, is accepted by mermaid.js, while the same
-  text without the second `;` is rejected (see
+  and `;`, followed by a statement, is accepted by some of the versions that
+  count, which reject the same text without the second `;` (see
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the
@@ -1882,8 +1889,9 @@ statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 A comment line that starts with `#` or `%`, and a line of only a `;`, end at a
 U+2028 or U+2029, and the text after the character is a line of its own. A
 directive and a comment on that line are printed as on a line after a line feed,
-with one space between them where the source has whitespace there. The one space
-follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
+with one space between them where the source has whitespace there. For spaces
+and tabs, the one space follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). The `;` is dropped, as on a line of its own.
 
 [test: sequence: a line of a semicolon, U+2028, and a directive at the end of
@@ -2036,8 +2044,10 @@ whitespace (the specification's
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
 rule 2). So `Alice ->>`, a space, a line break, and `Bob: hi` is printed as
 `Alice ->> Bob: hi`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the one space where the line broke, as Prettier prints `x = a +`, a line
-break, and `b;` as `x = a + b;`.
+gives the one space where the line broke at a mark between two things, after a
+comma, and between values that follow one another, as Prettier prints `x = a +`,
+a line break, and `b;` as `x = a + b;`. A line break after a keyword is printed
+as one space as well, and rule 1 gives that space for spaces and tabs.
 
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/more-lines-joined]
@@ -2094,10 +2104,12 @@ The whitespace-only interior of a description block, including tabs, line breaks
 and Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The keyword and opening brace
 have one space between them: `accDescr{  }` becomes `accDescr {}`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
-prints braces that hold nothing with nothing inside (`x = { }` is printed
-`x = {};`) and one space before the `{` that opens a block (`class A{}` is
-printed `class A {}`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both for spaces
+and tabs: Prettier prints braces that hold nothing with nothing inside
+(`x = { }` is printed `x = {};`) and one space before the `{` that opens a block
+(`class A{}` is printed `class A {}`). An interior that holds a line break or
+another whitespace character, such as a no-break space, U+2028, or U+2029, is
+printed `{}` too.
 
 [fixture: multi-line-values/empty-whitespace-interiors] [test: sequence Unicode
 and tab interiors]
@@ -2323,7 +2335,7 @@ because changing it would change the diagram or the input would be rejected:
 The case of the keywords that the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 does not list stays as written; changing the case of the header keyword
-`sequenceDiagram` is rejected. The space before a comment is given by
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as described in
-[Comments](#comments). A comment that touches stays touching. After
-`autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.
+`sequenceDiagram` is rejected. The space before a comment that spaces or tabs
+preceded is given by [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
+as described in [Comments](#comments). A comment that touches stays touching.
+After `autonumber 5`, whitespace before `%%` also decides what mermaid.js reads.

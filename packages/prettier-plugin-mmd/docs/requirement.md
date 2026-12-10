@@ -126,10 +126,11 @@ multi-line-statements/header-directive-continuation]
 The `{` of a requirement or an element stands on the line of its keyword, name,
 and classes, after one space; the fields follow on lines of their own, and the
 `}` closes the body on a line of its own. The opening brace follows one space
-under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier
-prints CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing
-comments or directives keeps its line breaks and indents other structural
-continuations one level inside the keyword.
+for spaces and tabs under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing comments
+or directives keeps its line breaks and indents other structural continuations
+one level inside the keyword.
 
 [fixture: multi-line-statements/header-directive-continuation]
 
@@ -240,9 +241,9 @@ fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
 
 The field colon is a key colon, and Prettier removes trailing spaces and tabs;
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes the
-padding outside an unquoted value. Internal runs of spaces and tabs inside
-quoted and unquoted single-line values are printed as one space, subject to the
-exclusions in
+spaces and tabs outside an unquoted value. Internal runs of spaces and tabs
+inside quoted and unquoted single-line values are printed as one space, subject
+to the exclusions in
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: fields/value-outer-whitespace-dropped] [fixture:
@@ -369,9 +370,10 @@ names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between a keyword and its name in requirement and element headers, as Prettier
-prints `return  x` as `return x;`, and the space before their opening brace.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, one space between a keyword and its name in requirement and element
+headers, as Prettier prints `return  x` as `return x;`, and the space before
+their opening brace.
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -433,10 +435,11 @@ requirementDiagram
 
 A relationship has one space between its units: the left name, the `-` or `<-`,
 the relation, the `->` or `-`, and the right name, however it was written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side of another mark between two things, as Prettier prints `x = a+b` as
-`x = a + b;`. The documentation of mermaid.js writes the units apart, and an
-unquoted name ends before the `-`, so the space does not change the name.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs on each side of another mark between two things, as Prettier
+prints `x = a+b` as `x = a + b;`. The documentation of mermaid.js writes the
+units apart, and an unquoted name ends before the `-`, so the space does not
+change the name.
 
 [fixture: relationship-spacing/spaces-and-touching] [fixture:
 relationship-spacing/one-space-between-units] [fixture:
@@ -594,10 +597,10 @@ requirementDiagram
 
 Name and class lists use a comma that touches the name before it and has one
 space after it, as Prettier prints a comma where mermaid.js reads the list the
-same: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-form, as Prettier prints `f(a,b)` as `f(a, b);`. The two lists of a `class`
-statement remain separated by one space. Statement-ending whitespace is dropped
-where the style context ends at LF. Under
+same: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form
+for spaces and tabs, as Prettier prints `f(a,b)` as `f(a, b);`. The two lists of
+a `class` statement remain separated by one space. Statement-ending whitespace
+is dropped where the style context ends at LF. Under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), spaces and tabs at
 the end of a line are dropped, as Prettier prints `x();` followed by a space and
 a tab as `x();`. The first style stands after one space. The gap before the
@@ -608,8 +611,8 @@ that gap the same form. For ordinary single-line property/value styles in
 before its nonempty value; separate styles with a comma and one following space.
 A style property has the colon of a key, and the comma between styles separates
 items; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
-marks their spacing: no preceding space, and one space before a nonempty value
-or the next style.
+marks their spacing for spaces and tabs: no preceding space, and one space
+before a nonempty value or the next style.
 
 [fixture: styles-and-classes/empty-style-value]
 
@@ -627,9 +630,9 @@ whitespace separates them: `stroke-dasharray: 5 5` still means
 `stroke-dasharray:55`, so the Db does not change. For example,
 `fill   : navy, stroke  : black` becomes `fill: navy, stroke: black`. A style
 that starts with the `:` has no whitespace before it and one space after it, as
-any other (rule 1, as above): `style r :  red   x` is printed `style r : red x`.
-The gaps between words of a style that starts with `:` become one space (rule 1,
-as above).
+any other (rule 1 for spaces and tabs, as above): `style r :  red   x` is
+printed `style r : red x`. The gaps between words of a style that starts with
+`:` become one space (rule 1, as above).
 
 [fixture: styles-and-classes/style-colon-first-run-spaced]
 
@@ -651,7 +654,9 @@ styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
 A `;` at the end of a style that the line rule does not ignore is a character of
-the style; it stays because removing it changes the SVG.
+the style; it stays because removing it changes the SVG in some of the versions
+that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: styles-and-classes/ending-semicolon-kept]
 
@@ -811,10 +816,10 @@ does not read before and after them. The text is kept as written (see
 [A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
 One space stands between it and `direction`, where they were written apart, and
 between `direction` and the value, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space on
-each side of a keyword between two things and between a keyword and what it
-takes; the value `lr` is printed `LR`; the other values keep the case in which
-they are written, since the examples use only `LR` (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs on each side of a keyword between two things and between a
+keyword and what it takes; the value `lr` is printed `LR`; the other values keep
+the case in which they are written, since the examples use only `LR` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
@@ -823,9 +828,9 @@ direction/text-both-sides-inner-whitespace-kept] [fixture:
 direction/case-one-form]
 
 A value written on a later line is printed after `direction` on one line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `direction` and its value, as Prettier prints `return  x` as
-`return x;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `direction` and its value, as Prettier prints
+`return  x` as `return x;`.
 
 [fixture: direction/value-on-next-line-joined]
 
@@ -1091,14 +1096,14 @@ Runs of empty lines become one empty line, and empty lines at the start and the
 end of the diagram and of a body are dropped.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
 prints a run of empty lines as one and drops the empty lines at the start and
-the end of a file or of a block. A line of whitespace only is an empty line
+the end of a file or of a block. A line of spaces and tabs only is an empty line
 after the header, in a body, between statements, around a comment line, and at
-the end of the text, whatever the whitespace character is, a form feed, a
-vertical tab, U+00A0, U+3000, U+2028, and U+2029 included: Prettier prints a
-whitespace-only line as an empty line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form,
-where no other rule keeps the whitespace as written (the lines of a value or of
-a block of text, and the like).
+the end of the text. Prettier prints a line of spaces and tabs only as an empty
+line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
+form, where no other rule keeps the whitespace as written (the lines of a value
+or of a block of text, and the like). A line that holds only a form feed, a
+vertical tab, U+00A0, U+3000, U+2028, or U+2029 is an empty line in the same
+places.
 
 [fixture: blank-lines/collapsed] [fixture: blank-lines/between-fields-collapsed]
 [fixture: blank-lines/header-and-end-of-text-dropped] [fixture:
@@ -1189,13 +1194,14 @@ empty-description-blocks/in-body-before-closing-brace] [fixture:
 empty-description-blocks/in-body-alone]
 
 The whitespace-only interior of a description block, including tabs, line breaks
-and Unicode whitespace, prints `{}`, as Prettier prints `x = { }` as `x = {}`
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): there is no text
-for interior whitespace to surround. An already empty interior stays empty. The
-keyword and opening brace have one space between them: `accDescr{  }` becomes
-`accDescr {}`. Prettier prints one space before the `{` that opens a block
-(`class A{}` is printed `class A {}`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space.
+and Unicode whitespace, prints `{}`: there is no text for interior whitespace to
+surround. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that
+for an interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. An
+already empty interior stays empty. The keyword and opening brace have one space
+between them: `accDescr{  }` becomes `accDescr {}`. Prettier prints one space
+before the `{` that opens a block (`class A{}` is printed `class A {}`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space for
+spaces and tabs.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test:
 requirement Unicode and tab interiors] [test: requirement body Unicode and tab
@@ -1273,12 +1279,15 @@ The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it; the text has no whitespace at its ends. A run of spaces and tabs inside the
 text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip.
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/title-and-description] [fixture:
-accessibility-statements/inner-runs-collapsed]
+accessibility-statements/inner-runs-collapsed] [fixture:
+accessibility-statements/acctitle-runs-kept] [test: requirement accTitle runs
+beside U+2028, U+2029, and U+00A0]
 
 The text holds `;`, `#`, and `%%` as characters.
 
@@ -1294,11 +1303,11 @@ comment does in Prettier, so what follows it stands on the next line:
 a line with `T` are rejected. The colon of `accTitle` and `accDescr` is the
 colon of a key (the title and the description of a diagram in
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
-`accTitle: text`: no whitespace before the colon and one space after it, also
-where the colon or the text was written on a later line, except that a comment
-line before the colon or before the text keeps what follows it on a line of its
-own, one level deeper.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the form `accTitle: text`: no whitespace before the colon and one space
+after it, also where the colon or the text was written on a later line, except
+that a comment line before the colon or before the text keeps what follows it on
+a line of its own, one level deeper.
 
 [fixture: accessibility-statements/text-on-next-line-joined] [fixture:
 accessibility-statements/text-with-comment-line-kept] [fixture:
@@ -1517,7 +1526,9 @@ is dropped.
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 A semicolon that the line rule does not ignore is a style character, so it stays
-in `classDef c fill:red;` and `style r fill:red;`: removing it changes the SVG.
+in `classDef c fill:red;` and `style r fill:red;`: removing it changes the SVG
+in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
@@ -1665,11 +1676,12 @@ flowchart (see
 [Whitespace between tokens](./flowchart.md#whitespace-between-tokens)): the
 braces of an empty description block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-after a keyword before what it takes, as Prettier prints `return  x;` as
-`return x;`: `style  r` is printed `style r`. The opening brace of a description
-block takes one preceding space, and empty braces take no interior whitespace
-under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), giving
-`accDescr {}`.
+for spaces and tabs after a keyword before what it takes, as Prettier prints
+`return  x;` as `return x;`: `style  r` is printed `style r`. The opening brace
+of a description block takes one preceding space, and empty braces take no
+interior whitespace under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+giving `accDescr {}`.
 
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/touching-kept]
@@ -1796,10 +1808,10 @@ gives.
 A comment after the header, after the `{` or the `}` of a body, after a field
 whose value is a keyword or a string, and after a name or a class that is a
 string stays on the line. Where whitespace was written, it becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches the preceding text
-stays touching.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
+preceding text stays touching.
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-whitespace-run] [fixture: comments/after-opening-brace]
@@ -2237,8 +2249,9 @@ line]
 A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
 text after the character is a line of its own. A directive and a comment on that
 line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. The one space
-follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
+where the source has whitespace there, and none where it has none. For spaces
+and tabs, the one space follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). A directive that is not closed keeps the line as written.
 
 [test: requirement: a hash comment line with an ignored semicolon, U+2028, a
@@ -2262,8 +2275,9 @@ U+00A0 and U+FEFF are whitespace to the lexer between units, and characters of a
 name or a value. Where the lexer reads whitespace between units, a space stands
 for them; inside a name or a value they are characters of the text, and stay.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
-before the opening brace of a body. The examples are written as strings, in
-which `\u00a0` is U+00A0 and `\ufeff` is U+FEFF.
+before the opening brace of a body where spaces or tabs were written. The
+examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
+U+FEFF.
 
 [test: U+00A0 around the name of a requirement] [test: U+00A0 around the value
 of a field] [test: U+00A0 around the colon of a field] [test: U+00A0 around the

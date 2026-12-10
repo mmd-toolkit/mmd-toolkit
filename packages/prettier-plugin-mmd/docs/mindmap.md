@@ -294,20 +294,17 @@ mindmap
 
 ### Node text
 
-A node text is printed without the spaces and tabs at its end, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
-end of a line, and so is the id before a shape, which takes the space before the
-shape with it: `root` followed by three spaces is printed `root`, and `a (x)` is
-printed `a(x)`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-no whitespace before the `(` of a call or the `[` of an index, as Prettier
+The id before a shape is printed without the spaces and tabs at its end, which
+take the space before the shape with it: `a (x)` is printed `a(x)`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+for spaces and tabs before the `(` of a call or the `[` of an index, as Prettier
 prints `f (a)` as `f(a);` and `x [ 0 ];` as `x[0];`, which is the gap between an
 id and a shape that opens with `(` or `[`. The Db keeps the whitespace as part
 of the id, but the node is drawn the same: the id is not drawn where a shape
-stands, and the text of a node is drawn without the whitespace at its end (see
+stands (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
-[fixture: node-text/trailing-whitespace-dropped] [fixture:
-node-text/space-before-a-shape-dropped]
+[fixture: node-text/space-before-a-shape-dropped]
 
 A `;` between the id and the shape that the line rule of mermaid.js ignores
 stays with the whitespace before it where the rule would ignore another `;` of
@@ -327,13 +324,20 @@ break between the id and its shape, although the shape belongs to that id.
 [fixture: node-text/ignored-semicolon-before-shape-dropped] [fixture:
 node-text/ignored-semicolon-before-shape-dropped-at-end-of-text]
 
-The whitespace inside a node text stays: a node text that reaches its maximum
-width wraps and draws its runs, and whether it does depends on the font and on
-the width setting, which the formatter does not know. mermaid.js draws a long
-node text with a run otherwise than with one space.
+The whitespace inside the text of a node without a shape and at its end stays,
+with the whitespace around the directives that end it: `root` followed by three
+spaces is not changed. A node text that reaches its maximum width wraps and
+draws its runs and the whitespace at its ends, and whether it does depends on
+the font and on the width setting, which the formatter does not know, so a short
+text keeps them too. Some of the versions that count draw a long node text with
+a run otherwise than with one space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and with spaces or a tab at its end otherwise than without them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: node-text/inner-whitespace-kept] [fixture:
-node-text/long-text-run-kept]
+node-text/long-text-run-kept] [fixture: node-text/trailing-whitespace-kept]
+[fixture: node-text/directives-end-blanks-kept]
 
 A node text holds `]`, `:`, `#`, `"`, `%%`, and `:::` as characters, and a line
 that starts with a single `%` is a node text, not a comment.
@@ -402,22 +406,29 @@ A shape may stand alone, without a node text.
 
 [fixture: shapes/shape-alone]
 
-The text of a shape is printed without the spaces and tabs at its ends: `a[ x ]`
-is printed `a[x]`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives no padding inside brackets. mermaid.js keeps them in the Db and draws the
-same node. A string is a string only right after the opener, so `a[ "x" ]` has
-the text `"x"` with its quotes, and `a["x"]` and `a[x]` have the same text, and
-a string whose text is plain is printed without its quotes (see
-[Quotes](#quotes)); the padding of a text that would start with a quote once it
-is gone stays. A markdown string, a string that is not plain, and a text over
-lines stay as written (a markdown string for the reason that [Quotes](#quotes)
-gives), and a text of nothing but spaces and tabs is printed as one space, since
-every version that counts rejects an empty shape text (`a[]`) (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The text of a shape stays as written, with the spaces and tabs at its ends:
+`a[ x ]` is not changed, although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no padding
+inside brackets. mermaid.js keeps the padding in the Db and draws it once the
+text reaches its maximum width, and whether it does depends on the font and on
+the width setting, which the formatter does not know (see
+[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
+A tab at the start of the text is drawn otherwise than without it also where the
+text is short. A string is a string only right after the opener, so `a[ "x" ]`
+has the text `"x"` with its quotes, and `a["x"]` and `a[x]` have the same text,
+and a string whose text is plain is printed without its quotes (see
+[Quotes](#quotes)). A markdown string, a string that is not plain, and a text
+over lines stay as written (a markdown string for the reason that
+[Quotes](#quotes) gives). A text of nothing but spaces and tabs is printed as
+one space, since every version that counts rejects an empty shape text (`a[]`)
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count))
+and draws the same for any number of spaces and tabs (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: shapes/inner-padding-dropped] [fixture: shapes/text-and-string-forms]
-[fixture: shapes/markdown-string] [fixture:
-shapes/padding-kept-where-drawn-differently]
+[fixture: shapes/inner-padding-kept] [fixture: shapes/text-and-string-forms]
+[fixture: shapes/markdown-string] [fixture: shapes/quote-and-line-padding-kept]
+[fixture: shapes/blank-text-one-space]
 
 The whitespace after a shape is dropped.
 
@@ -717,9 +728,9 @@ gives.
 
 A comment after the header, a shape, or an icon stays on its line. A run of
 spaces and tabs before it becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 A comment that touches what precedes it stays touching.
 
@@ -784,13 +795,13 @@ mindmap
 A directive on a line of its own stands at the level of the line after it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts it there, as
 every line inside a block stands at the level of the lines around it, whatever
-it holds. A directive on the line of a node keeps whether whitespace is written
-on each side of it: where it is, one space stands there, and where it touches,
-it keeps touching. The directives that end the text of a node or of a class are
-printed with one space before each that has spaces or tabs before it, and the
-spaces and tabs after the last one are left out, whatever the spaces and tabs at
-the end of the line, unless a directive of the line holds a line break or a `;`
-(see
+it holds. A directive on a line with a shape, an icon, or a class keeps whether
+whitespace is written on each side of it: where it is, one space stands there,
+and where it touches, it keeps touching. The directives that end the text of a
+shape, of an icon, or of a class are printed with one space before each that has
+spaces or tabs before it, and the spaces and tabs after the last one are left
+out, whatever the spaces and tabs at the end of the line, unless a directive of
+the line holds a line break or a `;` (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
@@ -812,25 +823,27 @@ U+202F, U+205F, U+3000, or U+FEFF) after the last directive is left out too, and
 before the first directive it is printed as one space (`a[t]`, a no-break space,
 and `%%{x}%%` print `a[t] %%{x}%%`, and so do `::icon(fa)`, a U+2003, and
 `%%{x}%%`); a no-break space there is printed as a space because it looks like
-one and a reader cannot see that it is another character; after a bare node or
-the root text it stays, since mermaid.js draws other text without it. After a
-bare node, a class, or the root text, such a character after the last directive,
-and text after a directive, keep the line as written, the spaces after the
-directive included: `a`, `%%{x}%%`, U+3000, and two spaces are not changed, and
-neither is `a`, two spaces, `%%{x}%%`, two spaces, `%% c`, and two spaces. After
-a shape, a run before a directive becomes one space, for the same reason. A run
-before a comment after the last directive becomes one space too.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is printed
-`a[t] %%{x}%% %% c`.
+one and a reader cannot see that it is another character. After a class, such a
+character after the last directive, and text after a directive, keep the line as
+written, the spaces after the directive included: `:::c`, `%%{x}%%`, U+3000, and
+two spaces are not changed, and neither is `:::c`, two spaces, `%%{x}%%`, two
+spaces, `%% c`, and two spaces. A node without a shape, the root included, stays
+as written whole (see [Node text](#node-text)): `a`, two spaces, `%%{x}%%`, and
+two spaces are not changed, and neither is `a`, `%%{x}%%`, U+3000, and two
+spaces. After a shape, a run before a directive becomes one space, for the same
+reason. A run before a comment after the last directive becomes one space too.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is
+printed `a[t] %%{x}%% %% c`.
 
 A comment that touches the last directive stays touching. `a[t] %%{x}%%%% c` is
 not changed.
 
-[fixture: node-text/directives-end-blanks-dropped] [fixture: directives/kept]
-[fixture: directives/between-nodes] [fixture: directives/before-the-header]
-[fixture: directives/after-the-header-on-the-same-line] [fixture:
+[fixture: shapes/directives-end-blanks-dropped] [fixture:
+decorations/directives-end-blanks-dropped] [fixture: directives/kept] [fixture:
+directives/between-nodes] [fixture: directives/before-the-header] [fixture:
+directives/after-the-header-on-the-same-line] [fixture:
 directives/after-the-header-touching] [fixture: directives/after-a-shape] [test:
 U+2003 after the directive that follows a shape of a mindmap node] [test: a
 no-break space after the directive that follows an icon of a mindmap node]

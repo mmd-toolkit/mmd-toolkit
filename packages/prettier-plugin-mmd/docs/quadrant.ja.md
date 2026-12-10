@@ -121,7 +121,8 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 `;` は、書かれたままにします（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) を参照）。
 `x-axis` とその値の間は、キーワードとそのキーワードが取るものの間なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブに空白 1 つを与えます。
 その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
 行の末尾にある、規則が無視する `;` は落とします。
 [フローチャート](./flowchart.ja.md#セミコロン)と
@@ -132,7 +133,7 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 行末の、行の規則が無視する `;` を落とした後は、
 `classDef c color: #f00` のコロンはキーのコロンです。
 その前に空白を置かず、後ろに空白 1 つを置く形は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
@@ -285,7 +286,7 @@ Prettier は、キーワードとそれが取るものの間に空白 1 つを�
 `title-x` は `title -x` に、`title"T"` は `title "T"` と印字します。
 その間の空白は Db に入りません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-キーワードとテキストの間に空白 1 つを与えます。
+キーワードとテキストの間の空白とタブに空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
 `x-axisL --> R` と `x-axis L --> R` は同じ軸で、
 `quadrant-10 A` は象限 1 とテキスト `0 A` なので、`quadrant-1 0 A` と同じです。
@@ -441,7 +442,8 @@ quadrantChart
 点は `名前: [x, y]` と印字します。
 `:` は名前に接し、`[` の前は空白 1 つ、`[` の後と `]` の前に空白は置かず、
 コンマの前に空白は置かず、後ろに空白 1 つを置きます。
-角括弧とコンマは、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
+空白とタブについて、角括弧とコンマは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します。
 `:::` の後のクラス名は名前に接し、
 `:` はクラス名に接します（`A:::c1: [0.3, 0.6]`）。
@@ -552,7 +554,8 @@ Prettier がキーに続くコロンに印字する形にそろえます。
 スタイルは点のスタイルと同じに整えます。
 mermaid.js は、`classDef` の後ろの空白を除いた形を拒否します。
 名前と最初のスタイルは続く値なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が間に空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+間の空白とタブを空白 1 つにします。
 Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 空白が 2 つ以上あっても、
 対象にするどの版も同じ図を描きます（詳しくは
@@ -751,8 +754,11 @@ title の中の `;`、`#`、`%%`、引用符、キーワードは、そのテキ
 テキストの前後に空白は置きません。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 Db はどちらの連なりも保持します。
 後ろの行に書かれたテキスト、キーワードより後ろの行に書かれたコロン、
 コロンの前の空白は、1 行にして印字します。
@@ -765,6 +771,8 @@ Db はどちらの連なりも保持します。
 [fixture: titles-and-accessibility-statements/text-on-the-next-line-joined]
 [fixture: titles-and-accessibility-statements/colon-on-the-next-line-joined]
 [fixture: titles-and-accessibility-statements/text-that-looks-like-a-statement]
+[fixture: titles-and-accessibility-statements/acctitle-runs-kept]
+[test: quadrant accTitle runs beside U+2028, U+2029, and U+00A0]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
@@ -857,8 +865,12 @@ quadrantChart
 通常のキーワードと開き括弧の間には空白 1 つを置き、
 `accDescr{  }` は `accDescr {}` にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がどちらも与えます。
+ただし 1 つ目は空白とタブの内側について、2 つ目は空白、タブ、
+改行の隙間についてです。
 Prettier は、何も持たない括弧の内側に何も置かず（`x = { }` は `x = {};`）、
 ブロックを開く `{` の前に空白を 1 つ置きます（`class A{}` は `class A {}`）。
+改行や、改行しない空白、U+2028、U+2029 のようなほかの空白文字を含む内側も、
+`{}` と印字します。
 
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: quadrant Unicode and tab interiors]
@@ -1144,7 +1156,7 @@ title、アクセシビリティのテキスト、説明ブロック、文字列
 
 文の後ろのコメントは文の行に残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接するコメントは接したまま残します。
 mermaid.js は、1 文字の単位に接した `%%` を、
@@ -1368,11 +1380,12 @@ SVG は同じか、
 [空の説明ブロック](#空の説明ブロック)が定めるものです。
 アクセシビリティの文は、図に 1 つの title か説明を与えるので、
 コロンはキーのコロンです。
-点の角括弧の内側とコンマの前は空白なし、コンマの後は空白 1 つで、
-アクセシビリティの文のコロンの前は空白なし、後は空白 1 つという形を、
+空白とタブについて、点の角括弧の内側とコンマの前は空白なし、
+コンマの後は空白 1 つで、アクセシビリティの文のコロンの前は空白なし、
+後は空白 1 つという形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 説明ブロックを開く波括弧の前は空白 1 つ、空の波括弧の内側は空白なしという形も、
-同じ規則が与えます。
+同じ規則が空白とタブに与えます。
 点の `]` の後では受理されません（[行区切り文字](#行区切り文字)を参照）。
 
 [test: U+00A0 between the words of a text]
