@@ -125,7 +125,8 @@ requirement と element の `{` は、種類のキーワード、名前、クラ
 空白 1 つの後に置きます。
 フィールドは次の行から 1 行に 1 つ置き、`}` は行に単独で置きます。
 Prettier は、CSS の `a{\ncolor:red;\n}` を、
-`a {\n  color: red;\n}` と印字するので、開始波括弧の前の空白 1 つは、
+`a {\n  color: red;\n}` と印字するので、空白とタブについては、
+開始波括弧の前の空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 コメントかディレクティブを含むヘッダーは改行を残し、
 構造の続きの行をキーワードより 1 段深く置きます。
@@ -241,7 +242,7 @@ requirementDiagram
 [fixture: fields/value-after-one-space]
 
 Prettier の行末の空白とタブの扱いと、キーのコロンの間隔に従って、
-引用符のない値の両端の空白を落とす形を、
+引用符のない値の両端の空白とタブを落とす形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 1 行の値の内部の空白とタブの連なりは、引用符の有無によらず、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
@@ -373,10 +374,10 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
 両端の空白は名前に入らないので落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 requirement と element のヘッダーのキーワードと名前の間に空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字し、
-開始波括弧の前の空白も同じ規則が与えます。
+開始波括弧の前の空白とタブにも、同じ規則が空白 1 つを与えます。
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -440,7 +441,7 @@ requirementDiagram
 書かれ方によらず空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
-2 つのものの間に置く、ほかの記号の両側に空白を 1 つずつ置きます。
+2 つのものの間に置く、ほかの記号の両側の空白とタブを、空白 1 つずつにします。
 単位を離す書き方は mermaid.js の文書の形です。
 引用符のない名前は `-` の前で終わるので、空白で名前は変わりません。
 
@@ -600,7 +601,7 @@ requirementDiagram
 名前とクラスのリストでは、
 前の名前に接して後ろに空白を 1 つ置く comma を使います。
 mermaid.js が一覧を同じに読むので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与え、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブにこの形を与え、
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
 `class` の 2 つのリストは、空白 1 つで区切ります。
 
@@ -619,7 +620,7 @@ Prettier は、空白とタブが後ろに続く `x();` を `x();` と印字す�
 スタイルのプロパティのコロンはキーのコロンで、スタイルの間のコンマは、
 項目を区切るコンマです。
 その前を詰め、空でない値と次のスタイルの前に空白 1 つを置く形を、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 
 [fixture: styles-and-classes/empty-style-value]
 
@@ -639,7 +640,8 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 Mermaid は、区切る空白にかかわらずスタイルの単位をつなげて読むため、
 `stroke-dasharray: 5 5` は引き続き `stroke-dasharray:55` で、Db は変わりません。
 `fill   : navy, stroke  : black` は `fill: navy, stroke: black` にします。
-`:` で始まるスタイルも、ほかのスタイルと同じく（上のとおり規則 1 です）、
+`:` で始まるスタイルも、
+ほかのスタイルと同じく（空白とタブには上の規則 1 です）、
 `:` の前に空白を置かず、後ろに空白を 1 つ置きます。
 `style r :  red   x` は `style r : red x` と印字します。
 `:` で始まるスタイルの語の間は、
@@ -834,7 +836,7 @@ requirementDiagram
 を参照してください。
 テキストと `direction` の間は、離れて書かれていれば空白 1 つ、
 `direction` と値の間も空白 1 つにしますが、
-これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 2 つのものの間のキーワードの両側と、
 キーワードとそれが取るものの間に空白 1 つを与えるためです。
 値の `lr` は `LR` と印字します。
@@ -848,7 +850,7 @@ requirementDiagram
 
 次の行に書かれた値は、`direction` の後ろに寄せて 1 行にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-`direction` とその値の間に空白 1 つを与えます。
+`direction` とその値の間の空白とタブに、空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字します。
 
 [fixture: direction/value-on-next-line-joined]
@@ -1066,14 +1068,14 @@ requirementDiagram
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は空行の連なりを 1 つにし、
 ファイルやブロックの初めと終わりの空行を落とします。
-空白だけの行は、見出しの後、本体の中、文と文の間、コメント行の周り、
+空白とタブだけの行は、見出しの後、本体の中、文と文の間、コメント行の周り、
 テキストの末尾で、空行です。
-空白文字の種類は問わず、改ページ、垂直タブ、U+00A0、U+3000、U+2028、
-U+2029 も同じです。
-Prettier は、空白だけの行を空行として印字するので、
+Prettier は、空白とタブだけの行を空行として印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 ほかの規則が空白を書かれたまま残す所は別で、
 値やテキストのブロックの行などがそうです。
+改ページ、垂直タブ、U+00A0、U+3000、U+2028、U+2029 だけの行も、
+同じ所で空行です。
 
 [fixture: blank-lines/collapsed] [fixture: blank-lines/between-fields-collapsed]
 [fixture: blank-lines/header-and-end-of-text-dropped]
@@ -1167,16 +1169,17 @@ requirement と element の本体の行では本体の項目です。
 [fixture: empty-description-blocks/in-body-alone]
 
 内側が空白だけなら、タブ、改行、Unicode の空白を含めて `{}` と印字します。
-Prettier が `x = { }` を `x = {}`
-と印字するのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 囲む空白を要する本文がないためです。
+空白とタブの内側については、
+Prettier が `x = { }` を `x = {}` と印字するのと同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 すでに空の内側は空のままです。
 キーワードと開始括弧の間には空白を 1 つ置き、
 `accDescr{  }` は `accDescr {}` にします。
 Prettier は、
 ブロックを開く `{` の前に空白を 1 つ置いて印字する（`class A{}` を `class A {}`
-と印字する）ので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの空白を与えます。
+と印字する）ので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブにこの空白を与えます。
 
 [fixture: empty-description-blocks/empty-whitespace-interiors]
 [test: requirement Unicode and tab interiors]
@@ -1277,8 +1280,8 @@ Prettier も、行コメントの後ろのものを次の行に印字します�
 `accTitle %% c : T`、`accTitle %% c` の次の行に `: T`、
 `accTitle: %% c` の次の行に `T` を置いた形は拒否されます。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が `accTitle: text`
-の形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+`accTitle: text` の形を与えます。
 コロンの前に空白を置かず、後ろに空白を 1 つ置き、
 コロンやテキストが後の行に書かれていても同じです。
 ただし、コロンの前かテキストの前にコメント行があるときは、
@@ -1654,14 +1657,14 @@ requirementDiagram
 空の説明ブロックの波括弧がそうです。
 接したままにするのは flowchart
 と同じです（[トークンの間の空白](./flowchart.ja.md#トークンの間の空白)を参照）。
-取るものの前に置くキーワードの後の空白 1 つは、
+取るものの前に置くキーワードの後の空白とタブに与える空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は `return  x;` を `return x;` と印字し、
 `style  r` は `style r` と印字します。
 説明ブロックの開始波括弧の前には空白 1 つを置き、
 空の波括弧の中には空白を置きません。
 `accDescr {}` と印字するこの形を、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 
 [fixture: whitespace-between-tokens/collapsed]
 [fixture: whitespace-between-tokens/touching-kept]
@@ -1790,7 +1793,7 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 文字列の名前かクラスの後ろのコメントは、その行に残します。
 空白が書かれていれば空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 前のテキストに接するコメントは接したままです。
 
@@ -2225,7 +2228,7 @@ mermaid.js がそのテキストを拒否するからです。
 その行のディレクティブとコメントは、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
-この空白 1 つは、[コメント](#コメント)と同じく、
+空白かタブが書かれていたときの空白 1 つは、[コメント](#コメント)と同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 閉じていないディレクティブがあるときは、行を書かれたまま残します。
 
@@ -2247,7 +2250,7 @@ U+00A0 と U+FEFF は、字句解析器にとって単位の間の空白であ�
 名前や値の文字でもあります。
 字句解析器が単位の間の空白を読む所には空白 1 つを置き、
 名前や値の中のものはテキストの文字なので残します。
-本体の開始波括弧の前の空白は、
+本体の開始波括弧の前の空白は、空白かタブが書かれていれば、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 例は文字列で書かれていて、`\u00a0` は U+00A0、`\ufeff` は U+FEFF です。
 
