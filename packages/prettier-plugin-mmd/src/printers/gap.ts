@@ -53,6 +53,12 @@ export interface ItemRun {
   readonly doc: Doc
   /** Whether the source had whitespace or a `;` before the first item. */
   readonly spaceBefore: boolean
+  /**
+   * Whether the first printed item is a `;` that the line rule ignores (see
+   * `printInlineGap`, which prints no space before it where the statement
+   * before it owns the whitespace that stands there).
+   */
+  readonly startsWithIgnoredSemicolon: boolean
   /** Whether the source had whitespace or a `;` after the last item. */
   readonly spaceAfter: boolean
   /** Whether the source had whitespace between two of the printed items. */
@@ -751,6 +757,8 @@ function toRun(
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
     doc,
     spaceBefore,
+    startsWithIgnoredSemicolon:
+      (firstPrinted as Part).item.type === "IgnoredSemicolon",
     spaceAfter: spaceAfter || spacePending,
     spaceWithin,
     separators,

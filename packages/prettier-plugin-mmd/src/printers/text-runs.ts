@@ -187,7 +187,7 @@ export function collapsedRunsAtom(
   } = {},
 ): Atom {
   const textEnd = findTextEnd(source, atom.start, atom.end)
-  if (textEnd < atom.end)
+  if (textEnd.end < atom.end)
     return collapsedTextOfAtom(source, atom, textEnd, options)
   const text = writtenWithRespellings(source, atom.start, atom.end)
   if (collapseRuns(text) === " ") {
@@ -216,7 +216,7 @@ export function collapsedRunsAtom(
 function collapsedTextOfAtom(
   source: Source,
   atom: Atom,
-  textEnd: number,
+  { end: textEnd }: ReturnType<typeof findTextEnd>,
   options: { readonly printsBlankAsOne?: boolean; readonly label?: boolean },
 ): Atom {
   const text = source.text.slice(atom.start, textEnd)
@@ -236,14 +236,10 @@ function collapsedTextOfAtom(
   )
     return atom
   const edits = atom.edits ?? []
-  const collapses = collapseRunEdits(source, atom.start, atom.end).filter(
-    (collapse) =>
-      !edits.some(
-        (edit) =>
-          edit.range[0] < collapse.range[1] &&
-          collapse.range[0] < edit.range[1],
-      ),
-  )
+  const collapses = editsBesides(edits, [
+    ...ignoredSemicolonEdits(source, atom.start, atom.end),
+    ...collapseRunEdits(source, atom.start, atom.end),
+  ])
   if (collapses.length === 0) return atom
   const all = [...edits, ...collapses].sort((a, b) => a.range[0] - b.range[0])
   return {
@@ -254,27 +250,155 @@ function collapsedTextOfAtom(
 }
 
 /**
- * Where the text at `[start, end)` ends: at the `;` that the line rule ignores,
- * where only spaces, tabs, and directives stand after it. What stands from the
- * `;` on is no part of the text, which mermaid.js reads without it, and no run
- * of the text reaches it (docs/compatibility.md, Runs of whitespace in a text
- * that are drawn the same). Where no such `;` stands, the text ends at `end`.
+ * Where the text at `[start, end)` ends, and what stands between its end and
+ * the `;` that the line rule ignores and that ends it. The `;` ends the text
+ * where only spaces, tabs, and directives stand after it: mermaid.js reads the
+ * text without it, and no run of the text reaches it (docs/compatibility.md,
+ * Runs of whitespace in a text that are drawn the same). The text then ends at
+ * its last character that is no space or tab, and the spaces and tabs between
+ * that character and the `;` are left out, whatever stands after the `;`, as
+ * they are where nothing does (docs/compatibility.md, Lines that hold a `;`).
+ * This is the one place that decides it.
+ *
+ * `semicolon` is the offset of that `;` and `blanks` the spaces and tabs before
+ * it that are left out, none where the `;` touches the text or where nothing
+ * but spaces and tabs stands before it. Where no such `;` ends the text, the
+ * text ends at `end`, and `semicolon` and `blanks` are null.
  */
 export function findTextEnd(
   source: Source,
   start: number,
   end: number,
-): number {
+): {
+  readonly end: number
+  readonly semicolon: number | null
+  readonly blanks: Range | null
+} {
   let position = end
   for (;;) {
     while (position > start && isSpaceOrTab(source.text[position - 1]))
       position--
-    if (position > start && source.ignoredSemicolons.has(position - 1))
-      return position - 1
+    if (position > start && source.ignoredSemicolons.has(position - 1)) {
+      const semicolon = position - 1
+      let textEnd = semicolon
+      while (textEnd > start && isSpaceOrTab(source.text[textEnd - 1]))
+        textEnd--
+      return textEnd === start || textEnd === semicolon
+        ? { end: semicolon, semicolon, blanks: null }
+        : { end: textEnd, semicolon, blanks: [textEnd, semicolon] }
+    }
     const directive = findDirectiveEndingAt(source, position)
-    if (directive === undefined || directive.range[0] < start) return end
+    if (directive === undefined || directive.range[0] < start)
+      return { end, semicolon: null, blanks: null }
     position = directive.range[0]
   }
+}
+
+/**
+ * Whether the statement is a `title`, an `accTitle:`, or an `accDescr:` line: a
+ * keyword and a text that runs to the end of its line, which the formatter
+ * trims at its end (see `findTextEnd`). A unit that a diagram printer makes of
+ * several statements has no type and is none.
+ */
+export function isTextLine(statement: { readonly type?: string }): boolean {
+  return (
+    statement.type?.endsWith("TitleStatement") === true ||
+    statement.type?.endsWith("AccDescrStatement") === true
+  )
+}
+
+/**
+ * The edits of `added` that reach no range that an edit of `edits` replaces.
+ */
+export function editsBesides(
+  edits: readonly TextEdit[],
+  added: readonly TextEdit[],
+): TextEdit[] {
+  return added.filter(
+    (edit) =>
+      !edits.some(
+        (other) =>
+          other.range[0] < edit.range[1] && edit.range[0] < other.range[1],
+      ),
+  )
+}
+
+/**
+ * The edit that leaves out the spaces and tabs between the text at
+ * `[start, end)` and the `;` that the line rule ignores and that ends it (see
+ * `findTextEnd`): none where no such `;` ends the text or no blanks stand
+ * before it. A layout whose text keeps its runs, as the `accTitle` of the
+ * diagram types does, uses it for these blanks alone.
+ */
+export function blanksBeforeIgnoredSemicolonEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const { blanks } = findTextEnd(source, start, end)
+  return blanks === null ? [] : [{ range: blanks, replacement: "" }]
+}
+
+/**
+ * The edits that print the blanks around the `;` that the line rule ignores and
+ * that ends the text at `[start, end)` (see `findTextEnd`) as they are printed
+ * where nothing but that `;` follows the text: the spaces and tabs before it
+ * are left out, and what stands after it, up to `end`, is printed as
+ * `semicolonTailEdits` says. None where no such `;` ends the text. A layout
+ * whose text keeps its runs uses them for what stands outside the text.
+ */
+export function ignoredSemicolonEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const { semicolon, blanks } = findTextEnd(source, start, end)
+  return [
+    ...(blanks === null ? [] : [{ range: blanks, replacement: "" }]),
+    ...(semicolon === null ? [] : semicolonTailEdits(source, semicolon, end)),
+  ]
+}
+
+/**
+ * The edits that print what stands from the `;` at `semicolon` that ends a
+ * text (see `findTextEnd`) to `end` as it is printed where nothing but that
+ * `;` follows the text: a run of spaces and tabs before a directive is one
+ * space, and the run at the end of the range is left out where the line ends
+ * there and is one space where a directive or a comment starts there. A
+ * character of another kind that follows the range, such as a U+2028 or a
+ * U+2029 that is part of the text, leaves the run as written.
+ */
+function semicolonTailEdits(
+  source: Source,
+  semicolon: number,
+  end: number,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  let position = semicolon + 1
+  while (position < end) {
+    let blanksEnd = position
+    while (blanksEnd < end && isSpaceOrTab(source.text[blanksEnd])) blanksEnd++
+    if (blanksEnd === end) {
+      const next = source.text[end]
+      const replacement =
+        next === undefined || next === "\n" || next === "\r"
+          ? ""
+          : source.text.startsWith("%%", end)
+            ? " "
+            : null
+      if (replacement !== null && blanksEnd > position)
+        edits.push({ range: [position, blanksEnd], replacement })
+      break
+    }
+    if (blanksEnd > position)
+      edits.push({ range: [position, blanksEnd], replacement: " " })
+    const directive = findTriviaBetween(source, blanksEnd, blanksEnd + 1).find(
+      (item) => item.type === "Directive" && item.range[0] === blanksEnd,
+    )
+    if (directive === undefined) break
+    position = directive.range[1]
+  }
+  return edits
 }
 
 /**
@@ -290,7 +414,7 @@ export function staysAsWritten(
   start: number,
   end: number,
 ): boolean {
-  const textEnd = findTextEnd(source, start, end)
+  const textEnd = findTextEnd(source, start, end).end
   const text = source.text.slice(start, textEnd)
   return (
     text.includes("<") ||
@@ -319,7 +443,7 @@ export function collapseRunEdits(
   end: number,
 ): TextEdit[] {
   if (staysAsWritten(source, start, end)) return []
-  const textEnd = findTextEnd(source, start, end)
+  const textEnd = findTextEnd(source, start, end).end
   const edits: TextEdit[] = []
   let position = start
   while (position < textEnd) {

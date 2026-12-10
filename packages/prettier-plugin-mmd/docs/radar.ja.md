@@ -3138,10 +3138,15 @@ radar-beta
 [fixture: multi-line-statements/protected-semicolon-written-indentation]
 
 行の規則が働くとき（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）、
-題かアクセシビリティの行が `;` を 1 つだけ持ってその `;` で終わり、
-ディレクティブ、コメント、U+2028、U+2029 がなければ、
-通常の規則で印字します（`;` の後ろに空白とタブがあっても同じです。
+題かアクセシビリティの行が `;` を 1 つだけ持ってその `;` で終わり、U+2028、
+U+2029 がなければ、通常の規則で印字します（`;` の後ろに空白とタブ、
+ディレクティブ、コメントがあっても同じです。
 `title a   b   style:#x;` は `title a b style:#x;` になります）。
+`title a   b   style:#x;  %% c` は `title a b style:#x; %% c` と印字します。
+題の中の連なりを空白 1 つにし、コメントの前の隙間も空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにするためです。
+Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before it, of a radar chart]
 [test: a run inside the stretch of the line rule, nothing after the `;` in a title, spaces at the end, of a radar chart]
@@ -3151,6 +3156,13 @@ radar-beta
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of a radar chart]
 [test: a tab after the `;` that the line rule ignores in a title, runs before it, of a radar chart]
 [test: a classDef trigger with nothing after the `;` in a title, runs before it, of a radar chart]
+[test: a comment after the `;` that the line rule ignores in a title, of a radar chart]
+[test: spaces before and after a semicolon that the line rule ignores, a comment after them, in a title of a radar chart]
+[test: a title of two words, a semicolon that the line rule ignores, spaces and a directive after it, spaces at the end of the line, of a radar chart]
+[test: spaces before a semicolon that the line rule ignores, a directive touching it, in a title of a radar chart]
+[test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in a title of a radar chart]
+[test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of a radar chart]
+[test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of a radar chart]
 
 保護された見出しと最初の文の群はまとめて残します。
 style・classDef の選択、2 回の除去、大小文字・コロン・ハッシュ記号の非該当形、

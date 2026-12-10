@@ -1303,8 +1303,12 @@ in the text, and stay where one does: `accDescr: A;  b  %%{z}%%  ` is printed
 `accDescr: A; b %%{z}%%`. A directive that a space or a tab separates from the
 last of them stays as written, and only the gap before the last is printed as
 one space: `accTitle: A;b  %%{x}%%  %%{z}%%  ` is printed
-`accTitle: A;b  %%{x}%% %%{z}%%`. Directives that precede the text change one
-thing only: the runs of an `accDescr:` text, which are printed as one space,
+`accTitle: A;b  %%{x}%% %%{z}%%`. After a `;` that the line rule ignores and
+that ends the text, the gaps before and between the directives are printed as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
+written: `accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` is printed
+`accTitle: a style:#x; %%{x}%% %%{z}%%`. Directives that precede the text change
+one thing only: the runs of an `accDescr:` text, which are printed as one space,
 stay. `accDescr: A  b  %%{z}%%  ` is printed `accDescr: A b %%{z}%%`, and
 `accDescr: %%{x}%% A  b  %%{z}%%  ` is printed `accDescr: %%{x}%% A  b %%{z}%%`.
 The gap before the last directive is printed as one space either way:
@@ -1330,6 +1334,8 @@ direction-and-accessibility/accdescr-directive-after-semicolon-run-text-end-blan
 direction-and-accessibility/acctitle-directive-after-inner-directive-text-end-blanks-dropped]
 [fixture:
 direction-and-accessibility/acctitle-directives-after-semicolon-text-last-gap-printed]
+[fixture:
+statements-and-semicolons/acc-title-ignored-semicolon-then-two-directives]
 [fixture:
 direction-and-accessibility/acctitle-directive-before-text-directive-lines-end-blanks-dropped]
 [test: usecase accTitle: U+2028 in the text before the last directive] [test:

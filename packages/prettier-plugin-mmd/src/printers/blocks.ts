@@ -48,6 +48,7 @@ import {
   isWhitespace,
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
+import { isTextLine } from "./text-runs.ts"
 
 const { indent } = builders
 const { replaceEndOfLine } = utils
@@ -1093,6 +1094,9 @@ export function printBlock<Statement extends Positioned>(
               atLineStart: false,
               atLineEnd: true,
               printedLineStart: startOfSplitClosing(position, last),
+              followsTextLine:
+                last !== undefined &&
+                isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last),
             },
             keptInlineGapEnd,
             undefined,
@@ -1518,6 +1522,12 @@ interface InlinePlace {
    * part decide whether the line keeps its `;`.
    */
   readonly printedLineStart?: number
+  /**
+   * Whether the statement before the gap is a `title`, `accTitle:`, or
+   * `accDescr:` line, which ends with a text (see `isTextLine`): the gap holds
+   * what stands after that text.
+   */
+  readonly followsTextLine?: boolean
 }
 
 /**
@@ -1583,8 +1593,14 @@ export function printInlineGap(
   // `printAbsentItems`).
   const absent = printAbsentItems(source, start, end, run, ordinaryRule, place)
   if (absent !== null) return absent
+  // The spaces and tabs between the text of a title or accessibility line and
+  // a `;` that the line rule ignores are not printed: the `;` stands against
+  // the text, as it does where nothing follows it (docs/compatibility.md,
+  // Lines that hold a `;`).
+  const standsAgainstText =
+    place.followsTextLine === true && run.startsWithIgnoredSemicolon
   return [
-    run.spaceBefore && !place.atLineStart ? " " : "",
+    run.spaceBefore && !place.atLineStart && !standsAgainstText ? " " : "",
     run.doc,
     run.spaceAfter && !place.atLineEnd ? " " : "",
   ]

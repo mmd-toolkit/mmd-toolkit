@@ -3941,9 +3941,15 @@ multi-line-statements/protected-semicolon-written-indentation]
 
 Where the line rule applies (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), a title or an
-accessibility line that holds one `;`, which ends it (spaces and tabs may follow
-it), and no directive, comment, U+2028, or U+2029 is printed under the ordinary
-rules (`title a   b   style:#x;` is printed `title a b style:#x;`).
+accessibility line that holds one `;`, which ends it, and no U+2028 or U+2029 is
+printed under the ordinary rules, whether spaces and tabs, a directive, or a
+comment follow the `;` (`title a   b   style:#x;` is printed
+`title a b style:#x;`). In `title a   b   style:#x;  %% c`, the gap before the
+comment is printed as one space, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment after something on its line, as Prettier prints
+`x = 1;   // c` as `x = 1; // c`: the line is printed
+`title a b style:#x; %% c`.
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before
 it, of a radar chart] [test: a run inside the stretch of the line rule, nothing
@@ -3956,7 +3962,18 @@ title, nothing after the `;` that the line rule ignores, of a radar chart]
 `;` that the line rule ignores, of a radar chart] [test: a tab after the `;`
 that the line rule ignores in a title, runs before it, of a radar chart] [test:
 a classDef trigger with nothing after the `;` in a title, runs before it, of a
-radar chart]
+radar chart] [test: a comment after the `;` that the line rule ignores in a
+title, of a radar chart] [test: spaces before and after a semicolon that the
+line rule ignores, a comment after them, in a title of a radar chart] [test: a
+title of two words, a semicolon that the line rule ignores, spaces and a
+directive after it, spaces at the end of the line, of a radar chart] [test:
+spaces before a semicolon that the line rule ignores, a directive touching it,
+in a title of a radar chart] [test: spaces before and after a semicolon that the
+line rule ignores, a directive and spaces after them, in a title of a radar
+chart] [test: spaces before and after a semicolon that the line rule ignores, a
+directive and spaces after them, in an accTitle line of a radar chart] [test:
+spaces before and after a semicolon that the line rule ignores, a directive and
+spaces after them, in an accDescr line of a radar chart]
 
 Protected header/first-statement groups remain together. Preserve style/classDef
 selection, both removal passes, case/colon/hash nontriggers, Unicode segment

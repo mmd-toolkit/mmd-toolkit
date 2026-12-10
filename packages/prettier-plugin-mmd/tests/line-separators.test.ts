@@ -12229,6 +12229,41 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title style:#red; %%{x}%%",
   ],
   [
+    "a title of two words, a semicolon, spaces and a directive after it, spaces at the end of the line, of an architecture diagram",
+    "title T  U;  %%{x}%%  ",
+    "title T U; %%{x}%%",
+  ],
+  [
+    "a title of two words, a semicolon that the line rule ignores, spaces and a directive after it, spaces at the end of the line, of an architecture diagram",
+    "title a   b style:#red;  %%{x}%%  ",
+    "title a b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before a semicolon that the line rule ignores, a directive touching it, in a title of an architecture diagram",
+    "title a   b style:#red  ;%%{x}%%",
+    "title a b style:#red;%%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in a title of an architecture diagram",
+    "title a   b style:#red  ;  %%{x}%%  ",
+    "title a b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a comment after them, in a title of an architecture diagram",
+    "title a   b style:#red  ;  %% c",
+    "title a b style:#red; %% c",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of an architecture diagram",
+    "accTitle: a   b style:#red  ;  %%{x}%%  ",
+    "accTitle: a   b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of an architecture diagram",
+    "accDescr: a   b style:#red  ;  %%{x}%%  ",
+    "accDescr: a b style:#red; %%{x}%%",
+  ],
+  [
     "a semicolon before the directive of a title of an architecture diagram, a space and a comment after it",
     "title T;  %%{x}%%  %% c",
     "title T; %%{x}%% %% c",
@@ -21394,6 +21429,41 @@ const radarDirectiveEndExamples: readonly (readonly [
     "a semicolon that the line rule ignores before the directive of a title of a radar chart, spaces after it",
     "title style:#red;  %%{x}%%  ",
     "title style:#red; %%{x}%%",
+  ],
+  [
+    "a title of two words, a semicolon, spaces and a directive after it, spaces at the end of the line, of a radar chart",
+    "title T  U;  %%{x}%%  ",
+    "title T U; %%{x}%%",
+  ],
+  [
+    "a title of two words, a semicolon that the line rule ignores, spaces and a directive after it, spaces at the end of the line, of a radar chart",
+    "title a   b style:#red;  %%{x}%%  ",
+    "title a b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before a semicolon that the line rule ignores, a directive touching it, in a title of a radar chart",
+    "title a   b style:#red  ;%%{x}%%",
+    "title a b style:#red;%%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in a title of a radar chart",
+    "title a   b style:#red  ;  %%{x}%%  ",
+    "title a b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a comment after them, in a title of a radar chart",
+    "title a   b style:#red  ;  %% c",
+    "title a b style:#red; %% c",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of a radar chart",
+    "accTitle: a   b style:#red  ;  %%{x}%%  ",
+    "accTitle: a   b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of a radar chart",
+    "accDescr: a   b style:#red  ;  %%{x}%%  ",
+    "accDescr: a b style:#red; %%{x}%%",
   ],
   [
     "a semicolon before the directive of a title of a radar chart, a space and a comment after it",

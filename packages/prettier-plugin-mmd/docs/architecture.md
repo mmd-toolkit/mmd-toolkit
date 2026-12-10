@@ -4476,8 +4476,9 @@ semicolons/no-stretch-formatted] [fixture: semicolons/crossing-comment]
 
 A title or an accessibility line to which the line rule applies
 ([Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)) is printed by
-the ordinary rules where it holds one `;`, which ends it (spaces and tabs may
-follow it), and no directive, comment, U+2028, or U+2029
+the ordinary rules where it holds one `;`, which ends it, and no U+2028 or
+U+2029. What follows the `;` on its line, spaces and tabs, a directive, or a
+comment, does not change how the text before it is printed
 (`title a   b   style:#x;` is printed `title a b style:#x;`).
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before
@@ -4492,15 +4493,27 @@ the colon of an accTitle line, nothing after the `;` that the line rule ignores,
 of an architecture diagram] [test: a tab after the `;` that the line rule
 ignores in a title, runs before it, of an architecture diagram] [test: a
 classDef trigger with nothing after the `;` in a title, runs before it, of an
-architecture diagram]
+architecture diagram] [test: a title of two words, a semicolon that the line
+rule ignores, spaces and a directive after it, spaces at the end of the line, of
+an architecture diagram] [test: spaces before a semicolon that the line rule
+ignores, a directive touching it, in a title of an architecture diagram] [test:
+spaces before and after a semicolon that the line rule ignores, a directive and
+spaces after them, in a title of an architecture diagram] [test: spaces before
+and after a semicolon that the line rule ignores, a directive and spaces after
+them, in an accTitle line of an architecture diagram] [test: spaces before and
+after a semicolon that the line rule ignores, a directive and spaces after them,
+in an accDescr line of an architecture diagram]
 
-In `title a   b   style:#x;  %% c`, the gap before the comment is printed as one
-space, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space for spaces and tabs before a comment after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`.
+In `title a   b   style:#x;  %% c`, the run in the title is one space too, and
+the gap before the comment is printed as one space, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment after something on its line, as Prettier prints
+`x = 1;   // c` as `x = 1; // c`: the line is printed
+`title a b style:#x; %% c`.
 
 [test: a comment after the `;` that the line rule ignores in a title, of an
-architecture diagram]
+architecture diagram] [test: spaces before and after a semicolon that the line
+rule ignores, a comment after them, in a title of an architecture diagram]
 
 Protected header/first-statement groups stay together. Keep selected semicolons,
 both passes, style/classDef triggers, nontriggers and entities: deleting a

@@ -11,7 +11,7 @@ import {
   replaceInAtoms,
 } from "./layout.ts"
 import { styleRunEdits } from "./style-text.ts"
-import { collapseRunEdits, staysAsWritten } from "./text-runs.ts"
+import { collapseRunEdits, findTextEnd, staysAsWritten } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
   isInsideStyleRuleStretch,
@@ -701,17 +701,12 @@ function collapsesBeforeEnd(runs: TextRuns, skipsDirective: boolean): boolean {
  * one space or as the runs of that text: as one space whatever the text holds
  * (`"oneSpace"`), or as one space where the text collapses and as written where
  * it stays as written (`"likeRuns"`; see `staysAsWritten`). Without it, such a
- * text stays as written. `endsAtIgnoredSemicolon` tells that the layout leaves
- * out the spaces and tabs at the end of the text, so that a `;` that the line
- * rule ignores and that touches the place ends the text, and the spaces and
- * tabs before it are left out, as they are where no blank follows the place
- * and the text ends before that `;` (an ishikawa literal).
+ * text stays as written.
  */
 export interface LineEndRules {
   readonly isBlank?: (character: string) => boolean
   readonly runs: Extract<TextRuns, "kept" | "collapsedWithoutLeadingDirectives">
   readonly gapBeforePlace?: "oneSpace" | "likeRuns"
-  readonly endsAtIgnoredSemicolon?: boolean
 }
 
 /**
@@ -743,12 +738,7 @@ export interface LineEndRules {
 export function collectLineEndEdits(
   source: Source,
   [from, to]: Range,
-  {
-    isBlank = isSpaceOrTab,
-    runs,
-    gapBeforePlace,
-    endsAtIgnoredSemicolon = false,
-  }: LineEndRules,
+  { isBlank = isSpaceOrTab, runs, gapBeforePlace }: LineEndRules,
   editsEnd: number = to,
 ): TextEdit[] | null {
   const { start, skipsDirective } = findTextStart(source, [from, to], isBlank)
@@ -767,7 +757,6 @@ export function collectLineEndEdits(
       source,
       [start, editsEnd],
       collapsesBeforeEnd(runs, skipsDirective),
-      endsAtIgnoredSemicolon,
     )
   return null
 }
@@ -882,7 +871,6 @@ function collectPlaceEdits(
   source: Source,
   range: Range,
   collapsesRuns: boolean,
-  endsAtIgnoredSemicolon: boolean,
 ): TextEdit[] {
   const [from, to] = range
   const { placeStart, afterPlace, headEnd } = findPlace(source, range)
@@ -890,20 +878,9 @@ function collectPlaceEdits(
   if (afterPlace < to) edits.push({ range: [afterPlace, to], replacement: "" })
   if (headEnd < placeStart)
     edits.push({ range: [headEnd, placeStart], replacement: " " })
-  let textEnd = headEnd
-  if (
-    endsAtIgnoredSemicolon &&
-    headEnd === placeStart &&
-    headEnd > from &&
-    source.ignoredSemicolons.has(headEnd - 1)
-  ) {
-    const semicolon = headEnd - 1
-    textEnd = semicolon
-    while (textEnd > from && isSpaceOrTab(source.text[textEnd - 1])) textEnd--
-    if (textEnd < semicolon)
-      edits.push({ range: [textEnd, semicolon], replacement: "" })
-  }
-  if (collapsesRuns) appendItems(edits, collapseRunEdits(source, from, textEnd))
+  const { blanks } = findTextEnd(source, from, headEnd)
+  if (blanks !== null) edits.push({ range: blanks, replacement: "" })
+  if (collapsesRuns) appendItems(edits, collapseRunEdits(source, from, headEnd))
   return edits
 }
 
@@ -1108,22 +1085,11 @@ export function collectTextEndEdits(
     position = directive.range[0]
     afterLastDirective = false
   }
-  // A `;` that the line rule ignores and that touches the first directive of the
-  // end stays against the text, as it does where whitespace follows the last
-  // directive and the `;` is not inside the statement.
-  if (
-    position !== to &&
-    headEnd > offset &&
-    source.ignoredSemicolons.has(headEnd - 1)
-  ) {
-    const semicolon = headEnd - 1
-    if (headEnd === position) {
-      let before = semicolon
-      while (before > offset && isSpaceOrTab(source.text[before - 1])) before--
-      if (before < semicolon)
-        edits.push({ range: [before, semicolon], replacement: "" })
-      headEnd = before
-    } else headEnd = semicolon
+  // A `;` that the line rule ignores ends the text, and the blanks before it are
+  // left out, whatever stands after it (see `findTextEnd`).
+  if (position !== to && headEnd > offset) {
+    const { blanks } = findTextEnd(source, offset, headEnd)
+    if (blanks !== null) edits.push({ range: blanks, replacement: "" })
   }
   // A text that directives end holds them, so the collapse of the runs in the
   // texts does not reach it; the runs before them are the same as when the

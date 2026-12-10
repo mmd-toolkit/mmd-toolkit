@@ -3424,8 +3424,10 @@ architecture-beta
 [fixture: semicolons/crossing-comment]
 
 行の規則が働く題かアクセシビリティの行は、
-`;` を 1 つだけ持ってその `;` で終わり（後ろに空白とタブがあってもよい）、
-ディレクティブ、コメント、U+2028、U+2029 がないとき、通常の規則で印字します。
+`;` を 1 つだけ持ってその `;` で終わり、U+2028、U+2029 がないとき、
+通常の規則で印字します。
+同じ行で `;` の後ろにある空白とタブ、ディレクティブ、コメントは、
+その前のテキストの印字を変えません。
 行の規則は[`;` を含む行](./compatibility.ja.md#-を含む行)にあります。
 `title a   b   style:#x;` は `title a b style:#x;` になります。
 
@@ -3437,13 +3439,20 @@ architecture-beta
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of an architecture diagram]
 [test: a tab after the `;` that the line rule ignores in a title, runs before it, of an architecture diagram]
 [test: a classDef trigger with nothing after the `;` in a title, runs before it, of an architecture diagram]
+[test: a title of two words, a semicolon that the line rule ignores, spaces and a directive after it, spaces at the end of the line, of an architecture diagram]
+[test: spaces before a semicolon that the line rule ignores, a directive touching it, in a title of an architecture diagram]
+[test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in a title of an architecture diagram]
+[test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of an architecture diagram]
+[test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of an architecture diagram]
 
-`title a   b   style:#x;  %% c` のコメントの前の隙間は空白 1 つで印字します。
+`title a   b   style:#x;  %% c` は `title a b style:#x; %% c` と印字します。
+題の中の連なりも空白 1 つにし、コメントの前の隙間も空白 1 つで印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにするためです。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [test: a comment after the `;` that the line rule ignores in a title, of an architecture diagram]
+[test: spaces before and after a semicolon that the line rule ignores, a comment after them, in a title of an architecture diagram]
 
 保護された見出し・最初の文は一緒に保ちます。
 選択されたセミコロン、2 回の走査、style・classDef の条件を満たす語、

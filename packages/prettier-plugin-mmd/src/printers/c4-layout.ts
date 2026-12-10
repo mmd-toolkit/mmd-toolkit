@@ -416,9 +416,11 @@ function splitC4EmptyEntryTokens(
 export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   const [start, end] = statement.range
   if (statement.type === "C4AccDescrBlockStatement") {
-    // A block over several lines that holds a `;` stays as written; one on a
-    // line is formatted like the block of any other diagram type, with its
-    // `;` where the line rule reads it (docs/c4.md, Description blocks).
+    // A block over several lines that holds a `;` stays as written (fixture
+    // c4/description-blocks/multiline-semicolon-text); one on a line is
+    // formatted like the block of any other diagram type, with its `;` where
+    // the line rule reads it (docs/compatibility.md, A description block on one
+    // line).
     const block = source.text.slice(start, end)
     if (
       block.includes(";") &&

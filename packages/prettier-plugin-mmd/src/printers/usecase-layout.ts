@@ -46,6 +46,7 @@ import {
   trimmedTextEnd,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
+import { editsBesides, ignoredSemicolonEdits } from "./text-runs.ts"
 
 /** Value leaves; accessibility/stereotype padding has its own layout rules. */
 export const usecaseValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -493,7 +494,18 @@ function layoutUsecaseAccessibility(
           : "kept",
       gapBeforePlace: "oneSpace",
     })
-    if (lineEnd !== null) replaceInAtoms(source, atoms, lineEnd)
+    // The runs inside an `accTitle` stay; what stands around a `;` that the
+    // line rule ignores and that ends it is printed as in the other texts
+    // (docs/compatibility.md, Lines that hold a `;`).
+    if (statement.type === "UsecaseAccTitleStatement")
+      replaceInAtoms(source, atoms, [
+        ...(lineEnd ?? []),
+        ...editsBesides(
+          lineEnd ?? [],
+          ignoredSemicolonEdits(source, valueRange[0], valueRange[1]),
+        ),
+      ])
+    else if (lineEnd !== null) replaceInAtoms(source, atoms, lineEnd)
   }
   return {
     atoms: protectSemicolonPrefixes(source, start, end, atoms),

@@ -67,26 +67,34 @@ export const textSlots: TextSlots = {
   BlockClassStatement: ["cssClass"],
   BlockShape: ["label"],
   // architecture
+  ArchitectureAccDescrBlockStatement: ["value"],
   ArchitectureGroupStatement: ["title"],
   ArchitectureServiceStatement: ["icon", "title"],
   // ishikawa
   IshikawaNode: ["text"],
   // packet
+  PacketAccDescrBlockStatement: ["value"],
   PacketSingleBlockStatement: ["label"],
   // pie
   PieAccDescrBlockStatement: ["value"],
   // gitgraph
   GitgraphAccDescrBlockStatement: ["value"],
   // radar
+  RadarAccDescrBlockStatement: ["value"],
   RadarAxis: ["label"],
   RadarCurve: ["label"],
   // railroad
   RailroadExpressionMember: ["expression"],
   RailroadRule: ["definition"],
   RailroadTerminalCall: ["value"],
+  // info
+  InfoAccDescrBlockStatement: ["value"],
   // treemap
+  TreemapAccDescrBlockStatement: ["value"],
   TreemapLeaf: ["name"],
   TreemapSection: ["name"],
+  // treeview
+  TreeviewAccDescrBlockStatement: ["value"],
   // wardley
   WardleyAccDescrBlockStatement: ["value"],
   WardleyArrow: ["label"],

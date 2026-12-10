@@ -276,6 +276,16 @@ Contents:
   padding inside the quotes stays.
 - A sentence of one language that says "a long text" where its pair says "a text
   long enough to wrap".
+- "Whitespace after the `;` is not printed", beside the example of the same
+  paragraph in which the whitespace between the `;` and a directive is printed
+  as one space (`a b style:#x; %%{x}%%`). A general clause that its own example
+  contradicts; the sentence states what stands at each place: the whitespace up
+  to the end of the line, and the whitespace before a directive or a comment.
+- A comment in the code that cites a section of the rules documents for a
+  behavior the section does not state ("docs/c4.md, Description blocks" for a
+  block over several lines that holds a `;`, which stays as written); the
+  citation names a section that holds the sentence, or the fixture that records
+  the behavior.
 
 ## 3. How a sentence is backed
 
@@ -504,6 +514,17 @@ Contents:
   fixture for a treemap row, a fixture with another statement beside the
   difference), and a "Needed by" cell that names versions the two forms of the
   row do not draw differently in.
+- A sentence that names eleven diagram types for one printed form (a one-line
+  `accDescr { a   b style:#x; }` in a pie, gitGraph, C4, use case, architecture,
+  cynefin, info, packet, radar, treemap, and treeView diagram) with fixtures for
+  six of them.
+- A sentence that gives the gaps around a `;` for every diagram type (one space
+  before a directive, and between two directives), tried with one directive
+  only: a title `a   b style:#x  ;  %%{x}%%  %%{y}%%` stayed as written in a use
+  case `accTitle:` and printed `;  %%{x}%% %%{y}%%`, where the document of that
+  type states the gap before the earlier directive as written. A rule stated for
+  every diagram type is run with two directives, and the document of a type that
+  states another form for the same gap names it.
 
 ## 4. Reviewing a change of these documents
 
