@@ -336,8 +336,9 @@ and with spaces or a tab at its end otherwise than without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: node-text/inner-whitespace-kept] [fixture:
-node-text/long-text-run-kept] [fixture: node-text/trailing-whitespace-kept]
-[fixture: node-text/directives-end-blanks-kept]
+node-text/long-text-run-kept] [fixture: node-text/long-text-runs-kept] [fixture:
+node-text/trailing-whitespace-kept] [fixture:
+node-text/directives-end-blanks-kept]
 
 A node text holds `]`, `:`, `#`, `"`, `%%`, and `:::` as characters, and a line
 that starts with a single `%` is a node text, not a comment.
@@ -836,6 +837,15 @@ reason. A run before a comment after the last directive becomes one space too.
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is
 printed `a[t] %%{x}%% %% c`.
+
+A node without a shape, the root included, stays as written also where a
+directive of its line holds a line break, a `;`, a U+2028, or a U+2029. A node
+text long enough to wrap is drawn otherwise with the spaces and tabs after the
+last directive than without them, and, with them, otherwise with a run of spaces
+before a directive than with one space, in some of the versions that count; a
+tab after the last directive does so in more of them, and the others draw the
+forms the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 A comment that touches the last directive stays touching. `a[t] %%{x}%%%% c` is
 not changed.

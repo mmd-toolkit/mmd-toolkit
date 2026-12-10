@@ -1,0 +1,9 @@
+wardley-beta
+  component P [0.5, 0.5]
+  pipeline P {
+    component " a" [0.6]
+  }
+  component Gamma [0.3, 0.6]
+  "  a" -> Gamma
+  Gamma -> "  a"
+  evolve "  a" 0.9
