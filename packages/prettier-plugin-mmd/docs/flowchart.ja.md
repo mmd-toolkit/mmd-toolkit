@@ -1411,6 +1411,37 @@ CSS が `:` の前後の空白を捨て、連続を 1 つとして読むため�
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 [fixture: whitespace-between-tokens/style-escaped-space-run-spaced]
 
+`style A ::b` のように `::` で始まるスタイルでは、
+最初の `:` が空の名前のコロンで、`:b` がその値なので、
+`style A : :b` と印字します。
+`style A :` のように最初の `:` の後ろに何もないときは、後ろに空白を足しません。
+
+[fixture: whitespace-between-tokens/style-colon-at-start-forms]
+[fixture: whitespace-between-tokens/swimlane-style-colon-at-start-forms]
+
+`,` の後の、`:` で始まるスタイルも、同じ形で印字します。
+`,` の前には空白を置かず、後ろに空白を 1 つ置き、値が空でなければ、
+`:` の後ろにも空白を 1 つ置きます。
+空白とタブについては、上のとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style A fill:red,:b` と `style A fill:red ,  :  b` は、
+`style A fill: red, : b` と印字します。
+`style A fill:red,::b` では、最初の `:` が空の名前のコロンで、
+`:b` がその値なので、`style A fill: red, : :b` と印字します。
+`style A fill:red,:` のように `:` の後ろに何もないときは、
+後ろに空白を足しません。
+`linkStyle` も同じで、
+`linkStyle 0 fill:red,:b` は `linkStyle 0 fill: red, : b` と印字します。
+`,` と `:` の間にディレクティブがあれば、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: whitespace-between-tokens/style-colon-after-comma-touching]
+[fixture: whitespace-between-tokens/style-colon-after-comma-spaced]
+[fixture: whitespace-between-tokens/style-colon-after-comma-empty-value]
+[fixture: whitespace-between-tokens/style-colon-after-comma-directive-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-after-comma-touching]
+[fixture: whitespace-between-tokens/swimlane-style-colon-after-comma-spaced]
+
 閉じていないコメントはスタイルの終わりまで続き、中の連続は残します。
 
 [fixture: whitespace-between-tokens/style-unclosed-comment-runs-kept]

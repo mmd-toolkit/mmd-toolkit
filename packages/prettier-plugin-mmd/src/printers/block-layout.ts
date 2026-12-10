@@ -504,6 +504,7 @@ function addStyledStatementRules(
             : [],
         collapsesWordGaps: true,
         joinsFormFeeds: true,
+        readsRules: statement.type === "BlockClassDefStatement",
       },
     )
   }

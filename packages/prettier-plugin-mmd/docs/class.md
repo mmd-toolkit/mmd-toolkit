@@ -589,6 +589,62 @@ tabs (see above). `style A :  red   x` is printed `style A : red x`.
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 
+Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style A : :b`; where
+nothing follows the first `:`, as in `style A :`, no space is added after it.
+
+[fixture: whitespace-between-tokens/style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
+`style A fill: red, : b`. In `style A fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style A fill: red, : :b`; where nothing follows the `:`, as in
+`style A fill:red,:`, no space is added after it. A directive between the `,`
+and the `:` leaves the statement as written, as a directive inside any other
+style does.
+
+[fixture: whitespace-between-tokens/style-colon-after-comma-touching] [fixture:
+whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
+whitespace-between-tokens/style-colon-after-comma-empty-value] [fixture:
+whitespace-between-tokens/style-colon-after-comma-directive-kept]
+
+The styles of a `style` statement reach the style sheet of the figure, where a
+style that has a `{` after its first `:` is a rule, not a name with a value:
+`style A a:hover {color:red}` gives the rule `a:hover` with the declaration
+`color:red`, and `style A :is(span) {color:red}` the rule `:is(span)`. The
+whitespace before and after the `:` of such a style stays as written, and a run
+of spaces and tabs there is printed as one space:
+`style A a :  hover {color:red}` is printed `style A a : hover {color:red}`. A
+space before the `:` belongs to the selector, and some of the versions that
+count draw no rule where whitespace follows the `:`, so the form that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the colon
+of a key changes the figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A style is printed as any other where its `{` stands before its first `:`, since
+that `:` is then inside the braces, where the whitespace around it is no part of
+a selector, and where a backslash escapes the `{` or a string, a comment, or
+`url(` holds it: `style A fill:red,a {color  :  red}` is printed
+`style A fill: red, a {color: red}`, and `style A content   :   "{"` is printed
+`style A content: "{"`. A `,` ends a style also inside the braces, and the style
+after it is printed as any other. A directive inside such a style leaves the
+statement as written, as it does inside any other style. A `classDef` draws both
+forms the same wherever a version that counts accepts them, so its styles are
+printed as any other (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: whitespace-between-tokens/style-rule-colon-touching-kept] [fixture:
+whitespace-between-tokens/style-rule-colon-spaced] [fixture:
+whitespace-between-tokens/style-rule-colon-in-block-spaced] [fixture:
+whitespace-between-tokens/style-rule-second-style-spaced] [fixture:
+whitespace-between-tokens/style-rule-brace-in-string-or-comment-spaced]
+[fixture: whitespace-between-tokens/style-rule-brace-escaped-or-in-url-spaced]
+[fixture: whitespace-between-tokens/style-rule-directive-kept] [fixture:
+whitespace-between-tokens/class-def-rule-colon-spaced]
+
 U+2028 and U+2029 after the `}` that closes a class body or a namespace are
 whitespace to mermaid.js. The formatter drops them with the whitespace at the
 end of the line.

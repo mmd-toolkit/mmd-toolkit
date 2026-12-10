@@ -10,7 +10,12 @@ import {
   keptAsWritten,
   replaceInAtoms,
 } from "./layout.ts"
-import { findStyleColon, isHexDigit, styleRunEdits } from "./style-text.ts"
+import {
+  findStyleColon,
+  holdsRuleBlock,
+  isHexDigit,
+  styleRunEdits,
+} from "./style-text.ts"
 import { collapseRunEdits, staysAsWritten } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -304,6 +309,14 @@ export interface StyleListUse {
    * left out too.
    */
   readonly trimsEnd?: boolean
+  /**
+   * mermaid.js puts the styles of the statement in the style sheet of the
+   * figure, where a style that holds a `{` after its first `:` is a rule, and
+   * the text before the `{` is its selector: the `classDef` of a block, a
+   * state, and a treemap diagram, and the `style` of a class diagram. The
+   * whitespace around the `:` of such a style stays (see `addColonEdit`).
+   */
+  readonly readsRules?: boolean
 }
 
 /**
@@ -425,6 +438,7 @@ export function normalizeStyleList(
     collapsesWordGaps = false,
     joinsFormFeeds = false,
     trimsEnd = false,
+    readsRules = false,
   }: StyleListUse = {},
 ): void {
   const styles = statement.styles.filter((style) => style !== null)
@@ -475,6 +489,7 @@ export function normalizeStyleList(
         labelStyleNames: keepsLabelStyleGap(labelStyleGaps, previousEnd === -1)
           ? labelStyleNames
           : [],
+        readsRules,
       })
       if (collapsesWordGaps)
         addWordGapEdits(source, core, edits, joinsFormFeeds)
@@ -1308,7 +1323,10 @@ function trimStyle(
  * goes: CSS reads the escaped space as part of the name. Where
  * `keepsGapAfterStroke` is set and the name ends with `stroke`, or
  * `keepsGapAfterFill` is set and the name ends with `fill`, one space stays
- * before the `:` if whitespace stood there.
+ * before the `:` if whitespace stood there. Where `readsRules` is set and a `{`
+ * follows the `:` in the style, the style is a rule of a style sheet (see
+ * `StyleListUse.readsRules`): whether whitespace stands before the `:` and
+ * after it stays, a run becoming one space.
  */
 export function addColonEdit(
   source: Source,
@@ -1318,15 +1336,24 @@ export function addColonEdit(
     keepsGapAfterStroke = false,
     keepsGapAfterFill = false,
     labelStyleNames = [],
+    readsRules = false,
   }: {
     readonly keepsGapAfterStroke?: boolean
     readonly keepsGapAfterFill?: boolean
     readonly labelStyleNames?: readonly string[]
+    readonly readsRules?: boolean
   } = {},
 ): void {
   const gap = findColonGap(source, start, end)
   if (gap === undefined) return
   const { nameEnd, colon, valueStart } = gap
+  if (readsRules && holdsRuleBlock(source, colon + 1, end)) {
+    edits.push({
+      range: [nameEnd, valueStart],
+      replacement: `${nameEnd < colon ? " " : ""}:${valueStart > colon + 1 ? " " : ""}`,
+    })
+    return
+  }
   const name = source.text.slice(start, nameEnd)
   const spaceBeforeColon =
     nameEnd < colon &&

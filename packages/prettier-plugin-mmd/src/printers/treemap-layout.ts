@@ -584,6 +584,7 @@ function normalizeTreemapStyle(
       collapsesWordGaps: true,
       joinsFormFeeds: true,
       trimsEnd: true,
+      readsRules: true,
     },
   )
 }

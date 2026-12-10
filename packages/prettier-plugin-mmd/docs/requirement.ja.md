@@ -653,6 +653,32 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 
 [fixture: styles-and-classes/style-colon-first-run-spaced]
 
+`style r ::b` のように `::` で始まるスタイルでは、
+最初の `:` が空の名前のコロンで、`:b` がその値なので、
+`style r : :b` と印字します。
+`style r :` のように最初の `:` の後ろに何もないときは、後ろに空白を足しません。
+
+[fixture: styles-and-classes/style-colon-at-start-forms]
+
+`,` の後の、`:` で始まるスタイルも、同じ形で印字します。
+`,` の前には空白を置かず、後ろに空白を 1 つ置き、値が空でなければ、
+`:` の後ろにも空白を 1 つ置きます。
+空白とタブについては、上のとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style r fill:red,:b` と `style r fill:red ,  :  b` は、
+`style r fill: red, : b` と印字します。
+`style r fill:red,::b` では、最初の `:` が空の名前のコロンで、
+`:b` がその値なので、`style r fill: red, : :b` と印字します。
+`style r fill:red,:` のように `:` の後ろに何もないときは、
+後ろに空白を足しません。
+`,` と `:` の間にディレクティブがあれば、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: styles-and-classes/style-colon-after-comma-touching]
+[fixture: styles-and-classes/style-colon-after-comma-spaced]
+[fixture: styles-and-classes/style-colon-after-comma-empty-value]
+[fixture: styles-and-classes/style-colon-after-comma-directive-kept]
+
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
 スタイル内部の改行区切り、所有する注釈類、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。

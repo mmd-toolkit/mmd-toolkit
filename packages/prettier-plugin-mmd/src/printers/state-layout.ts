@@ -404,6 +404,7 @@ export function layoutStateStatement(
     normalizeStyleList(source, atoms, statement, {
       collapsesWordGaps: true,
       joinsFormFeeds: statement.type === "StateClassDefStatement",
+      readsRules: statement.type === "StateClassDefStatement",
     })
   }
   return {

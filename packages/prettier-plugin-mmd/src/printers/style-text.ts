@@ -176,6 +176,31 @@ export function findStyleColon(
   return -1
 }
 
+/**
+ * Whether a `{` stands in `[start, end)` that is read: no escape, string,
+ * comment, `url(`, or directive holds it. In a style sheet it opens the block
+ * of a rule, and the text before it is the selector of that rule.
+ */
+export function holdsRuleBlock(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  let position = start
+  while (position < end) {
+    const read = skipRemoved(source, position)
+    if (read !== position) {
+      position = read
+      continue
+    }
+    const regionEnd = endOfStyleRegion(source, position, end)
+    if (regionEnd !== undefined) position = regionEnd
+    else if (source.text[position] === "{") return true
+    else position++
+  }
+  return false
+}
+
 /** Whether a character is a hexadecimal digit. */
 export function isHexDigit(character: string | undefined): boolean {
   return character !== undefined && "0123456789abcdefABCDEF".includes(character)

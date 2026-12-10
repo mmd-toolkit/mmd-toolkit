@@ -636,6 +636,29 @@ printed `style r : red x`. The gaps between words of a style that starts with
 
 [fixture: styles-and-classes/style-colon-first-run-spaced]
 
+Where a style starts with `::`, as in `style r ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style r : :b`; where
+nothing follows the first `:`, as in `style r :`, no space is added after it.
+
+[fixture: styles-and-classes/style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style r fill:red,:b` and `style r fill:red ,  :  b` are printed
+`style r fill: red, : b`. In `style r fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style r fill: red, : :b`; where nothing follows the `:`, as in
+`style r fill:red,:`, no space is added after it. A directive between the `,`
+and the `:` leaves the statement as written, as a directive inside any other
+style does.
+
+[fixture: styles-and-classes/style-colon-after-comma-touching] [fixture:
+styles-and-classes/style-colon-after-comma-spaced] [fixture:
+styles-and-classes/style-colon-after-comma-empty-value] [fixture:
+styles-and-classes/style-colon-after-comma-directive-kept]
+
 A header or exterior line break that ordinarily joins does not delay this
 spacing until another formatting. Style interiors containing line separators,
 owned trivia, and statements with a kept semicolon on their physical line retain
