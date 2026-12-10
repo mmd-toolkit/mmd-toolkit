@@ -6203,6 +6203,10 @@ mermaid.js がその連なりを描かずにテキストを描く場合に、空
 `title Sales   report` は `title Sales report` と印字し、`accDescr: A`、タブ、
 `B` は `accDescr: A B` と印字し、
 `quadrant-1 a    b` は `quadrant-1 a b` と印字します。
+そのようなテキストの語と語の間の空白 1 つは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は、Markdown の段落の `A   B` を `A B` と、
+HTML の `<p>a   b</p>` を `<p>a b</p>` と印字します。
 対象は、すべての図種の `title` と `accDescr` です。
 ただし、eventmodeling 図の `title`、`accDescr:`、
 `accDescr { }` ブロックは除きます（[Title](./eventmodeling.ja.md#title)
