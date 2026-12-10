@@ -184,12 +184,18 @@ Contents:
   title of a chart; the title of a bar or a line, the title of an axis, a
   category, and the label of a value stay as written. A sentence about a group
   of places names the places that the printer changes, and the places it leaves.
-  The exception for the title of a chart that names only a line break leaves out
-  the other cases that keep the title as written: a directive inside its quotes
-  (at any place), a U+2028, a U+2029, a `<`, and a `white-space` setting. It
-  also leaves out the two marks that keep nothing there: a `%%` inside the
-  quotes is no comment, and a directive beside the quotes is no part of the
-  string.
+- A sentence of a diagram document that lists the cases that a section for every
+  diagram type already lists, as the quotes section of an xychart did for the
+  titles that keep their runs. The copy left out a directive, a U+2028, a
+  U+2029, a `<`, and a `white-space` setting at first, and later a `;` that the
+  line rule ignores, which the section itself did not name. Such a sentence
+  points to the section and states only what its diagram type does otherwise (a
+  directive at the start or the end of the quotes, a `%%` inside them, a
+  directive beside them), and a case that the section lacks is added to the
+  section.
+- "As in the `title` of every other diagram type", where the `title` of an
+  eventmodeling diagram keeps its runs. "Every" is written only after the form
+  has been run in each diagram type that it names.
 - "A run inside a class list is printed as one space", and "Runs between words
   of a class list become one space", stated for every class list of a
   requirement diagram, where the formatter prints one space only after the `:::`

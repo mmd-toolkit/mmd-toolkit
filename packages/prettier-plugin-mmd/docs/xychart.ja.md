@@ -630,13 +630,12 @@ bar の title は、文書の例にないので書かれたまま残します。
 例外はグラフの title です。
 文字列でもマークダウン文字列でも、中の空白とタブの連なりは、
 ほかの図種の `title` と同じく、空白 1 つにして印字します。
-詳しくは
+ただし、
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を参照してください。
-ただし title が、改行、U+2028、U+2029 を含むときと、
-引用符の中のディレクティブ（先頭、途中、末尾のどこでも）を含むとき、
-`<` を含むとき、`white-space` の設定が届くときは、
-title の全体を書かれたまま残します。
+が書かれたまま残すテキストに当たる title は、全体を書かれたまま残します。
+title のテキストは、引用符の間にあるものです。
+引用符の中のディレクティブは、テキストの先頭や末尾にあっても、
+title を書かれたまま残します。
 引用符の中の `%%` はコメントではなく、
 引用符の外のディレクティブは文字列の一部ではないので、
 どちらかを持つ title の連なりは、空白 1 つにして印字します。
@@ -654,6 +653,8 @@ title の全体を書かれたまま残します。
 [fixture: quotes/title-with-directive-at-ends-runs-kept]
 [fixture: quotes/title-with-white-space-frontmatter-runs-kept]
 [fixture: quotes/title-beside-marks-runs-collapsed]
+[fixture: quotes/title-with-ignored-semicolon-runs-kept]
+[fixture: quotes/title-with-semicolon-runs-collapsed]
 [test: U+2028 and a run of spaces in the title of a chart]
 [test: U+2029 and a run of spaces in the title of a chart]
 [fixture: quotes/axis-and-plot-titles-runs-kept]

@@ -5266,6 +5266,68 @@ These stay as written:
 
   [fixture: pie/directives-and-semicolons/global-value]
 
+- A text that holds a `;` that the line rule ignores (see
+  [Lines that hold a `;`](#lines-that-hold-a-)), and a text before an ignored
+  `;` that stands next to another `;` (see
+  [A line that a `;` ends](#a-line-that-a--ends)): `title a  b style:#x;  c` and
+  `title a  style:#b;;` are not changed. A `;` that the rule does not ignore
+  keeps no run, except in the places of the next item, and neither does one
+  ignored `;` after the text: `title a  b;  c` is printed `title a b; c`, and
+  `title a  style:#b;` is printed `title a style:#b;`. Where a `#` starts a
+  comment, the text ends before it, and an ignored `;` in the comment is not in
+  the text: `A ->> B: a  style:#x;  b` is printed `A ->> B: a style:#x;  b`, and
+  so is the `title` of a sequence diagram, a state diagram, and a user journey.
+
+  [fixture: pie/title/title-ignored-semicolon-runs-kept] [fixture:
+  xychart/quotes/title-with-ignored-semicolon-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
+  [fixture: pie/title/title-semicolon-runs-collapsed] [fixture:
+  xychart/quotes/title-with-semicolon-runs-collapsed] [fixture:
+  sequence/whitespace-between-tokens/text-before-hash-runs-collapsed] [fixture:
+  state/descriptions-and-labels/title-before-hash-runs-collapsed] [fixture:
+  journey/titles-and-sections/title-before-hash-runs-collapsed]
+
+  In these texts the run before two such `;` is printed as one space, and the
+  `;` stay: the `accDescr:` line of a use case diagram, the title of a Venn
+  diagram, the texts of an ishikawa diagram, the title of a flow of an agentflow
+  diagram, and the text of a line that opens a block, a section of a block, or a
+  box of a sequence diagram. `loop a  style:#b;;` is printed
+  `loop a style:#b;;`.
+
+  [fixture:
+  usecase/direction-and-accessibility/description-adjacent-semicolons-runs-collapsed]
+  [fixture: venn/title/title-adjacent-semicolons-runs-collapsed] [fixture:
+  ishikawa/node-text/adjacent-semicolons-runs-collapsed] [fixture:
+  agentflow/containers/flow-title-adjacent-semicolons-runs-collapsed] [fixture:
+  sequence/whitespace-between-tokens/block-text-adjacent-semicolons-runs-collapsed]
+
+- A text that holds any `;`, in these places: the `accDescr:` line of a
+  flowchart, a swimlane diagram, and an agentflow diagram, the `title` line and
+  the `accDescr:` line of a Wardley map and a railroad diagram, the label of a
+  link of a Wardley map, and a string of a railroad diagram in EBNF, ABNF, or
+  PEG. `accDescr: a  b;c  d` is not changed there. In a Wardley map and a
+  railroad diagram, a text also stays as written on a line that a `;` outside
+  the text keeps (see the sections Semicolons of
+  [Wardley maps](./wardley.md#semicolons) and of
+  [railroad diagrams](./railroad.md#semicolons)).
+
+  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
+  [fixture:
+  flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
+  [fixture: agentflow/accessibility/value-with-semicolon-runs-kept] [fixture:
+  wardley/title/title-with-semicolon-runs-kept] [fixture:
+  wardley/accessibility/description-with-semicolon-runs-kept] [fixture:
+  wardley/semicolon-labels/label-with-semicolon-runs-kept] [fixture:
+  wardley/flows/flow-label-with-semicolon-runs-kept] [fixture:
+  railroad/title/title-with-semicolon-runs-kept] [fixture:
+  railroad/accessibility-lines/description-with-semicolon-runs-kept] [fixture:
+  railroad/quotes/ebnf-string-with-semicolon-runs-kept] [fixture:
+  railroad/quotes/abnf-string-with-semicolon-runs-kept] [fixture:
+  railroad/quotes/peg-string-with-semicolon-runs-kept] [fixture:
+  railroad/quotes/ir-string-with-semicolon-runs-collapsed] [fixture:
+  wardley/semicolons/semicolon-after-text-runs-kept] [fixture:
+  railroad/semicolons/semicolon-after-text-runs-kept]
+
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
   (`<pre>`), and a text that CSS can give `white-space` or
   `white-space-collapse`, the two properties that keep the runs of a text. CSS
@@ -11978,13 +12040,12 @@ Formatting changes most whitespace of an XY chart. See
   words stay as written because removing them changes the drawing in every
   version that counts: `"a b"` and `a b` are not the same text, so they stay as
   written. A run of spaces and tabs in a string stays as written, except in the
-  title of a chart, where it is printed as one space (see
-  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same))
-  unless the title holds a line break, a U+2028, a U+2029, or a directive inside
-  its quotes, or a `<`, or a `white-space` setting reaches it. A `%%` inside the
-  quotes is no comment, and a directive beside the quotes is no part of the
-  string, so a title with either is printed with one space. A text of one word
-  changes its quotes only as [The quotes of a text](#the-quotes-of-a-text) says.
+  title of a chart, where it is printed as one space unless the title is one of
+  the texts that
+  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+  keeps as written; [Quotes](./xychart.md#quotes) says which marks are inside
+  the title. A text of one word changes its quotes only as
+  [The quotes of a text](#the-quotes-of-a-text) says.
 
   [fixture: quotes/strings-runs-collapsed] [fixture:
   quotes/title-with-line-break-runs-kept] [fixture:
@@ -11993,8 +12054,10 @@ Formatting changes most whitespace of an XY chart. See
   quotes/title-with-white-space-runs-kept] [fixture:
   quotes/title-with-directive-at-ends-runs-kept] [fixture:
   quotes/title-with-white-space-frontmatter-runs-kept] [fixture:
-  quotes/title-beside-marks-runs-collapsed] [test: U+2028 and a run of spaces in
-  the title of a chart] [test: U+2029 and a run of spaces in the title of a
+  quotes/title-beside-marks-runs-collapsed] [fixture:
+  quotes/title-with-ignored-semicolon-runs-kept] [fixture:
+  quotes/title-with-semicolon-runs-collapsed] [test: U+2028 and a run of spaces
+  in the title of a chart] [test: U+2029 and a run of spaces in the title of a
   chart] [fixture: quotes/axis-and-plot-titles-runs-kept] [fixture:
   quotes/category-and-label-runs-kept] [fixture: quotes/markdown-strings-runs]
   [fixture: quotes/strings-tabs] [fixture: quotes/texts-of-several-words]

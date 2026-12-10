@@ -587,17 +587,17 @@ writes as it is. Any other string and a markdown string are printed as written:
 their quotes, their text, the line breaks inside them, and the runs of spaces
 and tabs inside them stay. The title of a chart is the exception: a run of
 spaces and tabs inside it, in a string or in a markdown string, is printed as
-one space, as in the `title` of every other diagram type (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-unless the title holds a line break, a U+2028, a U+2029, or a directive inside
-its quotes (at the start, in the middle, or at the end), or a `<`, or a
-`white-space` setting reaches it (see the section just named): then the whole
-title stays as written. A `%%` inside the quotes is no comment, and a directive
-beside the quotes is no part of the string, so a title with either is printed
-with one space. The empty string is read as no token by mermaid.js, but it
-stays, and no quotes are added to nothing. An empty string stands where the
-grammar takes one: as the title of a plot, as the title of an axis before data,
-and as the label of a value.
+one space, as in the `title` of other diagram types, unless the title is one of
+the texts that
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+keeps as written: then the whole title stays as written. The text of the title
+is what stands between its quotes. A directive inside the quotes keeps the title
+as written also at the start or the end of the text. A `%%` inside the quotes is
+no comment, and a directive beside the quotes is no part of the string, so a
+title with either is printed with one space. The empty string is read as no
+token by mermaid.js, but it stays, and no quotes are added to nothing. An empty
+string stands where the grammar takes one: as the title of a plot, as the title
+of an axis before data, and as the label of a value.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/title-ends-runs-collapsed] [fixture:
@@ -607,7 +607,9 @@ quotes/title-with-tag-runs-kept] [fixture:
 quotes/title-with-white-space-runs-kept] [fixture:
 quotes/title-with-directive-at-ends-runs-kept] [fixture:
 quotes/title-with-white-space-frontmatter-runs-kept] [fixture:
-quotes/title-beside-marks-runs-collapsed] [test: U+2028 and a run of spaces in
+quotes/title-beside-marks-runs-collapsed] [fixture:
+quotes/title-with-ignored-semicolon-runs-kept] [fixture:
+quotes/title-with-semicolon-runs-collapsed] [test: U+2028 and a run of spaces in
 the title of a chart] [test: U+2029 and a run of spaces in the title of a chart]
 [fixture: quotes/axis-and-plot-titles-runs-kept] [fixture:
 quotes/category-and-label-runs-kept] [fixture: quotes/markdown-strings-runs]

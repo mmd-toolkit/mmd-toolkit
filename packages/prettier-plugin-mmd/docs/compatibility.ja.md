@@ -5349,6 +5349,69 @@ railroad 図の文字列と特殊シーケンスです。
 
   [fixture: pie/directives-and-semicolons/global-value]
 
+- 行の規則が無視する `;` を含むテキストと、
+  無視される `;` が別の `;` と隣り合うときの、その前のテキスト。
+  詳しくは[`;` を含む行](#-を含む行)と
+  [`;` が終わらせる行](#-が終わらせる行)を参照してください。
+  `title a  b style:#x;  c` と `title a  style:#b;;` は変えません。
+  規則が無視しない `;` は、次の項目の場所を除いて、連なりを残しません。
+  テキストの後に 1 つだけある、無視される `;` も残しません。
+  `title a  b;  c` は `title a b; c` と、
+  `title a  style:#b;` は `title a style:#b;` と印字します。
+  `#` がコメントを始める所では、テキストはその前で終わり、
+  コメントの中の無視される `;` はテキストの中にありません。
+  `A ->> B: a  style:#x;  b` は `A ->> B: a style:#x;  b` と印字し、sequence、
+  state、journey の `title` も同じです。
+
+  [fixture: pie/title/title-ignored-semicolon-runs-kept]
+  [fixture: xychart/quotes/title-with-ignored-semicolon-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
+  [fixture: pie/title/title-semicolon-runs-collapsed]
+  [fixture: xychart/quotes/title-with-semicolon-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/text-before-hash-runs-collapsed]
+  [fixture: state/descriptions-and-labels/title-before-hash-runs-collapsed]
+  [fixture: journey/titles-and-sections/title-before-hash-runs-collapsed]
+
+  次のテキストでは、そのような 2 つの `;` の前の連なりを空白 1 つで印字し、
+  `;` は残します。
+  usecase の `accDescr:` の行、venn の title、ishikawa のテキスト、
+  agentflow の flow の title、sequence のブロック、ブロックの区切り、
+  box を始める行のテキストです。
+  `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
+
+  [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-runs-collapsed]
+  [fixture: venn/title/title-adjacent-semicolons-runs-collapsed]
+  [fixture: ishikawa/node-text/adjacent-semicolons-runs-collapsed]
+  [fixture: agentflow/containers/flow-title-adjacent-semicolons-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-runs-collapsed]
+
+- 次の場所では、どの `;` でも、それを含むテキスト。
+  flowchart、swimlane、agentflow の `accDescr:` の行、
+  wardley と railroad の `title` の行と `accDescr:` の行、
+  wardley のリンクのラベル、EBNF、ABNF、PEG で書いた railroad の文字列です。
+  そこでは `accDescr: a  b;c  d` を変えません。
+  wardley と railroad では、テキストの外の `;` のために書かれたまま残す行でも、
+  テキストを書かれたまま残します。
+  その行は、
+  [wardley のセミコロン](./wardley.ja.md#セミコロン)と
+  [railroad のセミコロン](./railroad.ja.md#セミコロン)が定めます。
+
+  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
+  [fixture: agentflow/accessibility/value-with-semicolon-runs-kept]
+  [fixture: wardley/title/title-with-semicolon-runs-kept]
+  [fixture: wardley/accessibility/description-with-semicolon-runs-kept]
+  [fixture: wardley/semicolon-labels/label-with-semicolon-runs-kept]
+  [fixture: wardley/flows/flow-label-with-semicolon-runs-kept]
+  [fixture: railroad/title/title-with-semicolon-runs-kept]
+  [fixture: railroad/accessibility-lines/description-with-semicolon-runs-kept]
+  [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-kept]
+  [fixture: railroad/quotes/abnf-string-with-semicolon-runs-kept]
+  [fixture: railroad/quotes/peg-string-with-semicolon-runs-kept]
+  [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
+  [fixture: wardley/semicolons/semicolon-after-text-runs-kept]
+  [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
+
 - `<` を含むテキストと、
   CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2
   つのプロパティ）を与えうるテキスト。
@@ -12154,15 +12217,10 @@ mermaid.js は sankey 図を CSV として読みます。
   `"a b"` と `a b` は同じテキストではないので、書かれたまま残します。
   文字列の中の空白とタブの連なりは書かれたまま残します。
   例外はグラフの title で、空白 1 つで印字します。
-  ただし title が、改行、U+2028、U+2029 を含むときと、
-  引用符の中のディレクティブを含むとき、`<` を含むときは、書かれたまま残します。
-  `white-space` の設定が届くときも、書かれたまま残します。
-  設定が届くときは、
+  ただし、
   [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
-  が定めます。
-  引用符の中の `%%` はコメントではなく、
-  引用符の外のディレクティブは文字列の一部ではないので、
-  どちらかを持つ title も空白 1 つで印字します。
+  が書かれたまま残すテキストに当たる title は、書かれたまま残します。
+  どの印が title の中にあるかは、[引用符](./xychart.ja.md#引用符)が定めます。
   1 語のテキストの引用符は、
   [テキストの引用符](#テキストの引用符)に従う場合だけ変えます。
 
@@ -12174,6 +12232,8 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: quotes/title-with-directive-at-ends-runs-kept]
   [fixture: quotes/title-with-white-space-frontmatter-runs-kept]
   [fixture: quotes/title-beside-marks-runs-collapsed]
+  [fixture: quotes/title-with-ignored-semicolon-runs-kept]
+  [fixture: quotes/title-with-semicolon-runs-collapsed]
   [test: U+2028 and a run of spaces in the title of a chart]
   [test: U+2029 and a run of spaces in the title of a chart]
   [fixture: quotes/axis-and-plot-titles-runs-kept]
