@@ -633,7 +633,9 @@ bar の title は、文書の例にないので書かれたまま残します。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-ただし title が改行を含むときは、title の全体を書かれたまま残します。
+ただし title が、改行、ディレクティブ、U+2028、U+2029 を含むときや、
+その節が書かれたまま残すほかのテキストのときは、
+title の全体を書かれたまま残します。
 空の文字列は、mermaid.js にとってはトークンのないものですが、残し、
 何もない所に引用符は足しません。
 空の文字列は、文法が受け入れる位置にだけ置かれます。
@@ -642,6 +644,11 @@ bar の title は、文書の例にないので書かれたまま残します。
 [fixture: quotes/strings-runs-collapsed]
 [fixture: quotes/title-ends-runs-collapsed]
 [fixture: quotes/title-with-line-break-runs-kept]
+[fixture: quotes/title-with-directive-runs-kept]
+[fixture: quotes/title-with-tag-runs-kept]
+[fixture: quotes/title-with-white-space-runs-kept]
+[test: U+2028 and a run of spaces in the title of a chart]
+[test: U+2029 and a run of spaces in the title of a chart]
 [fixture: quotes/axis-and-plot-titles-runs-kept]
 [fixture: quotes/category-and-label-runs-kept]
 [fixture: quotes/markdown-strings-runs] [fixture: quotes/strings-tabs]
@@ -1385,8 +1392,9 @@ Prettier は JavaScript の `x = a; /*c*/  /*d*/` を `x = a; /*c*/ /*d*/`
 改ページ、U+00A0、U+3000、U+FEFF は、
 文字列とアクセシビリティのテキストの一部であり、そのまま残します。
 タブも、文字列と `accTitle` の中ではそのまま残します。
-ただし、空白とタブの連なりは、グラフの title と `accDescr` のテキストでは、
-空白 1 つにして印字します。
+ただし、空白とタブの連なりは、
+[引用符](#引用符)が書かれたまま残すものを除くグラフの title と、
+`accDescr` のテキストでは、空白 1 つにして印字します。
 詳しくは[引用符](#引用符)と
 [アクセシビリティの文](#アクセシビリティの文)を参照してください。
 

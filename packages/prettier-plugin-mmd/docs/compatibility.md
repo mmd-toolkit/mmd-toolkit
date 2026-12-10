@@ -5192,7 +5192,17 @@ packet/label-content/range-label-runs-kept] [fixture:
 packet/label-content/count-label-runs-kept] [fixture:
 packet/label-content/count-one-label-runs-kept] [fixture:
 venn/labels/union-label-runs-collapsed] [fixture:
-requirement/class-lists/runs-collapsed]
+requirement/class-lists/runs-collapsed] [fixture:
+architecture/label-content/title-edge-whitespace-dropped] [fixture:
+architecture/label-content/quoted-padding] [fixture:
+architecture/text-icons/padding] [fixture:
+block/styles/class-name-runs-collapsed] [fixture:
+agentflow/containers/flow-title-runs-collapsed] [fixture:
+requirement/class-lists/classes-with-spaces] [fixture:
+cynefin/strings/strings-padding] [fixture:
+ishikawa/node-text/values-spacing-unsafe] [fixture:
+venn/labels/set-label-runs-collapsed] [fixture:
+wardley/flows/flow-ports-and-label]
 
 These stay as written:
 
@@ -11968,13 +11978,19 @@ Formatting changes most whitespace of an XY chart. See
   words stay as written because removing them changes the drawing in every
   version that counts: `"a b"` and `a b` are not the same text, so they stay as
   written. A run of spaces and tabs in a string stays as written, except in the
-  title of a chart that holds no line break, where it is printed as one space. A
-  text of one word changes its quotes only as
-  [The quotes of a text](#the-quotes-of-a-text) says.
+  title of a chart that holds no line break, directive, U+2028, or U+2029 and is
+  no other text that stays as written (see
+  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+  where it is printed as one space. A text of one word changes its quotes only
+  as [The quotes of a text](#the-quotes-of-a-text) says.
 
   [fixture: quotes/strings-runs-collapsed] [fixture:
   quotes/title-with-line-break-runs-kept] [fixture:
-  quotes/axis-and-plot-titles-runs-kept] [fixture:
+  quotes/title-with-directive-runs-kept] [fixture:
+  quotes/title-with-tag-runs-kept] [fixture:
+  quotes/title-with-white-space-runs-kept] [test: U+2028 and a run of spaces in
+  the title of a chart] [test: U+2029 and a run of spaces in the title of a
+  chart] [fixture: quotes/axis-and-plot-titles-runs-kept] [fixture:
   quotes/category-and-label-runs-kept] [fixture: quotes/markdown-strings-runs]
   [fixture: quotes/strings-tabs] [fixture: quotes/texts-of-several-words]
   [fixture: multi-line-values/string-with-line-breaks-kept]

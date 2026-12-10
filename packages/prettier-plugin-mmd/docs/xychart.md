@@ -589,16 +589,21 @@ and tabs inside them stay. The title of a chart is the exception: a run of
 spaces and tabs inside it, in a string or in a markdown string, is printed as
 one space, as in the `title` of every other diagram type (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-unless the title holds a line break: then the whole title stays as written. The
-empty string is read as no token by mermaid.js, but it stays, and no quotes are
-added to nothing. An empty string stands where the grammar takes one: as the
+unless the title holds a line break, a directive, a U+2028, or a U+2029, or is
+another text that stays as written there: then the whole title stays as written.
+The empty string is read as no token by mermaid.js, but it stays, and no quotes
+are added to nothing. An empty string stands where the grammar takes one: as the
 title of a plot, as the title of an axis before data, and as the label of a
 value.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/title-ends-runs-collapsed] [fixture:
 quotes/title-with-line-break-runs-kept] [fixture:
-quotes/axis-and-plot-titles-runs-kept] [fixture:
+quotes/title-with-directive-runs-kept] [fixture:
+quotes/title-with-tag-runs-kept] [fixture:
+quotes/title-with-white-space-runs-kept] [test: U+2028 and a run of spaces in
+the title of a chart] [test: U+2029 and a run of spaces in the title of a chart]
+[fixture: quotes/axis-and-plot-titles-runs-kept] [fixture:
 quotes/category-and-label-runs-kept] [fixture: quotes/markdown-strings-runs]
 [fixture: quotes/strings-tabs] [fixture: quotes/titles-in-quotes] [fixture:
 quotes/categories-without-quotes] [fixture: quotes/categories-that-need-quotes]
@@ -1310,8 +1315,9 @@ units, a run of them becomes one space, as a run of spaces does; at the start or
 the end of a line they are dropped. A form feed, U+00A0, U+3000, and U+FEFF are
 part of a string or of an accessibility text and stay there. A tab stays in a
 string and in an `accTitle` too, except that a run of spaces and tabs is printed
-as one space in the title of a chart and in the text of an `accDescr` (see
-[Quotes](#quotes) and [Accessibility statements](#accessibility-statements)).
+as one space in the title of a chart that [Quotes](#quotes) does not keep as
+written and in the text of an `accDescr` (see [Quotes](#quotes) and
+[Accessibility statements](#accessibility-statements)).
 
 [fixture: quotes/strings-tabs] [fixture:
 accessibility-statements/title-tabs-kept] [fixture:

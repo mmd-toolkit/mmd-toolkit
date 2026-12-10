@@ -113,6 +113,12 @@ Contents:
   size either, so no reason covers it. `<< alpha  beta >>` in a body is drawn
   the same with no setting and differs where the annotation wraps, which a font
   size of 28px makes it do in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+- A list that gives one reason to all of its items (the class list of text kept
+  as written "because changing it would change the diagram or the input would be
+  rejected") and holds an item that the reason does not cover: the annotation
+  after the `:` of a class name, which mermaid.js draws as `<>` with the run and
+  without it. The item states its exception, and each item of such a list is
+  checked against the reason of the list.
 
 ## 2. What a sentence states
 
@@ -178,6 +184,9 @@ Contents:
   title of a chart; the title of a bar or a line, the title of an axis, a
   category, and the label of a value stay as written. A sentence about a group
   of places names the places that the printer changes, and the places it leaves.
+  The exception for the title of a chart that names only a line break leaves out
+  the other texts that stay as written: a title that holds a directive, a
+  U+2028, or a U+2029 is printed as written too.
 - "A run inside a class list is printed as one space", and "Runs between words
   of a class list become one space", stated for every class list of a
   requirement diagram, where the formatter prints one space only after the `:::`
@@ -229,6 +238,13 @@ Contents:
 
 ## 3. How a sentence is backed
 
+- A list in the compatibility document of the kinds of text that are printed
+  with one space, with no fixture for an item that it names: the groups,
+  services, and icons of an architecture diagram, the class names of a block
+  diagram, the flows of an agentflow diagram, Cynefin, ishikawa, the links of a
+  Wardley map, the `set` statement of a Venn diagram, and a requirement class
+  list with spaces. Each item of such a list has a fixture that shows the run
+  collapsed in that kind of text.
 - A fix that took only the inputs that a review named, without the comment line,
   the line of a directive alone, the empty line, and the `;` cases.
 - A table of inputs built as a product of kinds and strings.

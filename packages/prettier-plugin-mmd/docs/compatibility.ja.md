@@ -5268,6 +5268,16 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: packet/label-content/count-one-label-runs-kept]
 [fixture: venn/labels/union-label-runs-collapsed]
 [fixture: requirement/class-lists/runs-collapsed]
+[fixture: architecture/label-content/title-edge-whitespace-dropped]
+[fixture: architecture/label-content/quoted-padding]
+[fixture: architecture/text-icons/padding]
+[fixture: block/styles/class-name-runs-collapsed]
+[fixture: agentflow/containers/flow-title-runs-collapsed]
+[fixture: requirement/class-lists/classes-with-spaces]
+[fixture: cynefin/strings/strings-padding]
+[fixture: ishikawa/node-text/values-spacing-unsafe]
+[fixture: venn/labels/set-label-runs-collapsed]
+[fixture: wardley/flows/flow-ports-and-label]
 
 次のものは、書かれたまま残します。
 
@@ -12143,12 +12153,21 @@ mermaid.js は sankey 図を CSV として読みます。
   書かれたまま残します。
   `"a b"` と `a b` は同じテキストではないので、書かれたまま残します。
   文字列の中の空白とタブの連なりは書かれたまま残します。
-  例外は改行を含まないグラフの title で、空白 1 つで印字します。
+  例外は、改行、ディレクティブ、U+2028、U+2029 を含まないグラフの title です。
+  ただし、
+  [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+  が書かれたまま残すほかのテキストは、書かれたまま残します。
+  例外の title は、空白 1 つで印字します。
   1 語のテキストの引用符は、
   [テキストの引用符](#テキストの引用符)に従う場合だけ変えます。
 
   [fixture: quotes/strings-runs-collapsed]
   [fixture: quotes/title-with-line-break-runs-kept]
+  [fixture: quotes/title-with-directive-runs-kept]
+  [fixture: quotes/title-with-tag-runs-kept]
+  [fixture: quotes/title-with-white-space-runs-kept]
+  [test: U+2028 and a run of spaces in the title of a chart]
+  [test: U+2029 and a run of spaces in the title of a chart]
   [fixture: quotes/axis-and-plot-titles-runs-kept]
   [fixture: quotes/category-and-label-runs-kept]
   [fixture: quotes/markdown-strings-runs] [fixture: quotes/strings-tabs]

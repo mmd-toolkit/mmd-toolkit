@@ -2101,7 +2101,9 @@ because changing it would change the diagram or the input would be rejected:
   labels/accessibility-text-runs-collapsed]
 
 - attribute and annotation contents, method-field contents, and a generic type
-  from `~` to `~`;
+  from `~` to `~`, except the annotation after the `:` of a class name that
+  mermaid.js draws without its text (`A : <<inter   face>>`; see
+  [Member lines](#member-lines));
 
 - the whitespace after the `:` of a label of only whitespace, and whether
   whitespace follows the `:` of a label on a line that holds a `;`;
