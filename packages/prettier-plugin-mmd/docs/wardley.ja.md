@@ -279,19 +279,23 @@ mermaid.js がその場所で読む引用符は、それだけだからです。
 [corpus fixture: wardley/space-name-values]
 [corpus fixture: wardley/gram-reference-same-whitespace]
 
-名前の空白を畳むと、component、anchor、pipeline の component の名前が、
-同じ種類の別の名前と、
+名前の空白を畳むと、次のとき、対象にするどの版でも図が変わります。
+pipeline の外にある 2 つの component、2 つの anchor、component と anchor、
+1 つの pipeline の 2 つの component の名前が、
 両方の名前にある空白とタブの連なりの長さや文字だけ違うとき、また、
-link や `evolve` 文の名前が、component の id と、そのような連なりだけ違うとき、
-対象にするどの版でも図が変わります。
+link や `evolve` 文の名前が、
+それが指す anchor か pipeline の外の component の id と、
+そのような連なりだけ違うときです。
 連なりは、単語の間にあるものと、引用符の中の先頭か末尾にあるものです。
-そのように名前が違う 2 つの component、2 つの anchor、
-pipeline の 2 つの component は、空白を残せば 2 つ描かれ、
+そのように名前が違う 2 つのものは、空白を残せば 2 つ描かれ、
 空白をそろえると 1 つしか描かれません。
 link や `evolve` 文の名前がそのように違うときは、空白を残せばその線が描かれず、
 空白をそろえると描かれます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+pipeline の component への link は、対象にする版の一部だけで、
+そろえると線が付きます。
+pipeline の component を指す `evolve` 文は、どちらの名前でも線が描かれません。
 `accelerator`、`deaccelerator`、evolution の段階の名前は書かれたまま残します。
 文字列の内容は書かれたまま残します。
 
@@ -326,6 +330,20 @@ link や `evolve` 文の名前がそのように違うときは、空白を残�
 [fixture: wardley/names-and-quotes/link-name-differing-by-a-run-with-a-label]
 [test: a Wardley map with names that differ by a run and a comment that ends with U+2028]
 [test: a Wardley map with names that differ by a run and a comment that ends with U+2029]
+[fixture: wardley/names-and-quotes/component-and-anchor-differing-by-a-run]
+[fixture: wardley/names-and-quotes/component-and-anchor-differing-by-a-tab]
+[fixture: wardley/names-and-quotes/component-and-anchor-differing-at-the-start]
+[fixture: wardley/names-and-quotes/component-and-anchor-differing-at-the-end]
+[fixture: wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-by-a-run]
+[fixture: wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-by-a-tab]
+[fixture: wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-at-the-start]
+[fixture: wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-at-the-end]
+[fixture: wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-by-a-run]
+[fixture: wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-by-a-tab]
+[fixture: wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-at-the-start]
+[fixture: wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-at-the-end]
+[fixture: wardley/names-and-quotes/names-differing-by-a-tab-at-the-start]
+[fixture: wardley/names-and-quotes/names-differing-by-a-tab-at-the-end]
 
 [fixture: wardley/names-and-quotes/name-parenthesis-ampersand]
 
