@@ -99,11 +99,10 @@ mermaid.js は、`;` で区切らない限り、1 行の 2 つの文を拒否し
 
 title、アクセシビリティのテキスト、説明ブロックの中の `;` は、
 テキストの文字なので残ります。
-`title T; quadrant-1 A` は 1 つの title で、その `;` を除くと、
-対象にするどの版でも図が変わります。
+`title T; quadrant-1 A` は 1 つの title で、その `;` を除くと、図が変わります。
 `title T accDescr {}` のように title の中にある空の説明ブロックは、
 title の一部で、title と一緒に残ります。
-そのブロックを独立した行へ移すと、対象にするどの版でも図が変わります。
+そのブロックを独立した行へ移すと、図が変わります。
 
 [fixture: statements-one-per-line/semicolon-in-a-title-is-text]
 [fixture: statements-one-per-line/semicolon-in-an-accessibility-text-is-text]
@@ -397,7 +396,7 @@ mermaid.js の文書は `-->` を 6 回書き、それより長い矢印はあ�
 
 矢印だけで、後ろにテキストのない軸（`x-axis L -->`）は、矢印を残し、
 前に空白 1 つを置きます。
-矢印を除くと、対象にするどの版でも図が変わるからです（左端のテキストは `L` と、
+矢印を除くと、図が変わるからです（左端のテキストは `L` と、
 矢印の文字になります）。
 
 [fixture: axes/arrow-only]
@@ -553,14 +552,13 @@ Prettier がキーに続くコロンに印字する形にそろえます。
 
 `classDef` の後ろには、空白 1 つ、クラスの名前、空白 1 つ、スタイルを置き、
 スタイルは点のスタイルと同じに整えます。
-11.7.0、11.17.2、12.0.0、12.3.0 版は、
-`classDef` の後ろの空白を除いた形を拒否します。
+mermaid.js は、`classDef` の後ろの空白を除いた形を拒否します。
 名前と最初のスタイルは続く値なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 間の空白とタブを空白 1 つにします。
 Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-空白が 2 つ以上あっても、11.7.0、11.17.2、12.0.0、
-12.3.0 は同じ図を描きます（詳しくは
+空白が 2 つ以上あっても、
+対象にするどの版も同じ図を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
@@ -672,7 +670,7 @@ mermaid.js の文書の例のとおりに、引用符なしで印字します。
 それ以外の文字列と markdown 文字列は、引用符とテキストを残し、
 中の空白とタブの連なりは空白 1 つにして、書かれたまま印字します。
 markdown 文字列の引用符を外す（``quadrant-1 "`a`" b``）と、
-markdown 文字列でなくなるため、対象にするどの版でも図が変わります。
+markdown 文字列でなくなるため、図が変わります。
 文字列は引用符なしのテキストが持てないものを持てます。
 `"a: b"` はコロンを持ち、引用符なしでは拒否されます。
 そのようなテキストの引用符は残し、引用符を付け加えることはありません。
@@ -756,8 +754,11 @@ title の中の `;`、`#`、`%%`、引用符、キーワードは、そのテキ
 テキストの前後に空白は置きません。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 Db はどちらの連なりも保持します。
 後ろの行に書かれたテキスト、キーワードより後ろの行に書かれたコロン、
 コロンの前の空白は、1 行にして印字します。
@@ -770,6 +771,8 @@ Db はどちらの連なりも保持します。
 [fixture: titles-and-accessibility-statements/text-on-the-next-line-joined]
 [fixture: titles-and-accessibility-statements/colon-on-the-next-line-joined]
 [fixture: titles-and-accessibility-statements/text-that-looks-like-a-statement]
+[fixture: titles-and-accessibility-statements/acctitle-runs-kept]
+[test: quadrant accTitle runs beside U+2028, U+2029, and U+00A0]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
@@ -975,9 +978,9 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 字下げするのは最初の行だけで、その後の文は別の行に印字します。
 `\u2028` を U+2028、`\n` を改行として表すと、
 `classDef A\u2028%% c\nBar color: #ff0000` を残すのは、
-対象にする版の mermaid.js のうちいくつかは
-`  classDef A\u2028%% c\n  Bar color: #ff0000` を拒否するためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+対象にする版の一部が `  classDef A\u2028%% c\n  Bar color: #ff0000`
+を拒否するためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
 [test: a comment line after U+2028 inside the name of a class]
@@ -1356,9 +1359,9 @@ title、アクセシビリティのテキスト、説明ブロックのテキス
 U+00A0、U+3000、U+FEFF は、テキスト、名前、クラスの名前の中では単語の文字で、
 そのまま残ります。
 `\u00a0` を U+00A0 として表すと、`quadrant-1 a\u00a0b` を残すのは、
-対象にする版の mermaid.js はすべて `  quadrant-1 a b` では、
+対象にするどの版も、`  quadrant-1 a b` では、
 異なるテキストを描くためです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 ただし、点の `:`、角括弧、コンマの周りと、
 アクセシビリティの文のコロンと括弧の周りでは、mermaid.js が空白として読むので、

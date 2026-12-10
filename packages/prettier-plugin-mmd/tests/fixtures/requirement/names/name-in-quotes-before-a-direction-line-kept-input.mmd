@@ -1,0 +1,15 @@
+requirementDiagram
+requirement r1 {
+id: 1
+text: t
+risk: high
+verifymethod: test
+}
+element xdirection {
+type: t
+}
+element TB {
+type: t
+}
+r1 - satisfies -> "xdirection"
+TB - satisfies -> r1

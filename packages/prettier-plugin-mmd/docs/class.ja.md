@@ -57,7 +57,10 @@ namespace が 1 行に書かれていても同じです。
 そのため、
 幅 0 では `"class Zero {\n  [*]\n}"` を `" class Zero {\n  [*]\n }"`
 と印字します。
-メンバー行の字下げをなくすと、対象にするどの版でも拒否されます。
+メンバー行の字下げをなくすと、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `useTabs` は 1 段にタブ 1 つを使います。
 
 [fixture: indentation/member-edge-state-zero-width]
@@ -74,10 +77,10 @@ namespace またはメンバー本体を開く行を、
 U+2028 または U+2029 の後のコメント領域が分ける場合は、
 書かれた行と空白を保ちます。
 mermaid.js が、除いたコメントの前後の文字を結合するためです。
-その文字を改行にすると、対象にする版はどれも、その開く行を拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+その文字を改行にすると、対象にするどの版も、
+その開く行を拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: class: ls-comment-in-namespace-opening]
 [test: class: ps-comment-in-member-opening]
@@ -154,6 +157,9 @@ CSS クラスの後では、本体にメンバーの行が要り、空白だけ�
 対象にする版の mermaid.js はすべて、`class C:::c {}` を拒否し、
 `class C:::c { }` を受理します。
 `{ }` は、どこでも成り立つ形です。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: member-bodies/empty-unified]
 [corpus fixture: class/gram-class-css-class-empty-body]
@@ -184,6 +190,9 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 `%;% c` と書かれたメンバーも `%%` で始まります。
 これを `{` の次の行へ移すと、対象にするどの版でも図が変わるため、
 `{` の行に残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
@@ -373,10 +382,11 @@ mermaid.js の文書は、両方の置き場所をこの空白で書いていま
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
 本体の中の注釈の行は、この種類の注釈ではありません。
-内側の余白を除くと、対象にするどの版でも、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも、描画が変わるため、
+内側の余白を除くと、対象にするどの版もテキストと形状を違って描くため、
 書かれたままにします。
-[メンバーの行](#メンバーの行)を参照してください。
+[メンバーの行](#メンバーの行)と
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 U+2028 と U+2029 は、そのまま残します。
 
 [test: U+2028 before the `<<` of a class annotation]
@@ -572,6 +582,7 @@ mermaid.js がクラスのスタイルを書かれたまま `;` でつなぎ、
 を参照してください。
 
 [fixture: whitespace-between-tokens/style-color-touching-kept]
+[fixture: whitespace-between-tokens/style-color-touching-only-kept]
 [fixture: whitespace-between-tokens/style-color-spaced]
 [fixture: whitespace-between-tokens/style-text-align-touching-kept]
 [fixture: whitespace-between-tokens/style-label-name-colon-gap-after-comma-spaced]
@@ -584,10 +595,13 @@ mermaid.js がクラスのスタイルを書かれたまま `;` でつなぎ、
 mermaid.js はスタイルをクラスのスタイルへ書かれたまま足します。
 前に書かれていると空白を取り除き、画素は同じです。
 後に書かれているとき、例の `fill: abc\ , stroke: green` から、
-バックスラッシュの後の空白を取り除くと、11.7.0、11.17.2、12.0.0、
-12.3.0 で図が変わるため、プリンターはどちらの順序でも書かれたまま保ちます。
+バックスラッシュの後の空白を取り除くと、対象にする版の一部で図が変わるため、
+プリンターはどちらの順序でも書かれたまま保ちます。
 `classDef c fill:abc\  ,stroke:green` は、
 `classDef c fill: abc\ , stroke: green` と印字します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/class-def-backslash-space-kept]
 [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]
@@ -918,11 +932,15 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: labels/accessibility-text-runs-collapsed]
-[fixture: labels/acc-block-runs-collapsed]
+[fixture: labels/acc-block-runs-collapsed] [fixture: labels/acctitle-runs-kept]
+[test: class accTitle runs beside U+2028, U+2029, and U+00A0]
 
 クラスや namespace の角括弧の間の文字列は、括弧との間に何も置きません。
 名前と `[` の間にも何も置きません。
@@ -1056,11 +1074,10 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 
 本体内の注釈の行も、空白とタブの連なりを残します。
 `<< y  z >>` はそのまま残します。
-`<<y z>>` では、対象にする版の mermaid.js はすべて、
-テキストと形状を違って描くからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`<<y z>>` では、対象にするどの版も、
+テキストと形状を違って描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 メソッドの名前・引数・戻り値の中身も、語の間の連なりを含めて保ちます。
 総称型のつづりと分類記号に伴う末尾も保ちます。
 
@@ -1147,8 +1164,11 @@ classDiagram
 ### ジェネリック型
 
 ジェネリック型は、最初の `~` から 2 つ目の `~` まで書かれたまま残します。
-`List~ T ~` の `T` の周りの空白を除くと、対象にするどの版でも、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも、描画が変わるためです。
+`List~ T ~` の `T` の周りの空白を除くと、
+対象にするどの版でも描画が変わるためです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: generic-types/kept] [fixture: generic-types/class-with-body-kept]
 [fixture: generic-types/in-member-and-note-kept]
@@ -1449,17 +1469,20 @@ class 図の `style` 文のスタイルの色が対象で、
 対象にする版に、class 図の `classDef` を持たず、
 語をクラスのテキストとして描くものがあり、
 `#DEADBE` と `#deadbe` でテキストが異なるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 16 進数の色についての例外は、大小文字の変更だけを認めます。
 `url(#ABC)` の `#ABC` のように要素を指す、色でない `#` は書かれたままにします。
-断片を小文字にすると、対象にするすべての版で、
-ブラウザーが計算する `fill` が変わります。
+断片を小文字にすると、ブラウザーが計算する `fill` が変わります。
 
 [corpus fixture: class/db-style-spaces]
 
 [fixture: colors/colors-in-lower-case]
+[fixture: class/colors/class-def-capitals-kept]
 [fixture: class/colors/color-directive-after-digits-kept]
 [fixture: class/colors/color-directive-before-hash-kept]
 [fixture: class/colors/color-directive-in-digits-kept]
@@ -1696,8 +1719,7 @@ Mermaid が説明からこの字下げを除くためです。
 書かれたまま残します。
 複数行に書かれた文字列、バッククォートの名前、ジェネリック型も、
 書かれたまま残します。
-`note` の文字列の中の改行は、行をつなぐと、対象にするどの版でも、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも、描画が変わるため、
+`note` の文字列の中の改行は、行をつなぐと、描画が変わるため、
 書かれたまま残します。
 バッククォートで囲んだクラス名の中の字下げは、書かれたまま残します。
 
@@ -1836,8 +1858,7 @@ mermaid.js は値の文字として読むか、拒否します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-無視される `;` が別の `;` の隣にある場合は、
-取り除くと対象にするどの版でも図が変わるため残します。
+無視される `;` が別の `;` の隣にある場合は、残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -1914,11 +1935,12 @@ mermaid.js はそのコメント行を除き、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）、その文は、
 各部分の間隔と後の行のインデントも含めて書かれたまま残します。
-その文字を改行にすると、対象にする版はどれも、`class A`、U+2028、コメント行、
-`B` を `AB` ではなくクラス `A` と読み、ラベルが次の行に立つ関係を拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+その文字を改行にすると、対象にするどの版も、`class A`、U+2028、コメント行、
+`B` を `AB` ではなくクラス `A` と読みます。
+ラベルが次の行に立つ関係は、
+対象にするどの版も拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: class: ls-comment-in-class-statement]
 [test: class: ps-comment-in-relation-statement]
@@ -1968,6 +1990,9 @@ classDiagram
 改行を保ちます。
 小文字の`direction`、空白、大文字のTB・BT・LR・RLの並びで、
 長い文字列の一部でも同じです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 従来の複数行の配置で値を語より1段深く置き、
 値が方向文として読まれるのを防ぎます。
 
@@ -2035,8 +2060,7 @@ mermaid.js は `direction` の前のテキストと値の後のテキストを�
 
 `directionLR` のように `direction` で始まり値に接している語は、
 方向の行ではなくクラスの名前です。
-`direction` の後ろに空白を挿入すると、対象にするどの版でも図が変わるので、
-書かれたまま残します。
+`direction` の後ろに空白を挿入すると、図が変わるので、書かれたまま残します。
 
 [fixture: direction-lines/no-whitespace-is-a-class-kept]
 
@@ -2172,7 +2196,10 @@ classDiagram
 閉じていないバッククォートの名前はテキストの終わりまで続き、
 mermaid.js はテキストの終わりの空白と改行もその一部として読みます。
 その名前はテキストの終わりまで書かれたまま印字し、
-後に改行を足すと 10.9.8 で図が変わるため、改行を足しません。
+後に改行を足すと対象にする版の一部で図が変わるため、改行を足しません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 要点は行末にあるものなので、例は、`\n` を改行とする文字列で書きます。
 ``"classDiagram\nclass A\nclass `x y  \n\n"`` は
 ``"classDiagram\n  class A\n  class `x y  \n\n"`` と印字し、

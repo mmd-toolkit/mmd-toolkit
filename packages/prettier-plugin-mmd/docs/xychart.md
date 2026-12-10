@@ -244,8 +244,8 @@ gap keeps that line break and aligns its continuation one level inside the
 header (see [Multi-line statements](#multi-line-statements)). A comment takes
 the rest of its line, as a line comment does in Prettier, so `horizontal` after
 a comment line stays on its line: with `horizontal` on the line of the comment
-(`xychart %% c horizontal`), every version that counts that accepts the header
-`xychart` draws another figure, since the comment takes `horizontal`.
+(`xychart %% c horizontal`), mermaid.js draws another figure, since the comment
+takes `horizontal`.
 
 [fixture: header-and-orientation/plain-header] [fixture:
 header-and-orientation/beta-header-kept] [fixture:
@@ -327,19 +327,19 @@ is made of units: a run of letters, a run of digits, or one of `-`, `_`, `.`,
 of whitespace becomes one space. Units that touch keep touching, because whether
 they touch is in the reading: a keyword is a keyword only where no character of
 a word follows it, so `x-axis Title1 --> 5` has the title `Title` and the range,
-while every version of mermaid.js that counts rejects `x-axis Title 1 --> 5`,
-since `Title` is then a keyword (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-`x-axis a-1 --> 2` has the title `a` and a range from the number `-1`, and a
-space between the `-` and the `1` would make the word `-` and the number `1`,
-which is another chart. Units apart cannot be joined, either: `title ba r` is
-the title `bar`, which `title bar` is not, since `bar` is a keyword. So the
-printer changes the amount of whitespace and nothing else, and one space is the
-least that keeps the units apart. The same holds between the title of an axis
-and the data after it, and between the words of a category; for the axis title
-and its data, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space for spaces and tabs between values that follow one another where they
-were written apart.
+while every version that counts rejects `x-axis Title 1 --> 5` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+since `Title` is then a keyword; `x-axis a-1 --> 2` has the title `a` and a
+range from the number `-1`, and a space between the `-` and the `1` would make
+the word `-` and the number `1`, which is another chart. Units apart cannot be
+joined, either: `title ba r` is the title `bar`, which `title bar` is not, since
+`bar` is a keyword. So the printer changes the amount of whitespace and nothing
+else, and one space is the least that keeps the units apart. The same holds
+between the title of an axis and the data after it, and between the words of a
+category; for the axis title and its data,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between values that follow one another where they were written
+apart.
 
 [fixture: text-units/title-words-apart] [fixture:
 text-units/title-words-apart-by-a-tab] [fixture: text-units/words-touching-kept]
@@ -684,14 +684,16 @@ spaces and tabs at the end of a line, and rule 1 gives the same removal at the
 end of the text of `accTitle` and `accDescr`. A run of spaces and tabs inside
 the text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip, which the Db keeps (`accTitle: a  b` has the title `a  b` and is
-printed `accTitle: a  b`). A text written on a later line, a colon written on a
-later line than the keyword, and whitespace before the colon are printed on one
-line: the line breaks are whitespace to the lexer, and the text of the statement
-is the same. An `accTitle:` or `accDescr:` without text, at the end of the text,
-is printed as the keyword and the colon with nothing after them. Prettier
-removes spaces and tabs at the end of a line, so
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The Db keeps the runs of the title too (`accTitle: a  b` has the title `a  b`
+and is printed `accTitle: a  b`). A text written on a later line, a colon
+written on a later line than the keyword, and whitespace before the colon are
+printed on one line: the line breaks are whitespace to the lexer, and the text
+of the statement is the same. An `accTitle:` or `accDescr:` without text, at the
+end of the text, is printed as the keyword and the colon with nothing after
+them. Prettier removes spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no space after
 the colon of an empty final `accTitle:` or `accDescr:`.
 
@@ -704,7 +706,9 @@ accessibility-statements/text-on-the-next-line-joined] [fixture:
 accessibility-statements/colon-on-the-next-line-joined] [fixture:
 accessibility-statements/text-that-looks-like-a-statement] [fixture:
 accessibility-statements/without-text-at-the-end] [fixture:
-accessibility-statements/without-text-and-trailing-whitespace]
+accessibility-statements/without-text-and-trailing-whitespace] [fixture:
+accessibility-statements/acctitle-runs-kept] [test: xychart accTitle runs beside
+U+2028, U+2029, and U+00A0]
 
 A block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -721,7 +725,7 @@ gives this depth when the `{` stands on the `accDescr` line: it puts the closing
 line at the level of the opening line, as Prettier prints the closing line of a
 block. A block that is not closed runs to the end of the text without adding a
 `}` because adding it either changes the accessible text or keeps the drawing
-from finishing in every version that counts.
+from finishing.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
@@ -932,12 +936,11 @@ multi-line-statements/next-statement-after-trailing-whitespace]
 
 Keep line breaks between structural parts with a comment or directive in their
 gaps: titles, headers, axes, plots and accessibility line statements. For
-example, every version that counts rejects `xychart %% orientation` followed by
-`horizontal` on the next line, so the comment cannot move onto the header. Place
-later parts and standalone trivia lines one continuation level inside their
-statement. Preserve each gap's first line tail, including complete inline
-directives: removing the whitespace before an inline directive is rejected in
-every version that counts.
+example, mermaid.js rejects `xychart %% orientation` followed by `horizontal` on
+the next line, so the comment cannot move onto the header. Place later parts and
+standalone trivia lines one continuation level inside their statement. Preserve
+each gap's first line tail, including complete inline directives: removing the
+whitespace before an inline directive is rejected.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
@@ -1221,8 +1224,7 @@ xychart
 The frontmatter is formatted as YAML by Prettier, as in the other diagrams (see
 [Frontmatter YAML](./flowchart.md#frontmatter-yaml)); a frontmatter that is no
 valid YAML stays as written. The title value of the frontmatter stays as
-written; its orientation setting stays because changing it changes the drawing
-in every version that counts.
+written; its orientation setting stays because changing it changes the drawing.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/orientation-setting] [fixture:

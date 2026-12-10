@@ -4,9 +4,11 @@ Japanese version: [gantt.ja.md](./gantt.ja.md)
 
 How prettier-plugin-mmd formats a Gantt chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
-kept as written, and the rule says where. Many values of a Gantt chart keep the
-whitespace at their ends because removing it changes the drawing in every
-version that counts; the rules say which whitespace is formatted.
+kept as written, and the rule says where. The whitespace at the ends of the name
+of a `section` stays as written, because every version that counts draws another
+figure without it where another section has the same name without it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+the rules say which other whitespace stays.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -188,14 +190,9 @@ A directive between two statements on a line moves with the statement after it.
 
 [fixture: statements-one-per-line/directive-after-statement]
 
-A line that holds a `;` keeps its statements together: the line rule of
-mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
-and a `#` after that, and moving a statement to a line of its own makes the rule
-stop ignoring a `;`, or ignore another. `accDescr { style:#x } a : 1d;` is the
-task `a ` with the data `1d`, while `a : 1d;` on a line of its own is rejected,
-since the `;` ends the data and is a task text without data. So the statements
-of such a line stay on it, with the whitespace between them formatted as
-anywhere else, and the `;` stays as written.
+A line that holds a `;` keeps its statements together, with the whitespace
+between them formatted as anywhere else, and the `;` stays as written. So
+`accDescr { style:#x } a : 1d;` is printed as it is.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/ignored-semicolon-line-kept] [fixture:
@@ -533,12 +530,14 @@ task-data/colon-touching-name-ending-with-directive-kept]
 A task named by a word that starts a statement once whitespace follows it keeps
 the whitespace before its colon too, and the others are not aligned with it:
 `title:T` is a task, and `title :T` is a title. Adding whitespace before that
-colon changes the drawing in every version that counts, so no whitespace is set
-before it, and its data is printed as any other (`title:T` becomes `title: T`).
-The words are `dateFormat`, `axisFormat`, `tickInterval`, `includes`,
-`excludes`, `todayMarker`, `title`, `accDescription`, `section`, `click`, and
-`call`, in any case, and with the directives in the name taken out, as
-mermaid.js reads it (`ti%%{init: {}}%%tle:T` is the task `title`; see
+colon changes the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so no whitespace is set before it, and its data is printed as any other
+(`title:T` becomes `title: T`). The words are `dateFormat`, `axisFormat`,
+`tickInterval`, `includes`, `excludes`, `todayMarker`, `title`,
+`accDescription`, `section`, `click`, and `call`, in any case, and with the
+directives in the name taken out, as mermaid.js reads it
+(`ti%%{init: {}}%%tle:T` is the task `title`; see
 [Keywords and what follows them](../../spec/docs/diagrams/gantt.md#the-statement-context)).
 
 [fixture: task-data/colon-touching-keyword-name-kept] [fixture:
@@ -574,16 +573,17 @@ name of the task, so it takes the space that Prettier prints after a colon that
 follows a name or a key.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the commas too,
 for spaces and tabs: no whitespace before a comma and one space after it, as
-Prettier prints `f(a ,b)` as `f(a, b);`. The whitespace after the colon stays as
-written within the stretch that the line rule of mermaid.js reads, from the
-first `:` after `style` or `classDef` to the last `#` before the last `;` of the
-line, since a space after such a colon makes the rule ignore another `;`:
-`classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks `classDef it` and `#y`,
-and with a space after the first colon it is three tasks. mermaid.js takes the
-directives out before it applies the rule, so a `style` that a directive splits
-(`sty%%{init: {}}%%le a:x#y;b:1d`) is `style` too. A directive between the colon
-and the first item stands after the space and touches the item:
-`a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
+Prettier prints `f(a ,b)` as `f(a, b);`. The whitespace after the colon and
+beside the commas stays within the stretch that the line rule of mermaid.js
+reads, from the first `:` after `style` or `classDef` to the last `#` before the
+last `;` of the line, touching units staying touching and a run of whitespace
+becoming one space, since a space put there can change which `;` the rule
+ignores: `classDef it:a1,2024-01-01,2d;#y:3d;z:2d` is the tasks `classDef it`
+and `#y`, and with a space after the first colon it is three tasks. mermaid.js
+takes the directives out before it applies the rule, so a `style` that a
+directive splits (`sty%%{init: {}}%%le a:x#y;b:1d`) is `style` too. A directive
+between the colon and the first item stands after the space and touches the
+item: `a:%%{init: {}}%%1d` is printed `a : %%{init: {}}%%1d`.
 
 [fixture: task-data/colon-space-line-rule-kept] [fixture:
 task-data/colon-line-rule-keyword-split-by-directive] [fixture:
@@ -605,9 +605,9 @@ and `Done` is no tag.
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags] [fixture:
 task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
-An empty item is kept, since removing the comma of an empty item changes the SVG
-in every version that counts: the commas stay, and an empty item prints nothing,
-so `a :,1d` is printed `a : , 1d` and `a : 1d,` keeps its comma.
+An empty item is kept, since removing the comma of an empty item changes the
+SVG: the commas stay, and an empty item prints nothing, so `a :,1d` is printed
+`a : , 1d` and `a : 1d,` keeps its comma.
 
 [fixture: task-data/empty-items]
 
@@ -894,10 +894,11 @@ of spaces and tabs inside the title is printed as one space, so
 `title Plan  of   work` is printed `title Plan of work` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The name of a `section` is printed as written, the whitespace at its start and
-at its end included: two sections whose names differ by it are drawn apart, and
-would not be once it is left out. `section  A` after `section A` stays so. A
-title of spaces and tabs only stays as written. Every version that counts
-rejects `title` with nothing after it (see
+at its end included: every version that counts draws two sections whose names
+differ by it apart, and as one section once it is left out (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`section  A` after `section A` stays so. A title of spaces and tabs only stays
+as written. Every version that counts rejects `title` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
@@ -1146,7 +1147,8 @@ keyword-case/click-keywords-kept]
 The header `gantt` is detected in lower case only, and the tags of a task are
 read in exactly the case of `active`, `done`, `crit`, `milestone`, and `vert`,
 so `Done` is no tag; it stays as written because changing it to `done` changes
-the drawing in every version that counts.
+the drawing in every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: keyword-case/tags-case-kept]
 
@@ -1206,9 +1208,10 @@ keyword between two things (Prettier prints `a  in   b` as `a in b`).
 click-statements/parts-over-lines-joined]
 
 A `,` between ids touches the ids on both sides, since every version that counts
-rejects a space after the comma, and an empty id stays. Empty items in the id
-text of a click call stay because removing them changes the drawing in every
-version that counts; an empty id can name a task whose id is empty.
+rejects a space after the comma, and an empty id stays (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Empty items in the id text of a click call stay because removing them changes
+the drawing; an empty id can name a task whose id is empty.
 
 [corpus fixture: gantt/db-click-call-ids-empty-id] [corpus fixture:
 gantt/db-click-empty-id]
@@ -1392,11 +1395,19 @@ block.
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
 
-A run of spaces and tabs inside the text is printed as one space (see
+A run of spaces and tabs inside the text of an `accDescr` is printed as one
+space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: accessibility-statements/block-inner-runs-collapsed] [fixture:
 accessibility-statements/accessibility-lines-runs-collapsed]
+
+The runs inside the value of an `accTitle` stay as written, since every version
+that counts draws them in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: accessibility-statements/title-runs-kept] [test: gantt accTitle runs
+beside U+2028, U+2029, and U+00A0]
 
 A directive between the keyword and the colon or the brace, or after them, stays
 where it is, and a block on one line with a directive beside its braces is
@@ -1562,12 +1573,12 @@ click statement, such a line break keeps the link: `click style`, a line break,
 and `href "x:#y;#z"` link a task `style` to a text in which `#y;` stays encoded,
 while the statement on one line links it to `x:#y#z`, in every version that
 counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region or a U+FEFF list separator also keeps the original
-layout. In a joining comment region, every version that counts accepts
-`accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text
-with a space in place of U+2028 (see
+layout. In a joining comment region, mermaid.js accepts `accDescr`, U+2028,
+`%% c`, a line break, and `{ D }`, but rejects the same text with a space in
+place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
@@ -1581,8 +1592,8 @@ before a description opener]
 A `tickInterval` whose value stands on a line after a comment line keeps the
 value at the start of that line, and not one level inside as the value of a
 `weekday` stands. `tickInterval` is read as a whole, so the whitespace that one
-level inside puts before the value turns its ticks into the default ones, in
-every version that counts (see [Settings](#settings)).
+level inside puts before the value turns its ticks into the default ones (see
+[Settings](#settings)).
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept] [test:
 gantt keeps a comment region between a tickInterval and its value]
@@ -2205,9 +2216,9 @@ unchanged under
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those spaces
 and tabs at the line end. A single space before U+2028 or U+2029 at the end of a
-title stays because removing it changes the drawing in every version that
-counts; in a date format, that space stays as written; in an axis format, it
-stays because removing it changes the drawing in every version that counts.
+title stays because removing it changes the drawing; in a date format, that
+space stays as written; in an axis format, it stays because removing it changes
+the drawing.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format]
