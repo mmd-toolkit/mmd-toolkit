@@ -206,6 +206,13 @@ Contents:
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to
   the text", stated for every diagram type, where some read it otherwise.
+- "Collapsing name whitespace changes the drawing" (wardley), stated for every
+  name of a map. The names of an accelerator, a deaccelerator, and a stage of an
+  evolution are drawn the same with a run and with one space; the names of two
+  components, of two anchors, or of two components of a pipeline draw
+  differently where they differ by a run, and a link or an `evolve` statement
+  whose name differs by a run from the id of its component is drawn without its
+  line. A sentence about a kind of name names the kinds that its drawings cover.
 - A sentence moved from an earlier text that said Prettier does not line up the
   columns of a Markdown table; it does.
 - A reason for a no-break space placed between two sentences of another topic;
@@ -243,6 +250,11 @@ Contents:
   (`subgraph "S" accDescr {}`), and which holds for every block, where
   `subgraph "T"accDescr {}` (no whitespace, nothing after it) draws the same SVG
   on a line of its own in every version that counts.
+- A sentence that says two names of a Wardley map (a component, an anchor, a
+  component of a pipeline, the name of a link, the name of an `evolve`) differ
+  "only in the spaces and tabs between its words", where a run at the start or
+  end of a name between quotes draws the names otherwise in the same way in
+  every version that counts.
 - A row of the table of kept forms whose form cell has another whitespace run
   than its fixture: `: A` with one space after the colon, and ` }` with one
   space before the closing brace, in eventmodeling rows, and
@@ -277,6 +289,10 @@ Contents:
 - A fix that took only the inputs that a review named, without the comment line,
   the line of a directive alone, the empty line, and the `;` cases.
 - A table of inputs built as a product of kinds and strings.
+- Two rows of the table of records with the same diagram, text, compared text,
+  and versions (a treeView `A   B` against `A B`, once with the result "the
+  others draw them differently" and once with the three versions named), which
+  record one run twice.
 - Fixtures of the line rule in kanban, mindmap, and gantt called fixtures that
   "distinguish nothing"; directions called impossible to write that could be
   written in other units of the line.
@@ -462,6 +478,17 @@ Contents:
   whitespace, in each layout, and with the header `flowchart-elk` of 10.9.8 only
   the id differs) with no row of the table of records, where the section that it
   cites describes layouts only.
+- A sentence that keeps a treeView bare name `A   B` for "some of the versions
+  that count" and links to the table of kept forms, where no row holds that
+  input; the pair is drawn in the table of records (11.14.0 rejects both, the
+  others draw them differently). A sentence links to the table that holds the
+  row of its input.
+- Six fixtures for a sentence about the names of a Wardley map that held only
+  runs of spaces in bare names, and in quotes only for anchors and for the
+  components of a pipeline: no tab in place of a space, no quoted component,
+  link name, or `evolve` name, no first name of an evolution, and none for a
+  directive, a `;`, a comment line, an empty line, U+2028, U+2029, or the last
+  line without a line break at the places of the sentence.
 - `[test: …]` citations in a Japanese document only, for tests that do not exist
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English
