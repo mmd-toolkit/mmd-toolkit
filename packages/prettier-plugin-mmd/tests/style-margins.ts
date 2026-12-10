@@ -118,8 +118,9 @@ interface StyleReading {
 /**
  * The text of a style without the whitespace that mermaid.js takes away
  * before it draws the figure: what CSS reads as whitespace (see
- * `isCssWhitespace`) at its ends and around its first `:` (docs/flowchart.md,
- * Styles), except the whitespace described in `StyleReading`.
+ * `isCssWhitespace`) at its ends and around its first `:` that no escape and
+ * no comment holds (see `indexOfKeyColon`), except the whitespace described in
+ * `StyleReading`.
  */
 function withoutStyleMargins(
   written: string,
@@ -142,13 +143,15 @@ function withoutStyleMargins(
   const escapedTail =
     joinsStyles && escapesNext(trimmed) && style !== trimCssWhitespaceEnd(style)
   const tail = escapedTail ? " " : ""
-  const colon = trimmed.indexOf(":")
+  const colon = indexOfKeyColon(trimmed)
   if (colon < 0) return `${trimmed}${tail}`
   const beforeColon = trimmed.slice(0, colon)
   const nameText = trimCssWhitespaceEnd(beforeColon)
-  // CSS reads the space that a backslash escapes as part of the name.
+  // CSS reads the space that a backslash escapes, and the whitespace after the
+  // digits of an escape, as part of the name.
   const name =
-    nameText !== beforeColon && escapesNext(nameText)
+    nameText !== beforeColon &&
+    (escapesNext(nameText) || endsWithHexEscape(nameText))
       ? `${nameText} `
       : nameText
   const gap =
@@ -162,13 +165,13 @@ function withoutStyleMargins(
       (splitsLabelStyles &&
         (trimmed.startsWith("color:") || trimmed.startsWith("text-align:"))))
   const value = trimCssWhitespaceStart(trimmed.slice(colon + 1))
-  const writtenValue = style.slice(style.indexOf(":") + 1)
+  // mermaid.js reads the first `stroke:` of the styles of a link, wherever it
+  // stands in a style, and the whitespace after it is its value.
   const blank =
     readsLinkStyle &&
-    name.endsWith("stroke") &&
-    value === "" &&
-    writtenValue !== ""
-  return `${start ? " " : ""}${name}${gap ? " " : ""}:${blank ? " " : value}${tail}`
+    trimmed.endsWith("stroke:") &&
+    style !== trimCssWhitespaceEnd(style)
+  return `${start ? " " : ""}${name}${gap ? " " : ""}:${value}${blank ? " " : ""}${tail}`
 }
 
 /**
@@ -258,8 +261,7 @@ function withoutWordRuns(text: string, joinsFormFeeds: boolean): string {
 /** The offset after the escape that starts at the backslash at `start`. */
 function endOfEscape(text: string, start: number): number {
   let end = start + 1
-  while (end < start + 7 && "0123456789abcdefABCDEF".includes(text[end] ?? "-"))
-    end++
+  while (end < start + 7 && isHexDigit(text[end])) end++
   if (end === start + 1) return Math.min(start + 2, text.length)
   return text[end] === " " || text[end] === "\t" ? end + 1 : end
 }
@@ -271,6 +273,42 @@ function endOfString(text: string, start: number): number {
     else if (text[index] === text[start]) return index + 1
   }
   return text.length
+}
+
+/**
+ * The index of the first `:` of a style that no escape and no comment holds,
+ * or -1: CSS reads a backslash and the character after it as one character of
+ * a name or a value, so the `:` of `--c\:d` is part of the name, and a `:` in a
+ * comment (`/*a:b*\/`) is no colon between a property and its value
+ * (docs/compatibility.md, Styles that are drawn the same). A comment that is
+ * not closed runs to the end of the text.
+ */
+function indexOfKeyColon(text: string): number {
+  for (let index = 0; index < text.length;) {
+    if (text[index] === ":") return index
+    if (text[index] === "\\") index = endOfEscape(text, index)
+    else if (text.startsWith("/*", index)) {
+      const close = text.indexOf("*/", index + 2)
+      index = close === -1 ? text.length : close + 2
+    } else index++
+  }
+  return -1
+}
+
+/**
+ * Whether a name ends with an escape of hexadecimal digits (a backslash that
+ * no backslash escapes, and one to six digits), after which CSS reads one
+ * whitespace as part of the escape.
+ */
+function endsWithHexEscape(text: string): boolean {
+  let digits = 0
+  while (digits < 6 && isHexDigit(text[text.length - 1 - digits])) digits++
+  return digits > 0 && escapesNext(text.slice(0, text.length - digits))
+}
+
+/** Whether a character is a hexadecimal digit. */
+function isHexDigit(character: string | undefined): boolean {
+  return character !== undefined && "0123456789abcdefABCDEF".includes(character)
 }
 
 /** Whether a backslash at the end of a text escapes the next character. */
