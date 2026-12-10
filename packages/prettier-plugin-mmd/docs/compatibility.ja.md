@@ -5388,13 +5388,12 @@ railroad 図の文字列と特殊シーケンスです。
 - 次の場所では、どの `;` でも、それを含むテキスト。
   flowchart、swimlane、agentflow の `accDescr:` の行、
   wardley と railroad の `title` の行と `accDescr:` の行、
-  wardley のリンクのラベル、EBNF、ABNF、PEG で書いた railroad の文字列です。
+  wardley のリンクのラベル、EBNF、ABNF、PEG で書いた railroad の文字列、
+  EBNF の特殊シーケンスです。
   そこでは `accDescr: a  b;c  d` を変えません。
-  wardley と railroad では、テキストの外の `;` のために書かれたまま残す行でも、
-  テキストを書かれたまま残します。
-  その行は、
-  [wardley のセミコロン](./wardley.ja.md#セミコロン)と
-  [railroad のセミコロン](./railroad.ja.md#セミコロン)が定めます。
+  flowchart、swimlane、agentflow の `accDescr:` の行では、
+  テキストの後のディレクティブの中の `;` も、テキストの連なりを残します。
+  `accDescr: a  b %%{x;y}%%` は変えません。
 
   [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
   [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
@@ -5409,8 +5408,24 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: railroad/quotes/abnf-string-with-semicolon-runs-kept]
   [fixture: railroad/quotes/peg-string-with-semicolon-runs-kept]
   [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-kept]
+  [fixture: agentflow/accessibility/directive-with-semicolon-runs-kept]
+
+- [wardley のセミコロン](./wardley.ja.md#セミコロン)か
+  [railroad のセミコロン](./railroad.ja.md#セミコロン)
+  の節が書かれたまま残す行のテキスト。
+  残す理由が行のどこにあるかは問いません。
+  wardley では、
+  テキストの外の `;` が `A +'a  style:#b'> B;` の連なりを残します。
+  railroad では、
+  `style` か `classDef` という語が `title a  style` の連なりを残し、
+  行に `;` は要りません。
+
   [fixture: wardley/semicolons/semicolon-after-text-runs-kept]
   [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
+  [fixture: railroad/semicolons/word-line-text-runs-kept]
 
 - `<` を含むテキストと、
   CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2

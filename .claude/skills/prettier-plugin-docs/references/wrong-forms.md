@@ -196,6 +196,13 @@ Contents:
 - "As in the `title` of every other diagram type", where the `title` of an
   eventmodeling diagram keeps its runs. "Every" is written only after the form
   has been run in each diagram type that it names.
+- "One ignored `;` after the text keeps no run", run only with the `;` at the
+  end of its line. A pie chart kept the run of `title a  style:#b; %%{x}%%` and
+  of `title a  style:#b; %% c`, and a Gantt chart printed `title a  style:#b;`
+  with a space after it in two ways, one for each formatting. A sentence about a
+  mark after a text is run with each thing that can follow the mark on the line:
+  nothing, whitespace, a directive with and without whitespace beside it, a
+  directive that holds a `;`, and a comment, each formatted twice.
 - "A run inside a class list is printed as one space", and "Runs between words
   of a class list become one space", stated for every class list of a
   requirement diagram, where the formatter prints one space only after the `:::`

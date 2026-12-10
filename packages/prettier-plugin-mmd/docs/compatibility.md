@@ -5304,12 +5304,11 @@ These stay as written:
 - A text that holds any `;`, in these places: the `accDescr:` line of a
   flowchart, a swimlane diagram, and an agentflow diagram, the `title` line and
   the `accDescr:` line of a Wardley map and a railroad diagram, the label of a
-  link of a Wardley map, and a string of a railroad diagram in EBNF, ABNF, or
-  PEG. `accDescr: a  b;c  d` is not changed there. In a Wardley map and a
-  railroad diagram, a text also stays as written on a line that a `;` outside
-  the text keeps (see the sections Semicolons of
-  [Wardley maps](./wardley.md#semicolons) and of
-  [railroad diagrams](./railroad.md#semicolons)).
+  link of a Wardley map, a string of a railroad diagram in EBNF, ABNF, or PEG,
+  and a special sequence in EBNF. `accDescr: a  b;c  d` is not changed there. On
+  the `accDescr:` line of a flowchart, a swimlane diagram, and an agentflow
+  diagram, a `;` in a directive after the text keeps the runs of the text too:
+  `accDescr: a  b %%{x;y}%%` is not changed.
 
   [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
   [fixture:
@@ -5325,8 +5324,22 @@ These stay as written:
   railroad/quotes/abnf-string-with-semicolon-runs-kept] [fixture:
   railroad/quotes/peg-string-with-semicolon-runs-kept] [fixture:
   railroad/quotes/ir-string-with-semicolon-runs-collapsed] [fixture:
-  wardley/semicolons/semicolon-after-text-runs-kept] [fixture:
-  railroad/semicolons/semicolon-after-text-runs-kept]
+  railroad/special-sequences/ebnf-with-semicolon-runs-kept] [fixture:
+  flowchart/accessibility-lines/directive-with-semicolon-runs-kept] [fixture:
+  flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-kept]
+  [fixture: agentflow/accessibility/directive-with-semicolon-runs-kept]
+
+- A text on a line that the section Semicolons of
+  [Wardley maps](./wardley.md#semicolons) or of
+  [railroad diagrams](./railroad.md#semicolons) keeps as written, whatever on
+  the line it is kept for: a `;` outside the text keeps the runs of
+  `A +'a  style:#b'> B;` in a Wardley map, and the word `style` or `classDef`
+  keeps those of `title a  style` in a railroad diagram, with no `;` on the
+  line.
+
+  [fixture: wardley/semicolons/semicolon-after-text-runs-kept] [fixture:
+  railroad/semicolons/semicolon-after-text-runs-kept] [fixture:
+  railroad/semicolons/word-line-text-runs-kept]
 
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
   (`<pre>`), and a text that CSS can give `white-space` or
