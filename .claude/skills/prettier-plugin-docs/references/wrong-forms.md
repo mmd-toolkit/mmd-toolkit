@@ -252,6 +252,18 @@ Contents:
   class", and a Japanese paragraph that holds the first of the three cases of
   its English paragraph (a comment after `%%{}%%`) and not the other two (the
   `%%{` not closed, and the text ending right after it with no line feed).
+- A sentence for the line that stays as written where a directive that holds a
+  `;` is followed by spaces, worded for every node of a mindmap, where a node
+  with a shape or an icon is printed without those spaces, and a class line
+  draws the same with them.
+- "Whitespace inside values remains unchanged" (class, multi-line statements)
+  and "Internal characters and whitespace … stay" (use case, accessibility
+  lines), beside the sentences of the same documents that print a run in the
+  text of `accDescr` as one space; "boundary title padding … remain authored"
+  (use case), where the padding inside the brackets is dropped and only the
+  padding inside the quotes stays.
+- A sentence of one language that says "a long text" where its pair says "a text
+  long enough to wrap".
 
 ## 3. How a sentence is backed
 
@@ -454,6 +466,17 @@ Contents:
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English
   documents only.
+- A sentence that says a long text is drawn otherwise (a long node text, label,
+  member, or stereotype), cited with fixtures whose texts are short (`a   b`,
+  `x  y`), where a fixture of a text that wraps is the case it distinguishes.
+- A row of the table of records whose text and compared text are the same string
+  (a use case actor stereotype with a run inside it), which compares no two
+  forms.
+- A row of the table of kept forms that cites a fixture whose text does not show
+  the difference of the row (a short text for a row about a long one, a pie
+  fixture for a treemap row, a fixture with another statement beside the
+  difference), and a "Needed by" cell that names versions the two forms of the
+  row do not draw differently in.
 
 ## 4. Reviewing a change of these documents
 

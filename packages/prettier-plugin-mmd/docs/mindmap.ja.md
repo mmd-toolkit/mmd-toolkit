@@ -343,7 +343,7 @@ mermaid.js は `style:#` を持つ行の最後の `;` を無視するので（�
 を参照）。
 
 [fixture: node-text/inner-whitespace-kept]
-[fixture: node-text/long-text-run-kept]
+[fixture: node-text/long-text-run-kept] [fixture: node-text/long-text-runs-kept]
 [fixture: node-text/trailing-whitespace-kept]
 [fixture: node-text/directives-end-blanks-kept]
 
@@ -865,6 +865,18 @@ U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、U+3000、U+FEFF）も
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 `a[t]  %%{x}%%  %% c` は `a[t] %%{x}%% %% c` と印字します。
+
+ルートも含めて形のないノードは、行のディレクティブのどれかに改行、`;`、U+2028、
+U+2029 があるときも、書かれたまま残ります。
+対象にする版の一部は、折り返すほど長いノードのテキストを、
+最後のディレクティブの後の空白とタブがあるときとないときで違って描きます。
+それらがあるときは、ディレクティブの前が空白の連なりのときと空白 1 つのときも、
+違って描きます。
+最後のディレクティブの後にタブがあるときとないときで違って描く版は、
+それより多くあります。
+ほかの版ではどの形も同じに描かれます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 最後のディレクティブに接するコメントは接したままです。
 `a[t] %%{x}%%%% c` は変えません。
