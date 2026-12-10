@@ -238,11 +238,11 @@ treemap
 
 Keep the leaf’s authored colon or comma, with no ordinary space before and one
 after. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-whitespace beside the comma, as Prettier prints `f(a,b)` as `f(a, b);`. Each
-line adds a leaf, so the colon is not the colon of a key, and the examples in
-the documentation of mermaid.js decide the whitespace before it (step 3 of
-[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of the
-examples that write a space after the colon, 35 write no space before it and
+whitespace for spaces and tabs beside the comma, as Prettier prints `f(a,b)` as
+`f(a, b);`. Each line adds a leaf, so the colon is not the colon of a key, and
+the examples in the documentation of mermaid.js decide the whitespace before it
+(step 3 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)): of
+the examples that write a space after the colon, 35 write no space before it and
 none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 Commas inside NumericLiteral spans, including trailing commas, remain part of
@@ -408,13 +408,13 @@ treemap
 ### Class definitions
 
 Use one ordinary ASCII space between `classDef` and its authored class name.
-Spaces, tabs, and line breaks there are joined into that space:
+Spaces and tabs there are joined into that space:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space after
-a keyword before what it takes, as Prettier prints `x = typeof`, a line break, a
-tab, a space, and `y;` as `x = typeof y;`. Unicode whitespace there is joined
-into the space too. mermaid.js needs whitespace there and does not keep its
-width. Do not reinterpret names beginning with `title`; class names require at
-least two characters, unlike selectors.
+a keyword before what it takes for spaces and tabs, as Prettier prints
+`return  x` as `return x;`. A line break there and Unicode whitespace there are
+joined into the space too. mermaid.js needs whitespace there and does not keep
+its width. Do not reinterpret names beginning with `title`; class names require
+at least two characters, unlike selectors.
 
 [fixture: treemap/class-definitions/keyword-space]
 
@@ -526,9 +526,9 @@ treemap/style-gaps/class-definition-paragraph-separator-directive-comment-class-
 ### Styles
 
 The style of a `classDef` is printed as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the colon of a
-key in a style (`fill: #f00`), one space after a comma, and no whitespace at the
-end of a line (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the colon of a key in a style (`fill: #f00`) and one space after a comma,
+and no spaces or tabs at the end of a line (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 mermaid.js splits it at the commas that no backslash escapes, and takes the
 whitespace around the name and the value of each style away before it draws; CSS
@@ -536,10 +536,10 @@ reads a run of whitespace as one. A style has no whitespace before its first `:`
 and one space after it where the value is not empty, a `,` has none before it
 and one space after it, a run of spaces and tabs between two words of a style is
 one space, and the style has no whitespace at its end.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these spaces,
-and no whitespace at the end of a value before the `,` or the end of the line.
-The Db keeps the whitespace in each style, so it changes, but the figure is the
-same (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these spaces
+for spaces and tabs, and no spaces or tabs at the end of a value before the `,`
+or the end of the line. The Db keeps the whitespace in each style, so it
+changes, but the figure is the same (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: treemap/styles/spaced] [fixture: treemap/styles/trailing] [fixture:
@@ -553,10 +553,11 @@ whitespace at the end. That character ends the last style, and the form feeds
 beside it stay: the spaces and tabs after the last such character are dropped as
 at the end of any style, and a run of them before it is one space. Before a `%%`
 comment on the same line, a run of spaces, tabs, and form feeds is printed as
-one space under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-which gives one space before a comment that stands after something on its line,
-as Prettier prints `x = 1;   // c` as `x = 1; // c` (see
+one space (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space
+for spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [test: leaves out a form feed at the end of a style that CSS reads as
 whitespace] [test: keeps a form feed beside a character that CSS does not read
@@ -893,10 +894,10 @@ Use shared common-line placement: trim ordinary common-whitespace edges and
 print one space before a nonempty value, or bare `title` for
 null/whitespace-only text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and its nonempty value, as Prettier prints `return  x` as
-`return x;`, and drops the spaces and tabs at the end of a line, so a title of
-spaces and tabs only prints bare `title`. The formatter prints a run of spaces
-and tabs inside the text as one space (see
+between `title` and its nonempty value for spaces and tabs, as Prettier prints
+`return  x` as `return x;`, and drops the spaces and tabs at the end of a line,
+so a title of spaces and tabs only prints bare `title`. The formatter prints a
+run of spaces and tabs inside the text as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 without rewriting quote-looking text. Quotes in title text stay because removing
 them changes the drawing in every version that counts. Never take a value from
@@ -939,9 +940,9 @@ The one whitespace character after the keyword is part of the keyword to
 mermaid.js, so a title with no text ends at its keyword, and that character is a
 gap of the line like the whitespace after a title with text.
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: title/bare-title-directive-one-space] [fixture:
 title/bare-title-directive-spaces] [fixture: title/bare-title-directive-tab]
@@ -1171,11 +1172,11 @@ title Topic words
 Use the shared `accTitle: value` and `accDescr: value` layout: colon touching
 the keyword, one space before a trimmed nonempty value, and no space after an
 empty colon. Keep internal text; braces after a colon remain line text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
-equivalent outer gaps: those of the colon of a key, and no whitespace at the end
-of a line. Trivia retains boundaries and no next-line value is joined. An
-accessibility value ends at a line terminator or at the first `%%`, so a
-statement on the next line is not part of it: mermaid.js reads `accTitle:`
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
+equivalent outer gaps for spaces and tabs: those of the colon of a key, and none
+at the end of a line. Trivia retains boundaries and no next-line value is
+joined. An accessibility value ends at a line terminator or at the first `%%`,
+so a statement on the next line is not part of it: mermaid.js reads `accTitle:`
 followed by a leaf line as an empty title and a separate leaf. Joining the leaf
 to the value changes the accessible text in every version that counts, so the
 line boundary stays. Where only directives follow the text of the value, they
@@ -1237,12 +1238,12 @@ Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces, put one space between `accDescr` and `{`,
 even when they originally touched.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, as Prettier
-prints `class A{}` as `class A {}`. Whitespace-only interiors become `{}`
-because no text needs surrounding padding. Join plain opener whitespace, keep
-comment/directive contents and their boundaries, and align body lines one step
-inside the statement while retaining internal blank lines. Mermaid discards
-indentation after LF from the description.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it for spaces
+and tabs, as Prettier prints `class A{}` as `class A {}`. Whitespace-only
+interiors become `{}` because no text needs surrounding padding. Join plain
+opener whitespace, keep comment/directive contents and their boundaries, and
+align body lines one step inside the statement while retaining internal blank
+lines. Mermaid discards indentation after LF from the description.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Rule 1 keeps the line
@@ -1664,12 +1665,12 @@ treemap
 
 Decide by owner rather than trimming every line. Retain tails inside names,
 comments and directives. The whitespace at the end of a style is dropped, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
-at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`; common line
-values use their shared exterior trimming. A multiline name keeps the whitespace
-at the ends of its lines. Exterior runs after structural text may supply the
-next row’s indent and move there once. Mermaid.js counts this run as the
-following row’s indentation, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
+tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`; common
+line values use their shared exterior trimming. A multiline name keeps the
+whitespace at the ends of its lines. Exterior runs after structural text may
+supply the next row’s indent and move there once. Mermaid.js counts this run as
+the following row’s indentation, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints that row one
 level below its parent, as Prettier prints statements inside `if (a) { … }` one
 level in. This keeps authored values and parentage distinct. The fixtures

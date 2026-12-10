@@ -14,12 +14,12 @@ Keep the exact `gitGraph` word, since changing it is rejected in every version
 that counts, and the authored direction, since changing it changes the drawing
 in every version that counts. Print ordinary gaps as `gitGraph LR:` or
 `gitGraph`, with the one space between a keyword and what it takes that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (Prettier
-prints `return  x;` as `return x;`); an ordinary inline first statement moves
-below the header. The colon of a header without a direction is left out, as the
-documentation of mermaid.js writes it (30 headers without it, 2 with it):
-`gitGraph:` is printed `gitGraph`, and every version that counts reads and draws
-the two forms the same (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs (Prettier prints `return x;` as `return x;`); an ordinary inline first
+statement moves below the header. The colon of a header without a direction is
+left out, as the documentation of mermaid.js writes it (30 headers without it, 2
+with it): `gitGraph:` is printed `gitGraph`, and every version that counts reads
+and draws the two forms the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The colon after a direction stays, since mermaid.js rejects `gitGraph LR`
 without it. So does a colon that a directive precedes, since a version that
@@ -217,10 +217,10 @@ Use one space between ordinary operation, reference and option components, even
 when authored components touch. Prettier puts one space after a keyword before
 what it takes, as in `return x;`, and between successive values in a CSS
 declaration. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-the same one-space gaps after an operation keyword and between ordinary
-reference and option components. Do not align columns. Bare names retain their
-required boundaries. Gaps containing comments, global directives or hidden forms
-retain their attachment and physical boundaries.
+the same one-space gaps for spaces and tabs after an operation keyword and
+between ordinary reference and option components. Do not align columns. Bare
+names retain their required boundaries. Gaps containing comments, global
+directives or hidden forms retain their attachment and physical boundaries.
 
 [corpus fixture: gitgraph/gram-commit-glued-options] [fixture:
 gitgraph/operation-spacing/gap-branch-quoted] [fixture:
@@ -529,12 +529,12 @@ and
 
 [fixture: title-and-common-values/title-directives-end-blanks-dropped]
 
-`accTitle: value` and `accDescr: value` take the colon of a key
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
-`x = {a : 1}` as `x = { a: 1 };`), and an empty block is printed `{}`, as rule 1
-gives for braces that hold nothing (Prettier prints `x = { }` as `x = {};`).
-Where only directives follow the text of the value of such a line, they are
-printed as they are after the text of a title (see
+`accTitle: value` and `accDescr: value` take the colon of a key for spaces and
+tabs ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints `x = {a : 1}` as `x = { a: 1 };`), and an empty block is printed `{}`, as
+rule 1 gives for braces that hold only spaces and tabs (Prettier prints
+`x = { }` as `x = {};`). Where only directives follow the text of the value of
+such a line, they are printed as they are after the text of a title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: title-and-common-values/acc-directives-end-blanks-dropped] [fixture:
@@ -574,14 +574,14 @@ For blocks that keep their braces, put one ordinary space between `accDescr` and
 `{`, even when written touching; protected trivia and semicolon layouts keep
 their gaps. Prettier prints one space before the `{` that opens a block
 (`class A{}` is printed `class A {}`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space,
-also where the block holds text. A separate `}` aligns with its statement.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
-puts the closing line at the level of the line that holds the `{`, as Prettier
-prints the closing line of a block, and that line is the `accDescr` line or,
-where a comment or a directive stands before the `{`, a later line at the level
-of the statement. Ordinary description body and standalone comment lines align
-one level inside it: the Db removes indentation after LF.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space for
+spaces and tabs, also where the block holds text. A separate `}` aligns with its
+statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+depth: it puts the closing line at the level of the line that holds the `{`, as
+Prettier prints the closing line of a block, and that line is the `accDescr`
+line or, where a comment or a directive stands before the `{`, a later line at
+the level of the statement. Ordinary description body and standalone comment
+lines align one level inside it: the Db removes indentation after LF.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Keep line breaks and
@@ -607,9 +607,9 @@ follows it on that line. Directives and shared removed comment regions keep
 their complete source. Whitespace-only interiors print `{}` because there is no
 text for interior whitespace to surround; tabs, line breaks and Unicode
 whitespace follow the same rule.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}`:
-Prettier prints braces that hold nothing with nothing inside (`x = { }` is
-printed `x = {};`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}` for an
+interior of spaces and tabs: Prettier prints braces that hold nothing with
+nothing inside (`x = { }` is printed `x = {};`).
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-kept]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
@@ -744,11 +744,11 @@ the header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. Inline comments stay on the same line. A comment that
 touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Keep marks, content and trailing whitespace.
-The whitespace at the start of the text of a comment and the runs of whitespace
-inside it stay as written:
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Keep marks, content and
+trailing whitespace. The whitespace at the start of the text of a comment and
+the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. The whitespace at
 the end of the line of a comment stays as written. Native comments keep LS/PS as
@@ -1164,8 +1164,8 @@ of the header moves to a line of its own, as in
 this form (see [Statements one per line](#statements-one-per-line)). The host
 supplies fence/list/quote indentation and EOL. It trims final payload-line
 padding, including a final hidden-boundary space, but interior hidden boundaries
-remain. The Markdown host gives this final padding the form of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints a
+remain. The Markdown host gives this final padding of spaces and tabs the form
+of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints a
 fenced payload ending in `commit%%{}%% ` with no space after the hidden form.
 Check host output and idempotence separately from payload Db, tree and source.
 
