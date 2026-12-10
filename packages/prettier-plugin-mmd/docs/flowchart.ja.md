@@ -1037,10 +1037,9 @@ Markdown 文字列ではバッククォートの間の文字です。
 [fixture: subgraph-header/swimlane-title-runs-kept]
 [fixture: subgraph-header/layout-swimlane-title-runs-kept]
 
-`style`・`classDef`・`linkStyle` の文では、
-各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
-後ろに空白を 1 つ置きます。
-スタイルは名前に値を与えるので、最初の `:` はキーのコロンです。
+`style`・`classDef`・`linkStyle` の文では、各スタイルの、キーのコロンの前に、
+空白を置かず、値が空でなければ、後ろに空白を 1 つ置きます。
+スタイルは名前に値を与えるので、その `:` はキーのコロンです。
 その前に空白を置かず、値が空でなければ後ろに空白 1 つを置く形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 値が空のときは、`:` の後ろには `,` か行末しか来ず、規則 1 は、
@@ -1055,6 +1054,20 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
 [fixture: whitespace-between-tokens/style-colon-spaced]
 [fixture: whitespace-between-tokens/style-colon-empty-value-kept]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
+
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、
+コメントにも含まれない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+コメントの文字は宣言の一部ではないからです。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
+`style A fill\:red:blue` は、`style A fill\:red: blue` に、
+`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` になります。
+
+[fixture: whitespace-between-tokens/style-colon-escaped-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-escaped-kept]
+[fixture: whitespace-between-tokens/class-def-colon-in-comment-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-in-comment-kept]
 
 番号を指定した `linkStyle` では、`fill` で始まるスタイルの前の `,` の後ろに、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。
@@ -1238,13 +1251,24 @@ agentflow 図をそう読む、対象にする版はないので、
 
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
 
-`linkStyle` のスタイルのうち、名前が `stroke` で終わり、
-値が空白とタブだけのものは、書かれたまま残します。
+`linkStyle` のスタイルのうち、`stroke:` と、空白かタブ 1 つ以上で終わるものは、
+書かれたまま残します。
 mermaid.js はそれから矢印の頭に色を付けず、後の `stroke:` も試さないからです。
 `linkStyle 0 stroke: ,   stroke:#f00` は、
 `linkStyle 0 stroke: , stroke: #f00` と印字します。
+`stroke:` の前に何があるかは関係ありません。
+mermaid.js は、
+リンクのスタイルをつないだテキストの最初の `stroke:` を探すからです。
+`linkStyle 0 x\:stroke: ,   stroke:#f00` は
+`linkStyle 0 x\:stroke: , stroke: #f00` と、
+`linkStyle 0 x: stroke: ,   stroke:#f00` は
+`linkStyle 0 x: stroke: , stroke: #f00` と印字します。
 
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-after-colon-kept]
+[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-kept]
+[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-kept]
 
 バックスラッシュで終わる `linkStyle` のスタイルは、
 その後に空白があるかないかを保ち、空白の連続は最初の 1 文字にします。
@@ -1288,6 +1312,18 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 [fixture: whitespace-between-tokens/style-escaped-space-before-comma]
 [fixture: whitespace-between-tokens/style-comma-beside-directive-kept]
 [fixture: whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
+
+同じく、16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
+その後ろの空白は、ほかの `:` の前と同じく除きます。
+`classDef k fil\6c   :red` は `classDef k fil\6c : red` と印字します。
+CSS はエスケープの後ろの空白 1 つをエスケープの一部として読むので、
+それは `:` の前の隙間ではなく、これを除いた `classDef` は、
+対象にする版の一部が画素の同じ別の SVG に描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: whitespace-between-tokens/class-def-colon-hex-escape-space-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-hex-escape-space-kept]
 
 U+2028 と U+2029 は、その場所に残します。
 対象にする版のうち、
@@ -4685,8 +4721,11 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 （[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)）。
 `linkStyle default stroke: ` の後に `linkStyle 0 stroke:#f00` がある場合も、
 その空白を保ちます。
+`linkStyle default x\:stroke: ` と `linkStyle default x: stroke: ` も同じです。
 
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-at-end-kept]
+[fixture: style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
+[fixture: style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 
 バックスラッシュで終わる `linkStyle` は、その後の空白も 1 文字として保ちます。
 `linkStyle default stroke-width:4px\ ` の後に、
