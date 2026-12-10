@@ -129,6 +129,14 @@ Contents:
 - The list of the places where rule 1 prints a line break as a space lacking a
   place that another document credits to rule 1: the `(` of a call (railroad). A
   sentence and the list name the same places.
+- A row of the table of forms kept for versions that count that names rule 1 for
+  a form that rule 1 gives only for spaces and tabs, or for a line break at a
+  place where rule 1 gives none: a `style` line that ends in a no-break space, a
+  U+2028 before a `{` or before a comma, a line break after `data` or after
+  `given evt`, and a line break after `click style`. The Rule column says none
+  for such a form. A row that holds a form of each kind (two spaces and a
+  no-break space after a directive; two spaces and a line break before a `#`
+  text) is one row for each.
 - A scope sentence for the row of rule 1 for the lines inside a block that says
   "a line that starts with spaces and tabs". The scope is the leading
   whitespace, spaces and tabs only if there is any: a line with none is covered,
