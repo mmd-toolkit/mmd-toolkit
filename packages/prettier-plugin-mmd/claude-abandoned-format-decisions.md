@@ -28,20 +28,28 @@ are not yet known to be forms that Claude gave up. Once that is done, a form
 moves to the section where it belongs, or leaves the list.
 
 The last group of that section holds forms whose reason is already written in
-the rules of the diagram type but names no version of mermaid.js or has no row
-in [Forms kept for versions of mermaid.js that count][versions]. A form leaves
-the list when the version and the row are written, and moves to the section
-Decisions still to be made when a run in the versions that count shows no
-difference.
+the rules of the diagram type but points to neither a row of [Forms kept for
+versions of mermaid.js that count][versions] nor a record of [Records of
+drawings by the versions that count][records]. A form leaves the list when its
+sentence points to the row or the record that backs it. It moves to the section
+[To fix by the rule](#to-fix-by-the-rule) when a run in the versions that count
+shows that the form that a rule of
+[How the printed form is decided](./docs/printed-form.md) gives draws the same,
+and to the section [Decisions still to be made](#decisions-still-to-be-made)
+when no rule gives a form and the other forms draw the same.
 
 Each form is decided in this way. The other form is run in the versions that
 count. Where it changes the drawing or is rejected, the reason goes into the
-rules of the diagram type, with a row in [Forms kept for versions of mermaid.js
-that count][versions] where a version that counts needs it. Otherwise the form
-that reads best is decided as AGENTS.md (item 4) says and written into the rules
-with a reason that anyone would accept. A difference of the Db alone gives no
-reason. A form leaves this list when it is decided, and this file is deleted
-when the list is empty.
+rules of the diagram type. It names no version, and points to a row of [Forms
+kept for versions of mermaid.js that count][versions] where a rule gives another
+form and a version that counts needs the written one, and to a record of
+[Records of drawings by the versions that count][records] where no rule gives
+another form. Where it draws the same and a rule gives another form, the form
+goes to the section [To fix by the rule](#to-fix-by-the-rule). Where it draws
+the same and no rule gives a form, the form that reads best is decided as
+AGENTS.md (item 4) says and written into the rules with a reason that anyone
+would accept. A difference of the Db alone gives no reason. A form leaves this
+list when it is decided, and this file is deleted when the list is empty.
 
 Each link of the Rules document cell leads to the heading of a rule, and the
 quoted words after it are taken from the sentence of the row under that heading,
@@ -3750,5 +3758,7 @@ no difference.
 
 [versions]:
   ./docs/compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count
+[records]:
+  ./docs/compatibility.md#records-of-drawings-by-the-versions-that-count
 [pending]:
   #forms-whose-reason-is-still-being-searched-for-or-that-have-not-been-run
