@@ -44,7 +44,7 @@ Prettier がブロックの中の行を印字する形です。
 Prettier は `function f(){\na();\n}` の `a();` を関数より 1 段深く印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、構造が各段を決めます。
 行頭の空白は mermaid.js にとって無だからです。
-字下げは構造だけで決められるので、1 つの規則で、
+字下げは構造だけで決められるので、段ごとに 1 つの規則で、
 入力の字下げによらず同じテキストになります。
 
 [fixture: indentation/written-indentation-dropped]
