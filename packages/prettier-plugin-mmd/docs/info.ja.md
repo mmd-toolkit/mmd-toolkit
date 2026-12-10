@@ -363,8 +363,9 @@ info が共通値を公開しなくても、大小文字、引用符、エスケ
 値の中の空白を保ちます。
 空白とタブの連なりは、`title` の中と、`accDescr:` のテキストの中で、
 空白 1 つで印字します。
-1 行のブロックは `accDescr:` の行として印字するので、そのテキストも同じです。
-`accTitle:` のテキストの中の連なりと、複数行のブロックの各行は、
+テキストが 1 行のブロックは `accDescr:` の行として印字するので、
+そのテキストも同じです。
+`accTitle:` のテキストの中の連なりと、テキストが複数行のブロックの各行は、
 書かれたまま残します。
 詳しくは [Title](#title)、[Accessibility lines](#accessibility-lines)、
 [Description blocks](#description-blocks)、

@@ -2154,12 +2154,9 @@ erDiagram
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`accTitle` のテキストの中の連なりは、ブラウザがツールチップとして表示するので、
-書かれたまま残します。
 
 [fixture: accessibility-statements/title-and-description]
 [fixture: accessibility-statements/accdescr-runs-collapsed]
-[fixture: accessibility-statements/acctitle-runs-kept]
 [fixture: accessibility-statements/block-runs-collapsed]
 [corpus fixture: er/db-acc-title-trailing-space]
 [corpus fixture: er/db-acc-title-spaces]

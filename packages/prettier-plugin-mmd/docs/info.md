@@ -341,14 +341,15 @@ Print InfoLiteral source rather than decoding or reconstructing it. Keep case,
 quotes, escapes, HTML and entities, and the whitespace inside a value, even
 though info publishes no common values. A run of spaces and tabs is printed as
 one space inside a `title` (see [Title](#title)) and inside an `accDescr:` text,
-also that of a block on one line, which is printed as an `accDescr:` line (see
-[Accessibility lines](#accessibility-lines),
+also that of a block with one line of text, which is printed as an `accDescr:`
+line (see [Accessibility lines](#accessibility-lines),
 [Description blocks](#description-blocks), and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-The runs inside an `accTitle:` text, and the lines of a block of several lines,
-stay as written. `singleQuote` does not rewrite quotes and `printWidth` does not
-wrap values. Physical multiline block content retains line breaks and blank
-lines, with body margins following [Description blocks](#description-blocks).
+The runs inside an `accTitle:` text, and the lines of a block with several lines
+of text, stay as written. `singleQuote` does not rewrite quotes and `printWidth`
+does not wrap values. Physical multiline block content retains line breaks and
+blank lines, with body margins following
+[Description blocks](#description-blocks).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation, and keeps
 the line breaks between the lines of text, since mermaid.js keeps them in the

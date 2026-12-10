@@ -2152,13 +2152,10 @@ without the whitespace at its ends (for the description, see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 A run of spaces and tabs inside the text of an `accDescr` is printed as one
 space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip.
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: accessibility-statements/title-and-description] [fixture:
 accessibility-statements/accdescr-runs-collapsed] [fixture:
-accessibility-statements/acctitle-runs-kept] [fixture:
 accessibility-statements/block-runs-collapsed] [corpus fixture:
 er/db-acc-title-trailing-space] [corpus fixture: er/db-acc-title-spaces]
 
