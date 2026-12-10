@@ -108,6 +108,29 @@ JavaScript and in CSS and stays in YAML, so this rule gives none there either.
 The comment `<!-- c -->` in Markdown is an HTML block that Prettier passes as
 written, which no rule counts.
 
+A line break is such a character. Where every language that has the place prints
+a line break as it prints a space, rule 1 gives it the form of the space, so
+that the form is the one for spaces, tabs, and line breaks. Prettier does so at
+the `{` that opens a block (`class A`, a line break, and `{}` are printed
+`class A {}` in TypeScript, and alike in CSS, GraphQL, and YAML), after the
+colon of a key (`color:`, a line break, and `red;` are printed `color: red;` in
+CSS, and `a:`, a line break, two spaces, and `b` are printed `a: b` in YAML),
+inside parentheses and square brackets (`f(`, a line break, and `a);` are
+printed `f(a);`, and `f(`, a line break, and `);` are printed `f();` in
+JavaScript), after a comma (`f(a,`, a line break, and `b);` are printed
+`f(a, b);`), around the dot of a member access, before the `(` of a call (`f`, a
+line break, and `(a);` are printed `f(a);` in JavaScript), between two things
+that a mark joins (`x = a +`, a line break, and `b;` are printed `x = a + b;`),
+and between values that follow one another (`margin: 1px`, a line break, and
+`2px;` are printed `margin: 1px 2px;` in CSS). Rule 1 gives a line break no form
+after a keyword before what it takes (JavaScript prints `return`, a line break,
+and `x;` as `return;` and `x;`, and YAML rejects a line break after `%YAML`), at
+a keyword between two things (TypeScript prints `a`, a line break, `as`, a line
+break, and `b` as three statements), or before the colon of a key (YAML rejects
+it). A plain scalar of YAML, a paragraph of Markdown, and the text of a link in
+Markdown are texts whose line breaks Prettier keeps, so they are no place of
+values that follow one another or of the brackets that hold values.
+
 The lines inside a block are the statements and the comment lines that stand
 after the line that opens the block, up to its closing line where it has one
 (`subgraph S` and `end`, `loop` and `end`, a `{` and its `}`). Prettier prints
@@ -279,13 +302,28 @@ in YAML, as written, and leaves out only the whitespace at the end of the line,
 as at the end of every line.
 
 The end of a line, the end of the text, and blank lines are the same in
-JavaScript, CSS, YAML, and Markdown, and a line of whitespace only is a blank
-line in all four. In Markdown, two or more spaces before a line break are the
-mark of a hard line break, and not whitespace at the end of a line: Prettier
+JavaScript, CSS, YAML, and Markdown, and a line of spaces and tabs only is a
+blank line in all four. A line that holds only another character of the list
+above is not: a form feed alone on a line leaves no blank line in JavaScript and
+CSS (`a = 1;`, a line break, a form feed, a line break, and `b = 2;` are printed
+on two lines), and YAML rejects it. A text that ends with another character of
+the list above, after its last line or with no line break after it, is not
+printed alike either: JavaScript drops the character, and YAML keeps it as text
+or rejects it (`a = 1;` and a no-break space are printed `a = 1;` and a line
+break in JavaScript). In Markdown, two or more spaces before a line break are
+the mark of a hard line break, and not whitespace at the end of a line: Prettier
 prints two of them, and drops any other whitespace at the end of a line (`a `
 and a line break is printed `a` and a line break). The start of a line is no
 place of this rule, except for the lines inside a block, which the row of that
-name gives. Where a statement stands otherwise,
+name gives. The row gives the indentation of a line whose leading whitespace, if
+any, is spaces and tabs only. A line whose leading whitespace holds another
+character of the list above is not printed alike by every language: a form feed
+is replaced by the indentation in JavaScript, CSS, and HTML, stays in YAML
+(`a:`, a line break, a form feed, and `b: 1` stay as written), and is dropped in
+Markdown with no indentation; a vertical tab, a no-break space, U+3000, U+2003,
+U+FEFF, U+2028, and U+2029 are dropped in JavaScript and stay in CSS, YAML,
+Markdown, and HTML. No rule gives the indentation of such a line. Where a
+statement stands otherwise,
 [rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have) decides it. Neither the
 row nor rule 2 places a line that a comment line after U+2028 or U+2029 joins to
 the line before it, and the sentences on indentation of a diagram type do not
@@ -450,7 +488,8 @@ and after the `{` that opens the body of an eventmodeling `data` block that a
 frame reads. Where the space is read into the value and mermaid.js draws the
 same figure with it, as with `title T %%{wrap}%%` of a timeline, which gives the
 title `T ` and draws the same figure as the title `T`, only the Db differs, and
-[rule 1](#1-the-whitespace-beside-a-mark) gives one space before the directive.
+[rule 1](#1-the-whitespace-beside-a-mark) gives one space before the directive
+for spaces and tabs.
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 names the places where the directive stays touching.
 
@@ -765,8 +804,10 @@ are:
 - the whitespace around the arguments of a `click` call in flowchart, agentflow,
   class, and Gantt diagrams, defined in
   [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same);
-- the spaces and tabs at the ends of the texts of a mindmap node and of a kanban
-  card, defined in
+- the spaces and tabs between the id of a mindmap node and its shape, at the
+  ends of an icon and of a class of a mindmap node and of a kanban card, and the
+  one space of the text of a shape or a label of nothing but spaces and tabs,
+  defined in
   [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same);
 - the `labelType` of the labels of flowchart, swimlane, and agentflow diagrams,
   which differs between a label in quotes and a label without them, defined in
