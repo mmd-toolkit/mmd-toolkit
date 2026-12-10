@@ -97,6 +97,20 @@ Contents:
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form
   is the whole form that the rules print.
+- A whitespace character that no rule gives a form for (a no-break space,
+  U+3000, U+2028, U+2029) kept because one form of the text is rejected or drawn
+  differently, where another form that the rules print draws the same in every
+  version that counts: `state a b`, U+2028, and `{` (state), where a space is
+  rejected and a line break is drawn the same; `state a`, U+2028, and
+  `b <<fork>>` (state), where a space is drawn the same. The character is
+  compared with both forms: read as a space, and, for U+2028 and U+2029, read as
+  a line break. Where one of them is drawn the same, there is no reason, and the
+  list holds the form.
+- A sentence that removing a no-break space or U+3000 "changes the drawing or
+  the accessible text in every version that counts", for the two ends of a title
+  taken together (C4, journey, sequence), where the end alone is drawn the same
+  and only the start changes the drawing. Each character is compared alone, at
+  one place.
 - The cell "The rules would print" of the table of kept forms, written as the
   written form with its case changed (`STYLE A fill:#f00;` against
   `style A fill:#f00;`, ER and requirement) where the formatter prints

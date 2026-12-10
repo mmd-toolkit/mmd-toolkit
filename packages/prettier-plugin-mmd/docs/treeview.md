@@ -2147,13 +2147,7 @@ nothing after the line, the whitespace after it is printed as the paragraph on
 that run says. A U+0085 after the first U+2028 or U+2029, outside the directives
 and up to the comment, keeps the line as written (with nothing after the line,
 the run between the directive and the comment is printed as that paragraph
-says). The specification treats U+0085 after a title's first U+2028 or U+2029,
-outside directives and before the comment, as text rather than whitespace.
-Splitting that line would move U+0085 to the start of a node line: every version
-that counts rejects that text or draws another figure (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
-and the Db of the pinned version gains a node, so the title line stays as
-written. For a title line with a directive and a comment after it, with a
+says). For a title line with a directive and a comment after it, with a
 statement directly after the title or after a comment line, with a line of
 spaces after it (with nothing after the line of spaces, or then a statement),
 with a line of a directive with nothing after it, or with a line of a directive

@@ -2237,13 +2237,9 @@ comment stays written]
 
 A composite statement whose opening line holds one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and
-indents the statements of the body. Replacing the separator in `state a b`,
-U+2028, and `{` with a space makes mermaid.js read two words before the brace
-and reject the state name (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The separator therefore stays, while the body follows the ordinary indentation
-rule. So does one on the closing line, as in `state A {`, a body line `B`, and
-`}` followed by U+2028: the whitespace after the `}` stays as written, with the
+indents the statements of the body, which follow the ordinary indentation rule.
+So does one on the closing line, as in `state A {`, a body line `B`, and `}`
+followed by U+2028: the whitespace after the `}` stays as written, with the
 character, and the body is indented.
 
 [corpus fixture: state/lex-state-two-names-body]
@@ -2283,10 +2279,7 @@ on the closing line of a composite statement]
 
 In a state diagram, these characters bound the text in which mermaid.js looks
 for a pseudostate mark, a direction line, and a second name before a `{`:
-`state a`, U+2028, and `b <<fork>>` is the name `a` and the fork `b`, while with
-a space in place of the U+2028, it is the fork `a b`, which has another id and
-label in the Db, while every version that counts draws the same figure (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+`state a`, U+2028, and `b <<fork>>` is the name `a` and the fork `b`.
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 

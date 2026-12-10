@@ -9018,6 +9018,23 @@ describe("an ER style that is rejected", () => {
   )
 })
 
+/** Texts that the parser rejects, though mermaid.js reads them as the same as the text with the U+2029: the comment after the relation takes the line break (the known divergence `comment-takes-line-break`; docs/class.md, Multi-line statements). */
+const rejectedClassExamples: readonly (readonly [string, string])[] = [
+  [
+    "class: a space in place of the U+2029 before a comment after a relation, then a label line",
+    "classDiagram\nA   -->   B %% keep\n  : x\nclass C\n",
+  ],
+]
+
+describe("a class diagram with a space in place of a line separator that is rejected", () => {
+  it.each(rejectedClassExamples)(
+    "reports a syntax error for %s",
+    async (_name, input) => {
+      await expect(format(input)).rejects.toBeInstanceOf(SyntaxError)
+    },
+  )
+})
+
 describe("a flowchart with a line separator", () => {
   it.each(flowchartExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)

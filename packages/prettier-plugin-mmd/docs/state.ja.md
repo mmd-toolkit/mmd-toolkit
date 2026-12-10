@@ -2386,12 +2386,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 それを開く行に持つ composite の文は、その文字を残し、
 本体はほかの本体と同じように印字します。
 `state a b`、U+2028、`{` は、文字を残して本体の文を字下げします。
-`state a b` と `{` の間の U+2028 を空白に変えると、
-mermaid.js は波括弧の前に 2 つの語を読み、状態名を拒否します。
-詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
-そのため、区切り文字は残し、本体には通常の字下げの規則を使います。
+本体には通常の字下げの規則を使います。
 閉じる行にあるときも同じです。
 `state A {`、本体の行 `B`、U+2028 が後ろにある `}` では、
 `}` の後ろの空白を文字ごと書かれたまま残し、本体は字下げします。
@@ -2431,14 +2426,9 @@ Prettier が `if (a) { ... }` の中の `x();` を字下げする形です。
 [test: a `;` after U+2029 on the closing line of a composite statement]
 [test: a comment line after U+2028 on the closing line of a composite statement]
 
-state 図では、mermaid.js が擬似状態の印、方向の行、
-`{` の前の 2 つ目の名前を探す範囲を、これらの文字が区切るからです。
-`state a`、U+2028、`b <<fork>>` は名前 `a` とフォーク `b` ですが、
-U+2028 の代わりに空白を置くと、フォーク `a b` になり、
-Db では id とラベルも違い、
-対象にする版のすべてで描画は同じです（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+state 図では、これらの文字が、mermaid.js が擬似状態の印、方向の行、
+`{` の前の 2 つ目の名前を探す範囲を区切ります。
+`state a`、U+2028、`b <<fork>>` は名前 `a` とフォーク `b` です。
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 
