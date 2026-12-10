@@ -1914,9 +1914,17 @@ mermaid.js はそのコメント行を除き、
 対象にするどの版も拒否します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+`A --> B`、U+2029、`%% keep`、改行、`: x` の U+2029 を空白にすると、
+対象にするどの版も同じに描きますが、
+関係の後のコメントが改行を取ります（既知の差異 `comment-takes-line-break`。
+詳しくは、
+[互換性の、コメントの後の空白だけの行](./compatibility.ja.md#コメントの後の空白だけの行)
+を参照）。
+パーサーはこれを読まないので、整形ツールはその形を印字しません。
 
 [test: class: ls-comment-in-class-statement]
 [test: class: ps-comment-in-relation-statement]
+[test: class: a space in place of the U+2029 before a comment after a relation, then a label line]
 
 入力
 ([multi-line-statements/joined-input.mmd](../tests/fixtures/class/multi-line-statements/joined-input.mmd)):

@@ -180,10 +180,21 @@ The wrong forms of this section are listed in
 - Where the formatter would print another form, the form that a reason compares
   with is exactly that form, as the rules and the sections of the compatibility
   document print it from the kept form, and a run shows that a version that
-  counts rejects it or draws it differently. A form that moves, joins, or hides
-  a comment, a directive, or a `;`, replaces or removes a character of the text,
-  or is normalized only in part is no comparison. Wrong: `rgb( 1 ,2,3 )`
-  compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`.
+  counts rejects it or draws it differently. A form that moves a comment, a
+  directive, or a `;` past another unit, joins or hides one, or is normalized
+  only in part is no comparison. Wrong: `rgb( 1 ,2,3 )` compared with
+  `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`.
+- Where rules 1 to 3 give no form for a whitespace character that is no space or
+  tab (a no-break space, U+3000, a byte order mark), the other form is the one
+  that they print where the character is read as a space and, for U+2028 and
+  U+2029, also the one that they print where it is read as a line break. Each
+  character is compared alone, at one place. The character stays for a reason
+  only where a version that counts rejects each of these forms or draws it
+  differently: it is then a part of what is drawn, and the document says how the
+  drawing changes. Where every version that counts draws one of them the same,
+  the document states the printed form alone, and the list holds the form.
+  Wrong: `state a b`, U+2028, and `{` kept because mermaid.js rejects a space
+  there, where a line break is drawn the same.
 - "A text that the tree holds whole", "as written", "the written text", and "the
   chosen form" are no reason. Where the tree holds a text whole, the reason is a
   fact about what the text is or what mermaid.js draws.

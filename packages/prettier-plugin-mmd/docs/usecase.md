@@ -222,8 +222,9 @@ with the same label without the backslashes, with the entity decoded, and with
 the HTML stripped (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The padding inside the backquotes of a markdown label stays as written; removing
-four spaces or a tab before the text, or a no-break space before or after it,
-changes the label text in the SVG in every version that counts (see
+four spaces or a tab before the text, or replacing a no-break space before or
+after it with a space, changes the label text in the SVG in every version that
+counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A plain label is printed in the form that the examples use (see
 [Quotes](#quotes)). Only exterior ASCII HWS outside a bare label's contributing

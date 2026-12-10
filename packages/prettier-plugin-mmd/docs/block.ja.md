@@ -1239,14 +1239,7 @@ block-arrow の方向は、`,` の後の空白を除いて原文のままです�
 [test: block: a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-line-break-join-is-lower-case]
 
 物理行を結ぶコメント領域は、元の配置を保ちます。
-`block: G` と `%% c` の間の U+2028 を ASCII 空白に置き換えると、
-mermaid.js は別の図を描きます。
-複合ブロックの中に `%%` と `c` の 2 つのノードが加わるからです。
-改行に置き換えると、
-同じ図を描きます（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
-U+2028 を書かれたまま保ちます。
+`block: G` と `%% c` の間の U+2028 は、書かれたまま保ちます。
 
 [test: block: ls-comment-after-composite-head-name]
 
