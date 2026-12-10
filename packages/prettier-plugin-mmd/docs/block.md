@@ -776,7 +776,8 @@ styles/style-colon-escaped-kept] [fixture:
 styles/class-def-colon-escaped-backslash-spaced] [fixture:
 styles/class-def-colon-escaped-space-kept] [fixture:
 styles/class-def-colon-escaped-only-kept] [fixture:
-styles/class-def-colon-escaped-only-run-spaced]
+styles/class-def-colon-escaped-only-run-spaced] [fixture:
+styles/class-def-colon-escaped-only-tab-run-spaced]
 
 A run of spaces, tabs, and form feeds between the last style and a `%%` comment
 on the same line is printed as one space, unless the line stays as written for

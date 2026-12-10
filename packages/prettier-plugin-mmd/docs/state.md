@@ -2337,9 +2337,9 @@ diagram or the input would be rejected:
 - the text of a value: a description (excluding the spaces and tabs before the
   text of the second description of an alias definition), a label, a note, an id
   after `as`, a pseudostate name, a style, apart from the whitespace around its
-  first `:` and its `,` and the runs between its words outside strings,
-  comments, `url(`, and the escape after a backslash, the CSS class of a `class`
-  statement, and the text of `accTitle`;
+  first `:` that no backslash escapes and its `,` and the runs between its words
+  outside strings, comments, `url(`, and the escape after a backslash, the CSS
+  class of a `class` statement, and the text of `accTitle`;
 
   [fixture: whitespace-between-tokens/style-string-runs-kept] [fixture:
   descriptions-and-labels/acc-text-runs-collapsed] [fixture: aliases/id-kept]

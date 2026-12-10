@@ -664,6 +664,7 @@ was given the same arguments, the nodes of both texts were also clicked.
 | [block](./compatibility.md#styles-that-are-drawn-the-same)                                  | `block-beta\nA\nclassDef k --c\\:red,fill:var(--c\\)\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `block-beta\n  A\n  classDef k --c\\: red, fill: var(--c\\)\n  class A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
 | [block](./compatibility.md#styles-that-are-drawn-the-same)                                  | `block-beta\nA\nclassDef k --c\:d\ :red,fill:var(--c\:d\ )\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `block-beta\n  A\n  classDef k --c\:d\ : red, fill: var(--c\:d\ )\n  class A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
 | [block](./compatibility.md#styles-that-are-drawn-the-same)                                  | `block-beta\nA\nclassDef k a\:   b\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `block-beta\n  A\n  classDef k a\: b\n  class A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
+| [block](./compatibility.md#styles-that-are-drawn-the-same)                                  | `block-beta\nA\nclassDef k a\:\t\tb\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `block-beta\n  A\n  classDef k a\: b\n  class A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `block-beta\nA\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `block-beta\n  A\n  class A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `block-beta\nA\nB\nclass   A , B   c1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `block-beta\n  A\n  B\n  class A , B c1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
 | [block](./compatibility.md#colors-that-are-drawn-the-same)                                  | `block-beta\ncolumns 2\nA B\nclass B c\nstyle A fill:#F9F,stroke:#ABCDEF,color:#C0FFEE\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `block-beta\ncolumns 2\nA B\nclass B c\nstyle A fill:#f9f,stroke:#abcdef,color:#c0ffee\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                 |
@@ -2686,12 +2687,12 @@ without the generated ids and without that whitespace: for `style` and
 link numbers or `default`, except for the cases below (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
-The `:` that separates the name of a style from its value is the first `:` that
-no backslash escapes. CSS reads a backslash and the character after it as one
-character of a name or a value, so the `:` of `\:` is part of a name, as in the
-custom property `--c\:d`, while the `:` after an escaped backslash (`\\:`) ends
-a name. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-spaces around the colon of a key, so `classDef k --c\:d:red,fill:var(--c\:d)` is
+The colon of a key in a style is the first `:` that no backslash escapes. CSS
+reads a backslash and the character after it as one character of a name or a
+value, so the `:` of `\:` is part of a name, as in the custom property `--c\:d`,
+while the `:` after an escaped backslash (`\\:`) ends a name.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the spaces
+around the colon of a key, so `classDef k --c\:d:red,fill:var(--c\:d)` is
 printed `classDef k --c\:d: red, fill: var(--c\:d)`. A space after the `\:`
 (`--c\: d:red`) would cut the name in two and leave a declaration that CSS does
 not read as the property. A block diagram and a state diagram put the styles of
@@ -2702,12 +2703,13 @@ with the space after the colon of the key the pixels were the same, and with the
 space after the `\:` they were different in a `classDef` of both diagram types
 in every version and in a block `style` in 10.9.8 and 11.7.0 (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A style whose only `:` is escaped has no colon of a key: nothing is added after
-it (`a\:b` stays as written), and a run of spaces and tabs after it is printed
-as one space, as every run between two words of a style is. Flowchart, swimlane,
-agentflow, and treemap diagrams accept a `\:` in the name of a style
-(`fill\:red:blue`) and take the colon after it as the colon of a key, and class,
-ER, requirement, and use case diagrams reject it.
+A `style` line of a state diagram is rejected by 10.9.8, and in the other
+versions both forms were drawn the same. A style whose only `:` is escaped has
+no colon of a key: nothing is added after it (`a\:b` stays as written), and a
+run of spaces and tabs after it is printed as one space, as every run between
+two words of a style is. Flowchart, swimlane, agentflow, and treemap diagrams
+accept a `\:` in the name of a style (`fill\:red:blue`), and the formatter takes
+the colon after it as the colon of a key.
 
 [fixture: block/styles/class-def-colon-escaped-kept] [fixture:
 block/styles/style-colon-escaped-kept] [fixture:
@@ -2715,6 +2717,7 @@ block/styles/class-def-colon-escaped-backslash-spaced] [fixture:
 block/styles/class-def-colon-escaped-space-kept] [fixture:
 block/styles/class-def-colon-escaped-only-kept] [fixture:
 block/styles/class-def-colon-escaped-only-run-spaced] [fixture:
+block/styles/class-def-colon-escaped-only-tab-run-spaced] [fixture:
 state/whitespace-between-tokens/class-def-colon-escaped-kept] [fixture:
 state/whitespace-between-tokens/style-colon-escaped-kept] [fixture:
 flowchart/whitespace-between-tokens/style-colon-escaped-kept] [fixture:
@@ -3251,23 +3254,23 @@ flowchart/colors/colors-next-to-comments-and-directives]
 The tests compare the Db of the printed text with the margins of its styles
 restored from the Db of the written text (`styleDbForFormattingComparison` in
 `tests/style-margins.ts`): a style that differs from the written one only by the
-whitespace at its ends and around its first `:`, and in the diagram types above
-by the runs between its words outside strings, comments, `url(`, and the escape
-after a backslash, takes the written text, and any other difference, among them
-the presence of whitespace between two words of a style, a changed run inside a
-string, a comment, or `url(`, the number of styles of a link, the presence of
-whitespace before the `:` of a `stroke` in a style that can reach a link, the
-presence of whitespace before a style of a link that starts with `stroke:`, and
-the presence of whitespace in the value of a `stroke` of a link that is
-whitespace only, the presence of whitespace after a backslash that ends a style
-that mermaid.js joins as it is, and the presence of whitespace before a style of
-a block that starts with `color:` or `text-align:`, or between such a name and
-the `:`, fails. The whitespace that only a version that counts reads, and the
-whitespace before the `:` of a name that ends with `fill` in the styles of a
-link of a swimlane diagram, are not checked by this comparison, which has the Db
-of one text only; the fixtures check them. When the pinned mermaid.js is
-updated, draw the statements of each of these kinds again and compare the SVG
-and the pixels before the exception stays.
+whitespace at its ends and around its first `:` that no backslash escapes, and
+in the diagram types above by the runs between its words outside strings,
+comments, `url(`, and the escape after a backslash, takes the written text, and
+any other difference, among them the presence of whitespace between two words of
+a style, a changed run inside a string, a comment, or `url(`, the number of
+styles of a link, the presence of whitespace before the `:` of a `stroke` in a
+style that can reach a link, the presence of whitespace before a style of a link
+that starts with `stroke:`, and the presence of whitespace in the value of a
+`stroke` of a link that is whitespace only, the presence of whitespace after a
+backslash that ends a style that mermaid.js joins as it is, and the presence of
+whitespace before a style of a block that starts with `color:` or `text-align:`,
+or between such a name and the `:`, fails. The whitespace that only a version
+that counts reads, and the whitespace before the `:` of a name that ends with
+`fill` in the styles of a link of a swimlane diagram, are not checked by this
+comparison, which has the Db of one text only; the fixtures check them. When the
+pinned mermaid.js is updated, draw the statements of each of these kinds again
+and compare the SVG and the pixels before the exception stays.
 
 ## Texts after a keyword that are drawn the same
 

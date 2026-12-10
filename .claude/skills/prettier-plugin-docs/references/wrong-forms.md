@@ -153,6 +153,18 @@ Contents:
   escaped colon (`--c\:d:red`): the printer put a space after the escaped colon
   (`--c\: d:red`), which cuts the custom property and draws another figure in a
   block and a state diagram.
+- "Flowchart, swimlane, agentflow, and treemap diagrams take the colon after the
+  `\:` as the colon of a key": mermaid.js reads a treemap style by its first
+  `:`, before CSS reads the text, and the other three were not drawn in every
+  version that counts. The sentence names the formatter as the one that takes
+  the colon.
+- "Class, ER, requirement, and use case diagrams reject it", beside fixtures and
+  records of the types that accept the form only. A sentence about what
+  mermaid.js rejects has a fixture or a record of the run, or it is left out
+  where the rule needs no such statement.
+- "A run of spaces and tabs after it is printed as one space", with a fixture
+  whose run holds spaces only: a case that a sentence names, a tab here, has its
+  own fixture.
 
 ## 3. How a sentence is backed
 
