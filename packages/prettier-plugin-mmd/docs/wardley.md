@@ -544,7 +544,8 @@ wardley-beta
 
 A run of spaces and tabs inside the label of each +'label'>, +'label'< or
 +'label'<> flow, in the padding at its ends too, is printed as one space, and so
-is a label of spaces and tabs only (see [Semicolon labels](#semicolon-labels)):
+is a label of spaces and tabs only (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
 `Alpha+'  F   G '>Beta` is printed `Alpha +' F G '> Beta`. An empty label and
 the backslashes in a label stay as written. A backslash is an ordinary character
 in the label and no escape is read, so `A +'a\n\q'> B` has the label `a\n\q`;

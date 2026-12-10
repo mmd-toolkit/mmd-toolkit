@@ -414,11 +414,9 @@ architecture-beta
 
 ### Label content
 
-Preserve bracket interiors, except for the runs of spaces and tabs inside them,
-which are printed as one space where the paragraphs below and [Quotes](#quotes)
-say so. The spaces, tabs, and no-break spaces next to the brackets of the title
-of a group or a service and of the label of an arrow (see
-[Arrow labels](#arrow-labels)) are dropped: mermaid.js trims them, so
+Preserve bracket interiors, except the spaces, tabs, and no-break spaces next to
+the brackets of the title of a group or a service and of the label of an arrow
+(see [Arrow labels](#arrow-labels)): mermaid.js trims them, so
 `group a(cloud)[ API ]` is printed `group a(cloud)[API]` and
 `service s(server)["x" ]` is printed `service s(server)["x"]`. For the spaces
 and tabs, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
@@ -473,13 +471,10 @@ architecture/label-content/title-with-semicolon-u2029]
 
 A run of spaces and tabs inside the text is printed as one space, since the
 figure is the same (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-except a run of tabs alone and a tab between two spaces, which stay (see
-[Quotes](#quotes)): `group labels[A  B]` is printed `group labels[A B]`, and
-`group labels[A<tab>B]` is printed as it is.
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
+`group labels[A  B]` is printed `group labels[A B]`.
 
-[fixture: label-content/bare-padding] [fixture:
-quotes/labels-with-tab-words-kept]
+[fixture: label-content/bare-padding]
 
 Whitespace-only and quoted-empty content, escapes, HTML, entities and
 hidden-looking text stay. mermaid.js keeps an escape, HTML, an entity, a U+2028

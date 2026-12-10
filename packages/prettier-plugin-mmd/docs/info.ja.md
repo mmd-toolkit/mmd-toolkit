@@ -193,6 +193,12 @@ info
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 空値はコロンまでにします。
 この一貫した簡潔な形で、内部の本文と接触するコメントを保ちます。
+ただし、`accDescr:` のテキストの中の空白とタブの連なりは、
+空白 1 つで印字します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`accTitle:` のテキストの中の連なりは、書かれたまま残します。
 コロン後の波括弧は行の内容です。
 空行、コメント、ディレクティブの先の物理行を空値へ取り込まず、
 [packet 図](./packet.ja.md#statements-one-per-line)で、
@@ -352,8 +358,17 @@ info
 ### Authored values
 
 `InfoLiteral` は復号や再構築をせず、原文を印字します。
-info が共通値を公開しなくても、内部空白、大小文字、引用符、エスケープ、HTML、
-実体参照を保ちます。
+info が共通値を公開しなくても、大小文字、引用符、エスケープ、HTML、実体参照と、
+値の中の空白を保ちます。
+空白とタブの連なりは、`title` の中と、`accDescr:` のテキストの中で、
+空白 1 つで印字します。
+1 行のブロックは `accDescr:` の行として印字するので、そのテキストも同じです。
+`accTitle:` のテキストの中の連なりと、複数行のブロックの各行は、
+書かれたまま残します。
+詳しくは [Title](#title)、[Accessibility lines](#accessibility-lines)、
+[Description blocks](#description-blocks)、
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 `singleQuote` で引用符を変えず、`printWidth` で値を折り返しません。
 物理的な複数行ブロックは改行と空行を保ちます。
 本文の字下げは [説明ブロック](#description-blocks) に従います。
@@ -363,6 +378,10 @@ mermaid.js は、これらの行を字下げなしで読み、改行を値に残
 共通注釈類が範囲を切る場合も、注釈類を二重にせず原文全体を保ちます。
 
 [fixture: info/authored-values/literal-quotes-escapes]
+
+[fixture: info/title/title-trim] [fixture: info/accessibility-lines/a11y-lines]
+[fixture: info/description-blocks/block-one-line-runs-collapsed]
+[fixture: info/authored-values/block-lines-runs-kept]
 
 [test: info/authored-values/literal-html-entity]
 

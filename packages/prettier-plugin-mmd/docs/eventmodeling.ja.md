@@ -1063,9 +1063,11 @@ title の前置空白、1 個の区切り、本文、末尾テキストを原文
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
 
-ヘッダー行とフレーム文の行にある `title` と `accDescr:` のテキストの中の、
-空白とタブの連なりは、書かれたまま印字します。
+`title`、`accDescr:`、`accDescr { }` ブロックのテキストの中の、
+空白とタブの連なりは、その文がどこにあっても書かれたまま印字します。
+ヘッダー行、フレーム文の行、エンティティ文の行、`gwt` 文の行のどれでも同じです。
 `eventmodeling title A   B` は、そのまま印字します。
+複数行にわたる `accDescr` ブロックの各行も、そのまま印字します。
 
 [fixture: eventmodeling/title/header-line-title-inner-spaces-kept]
 [fixture: eventmodeling/title/header-line-title-inner-tabs-kept]
@@ -1075,6 +1077,23 @@ title の前置空白、1 個の区切り、本文、末尾テキストを原文
 [fixture: eventmodeling/title/header-line-accdescr-inner-tabs-kept]
 [fixture: eventmodeling/title/frame-line-accdescr-inner-spaces-kept]
 [fixture: eventmodeling/title/frame-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/header-line-accdescr-block-inner-spaces-kept]
+[fixture: eventmodeling/title/header-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/frame-line-accdescr-block-inner-spaces-kept]
+[fixture: eventmodeling/title/frame-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/entity-line-title-inner-spaces-kept]
+[fixture: eventmodeling/title/entity-line-title-inner-tabs-kept]
+[fixture: eventmodeling/title/entity-line-accdescr-inner-spaces-kept]
+[fixture: eventmodeling/title/entity-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/entity-line-accdescr-block-inner-spaces-kept]
+[fixture: eventmodeling/title/entity-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/gwt-line-title-inner-spaces-kept]
+[fixture: eventmodeling/title/gwt-line-title-inner-tabs-kept]
+[fixture: eventmodeling/title/gwt-line-accdescr-inner-spaces-kept]
+[fixture: eventmodeling/title/gwt-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-spaces-kept]
+[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/header-line-accdescr-block-lines-inner-runs-kept]
 
 ヘッダー行とフレーム文の行では、`title`、`accTitle:`、`accDescr:` のテキストは、
 最初の `%%` の前で終わり、

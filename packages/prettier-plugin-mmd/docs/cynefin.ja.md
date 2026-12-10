@@ -370,8 +370,13 @@ U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` 
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
 両端の空白の除去やエスケープの復号は値を変え得ます。
+遷移のラベルの中の空白とタブの連なりは、書かれたまま残します。
 
 [fixture: cynefin/strings/strings-quotes]
+
+[fixture: cynefin/strings/transition-label-spaces-kept]
+
+[fixture: cynefin/strings/transition-label-tabs-kept]
 
 [fixture: cynefin/strings/single-quote-sensitive-kept]
 
@@ -581,6 +586,11 @@ mermaid.js は同じ行のコロン後の文字を値として読むので、
 普通の外端空白だけを除き、内部と注釈類の接触を保ち、
 コロン後のかっこは行の値として残します。
 共通の簡潔な形で、値を解釈し直さないためです。
+`accDescr:` の値の中の空白とタブの連なりは空白 1 つで印字します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`accTitle:` の値の中の連なりは、書かれたまま残します。
 アクセシビリティのコロンは、図の 1 つの題か説明に値を与えます。
 コロンをキーに付け、非空値の前に空白 1 個を置き、行末の空白とタブを除く形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。

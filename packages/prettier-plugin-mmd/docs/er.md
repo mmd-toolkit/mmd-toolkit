@@ -3446,9 +3446,13 @@ multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/style-over-lines-joined]
 
 A statement with a comment or directive keeps its line breaks; structural
-continuations and intervening trivia stand one level deeper. Whitespace inside
-values and before the first line break of each gap stays unchanged. A line break
-next to a comment or a directive stays, and so does the whitespace before it, as
+continuations and intervening trivia stand one level deeper. The whitespace
+before the first line break of each gap stays unchanged, and the whitespace
+inside a value follows the rules of its text, here as on one line: a run of
+spaces and tabs inside the text of an accessibility statement is printed as one
+space (see [Accessibility statements](#accessibility-statements)), and the
+whitespace inside a style stays. A line break next to a comment or a directive
+stays, and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -3486,7 +3490,8 @@ follows it on its line: where one does, the color stays as written, since the
 U+2028 or U+2029 that the text of the style keeps after the color makes it a
 word that the character touches (see [Attribute spacing](#attribute-spacing)).
 
-[fixture: multi-line-statements/semicolon-joining-changes-kept] [fixture:
+[fixture: multi-line-statements/accessibility-text-runs-collapsed] [fixture:
+multi-line-statements/semicolon-joining-changes-kept] [fixture:
 multi-line-statements/style-comment-continuation] [fixture:
 multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:

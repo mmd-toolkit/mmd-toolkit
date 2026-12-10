@@ -2100,9 +2100,14 @@ is a style of `a`, not a transition, and the printed text shows it.
 multi-line-statements/classdef-takes-next-line]
 
 A statement with a comment or directive keeps its line breaks, while structural
-continuations and intervening trivia stand one level deeper. Whitespace inside
-other values remains unchanged. Multiline note paragraph margins follow the
-limited [Notes](#notes) rule.
+continuations and intervening trivia stand one level deeper. The whitespace
+inside a value follows the rules of its text, here as on one line: a run of
+spaces and tabs inside the text of an `accDescr` is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and the whitespace inside other values remains unchanged. Multiline note
+paragraph margins follow the limited [Notes](#notes) rule.
+
+[fixture: multi-line-statements/accdescr-text-runs-collapsed]
 
 [fixture: notes/payment-prose]
 

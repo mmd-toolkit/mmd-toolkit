@@ -438,11 +438,9 @@ architecture-beta
 
 ### Label content
 
-角括弧の内側はそのまま保ちますが、中の空白とタブの連なりは例外です。
-以下の段落と[Quotes](#quotes)が言う場合に、空白 1 つで印字します。
-group と service のタイトル、
+角括弧の内側はそのまま保ちますが、group と service のタイトル、
 および矢印のラベル（[Arrow labels](#arrow-labels) を参照）の括弧に接する空白、
-タブ、改行しない空白は落とします。
+タブ、改行しない空白は例外です。
 mermaid.js が両端の空白を除くからです。
 `group a(cloud)[ API ]` は `group a(cloud)[API]` に、
 `service s(server)["x" ]` は `service s(server)["x"]` になります。
@@ -502,13 +500,9 @@ Prettier は、括弧の内側に空白を置かないからです。
 
 テキストの中の空白とタブの連なりは、図が同じなので、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-ただし、タブだけの連なりと、
-空白にはさまれたタブは残します（[引用符](#quotes) を参照）。
-`group labels[A  B]` は `group labels[A B]` と印字し、
-`group labels[A<タブ>B]` は書かれたまま印字します。
+`group labels[A  B]` は `group labels[A B]` と印字します。
 
 [fixture: label-content/bare-padding]
-[fixture: quotes/labels-with-tab-words-kept]
 
 空白だけの値、引用符付きの空値、エスケープ、HTML、entity、
 隠れた形に見える文字は保ちます。

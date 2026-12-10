@@ -3371,7 +3371,11 @@ mermaid.js が複数行にわたって読む文は、改行が、
 
 コメント行やディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-値の中の空白と、各隙間の最初の改行の前の空白は保ちます。
+各隙間の最初の改行の前の空白は保ちます。
+値の中の空白は、1 行に書いたときと同じ規則に従います。
+アクセシビリティの文のテキストの中の空白とタブの連なりは、
+空白 1 つで印字し（[アクセシビリティの文](#アクセシビリティの文)を参照）、
+style の中の空白は保ちます。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -3414,6 +3418,7 @@ U+2029 が色を `;` から離すときも、書かれたまま残します。
 スタイルのテキストが色の後ろに残す U+2028 か U+2029 が、
 色をその文字が接する語にするからです（[属性の空白](#属性の空白)を参照）。
 
+[fixture: multi-line-statements/accessibility-text-runs-collapsed]
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [fixture: multi-line-statements/style-comment-continuation]
 [fixture: multi-line-statements/classdef-tail-before-comment-line-kept]
