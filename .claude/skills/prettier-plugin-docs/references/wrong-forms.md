@@ -161,6 +161,20 @@ Contents:
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form
   is the whole form that the rules print.
+- A whitespace character that no rule gives a form for (a no-break space,
+  U+3000, U+2028, U+2029) kept because one form of the text is rejected or drawn
+  differently, where another form that the rules print draws the same in every
+  version that counts: `state a b`, U+2028, and `{` (state), where a space is
+  rejected and a line break is drawn the same; `state a`, U+2028, and
+  `b <<fork>>` (state), where a space is drawn the same. The character is
+  compared with both forms: read as a space, and, for U+2028 and U+2029, read as
+  a line break. Where one of them is drawn the same, there is no reason, and the
+  list holds the form.
+- A sentence that removing a no-break space or U+3000 "changes the drawing or
+  the accessible text in every version that counts", for the two ends of a title
+  taken together (C4, journey, sequence), where the end alone is drawn the same
+  and only the start changes the drawing. Each character is compared alone, at
+  one place.
 - The cell "The rules would print" of the table of kept forms, written as the
   written form with its case changed (`STYLE A fill:#f00;` against
   `style A fill:#f00;`, ER and requirement) where the formatter prints
@@ -176,6 +190,16 @@ Contents:
   otherwise.
 - A restored-Db helper taken as proof that two forms draw the same; it follows
   the printer, not the drawing.
+- A reason for `classDef treemapNode fill: red`, U+2028, and `%% c`, taken from
+  the drawings of `classDef cc fill: red`: each text of a place is compared with
+  both forms, and with the class `treemapNode` the space form draws the same in
+  every version that counts, so that text has no reason.
+- A timeline `title T`, U+2028, and a comment given no reason because the
+  difference shows only for a title longer than the figure, as one of 109
+  characters is. The formatter does not know the width, so the reason holds for
+  the whole place. So does a form feed at the end of a title or an event
+  described as drawn the same, where a title of 109 characters or a word of
+  twenty `W` draws differently.
 
 ## 2. What a sentence states
 
@@ -398,6 +422,15 @@ Contents:
   class", and a Japanese paragraph that holds the first of the three cases of
   its English paragraph (a comment after `%%{}%%`) and not the other two (the
   `%%{` not closed, and the text ending right after it with no line feed).
+- "Apart from X and Y, the boundary stays, since …", where the boundary also
+  stays in X and Y and only its reason is missing there: the sentence says that
+  the boundary stays in each of them and names the cases that the reason does
+  not cover.
+- A reason that moving a comment inside a line changes whether the text is
+  accepted, given with an example that moves no comment (a space or a line break
+  in place of the U+2028 is rejected). The place of the comment is a rule 1
+  form, and the U+2028 stays because every version that counts rejects both
+  other forms.
 - A sentence that gives one printing for a group of kinds and holds for only
   some of them: "a run of spaces and tabs inside the text of an accessibility
   statement is printed as one space" for an ER diagram, where an `accDescr`
@@ -773,6 +806,20 @@ Contents:
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English
   documents only.
+- A row of the space form of a class `style` with four versions where all five
+  draw different SVG, and a flowchart row without 10.9.8 where its SVG differs
+  too.
+- "Is drawn with the same pixels as without it, and it stays as written" with no
+  link to a row of the table of records.
+- A section that names where a line stays as written after a U+2028 or U+2029
+  and leaves out places that the formatter keeps: a user journey, sequence, and
+  C4 `title`, `dateFormat` of a Gantt chart, and `x-axis` of a quadrant chart,
+  which a line break draws the same; the `title` of a Venn diagram,
+  `axisFormat`, `todayMarker`, and the names of sections of a Gantt chart, a
+  user journey, and a timeline, `accDescription` of a C4 diagram, and the
+  `classDef` and `linkStyle` of a flowchart and a class diagram, which it draws
+  differently. Every place where the formatter keeps the line is run for U+2028
+  and U+2029 with both forms.
 - A sentence that says a long text is drawn otherwise (a long node text, label,
   member, or stereotype), cited with fixtures whose texts are short (`a   b`,
   `x  y`), where a fixture of a text that wraps is the case it distinguishes.
