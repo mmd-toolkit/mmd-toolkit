@@ -438,18 +438,20 @@ tf 01 evt Alpha `json` { x }
 Join ordinary gaps around qualified-name dots into `Shop.Bought`, including
 ordinary component newlines and Unicode whitespace. Rule 1 gives it: the dot of
 a qualified name joins two names as the dot of a member access does, and
-Prettier prints a member access written with a space, a line break, a no-break
-space, or U+3000 around the dot as `a.b` in JavaScript (`x = a . b;` is printed
-`x = a.b;`). The dot connects the existing identifier segments rather than
-starting another component. Keep each complete identifier's spelling because
-changing it changes the drawing in every version that counts; a comment or a
-hidden form beside the dot keeps whether whitespace stands before it, and a
-comment keeps whether whitespace stands after it: a run of spaces and tabs there
-is printed as one space, and the whitespace after a hidden form stays as
-written. After a hidden consumed LF, a `title` segment gains no new padding,
-since every version that counts rejects the padded form.
+Prettier prints a member access as `a.b` in JavaScript whatever whitespace
+stands around the dot, such as a space, a line break, a form feed, a no-break
+space, or U+3000 (`x = a . b;` is printed `x = a.b;`). The dot connects the
+existing identifier segments rather than starting another component. Keep each
+complete identifier's spelling because changing it changes the drawing in every
+version that counts; a comment or a hidden form beside the dot keeps whether
+whitespace stands before it, and a comment keeps whether whitespace stands after
+it: a run of spaces and tabs there is printed as one space, and the whitespace
+after a hidden form stays as written. After a hidden consumed LF, a `title`
+segment gains no new padding, since every version that counts rejects the padded
+form.
 
-[test: eventmodeling/qualified-names/qualified-padded]
+[test: eventmodeling/qualified-names/qualified-padded] [test:
+eventmodeling/qualified-names/qualified-form-feed]
 
 [fixture: eventmodeling/qualified-names/qualified-lines]
 

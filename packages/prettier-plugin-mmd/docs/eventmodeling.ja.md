@@ -471,9 +471,10 @@ tf 01 evt Alpha `json` { x }
 修飾名のドットの普通の隙間は改行や Unicode 空白も詰め、`Shop.Bought` にします。
 規則 1 が与える形です。
 修飾名のドットは、メンバーアクセスのドットと同じく 2 つの名前を結びます。
-Prettier は、ドットの両側に空白、改行、ノーブレークスペース、
-U+3000 を書いたメンバーアクセスも、
-JavaScript では `a.b` と印字します（`x = a . b;` は `x = a.b;` になります）。
+Prettier は、ドットの両側にどの空白文字があっても、
+JavaScript のメンバーアクセスを `a.b` と印字します。
+空白、改行、改ページ、ノーブレークスペース、U+3000 のどれでも同じで、
+`x = a . b;` は `x = a.b;` になります。
 ドットは既存の識別子区間を接続する記号だからです。
 完全な識別子の綴りは、変えると対象にするどの版でも図が変わるので保ちます。
 ドットのそばのコメントと隠れた形は、その前に空白があるかどうかを保ち、
@@ -484,6 +485,7 @@ JavaScript では `a.b` と印字します（`x = a . b;` は `x = a.b;` にな�
 空白を足した形を、対象にするどの版も拒否するからです。
 
 [test: eventmodeling/qualified-names/qualified-padded]
+[test: eventmodeling/qualified-names/qualified-form-feed]
 
 [fixture: eventmodeling/qualified-names/qualified-lines]
 
