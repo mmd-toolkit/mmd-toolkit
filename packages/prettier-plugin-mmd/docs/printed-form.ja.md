@@ -887,7 +887,12 @@ Db を変えても描くものを変えない整形は、例外とする。
 - mermaid.js が取り除いて描く文章の中の、空白とタブの連なり。
   タイトル、アクセシビリティの説明、
   ラベルを SVG の文字として描く図種のラベルである。
+  図の CSS が `class` 属性を読める場合の、
+  block 図のクラス名と requirement 図のクラスは、これに入らない。
   [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+  が定め、
+  入らない場合は
+  [CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
   が定める。
 - flowchart、agentflow、class、Gantt の各図の `click` の呼び出しの、
   引数のまわりの空白。
@@ -896,7 +901,12 @@ Db を変えても描くものを変えない整形は、例外とする。
 - mindmap のノードの id と形の間の空白とタブ、
   mindmap のノードと kanban のカードのアイコンと class の両端の空白とタブ、
   空白とタブだけの形のテキストやラベルの空白 1 つ。
+  図の CSS が `class` 属性を読める場合の、
+  mindmap のノードのアイコンと class は、これに入らない。
   [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)
+  が定め、
+  入らない場合は
+  [CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
   が定める。
 - flowchart、swimlane、agentflow の各図のラベルの `labelType`。
   引用符で囲んだラベルと、囲まないラベルで違う。

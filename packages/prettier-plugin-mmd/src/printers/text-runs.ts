@@ -10,6 +10,7 @@ import type {
 import type { Doc } from "prettier"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
+import { canReadClassAttribute } from "./class-attribute.ts"
 import type { TextEdit } from "./layout.ts"
 import {
   drawsSwimlanes,
@@ -31,6 +32,7 @@ import {
   c4ArgumentFields,
   c4NamedTextFields,
   c4TextFields,
+  classAttributeSlots,
   endTextSlots,
   keptTextSlots,
   textSlots,
@@ -560,12 +562,16 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
   const keptFields = keptTextSlots[node.type] ?? []
   const blankFields = blankTextSlots[node.type] ?? []
   const accessibilityFields = accessibilityTextSlots[node.type] ?? []
+  const classFields = classAttributeSlots[node.type] ?? []
   for (const key of visitorKeys[node.type]) {
     const value = (node as unknown as Record<string, unknown>)[key]
     for (const child of Array.isArray(value) ? value : [value]) {
       if (child === null || child === undefined) continue
       const item = child as Node
-      if (all.includes(key))
+      // A class text that the CSS of the diagram can read is no text of the
+      // slots: it stays as written.
+      const read = classFields.includes(key) && canReadClassAttribute(source)
+      if (!read && all.includes(key))
         found.push({
           range: item.range,
           blank: false,
@@ -581,7 +587,7 @@ function collectTexts(source: Source, node: Node, found: FoundText[]): void {
         })
       else if (keptFields.includes(key))
         found.push({ range: item.range, blank: false, keeps: "all" })
-      else if (blankFields.includes(key))
+      else if (!read && blankFields.includes(key))
         found.push({ range: item.range, blank: true })
       collectTexts(source, item, found)
     }

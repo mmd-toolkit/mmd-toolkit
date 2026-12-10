@@ -800,7 +800,12 @@ are:
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
   that draw them as SVG text, defined in
-  [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same);
+  [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+  where the class names of a block diagram and the classes of a requirement
+  diagram are not among them if the CSS of the diagram can read the `class`
+  attribute, as
+  [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)
+  defines;
 - the whitespace around the arguments of a `click` call in flowchart, agentflow,
   class, and Gantt diagrams, defined in
   [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same);
@@ -808,7 +813,10 @@ are:
   ends of an icon and of a class of a mindmap node and of a kanban card, and the
   one space of the text of a shape or a label of nothing but spaces and tabs,
   defined in
-  [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same);
+  [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same),
+  where the icon and the class of a mindmap node are not among them if the CSS
+  of the diagram can read the `class` attribute (see
+  [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read));
 - the `labelType` of the labels of flowchart, swimlane, and agentflow diagrams,
   which differs between a label in quotes and a label without them, defined in
   [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same);

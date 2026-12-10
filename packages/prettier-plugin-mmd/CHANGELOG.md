@@ -929,6 +929,11 @@
   > Overturned in the next release: the spaces and tabs at the ends of the text
   > of a `mindmap` node and of its shape, and of a `kanban` label, stay, as in
   > `a[  long text  ]`.
+  >
+  > **NOTE:**\
+  > Overturned in the next release: the spaces and tabs around the icon and the
+  > class of a `mindmap` node stay, as in `::icon( fa )`, where the CSS of the
+  > diagram holds a selector that compares the whole `class` value.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space between a keyword and the text or string after it in `quadrant`,
   `sequence`, `state`, and `class`: `x-axisUrgent --> Not Urgent` becomes
@@ -1019,7 +1024,9 @@
   > `accDescr` where the `themeCSS` or the `fontFamily` of the frontmatter or of
   > a directive declares the property, also spelled with an escape, and the text
   > that the `classDef` or `style` of a `block`, `agentflow`, `er`, or `treemap`
-  > diagram sets it on.
+  > diagram sets it on; and the classes of a `block`, `requirement`, or `mindmap`
+  > diagram where the CSS of the diagram holds a selector that compares the whole
+  > `class` value.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space between the `##` of a `treeview` description and its text:
   `R ##   note` and `R ##note` become `R ## note`.

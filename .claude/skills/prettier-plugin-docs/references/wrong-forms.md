@@ -341,6 +341,17 @@ Contents:
   single-quoted, and a block scalar too, which have none, and each of those
   scalars is a string. The sentence says what the formatter reads and the
   declarations that it keeps though the figure is the same.
+- "The Db of the printed text is the Db of the written text" for the class texts
+  that stay as written, beside the sentence that drops the padding of the text
+  of a mindmap node in the same diagram: the Db of such a node differs by the
+  padding, which the formatting check allows. The sentence names the Db it means
+  (the classes), and the other sentence its difference.
+- "Neither the SVG nor the pixels differed" for a node text whose trailing
+  spaces were dropped: the SVG differed in the spaces at the end of the text,
+  which the drawing ignores, and the pixels were the same.
+- A sentence that prints the runs of a class list or of a blank class as one
+  space, with the exception that another section states left out of the sentence
+  itself (the requirement list of rules, the mindmap blank icon and class).
 - "The first `:` of a style" as the colon of a key, where the name holds an
   escaped colon (`--c\:d:red`): the printer put a space after the escaped colon
   (`--c\: d:red`), which cuts the custom property and draws another figure in a
@@ -549,6 +560,28 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A block `class A c   d` and a requirement `r:::c   d` printed with the run
+  collapsed, as drawn the same, where the drawing tool had collapsed the runs of
+  the `class` attribute before it compared. mermaid.js writes the class text
+  whole into the attribute, and a rule `[class*="c d"]` in `themeCSS` colors the
+  element for one text and not for the other. The same holds for the mindmap
+  `:::` class and, in 10.9.8 and 11.7.0, the mindmap `::icon(`. Kanban cards and
+  the text of a node are drawn the same.
+- A selector after the `}` of a block `classDef`
+  (`classDef k fill:red}[class*="c d"] * {fill:blue`), a `style` statement, and
+  a `fontFamily` reported as having no effect on the `class` attribute, where
+  the control wrote its own `!important` after the last declaration, which
+  mermaid.js adds itself, and the rule was invalid. With a control that works,
+  the `classDef` acts in 11.7.0, where the other versions reject the value or do
+  not read the selector, the `fontFamily` acts in every version after a `;`, and
+  the `style` statement acts in none.
+- A mark that a condition names, drawn only where it does what the sentence
+  says. A selector after the `}` of a `classDef` was drawn where the `}` closes
+  the rule, and not where it stands in a string, in a comment, or in a `url(…)`
+  (`content:"}"}[class*="c d"] * {fill:blue`), and a `[` in a style sheet was
+  not drawn in the value of a property (`--x: [class*="c d"]`). Draw the mark
+  also where the language reads it as something else, and written as an escape
+  and as an entity.
 - A condition on the lines of the written text (a line that holds `style` and a
   `\`) run on inputs whose statements stand on lines of their own. Where a `;`
   joined them, formatting printed them on lines of their own, the condition
@@ -627,6 +660,33 @@ Contents:
   composite block is not reached, where the shape that is not reached is the
   composite block itself (`class C k` for `block:C`) and the shapes inside it
   are reached by their own ids and classes.
+- A keep added to the path of the printer that prints a line of plain text,
+  checked on such lines only. A mindmap class followed by a directive that ends
+  the line (`:::cls   %%{init: {}}%%  `) is printed by the path of lines with a
+  directive, which collapsed the runs the new sentence keeps. For each statement
+  kind that a sentence names, run the line with a directive after it, with a
+  comment, with a `;`, with a U+2028 and a U+2029, and with a directive inside.
+- A claim that a text reaches the style sheet, drawn against a control that
+  differs from the case by more than the claim: a rule carried by
+  `themeVariables.nodeBorder` (`#333;} [class*="c d"] * {…} .z{ `) against
+  `nodeBorder: "#333"`. The figures differed because the value changed the style
+  sheet, and the rule was not in it. The control has the same value without the
+  part in question, or the style text of the SVG is read. The `themeCSS` and the
+  `fontFamily` at the top level of the settings carry a selector; no value of
+  `themeVariables` did in the drawings that were made.
+- A kept text drawn against a control that is the kept text itself. For the
+  mindmap `:::cls   %% x`, `:::c  %%{init: {}}%%  d`, `:::cls   ;`, and the
+  block and requirement classes with a directive inside, the "collapsed" text
+  was the printed text, which keeps the runs, so written and "collapsed" were
+  drawn the same and showed nothing. The control is the text with the runs the
+  sentence keeps collapsed (`:::cls %% x`, `:::c %%{init: {}}%% d`), and it is
+  drawn to differ before the keep is written.
+- A selector that cannot differ for the element it is drawn on: the mindmap icon
+  is the `class` of an `<i>` that has no descendants, so `[class*="c d"] * {…}`
+  colors nothing in any form. The selector for the icon is `[class*="c d"] {…}`
+  with a visible declaration (`display: inline-block`, a width, a height, a
+  background), and the control shows a difference in 10.9.8 and 11.7.0, the
+  versions that write the icon into the attribute.
 - A kept form limited to the texts that the styles of a statement reach, backed
   by the statements that the document names and by the word written plainly. A
   style gets to a text in two ways, as the `style` attribute of the element and

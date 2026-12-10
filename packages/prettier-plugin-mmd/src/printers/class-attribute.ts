@@ -1,0 +1,136 @@
+import type { Node } from "@mmd-toolkit/ast"
+import { walk } from "./layout.ts"
+import type { Source } from "./source.ts"
+import type { CssStart } from "./css-reading.ts"
+import {
+  findSelectorBrackets,
+  readCssEscape,
+  skipSpaceAndComments,
+} from "./css-reading.ts"
+import { readStyleSheets } from "./settings.ts"
+import { readBlockClassDef } from "./styled-texts.ts"
+import { classAttributeSlots } from "./text-slots.ts"
+
+const readsClassBySource = new WeakMap<Source, boolean>()
+
+/**
+ * Whether the CSS of the diagram can read the value of a `class` attribute as
+ * it is written, so that the whitespace in a class text is drawn. A selector
+ * that reads the words (`.a`, `[class~="a"]`, `[class]`) is drawn the same for
+ * any whitespace between them; an attribute selector that compares the whole
+ * value (`[class*="a b"]`, `[class^=" a"]`, `[class="a"]`) is not. CSS reaches
+ * the drawing in two ways that were drawn: the style sheets of the settings,
+ * which are read as for `white-space` (`readStyleSheets`), and the styles of a
+ * `classDef` of a block diagram in 11.7.0. The unit is the diagram: the CSS
+ * applies to the whole figure, and formatting never writes a selector, so the
+ * answer is the same for the written text and for the printed text
+ * (docs/compatibility.md, Class texts that CSS can read). A setting of the host
+ * of mermaid.js, outside the text, is not read.
+ */
+export function canReadClassAttribute(source: Source): boolean {
+  let can = readsClassBySource.get(source)
+  if (can === undefined) {
+    can =
+      readStyleSheets(source).some(({ css, startsIn }) =>
+        holdsClassSelector(css, startsIn),
+      ) || holdsClassSelectorInClassDefs(source)
+    readsClassBySource.set(source, can)
+  }
+  return can
+}
+
+/**
+ * Whether `node` holds a class text that the CSS of the diagram can read as it
+ * is written: a node that `classAttributeSlots` lists, in a diagram whose CSS
+ * can read the attribute (`canReadClassAttribute`).
+ */
+export function holdsReadableClassText(source: Source, node: Node): boolean {
+  return (
+    classAttributeSlots[node.type] !== undefined &&
+    canReadClassAttribute(source)
+  )
+}
+
+/**
+ * Whether a `classDef` of a block diagram closes its rule with a `}` and then
+ * holds such a selector. 11.7.0 puts the styles of a class into the style sheet
+ * as they are written, so what follows the `}` is a rule of its own; the other
+ * versions that count reject the value or do not read the selector
+ * (docs/compatibility.md, Class texts that CSS can read).
+ */
+function holdsClassSelectorInClassDefs(source: Source): boolean {
+  let found = false
+  walk(source.root, (node) => {
+    if (found || node.type !== "BlockClassDefStatement") return
+    found = holdsClassSelector(readBlockClassDef(source, node), "rule")
+  })
+  return found
+}
+
+/**
+ * Whether a rule of the text has an attribute selector on `class` that compares
+ * the whole value (see `findSelectorBrackets`): `[`, the name `class` in any case (CSS reads the name of an
+ * attribute of an HTML element in any case), and `=`, `|=`, `^=`, `$=`, or
+ * `*=`. Blanks may stand between the parts, and the namespace prefix `*|` or
+ * `|` before the name; a letter of the name may be written as an escape of CSS
+ * (`[\63 lass*="a b"]`). A comment of CSS stands for a blank, as it separates
+ * two tokens: between the parts it is one more blank, inside the name it splits
+ * the name, which makes a selector on another attribute (drawn the same for
+ * either whitespace). A named
+ * prefix (`[svg|class*="a b"]`) and `~=` are left out: both were drawn the same
+ * for either whitespace (docs/compatibility.md, Class texts that CSS can read).
+ */
+function holdsClassSelector(css: string, startsIn: CssStart): boolean {
+  return findSelectorBrackets(css, startsIn).some((open) => {
+    const nameStart = skipNamespacePrefix(
+      css,
+      skipSpaceAndComments(css, open + 1),
+    )
+    const nameEnd = skipClassName(css, nameStart)
+    return (
+      nameEnd !== -1 && readsWholeValue(css, skipSpaceAndComments(css, nameEnd))
+    )
+  })
+}
+
+/** Whether the operator of an attribute selector at `index` compares the whole value. */
+function readsWholeValue(text: string, index: number): boolean {
+  const operator = text[index]
+  return (
+    operator === "=" ||
+    ((operator === "|" ||
+      operator === "^" ||
+      operator === "$" ||
+      operator === "*") &&
+      text[index + 1] === "=")
+  )
+}
+
+/**
+ * Where the name `class` that starts at `from` ends, or -1 where it does not
+ * start there. A letter of it may be written as an escape of CSS (`\63 lass`,
+ * `c\lass`), which `readCssEscape` reads.
+ */
+function skipClassName(text: string, from: number): number {
+  let index = from
+  for (const letter of "class") {
+    const [character, end] =
+      text[index] === "\\"
+        ? readCssEscape(text, index)
+        : [text.charAt(index), index + 1]
+    if (character.toLowerCase() !== letter) return -1
+    index = end
+  }
+  return index
+}
+
+/**
+ * Where the name of an attribute selector starts: after the namespace prefix
+ * `*|` or `|` that stands before it, or at `from` where there is none.
+ */
+function skipNamespacePrefix(text: string, from: number): number {
+  const wildcard = text[from] === "*" ? from + 1 : from
+  return text[wildcard] === "|" && text[wildcard + 1] !== "="
+    ? wildcard + 1
+    : from
+}

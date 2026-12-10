@@ -1074,6 +1074,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [fixture: styles/class-definition-comma-spaced]
 [fixture: styles/class-definition-comma-beside-directive-kept]
 [fixture: styles/style-statement-commas-spaced]
+[fixture: styles/styles-with-a-directive]
 [test: U+2029 before the comma of a block classDef statement]
 [test: block: a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors]
 [test: block: a-directive-inside-a-style-lowers-the-colors]
@@ -1100,11 +1101,31 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 同じ図を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+例外は、図の CSS が `class` 属性の値を読める図です。
+mermaid.js は連なりを属性に書きます。
+設定の `themeCSS` か `fontFamily`、
+または `classDef` の規則を閉じる `}` の後ろにある `[class*="c d"]`
+のようなセレクターが、2 つのテキストを区別するので、
+連なりは書かれたまま残します。
+詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
+クラス名の両端の空白とタブは、mermaid.js が属性に書かないので、
+どの場合でも落とします。
 
 [fixture: styles/class-name-with-a-comma-runs-collapsed]
 [fixture: styles/class-name-runs-collapsed]
 [fixture: styles/trailing-whitespace-dropped]
-[fixture: styles/styles-with-a-directive]
+[fixture: styles/class-name-runs-kept-selector-contains]
+[fixture: styles/class-name-runs-kept-selector-on-the-header-line]
+[fixture: styles/class-name-runs-kept-class-def-closes-its-rule]
+[fixture: styles/class-name-runs-kept-escape-in-directive]
+[fixture: styles/class-name-runs-kept-escape-in-selector-name]
+[fixture: styles/class-name-runs-kept-with-tabs]
+[fixture: styles/class-name-runs-collapsed-selector-words]
+[fixture: styles/class-name-runs-collapsed-style-element-in-label]
+[fixture: styles/class-name-with-a-comma-runs-kept]
+[fixture: styles/class-name-ends-dropped-where-runs-kept]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、
 `:` の後ろに空白を 1 つ置き（空白とタブについては上の規則 1）、

@@ -48343,6 +48343,97 @@ describe("the directives on the icon line and the class line of a card or a colu
 })
 
 /**
+ * The directive that puts a selector comparing the whole value of `class` into
+ * the `themeCSS` of a diagram, so that its class texts stay as written.
+ */
+function themeCssReadingClass(value: string): string {
+  return `%%{init: {"themeCSS": "[class*=\\"${value}\\"] * { fill: blue !important; stroke: blue !important }"}}%%\n`
+}
+
+/**
+ * The directive that puts a selector comparing the whole value of `class` into
+ * the `themeCSS` of a diagram and draws the element that holds it (the icon of
+ * a mindmap node has no descendants, so `themeCssReadingClass` cannot reach
+ * it).
+ */
+function themeCssReadingIcon(value: string): string {
+  return `%%{init: {"themeCSS": "[class*=\\"${value}\\"] { display: inline-block !important; width: 30px !important; height: 30px !important; background: blue !important }"}}%%\n`
+}
+
+/**
+ * Each example is a diagram of a block, a requirement, or a mindmap whose
+ * `themeCSS` holds such a selector. A line separator is whitespace to
+ * mermaid.js, so it ends the text of the class and no attribute holds it; the
+ * formatter drops it with the whitespace at the end of the line and keeps the
+ * runs before it.
+ */
+const classTextLineSeparatorExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "U+2028 after the class of a block diagram",
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c   d\u2028\n`,
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c   d\n`,
+  ],
+  [
+    "U+2028 between the words of the class of a block diagram",
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2028  d\n`,
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2028  d\n`,
+  ],
+  [
+    "U+2028 after the class of a requirement",
+    `${themeCssReadingClass("c   d")}requirementDiagram\nrequirement r {\n}\nr ::: c   d\u2028\n`,
+    `${themeCssReadingClass("c   d")}requirementDiagram\n  requirement r {\n  }\n  r:::c   d\n`,
+  ],
+  [
+    "U+2028 after the class of a mindmap node",
+    `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \u2028\n`,
+    `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \n`,
+  ],
+  [
+    "U+2028 after the icon of a mindmap node",
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)  \u2028\n`,
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)\n`,
+  ],
+  [
+    "U+2029 after the class of a block diagram",
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c   d\u2029\n`,
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c   d\n`,
+  ],
+  [
+    "U+2029 between the words of the class of a block diagram",
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2029  d\n`,
+    `${themeCssReadingClass("c   d")}block-beta\n  A\n  class A c  \u2029  d\n`,
+  ],
+  [
+    "U+2029 after the class of a requirement",
+    `${themeCssReadingClass("c   d")}requirementDiagram\nrequirement r {\n}\nr ::: c   d\u2029\n`,
+    `${themeCssReadingClass("c   d")}requirementDiagram\n  requirement r {\n  }\n  r:::c   d\n`,
+  ],
+  [
+    "U+2029 after the class of a mindmap node",
+    `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \u2029\n`,
+    `${themeCssReadingClass("cls   ")}mindmap\n  root\n  :::cls   \n`,
+  ],
+  [
+    "U+2029 after the icon of a mindmap node",
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)  \u2029\n`,
+    `${themeCssReadingIcon("c   d")}mindmap\n  root\n  ::icon(c   d)\n`,
+  ],
+]
+
+describe("the class texts that stay as written where CSS reads the class, with a line separator", () => {
+  it.each(classTextLineSeparatorExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
+/**
  * The names of a Wardley map that differ by a run stay as written beside the
  * comment that a U+2028 or U+2029 ends (docs/wardley.md, Names and quotes).
  */

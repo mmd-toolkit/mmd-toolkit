@@ -668,6 +668,8 @@ drawing shows that no version that counts needs the form.
 | [mindmap](./compatibility.md#the-quotes-of-a-text)                                                    | `h("-x")`, `f(-"x"-)`                                                                                                                                                     | the text without the quotes                                                                                             | [3](./printed-form.md#3-a-spelling)                                  | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                               | [fixture: mindmap/quotes/labels-that-need-quotes]                                                                                                                                                                                                                                                                                               |
 | [mindmap](./mindmap.md#quotes)                                                                        | ``a["`z`"]``                                                                                                                                                              | ``a[`z`]``                                                                                                              | [3](./printed-form.md#3-a-spelling)                                  | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                               | [fixture: mindmap/shapes/markdown-string]                                                                                                                                                                                                                                                                                                       |
 | [mindmap](./compatibility.md#a-comment-line-after-u2028-or-u2029)                                     | `root`, U+2028, and a comment line at the end of the text                                                                                                                 | a line break or a space in place of U+2028                                                                              | [comment line](#a-comment-line-after-u2028-or-u2029)                 | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                              | [test: a mindmap node that ends with U+2028 before a comment line at the end of the text]                                                                                                                                                                                                                                                       |
+| [mindmap](./mindmap.md#decorations)                                                                   | `:::   c d   `, a class with spaces and tabs at its ends, where the CSS reads the `class` attribute                                                                       | `:::c d`                                                                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 write the class with the spaces and tabs at its ends into the `class` attribute                                          | [fixture: mindmap/decorations/class-padding-kept-where-css-reads-class] [fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]                                                                                                                                                                                                   |
+| [mindmap](./mindmap.md#decorations)                                                                   | `::icon(   c d   )`, an icon with spaces and tabs at its ends, where the CSS reads the `class` attribute                                                                  | `::icon(c d)`                                                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | 10.9.8 and 11.7.0 write the icon with the spaces and tabs at its ends into the `class` attribute of its element                                                     | [fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]                                                                                                                                                                                                     |
 
 ## Records of drawings by the versions that count
 
@@ -992,6 +994,7 @@ clicked.
 | [block](./block.md#edges)                                                                   | `block-beta\nA <-..- B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `block-beta\n  A <-.- B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
 | [block](./block.md#semicolons-at-the-end-of-a-style-statement)                              | `block-beta\nA\nstyle A fill:red;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `block-beta\nA\nstyle A fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them the same, apart from an empty declaration; the others draw `fill:red;!important` and `fill:red !important` on the shape             |
 | [block](./block.md#semicolons-at-the-end-of-a-style-statement)                              | `block-beta\nA\nclassDef c fill:red;;\nclass A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `block-beta\nA\nclassDef c fill:red;\nclass A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the CSS rule of the class has `!important` in the second text only; 10.9.8 and 11.7.0 also draw other pixels                                                    |
+| [block](./compatibility.md#class-texts-that-css-can-read)                                   | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\nA\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\n  A\n  class A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                               |
 | [C4](./c4.md#description-blocks)                                                            | `C4Context\naccDescr {\nx  \n\n  \ny  \n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `C4Context\naccDescr {\nx  \n\n  \ny\n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
 | [C4](./c4.md#description-blocks)                                                            | `C4Context\naccDescr {\nx\t\ny\t\n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `C4Context\naccDescr {\nx\t\ny\n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
 | [C4](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)             | `C4Context\naccDescr {\nx  \n  \ny  \n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `C4Context\naccDescr {\nx\n\ny\n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
@@ -2148,6 +2151,7 @@ clicked.
 | [requirement](./compatibility.md#keywords-in-one-case)                                      | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nCLASSDEF c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nclassDef c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw the same pixels, and the `style` of the node has `fill:#f00; !important` against `fill:#f00 !important`                    |
 | [requirement](./compatibility.md#keywords-in-one-case)                                      | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nCLASSDEF c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nclassDef c fill: #f00\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw the same pixels, and the `style` of the node has `fill:#f00; !important` against `fill:#f00 !important`                    |
 | [requirement](./requirement.md#accessibility-statements)                                    | `requirementDiagram\n  accTitle: Qa \t Qb\n  requirement r {\n    id: 1\n    text: t\n    risk: low\n    verifymethod: test\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `requirementDiagram\n  accTitle: Qa Qb\n  requirement r {\n    id: 1\n    text: t\n    risk: low\n    verifymethod: test\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                               |
+| [requirement](./compatibility.md#class-texts-that-css-can-read)                             | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nrequirement r:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  requirement r:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                  |
 | [sankey](./compatibility.md#the-names-of-a-header)                                          | `sankey-BETA\na,b,1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sankey-beta\na,b,1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 reject the text only; the others draw them the same                                                                                           |
 | [sankey](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)           | `sankey-beta\n"A  b",C,1\n"A b",C,2\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sankey-beta\n"A b",C,1\n"A b",C,2\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                               |
 | [sankey](./compatibility.md#numbers-in-the-shortest-form)                                   | `sankey-beta\na,b,1.50\nb,c,.5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sankey-beta\na,b,1.5\nb,c,0.5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
@@ -3238,41 +3242,42 @@ a tab, was formatted, and the line stood at the first column in every output. So
 did a text whose comment line and directive line, indented, follow the
 frontmatter with a blank line between them, and the blank line stayed.
 
-| Diagram                                      | Fixtures                                                                                                                                                                                                                                                                                      |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [agentflow](./agentflow.md#comments)         | [fixture: agentflow/comments/comments-align] [fixture: agentflow/directives/directives-align] [fixture: agentflow/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                              |
-| [architecture](./architecture.md#comments)   | [fixture: architecture/indentation/comment-before-the-header-at-the-first-column] [fixture: architecture/indentation/directive-before-the-header-at-the-first-column] [fixture: architecture/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                   |
-| [block](./block.md#comments)                 | [fixture: block/indentation/comment-before-the-header-at-the-first-column] [fixture: block/indentation/directive-before-the-header-at-the-first-column] [fixture: block/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
-| [C4](./c4.md#comments)                       | [fixture: c4/indentation/comment-before-the-header-at-the-first-column] [fixture: c4/indentation/directive-before-the-header-at-the-first-column] [fixture: c4/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                 |
-| [class](./class.md#comments)                 | [fixture: class/comments/before-header] [fixture: class/directives/before-header] [fixture: class/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                              |
-| [Cynefin](./cynefin.md#comments)             | [fixture: cynefin/indentation/comment-before-the-header-at-the-first-column] [fixture: cynefin/indentation/directive-before-the-header-at-the-first-column] [fixture: cynefin/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
-| [ER](./er.md#comments)                       | [fixture: er/indentation/comment-before-the-header-at-the-first-column] [fixture: er/directives/before-header] [fixture: er/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                    |
-| [eventmodeling](./eventmodeling.md#comments) | [fixture: eventmodeling/comments/comment-line-before-header-indented] [fixture: eventmodeling/indentation/directive-before-the-header-at-the-first-column] [fixture: eventmodeling/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                             |
-| [flowchart](./flowchart.md#comments)         | [fixture: flowchart/indentation/comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                            |
-| [Gantt](./gantt.md#comments)                 | [fixture: gantt/indentation/comment-before-the-header-at-the-first-column] [fixture: gantt/indentation/directive-before-the-header-at-the-first-column] [fixture: gantt/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
-| [gitGraph](./gitgraph.md#comments)           | [fixture: gitgraph/comments/comment-placement] [fixture: gitgraph/indentation/directive-before-the-header-at-the-first-column] [fixture: gitgraph/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                              |
-| [info](./info.md#comments)                   | [fixture: info/comments/comments-align] [fixture: info/indentation/directive-before-the-header-at-the-first-column] [fixture: info/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
-| [ishikawa](./ishikawa.md#comments)           | [fixture: ishikawa/comments/comments-align] [fixture: ishikawa/standalone-directives/directives-align] [fixture: ishikawa/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                      |
-| [journey](./journey.md#comments)             | [fixture: journey/indentation/comment-before-the-header-at-the-first-column] [fixture: journey/indentation/directive-before-the-header-at-the-first-column] [fixture: journey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
-| [kanban](./kanban.md#comments)               | [fixture: kanban/comments/header-leading-comment] [fixture: kanban/directives/directive-before-header] [fixture: kanban/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                        |
-| [mindmap](./mindmap.md#comments)             | [fixture: mindmap/indentation/comment-before-the-header-at-the-first-column] [fixture: mindmap/indentation/directive-before-the-header-at-the-first-column] [fixture: mindmap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
-| [packet](./packet.md#comments)               | [fixture: packet/comments/comments-placement] [fixture: packet/indentation/directive-before-the-header-at-the-first-column] [fixture: packet/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                   |
-| [pie](./pie.md#comments)                     | [fixture: pie/comments/comments-align] [fixture: pie/directives-and-semicolons/global-align] [fixture: pie/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                     |
-| [quadrant](./quadrant.md#comments)           | [fixture: quadrant/indentation/comment-before-the-header-at-the-first-column] [fixture: quadrant/indentation/directive-before-the-header-at-the-first-column] [fixture: quadrant/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
-| [radar](./radar.md#comments)                 | [fixture: radar/comments/standalone-comments] [fixture: radar/indentation/directive-before-the-header-at-the-first-column] [fixture: radar/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                     |
-| [railroad](./railroad.md#comments)           | [fixture: railroad/comments/ir-indented-comments] [fixture: railroad/indentation/directive-before-the-header-at-the-first-column] [fixture: railroad/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                           |
-| [requirement](./requirement.md#comments)     | [fixture: requirement/indentation/comment-before-the-header-at-the-first-column] [fixture: requirement/indentation/directive-before-the-header-at-the-first-column] [fixture: requirement/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                      |
-| [sankey](./sankey.md#comments)               | [fixture: sankey/indentation/comment-before-the-header-at-the-first-column] [fixture: sankey/indentation/directive-before-the-header-at-the-first-column] [fixture: sankey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                     |
-| [sequence](./sequence.md#comments)           | [fixture: sequence/indentation/comment-before-the-header-at-the-first-column] [fixture: sequence/indentation/directive-before-the-header-at-the-first-column] [fixture: sequence/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
-| [state](./state.md#comments)                 | [fixture: state/indentation/comment-before-the-header-at-the-first-column] [fixture: state/indentation/directive-before-the-header-at-the-first-column] [fixture: state/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
-| [swimlane](./flowchart.md#comments)          | [fixture: flowchart/indentation/swimlane-comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-comment-and-directive-lines-after-frontmatter-at-the-first-column] |
-| [timeline](./timeline.md#comments)           | [fixture: timeline/indentation/comment-before-the-header-at-the-first-column] [fixture: timeline/indentation/directive-before-the-header-at-the-first-column] [fixture: timeline/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
-| [treemap](./treemap.md#comments)             | [fixture: treemap/indentation/comment-before-the-header-at-the-first-column] [fixture: treemap/indentation/directive-before-the-header-at-the-first-column] [fixture: treemap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
-| [treeView](./treeview.md#comments)           | [fixture: treeview/comments/before-header] [fixture: treeview/indentation/directive-before-the-header-at-the-first-column] [fixture: treeview/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                  |
-| [usecase](./usecase.md#comments)             | [fixture: usecase/comments/comments-align] [fixture: usecase/directives/directives-align] [fixture: usecase/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                    |
-| [venn](./venn.md#comments)                   | [fixture: venn/comments/comments-align] [fixture: venn/indentation/directive-before-the-header-at-the-first-column] [fixture: venn/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
-| [Wardley](./wardley.md#comments)             | [fixture: wardley/comments/comment-standalone] [fixture: wardley/indentation/directive-before-the-header-at-the-first-column] [fixture: wardley/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                |
-| [xychart](./xychart.md#comments)             | [fixture: xychart/indentation/comment-before-the-header-at-the-first-column] [fixture: xychart/indentation/directive-before-the-header-at-the-first-column] [fixture: xychart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| Diagram                                                     | Fixtures                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [agentflow](./agentflow.md#comments)                        | [fixture: agentflow/comments/comments-align] [fixture: agentflow/directives/directives-align] [fixture: agentflow/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                              |
+| [architecture](./architecture.md#comments)                  | [fixture: architecture/indentation/comment-before-the-header-at-the-first-column] [fixture: architecture/indentation/directive-before-the-header-at-the-first-column] [fixture: architecture/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                   |
+| [block](./block.md#comments)                                | [fixture: block/indentation/comment-before-the-header-at-the-first-column] [fixture: block/indentation/directive-before-the-header-at-the-first-column] [fixture: block/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [C4](./c4.md#comments)                                      | [fixture: c4/indentation/comment-before-the-header-at-the-first-column] [fixture: c4/indentation/directive-before-the-header-at-the-first-column] [fixture: c4/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                 |
+| [class](./class.md#comments)                                | [fixture: class/comments/before-header] [fixture: class/directives/before-header] [fixture: class/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                              |
+| [Cynefin](./cynefin.md#comments)                            | [fixture: cynefin/indentation/comment-before-the-header-at-the-first-column] [fixture: cynefin/indentation/directive-before-the-header-at-the-first-column] [fixture: cynefin/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [ER](./er.md#comments)                                      | [fixture: er/indentation/comment-before-the-header-at-the-first-column] [fixture: er/directives/before-header] [fixture: er/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                    |
+| [eventmodeling](./eventmodeling.md#comments)                | [fixture: eventmodeling/comments/comment-line-before-header-indented] [fixture: eventmodeling/indentation/directive-before-the-header-at-the-first-column] [fixture: eventmodeling/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                             |
+| [flowchart](./flowchart.md#comments)                        | [fixture: flowchart/indentation/comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                            |
+| [Gantt](./gantt.md#comments)                                | [fixture: gantt/indentation/comment-before-the-header-at-the-first-column] [fixture: gantt/indentation/directive-before-the-header-at-the-first-column] [fixture: gantt/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [gitGraph](./gitgraph.md#comments)                          | [fixture: gitgraph/comments/comment-placement] [fixture: gitgraph/indentation/directive-before-the-header-at-the-first-column] [fixture: gitgraph/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                              |
+| [info](./info.md#comments)                                  | [fixture: info/comments/comments-align] [fixture: info/indentation/directive-before-the-header-at-the-first-column] [fixture: info/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
+| [ishikawa](./ishikawa.md#comments)                          | [fixture: ishikawa/comments/comments-align] [fixture: ishikawa/standalone-directives/directives-align] [fixture: ishikawa/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                      |
+| [journey](./journey.md#comments)                            | [fixture: journey/indentation/comment-before-the-header-at-the-first-column] [fixture: journey/indentation/directive-before-the-header-at-the-first-column] [fixture: journey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [kanban](./kanban.md#comments)                              | [fixture: kanban/comments/header-leading-comment] [fixture: kanban/directives/directive-before-header] [fixture: kanban/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                        |
+| [mindmap](./mindmap.md#comments)                            | [fixture: mindmap/indentation/comment-before-the-header-at-the-first-column] [fixture: mindmap/indentation/directive-before-the-header-at-the-first-column] [fixture: mindmap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [mindmap](./compatibility.md#class-texts-that-css-can-read) | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nmindmap\n  root\n    a  [y]\n    ::: c  d\n    b\t(z)\n`                                                                                                                                  | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nmindmap\n  root\n    a[y]\n    ::: c  d\n    b(z)\n` | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same |
+| [packet](./packet.md#comments)                              | [fixture: packet/comments/comments-placement] [fixture: packet/indentation/directive-before-the-header-at-the-first-column] [fixture: packet/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                   |
+| [pie](./pie.md#comments)                                    | [fixture: pie/comments/comments-align] [fixture: pie/directives-and-semicolons/global-align] [fixture: pie/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                     |
+| [quadrant](./quadrant.md#comments)                          | [fixture: quadrant/indentation/comment-before-the-header-at-the-first-column] [fixture: quadrant/indentation/directive-before-the-header-at-the-first-column] [fixture: quadrant/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [radar](./radar.md#comments)                                | [fixture: radar/comments/standalone-comments] [fixture: radar/indentation/directive-before-the-header-at-the-first-column] [fixture: radar/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                     |
+| [railroad](./railroad.md#comments)                          | [fixture: railroad/comments/ir-indented-comments] [fixture: railroad/indentation/directive-before-the-header-at-the-first-column] [fixture: railroad/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                           |
+| [requirement](./requirement.md#comments)                    | [fixture: requirement/indentation/comment-before-the-header-at-the-first-column] [fixture: requirement/indentation/directive-before-the-header-at-the-first-column] [fixture: requirement/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                      |
+| [sankey](./sankey.md#comments)                              | [fixture: sankey/indentation/comment-before-the-header-at-the-first-column] [fixture: sankey/indentation/directive-before-the-header-at-the-first-column] [fixture: sankey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                     |
+| [sequence](./sequence.md#comments)                          | [fixture: sequence/indentation/comment-before-the-header-at-the-first-column] [fixture: sequence/indentation/directive-before-the-header-at-the-first-column] [fixture: sequence/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [state](./state.md#comments)                                | [fixture: state/indentation/comment-before-the-header-at-the-first-column] [fixture: state/indentation/directive-before-the-header-at-the-first-column] [fixture: state/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [swimlane](./flowchart.md#comments)                         | [fixture: flowchart/indentation/swimlane-comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-comment-and-directive-lines-after-frontmatter-at-the-first-column] |
+| [timeline](./timeline.md#comments)                          | [fixture: timeline/indentation/comment-before-the-header-at-the-first-column] [fixture: timeline/indentation/directive-before-the-header-at-the-first-column] [fixture: timeline/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [treemap](./treemap.md#comments)                            | [fixture: treemap/indentation/comment-before-the-header-at-the-first-column] [fixture: treemap/indentation/directive-before-the-header-at-the-first-column] [fixture: treemap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [treeView](./treeview.md#comments)                          | [fixture: treeview/comments/before-header] [fixture: treeview/indentation/directive-before-the-header-at-the-first-column] [fixture: treeview/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                  |
+| [usecase](./usecase.md#comments)                            | [fixture: usecase/comments/comments-align] [fixture: usecase/directives/directives-align] [fixture: usecase/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                    |
+| [venn](./venn.md#comments)                                  | [fixture: venn/comments/comments-align] [fixture: venn/indentation/directive-before-the-header-at-the-first-column] [fixture: venn/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
+| [Wardley](./wardley.md#comments)                            | [fixture: wardley/comments/comment-standalone] [fixture: wardley/indentation/directive-before-the-header-at-the-first-column] [fixture: wardley/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                |
+| [xychart](./xychart.md#comments)                            | [fixture: xychart/indentation/comment-before-the-header-at-the-first-column] [fixture: xychart/indentation/directive-before-the-header-at-the-first-column] [fixture: xychart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
 
 ## Whitespace at the end of a line of a description block
 
@@ -6315,6 +6320,13 @@ These stay as written:
 
   [fixture: pie/directives-and-semicolons/global-value]
 
+- The class name of a block diagram and the classes of a requirement diagram,
+  where the CSS of the diagram can read the value of a `class` attribute (see
+  [Class texts that CSS can read](#class-texts-that-css-can-read)).
+
+  [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+  requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
+
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
   (`<pre>`), and a text that CSS can give `white-space` or
   `white-space-collapse`, the two properties that keep the runs of a text. CSS
@@ -8493,9 +8505,11 @@ for both texts in the accessibility tree of Chromium (see
 The SVG differs in the text of one attribute only for the class list of a block
 diagram and a requirement diagram (`class="node c   d"`) and for the arguments
 of a color of a sequence diagram (`fill="rgb(1,   2, 3)"`): the browser reads
-the `class` attribute as words and ignores whitespace in the arguments of a CSS
-color, like the whitespace around a CSS declaration, which AGENTS.md does not
-compare (see
+the `class` attribute as words, except for a selector of the CSS of the diagram
+that compares the whole value (see
+[Class texts that CSS can read](#class-texts-that-css-can-read)), and ignores
+whitespace in the arguments of a CSS color, like the whitespace around a CSS
+declaration, which AGENTS.md does not compare (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The two texts of `class A c   d` and `class A c d`, and of `class   A , B   c1`
 and `class A , B c1`, were also drawn with the other versions that count for a
@@ -8637,10 +8651,13 @@ any number of spaces and tabs the same as one, and so is an icon, since
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A class of nothing but spaces and tabs is printed `:::` and one space. A text
-over lines, and a line with a comment or a directive in it or after it, stay as
-written, except that the directives that end the text of a shape, of an icon, of
-a class, or of a card are printed as in
+A class of nothing but spaces and tabs is printed `:::` and one space. The icon
+and the class are the exception where the CSS of the diagram can read the value
+of a `class` attribute: they stay as written, with the spaces and tabs at their
+ends (see [Class texts that CSS can read](#class-texts-that-css-can-read)). A
+text over lines, and a line with a comment or a directive in it or after it,
+stay as written, except that the directives that end the text of a shape, of an
+icon, of a class, or of a card are printed as in
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same).
 
 [fixture: mindmap/node-text/trailing-whitespace-kept] [fixture:
@@ -8658,13 +8675,21 @@ mindmap/shapes/blank-text-one-space] [fixture:
 mindmap/decorations/padding-in-icon-and-class-dropped] [fixture:
 mindmap/decorations/directives-end-blanks-dropped] [fixture:
 mindmap/decorations/blank-icon-and-class-one-space] [fixture:
+mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture:
+mindmap/decorations/class-padding-kept-where-css-reads-class] [fixture:
+mindmap/decorations/blank-icon-kept-where-css-reads-class] [fixture:
+mindmap/decorations/blank-class-kept-where-css-reads-class] [fixture:
 kanban/trailing-whitespace/directives-end-blanks-dropped]
 
 mermaid.js keeps the texts in the Db (`nodeId`, `descr`, `icon`, and `class`),
 so the Db of the printed text differs from the Db of the written text where the
 id before a shape, an icon, or a class loses spaces and tabs at its ends, or a
 shape text of nothing but spaces and tabs becomes one space, but it draws the
-same node
+same node, unless the CSS of the diagram reads the `class` attribute (see
+[Class texts that CSS can read](#class-texts-that-css-can-read)). The icon goes
+into the icon of the node, and the class into the list of classes of its
+element, which the browser reads whitespace-separated, except for a selector
+that compares the whole value
 ([`flattenNodes`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts#L224-L309)).
 Both texts of each case were drawn in Chromium by each version that counts, with
 both layouts of 12.x, and the pixels were the same, and so was the SVG, without
@@ -8708,6 +8733,351 @@ written text, and any other difference, among them the padding of a shape text,
 the whitespace at the end of a node text, and a text that became a string,
 fails. When the pinned mermaid.js is updated, draw both texts of each case again
 and compare the SVG and the pixels before the exception stays.
+
+## Class texts that CSS can read
+
+mermaid.js writes the text of a class into the `class` attribute of an element
+of the figure as it is written, with the runs of spaces and tabs in it. The
+browser reads the attribute as words where a selector reads it as words: `.c`,
+`[class~="c"]`, and `[class]` match the same elements for `c   d` and for `c d`.
+An attribute selector that compares the whole value or a part of it reads the
+characters: `[class*="c d"]` matches an element whose attribute holds `c d` and
+not one that holds `c   d`. The operators that compare are `=`, `|=`, `^=`,
+`$=`, and `*=`. A diagram whose CSS holds such a selector is drawn differently
+for the two texts, so the sections that print a run as one space do not apply to
+it
+([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+[Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
+The versions that count draw a block and a requirement differently for the two
+texts under `[class*="c d"]` (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+
+These texts reach the attribute, in these versions (the attribute that each
+version wrote was read from the SVG):
+
+- The class name of a `class` statement of a block diagram, in 10.9.8, 11.7.0,
+  11.17.2, 12.0.0, and 12.3.0. The attribute of the node is
+  `node default c   d flowchart-label` in 10.9.8 and 11.7.0, and
+  `node c   d flowchart-label ` in the others. The spaces and tabs at the ends
+  of the name are not written.
+- The classes after `:::` of a requirement diagram, whether a bare list, a
+  string, or the statement of a name and its classes, in 11.7.0, 11.17.2,
+  12.0.0, and 12.3.0 (10.9.8 rejects the `:::`). The attribute is
+  `node default c   d `. The spaces and tabs at the ends of a bare list are not
+  written; those inside the quotes of a string are, with the rest of the string
+  (`"  c  d  "` gives `node default   c  d   `).
+- The class of a mindmap node, in every version, with the spaces and tabs at
+  both its ends: `:::   c d   ` gives
+  `   c d    mindmap-node section--1 section-root` in 10.9.8 and 11.7.0, and
+  `node mindmap-node section-root section--1    c d    ` in 11.17.2, 12.0.0, and
+  12.3.0.
+- The icon of a mindmap node, in 10.9.8 and 11.7.0, which write it with the
+  spaces and tabs at both its ends into the `class` attribute of the element of
+  the icon (`node-icon--1    c d   ` for `::icon(   c d   )`). 11.17.2, 12.0.0,
+  and 12.3.0 write no text of the icon into an attribute.
+
+The text of a node and the text of its shape in a mindmap, and the class and the
+icon of a kanban card, are printed as where no such CSS stands (see
+[Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)
+and [Kanban](./kanban.md#icons-and-classes)). The spaces and tabs between a node
+and its shape are dropped here too: every version that counts draws `a  [y]` and
+`a[y]` the same with CSS that compares whole values (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+Neither the class nor the icon of a kanban card appears anywhere in the SVG that
+mermaid.js draws (11.7.0 to 12.3.0; 10.9.8 draws no `kanban` diagram).
+
+[fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+block/styles/class-name-runs-kept-with-tabs] [fixture:
+requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-classes-kept-where-css-reads-class]
+[fixture: requirement/class-lists/shorthand-classes-kept-where-css-reads-class]
+[fixture: requirement/class-lists/class-tabs-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-class-ends-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-tabs-kept-where-css-reads-class] [fixture:
+mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture:
+mindmap/decorations/icon-tabs-kept-where-css-reads-class] [fixture:
+mindmap/decorations/shape-text-padding-kept-where-css-reads-class] [fixture:
+mindmap/decorations/node-and-shape-padding-where-css-reads-class] [fixture:
+kanban/icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+[fixture:
+kanban/icons-and-classes/class-and-icon-tabs-dropped-where-css-reads-class]
+
+CSS reaches the class attribute in two ways. One is the style sheets that the
+settings give to the figure: the `themeCSS` and the `fontFamily` at the top
+level of the settings, where a selector of the `fontFamily` stands after a `;`
+(`arial; [class*="c d"] * { fill: blue }`). The settings stand in the
+frontmatter, under `config`, or in an `init` directive; mermaid.js reads a
+directive wherever its text holds one, also in a comment line, on the line of
+the header, and between the header and the first statement. The other is a
+`classDef` of a block diagram in 11.7.0: it puts the styles of a class into the
+style sheet as they are written, so a `}` closes the rule of the class and a
+selector after it is a rule of its own
+(`classDef k fill:red}[class*="c d"] * {fill:blue`); the other versions that
+count reject such a value, or accept it and do not read the selector
+(`content:"}"}[class*="c d"] * {fill:blue`). Both texts were drawn with such a
+selector in each way, and the figures differed: in every version that counts for
+the `themeCSS` and for the `fontFamily`, and in 11.7.0 for the `classDef`.
+
+[fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+block/styles/class-name-runs-kept-selector-after-header] [fixture:
+block/styles/class-name-runs-kept-selector-on-the-header-line] [fixture:
+block/styles/class-name-runs-kept-selector-in-comment-line] [fixture:
+block/styles/class-name-runs-kept-selector-in-frontmatter] [fixture:
+block/styles/class-name-runs-kept-selector-in-font-family] [fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule] [fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
+
+These do not reach the class attribute: a `<style>` element in a label, a
+`style` statement of a block diagram, whose value is the `style` attribute of an
+element, and a selector in a `classDef` before the `}` that closes its rule, in
+a declaration or in a rule nested there
+(`x{fill:red} [class*="c d"] * {fill:blue`). A selector that matches every class
+text, in each of them, drew the same figure as one that matches none, so the CSS
+did not apply, and both texts were drawn the same in every version that counts
+and accepts the text. A `classDef` and a `style` statement of a requirement
+diagram cannot hold a selector: the versions that have them, 11.7.0 and later,
+reject a `}`, a `[`, a `"`, and a `*` in them. A setting of the host of
+mermaid.js, outside the text, is not read.
+
+[fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
+[fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-selector-in-nested-rule]
+
+The class texts above stay as written where a rule has an attribute selector
+that compares the value of `class`, in a style sheet of the settings or in a
+`classDef` of a block diagram after the `}` that closes the rule of the class:
+`[`, the name `class` in any case, and one of the operators `=`, `|=`, `^=`,
+`$=`, and `*=`. Blanks of CSS (a space, a tab, a line feed, a carriage return,
+and a form feed) may stand between these parts, and so may a comment, which
+separates two tokens as a blank does. The namespace prefix `*|` or `|` may stand
+before the name, and a letter of the name may be an escape of CSS
+(`[\63 lass*="c d"]`). A comment inside the name splits it (`[cla/**/ss*="c d"]`
+selects another attribute, and the figure was the same for both texts), and a
+no-break space (U+00A0) is no blank of CSS. A comment that is not closed runs to
+the end of the text, so a selector after it is in the comment, and a selector
+before it is a selector. A `/*` in a string of CSS (`content: "/*"`), in a
+`url(…)`, or after a `\` starts no comment, and neither does one elsewhere in
+the settings, as in a `title`, so a selector after it counts. The answer is one
+for the diagram, since the CSS applies to the whole figure: every class text of
+the kinds above stays as written, also one that the selector does not match.
+
+[fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+block/styles/class-name-runs-kept-selector-blank-tab] [fixture:
+block/styles/class-name-runs-kept-selector-blank-line-feed] [fixture:
+block/styles/class-name-runs-kept-selector-blank-carriage-return] [fixture:
+block/styles/class-name-runs-kept-selector-blank-form-feed] [fixture:
+block/styles/class-name-runs-kept-selector-before-unclosed-comment] [fixture:
+block/styles/class-name-runs-kept-selector-equals] [fixture:
+block/styles/class-name-runs-kept-selector-prefix] [fixture:
+block/styles/class-name-runs-kept-selector-suffix] [fixture:
+block/styles/class-name-runs-kept-selector-hyphen] [fixture:
+block/styles/class-name-runs-kept-selector-upper-case] [fixture:
+block/styles/class-name-runs-kept-selector-blanks] [fixture:
+block/styles/class-name-runs-kept-selector-comment] [fixture:
+block/styles/class-name-runs-kept-selector-namespace] [fixture:
+block/styles/class-name-runs-kept-selector-empty-namespace] [fixture:
+block/styles/class-name-runs-kept-selector-in-frontmatter] [fixture:
+block/styles/class-name-runs-kept-selector-after-header] [fixture:
+block/styles/class-name-runs-kept-selector-in-comment-line] [fixture:
+block/styles/class-name-runs-kept-selector-reads-another-text] [fixture:
+block/styles/class-name-runs-kept-selector-after-comment-start-in-string]
+[fixture: block/styles/class-name-runs-kept-selector-after-comment-start-in-url]
+[fixture:
+block/styles/class-name-runs-kept-selector-after-escaped-comment-start]
+[fixture: block/styles/class-name-runs-kept-selector-comment-start-in-title]
+[fixture:
+block/styles/class-name-runs-kept-selector-after-theme-variable-comment-start]
+[fixture: block/styles/class-name-runs-kept-class-def-escape-in-selector-name]
+
+The selector of a rule is the text before its `{`, also inside parentheses
+(`:is([class*="c d"]) * { … }`) and in a rule nested in another one. A `[`
+elsewhere is no selector, and both texts were drawn the same in every version
+that counts: in the value of a property (`--x: [class*="c d"]`), in a text that
+no `{` follows, and in the `fontFamily` before its first `;`, which is the value
+of the property `font-family` together with a block that stands there
+(`arial, [class*="c d"] * { … }`). What a selector matches is not read, and
+neither is whether CSS accepts it: `arial; color: red [class*="c d"] * { … }`
+keeps the run, though no version applies the rule.
+
+[fixture: block/styles/class-name-runs-kept-selector-in-parentheses] [fixture:
+block/styles/class-name-runs-kept-selector-in-nested-rule] [fixture:
+block/styles/class-name-runs-kept-selector-in-font-family-after-declaration]
+[fixture: block/styles/class-name-runs-kept-selector-that-css-rejects] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-property-value] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-custom-property] [fixture:
+block/styles/class-name-runs-collapsed-selector-without-a-rule] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-font-family-value]
+
+The styles of a `classDef` are read from their start as the declarations of one
+rule, as 11.7.0 writes them into the style sheet: a `;` ends each style between
+two `,`, and each entity is replaced by its character. A `}` in a string, in a
+comment, or in a `url(…)` therefore closes nothing, and the selector after the
+next `}` counts (`content:"}"}[class*="c d"] * {fill:blue`). The selector may
+stand in a later style than the `}`
+(`fill:red} .q,[class*="c d"] * {fill:blue`), and `#91;` writes its `[`. An
+entity whose `;` the line rule ignores writes no character: in
+`fill:red}[#99;lass*="c d"] * {fill:blue` no space stands between the `:` and
+the `#`, the line rule takes the `;`, and both texts were drawn the same.
+
+[fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
+[fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule-after-single-quoted-string]
+[fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule-after-comment]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-url]
+[fixture: block/styles/class-name-runs-kept-class-def-selector-in-a-later-style]
+[fixture: block/styles/class-name-runs-kept-class-def-entity-for-bracket]
+[fixture: block/styles/class-name-runs-kept-class-def-entity-in-selector-name]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-entity-without-its-semicolon]
+
+An escape in the settings can spell a selector that the text does not show:
+`\u005b` in the JSON of a directive and `\x5b` in the YAML of the frontmatter
+write the `[`, and `\63 ` in CSS writes the `c` of the name `class`. The
+settings are read as the declaration of `white-space` reads them (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
+the frontmatter as YAML and a directive as JSON, whose escapes write their
+characters, and then the selector is looked for, with the escapes of CSS in the
+name `class` replaced too. A `\` that writes nothing, alone in a string or at
+its end, spells nothing and breaks no selector before it.
+
+[fixture: block/styles/class-name-runs-kept-escape-in-directive] [fixture:
+block/styles/class-name-runs-kept-escape-in-frontmatter] [fixture:
+block/styles/class-name-runs-kept-escape-in-selector-name] [fixture:
+block/styles/class-name-runs-kept-selector-json-escape-in-name] [fixture:
+block/styles/class-name-runs-kept-selector-css-escape-in-block-scalar] [fixture:
+block/styles/class-name-runs-collapsed-settings-backslash-alone] [fixture:
+block/styles/class-name-runs-collapsed-settings-trailing-backslash]
+
+A selector in another string of the settings does not reach the style sheet and
+keeps nothing: in a value of `themeVariables` (`nodeBorder`, `textColor`,
+`lineColor`, `primaryColor`, `fontFamily`) or in the `title` of the frontmatter.
+The figure was the same for `c   d` and for `c d` with the selector
+`[class*="c   d"]` there, in every version that counts and in both layouts of
+the 12.x versions, where the same selector in `themeCSS` drew them differently.
+
+[fixture: block/styles/class-name-runs-collapsed-selector-in-theme-variable]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-frontmatter-title]
+
+These do not keep the runs, and the printed form was drawn the same as the
+written one in every version that counts and accepts the text: a selector that
+reads words (`[class~="c"]`), the presence of the attribute (`[class]`), a class
+selector (`.c`), a selector on another attribute (`[data-class*="c d"]`), a
+selector with a named namespace (`[svg|class*="c d"]`), a selector that is
+written outside the settings, in a label or in a comment line, a selector in a
+string or a comment of CSS, or after a string or a comment that is not closed, a
+selector whose name a comment splits or that has a no-break space where a blank
+would stand, and a selector whose name holds an escape that spells another
+character (`[\c lass*="c d"]`, where `\c ` is U+000C), in the settings or in a
+`classDef`.
+
+[fixture: block/styles/class-name-runs-collapsed-selector-in-css-string]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-css-comment]
+[fixture:
+block/styles/class-name-runs-collapsed-selector-after-unclosed-comment]
+[fixture: block/styles/class-name-runs-collapsed-selector-comment-in-name]
+[fixture: block/styles/class-name-runs-collapsed-selector-no-break-space-blank]
+[fixture:
+block/styles/class-name-runs-collapsed-selector-css-escape-is-another-character]
+[fixture: block/styles/class-name-runs-collapsed-selector-words] [fixture:
+block/styles/class-name-runs-collapsed-selector-presence] [fixture:
+block/styles/class-name-runs-collapsed-class-selector] [fixture:
+block/styles/class-name-runs-collapsed-selector-other-attribute] [fixture:
+block/styles/class-name-runs-collapsed-selector-named-namespace] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-label] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-comment] [fixture:
+block/styles/class-name-runs-collapsed-class-def-escape-is-another-character]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-comment]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-selector-after-unclosed-comment]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-selector-after-unclosed-string]
+
+Where the class texts stay as written, the classes of the printed text in the Db
+are the classes of the written text. The spaces and tabs at the ends of a class
+of a block diagram and of a bare class of a requirement diagram are dropped also
+there, since no attribute holds them, and so are the spaces and tabs after the
+closing parenthesis of an icon. The padding of the text of a node of a mindmap
+is dropped too, as where no CSS reads the class, and the Db of the node differs
+by that padding, as
+[Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)
+states. The spaces and tabs inside the quotes of a string class of a requirement
+diagram stay, since the attribute holds them.
+
+[fixture: block/styles/class-name-ends-dropped-where-runs-kept] [fixture:
+block/styles/class-name-with-a-comma-runs-kept] [fixture:
+block/styles/class-name-runs-kept-with-tabs] [fixture:
+requirement/class-lists/class-padding-dropped-where-css-reads-class] [fixture:
+requirement/class-lists/class-tabs-kept-where-css-reads-class] [fixture:
+requirement/class-lists/string-class-ends-kept-where-css-reads-class] [fixture:
+mindmap/decorations/blank-icon-kept-where-css-reads-class] [fixture:
+mindmap/decorations/blank-class-kept-where-css-reads-class] [fixture:
+mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/shape-text-padding-kept-where-css-reads-class]
+
+A directive, a comment, a `;`, or a line separator that meets a class text meets
+the rules above as follows. The spaces and tabs between the class of a block or
+a requirement diagram and a directive after it are one space, and the runs in
+the class stay: `class A c   d  %%{init: {}}%%  ` is printed
+`class A c   d %%{init: {}}%%`. A directive inside the class
+(`c  %%{init: {}}%%  d`), a comment (`%% x`) after it, and a `;` after it leave
+the class as written. The text of a mindmap class runs to the end of the line,
+so the spaces and tabs around a directive that ends the line belong to the
+attribute, and so do a comment and a `;` after it, which the attribute holds
+with the rest (`cls   %% x`): `:::cls   %%{init: {}}%%  ` stays, also with two
+directives, with a class of blanks only, with a directive before the text, and
+with a directive inside it. The text of an icon is the text inside its
+parentheses, so the spaces and tabs between the closing parenthesis and a
+directive after it are one space (`::icon(c   d)   %%{init: {}}%%  ` is printed
+`::icon(c   d) %%{init: {}}%%`), and a directive inside the parentheses leaves
+the text as written. A U+2028 or a U+2029 after a class or an icon is whitespace
+to mermaid.js, which no attribute holds: it is dropped with the whitespace at
+the end of the line, and the runs of the class stay (in a mindmap class the
+spaces before it belong to the class and stay).
+
+[fixture: block/styles/class-name-ends-dropped-before-directive-where-runs-kept]
+[fixture: block/styles/class-name-runs-kept-directive-inside-name] [fixture:
+block/styles/class-name-runs-kept-comment-after] [fixture:
+block/styles/class-name-runs-kept-semicolon-after] [fixture:
+requirement/class-lists/class-ends-dropped-before-directive-where-css-reads-class]
+[fixture:
+requirement/class-lists/class-directive-inside-kept-where-css-reads-class]
+[fixture:
+requirement/class-lists/class-comment-after-kept-where-css-reads-class]
+[fixture:
+requirement/class-lists/class-semicolon-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-after-kept-where-css-reads-class]
+[fixture:
+mindmap/decorations/blank-class-directive-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-two-directives-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-inside-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-before-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-comment-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-semicolon-after-kept-where-css-reads-class]
+[fixture:
+mindmap/decorations/icon-directive-after-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/icon-directive-inside-kept-where-css-reads-class]
+[test: U+2028 after the class of a block diagram] [test: U+2029 after the class
+of a block diagram] [test: U+2028 between the words of the class of a block
+diagram] [test: U+2029 between the words of the class of a block diagram] [test:
+U+2028 after the class of a requirement] [test: U+2029 after the class of a
+requirement] [test: U+2028 after the class of a mindmap node] [test: U+2029
+after the class of a mindmap node] [test: U+2028 after the icon of a mindmap
+node] [test: U+2029 after the icon of a mindmap node]
+
+Both texts of each case were drawn with the CSS that the fixture holds, in
+10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (with both layouts of the 12.x
+versions in Chromium), leaving out a version that rejects the text. The SVG of
+the two texts differed in the `class` attribute only. The pixels differed where
+the run is kept, and were the same where it is not. The two texts of an icon
+were drawn the same in 11.17.2, 12.0.0, and 12.3.0, which write no text of the
+icon into an attribute. When the pinned mermaid.js is updated, draw both texts
+of each kind again.
 
 ## Labels that are drawn the same
 
@@ -12996,18 +13366,23 @@ them as they are written. See [Names](./requirement.md#names),
   is dropped. A run inside a field value stays, since some versions that count
   draw it once the text wraps; a run inside a class list is printed as one space
   (see
-  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-  A requirement field's colon has one following space for spaces and tabs under
+  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+  except where the CSS of the diagram can read the `class` attribute, where the
+  list stays as written (see
+  [Class texts that CSS can read](#class-texts-that-css-can-read)). A
+  requirement field's colon has one following space for spaces and tabs under
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which also removes
   trailing spaces and tabs from unquoted values and class lines. The ID-to-class
   gap has one space for spaces and tabs, as
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for values
   that follow one another (Prettier prints `margin: 1px    2px;` in CSS as
-  `margin: 1px 2px;`). Runs between words of a class list become one space.
+  `margin: 1px 2px;`). Runs between words of a class list become one space,
+  where no CSS of the diagram can read the `class` attribute.
 
   [fixture: requirement/names/inner-whitespace-kept] [fixture:
   requirement/fields/value-inner-runs-kept] [fixture:
-  requirement/class-lists/classes-with-spaces]
+  requirement/class-lists/classes-with-spaces] [fixture:
+  requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
 
 - A `#` or a `%` after an unquoted name or value. Moving `#c` in `id: 1 #c` to a
   comment line changes the drawing, so the comment is not moved or touched.
@@ -13516,11 +13891,15 @@ Formatting changes most whitespace of a block diagram. See
   [fixture: shapes/block-arrow-directions-as-written] [fixture:
   shapes/block-arrow-directions-whitespace-kept]
 
-- The whitespace of `class`: of its ids and of its class name.
+- The whitespace of `class`: of its ids, and of its class name where the CSS of
+  the diagram can read the value of a `class` attribute (see
+  [Class texts that CSS can read](#class-texts-that-css-can-read)).
 
   [fixture: styles/class-ids-as-written] [fixture:
   styles/class-name-runs-collapsed] [fixture:
-  styles/class-name-with-a-comma-runs-collapsed]
+  styles/class-name-with-a-comma-runs-collapsed] [fixture:
+  styles/class-name-runs-kept-selector-contains] [fixture:
+  styles/class-name-with-a-comma-runs-kept]
 
 - A statement that starts with `%%`: moving `%%x` after a node onto a line of
   its own changes the drawing, so the line that holds such a statement stays on

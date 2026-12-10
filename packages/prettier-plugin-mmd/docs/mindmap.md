@@ -226,7 +226,8 @@ written.
 The text of an icon and the text of a class are printed without the spaces and
 tabs at their ends: `::icon( fa fa-book )` is printed `::icon(fa fa-book)`, and
 `::: big red ` is printed `:::big red`. mermaid.js keeps them in the Db and
-draws the same node (see
+draws the same node, except where the CSS of the diagram can read the value of a
+`class` attribute (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 The whitespace inside the text stays. An icon of nothing but spaces and tabs is
 printed as one space, which is the least that keeps it, since `::icon()` draws
@@ -238,9 +239,28 @@ A class of nothing but spaces and tabs is printed `:::` and one space.
 [fixture: decorations/padding-in-icon-and-class-dropped] [fixture:
 decorations/blank-icon-and-class-one-space]
 
+Where the CSS of the diagram can read the value of a `class` attribute, the text
+of an icon and the text of a class stay as written, with the spaces and tabs at
+their ends and the text of nothing but spaces and tabs, since mermaid.js writes
+them into the attribute (an icon in some of the versions that count) and CSS can
+tell them apart (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+The text of a node and the text of its shape are printed as they are printed
+where no such CSS stands.
+
+[fixture: decorations/icon-padding-kept-where-css-reads-class] [fixture:
+decorations/icon-tabs-kept-where-css-reads-class] [fixture:
+decorations/class-padding-kept-where-css-reads-class] [fixture:
+decorations/class-tabs-kept-where-css-reads-class] [fixture:
+decorations/blank-icon-kept-where-css-reads-class] [fixture:
+decorations/blank-class-kept-where-css-reads-class] [fixture:
+decorations/shape-text-padding-kept-where-css-reads-class] [fixture:
+decorations/node-and-shape-padding-where-css-reads-class]
+
 The whitespace after the closing parenthesis of an icon is dropped.
 
-[fixture: decorations/trailing-whitespace-after-icon-dropped]
+[fixture: decorations/trailing-whitespace-after-icon-dropped] [fixture:
+decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
 
 Input
 ([decorations/at-the-column-of-the-node-input.mmd](../tests/fixtures/mindmap/decorations/at-the-column-of-the-node-input.mmd)):

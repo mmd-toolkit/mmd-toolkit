@@ -693,6 +693,8 @@ railroad、swimlane、agentflow、use case。
 | [mindmap](./compatibility.ja.md#テキストの引用符)                                                 | `h("-x")`、`f(-"x"-)`                                                                                                                                  | 引用符のない文字                                                                   | [3](./printed-form.ja.md#3-綴り)                      | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                    | [fixture: mindmap/quotes/labels-that-need-quotes]                                                                                                                                                                                                                                                                                               |
 | [mindmap](./mindmap.ja.md#quotes)                                                                 | ``a["`z`"]``                                                                                                                                           | ``a[`z`]``                                                                         | [3](./printed-form.ja.md#3-綴り)                      | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                    | [fixture: mindmap/shapes/markdown-string]                                                                                                                                                                                                                                                                                                       |
 | [mindmap](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                  | `root`、U+2028、テキストの終わりのコメント行                                                                                                           | U+2028 の代わりの改行か空白                                                        | [コメント行](#u2028-か-u2029-の後のコメント行)        | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                    | [test: a mindmap node that ends with U+2028 before a comment line at the end of the text]                                                                                                                                                                                                                                                       |
+| [mindmap](./mindmap.ja.md#飾り行)                                                                 | `:::   c d   `（両端に空白とタブのある class。図の CSS が `class` 属性を読める場合）                                                                   | `:::c d`                                                                           | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が、両端の空白とタブも `class` 属性に書く                                                 | [fixture: mindmap/decorations/class-padding-kept-where-css-reads-class] [fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]                                                                                                                                                                                                   |
+| [mindmap](./mindmap.ja.md#飾り行)                                                                 | `::icon(   c d   )`（両端に空白とタブのあるアイコン。図の CSS が `class` 属性を読める場合）                                                            | `::icon(c d)`                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)            | 10.9.8 と 11.7.0 が、両端の空白とタブも、アイコンの要素の `class` 属性に書く                                                      | [fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]                                                                                                                                                                                                     |
 
 ## 対象にする版で描いた記録
 
@@ -1016,6 +1018,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [block](./block.ja.md#辺)                                                      | `block-beta\nA <-..- B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `block-beta\n  A <-.- B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./block.ja.md#スタイル文の末尾のセミコロン)                            | `block-beta\nA\nstyle A fill:red;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `block-beta\nA\nstyle A fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 と 11.7.0 は、空の宣言のほかは同じに描く。ほかの版は、図形に `fill:red;!important` と `fill:red !important` を描く              |
 | [block](./block.ja.md#スタイル文の末尾のセミコロン)                            | `block-beta\nA\nclassDef c fill:red;;\nclass A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `block-beta\nA\nclassDef c fill:red;\nclass A c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | クラスの CSS の規則が、後のテキストにだけ `!important` を持つ。10.9.8 と 11.7.0 は画素も違う                                           |
+| [block](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\nA\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\n  A\n  class A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [C4](./c4.ja.md#説明ブロック)                                                  | `C4Context\naccDescr {\nx  \n\n  \ny  \n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `C4Context\naccDescr {\nx  \n\n  \ny\n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [C4](./c4.ja.md#説明ブロック)                                                  | `C4Context\naccDescr {\nx\t\ny\t\n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `C4Context\naccDescr {\nx\t\ny\n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [C4](./compatibility.ja.md#説明ブロックの行末の空白)                           | `C4Context\naccDescr {\nx  \n  \ny  \n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `C4Context\naccDescr {\nx\n\ny\n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
@@ -2172,6 +2175,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [requirement](./compatibility.ja.md#大文字小文字をそろえるキーワード)          | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nCLASSDEF c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nclassDef c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じ画素で、ノードの `style` が `fill:#f00; !important` と `fill:#f00 !important` で違う              |
 | [requirement](./compatibility.ja.md#大文字小文字をそろえるキーワード)          | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nCLASSDEF c fill:#f00 ;\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `requirementDiagram\nrequirement A {\nid: 1\n}\nclass A c\nclassDef c fill: #f00\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じ画素で、ノードの `style` が `fill:#f00; !important` と `fill:#f00 !important` で違う              |
 | [requirement](./requirement.ja.md#アクセシビリティの文)                        | `requirementDiagram\n  accTitle: Qa \t Qb\n  requirement r {\n    id: 1\n    text: t\n    risk: low\n    verifymethod: test\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `requirementDiagram\n  accTitle: Qa Qb\n  requirement r {\n    id: 1\n    text: t\n    risk: low\n    verifymethod: test\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
+| [requirement](./compatibility.ja.md#css-が読めるクラスのテキスト)              | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\nrequirement r:::c  d {\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nrequirementDiagram\n  requirement r:::c d {\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                |
 | [sankey](./compatibility.ja.md#ヘッダーの名前)                                 | `sankey-BETA\na,b,1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sankey-beta\na,b,1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 はテキストだけを拒否する、ほかは同じに描く                                                                              |
 | [sankey](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)         | `sankey-beta\n"A  b",C,1\n"A b",C,2\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `sankey-beta\n"A b",C,1\n"A b",C,2\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [sankey](./compatibility.ja.md#最短の形の数)                                   | `sankey-beta\na,b,1.50\nb,c,.5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sankey-beta\na,b,1.5\nb,c,0.5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
@@ -3281,41 +3285,42 @@ mermaid.js の行の規則が、行の `:` とその後の `#` のために `;` 
 字下げしたコメント行と指令の行が、フロントマターの後に、
 間に空行を挟んで続くテキストも同じで、空行は残りました。
 
-| 図種                                            | fixture                                                                                                                                                                                                                                                                                       |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [agentflow](./agentflow.ja.md#comments)         | [fixture: agentflow/comments/comments-align] [fixture: agentflow/directives/directives-align] [fixture: agentflow/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                              |
-| [architecture](./architecture.ja.md#comments)   | [fixture: architecture/indentation/comment-before-the-header-at-the-first-column] [fixture: architecture/indentation/directive-before-the-header-at-the-first-column] [fixture: architecture/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                   |
-| [block](./block.ja.md#コメント)                 | [fixture: block/indentation/comment-before-the-header-at-the-first-column] [fixture: block/indentation/directive-before-the-header-at-the-first-column] [fixture: block/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
-| [C4](./c4.ja.md#コメント)                       | [fixture: c4/indentation/comment-before-the-header-at-the-first-column] [fixture: c4/indentation/directive-before-the-header-at-the-first-column] [fixture: c4/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                 |
-| [class](./class.ja.md#コメント)                 | [fixture: class/comments/before-header] [fixture: class/directives/before-header] [fixture: class/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                              |
-| [Cynefin](./cynefin.ja.md#comments)             | [fixture: cynefin/indentation/comment-before-the-header-at-the-first-column] [fixture: cynefin/indentation/directive-before-the-header-at-the-first-column] [fixture: cynefin/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
-| [ER](./er.ja.md#コメント)                       | [fixture: er/indentation/comment-before-the-header-at-the-first-column] [fixture: er/directives/before-header] [fixture: er/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                    |
-| [eventmodeling](./eventmodeling.ja.md#comments) | [fixture: eventmodeling/comments/comment-line-before-header-indented] [fixture: eventmodeling/indentation/directive-before-the-header-at-the-first-column] [fixture: eventmodeling/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                             |
-| [flowchart](./flowchart.ja.md#コメント)         | [fixture: flowchart/indentation/comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                            |
-| [Gantt](./gantt.ja.md#コメント)                 | [fixture: gantt/indentation/comment-before-the-header-at-the-first-column] [fixture: gantt/indentation/directive-before-the-header-at-the-first-column] [fixture: gantt/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
-| [gitGraph](./gitgraph.ja.md#comments)           | [fixture: gitgraph/comments/comment-placement] [fixture: gitgraph/indentation/directive-before-the-header-at-the-first-column] [fixture: gitgraph/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                              |
-| [info](./info.ja.md#comments)                   | [fixture: info/comments/comments-align] [fixture: info/indentation/directive-before-the-header-at-the-first-column] [fixture: info/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
-| [ishikawa](./ishikawa.ja.md#comments)           | [fixture: ishikawa/comments/comments-align] [fixture: ishikawa/standalone-directives/directives-align] [fixture: ishikawa/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                      |
-| [journey](./journey.ja.md#コメント)             | [fixture: journey/indentation/comment-before-the-header-at-the-first-column] [fixture: journey/indentation/directive-before-the-header-at-the-first-column] [fixture: journey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
-| [kanban](./kanban.ja.md#コメント)               | [fixture: kanban/comments/header-leading-comment] [fixture: kanban/directives/directive-before-header] [fixture: kanban/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                        |
-| [mindmap](./mindmap.ja.md#コメント)             | [fixture: mindmap/indentation/comment-before-the-header-at-the-first-column] [fixture: mindmap/indentation/directive-before-the-header-at-the-first-column] [fixture: mindmap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
-| [packet](./packet.ja.md#comments)               | [fixture: packet/comments/comments-placement] [fixture: packet/indentation/directive-before-the-header-at-the-first-column] [fixture: packet/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                   |
-| [pie](./pie.ja.md#comments)                     | [fixture: pie/comments/comments-align] [fixture: pie/directives-and-semicolons/global-align] [fixture: pie/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                     |
-| [quadrant](./quadrant.ja.md#コメント)           | [fixture: quadrant/indentation/comment-before-the-header-at-the-first-column] [fixture: quadrant/indentation/directive-before-the-header-at-the-first-column] [fixture: quadrant/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
-| [radar](./radar.ja.md#comments)                 | [fixture: radar/comments/standalone-comments] [fixture: radar/indentation/directive-before-the-header-at-the-first-column] [fixture: radar/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                     |
-| [railroad](./railroad.ja.md#コメント)           | [fixture: railroad/comments/ir-indented-comments] [fixture: railroad/indentation/directive-before-the-header-at-the-first-column] [fixture: railroad/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                           |
-| [requirement](./requirement.ja.md#コメント)     | [fixture: requirement/indentation/comment-before-the-header-at-the-first-column] [fixture: requirement/indentation/directive-before-the-header-at-the-first-column] [fixture: requirement/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                      |
-| [sankey](./sankey.ja.md#コメント)               | [fixture: sankey/indentation/comment-before-the-header-at-the-first-column] [fixture: sankey/indentation/directive-before-the-header-at-the-first-column] [fixture: sankey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                     |
-| [sequence](./sequence.ja.md#コメント)           | [fixture: sequence/indentation/comment-before-the-header-at-the-first-column] [fixture: sequence/indentation/directive-before-the-header-at-the-first-column] [fixture: sequence/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
-| [state](./state.ja.md#コメント)                 | [fixture: state/indentation/comment-before-the-header-at-the-first-column] [fixture: state/indentation/directive-before-the-header-at-the-first-column] [fixture: state/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
-| [swimlane](./flowchart.ja.md#コメント)          | [fixture: flowchart/indentation/swimlane-comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-comment-and-directive-lines-after-frontmatter-at-the-first-column] |
-| [timeline](./timeline.ja.md#コメント)           | [fixture: timeline/indentation/comment-before-the-header-at-the-first-column] [fixture: timeline/indentation/directive-before-the-header-at-the-first-column] [fixture: timeline/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
-| [treemap](./treemap.ja.md#comments)             | [fixture: treemap/indentation/comment-before-the-header-at-the-first-column] [fixture: treemap/indentation/directive-before-the-header-at-the-first-column] [fixture: treemap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
-| [treeView](./treeview.ja.md#comments)           | [fixture: treeview/comments/before-header] [fixture: treeview/indentation/directive-before-the-header-at-the-first-column] [fixture: treeview/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                  |
-| [usecase](./usecase.ja.md#comments)             | [fixture: usecase/comments/comments-align] [fixture: usecase/directives/directives-align] [fixture: usecase/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                    |
-| [venn](./venn.ja.md#comments)                   | [fixture: venn/comments/comments-align] [fixture: venn/indentation/directive-before-the-header-at-the-first-column] [fixture: venn/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
-| [Wardley](./wardley.ja.md#コメント)             | [fixture: wardley/comments/comment-standalone] [fixture: wardley/indentation/directive-before-the-header-at-the-first-column] [fixture: wardley/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                |
-| [xychart](./xychart.ja.md#コメント)             | [fixture: xychart/indentation/comment-before-the-header-at-the-first-column] [fixture: xychart/indentation/directive-before-the-header-at-the-first-column] [fixture: xychart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| 図種                                                          | fixture                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [agentflow](./agentflow.ja.md#comments)                       | [fixture: agentflow/comments/comments-align] [fixture: agentflow/directives/directives-align] [fixture: agentflow/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                              |
+| [architecture](./architecture.ja.md#comments)                 | [fixture: architecture/indentation/comment-before-the-header-at-the-first-column] [fixture: architecture/indentation/directive-before-the-header-at-the-first-column] [fixture: architecture/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                   |
+| [block](./block.ja.md#コメント)                               | [fixture: block/indentation/comment-before-the-header-at-the-first-column] [fixture: block/indentation/directive-before-the-header-at-the-first-column] [fixture: block/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [C4](./c4.ja.md#コメント)                                     | [fixture: c4/indentation/comment-before-the-header-at-the-first-column] [fixture: c4/indentation/directive-before-the-header-at-the-first-column] [fixture: c4/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                 |
+| [class](./class.ja.md#コメント)                               | [fixture: class/comments/before-header] [fixture: class/directives/before-header] [fixture: class/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                              |
+| [Cynefin](./cynefin.ja.md#comments)                           | [fixture: cynefin/indentation/comment-before-the-header-at-the-first-column] [fixture: cynefin/indentation/directive-before-the-header-at-the-first-column] [fixture: cynefin/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [ER](./er.ja.md#コメント)                                     | [fixture: er/indentation/comment-before-the-header-at-the-first-column] [fixture: er/directives/before-header] [fixture: er/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                    |
+| [eventmodeling](./eventmodeling.ja.md#comments)               | [fixture: eventmodeling/comments/comment-line-before-header-indented] [fixture: eventmodeling/indentation/directive-before-the-header-at-the-first-column] [fixture: eventmodeling/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                             |
+| [flowchart](./flowchart.ja.md#コメント)                       | [fixture: flowchart/indentation/comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                            |
+| [Gantt](./gantt.ja.md#コメント)                               | [fixture: gantt/indentation/comment-before-the-header-at-the-first-column] [fixture: gantt/indentation/directive-before-the-header-at-the-first-column] [fixture: gantt/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [gitGraph](./gitgraph.ja.md#comments)                         | [fixture: gitgraph/comments/comment-placement] [fixture: gitgraph/indentation/directive-before-the-header-at-the-first-column] [fixture: gitgraph/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                              |
+| [info](./info.ja.md#comments)                                 | [fixture: info/comments/comments-align] [fixture: info/indentation/directive-before-the-header-at-the-first-column] [fixture: info/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
+| [ishikawa](./ishikawa.ja.md#comments)                         | [fixture: ishikawa/comments/comments-align] [fixture: ishikawa/standalone-directives/directives-align] [fixture: ishikawa/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                      |
+| [journey](./journey.ja.md#コメント)                           | [fixture: journey/indentation/comment-before-the-header-at-the-first-column] [fixture: journey/indentation/directive-before-the-header-at-the-first-column] [fixture: journey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [kanban](./kanban.ja.md#コメント)                             | [fixture: kanban/comments/header-leading-comment] [fixture: kanban/directives/directive-before-header] [fixture: kanban/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                        |
+| [mindmap](./mindmap.ja.md#コメント)                           | [fixture: mindmap/indentation/comment-before-the-header-at-the-first-column] [fixture: mindmap/indentation/directive-before-the-header-at-the-first-column] [fixture: mindmap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [mindmap](./compatibility.ja.md#css-が読めるクラスのテキスト) | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nmindmap\n  root\n    a  [y]\n    ::: c  d\n    b\t(z)\n`                                                                                                                                  | `%%{init: {"themeCSS": "[class*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nmindmap\n  root\n    a[y]\n    ::: c  d\n    b(z)\n` | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く |
+| [packet](./packet.ja.md#comments)                             | [fixture: packet/comments/comments-placement] [fixture: packet/indentation/directive-before-the-header-at-the-first-column] [fixture: packet/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                   |
+| [pie](./pie.ja.md#comments)                                   | [fixture: pie/comments/comments-align] [fixture: pie/directives-and-semicolons/global-align] [fixture: pie/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                     |
+| [quadrant](./quadrant.ja.md#コメント)                         | [fixture: quadrant/indentation/comment-before-the-header-at-the-first-column] [fixture: quadrant/indentation/directive-before-the-header-at-the-first-column] [fixture: quadrant/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [radar](./radar.ja.md#comments)                               | [fixture: radar/comments/standalone-comments] [fixture: radar/indentation/directive-before-the-header-at-the-first-column] [fixture: radar/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                     |
+| [railroad](./railroad.ja.md#コメント)                         | [fixture: railroad/comments/ir-indented-comments] [fixture: railroad/indentation/directive-before-the-header-at-the-first-column] [fixture: railroad/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                           |
+| [requirement](./requirement.ja.md#コメント)                   | [fixture: requirement/indentation/comment-before-the-header-at-the-first-column] [fixture: requirement/indentation/directive-before-the-header-at-the-first-column] [fixture: requirement/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                      |
+| [sankey](./sankey.ja.md#コメント)                             | [fixture: sankey/indentation/comment-before-the-header-at-the-first-column] [fixture: sankey/indentation/directive-before-the-header-at-the-first-column] [fixture: sankey/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                     |
+| [sequence](./sequence.ja.md#コメント)                         | [fixture: sequence/indentation/comment-before-the-header-at-the-first-column] [fixture: sequence/indentation/directive-before-the-header-at-the-first-column] [fixture: sequence/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [state](./state.ja.md#コメント)                               | [fixture: state/indentation/comment-before-the-header-at-the-first-column] [fixture: state/indentation/directive-before-the-header-at-the-first-column] [fixture: state/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                        |
+| [swimlane](./flowchart.ja.md#コメント)                        | [fixture: flowchart/indentation/swimlane-comment-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-directive-before-the-header-at-the-first-column] [fixture: flowchart/indentation/swimlane-comment-and-directive-lines-after-frontmatter-at-the-first-column] |
+| [timeline](./timeline.ja.md#コメント)                         | [fixture: timeline/indentation/comment-before-the-header-at-the-first-column] [fixture: timeline/indentation/directive-before-the-header-at-the-first-column] [fixture: timeline/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                               |
+| [treemap](./treemap.ja.md#comments)                           | [fixture: treemap/indentation/comment-before-the-header-at-the-first-column] [fixture: treemap/indentation/directive-before-the-header-at-the-first-column] [fixture: treemap/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
+| [treeView](./treeview.ja.md#comments)                         | [fixture: treeview/comments/before-header] [fixture: treeview/indentation/directive-before-the-header-at-the-first-column] [fixture: treeview/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                  |
+| [usecase](./usecase.ja.md#comments)                           | [fixture: usecase/comments/comments-align] [fixture: usecase/directives/directives-align] [fixture: usecase/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                                                    |
+| [venn](./venn.ja.md#comments)                                 | [fixture: venn/comments/comments-align] [fixture: venn/indentation/directive-before-the-header-at-the-first-column] [fixture: venn/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                             |
+| [Wardley](./wardley.ja.md#コメント)                           | [fixture: wardley/comments/comment-standalone] [fixture: wardley/indentation/directive-before-the-header-at-the-first-column] [fixture: wardley/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                                                |
+| [xychart](./xychart.ja.md#コメント)                           | [fixture: xychart/indentation/comment-before-the-header-at-the-first-column] [fixture: xychart/indentation/directive-before-the-header-at-the-first-column] [fixture: xychart/indentation/comment-and-directive-lines-after-frontmatter-at-the-first-column]                                  |
 
 ## 説明ブロックの行末の空白
 
@@ -6408,6 +6413,14 @@ railroad 図の文字列と特殊シーケンスです。
 
   [fixture: pie/directives-and-semicolons/global-value]
 
+- block 図のクラス名と requirement 図のクラス。
+  図の CSS が `class` 属性の値を読める場合です。
+  詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+  を参照してください。
+
+  [fixture: block/styles/class-name-runs-kept-selector-contains]
+  [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
+
 - `<` を含むテキストと、
   CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2
   つのプロパティ）を与えうるテキスト。
@@ -8420,7 +8433,11 @@ Chromium のアクセシビリティツリーで、`desc` が与えるアクセ�
 ブロック図と requirement 図のクラスの並び（`class="node c   d"`）と、
 sequence 図の色の引数（`fill="rgb(1,   2, 3)"`）だけは、
 SVG の 1 つの属性のテキストが異なります。
-ブラウザーは `class` 属性を語として読み、CSS の色の引数の空白を無視します。
+ブラウザーは `class` 属性を語として読みますが、
+図の CSS に値の全体を比べるセレクターがある場合は別です。
+詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+を参照してください。
+CSS の色の引数の空白は無視します。
 これは、
 AGENTS.md が比べない CSS の宣言の周りの空白と同じです（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
@@ -8577,6 +8594,10 @@ mermaid.js はそれらを Db に残し、テキストが最大の幅に達す�
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 と [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
 空白とタブだけの class は、`:::` と空白 1 つで印字します。
+アイコンと class は、図の CSS が `class` 属性の値を読める場合は例外で、
+両端の空白とタブも含めて、書かれたまま残します。
+詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+を参照してください。
 複数行にまたがるテキストと、行の中か後ろにコメントやディレクティブがある行は、
 書かれたままにします。
 ただし、形、アイコン、class、カードのテキストを終えるディレクティブは、
@@ -8586,6 +8607,10 @@ mermaid.js はそれらを Db に残し、テキストが最大の幅に達す�
 [fixture: mindmap/node-text/trailing-whitespace-kept]
 [fixture: mindmap/node-text/directives-end-blanks-kept]
 [fixture: mindmap/node-text/space-before-a-shape-dropped]
+[fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]
+[fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]
 [fixture: mindmap/node-text/inner-whitespace-kept]
 [fixture: mindmap/node-text/long-text-run-kept]
 [fixture: mindmap/node-text/long-text-runs-kept]
@@ -8604,7 +8629,11 @@ mermaid.js はテキストを Db（`nodeId`、`descr`、`icon`、`class`）に�
 形の前の id、アイコン、class が両端の空白とタブを失うときと、
 空白とタブだけの形のテキストが空白 1 つになるときは、
 印字したテキストの Db が書かれたテキストの Db と違いますが、
-描かれるノードは同じです。
+図の CSS が `class` 属性を読める場合を除いて、描かれるノードは同じです。
+詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+を参照してください。
+アイコンはノードのアイコンに、class は要素の class の並びに入り、ブラウザーは、
+値の全体を比べるセレクターを除いて、その並びを空白で区切って読みます。
 （[`flattenNodes`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts#L224-L309)）。
 各場合の両方のテキストを、
 対象にする各版（12.x は両方のレイアウト）で Chromium に描き、画素が同じで、
@@ -8653,6 +8682,375 @@ SVG のほかの部分は同じでした（詳しくは
 文字列になったテキストも含めて失敗とします。
 固定している mermaid.js の版を上げるときは、各場合の両方のテキストを描き直し、
 SVG と画素を比べてから、例外を残します。
+
+## CSS が読めるクラスのテキスト
+
+mermaid.js は、クラスのテキストを、中の空白とタブの連なりも含めて、
+書かれたまま図の要素の `class` 属性に書きます。
+セレクターが属性を語として読む場合、ブラウザーは語として読みます。
+`.c`、`[class~="c"]`、`[class]` は、
+`c   d` でも `c d` でも同じ要素に一致します。
+値の全体か一部を比べる属性セレクターは、文字をそのまま読みます。
+`[class*="c d"]` は、属性が `c d` の要素に一致し、
+`c   d` の要素には一致しません。
+比べる演算子は `=`、`|=`、`^=`、`$=`、`*=` です。
+このようなセレクターが CSS にある図は、2 つのテキストで違って描かれます。
+そのため、連なりを空白 1 つで印字する節は、その図には当てはまりません。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+と [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
+を参照してください。
+対象にする版は、`[class*="c d"]` の下で、block 図と requirement 図を、
+2 つのテキストで違って描きます（詳しくは
+[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+
+次のテキストが、次の版で属性に入ります。
+各版が書いた属性は、SVG から読みました。
+
+- block 図の `class` 文のクラス名。
+  10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 のすべてで入ります。
+  ノードの属性は、10.9.8 と 11.7.0 では `node default c   d flowchart-label`、
+  ほかの版では `node c   d flowchart-label ` です。
+  名前の両端の空白とタブは書かれません。
+- requirement 図の `:::` の後のクラス。
+  素の一覧でも、文字列でも、名前とクラスだけの文でも、11.7.0、11.17.2、12.0.0、
+  12.3.0 で入ります（10.9.8 は `:::` を拒否します）。
+  属性は `node default c   d ` です。
+  引用符のない一覧の両端の空白とタブは書かれません。
+  文字列は、引用符の中の両端の空白とタブも、
+  残りの部分と一緒に書かれます（`"  c  d  "` は `node default   c  d   `
+  になります）。
+- mindmap のノードの class。
+  どの版でも、両端の空白とタブも含めて入ります。
+  `:::   c d   ` は、
+  10.9.8 と 11.7.0 では `   c d    mindmap-node section--1 section-root`、
+  11.17.2、12.0.0、
+  12.3.0 では `node mindmap-node section-root section--1    c d    `
+  になります。
+- mindmap のノードのアイコン。
+  10.9.8 と 11.7.0 が、両端の空白とタブも含めて、
+  アイコンの要素の `class` 属性に書きます（`::icon(   c d   )` は
+  `node-icon--1    c d   `）。
+  11.17.2、12.0.0、12.3.0 は、アイコンのテキストを属性に書きません。
+
+mindmap のノードのテキストと形のテキスト、kanban のカードの class とアイコンは、
+CSS が `class` 属性を読めない図と同じに印字します。
+詳しくは
+[同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)と
+[Kanban](./kanban.ja.md#アイコンとクラス) を参照してください。
+ノードと形の間の空白とタブは、ここでも落とします。
+値の全体を比べる CSS があっても、対象にするどの版も、
+`a  [y]` と `a[y]` を同じに描きます（詳しくは
+[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+kanban のカードの class とアイコンは、
+どちらも mermaid.js が描く SVG のどこにも現れません（11.7.0 から 12.3.0。
+10.9.8 は `kanban` を描きません）。
+
+[fixture: block/styles/class-name-runs-kept-selector-contains]
+[fixture: block/styles/class-name-runs-kept-with-tabs]
+[fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-classes-kept-where-css-reads-class]
+[fixture: requirement/class-lists/shorthand-classes-kept-where-css-reads-class]
+[fixture: requirement/class-lists/class-tabs-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-class-ends-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-tabs-kept-where-css-reads-class]
+[fixture: mindmap/decorations/icon-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/icon-tabs-kept-where-css-reads-class]
+[fixture: mindmap/decorations/shape-text-padding-kept-where-css-reads-class]
+[fixture: mindmap/decorations/node-and-shape-padding-where-css-reads-class]
+[fixture: kanban/icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+[fixture: kanban/icons-and-classes/class-and-icon-tabs-dropped-where-css-reads-class]
+
+CSS が `class` 属性に届く経路は 2 つです。
+1 つは、図に設定が与えるスタイルシートです。
+設定の最上位にある `themeCSS` と `fontFamily` がこれに当たります。
+`fontFamily` では、
+セレクターは `;` の後ろに書きます（`arial; [class*="c d"] * { fill: blue }`）。
+設定は、フロントマターの `config` の下か、`init` ディレクティブに書きます。
+mermaid.js は、ディレクティブをテキストのどこにあっても読みます。
+コメント行の中でも、ヘッダーの行でも、ヘッダーと最初の文の間でも同じです。
+もう 1 つは、11.7.0 の block 図の `classDef` です。
+`classDef` は、クラスのスタイルを書かれたままスタイルシートに入れます。
+そのため `}` がクラスの規則を閉じ、その後ろのセレクターは別の規則になります。
+例は `classDef k fill:red}[class*="c d"] * {fill:blue` です。
+対象にするほかの版は、このような値を拒否するか、
+受け付けてもセレクターを読みません。
+受け付ける値の例は `content:"}"}[class*="c d"] * {fill:blue` です。
+どちらも、このようなセレクターを付けて両方のテキストを描くと、図が違いました。
+`themeCSS` と `fontFamily` は対象にするすべての版で、
+`classDef` は 11.7.0 で違いました。
+
+[fixture: block/styles/class-name-runs-kept-selector-contains]
+[fixture: block/styles/class-name-runs-kept-selector-after-header]
+[fixture: block/styles/class-name-runs-kept-selector-on-the-header-line]
+[fixture: block/styles/class-name-runs-kept-selector-in-comment-line]
+[fixture: block/styles/class-name-runs-kept-selector-in-frontmatter]
+[fixture: block/styles/class-name-runs-kept-selector-in-font-family]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
+
+次のものは `class` 属性に届きません。
+ラベルの中の `<style>` 要素、
+要素の `style` 属性になる値を持つ block 図の `style` 文、
+`classDef` の規則を閉じる `}` より前のセレクターです。
+最後のものは、宣言の中にあっても、そこに入れ子になった規則にあっても同じです。
+入れ子の例は `x{fill:red} [class*="c d"] * {fill:blue` です。
+これらのどれでも、すべてのクラスのテキストに一致するセレクターは、
+一致しないセレクターと同じ図を描いたので、CSS は効いておらず、
+テキストを受け付ける、対象にするどの版でも、両方のテキストが同じに描かれました。
+requirement 図の `classDef` と `style` の文はセレクターを持てません。
+それらがある 11.7.0 以降の版は、`}`、`[`、`"`、`*` を拒否します。
+mermaid.js を使う側の設定のうち、テキストの外にあるものは読みません。
+
+[fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
+[fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-nested-rule]
+
+上のクラスのテキストは、設定が与えるスタイルシートか、
+block 図の `classDef` でクラスの規則を閉じる `}` の後ろに、
+`class` の値を比べる属性セレクターを持つ規則があれば、書かれたまま残します。
+属性セレクターは、`[`、大文字小文字を問わない名前 `class`、演算子 `=`、`|=`、
+`^=`、`$=`、`*=` のどれかからなります。
+これらの間に、CSS の空白（空白、タブ、改行、復帰、改ページ）があってもかまわず、
+空白と同じに 2 つのトークンを分けるコメントがあってもかまいません。
+名前の前に、名前空間の接頭辞 `*|` か `|` があってもかまいません。
+名前の文字は、CSS のエスケープでもかまいません（`[\63 lass*="c d"]`）。
+名前の中のコメントは名前を分けるので、
+`[cla/**/ss*="c d"]` はほかの属性のセレクターで、
+両方のテキストが同じに描かれました。
+ノーブレークスペース（U+00A0）は CSS の空白ではありません。
+閉じていないコメントはテキストの終わりまで続くので、
+その後ろのセレクターはコメントの中にあり、前のセレクターはセレクターです。
+CSS の文字列の中（`content: "/*"`）、`url(…)` の中、`\` の後ろの `/*` は、
+コメントを始めません。
+`title` のような、設定のほかの所にある `/*` も同じです。
+そのため、その後ろのセレクターも数えます。
+答えは図ごとに 1 つです。
+CSS は図全体に適用されるので、
+上の種類のクラスのテキストはすべて書かれたまま残し、
+セレクターが一致しないものも残します。
+
+[fixture: block/styles/class-name-runs-kept-selector-contains]
+[fixture: block/styles/class-name-runs-kept-selector-blank-tab]
+[fixture: block/styles/class-name-runs-kept-selector-blank-line-feed]
+[fixture: block/styles/class-name-runs-kept-selector-blank-carriage-return]
+[fixture: block/styles/class-name-runs-kept-selector-blank-form-feed]
+[fixture: block/styles/class-name-runs-kept-selector-before-unclosed-comment]
+[fixture: block/styles/class-name-runs-kept-selector-equals]
+[fixture: block/styles/class-name-runs-kept-selector-prefix]
+[fixture: block/styles/class-name-runs-kept-selector-suffix]
+[fixture: block/styles/class-name-runs-kept-selector-hyphen]
+[fixture: block/styles/class-name-runs-kept-selector-upper-case]
+[fixture: block/styles/class-name-runs-kept-selector-blanks]
+[fixture: block/styles/class-name-runs-kept-selector-comment]
+[fixture: block/styles/class-name-runs-kept-selector-namespace]
+[fixture: block/styles/class-name-runs-kept-selector-empty-namespace]
+[fixture: block/styles/class-name-runs-kept-selector-in-frontmatter]
+[fixture: block/styles/class-name-runs-kept-selector-after-header]
+[fixture: block/styles/class-name-runs-kept-selector-in-comment-line]
+[fixture: block/styles/class-name-runs-kept-selector-reads-another-text]
+[fixture: block/styles/class-name-runs-kept-selector-after-comment-start-in-string]
+[fixture: block/styles/class-name-runs-kept-selector-after-comment-start-in-url]
+[fixture: block/styles/class-name-runs-kept-selector-after-escaped-comment-start]
+[fixture: block/styles/class-name-runs-kept-selector-comment-start-in-title]
+[fixture: block/styles/class-name-runs-kept-selector-after-theme-variable-comment-start]
+[fixture: block/styles/class-name-runs-kept-class-def-escape-in-selector-name]
+
+規則のセレクターは、規則の `{` の前のテキストです。
+括弧の中（`:is([class*="c d"]) * { … }`）でも、
+ほかの規則に入れ子になった規則でも同じです。
+ほかの所の `[` はセレクターではなく、対象にするすべての版で、
+両方のテキストが同じに描かれました。
+プロパティの値の中（`--x: [class*="c d"]`）、後ろに `{` がないテキスト、
+`fontFamily` の最初の `;` より前がこれに当たります。
+`fontFamily` の最初の `;` より前は、そこにあるブロックも含めて、
+プロパティ `font-family` の値です（`arial, [class*="c d"] * { … }`）。
+セレクターが何に一致するかも、CSS がそれを受け付けるかも読みません。
+`arial; color: red [class*="c d"] * { … }` は、どの版も規則を適用しませんが、
+連なりを残します。
+
+[fixture: block/styles/class-name-runs-kept-selector-in-parentheses]
+[fixture: block/styles/class-name-runs-kept-selector-in-nested-rule]
+[fixture: block/styles/class-name-runs-kept-selector-in-font-family-after-declaration]
+[fixture: block/styles/class-name-runs-kept-selector-that-css-rejects]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-property-value]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-custom-property]
+[fixture: block/styles/class-name-runs-collapsed-selector-without-a-rule]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-font-family-value]
+
+`classDef` のスタイルは、11.7.0 がスタイルシートに書くとおりに、
+先頭から 1 つの規則の宣言として読みます。
+`,` で分けたスタイルはそれぞれ `;` で終わり、実体参照は、
+それが書く文字に置き換えます。
+そのため、文字列、コメント、`url(…)` の中の `}` は何も閉じず、
+その次の `}` の後ろのセレクターを数えます。
+例は `content:"}"}[class*="c d"] * {fill:blue` です。
+セレクターは、`}` より後のスタイルにあってもかまいません。
+例は `fill:red} .q,[class*="c d"] * {fill:blue` です。
+`#91;` は `[` を書きます。
+行の規則が `;` を無視する実体参照は、文字を書きません。
+`fill:red}[#99;lass*="c d"] * {fill:blue` では、`:` と `#` の間に空白がなく、
+行の規則が `;` を取るので、両方のテキストが同じに描かれました。
+
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-single-quoted-string]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-comment]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-url]
+[fixture: block/styles/class-name-runs-kept-class-def-selector-in-a-later-style]
+[fixture: block/styles/class-name-runs-kept-class-def-entity-for-bracket]
+[fixture: block/styles/class-name-runs-kept-class-def-entity-in-selector-name]
+[fixture: block/styles/class-name-runs-collapsed-class-def-entity-without-its-semicolon]
+
+設定の中のエスケープは、テキストに現れないセレクターを書けます。
+ディレクティブの JSON の `\u005b` とフロントマターの YAML の `\x5b` は `[`
+を書き、CSS の `\63 ` は名前 `class` の `c` を書きます。
+設定は、`white-space` の宣言を読むときと同じに読みます。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+フロントマターは YAML、ディレクティブは JSON として読み、そのエスケープは、
+それが書く文字になります。
+その後でセレクターを探し、名前 `class` の CSS のエスケープも置き換えて読みます。
+何も書かない `\` は、文字列の中に 1 つだけあっても、末尾にあっても、何も綴らず、
+その前のセレクターも壊しません。
+
+[fixture: block/styles/class-name-runs-kept-escape-in-directive]
+[fixture: block/styles/class-name-runs-kept-escape-in-frontmatter]
+[fixture: block/styles/class-name-runs-kept-escape-in-selector-name]
+[fixture: block/styles/class-name-runs-kept-selector-json-escape-in-name]
+[fixture: block/styles/class-name-runs-kept-selector-css-escape-in-block-scalar]
+[fixture: block/styles/class-name-runs-collapsed-settings-backslash-alone]
+[fixture: block/styles/class-name-runs-collapsed-settings-trailing-backslash]
+
+設定のほかの文字列にあるセレクターは、スタイルシートに届かず、何も残しません。
+`themeVariables` の値（`nodeBorder`、`textColor`、`lineColor`、`primaryColor`、
+`fontFamily`）と、フロントマターの `title` がこれに当たります。
+そこにセレクター `[class*="c   d"]` を置くと、`c   d` と `c d` は、
+対象にするすべての版と、12.x の両方のレイアウトで同じ図になり、
+同じセレクターを `themeCSS` に置くと違って描かれました。
+
+[fixture: block/styles/class-name-runs-collapsed-selector-in-theme-variable]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-frontmatter-title]
+
+次のものは連なりを残しません。
+印字した形は、書かれた形と、テキストを受け付ける、
+対象にするどの版でも同じに描かれました。
+語を読むセレクター（`[class~="c"]`）、
+属性があることだけを読むセレクター（`[class]`）、クラスセレクター（`.c`）、
+ほかの属性のセレクター（`[data-class*="c d"]`）、
+名前付きの名前空間のセレクター（`[svg|class*="c d"]`）、設定の外、
+つまりラベルやコメント行に書かれたセレクターです。
+CSS の文字列かコメントの中のセレクターと、
+閉じていない文字列かコメントの後ろのセレクター、
+名前をコメントが分けるセレクター、
+空白があるはずの所にノーブレークスペースがあるセレクターも同じです。
+名前のエスケープが別の文字を書くセレクター（`[\c lass*="c d"]`。
+`\c ` は U+000C）も、設定にあっても `classDef` にあっても同じです。
+
+[fixture: block/styles/class-name-runs-collapsed-selector-in-css-string]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-css-comment]
+[fixture: block/styles/class-name-runs-collapsed-selector-after-unclosed-comment]
+[fixture: block/styles/class-name-runs-collapsed-selector-comment-in-name]
+[fixture: block/styles/class-name-runs-collapsed-selector-no-break-space-blank]
+[fixture: block/styles/class-name-runs-collapsed-selector-css-escape-is-another-character]
+[fixture: block/styles/class-name-runs-collapsed-selector-words]
+[fixture: block/styles/class-name-runs-collapsed-selector-presence]
+[fixture: block/styles/class-name-runs-collapsed-class-selector]
+[fixture: block/styles/class-name-runs-collapsed-selector-other-attribute]
+[fixture: block/styles/class-name-runs-collapsed-selector-named-namespace]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-label]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-comment]
+[fixture: block/styles/class-name-runs-collapsed-class-def-escape-is-another-character]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-comment]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-after-unclosed-comment]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-after-unclosed-string]
+
+クラスのテキストを書かれたまま残すとき、印字したテキストの Db のクラスは、
+書かれたテキストの Db のクラスと同じです。
+block 図のクラスと、requirement 図の引用符のないクラスの両端の空白とタブは、
+それを持つ属性がないので、そのときも落とします。
+アイコンの閉じ括弧の後ろの空白とタブも、同じように落とします。
+mindmap のノードのテキストの余白も、クラスを読む CSS がない図と同じに落とし、
+そのノードの Db は余白の分だけ違います。
+詳しくは [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
+を参照してください。
+requirement 図の文字列の引用符の中の両端の空白とタブは、属性が持つので残します。
+
+[fixture: block/styles/class-name-ends-dropped-where-runs-kept]
+[fixture: block/styles/class-name-with-a-comma-runs-kept]
+[fixture: block/styles/class-name-runs-kept-with-tabs]
+[fixture: requirement/class-lists/class-padding-dropped-where-css-reads-class]
+[fixture: requirement/class-lists/class-tabs-kept-where-css-reads-class]
+[fixture: requirement/class-lists/string-class-ends-kept-where-css-reads-class]
+[fixture: mindmap/decorations/blank-icon-kept-where-css-reads-class]
+[fixture: mindmap/decorations/blank-class-kept-where-css-reads-class]
+[fixture: mindmap/decorations/trailing-whitespace-after-icon-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/shape-text-padding-kept-where-css-reads-class]
+
+クラスのテキストにディレクティブ、コメント、`;`、行区切りが出会うときは、
+上の決まりに次のように従います。
+block 図か requirement 図のクラスと、
+その後ろのディレクティブの間の空白とタブは、空白 1 つにし、
+クラスの中の連なりは残します。
+`class A c   d  %%{init: {}}%%  ` は `class A c   d %%{init: {}}%%`
+と印字します。
+クラスの中のディレクティブ（`c  %%{init: {}}%%  d`）、
+その後ろのコメント（`%% x`）、その後ろの `;` は、クラスを書かれたまま残します。
+mindmap のクラスのテキストは行の終わりまで続くので、
+行を終えるディレクティブの前後の空白とタブも属性に入り、
+その後ろのコメントと `;` も、残りと一緒に属性に入ります（`cls   %% x`）。
+`:::cls   %%{init: {}}%%  ` は、ディレクティブが 2 つあっても、
+クラスが空白だけでも、テキストの前にディレクティブがあっても、
+中にディレクティブがあっても、書かれたまま残ります。
+アイコンのテキストは括弧の中だけなので、
+閉じ括弧とその後ろのディレクティブの間の空白とタブは、空白 1 つにします。
+`::icon(c   d)   %%{init: {}}%%  ` は `::icon(c   d) %%{init: {}}%%`
+と印字します。
+括弧の中のディレクティブは、テキストを書かれたまま残します。
+クラスやアイコンの後ろの U+2028 と U+2029 は、mermaid.js には空白で、
+どの属性も持たないので、行末の空白と一緒に落とし、
+クラスの連なりは残します（mindmap のクラスでは、
+その前の空白はクラスに属するので残ります）。
+
+[fixture: block/styles/class-name-ends-dropped-before-directive-where-runs-kept]
+[fixture: block/styles/class-name-runs-kept-directive-inside-name]
+[fixture: block/styles/class-name-runs-kept-comment-after]
+[fixture: block/styles/class-name-runs-kept-semicolon-after]
+[fixture: requirement/class-lists/class-ends-dropped-before-directive-where-css-reads-class]
+[fixture: requirement/class-lists/class-directive-inside-kept-where-css-reads-class]
+[fixture: requirement/class-lists/class-comment-after-kept-where-css-reads-class]
+[fixture: requirement/class-lists/class-semicolon-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/blank-class-directive-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-two-directives-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-inside-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-directive-before-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-comment-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/class-semicolon-after-kept-where-css-reads-class]
+[fixture: mindmap/decorations/icon-directive-after-dropped-where-css-reads-class]
+[fixture: mindmap/decorations/icon-directive-inside-kept-where-css-reads-class]
+[test: U+2028 after the class of a block diagram]
+[test: U+2029 after the class of a block diagram]
+[test: U+2028 between the words of the class of a block diagram]
+[test: U+2029 between the words of the class of a block diagram]
+[test: U+2028 after the class of a requirement]
+[test: U+2029 after the class of a requirement]
+[test: U+2028 after the class of a mindmap node]
+[test: U+2029 after the class of a mindmap node]
+[test: U+2028 after the icon of a mindmap node]
+[test: U+2029 after the icon of a mindmap node]
+
+各場合の両方のテキストを、フィクスチャーにある CSS を付けて、10.9.8、11.7.0、
+11.17.2、12.0.0、12.3.0（12.x は両方のレイアウト）で、Chromium に描きました。
+テキストを拒否する版は除きます。
+2 つのテキストの SVG は、`class` 属性だけが違いました。
+連なりを残す場合は画素も違い、残さない場合は画素が同じでした。
+アイコンのテキストを属性に書かない 11.17.2、12.0.0、12.3.0 では、
+アイコンの 2 つのテキストが同じに描かれました。
+固定している mermaid.js の版を上げるときは、
+各種類の両方のテキストを描き直します。
 
 ## 同じに描かれるラベル
 
@@ -13239,7 +13637,12 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   フィールドの値の中の連なりは、
   対象にする一部の版がテキストを折り返すと描くので残し、
   クラスの並びの中の連なりは空白 1 つで印字します。
-  （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
+  詳しくは
+  [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+  を参照してください。
+  ただし、図の CSS が `class` 属性を読める場合は、並びを書かれたまま残します。
+  詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+  を参照してください。
   requirement のフィールドのコロンの後の空白とタブを空白 1 つにし、
   引用符のない値とクラス行の末尾の空白とタブを除き、
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -13247,11 +13650,13 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
   並んで続く値に与える形です。
   Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-  クラスの並びの単語間の連なりは、空白 1 つにします。
+  クラスの並びの単語間の連なりは、図の CSS が `class` 属性を読めない場合に、
+  空白 1 つにします。
 
   [fixture: requirement/names/inner-whitespace-kept]
   [fixture: requirement/fields/value-inner-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
+  [fixture: requirement/class-lists/classes-with-spaces-kept-where-css-reads-class]
 
 - 引用符のない名前や値の後ろの `#` と `%`。
   `id: 1 #c` の `#c` をコメント行に移すと、図が変わるので、
@@ -13810,11 +14215,15 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: shapes/block-arrow-directions-whitespace-kept]
 
 - `class` の空白。
-  id とクラス名の空白です。
+  id の空白と、図の CSS が `class` 属性の値を読める場合のクラス名の空白です。
+  詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
+  を参照してください。
 
   [fixture: styles/class-ids-as-written]
   [fixture: styles/class-name-runs-collapsed]
   [fixture: styles/class-name-with-a-comma-runs-collapsed]
+  [fixture: styles/class-name-runs-kept-selector-contains]
+  [fixture: styles/class-name-with-a-comma-runs-kept]
 
 - `%%` で始まる文。
   ノードの後の `%%x` を別の行へ移すと、図が変わるので、

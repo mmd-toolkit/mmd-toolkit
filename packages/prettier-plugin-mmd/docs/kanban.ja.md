@@ -531,6 +531,16 @@ mermaid.js は `:::` の後のテキストをノードのクラスとして持�
 [fixture: icons-and-classes/gram-whitespace-icon]
 [fixture: icons-and-classes/gram-whitespace-class]
 
+図の CSS が `class` 属性の値を読める場合も、
+アイコンとクラスの両端の空白とタブは落とします。
+カードの SVG にクラスもアイコンも渡らず、セレクターが読む属性がないからです。
+詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
+
+[fixture: icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
+[fixture: icons-and-classes/class-and-icon-tabs-dropped-where-css-reads-class]
+
 行のどこかにディレクティブがあるクラスの行（`::: hot %%{x}%%`、
 `::: h%%{x}%%ot`、`%%{x}%%::: hot`）は、
 書かれたまま印字します（[ディレクティブ](#ディレクティブ)を参照）。
