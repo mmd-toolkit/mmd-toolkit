@@ -46,6 +46,16 @@ export const mindmapValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 export type MindmapLine =
   MindmapNode | MindmapIconStatement | MindmapClassStatement
 
+/** A node with a shape. */
+type MindmapNodeWithShape = MindmapNode & {
+  readonly shape: NonNullable<MindmapNode["shape"]>
+}
+
+/** Whether a node has a shape. */
+function hasShape(node: MindmapNode): node is MindmapNodeWithShape {
+  return node.shape !== null
+}
+
 /**
  * The lines of a mindmap in source order: each node, then its icon and class
  * lines, then its children, as the tree holds them.
@@ -116,7 +126,7 @@ export function layoutMindmapLine(
   line: MindmapLine,
 ): AtomLayout {
   const end = findMindmapPrintedEnd(line)
-  if (line.type === "MindmapNode" && line.shape === null)
+  if (line.type === "MindmapNode" && !hasShape(line))
     return keptAsWritten(line.range[0], end)
   const printed = printMindmapText(source, line, end)
   if (printed === undefined)
@@ -142,7 +152,7 @@ export function layoutMindmapLine(
  */
 function printMindmapText(
   source: Source,
-  line: MindmapLine,
+  line: MindmapNodeWithShape | MindmapIconStatement | MindmapClassStatement,
   end: number,
 ): string | undefined {
   if (!isPlainLine(source, line.range[0], end)) return undefined
@@ -157,7 +167,6 @@ function printMindmapText(
   if (line.type === "MindmapClassStatement")
     return printPaddedLiteral(source, line.range, line.cssClass.range)
   const { id, shape } = line
-  if (shape === null) return undefined
   return (
     (id === null
       ? ""

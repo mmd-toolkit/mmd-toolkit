@@ -354,11 +354,12 @@ labels/whitespace-only-run-one-space] [fixture: labels/leading-space-quote]
 labels/db-grid-html-attribute-item-label-quoted] [fixture:
 labels/db-grid-entity-item-label-quoted]
 
-The printer does not quote, pad, encode, or decode a label, and trims none: the
-spaces and tabs at its ends stay, as the first paragraph of this section says.
-`A[x y]` and `A["x y"]` have the same Db, and the form is the one of
-[Quotes](#quotes). A space after the closing quote of a string (`S["x" ]`) is
-rejected, so it is never a form to print (see
+The printer does not quote, pad, encode, or decode a label, and trims none apart
+from a label of nothing but spaces and tabs: the spaces and tabs at its ends
+stay, as the first paragraph of this section says. `A[x y]` and `A["x y"]` have
+the same Db, and the form is the one of [Quotes](#quotes). A space after the
+closing quote of a string (`S["x" ]`) is rejected, so it is never a form to
+print (see
 [When a diagram is not formatted](../README.md#when-a-diagram-is-not-formatted)).
 
 [fixture: labels/bare-to-quoted] [fixture: labels/space-after-string-invalid]
