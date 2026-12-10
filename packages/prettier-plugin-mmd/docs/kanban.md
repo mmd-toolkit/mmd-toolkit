@@ -326,41 +326,43 @@ kanban
 
 A label is printed bare (`A[x y]`; a plain string `B["x y"]` loses its quotes,
 see [Quotes](#quotes)) or as markdown (`C["`x y`"]`). The whitespace inside a
-label stays as written; whitespace-only labels (`S[ ]`, `A[" "]`) stay because
-removing their space is rejected in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-The spaces and tabs at the ends of a bare label are dropped: `S[ x ]` is printed
-`S[x]`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-padding inside brackets, and mermaid.js draws the same node without them (see
+label and at its ends stays as written: `S[ x ]` is not changed, although
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no padding
+inside brackets. mermaid.js keeps the padding in the Db and draws it once the
+label reaches its maximum width, and whether it does depends on the font and on
+the width setting, which the formatter does not know (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
-A quote is the start of a string only right after the opener, so `D[ "x" ]` has
-the bare text `"x"` with its quotes and the spaces around it, and the printer
-does not move them. Entities (`a#35;b`) and HTML attributes (`<a href="x">`) are
-text and stay, and so does a node written `""` or `"``"` outside a shape. For
-bare nodes that look like empty strings, the quotes and backticks in both ids
-and labels stay because removing them changes the drawing in every version that
+A label of nothing but spaces and tabs is printed as one space (`S[   ]` is
+printed `S[ ]`), since removing its space is rejected in every version that
 counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count))
+and any number of them is drawn the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+`A[" "]` stays. A quote is the start of a string only right after the opener, so
+`D[ "x" ]` has the bare text `"x"` with its quotes and the spaces around it, and
+the printer does not move them. Entities (`a#35;b`) and HTML attributes
+(`<a href="x">`) are text and stay, and so does a node written `""` or `"``"`
+outside a shape. For bare nodes that look like empty strings, the quotes and
+backticks in both ids and labels stay because removing them changes the drawing
+in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: kanban/db-grid-entity-item-label-quoted] [corpus fixture:
 kanban/db-empty-string-node] [corpus fixture: kanban/db-empty-markdown-node]
 
-[fixture: labels/forms] [fixture: labels/inner-whitespace-trim] [fixture:
-labels/leading-space-quote] [fixture: labels/whitespace-only-forms] [fixture:
-labels/bare-empty-spellings] [fixture: labels/lex-style-entity-two-semicolons]
-[fixture: labels/db-grid-html-attribute-item-label-quoted] [fixture:
+[fixture: labels/forms] [fixture: labels/padding-kept] [fixture:
+labels/whitespace-only-run-one-space] [fixture: labels/leading-space-quote]
+[fixture: labels/whitespace-only-forms] [fixture: labels/bare-empty-spellings]
+[fixture: labels/lex-style-entity-two-semicolons] [fixture:
+labels/db-grid-html-attribute-item-label-quoted] [fixture:
 labels/db-grid-entity-item-label-quoted]
 
-The printer does not quote, pad, encode, or decode a label, and trims only the
-spaces and tabs at the ends of a bare label. Bare labels covered by
-[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)
-can lose their end spaces and tabs without changing the node that mermaid.js
-draws. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-padding just inside a shape written with parentheses or square brackets (`S[x]`,
-`A(y)`, `B((z))`), as Prettier prints none inside parentheses and square
-brackets. `A[x y]` and `A["x y"]` have the same Db, and the form is the one of
-[Quotes](#quotes). A space after the closing quote of a string (`S["x" ]`) is
-rejected, so it is never a form to print (see
+The printer does not quote, pad, encode, or decode a label, and trims none apart
+from a label of nothing but spaces and tabs: the spaces and tabs at its ends
+stay, as the first paragraph of this section says. `A[x y]` and `A["x y"]` have
+the same Db, and the form is the one of [Quotes](#quotes). A space after the
+closing quote of a string (`S["x" ]`) is rejected, so it is never a form to
+print (see
 [When a diagram is not formatted](../README.md#when-a-diagram-is-not-formatted)).
 
 [fixture: labels/bare-to-quoted] [fixture: labels/space-after-string-invalid]
@@ -741,12 +743,12 @@ kanban
 After the header, empty lines, comment lines, and diagram comments change
 nothing in the Db between nodes, before decorations, and at the end of the board
 (diagrams/kanban.md, Blank lines). Runs of empty lines between statements become
-one empty line, whitespace-only lines are empty lines, and empty lines at the
-start and at the end of the board are dropped, where no other rule keeps the gap
-as written (see the gap with a diagram comment below), as in the other diagram
-types: `kanban`, two empty lines, and ` S` print `kanban` and `  S`. Prettier
-prints a run of empty lines as one and drops the empty lines at the start and at
-the end of a block, so
+one empty line, lines of spaces and tabs only are empty lines, and empty lines
+at the start and at the end of the board are dropped, where no other rule keeps
+the gap as written (see the gap with a diagram comment below), as in the other
+diagram types: `kanban`, two empty lines, and ` S` print `kanban` and `  S`.
+Prettier prints a run of empty lines as one and drops the empty lines at the
+start and at the end of a block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that for the
 board. Prettier drops blank lines at the start of a text, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) omits empty lines
@@ -955,9 +957,10 @@ ps-before-comment-line-mark-card-shape]
 
 A diagram comment after the header, a shape, an icon, or a data block stays on
 its line. A run of spaces and tabs before it becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. `S[x]   %% c` prints `S[x] %% c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. `S[x]   %% c` prints
+`S[x] %% c`.
 
 A comment that touches what precedes it stays touching. `A[y]%% d` is not
 changed. After a bare id, in a label, and in a class, `%%` is a character of the
@@ -1627,71 +1630,68 @@ empty line, and a line of one space print `  S`, `%%`, the empty line, and the
 line of one space with a line break after it. Prettier ends a file with one line
 break, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 line break after a final comment too, which the printer adds where the text ends
-without one, also where it ends with a U+2028 or a U+2029. The spaces at the end
-of a last bare id are part of the id and stay (`S   ` prints with its spaces,
-then the line break). When a directive that is not closed reaches the end of the
-text, it takes the rest up to its last character that is no whitespace; U+2028,
-U+2029, U+0085, U+180E, and U+200B are no whitespace here. On a line of its own,
-the whitespace after that character is dropped: U+0009 to U+000D (the tab, the
-line breaks, the vertical tab, and the form feed), U+0020, U+00A0, U+1680,
-U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF, and with them the empty
-lines; one line break ends the text; nothing is added only where the text ends
-right after the character and it is no U+2028 or U+2029. Prettier ends a text
-with one line break. When terminal spaces and tabs are removed from an
-unfinished directive on a line of its own,
+without one. The printer adds it also where the text ends with a U+2028 or a
+U+2029. The spaces at the end of a last bare id are part of the id and stay
+(`S   ` prints with its spaces, then the line break). When a directive that is
+not closed reaches the end of the text, it takes the rest up to its last
+character that is no whitespace; U+2028, U+2029, U+0085, U+180E, and U+200B are
+no whitespace here. On a line of its own, the whitespace after that character is
+dropped: U+0009 to U+000D (the tab, the line breaks, the vertical tab, and the
+form feed), U+0020, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
+and U+FEFF, and with them the empty lines; one line break ends the text; nothing
+is added only where the text ends right after the character and it is no U+2028
+or U+2029. Prettier ends a text with one line break. When terminal spaces and
+tabs are removed from an unfinished directive on a line of its own,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the final line
 break. `%%{unfinished` and two spaces print `%%{unfinished` and a line break,
 and `%%{unfinished` and U+2028 print `%%{unfinished`, U+2028, and a line break.
+A final line break follows the retained U+2028 or U+2029 at the end of an
+unfinished directive. On the line of a column, the whitespace after the
+directive stays up to the first line break instead: `S[x] %%{unfinished` and two
+spaces print as written, with a line break after them, and `S[x] %%{unfinished`
+with nothing after it is not changed. On the line of a card that has a shape or
+a data block, and on the icon line and the class line of a card, the rest of the
+line after the directive stays as written where it holds a whitespace character
+that is no space or tab, or where the directive ends with a U+2028 or a U+2029;
+its spaces and tabs are dropped otherwise. What follows the first line break
+after the directive is dropped. Where whitespace follows the directive, or it
+ends with a U+2028 or a U+2029, one line break ends the text.
+`A[x] %%{unfinished` and two spaces print `A[x] %%{unfinished` and a line break.
 Prettier ends a text with one line break, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a final line
-break after the retained U+2028 or U+2029 at the end of an unfinished directive.
-On the line of a column, the whitespace after the directive stays up to the
-first line break instead: `S[x] %%{unfinished` and two spaces print as written,
-with a line break after them, and `S[x] %%{unfinished` with nothing after it is
-not changed. On the line of a card that has a shape or a data block, and on the
-icon line and the class line of a card, the rest of the line after the directive
-stays as written where it holds a whitespace character that is no space or tab,
-or where the directive ends with a U+2028 or a U+2029; its spaces and tabs are
-dropped otherwise. What follows the first line break after the directive is
-dropped. Where whitespace follows the directive, or it ends with a U+2028 or a
-U+2029, one line break ends the text: `A[x] %%{unfinished` and two spaces print
-`A[x] %%{unfinished` and a line break, and `A[x] %%{unfinished`, a no-break
-space, and nothing else print the no-break space after it and a line break, and
-`A[x] %%{unfinished`, U+3000, and two spaces print them as written, with a line
-break after them. Prettier ends a text with one line break, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line
-break. Elsewhere no line break is added: `A[x] %%{unfinished` with nothing after
-it is not changed. A card with a bare id keeps its line as written there, as a
-column and the icon line and the class line of a column do: `A`, two spaces,
-`%%{unfinished`, and two spaces print as written, with a line break after them.
-After the comment of a statement or of the header line, a last line of
-whitespace that holds no U+2028 or U+2029, that has no line break after it and
-no empty line before it is left out (`S[x] %% c`, a line break, and a line of
-two spaces print `S[x] %% c` and a line break), while one that a line break
-follows stays, and so does one after an empty line, with a line break added
-after it (`S[x] %% c`, a line break, an empty line, and a line of two spaces
-print `S[x] %% c`, the empty line, and the line of two spaces with a line break
-after it). Prettier omits blank lines at the end of a text and leaves one final
-line break. For the whitespace-only line with no U+2028 or U+2029, no following
-line break, and no preceding empty line,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore gives the
-omission and the line break after the comment. A last line that holds a U+2028
-or a U+2029, alone or beside whitespace, stays after the comment of the header
-line and of a statement, a column or a card, with a line break added after it
-where none follows (`S[x] %% c`, a line break, and a U+2028 print the comment,
-the line of the U+2028, and a line break). A last line that holds only U+2028 or
-U+2029 stays as written there. Prettier ends a text with one line break. For a
-retained last line that holds U+2028 or U+2029 after a header or statement
-comment, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-missing final line break without replacing the retained character. After a
-comment line with text, every last line of whitespace is left out, one that
-holds a U+2028 or a U+2029 too (`S[x]`, a line break, `%% c`, a line break, and
-a U+2028 print `S[x]` and `%% c`, each followed by a line break), and after a
-line of `%%` only, a last line that holds a U+2028 or a U+2029, alone or beside
-whitespace, stays as written with the gap before it, and so does a last line of
-whitespace that a line break follows or an empty line precedes (the gap stays
-whole, see [Blank lines](#blank-lines)), while a last line of whitespace with
-neither is left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line break
+after the spaces. `A[x] %%{unfinished`, a no-break space, and nothing else print
+the no-break space after it and a line break, and `A[x] %%{unfinished`, U+3000,
+and two spaces print them as written, with a line break after them. Elsewhere no
+line break is added: `A[x] %%{unfinished` with nothing after it is not changed.
+A card with a bare id keeps its line as written there, as a column and the icon
+line and the class line of a column do: `A`, two spaces, `%%{unfinished`, and
+two spaces print as written, with a line break after them. After the comment of
+a statement or of the header line, a last line of whitespace that holds no
+U+2028 or U+2029, that has no line break after it and no empty line before it is
+left out (`S[x] %% c`, a line break, and a line of two spaces print `S[x] %% c`
+and a line break), while one that a line break follows stays, and so does one
+after an empty line, with a line break added after it (`S[x] %% c`, a line
+break, an empty line, and a line of two spaces print `S[x] %% c`, the empty
+line, and the line of two spaces with a line break after it). Prettier omits
+blank lines at the end of a text and leaves one final line break. For the line
+of spaces and tabs with no U+2028 or U+2029, no following line break, and no
+preceding empty line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+therefore gives the omission and the line break after the comment. A last line
+that holds a U+2028 or a U+2029, alone or beside whitespace, stays after the
+comment of the header line and of a statement, a column or a card, with a line
+break added after it where none follows (`S[x] %% c`, a line break, and a U+2028
+print the comment, the line of the U+2028, and a line break). A last line that
+holds only U+2028 or U+2029 stays as written there. For a retained last line
+that holds U+2028 or U+2029 after a header or statement comment, the printer
+adds the missing final line break without replacing the retained character.
+After a comment line with text, every last line of whitespace is left out, one
+that holds a U+2028 or a U+2029 too (`S[x]`, a line break, `%% c`, a line break,
+and a U+2028 print `S[x]` and `%% c`, each followed by a line break), and after
+a line of `%%` only, a last line that holds a U+2028 or a U+2029, alone or
+beside whitespace, stays as written with the gap before it, and so does a last
+line of whitespace that a line break follows or an empty line precedes (the gap
+stays whole, see [Blank lines](#blank-lines)), while a last line of whitespace
+with neither is left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line
 break, and one space print `S[x]`, the `%%` aligned, and a line break). On the
 header line, an open directive that reaches the end of the text takes the rest
 as on a line of its own: `kanban %%{unfinished` and two spaces print

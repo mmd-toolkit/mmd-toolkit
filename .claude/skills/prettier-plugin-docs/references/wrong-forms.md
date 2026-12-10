@@ -60,8 +60,9 @@ Contents:
   `<desc>` differs, but the description that Chromium computes is `x y` in both
   forms in every diagram type and version, so these reasons were taken out. A
   no-break space or a U+3000 there does change the computed description, and a
-  run inside an `accTitle` changes the text that the tooltip shows in gantt,
-  journey, quadrant, sequence and use case, and in 10.9.8 in pie and gitGraph.
+  run inside an `accTitle` changes the text that the tooltip shows in the types
+  that the bullet on the `accTitle` in compatibility.md lists, and in 10.9.8 in
+  pie and gitGraph.
 - "Every version that counts" for an info hidden YAML closer that 10.9.8 does
   not read, and the same for a timeline header form that 10.9.8 rejects. A
   version that rejects the written form, or both forms, does not need the kept
@@ -84,6 +85,69 @@ Contents:
 - All whitespace after an open directive dropped as rule 1 (treeView), and the
   removal of a final U+2028 or U+2029 given to rule 1. At the end of a line,
   rule 1 covers spaces and tabs.
+- A rule 1 reason for the one space before a comment or a directive, for whether
+  whitespace stands before a `;`, and for the `{}` of an empty description
+  block, where the written gap or interior holds a form feed, a vertical tab, a
+  no-break space, U+3000, U+2028, U+2029, or a line break; a rule 1 reason for
+  the empty line of a line made of such characters, and for the one space after
+  the colon of an event whose separator is one of them. The rows of rule 1 hold
+  spaces and tabs. For another character the form is printed with no reason of
+  rule 1, unless every language that has the mark or the place prints it alike,
+  which is run for that place (the dot of an event is one).
+- A rule 1 reason limited to spaces and tabs for a place where every language
+  that has it prints a line break alike, so that the line break written in the
+  sentence's own example has no reason: the `{` that opens a block, the value
+  after the colon of a key, and values that follow one another. A line break
+  before the colon of a key is no such place, since YAML rejects it.
+- A rule 1 reason for a line break that becomes one space, with the example
+  `x = a +`, a line break, and `b;`, written at a place that is none of those:
+  after a keyword before what it takes, at a keyword between two things, and
+  before the colon of a key. JavaScript prints `return`, a line break, and `x;`
+  as `return;` and `x;`, TypeScript prints `a`, a line break, `as`, a line
+  break, and `b` as three statements, and YAML rejects a line break before the
+  colon of a key. There rule 1 gives the one space for spaces and tabs only.
+- A rule 1 reason for the final line break of a text that ends with a U+2028 or
+  a U+2029: JavaScript drops such a character at the end of a text and YAML
+  keeps it, so the line break after it has no reason of rule 1. The same holds
+  for a text that ends with any character of the list of whitespace other than a
+  space, a tab, and a line feed.
+- "Whitespace-only lines are empty lines" given to rule 1. Only a line of spaces
+  and tabs is a blank line in JavaScript, CSS, YAML, and Markdown; a line that
+  holds a form feed alone is not.
+- A rule 1 reason for the indentation of a line whose leading whitespace holds a
+  form feed, a vertical tab, a no-break space, U+3000, U+2003, or U+FEFF (gantt,
+  journey, state, timeline). The row gives the indentation of a line whose
+  leading whitespace, if any, is spaces and tabs only; for a line whose leading
+  whitespace holds another character the form is printed with no reason of
+  rule 1.
+- A sentence "spaces, tabs, and line breaks there are joined into that space:"
+  followed by the reason of rule 1 (treemap `classDef`), and a line break
+  between the parts of an eventmodeling frame (`tf`, a line break, and
+  `01 evt Shop.Buy`) given to rule 1 as values that follow one another. The
+  reason covers spaces and tabs. `evt` is a keyword, so a line break beside it
+  is after a keyword before what it takes or at a keyword between two things,
+  and is printed with no reason.
+- The list of the places where rule 1 prints a line break as a space lacking a
+  place that another document credits to rule 1: the `(` of a call (railroad). A
+  sentence and the list name the same places.
+- A row of the table of forms kept for versions that count that names rule 1 for
+  a form that rule 1 gives only for spaces and tabs, or for a line break at a
+  place where rule 1 gives none: a `style` line that ends in a no-break space, a
+  U+2028 before a `{` or before a comma, a line break after `data` or after
+  `given evt`, and a line break after `click style`. The Rule column says none
+  for such a form. A row that holds a form of each kind (two spaces and a
+  no-break space after a directive; two spaces and a line break before a `#`
+  text) is one row for each.
+- A scope sentence for the row of rule 1 for the lines inside a block that says
+  "a line that starts with spaces and tabs". The scope is the leading
+  whitespace, spaces and tabs only if there is any: a line with none is covered,
+  and so is not a line of spaces followed by a form feed.
+- A drawn fact written as "once the run is gone" where the record compares the
+  run with one space (pie `"A  b"` and `"A b"`). The sentence says what the
+  record draws.
+- "A form feed is whitespace in CSS and the figure is the same" as the reason
+  for leaving a form feed out at the end of a line. A figure that is the same
+  makes both forms printable and picks neither.
 - A C4 `$key = "value"` changed to `$key="value"` because the examples of the
   documentation write it tight. The examples decide a spelling, not a gap.
 - A Venn `set A:3` counted as an example of the third kind of colon; a journey
@@ -116,12 +180,26 @@ Contents:
   `style A fill:#f00;`, ER and requirement) where the formatter prints
   `style A fill: #f00`: the form of rules 1 to 3 is the whole print, and the
   rule cell names every rule that gives a part of it.
-- "A text that the tree holds whole" given as the reason of a pie form.
+- "A text that the tree holds whole" given as the reason of a pie form, of the
+  whitespace inside the quotes of a floating note of a state diagram, and of the
+  whitespace at the end of a line of a flowchart data block. A pie label keeps
+  its whitespace because two labels that differ by a run are two slices; the
+  other two forms are printed with no reason.
 - A table row of kept forms for `autonumber 5%% c` (sequence), which rule 2
   already prints touching; a row for a form that no wrapping rule would print
   otherwise.
 - A restored-Db helper taken as proof that two forms draw the same; it follows
   the printer, not the drawing.
+- A reason for `classDef treemapNode fill: red`, U+2028, and `%% c`, taken from
+  the drawings of `classDef cc fill: red`: each text of a place is compared with
+  both forms, and with the class `treemapNode` the space form draws the same in
+  every version that counts, so that text has no reason.
+- A timeline `title T`, U+2028, and a comment given no reason because the
+  difference shows only for a title longer than the figure, as one of 109
+  characters is. The formatter does not know the width, so the reason holds for
+  the whole place. So does a form feed at the end of a title or an event
+  described as drawn the same, where a title of 109 characters or a word of
+  twenty `W` draws differently.
 
 ## 2. What a sentence states
 
@@ -198,9 +276,25 @@ Contents:
   class", and a Japanese paragraph that holds the first of the three cases of
   its English paragraph (a comment after `%%{}%%`) and not the other two (the
   `%%{` not closed, and the text ending right after it with no line feed).
+- "Apart from X and Y, the boundary stays, since …", where the boundary also
+  stays in X and Y and only its reason is missing there: the sentence says that
+  the boundary stays in each of them and names the cases that the reason does
+  not cover.
+- A reason that moving a comment inside a line changes whether the text is
+  accepted, given with an example that moves no comment (a space or a line break
+  in place of the U+2028 is rejected). The place of the comment is a rule 1
+  form, and the U+2028 stays because every version that counts rejects both
+  other forms.
 
 ## 3. How a sentence is backed
 
+- A list of the types that draw the runs of an `accTitle` in the `title`
+  element, made without drawing the types that share a document with another
+  (swimlane shares the printer and the document of flowchart): swimlane draws
+  them in 11.16.1, 11.17.2, 12.0.0, and 12.3.0 and was missing from the list. A
+  list of the types that do something is made by drawing each type of the list
+  of diagram types, and a type that rejects the line or reads it as a node
+  (block, ishikawa, kanban, mindmap, sankey, venn) is not on it.
 - A fix that took only the inputs that a review named, without the comment line,
   the line of a directive alone, the empty line, and the `;` cases.
 - A table of inputs built as a product of kinds and strings.
@@ -402,6 +496,20 @@ Contents:
   and every spelling of it draws the node `A`. A label that wraps in no version,
   such as `alpha  beta` alone, draws the same with either spelling; the runs
   show in a label long enough to wrap.
+- A row of the space form of a class `style` with four versions where all five
+  draw different SVG, and a flowchart row without 10.9.8 where its SVG differs
+  too.
+- "Is drawn with the same pixels as without it, and it stays as written" with no
+  link to a row of the table of records.
+- A section that names where a line stays as written after a U+2028 or U+2029
+  and leaves out places that the formatter keeps: a user journey, sequence, and
+  C4 `title`, `dateFormat` of a Gantt chart, and `x-axis` of a quadrant chart,
+  which a line break draws the same; the `title` of a Venn diagram,
+  `axisFormat`, `todayMarker`, and the names of sections of a Gantt chart, a
+  user journey, and a timeline, `accDescription` of a C4 diagram, and the
+  `classDef` and `linkStyle` of a flowchart and a class diagram, which it draws
+  differently. Every place where the formatter keeps the line is run for U+2028
+  and U+2029 with both forms.
 
 ## 4. Reviewing a change of these documents
 

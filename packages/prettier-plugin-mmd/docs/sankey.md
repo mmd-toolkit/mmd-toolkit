@@ -124,8 +124,8 @@ blank-lines/after-a-value-of-spaces-only]
 
 The whitespace at the end of a record is dropped. The
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) row The end of a line
-removes these spaces, as Prettier prints JavaScript `a = 1;   \nc = 2;  \n` as
-`a = 1;\nc = 2;\n`.
+removes the spaces and tabs here, as Prettier prints JavaScript
+`a = 1;   \nc = 2;  \n` as `a = 1;\nc = 2;\n`.
 
 [fixture: commas/trailing-whitespace-dropped]
 

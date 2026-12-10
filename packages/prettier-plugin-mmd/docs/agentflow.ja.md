@@ -82,7 +82,7 @@ agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
 [fixture: header/header-direction-spelling-after-directive]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-見出しのキーワードと記号の方向の間に空白 1 つを与えます。
+見出しのキーワードと記号の方向の間の空白とタブを、空白 1 つにします。
 Prettier が `return  x` を `return x;` と印字するためです。
 `agentflow-beta<` は `agentflow-beta <` と印字します。
 
@@ -213,6 +213,7 @@ agentflow-beta TB
 タイトルの `[` を名前に接します。
 `flow F [T]` は `flow F[T]` に、
 `connector F [T]` は `connector F[T]` になります。
+空白とタブについては、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 タイトルの `[` は、添字の `[` と同じく名前に付くからです。
 Prettier は `x [ 0 ];` を `x[0];` と印字します。
@@ -220,7 +221,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 タイトルの括弧の内側の空白は落とし、`[ T ]` は `[T]` に、
 `["x" ]` は `["x"]` にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-丸括弧と角括弧に与える形です（Prettier は `f( a )` を `f(a);` と印字します）。
+丸括弧と角括弧の空白とタブに与える形です（Prettier は `f( a )` を `f(a);`
+と印字します）。
 タイトルが別に読まれる所（`[ /x/ ]` と `[ x@ ]`）には、
 両端の内側に空白を 1 つずつ残します。
 詳しくは
@@ -302,7 +304,7 @@ mermaid.js の文書ではデータブロックの `@{` を、
 Prettier は、
 添字の `[` の前に空白を置かずに印字する（`x [ 0 ];` を `x[0];`
 と印字する）ので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-タイトルの `[` の前を詰める形を与えます。
+タイトルの `[` の前の空白とタブを除く形を与えます。
 セミコロンは、名前との位置関係を保ちます。
 
 [fixture: names-and-headings/title-after-ignored-semicolon]
@@ -477,7 +479,8 @@ connector の見出しのときも同じです。
 ディレクティブの後に空白があるときは、
 空白があってもなくてもエンティティができず、
 ディレクティブの前の空白は書かれたまま残します。
-空白 1 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+空白とタブがあるとき、空白 1 つは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 ディレクティブはブロックコメントと同じ種類の印なので、2 つの単位の間では、
 表の「2 つのものの間にあるコメント」の行が与える空白を使います（Prettier は
 `x = a/*c*/+b;` を `x = a /*c*/ + b;` と印字します）。
@@ -499,7 +502,7 @@ connector の見出しのときも同じです。
 [fixture: names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
 空白を除いてもエンティティにならない場合は、通常どおり末尾の空白を除きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 文を終える `;` の前に空白を置かず、Prettier は `a ;` を `a;` と印字します。
 `accDescr {style:#x} flow F ;;` の `flow F ;;` は、`flow F;;` と印字します。
 `accDescr {style:#x} flow F %%{init: {}}%%;;` の `flow F %%{init: {}}%%;;` は
@@ -532,7 +535,7 @@ connector の見出しも、flow の中の flow も同じです。
 `flow Front#fin ;  %% c` は `flow Front#fin %% c` と印字します。
 文末のセミコロンは、[flowchart](./flowchart.ja.md#セミコロン)と同じく、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
-コメントの前の空白 1 つは、
+コメントの前の空白とタブを空白 1 つにする形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は `x = 1;   // c` を `x = 1; // c` と印字します。
 `#` の後に単語文字がなければエンティティになりません。
@@ -699,7 +702,8 @@ clickのIDの読みを終える文字の後の通常の空行は、空行に従�
 `;`の前の空白は名前の文字ですが、印字するLFの前では名前でないためです。
 空の説明ブロックの後で名前を終える空白だけの断片は、
 `;` が改行になると行末の空白になるので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブだけのものを落とします。
 行の保持によってセミコロンが同じ行に残る場合は保ちます。
 
 [fixture: names-and-headings/empty-description-kept-separator]
@@ -747,13 +751,14 @@ classDefのエスケープしたコンマ、順序と反復を保ちます。
 各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
 後ろに空白を 1 つ置きます。
 コロンはスタイルに値を与えるので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 前を詰めて後ろに空白 1 つを置きます。
 Prettier は CSS の `fill :#f00` を `fill: #f00;` と印字します。
 スタイルの間の `,` の前に空白を置かず、後ろに空白を 1 つ置きます。
 `style A fill :#f00,stroke:  #333` は、
 `style A fill: #f00, stroke: #333` になります。
-これは、[規則 1](./printed-form.ja.md#1-記号の横の空白)がコンマに与える形です。
+これは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+コンマの脇の空白とタブに与える形です。
 Prettier は `f(a,b)` を `f(a, b);` と印字します。
 
 [fixture: single-space-gaps/style-colon-spaced]
@@ -785,7 +790,8 @@ mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。
 `fill:none` を加えるので、`fill` の前の `,` の後ろに空白を足すと、
 図が変わることがあります。
 その `,` の後ろに空白がある場合は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて空白 1 つを与えます。
 
 [fixture: single-space-gaps/link-style-fill-after-comma-kept]
 [fixture: single-space-gaps/link-style-fill-opacity-after-comma-kept]
@@ -803,7 +809,8 @@ look が `handDrawn` のとき、その前に空白を足すと、
 この文のほかのスタイルと `linkStyle default` は、1 つの形で印字します。
 Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ置きます。
 通常のリンクのスタイルの間の `,` も、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が同じ形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+脇の空白とタブに同じ形を与えます。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 リンクにも適用される `linkStyle` と `classDef` では、
@@ -831,13 +838,14 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 `style` はノードに適用され、1 つの形で印字します。
 Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ置きます。
 ノードのスタイルの間の `,` も、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が同じ形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+脇の空白とタブに同じ形を与えます。
 
 [fixture: single-space-gaps/style-stroke-before-colon-spaced]
 
 `style` のスタイルの末尾のバックスラッシュの後の空白は読まれません。
-その後の `,` の前には、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がコンマに与えるとおり、
+その後の `,` の前には、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+コンマの前の空白とタブに与えるとおり、
 空白を置きません（Prettier は `f(a,b)` を `f(a, b);` と印字します）。
 
 [fixture: single-space-gaps/style-backslash-space-dropped]
@@ -892,8 +900,9 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 語と語の間の連続は空白 1 つで印字します。
 Prettier は、CSS のコロンの後ろに空白を 1 つ置くので、
 `:` で始まるスタイルのコロンの後ろも、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が同じ形を与えます。
-語と語の間の空白 1 つも、上と同じく規則 1 が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて同じ形を与えます。
+語と語の間の空白 1 つも、上と同じく規則 1 が、空白とタブについて与えます。
 
 `style A :  red   x` は `style A : red x` と印字します。
 
@@ -938,8 +947,8 @@ agentflow-beta TB
 
 矢印の外側に空白1つずつを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-2 つのものの間のほかの記号に与える形です（Prettier は `x = a+b` を `x = a + b;`
-と印字します）。
+2 つのものの間のほかの記号の脇の空白とタブに与える形です（Prettier は `x = a+b`
+を `x = a + b;` と印字します）。
 辺IDは@と矢印に接し、ディレクティブとの接触を保ちます。
 Dbの上限を超えるものも含め、ダッシュとドットの数を保ちます。
 上限未満では、矢印を短くしても長くしても、配置 `dagre` で図が変わります。
@@ -1061,7 +1070,7 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 仕様が空白と定めるほかの文字（改行しない空白、U+3000、U+2003、U+2028、
 U+2029 を含みます）が 1 種類でも混ざっていても、空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接するコメントは接したままです。
 閉じパイプは自分の行に、
@@ -1106,6 +1115,7 @@ agentflow-beta TB
 ### Labels
 
 Mermaidが捨てる通常の裸のラベルの外側空白を取り除きます。
+空白とタブについては、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が丸括弧と角括弧に与えるとおり、
 括弧の内側に空白を置きません（Prettier は `f( a )` を `f(a);` と印字します）。
 [ラベルの内側の空白](./flowchart.ja.md#ラベルの内側の空白)と同じく、
@@ -1141,7 +1151,7 @@ U+3000、U+2003、U+2028、U+2029 などがあっても同じです）。
 コメントの前の空白文字の連なりは、1 種類の文字でも複数の文字でも、
 空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接するコメントは接したままです。
 裸のラベルは引用符で囲んで印字します。
@@ -1190,7 +1200,8 @@ flow/connectorの見出しのタイトルは、
 [subgraph のヘッダー](./flowchart.ja.md#subgraph-のヘッダー)に従います。
 `[ T ]`を含め括弧の内側の空白を落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-丸括弧と角括弧に与える形です（Prettier は `f( a )` を `f(a);` と印字します）。
+丸括弧と角括弧の空白とタブに与える形です（Prettier は `f( a )` を `f(a);`
+と印字します）。
 
 [fixture: names-and-headings/name-heading-touches-title]
 
@@ -1630,6 +1641,7 @@ agentflow-beta TB
 
 連続する空行を1つにします。
 空白だけの行も同じで、文書とflow/globalの本文の両端の空行を落とします。
+空行と空白とタブだけの行については、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は、空行の連なりを 1 行にし、
 ファイルやブロックの初めと終わりの空行を除きます。
@@ -1687,7 +1699,7 @@ Prettier は取り除きます。
 [fixture: comments/trailing-comment-semicolon-trailing-whitespace-header-and-lines]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 agentflowではセミコロンや説明の閉じ記号の後も実コメントです。
 その直前の通常の区切りセミコロンは落とせます。
@@ -1859,7 +1871,8 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出現で方向を決めます。
 最後の方向らしい語へ選び直さず、通常の隙間だけを整えます。
 `direction` は値の前のキーワードです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その間に空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+その間の空白とタブを空白 1 つにします。
 
 [fixture: direction/direction-text]
 [corpus fixture: agentflow/lex-direction-value-priority]
@@ -1948,17 +1961,22 @@ usecaseと両方のgraphで、`accTitle: value`と`accDescr: value`に揃えま�
 インラインの`%%`と`#`を値の文字として保ちます。
 `accDescr` の値の中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: accessibility/tight-colon] [fixture: accessibility/spaced-colon]
 [fixture: accessibility/value-runs-collapsed]
 [fixture: accessibility/inline-percent-hash]
+[fixture: accessibility/acctitle-runs-kept]
+[test: agentflow accTitle runs beside U+2028, U+2029, and U+00A0]
 
 空と空白だけの値も`accTitle:`または`accDescr:`の文として保ち、
 後ろに空白を足しません。
-空の `accTitle:` や `accDescr:` の後に空白を置くと、
-Prettier が取り除く行末の空白になるので、
+空の `accTitle:` や `accDescr:` の後の空白は行末に立ち、
+Prettier は行末の空白とタブを取り除くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白のない形を与えます。
 
 [fixture: accessibility/empty-title] [fixture: accessibility/empty-description]
@@ -2038,7 +2056,7 @@ CRの正規化と、外側の隙間で受理するNBSP・U+2028・U+2029、
 flowchartと同じ理由で同じ規則を使います。
 Prettier は、キーのコロンをキーに接して印字し、
 後ろに ASCII 空白 1 つを置くので、アクセシビリティのコロンの外側で、
-受理される隙間の形は、
+受理される隙間の空白とタブの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 アクセシビリティの値の内部にある NBSP・U+2028・U+2029 は、
 保持するセミコロンの脇も含め、空白に置き換えると、、
@@ -2829,8 +2847,8 @@ mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 `click A call f( )` は、
 tooltip や消された前置きが続くときも `click A call f()` になります。
 mermaid.js はどちらの書き方も同じ呼び出しとして読むからです。
-丸括弧は、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従い、
-内側に空白を置きません。
+空白とタブについては、丸括弧は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)に従い、内側に空白を置きません。
 Prettier は `f( )` を `f();` と印字します。
 `(` の前に空白がある `f ()` は、名前がその空白を取るので変えません。
 空白はコールバック名の一部です。
@@ -2856,7 +2874,7 @@ Prettier が JavaScript の `f ()` を `f();` と印字するように空白を�
 `click   A "/u" "x` と次の行の `  y"` は、
 `click A "/u" "x` と `  y"` になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-キーワードとそれが取るものの間に空白 1 つを与えます。
+キーワードとそれが取るものの間の空白とタブを、空白 1 つにします。
 Prettier が `return  x;` を `return x;` と印字する形です。
 引用符付きの tooltip が複数行にまたがる場合も同じです。
 tooltip の改行と後続行の桁位置は文字列の値なので、書かれたままにします。
