@@ -322,8 +322,9 @@ is replaced by the indentation in JavaScript, CSS, and HTML, stays in YAML
 (`a:`, a line break, a form feed, and `b: 1` stay as written), and is dropped in
 Markdown with no indentation; a vertical tab, a no-break space, U+3000, U+2003,
 U+FEFF, U+2028, and U+2029 are dropped in JavaScript and stay in CSS, YAML,
-Markdown, and HTML. No rule gives the indentation of such a line. Where a
-statement stands otherwise,
+Markdown, and HTML. No rule gives the indentation of such a line (see
+[Where none of these rules gives a form](#4-where-none-of-these-rules-gives-a-form)).
+Where a statement stands otherwise,
 [rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have) decides it. Neither the
 row nor rule 2 places a line that a comment line after U+2028 or U+2029 joins to
 the line before it, and the sentences on indentation of a diagram type do not
@@ -661,17 +662,21 @@ output. Where readers differ, or pick the other form, the output is not changed
 on the judgment of whoever is working on the formatter: the form is decided as
 AGENTS.md (item 4) says, added to these rules, and printed after that.
 
-One such reason holds for every diagram type. A whitespace character that is no
-space or tab (a no-break space, U+2028, U+2029, a form feed, U+3000, and the
-like) leaves no mark of its own in a text: a reader cannot tell a gap that holds
-it from a gap that holds a space, nor a line that ends with it, or that holds
-nothing else, from a line without it. So, between two units, at the start or the
-end of a line, and on a line of its own, the formatter prints a text with such a
-character as it prints the same text with a space in its place: `title\u00a0T`
-in a Venn diagram is printed `title T`, and a U+2028 after the `end` of a
-subgraph of a flowchart is left out. The exceptions are the places where the
-document of a diagram type says that the character stays, or that a line break
-takes its place.
+One such reason holds for every diagram type, for a whitespace character that is
+no space or tab (a no-break space, U+2028, U+2029, a form feed, U+3000, and the
+like). An editor shows such a character as a space, as a wider gap, as a line
+break, as a mark, or as nothing, and which of these depends on the character and
+on the editor. What a reader sees there is then not what mermaid.js reads, which
+is the same as with a space. So, beside a mark, between two units, at the start
+or the end of a line, and on a line of its own, the text reads better printed as
+the same text is with a space in place of the character: `title`, a no-break
+space, a space, and `T` in a Venn diagram are printed `title T`, and a U+2028
+after the `end` of a subgraph of a flowchart is left out. Where the formatter
+keeps the character, or prints a line break in its place, this reason does not
+give the form.
+
+[test: venn: nbsp-title-separator] [test: U+2028 after the `end` of a subgraph]
+[test: U+00A0 in the indentation] [test: kanban: lex-nbsp-whitespace-first]
 
 ### Forms decided under rule 4
 
