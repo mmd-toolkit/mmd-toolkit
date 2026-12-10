@@ -994,8 +994,11 @@ stateDiagram-v2
 `accTitle  :  t` は `accTitle: t` になります。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 図に 1 つのタイトルか説明を与える行なので、
 `accTitle` と `accDescr` の `:` はキーのコロンです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、前は空白なし、
@@ -1003,6 +1006,8 @@ stateDiagram-v2
 
 [fixture: descriptions-and-labels/acc-text-runs-collapsed]
 [fixture: descriptions-and-labels/acc-block-runs-collapsed]
+[fixture: descriptions-and-labels/acctitle-runs-kept]
+[test: state accTitle runs beside U+2028, U+2029, and U+00A0]
 
 説明の `:` は、状態の id に接し、後に空白を 1 つ置きます。
 `A : waiting` は `A: waiting` になります。

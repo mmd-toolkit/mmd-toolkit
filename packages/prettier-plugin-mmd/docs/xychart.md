@@ -682,14 +682,16 @@ line, and rule 1 gives the same removal at the end of the text of `accTitle` and
 `accDescr`. A run of spaces and tabs inside the text of an `accDescr` is printed
 as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip, which the Db keeps (`accTitle: a  b` has the title `a  b` and is
-printed `accTitle: a  b`). A text written on a later line, a colon written on a
-later line than the keyword, and whitespace before the colon are printed on one
-line: the line breaks are whitespace to the lexer, and the text of the statement
-is the same. An `accTitle:` or `accDescr:` without text, at the end of the text,
-is printed as the keyword and the colon with nothing after them. Prettier
-removes spaces and tabs at the end of a line, so
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The Db keeps the runs of the title too (`accTitle: a  b` has the title `a  b`
+and is printed `accTitle: a  b`). A text written on a later line, a colon
+written on a later line than the keyword, and whitespace before the colon are
+printed on one line: the line breaks are whitespace to the lexer, and the text
+of the statement is the same. An `accTitle:` or `accDescr:` without text, at the
+end of the text, is printed as the keyword and the colon with nothing after
+them. Prettier removes spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no space after
 the colon of an empty final `accTitle:` or `accDescr:`.
 
@@ -702,7 +704,9 @@ accessibility-statements/text-on-the-next-line-joined] [fixture:
 accessibility-statements/colon-on-the-next-line-joined] [fixture:
 accessibility-statements/text-that-looks-like-a-statement] [fixture:
 accessibility-statements/without-text-at-the-end] [fixture:
-accessibility-statements/without-text-and-trailing-whitespace]
+accessibility-statements/without-text-and-trailing-whitespace] [fixture:
+accessibility-statements/acctitle-runs-kept] [test: xychart accTitle runs beside
+U+2028, U+2029, and U+00A0]
 
 A block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).

@@ -743,11 +743,20 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-kept]
 
-テキストの中の空白とタブの連なりは、空白 1 つで印字します。
+`accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: accessibility-statements/block-inner-runs-collapsed]
 [fixture: accessibility-statements/accessibility-lines-runs-collapsed]
+
+`accTitle` の値の中の空白とタブの連なりは、書かれたまま残します。
+対象にするどの版も、
+ブラウザがツールチップとして表示する title にその連なりを描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: accessibility-statements/acctitle-runs-kept]
+[test: journey accTitle runs beside U+2028, U+2029, and U+00A0]
 
 キーワードとコロンや波括弧の間と、その後のディレクティブはその位置に残し、
 波括弧の隣にディレクティブがある 1 行のブロックは、コロンを先に書く形にします。
@@ -893,8 +902,10 @@ section の下でも後続の構造部分と独立した注釈類行を文より
 行を動かした形を mermaid.js が拒否する所では、
 ほかの規則も配置を書かれたまま残します。
 `accTitle` の値の中の空白とタブの連なりは、書かれたまま残します。
-ブラウザがタイトルをツールチップとして表示し、
-mermaid.js がその連なりを描くからです。
+対象にするどの版も、
+ブラウザがツールチップとして表示する title にその連なりを描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 物理行を結ぶコメント領域は、元の配置を保ちます。
 そのような領域では、mermaid.js は、`accDescr`、U+2028、`%% c`、改行、
 `{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。

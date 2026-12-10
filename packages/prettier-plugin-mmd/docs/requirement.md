@@ -1275,12 +1275,15 @@ The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it; the text has no whitespace at its ends. A run of spaces and tabs inside the
 text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip.
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/title-and-description] [fixture:
-accessibility-statements/inner-runs-collapsed]
+accessibility-statements/inner-runs-collapsed] [fixture:
+accessibility-statements/acctitle-runs-kept] [test: requirement accTitle runs
+beside U+2028, U+2029, and U+00A0]
 
 The text holds `;`, `#`, and `%%` as characters.
 

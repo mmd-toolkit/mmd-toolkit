@@ -1093,10 +1093,12 @@ tf 01 evt Alpha
 Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
 text. The padding between the header and an `accTitle` or an `accDescr` stays as
-written. The padding after the colon of an `accTitle` stays as written, since
-every version that counts draws it in the title that the browser shows as a
-tooltip (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+written. The padding after the colon of an `accTitle` and the runs of spaces and
+tabs inside its text stay as written, since every version that counts draws them
+in the title that the browser shows as a tooltip (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The padding after the colon of an `accDescr`, and at the end of an `accDescr`
 line, stays as written. The padding at the end of an `accTitle` line is part of
 the value: the accessible name differs with and without it in every version that
@@ -1110,6 +1112,9 @@ An empty payload is still a nonempty terminal; the colon form is not converted
 into a description block. LS/PS inside line values remain content.
 
 [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
+
+[fixture: eventmodeling/accessibility-lines/acctitle-runs-kept] [test:
+eventmodeling accTitle runs beside U+2028, U+2029, and U+00A0]
 
 [fixture: eventmodeling/accessibility-lines/accessibility-shared-trim-changes]
 

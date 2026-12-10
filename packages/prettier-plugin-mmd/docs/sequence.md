@@ -1087,11 +1087,16 @@ space, and at its end, where
 `title   My diagram  ` is printed `title My diagram`, and a run of spaces and
 tabs inside the text is printed as one space too. The `accDescr` follows, and
 the `accTitle` stays as written: the browser shows it as a tooltip, and a run of
-spaces in it is part of the `accTitle` in the Db and in the SVG (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+spaces in it is part of the `accTitle` in the Db and, in every version that
+counts, in the SVG (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: title/accessibility-runs-collapsed] [fixture:
 title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
+[fixture: title/acctitle-runs-kept] [test: sequence accTitle runs beside U+2028,
+U+2029, and U+00A0]
 
 A title of spaces and tabs only stays as written. At the end of the text,
 `title` followed by two spaces, a tab, and a space stays, since every version of

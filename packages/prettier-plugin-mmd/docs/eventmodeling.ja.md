@@ -1141,11 +1141,13 @@ tf 01 evt Alpha
 アクセシビリティの行形式は前置空白、キーワードとコロンの間、
 コロン後と末尾の空白、空本文、引用符、波括弧風のテキストを保ちます。
 見出しと `accTitle` や `accDescr` の間の空白は、書かれたまま残します。
-コロンの後の `accTitle` の空白は、書かれたまま残します。
+`accTitle` のコロンの後の空白と、テキストの中で続く空白やタブは、
+書かれたまま残します。
 対象にするどの版も、
 ブラウザがツールチップとして表示する title にその空白を描くからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 `accDescr` のコロンの後と行末の空白も、書かれたまま残します。
 `accTitle` の行末の空白は値の一部です。
@@ -1163,6 +1165,9 @@ tf 01 evt Alpha
 行の値の LS・PS は内容のままです。
 
 [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
+
+[fixture: eventmodeling/accessibility-lines/acctitle-runs-kept]
+[test: eventmodeling accTitle runs beside U+2028, U+2029, and U+00A0]
 
 [fixture: eventmodeling/accessibility-lines/accessibility-shared-trim-changes]
 

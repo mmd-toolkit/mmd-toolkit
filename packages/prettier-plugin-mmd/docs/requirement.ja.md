@@ -1297,12 +1297,17 @@ requirementDiagram
 テキストの両端の空白は落とします。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: accessibility-statements/colon-touches-keyword]
 [fixture: accessibility-statements/title-and-description]
 [fixture: accessibility-statements/inner-runs-collapsed]
+[fixture: accessibility-statements/acctitle-runs-kept]
+[test: requirement accTitle runs beside U+2028, U+2029, and U+00A0]
 
 テキストの中の `;`、`#`、`%%` は文字です。
 

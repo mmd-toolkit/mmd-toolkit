@@ -396,9 +396,8 @@ values end at the colon. This keeps consistent exterior spacing without changing
 interior text or comment attachment, except that a run of spaces and tabs inside
 the value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. An accessibility line gives the diagram one accessible title or
-description, so its colon is a key colon:
+and that of an `accTitle` stays as written. An accessibility line gives the
+diagram one accessible title or description, so its colon is a key colon:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places it against the
 keyword with one space before a nonempty value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes the

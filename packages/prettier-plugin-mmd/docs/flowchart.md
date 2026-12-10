@@ -2101,12 +2101,18 @@ and [usecase](./usecase.md#direction-and-accessibility).
 A run of spaces and tabs inside the value of an `accDescr` is printed as one
 space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip; inline `%%` and `#` remain value text.
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+inline `%%` and `#` remain value text.
 
 [fixture: accessibility-lines/value-runs-collapsed] [fixture:
 accessibility-lines/block-runs-collapsed] [fixture:
-accessibility-lines/inline-percent-hash]
+accessibility-lines/inline-percent-hash] [fixture:
+accessibility-lines/swimlane-title-runs-kept] [fixture:
+accessibility-lines/acctitle-runs-kept] [test: flowchart accTitle runs beside
+U+2028, U+2029, and U+00A0] [test: swimlane accTitle runs beside U+2028, U+2029,
+and U+00A0]
 
 An empty or whitespace-only value keeps the statement form, `accTitle:` or
 `accDescr:`, without a following space, since

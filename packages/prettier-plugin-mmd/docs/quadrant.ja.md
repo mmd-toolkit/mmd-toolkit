@@ -751,8 +751,11 @@ title の中の `;`、`#`、`%%`、引用符、キーワードは、そのテキ
 テキストの前後に空白は置きません。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 Db はどちらの連なりも保持します。
 後ろの行に書かれたテキスト、キーワードより後ろの行に書かれたコロン、
 コロンの前の空白は、1 行にして印字します。
@@ -765,6 +768,8 @@ Db はどちらの連なりも保持します。
 [fixture: titles-and-accessibility-statements/text-on-the-next-line-joined]
 [fixture: titles-and-accessibility-statements/colon-on-the-next-line-joined]
 [fixture: titles-and-accessibility-statements/text-that-looks-like-a-statement]
+[fixture: titles-and-accessibility-statements/acctitle-runs-kept]
+[test: quadrant accTitle runs beside U+2028, U+2029, and U+00A0]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。

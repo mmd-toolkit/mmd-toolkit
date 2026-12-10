@@ -1145,13 +1145,17 @@ sequenceDiagram
 `title   My diagram  ` は `title My diagram` と印字します。
 テキストの中の空白とタブの連なりも、空白 1 つで印字します。
 `accDescr` も同じです。
-`accTitle` はブラウザがツールチップとして表示し、
-その空白の連なりは Db にも SVG にも入るので、書かれたまま残します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+`accTitle` はブラウザがツールチップとして表示し、その空白の連なりは Db にも、
+対象にするどの版の SVG にも入るので、書かれたまま残します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: title/accessibility-runs-collapsed]
 [fixture: title/text-padding-dropped]
-[fixture: title/text-padding-dropped-colon]
+[fixture: title/text-padding-dropped-colon] [fixture: title/acctitle-runs-kept]
+[test: sequence accTitle runs beside U+2028, U+2029, and U+00A0]
 
 半角空白とタブだけのタイトルは、書かれたままにします。
 テキストの終わりで `title` の後に空白 2 つ、タブ、空白 1 つが続く形を残すのは、

@@ -2619,21 +2619,21 @@ there has `accTitle: text`), so it touches the keyword and has one space after
 it. This keeps consistent outer spacing. A run of spaces and tabs inside the
 value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. Never join a next-line statement. mermaid.js reads the next line as a
-statement of its own, so joining it would put that statement into the title or
-the description, and what it declares (a node, a group, a junction, or an edge)
-would disappear. Braces after a colon remain line text. Where a value has text
-and no directive stands before its text or inside it, and no U+2028 or U+2029
-stands inside the text, the directives that end it are printed as follows, by
-what stands before them and after them, except where the exclusions listed
-before item 1 of the [title list](#title) apply. A wide space is one of U+000B,
-U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF.
-Where a U+2028 or U+2029 stands before the directives and a comment follows the
-last one, a line to which none of those exclusions applies is printed as under
-item 6 of the title list, and where item 6 of the title list splits it, none of
-the items below applies to it. The colon touches the keyword, so a gap before it
-is printed as no gap even where the line stays as written:
+and that of an `accTitle` stays as written. Never join a next-line statement.
+mermaid.js reads the next line as a statement of its own, so joining it would
+put that statement into the title or the description, and what it declares (a
+node, a group, a junction, or an edge) would disappear. Braces after a colon
+remain line text. Where a value has text and no directive stands before its text
+or inside it, and no U+2028 or U+2029 stands inside the text, the directives
+that end it are printed as follows, by what stands before them and after them,
+except where the exclusions listed before item 1 of the [title list](#title)
+apply. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A,
+U+202F, U+205F, U+3000, and U+FEFF. Where a U+2028 or U+2029 stands before the
+directives and a comment follows the last one, a line to which none of those
+exclusions applies is printed as under item 6 of the title list, and where item
+6 of the title list splits it, none of the items below applies to it. The colon
+touches the keyword, so a gap before it is printed as no gap even where the line
+stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
   stands in the text before them or inside one of them, no directive holds a

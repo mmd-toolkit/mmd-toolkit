@@ -2358,14 +2358,14 @@ ends at the colon without line-end whitespace. Under
 of a key's colon and a line end. Print a run of spaces and tabs inside the value
 of an `accDescr` as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but not that of an `accTitle`, which the browser shows as a tooltip, and retain
-brace-looking line values and trivia boundaries. The common converter permits
-these equivalent outer gaps. An `accDescr` run of spaces and tabs becomes one
-space. Braces after `accDescr:` stay as description characters because reading
-them as block delimiters changes the accessible text. Never borrow text from the
-next line. Where only directives follow the text of an `accTitle:` or
-`accDescr:` line, they are printed as after the text of a title, unless a
-directive of the line holds a line break, a `;`, a U+2028, or a U+2029 (see
+but not that of an `accTitle`, and retain brace-looking line values and trivia
+boundaries. The common converter permits these equivalent outer gaps. An
+`accDescr` run of spaces and tabs becomes one space. Braces after `accDescr:`
+stay as description characters because reading them as block delimiters changes
+the accessible text. Never borrow text from the next line. Where only directives
+follow the text of an `accTitle:` or `accDescr:` line, they are printed as after
+the text of a title, unless a directive of the line holds a line break, a `;`, a
+U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):

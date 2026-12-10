@@ -919,14 +919,17 @@ The `:` after `accTitle` and `accDescr` touches the keyword and has one space
 after it: `accTitle  :  t` becomes `accTitle: t`, and a run of spaces and tabs
 in the text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. An accessibility line gives the diagram its one title or description,
-so its colon is a key colon.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that colon no
-preceding whitespace and one following space.
+while that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+An accessibility line gives the diagram its one title or description, so its
+colon is a key colon. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives that colon no preceding whitespace and one following space.
 
 [fixture: descriptions-and-labels/acc-text-runs-collapsed] [fixture:
-descriptions-and-labels/acc-block-runs-collapsed]
+descriptions-and-labels/acc-block-runs-collapsed] [fixture:
+descriptions-and-labels/acctitle-runs-kept] [test: state accTitle runs beside
+U+2028, U+2029, and U+00A0]
 
 The `:` of a description touches the id of its state and has one space after it:
 `A : waiting` becomes `A: waiting`. The whitespace before it is the one that the

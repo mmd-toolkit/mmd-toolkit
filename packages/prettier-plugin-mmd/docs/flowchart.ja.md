@@ -2197,13 +2197,20 @@ flowchartの通常のアクセシビリティ行に固有の理由はないの�
 
 `accDescr` の値の中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-ブラウザーが `accTitle` をツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 インラインの`%%`と`#`は値の文字として保ちます。
 
 [fixture: accessibility-lines/value-runs-collapsed]
 [fixture: accessibility-lines/block-runs-collapsed]
 [fixture: accessibility-lines/inline-percent-hash]
+[fixture: accessibility-lines/swimlane-title-runs-kept]
+[fixture: accessibility-lines/acctitle-runs-kept]
+[test: flowchart accTitle runs beside U+2028, U+2029, and U+00A0]
+[test: swimlane accTitle runs beside U+2028, U+2029, and U+00A0]
 
 値が空または空白だけでも文の形を保ち、`accTitle:`または`accDescr:`とし、
 後ろに空白を足しません。

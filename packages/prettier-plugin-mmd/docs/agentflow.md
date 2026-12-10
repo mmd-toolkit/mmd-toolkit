@@ -1832,12 +1832,14 @@ class, usecase and both graph types share `accTitle: value` and
 trimmed value, and inline `%%` and `#` remain value text. A run of spaces and
 tabs inside the value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip.
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: accessibility/tight-colon] [fixture: accessibility/spaced-colon]
 [fixture: accessibility/value-runs-collapsed] [fixture:
-accessibility/inline-percent-hash]
+accessibility/inline-percent-hash] [fixture: accessibility/acctitle-runs-kept]
+[test: agentflow accTitle runs beside U+2028, U+2029, and U+00A0]
 
 Empty and whitespace-only values keep `accTitle:` or `accDescr:` without a
 following space. A space after an empty `accTitle:` or `accDescr:` would stand

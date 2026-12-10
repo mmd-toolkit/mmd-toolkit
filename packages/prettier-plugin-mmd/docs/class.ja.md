@@ -928,11 +928,15 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: labels/accessibility-text-runs-collapsed]
-[fixture: labels/acc-block-runs-collapsed]
+[fixture: labels/acc-block-runs-collapsed] [fixture: labels/acctitle-runs-kept]
+[test: class accTitle runs beside U+2028, U+2029, and U+00A0]
 
 クラスや namespace の角括弧の間の文字列は、括弧との間に何も置きません。
 名前と `[` の間にも何も置きません。

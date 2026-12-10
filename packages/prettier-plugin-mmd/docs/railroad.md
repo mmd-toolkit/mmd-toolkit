@@ -1208,11 +1208,11 @@ value. Empty values end at the colon. Trim only exterior value whitespace,
 retaining internal text and brace-looking line values, except that a run of
 spaces and tabs inside the value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. Keep next-line values separate: `accTitle:`, a line break, and
-`r=terminal("x");` joined as `accTitle: r=terminal("x");` make the rule `r` the
-text of the title, and so it is for `accDescr`: the Db of the pinned version
-changes, and so does the figure in every version that counts (see
+and that of an `accTitle` stays as written. Keep next-line values separate:
+`accTitle:`, a line break, and `r=terminal("x");` joined as
+`accTitle: r=terminal("x");` make the rule `r` the text of the title, and so it
+is for `accDescr`: the Db of the pinned version changes, and so does the figure
+in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where only directives follow the text of the value, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
