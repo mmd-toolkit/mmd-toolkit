@@ -1514,6 +1514,8 @@ mermaid.js は、名前を `(` の前まで、空白も含めて読み、
 [fixture: whitespace-between-tokens/callback-name-arguments-forms-kept]
 [fixture: whitespace-between-tokens/callback-name-middle-run-kept]
 [fixture: whitespace-between-tokens/swimlane-callback-name-kept]
+[fixture: whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。
@@ -1543,6 +1545,8 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 [fixture: whitespace-between-tokens/swimlane-callback-arguments-spaced]
 [fixture: whitespace-between-tokens/callback-argument-runs-kept]
 [fixture: whitespace-between-tokens/swimlane-callback-argument-runs-kept]
+[fixture: whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。
@@ -2669,9 +2673,11 @@ flowchart でも swimlane 図でも同じです（詳しくは
 [fixture: data-blocks/label-leading-run-kept]
 [fixture: data-blocks/label-middle-run-kept]
 [fixture: data-blocks/label-trailing-run-kept]
+[fixture: data-blocks/label-tabs-kept]
 [fixture: data-blocks/label-leading-run-kept-swimlane]
 [fixture: data-blocks/label-middle-run-kept-swimlane]
 [fixture: data-blocks/label-trailing-run-kept-swimlane]
+[fixture: data-blocks/label-tabs-kept-swimlane]
 
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 `A@{shape: circle}` も `A@{   shape: circle   }` も `A@{ shape: circle }`

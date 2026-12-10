@@ -659,7 +659,8 @@ two spaces, and `b`, where `click A call f(a b)` gives it one space between them
 
 [fixture: whitespace-between-tokens/callback-arguments-spaced] [fixture:
 whitespace-between-tokens/callback-argument-runs-kept] [fixture:
-whitespace-between-tokens/callback-name-middle-run-kept]
+whitespace-between-tokens/callback-name-middle-run-kept] [fixture:
+whitespace-between-tokens/callback-name-and-argument-tabs-kept]
 
 The string of a `callback` statement names the function that a click calls, and
 its whitespace stays as written, at its ends and inside it:
@@ -670,7 +671,8 @@ and the same holds for two spaces at the start or at the end of the string (see
 
 [fixture: whitespace-between-tokens/callback-string-leading-run-kept] [fixture:
 whitespace-between-tokens/callback-string-middle-run-kept] [fixture:
-whitespace-between-tokens/callback-string-trailing-run-kept]
+whitespace-between-tokens/callback-string-trailing-run-kept] [fixture:
+whitespace-between-tokens/callback-string-tab-and-directive-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click A call f(style:x,#b;c)` stays as written,

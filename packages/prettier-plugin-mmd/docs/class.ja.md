@@ -728,6 +728,7 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 [fixture: whitespace-between-tokens/callback-arguments-spaced]
 [fixture: whitespace-between-tokens/callback-argument-runs-kept]
 [fixture: whitespace-between-tokens/callback-name-middle-run-kept]
+[fixture: whitespace-between-tokens/callback-name-and-argument-tabs-kept]
 
 `callback` 文の文字列は、クリックで呼ぶ関数の名前で、その中の空白は、
 両端も内側も書かれたまま残します。
@@ -741,6 +742,7 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 [fixture: whitespace-between-tokens/callback-string-leading-run-kept]
 [fixture: whitespace-between-tokens/callback-string-middle-run-kept]
 [fixture: whitespace-between-tokens/callback-string-trailing-run-kept]
+[fixture: whitespace-between-tokens/callback-string-tab-and-directive-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。

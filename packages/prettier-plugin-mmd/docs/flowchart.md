@@ -1451,7 +1451,9 @@ two spaces, where `click A call fn()` calls `fn`, and
 
 [fixture: whitespace-between-tokens/callback-name-arguments-forms-kept]
 [fixture: whitespace-between-tokens/callback-name-middle-run-kept] [fixture:
-whitespace-between-tokens/swimlane-callback-name-kept]
+whitespace-between-tokens/swimlane-callback-name-kept] [fixture:
+whitespace-between-tokens/callback-name-and-argument-tabs-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 The arguments have no whitespace at their ends or before a `,`, and one space
 after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
@@ -1478,7 +1480,9 @@ tabs.
 [fixture: whitespace-between-tokens/callback-arguments-spaced] [fixture:
 whitespace-between-tokens/swimlane-callback-arguments-spaced] [fixture:
 whitespace-between-tokens/callback-argument-runs-kept] [fixture:
-whitespace-between-tokens/swimlane-callback-argument-runs-kept]
+whitespace-between-tokens/swimlane-callback-argument-runs-kept] [fixture:
+whitespace-between-tokens/callback-name-and-argument-tabs-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click A call f(style:x,#b;c)` stays as written,
@@ -2545,10 +2549,11 @@ and in a swimlane diagram alike (see
 
 [fixture: data-blocks/label-leading-run-kept] [fixture:
 data-blocks/label-middle-run-kept] [fixture:
-data-blocks/label-trailing-run-kept] [fixture:
-data-blocks/label-leading-run-kept-swimlane] [fixture:
+data-blocks/label-trailing-run-kept] [fixture: data-blocks/label-tabs-kept]
+[fixture: data-blocks/label-leading-run-kept-swimlane] [fixture:
 data-blocks/label-middle-run-kept-swimlane] [fixture:
-data-blocks/label-trailing-run-kept-swimlane]
+data-blocks/label-trailing-run-kept-swimlane] [fixture:
+data-blocks/label-tabs-kept-swimlane]
 
 A block on one line is printed with one space inside each end:
 `A@{shape: circle}` and `A@{   shape: circle   }` become `A@{ shape: circle }`.

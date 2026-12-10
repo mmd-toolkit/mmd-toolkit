@@ -7155,7 +7155,13 @@ flowchart/whitespace-between-tokens/callback-argument-runs-kept] [fixture:
 flowchart/whitespace-between-tokens/swimlane-callback-argument-runs-kept]
 [fixture: agentflow/click-statements/callback-argument-runs-kept] [fixture:
 class/whitespace-between-tokens/callback-argument-runs-kept] [fixture:
-gantt/click-statements/call-argument-runs-kept]
+gantt/click-statements/call-argument-runs-kept] [fixture:
+flowchart/whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+[fixture:
+flowchart/whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
+[fixture: agentflow/click-statements/callback-name-and-argument-tabs-kept]
+[fixture: class/whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+[fixture: gantt/click-statements/call-name-and-argument-tabs-kept]
 
 The line rule of mermaid.js (see [Lines that hold a `;`](#lines-that-hold-a-))
 reads the line of a call. Where the line holds `style` or `classDef`, later a

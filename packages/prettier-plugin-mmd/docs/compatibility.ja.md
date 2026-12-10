@@ -7088,6 +7088,11 @@ flowchart、swimlane、agentflow、class、Gantt の図の `click` の呼び出�
 [fixture: agentflow/click-statements/callback-argument-runs-kept]
 [fixture: class/whitespace-between-tokens/callback-argument-runs-kept]
 [fixture: gantt/click-statements/call-argument-runs-kept]
+[fixture: flowchart/whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+[fixture: flowchart/whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
+[fixture: agentflow/click-statements/callback-name-and-argument-tabs-kept]
+[fixture: class/whitespace-between-tokens/callback-name-and-argument-tabs-kept]
+[fixture: gantt/click-statements/call-name-and-argument-tabs-kept]
 
 mermaid.js の行の規則（[`;` を含む行](#-を含む行)を参照）は、
 呼び出しの行を読みます。

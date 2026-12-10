@@ -1294,6 +1294,7 @@ agentflow の後の振り分けや別名解決を根拠に YAML を書き換え�
 [fixture: metadata-blocks/label-leading-run-kept]
 [fixture: metadata-blocks/label-middle-run-kept]
 [fixture: metadata-blocks/label-trailing-run-kept]
+[fixture: metadata-blocks/label-tabs-kept]
 
 リテラルブロック、折り畳みブロック、
 行をまたいで書いた文字列の `label` の行末の空白も、
@@ -2852,6 +2853,7 @@ click 文の `href` は、`click A call ()href click "/u"` のように、
 
 [fixture: click-statements/callback-arguments-spaced]
 [fixture: click-statements/callback-argument-runs-kept]
+[fixture: click-statements/callback-name-and-argument-tabs-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。
@@ -2884,6 +2886,7 @@ Prettier が JavaScript の `f ()` を `f();` と印字するように空白を�
 
 [fixture: click-statements/callback-blank-parentheses-touch]
 [fixture: click-statements/callback-name-middle-run-kept]
+[fixture: click-statements/callback-name-and-argument-tabs-kept]
 [test: agentflow: U+2028 between the parentheses of a blank callback]
 [test: agentflow: U+2029 between the parentheses of a blank callback]
 

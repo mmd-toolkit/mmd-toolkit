@@ -1265,10 +1265,12 @@ two spaces, and `b`, where `click A call f(a b)` gives it one space between them
 
 [fixture: click-statements/call-name-kept-arguments-spaced] [fixture:
 click-statements/call-name-middle-run-kept] [fixture:
+click-statements/call-name-and-argument-tabs-kept] [fixture:
 click-statements/call-name-runs-around-directive-kept] [fixture:
 click-statements/call-name-run-before-directive-and-parenthesis-kept] [fixture:
 click-statements/call-arguments-spaced] [fixture:
-click-statements/call-argument-runs-kept]
+click-statements/call-argument-runs-kept] [fixture:
+click-statements/call-name-and-argument-tabs-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click t1 call f(style:x,#b;c)` stays as written,

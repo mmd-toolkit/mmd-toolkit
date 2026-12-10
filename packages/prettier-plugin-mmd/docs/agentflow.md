@@ -1211,7 +1211,8 @@ with one space between its words and none at its ends (see
 
 [fixture: metadata-blocks/label-leading-run-kept] [fixture:
 metadata-blocks/label-middle-run-kept] [fixture:
-metadata-blocks/label-trailing-run-kept]
+metadata-blocks/label-trailing-run-kept] [fixture:
+metadata-blocks/label-tabs-kept]
 
 The whitespace at the end of a line of a `label` that is a literal block, a
 folded block, or a string written over several lines stays as written too, as in
@@ -2680,7 +2681,8 @@ run of whitespace inside an argument without quotes stays for the same reason:
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: click-statements/callback-arguments-spaced] [fixture:
-click-statements/callback-argument-runs-kept]
+click-statements/callback-argument-runs-kept] [fixture:
+click-statements/callback-name-and-argument-tabs-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click A call f(style:x,#b;c)` stays as written,
@@ -2706,9 +2708,10 @@ A run of whitespace inside the name stays for the same reason:
 the `)` stays written, since one more whitespace character there can reject.
 
 [fixture: click-statements/callback-blank-parentheses-touch] [fixture:
-click-statements/callback-name-middle-run-kept] [test: agentflow: U+2028 between
-the parentheses of a blank callback] [test: agentflow: U+2029 between the
-parentheses of a blank callback]
+click-statements/callback-name-middle-run-kept] [fixture:
+click-statements/callback-name-and-argument-tabs-kept] [test: agentflow: U+2028
+between the parentheses of a blank callback] [test: agentflow: U+2029 between
+the parentheses of a blank callback]
 
 A statement whose line breaks are all inside a string or between the parentheses
 of a call with arguments has its first click-keyword gap normalized like one on

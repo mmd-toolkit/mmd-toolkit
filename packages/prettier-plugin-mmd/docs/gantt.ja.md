@@ -1320,10 +1320,12 @@ Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置き�
 
 [fixture: click-statements/call-name-kept-arguments-spaced]
 [fixture: click-statements/call-name-middle-run-kept]
+[fixture: click-statements/call-name-and-argument-tabs-kept]
 [fixture: click-statements/call-name-runs-around-directive-kept]
 [fixture: click-statements/call-name-run-before-directive-and-parenthesis-kept]
 [fixture: click-statements/call-arguments-spaced]
 [fixture: click-statements/call-argument-runs-kept]
+[fixture: click-statements/call-name-and-argument-tabs-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。
