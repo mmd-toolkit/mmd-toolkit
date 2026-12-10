@@ -125,21 +125,59 @@ function endOfStyleRegion(
   if (character === "\\") return endOfEscape(source, position, end)
   if (character === '"' || character === "'")
     return endOfQuoted(source, position, end)
-  const commentStart = endOfStyleMark(source, position, end, "/*")
-  if (commentStart !== undefined) {
-    for (let index = commentStart; index < end; index++) {
-      index = skipRemoved(source, index)
-      const close = endOfStyleMark(source, index, end, "*/")
-      if (close !== undefined) return close
-    }
-    return end
-  }
+  const commentEnd = endOfComment(source, position, end)
+  if (commentEnd !== undefined) return commentEnd
   const urlStart = endOfStyleMark(source, position, end, "url(")
   return urlStart === undefined ? undefined : endOfUrl(source, urlStart, end)
 }
 
+/**
+ * The offset after the comment (`/*` up to `*\/`, read without directives) that
+ * starts at `position`, the end of the text where it is not closed, or
+ * undefined where no comment starts here.
+ */
+function endOfComment(
+  source: Source,
+  position: number,
+  end: number,
+): number | undefined {
+  const commentStart = endOfStyleMark(source, position, end, "/*")
+  if (commentStart === undefined) return undefined
+  for (let index = commentStart; index < end; index++) {
+    index = skipRemoved(source, index)
+    const close = endOfStyleMark(source, index, end, "*/")
+    if (close !== undefined) return close
+  }
+  return end
+}
+
+/**
+ * The offset of the first `:` of the style at `[start, end)` that is read, and
+ * is no part of an escape or of a comment, or -1 where there is none. CSS reads
+ * the character after a backslash as part of a name or a value, so the `:` of
+ * `--c\:d` is part of a name and the `:` after `\\` is not, and a `:` in a
+ * comment is no colon between a property and its value. A comment that is not
+ * closed runs to the end of the text.
+ */
+export function findStyleColon(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  let position = start
+  while (position < end) {
+    const read = skipRemoved(source, position)
+    if (read !== position) position = read
+    else if (source.text[position] === ":") return position
+    else if (source.text[position] === "\\")
+      position = endOfEscape(source, position, end)
+    else position = endOfComment(source, position, end) ?? position + 1
+  }
+  return -1
+}
+
 /** Whether a character is a hexadecimal digit. */
-function isHexDigit(character: string | undefined): boolean {
+export function isHexDigit(character: string | undefined): boolean {
   return character !== undefined && "0123456789abcdefABCDEF".includes(character)
 }
 

@@ -532,10 +532,10 @@ and no spaces or tabs at the end of a line (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 mermaid.js splits it at the commas that no backslash escapes, and takes the
 whitespace around the name and the value of each style away before it draws; CSS
-reads a run of whitespace as one. A style has no whitespace before its first `:`
-and one space after it where the value is not empty, a `,` has none before it
-and one space after it, a run of spaces and tabs between two words of a style is
-one space, and the style has no whitespace at its end.
+reads a run of whitespace as one. A style has no whitespace before the colon of
+its key and one space after it where the value is not empty, a `,` has none
+before it and one space after it, a run of spaces and tabs between two words of
+a style is one space, and the style has no whitespace at its end.
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these spaces
 for spaces and tabs, and no spaces or tabs at the end of a value before the `,`
 or the end of the line. The Db keeps the whitespace in each style, so it
@@ -545,6 +545,31 @@ changes, but the figure is the same (see
 [fixture: treemap/styles/spaced] [fixture: treemap/styles/trailing] [fixture:
 treemap/styles/trailing-before-semicolon] [fixture:
 treemap/styles/escaped-comma-spaced]
+
+The colon of a key in a style is the first `:` that no backslash escapes and no
+comment holds: CSS reads `\:` as a character of a name, and the text of a
+comment is no part of a declaration (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+`classDef zz fill\:red:blue` is printed `classDef zz fill\:red: blue`,
+`classDef treemapNode --c\:d:red,fill:var(--c\:d)` is printed
+`classDef treemapNode --c\:d: red, fill: var(--c\:d)`, and
+`classDef treemapNode /*a:b*/fill:red` is printed
+`classDef treemapNode /*a:b*/fill: red`. Every leaf has the class `treemapNode`,
+so a `classDef` of it reaches every leaf.
+
+[fixture: treemap/styles/class-def-colon-escaped-kept] [fixture:
+treemap/styles/class-def-treemap-node-colon-escaped-kept] [fixture:
+treemap/styles/class-def-colon-in-comment-kept]
+
+The first whitespace after the digits of a hexadecimal escape before the `:`
+stays as well, and the whitespace after it goes:
+`classDef treemapNode fil\6c   :red` is printed
+`classDef treemapNode fil\6c : red`. CSS reads that whitespace as part of the
+escape, so it is no gap before the colon, and some of the versions that count
+draw a `classDef` without it differently (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: treemap/styles/class-def-colon-hex-escape-space-kept]
 
 A form feed at the end of the styles is dropped like a space or a tab, also
 without a `;` after it, except where a character that CSS does not read as
@@ -1176,18 +1201,21 @@ title Topic words
 
 Use the shared `accTitle: value` and `accDescr: value` layout: colon touching
 the keyword, one space before a trimmed nonempty value, and no space after an
-empty colon. Keep internal text; braces after a colon remain line text.
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
-equivalent outer gaps for spaces and tabs: those of the colon of a key, and none
-at the end of a line. Trivia retains boundaries and no next-line value is
-joined. An accessibility value ends at a line terminator or at the first `%%`,
-so a statement on the next line is not part of it: mermaid.js reads `accTitle:`
-followed by a leaf line as an empty title and a separate leaf. Joining the leaf
-to the value changes the accessible text, so the line boundary stays. Where only
-directives follow the text of the value, they are printed with one space before
-each that has spaces or tabs before it, and the spaces and tabs after the last
-one are left out, unless a directive of the line holds a line break, a `;`, a
-U+2028, or a U+2029 (see
+empty colon. Keep internal text, except that a run of spaces and tabs inside an
+`accDescr:` value is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+while the runs inside an `accTitle:` value stay as written; braces after a colon
+remain line text. [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives these equivalent outer gaps for spaces and tabs: those of the colon of a
+key, and none at the end of a line. Trivia retains boundaries and no next-line
+value is joined. An accessibility value ends at a line terminator or at the
+first `%%`, so a statement on the next line is not part of it: mermaid.js reads
+`accTitle:` followed by a leaf line as an empty title and a separate leaf.
+Joining the leaf to the value changes the accessible text, so the line boundary
+stays. Where only directives follow the text of the value, they are printed with
+one space before each that has spaces or tabs before it, and the spaces and tabs
+after the last one are left out, unless a directive of the line holds a line
+break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
