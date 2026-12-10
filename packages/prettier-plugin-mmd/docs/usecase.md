@@ -1187,6 +1187,7 @@ becoming accessibility value text.
 direction-and-accessibility/description-next-direction-separate] [fixture:
 direction-and-accessibility/a11y-trimmed] [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept] [fixture:
+direction-and-accessibility/accessibility-lines-runs-collapsed] [fixture:
 direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 
 In description blocks, align body lines one step inside the statement, including

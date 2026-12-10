@@ -1295,6 +1295,7 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 [fixture: direction-and-accessibility/a11y-trimmed]
 [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept]
+[fixture: direction-and-accessibility/accessibility-lines-runs-collapsed]
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 
 説明ブロックは、本文行を文より 1 段深くします。
