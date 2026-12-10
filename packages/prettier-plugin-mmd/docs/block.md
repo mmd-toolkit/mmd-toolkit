@@ -559,8 +559,81 @@ shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
 written with the line breaks inside it; a run of spaces and tabs inside it is
-printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+printed as one space, except where the settings of the diagram
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+or its frontmatter or directives declare `white-space`, and in the label of a
+shape that a `classDef` or a `style` that names the property reaches
+(`classDef k white\-space:pre` and `class A k`, or `style A white-space:pre`).
+With `flowchart.htmlLabels: false`, some of the versions of mermaid.js that
+count draw the runs between the words, so collapsing them changes the drawing.
+
+[fixture: shapes/label-runs-collapsed] [fixture:
+shapes/html-labels-directive-runs-kept] [fixture:
+shapes/html-labels-frontmatter-runs-kept] [fixture:
+shapes/html-labels-long-label-runs-kept] [fixture:
+shapes/html-labels-composite-label-runs-kept] [fixture:
+shapes/html-labels-initialize-runs-kept] [fixture:
+shapes/html-labels-comment-runs-collapsed] [fixture:
+shapes/escaped-html-labels-directive-runs-kept] [fixture:
+shapes/escaped-html-labels-frontmatter-runs-kept] [fixture:
+shapes/uppercase-html-labels-runs-collapsed] [fixture:
+shapes/html-labels-zero-runs-kept] [fixture:
+shapes/html-labels-string-false-runs-kept] [fixture:
+shapes/html-labels-string-null-runs-kept] [fixture:
+shapes/html-labels-string-zero-runs-kept] [fixture:
+shapes/html-labels-spaced-uppercase-false-runs-kept] [fixture:
+shapes/html-labels-true-runs-collapsed] [fixture:
+shapes/html-labels-other-string-runs-collapsed] [fixture:
+shapes/html-labels-top-level-false-runs-collapsed] [fixture:
+shapes/html-labels-block-key-false-runs-collapsed] [fixture:
+shapes/quote-only-escape-runs-collapsed] [fixture:
+shapes/label-backslash-runs-collapsed] [fixture:
+shapes/escaped-classdef-runs-kept] [fixture:
+shapes/escaped-other-shape-classdef-runs-collapsed] [fixture:
+shapes/escaped-unused-classdef-runs-collapsed] [fixture:
+shapes/escaped-composite-classdef-runs-collapsed] [fixture:
+shapes/white-space-classdef-runs-kept] [fixture:
+shapes/white-space-default-classdef-runs-kept] [fixture:
+shapes/white-space-second-style-classdef-runs-kept] [fixture:
+shapes/white-space-uppercase-classdef-runs-kept] [fixture:
+shapes/white-space-collapse-classdef-runs-kept] [fixture:
+shapes/white-space-split-by-directive-classdef-runs-kept] [fixture:
+shapes/white-space-split-by-ignored-semicolon-classdef-runs-kept] [fixture:
+shapes/white-space-semicolon-second-classdef-runs-collapsed] [fixture:
+shapes/white-space-comment-in-name-classdef-runs-kept] [fixture:
+shapes/white-space-value-classdef-runs-collapsed] [fixture:
+shapes/white-space-longer-property-classdef-runs-collapsed] [fixture:
+shapes/white-space-style-runs-kept] [fixture:
+shapes/white-space-second-style-runs-kept] [fixture:
+shapes/white-space-space-before-colon-style-runs-kept] [fixture:
+shapes/white-space-split-by-directive-style-runs-kept] [fixture:
+shapes/white-space-style-in-composite-runs-kept] [fixture:
+shapes/white-space-classdef-in-composite-runs-kept] [fixture:
+shapes/white-space-style-other-shape-runs-collapsed] [fixture:
+shapes/white-space-style-composite-runs-collapsed] [fixture:
+shapes/white-space-uppercase-style-runs-collapsed] [fixture:
+shapes/white-space-collapse-style-runs-collapsed] [fixture:
+shapes/white-space-semicolon-second-style-runs-collapsed] [fixture:
+shapes/white-space-normal-classdef-runs-kept] [fixture:
+shapes/white-space-normal-style-runs-kept] [fixture:
+shapes/white-space-class-two-words-runs-kept] [fixture:
+shapes/white-space-class-id-after-space-runs-collapsed] [fixture:
+shapes/white-space-class-id-before-comma-runs-kept] [fixture:
+shapes/white-space-class-ids-comma-runs-kept] [fixture:
+shapes/white-space-redefined-classdef-runs-kept] [fixture:
+shapes/white-space-class-before-classdef-runs-kept] [fixture:
+shapes/white-space-class-case-runs-collapsed]
+
+A run at an end of the label stays as written in a diagram whose frontmatter or
+directives declare `white-space` and in the label that a `classDef` or a `style`
+reaches. Otherwise it is printed as one space: none of the versions that count
+draws the run there.
+
+[fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
+shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]
+[fixture: shapes/escaped-classdef-runs-kept] [fixture:
+shapes/escaped-style-runs-collapsed]
+
 A line break inside the quotes is a character of the label, not whitespace
 between words: a label with a line break between `a` and `b` is another label in
 the Db than `a b`, and the pinned version draws the first on two lines and the

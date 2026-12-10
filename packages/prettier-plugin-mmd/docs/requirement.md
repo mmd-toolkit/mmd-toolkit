@@ -241,26 +241,39 @@ fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
 
 The field colon is a key colon, and Prettier removes trailing spaces and tabs;
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes the
-spaces and tabs outside an unquoted value. Internal runs of spaces and tabs
-inside quoted and unquoted single-line values are printed as one space, subject
-to the exclusions in
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
+spaces and tabs outside an unquoted value. Quoted and unquoted field values keep
+their runs of spaces and tabs, those at the ends of a value in quotes too: some
+of the versions of mermaid.js that count draw them when a long text wraps, and
+the formatter does not know the width at which it wraps (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
-[fixture: fields/value-outer-whitespace-dropped] [fixture:
-fields/value-inner-runs-collapsed] [fixture:
-fields/string-values-runs-collapsed]
+[fixture: fields/long-text-runs-kept] [fixture:
+fields/string-value-end-runs-kept] [fixture: fields/string-value-end-tabs-kept]
+[fixture: fields/long-element-type-runs-kept] [fixture:
+fields/value-outer-whitespace-dropped] [fixture: fields/value-inner-runs-kept]
+[fixture: fields/string-values-runs-kept]
 
 The value of an `id`, a `text`, a `type`, and a `docRef` in quotes is printed
 without them where it is words of letters, digits, and `_` with spaces between
 them and its first word is not a keyword of the diagram: `text: "the test text"`
-is printed `text: the test text`, and `text: "risk high"` stays in quotes. A
-value is judged as it is printed, so `text: "a b"` with a tab between the
-letters is printed `text: a b`, unless the diagram holds `white-space`, which
-keeps the runs of the value and so the quotes.
+is printed `text: the test text`, and `text: "risk high"` stays in quotes. A run
+of spaces between the words counts as one space here and stays as written, since
+the versions of mermaid.js that count draw the value the same with and without
+quotes whatever its runs are: `type: "a  b"` is printed `type: a  b`. A value
+with a tab between its words keeps its quotes, and the tab: no pair of marks
+stands round the value, so without the quotes the tab would look like a gap
+between two words ([rule 3](./printed-form.md#3-a-spelling)). So `text: "a b"`,
+with a tab between the letters, stays as written, in a diagram whose frontmatter
+or directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+too. A `style` or a `classDef` that names the property reaches no value, so it
+changes nothing there.
 
 [fixture: fields/plain-values-without-quotes] [fixture:
-fields/string-values-tabs-collapsed] [fixture:
-fields/string-values-tabs-kept-with-white-space]
+fields/string-values-tabs-kept] [fixture:
+fields/string-values-tabs-kept-with-white-space] [fixture:
+fields/string-value-tabs-escaped-white-space-kept] [fixture:
+fields/string-values-tabs-white-space-style-quotes-kept]
 
 A `#`, a `%`, and a `;` inside an unquoted value are characters of the value,
 not the start of a comment.
@@ -322,7 +335,7 @@ requirementDiagram
 ```
 
 Input
-([fields/string-values-runs-collapsed-input.mmd](../tests/fixtures/requirement/fields/string-values-runs-collapsed-input.mmd)):
+([fields/string-values-runs-kept-input.mmd](../tests/fixtures/requirement/fields/string-values-runs-kept-input.mmd)):
 
 ```mmd
 requirementDiagram
@@ -337,16 +350,16 @@ docref: "http://x.test/a-b"
 ```
 
 Output
-([fields/string-values-runs-collapsed-output.mmd](../tests/fixtures/requirement/fields/string-values-runs-collapsed-output.mmd)):
+([fields/string-values-runs-kept-output.mmd](../tests/fixtures/requirement/fields/string-values-runs-kept-output.mmd)):
 
 ```mmd
 requirementDiagram
   requirement r {
     id: 1
-    text: " a: b, c "
+    text: " a:  b, c "
   }
   element e {
-    type: a b
+    type: a  b
     docRef: "http://x.test/a-b"
   }
 ```

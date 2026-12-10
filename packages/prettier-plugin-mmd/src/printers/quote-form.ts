@@ -42,11 +42,7 @@ import {
   textRead,
 } from "./source.ts"
 import { c4ArgumentFields, c4NameFields, c4TextFields } from "./text-slots.ts"
-import {
-  collapseLabelRuns,
-  collapseRuns,
-  printsRunsAsOne,
-} from "./text-runs.ts"
+import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
@@ -100,12 +96,25 @@ interface QuoteRule {
    * rejects there, where the text without quotes is read.
    */
   readonly afterTextOnItsLine?: boolean
+  /**
+   * Whether a tab that the printer keeps in the text keeps the quotes: no pair
+   * of marks stands round the text, so without them the tab looks like a gap
+   * between two words, and the quotes show where the text starts and ends
+   * (docs/printed-form.md, 3. A spelling). A field between brackets has no
+   * such option.
+   */
+  readonly keepsQuotesForTab?: boolean
 }
 
 /** The options of a rule, besides its form and its text. */
 type QuoteOptions = Pick<
   QuoteRule,
-  "when" | "joins" | "wrapped" | "standsAlone" | "afterTextOnItsLine"
+  | "when"
+  | "joins"
+  | "wrapped"
+  | "standsAlone"
+  | "afterTextOnItsLine"
+  | "keepsQuotesForTab"
 >
 
 /** A field that the examples write without quotes. */
@@ -1234,7 +1243,7 @@ const quoteRules: Readonly<
   },
   FlowchartShape: { label: bare(labelText) },
   FlowchartSubgraphStatement: {
-    name: bare(headingName, { joins: wordFollows }),
+    name: bare(headingName, { joins: wordFollows, keepsQuotesForTab: true }),
     title: bare(labelText),
   },
   KanbanShape: { label: bare(shapeText, { joins: dashFollows }) },
@@ -1315,6 +1324,7 @@ const quoteRules: Readonly<
   RequirementElementField: {
     value: bare(
       wordWithout(requirementReserved, { spaces: true, digits: true }),
+      { keepsQuotesForTab: true },
     ),
   },
   RequirementElementStatement: {
@@ -1334,6 +1344,7 @@ const quoteRules: Readonly<
   RequirementValueField: {
     value: bare(
       wordWithout(requirementReserved, { spaces: true, digits: true }),
+      { keepsQuotesForTab: true },
     ),
   },
   GitgraphBranchStatement: {
@@ -1674,13 +1685,20 @@ function respell(
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,
   // and the second formatting reads the text that the first one wrote.
-  const printed = rule.text(
-    printsRunsAsOne(source, item.range[0], item.range[1])
-      ? item.type === "ArchitectureLabel"
+  const runs = findRunsForm(source, item.range[0], item.range[1])
+  // A tab that the printer keeps is judged as written, so that it keeps the
+  // quotes where no marks stand round the text.
+  const readsAsWritten =
+    runs === "written" ||
+    (runs === "kept" && rule.keepsQuotesForTab === true && text.includes("\t"))
+  const read = rule.text(
+    readsAsWritten
+      ? text
+      : item.type === "ArchitectureLabel"
         ? collapseLabelRuns(text, false)
-        : collapseRuns(text)
-      : text,
+        : collapseRuns(text),
   )
+  const printed = runs === "kept" && read !== undefined ? text : read
   // What follows is the first character after blanks and removed text,
   // including the terminal whitespace taken by an unclosed directive.
   const textEnd = rule.wrapped === undefined ? stringEnd : end

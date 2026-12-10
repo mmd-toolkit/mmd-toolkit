@@ -460,11 +460,15 @@ sequenceDiagram
 空白とタブの連なりは空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `links` と `properties` の JSON の中の空白は、値の一部なので残します。
-ここでも、`<` を含むテキストや `white-space` を含む図は、書かれたまま残します。
+ここでも、
+`<` を含むテキストやフロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図は、書かれたまま残します。
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/values-of-other-statements-runs-collapsed]
 [fixture: whitespace-between-tokens/html-tag-runs-kept]
+[fixture: whitespace-between-tokens/escaped-theme-css-runs-kept]
 
 `box` のテキストは全体を残します。
 最初の語が色でないとき、mermaid.js はテキスト全体を box の名前にするからです。

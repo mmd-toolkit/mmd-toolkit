@@ -962,13 +962,12 @@ and put one space before a nonempty return type.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
 spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
-A run of spaces and tabs inside a field is printed as one space, and the one
-space after a visibility mark stays, since it is part of the name. Methods with
-trivia, ignored text, physical or Unicode line separators, or a protected
-semicolon line retain their complete source.
+The one space after a visibility mark stays, since it is part of the name.
+Methods with trivia, ignored text, physical or Unicode line separators, or a
+protected semicolon line retain their complete source.
 
 [fixture: member-lines/method-padding] [fixture:
-member-lines/method-values-and-classifiers-runs-collapsed] [fixture:
+member-lines/method-values-and-classifiers-runs-kept] [fixture:
 member-lines/method-trivia-and-semicolon-kept]
 
 The classifier of an attribute touches its text, as in the documentation of
@@ -976,29 +975,44 @@ mermaid.js: `+attr string *` is printed `+attr string*`.
 
 [fixture: member-lines/attribute-classifier-touches]
 
+An attribute line, and the name and the parameters of a method, keep the runs of
+spaces and tabs between their words: some of the versions of mermaid.js that
+count draw the runs when a long text wraps, and the formatter does not know the
+width at which it wraps (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: member-lines/long-attribute-runs-kept] [fixture:
+member-lines/long-method-runs-kept] [fixture: member-lines/name-tabs-kept]
+
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
-their contents as written, apart from the runs of spaces and tabs inside. An
-annotation line in a body keeps its runs of spaces and tabs, unlike an attribute
-line: `<< y  z >>` stays, since every version that counts draws different text
-and geometry for `<<y z>>` (see
+their contents as written, apart from the whitespace after a visibility mark
+(see below).
+
+[fixture: member-lines/colon-annotation-runs-kept]
+
+An annotation line in a body keeps its runs of spaces and tabs too: `<< y  z >>`
+stays, since every version that counts draws different text and geometry for
+`<<y z>>` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Methods preserve their name, parameter and return-type contents, including
-generic spelling and classifier-related tails, apart from the runs. The space
-before the comma in the parameters `a ,  b` stays, since every version of
-mermaid.js that counts draws different parameter text and geometry for `a, b`
+generic spelling, classifier-related tails, and the runs between their words.
+
+[fixture: member-lines/return-type-runs-kept]
+
+The space before the comma in the parameters `a ,  b` stays, since every version
+of mermaid.js that counts draws different parameter text and geometry for `a, b`
 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: member-lines/runs-collapsed] [fixture:
-member-lines/percent-text-runs-collapsed] [fixture:
-member-lines/trailing-whitespace-dropped] [fixture:
+[fixture: member-lines/runs-kept] [fixture: member-lines/percent-text-runs-kept]
+[fixture: member-lines/trailing-whitespace-dropped] [fixture:
 member-lines/directive-inside-kept] [corpus fixture: class/lex-member-percent]
 
 mermaid.js divides each member into its parts by its text, and the whitespace
 after a visibility mark is part of the name: `+ foo()` has the name ` foo`, with
 a space, and `+foo()` the name `foo`.
 
-[fixture: member-lines/runs-collapsed] [corpus fixture:
+[fixture: member-lines/runs-kept] [corpus fixture:
 class/gram-member-visibility-whitespace-body-0184dca2]
 
 A gap after the mark that starts with a tab depends on the kind of member. After
@@ -1010,16 +1024,27 @@ After the mark of a method every version that counts ignores it, so `+\tm()` is
 printed `+m()` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
-as one space whatever follows it: `+ \tint x` is printed `+ int x`.
+as one space whatever follows it: `+ \tint x` is printed `+ int x`. A diagram
+whose settings
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+keeps the whole gap after the mark of an attribute as written, whether it starts
+with a space or a tab: with `flowchart.htmlLabels: false`, 10.9.8 draws its run.
 
-[fixture: member-lines/visibility-tab-kept]
+[fixture: member-lines/visibility-tab-kept] [fixture:
+member-lines/html-labels-mark-run-attribute-kept] [fixture:
+member-lines/html-labels-mixed-mark-gap-kept] [fixture:
+member-lines/html-labels-comment-mark-gap-collapsed] [fixture:
+member-lines/uppercase-html-labels-mark-gap-collapsed] [fixture:
+member-lines/escaped-html-labels-mark-gap-kept] [fixture:
+member-lines/html-labels-string-false-mark-gap-kept] [fixture:
+member-lines/html-labels-top-level-mark-gap-collapsed]
 
 An annotation line, `<< y z >>`, keeps the whitespace around its text in the Db.
 
-[fixture: member-lines/runs-collapsed]
+[fixture: member-lines/runs-kept]
 
 Input
-([member-lines/runs-collapsed-input.mmd](../tests/fixtures/class/member-lines/runs-collapsed-input.mmd)):
+([member-lines/runs-kept-input.mmd](../tests/fixtures/class/member-lines/runs-kept-input.mmd)):
 
 ```mmd
 classDiagram
@@ -1032,13 +1057,13 @@ A :  -  bar()
 ```
 
 Output
-([member-lines/runs-collapsed-output.mmd](../tests/fixtures/class/member-lines/runs-collapsed-output.mmd)):
+([member-lines/runs-kept-output.mmd](../tests/fixtures/class/member-lines/runs-kept-output.mmd)):
 
 ```mmd
 classDiagram
   class A {
-    + spaced name
-    +foo(a , b) int$
+    + spaced  name
+    +foo(a ,  b) int$
     << y  z >>
   }
   A : - bar()
@@ -1113,6 +1138,11 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 [fixture: comments/kept] [fixture: comments/whitespace-run-before-collapsed]
 [fixture: comments/after-header-touching-kept] [fixture:
 comments/after-last-statement-without-line-break]
+
+A `%%` inside an attribute line is member text, so the spaces and tabs before it
+keep their runs under [Member lines](#member-lines).
+
+[fixture: comments/mark-run-one-space]
 
 Input
 ([comments/kept-input.mmd](../tests/fixtures/class/comments/kept-input.mmd)):

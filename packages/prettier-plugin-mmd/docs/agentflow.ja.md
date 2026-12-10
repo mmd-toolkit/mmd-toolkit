@@ -181,16 +181,55 @@ flow のタイトルの中の空白とタブの連なりは、空白 1 つにし
 ただし、Markdown 文字列、データブロックがある flow（`F@{ view: "collapsed" }`。
 文字列で名前を書く flow の id は、引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
-`flow "F"` と `flow " F "` の id は `F`）、`swimlane` を書く図では、
+`flow "F"` と `flow " F "` の id は `F`）、
+レーンを描く図（設定が小文字の `layout: swimlane` を、
+設定の最上位か `agentflow` の下に与える図）では、
 mermaid.js がタイトルを折り返すので、書かれたまま残します。
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図も、すべてのタイトルを書かれたまま残します。
+`white-space` か `white-space-collapse` を名指す `classDef` か `style` が、
+クラスか id で届く flow のタイトルも、書かれたまま残します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+2 語で名前を書く flow（`flow "F" G[…]`）の id は `F G` で、
+`F` や `G` に書いたデータブロックはどの flow にも届かないので、
+タイトルは空白 1 つで印字します。
 
 [fixture: containers/flow-title-runs-collapsed]
 [fixture: containers/flow-title-collapsed-runs-kept]
 [fixture: containers/flow-quoted-name-title-collapsed-runs-kept]
 [fixture: containers/flow-spaced-quoted-name-title-collapsed-runs-kept]
 [fixture: containers/flow-markdown-name-title-collapsed-runs-kept]
-[fixture: containers/flow-two-part-name-title-collapsed-runs-kept]
+[fixture: containers/flow-two-part-name-title-runs-collapsed]
+[fixture: containers/escaped-swimlane-title-runs-kept]
+[fixture: containers/agentflow-key-layout-swimlane-title-runs-kept]
+[fixture: containers/flowchart-key-layout-swimlane-title-runs-collapsed]
+[fixture: containers/white-space-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-class-list-flow-title-runs-kept]
+[fixture: containers/white-space-class-before-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-classdef-list-flow-title-runs-kept]
+[fixture: containers/white-space-redefined-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-second-style-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-uppercase-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-collapse-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-space-before-colon-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-split-by-directive-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-split-by-ignored-semicolon-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-style-flow-title-runs-kept]
+[fixture: containers/white-space-second-style-flow-title-runs-kept]
+[fixture: containers/white-space-split-by-directive-style-flow-title-runs-kept]
+[fixture: containers/white-space-class-other-flow-title-runs-collapsed]
+[fixture: containers/white-space-class-with-comma-flow-title-runs-collapsed]
+[fixture: containers/white-space-default-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-vertex-class-flow-title-runs-collapsed]
+[fixture: containers/white-space-semicolon-second-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-value-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
+[fixture: containers/white-space-style-other-flow-title-runs-collapsed]
+[fixture: containers/white-space-uppercase-style-flow-title-runs-collapsed]
+[fixture: containers/white-space-collapse-style-flow-title-runs-collapsed]
+[fixture: containers/white-space-normal-classdef-flow-title-runs-kept]
+[fixture: containers/white-space-normal-style-flow-title-runs-kept]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nglobal\t \nA\nend B"`。
 
@@ -1219,7 +1258,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: agentflow: every whitespace character of the specification before a comment with a semicolon that ends the label of a vertex]
 [test: agentflow: a run of different whitespace characters before a comment that ends the label of a vertex or of an edge]
 
-flow/connectorの見出しのタイトルは、
+flow/connector の見出しのタイトルの角括弧の内側の余白は、
 [subgraph のヘッダー](./flowchart.ja.md#subgraph-のヘッダー)に従います。
 `[ T ]`を含め括弧の内側の空白を落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -1227,6 +1266,8 @@ flow/connectorの見出しのタイトルは、
 と印字します）。
 
 [fixture: names-and-headings/name-heading-touches-title]
+
+flow のタイトルの内部の連なりは、[Containers](#containers) に従います。
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA[text]"`。
 

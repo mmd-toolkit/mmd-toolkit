@@ -483,8 +483,14 @@ U+2028 か U+2029 の後のコメント行が次の行につなぐタスクの�
 コロンに接する名前にだけ上の空白 1 つを置きます。
 そろえた行が `printWidth` より長く、元の行よりも長くなるセクションは、
 そのままにします。
-`white-space` を含む図は、図の CSS が名前の末尾の空白を描くことがあり、
+フロントマターかディレクティブが
+[`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を宣言する図は、図の CSS が名前の末尾の空白を描くことがあり、
 そのときは空白で図が変わるので、コロンに接する名前も含めて、そのままにします。
+コメントの中の語は設定ではなく、そのような図のコロンはそろえます。
+
+[fixture: task-data/colon-touching-name-escaped-white-space-kept]
+
 名前の中にタブがあるセクションも、そのままにします。
 タブはエディターの次のタブ位置まで進むので、
 Prettier が数えるどの幅でもコロンをそろえられないからです。
@@ -494,6 +500,7 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 [fixture: task-data/colon-column-too-wide-kept]
 [fixture: task-data/colon-column-white-space-kept]
 [fixture: task-data/colon-touching-name-white-space-kept]
+[fixture: task-data/colon-column-white-space-comment-aligned]
 
 次の場合、タスクはコロンの前の空白を書かれたまま残し、
 ほかのタスクがそろえる対象に含めず、コロンに接する名前にも空白を置きません。

@@ -60,6 +60,7 @@ import {
   skipRemoved,
   textRead,
 } from "./source.ts"
+import { settingsDisableHtmlLabels } from "./settings.ts"
 
 /**
  * The node types of a class diagram whose text is a value, printed as
@@ -557,7 +558,10 @@ function findMemberStretches(source: Source, statement: Node): Atom[] {
  * dropping the tab nor printing a space draws the same, and the stretch is
  * printed with the tab. Every version that counts ignores the tab after the
  * mark of a method, so the stretch is the mark alone. A gap that starts with a
- * space is read as a space by all of them, and the general rule prints it
+ * space is read as a space by all of them, and the general rule prints it. A
+ * diagram whose settings set `flowchart.htmlLabels` to false can make a version
+ * draw the whole gap after the mark of an attribute, which is then printed as
+ * written
  * (docs/class.md, Member lines; docs/compatibility.md, Forms kept for versions
  * of mermaid.js that count).
  */
@@ -573,10 +577,11 @@ function findTabAfterVisibility(
     return undefined
   const gap = source.text.slice(member.range[0] + 1, first.range[0])
   if (!gap.startsWith("\t")) return undefined
+  const keptGap = settingsDisableHtmlLabels(source) ? gap : "\t"
   return {
     start: member.range[0],
     end: first.range[0],
-    doc: member.type === "ClassMethod" ? mark : `${mark}\t`,
+    doc: member.type === "ClassMethod" ? mark : `${mark}${keptGap}`,
   }
 }
 

@@ -12,54 +12,31 @@ import type { TextSlots } from "./text-runs.ts"
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same). The names that other statements refer to are left out: two names that
  * differ by a run are two things. So is the `accTitle`, which the browser shows
- * as a tooltip, and the title of a subgraph, which mermaid.js draws as an HTML
- * label. A type belongs to one diagram type.
+ * as a tooltip, and a text whose runs some version draws once it wraps (see
+ * `endTextSlots` and `keptTextSlots`). The accessibility texts are in
+ * `accessibilityTextSlots`. A type belongs to one diagram type.
  */
 export const textSlots: TextSlots = {
-  // flowchart
-  FlowchartAccDescrStatement: ["value"],
-  // agentflow
-  AgentflowAccDescrStatement: ["value"],
-  // class
-  ClassAccDescrStatement: ["value"],
-  ClassAnnotation: ["name"],
-  ClassAttribute: ["name"],
-  ClassMethod: ["name", "parameters"],
-  // state
-  StateAccDescrStatement: ["value"],
   // er
-  ErAccDescrStatement: ["value"],
   ErAttribute: ["dataType"],
   // sequence
   SequenceBoxStatement: ["text"],
   SequenceText: ["value"],
   SequenceTitleStatement: ["value"],
   // gantt
-  GanttAccDescrBlockStatement: ["value"],
   GanttTitleStatement: ["value"],
   // journey
-  JourneyAccDescrBlockStatement: ["value"],
   JourneyTitleStatement: ["value"],
-  // timeline
-  TimelineAccDescrBlockStatement: ["value"],
   // quadrant
   QuadrantAxisStatement: ["start", "end"],
   QuadrantPointStatement: ["name"],
   QuadrantQuadrantStatement: ["text"],
   QuadrantTitleStatement: ["value"],
   // xychart
-  XychartAccDescrStatement: ["value"],
   XychartTitleStatement: ["value"],
   // requirement
-  RequirementAccDescrBlockStatement: ["value"],
-  RequirementAccDescrStatement: ["value"],
   RequirementClassShorthandStatement: ["cssClasses"],
-  RequirementElementField: ["value"],
   RequirementRequirementStatement: ["cssClasses"],
-  RequirementValueField: ["value"],
-  // c4
-  C4AccDescrBlockStatement: ["value"],
-  C4AccDescrStatement: ["value"],
   // venn
   VennSubsetStatement: ["label"],
   VennTitleStatement: ["value"],
@@ -73,8 +50,6 @@ export const textSlots: TextSlots = {
   IshikawaNode: ["text"],
   // packet
   PacketSingleBlockStatement: ["label"],
-  // pie
-  PieAccDescrBlockStatement: ["value"],
   // radar
   RadarAxis: ["label"],
   RadarCurve: ["label"],
@@ -86,31 +61,83 @@ export const textSlots: TextSlots = {
   TreemapLeaf: ["name"],
   TreemapSection: ["name"],
   // wardley
-  WardleyAccDescrBlockStatement: ["value"],
   WardleyArrow: ["label"],
   WardleyLinkStatement: ["label"],
   // cynefin
-  CynefinAccDescrBlockStatement: ["value"],
   CynefinDomainItem: ["label"],
-  // the title and the accessibility statements of the other diagram types
-  AgentflowAccDescrBlockStatement: ["value"],
-  C4AccDescriptionStatement: ["value"],
+  // the titles of the other diagram types
   C4TitleStatement: ["value"],
+  TimelineTitleStatement: ["value"],
+}
+
+/**
+ * The fields of the accessibility statements (`accDescr`) that hold a text
+ * whose runs of spaces and tabs the formatter prints as one space, like those of
+ * `textSlots`. mermaid.js draws no element for such a text: the browser computes
+ * the accessible description of the figure from it, and drops the whitespace at
+ * its ends and collapses its runs whatever style or setting a diagram has, so
+ * that a style that keeps the runs of a label, and a setting that does, reach
+ * none of them (docs/compatibility.md, Runs of whitespace in a text that are
+ * drawn the same).
+ */
+export const accessibilityTextSlots: TextSlots = {
+  AgentflowAccDescrBlockStatement: ["value"],
+  AgentflowAccDescrStatement: ["value"],
+  C4AccDescrBlockStatement: ["value"],
+  C4AccDescrStatement: ["value"],
+  C4AccDescriptionStatement: ["value"],
   ClassAccDescrBlockStatement: ["value"],
+  ClassAccDescrStatement: ["value"],
+  CynefinAccDescrBlockStatement: ["value"],
   ErAccDescrBlockStatement: ["value"],
+  ErAccDescrStatement: ["value"],
   FlowchartAccDescrBlockStatement: ["value"],
+  FlowchartAccDescrStatement: ["value"],
+  GanttAccDescrBlockStatement: ["value"],
   GanttAccDescrStatement: ["value"],
+  JourneyAccDescrBlockStatement: ["value"],
   JourneyAccDescrStatement: ["value"],
+  PieAccDescrBlockStatement: ["value"],
   QuadrantAccDescrBlockStatement: ["value"],
   QuadrantAccDescrStatement: ["value"],
+  RequirementAccDescrBlockStatement: ["value"],
+  RequirementAccDescrStatement: ["value"],
   SequenceAccDescrBlockStatement: ["value"],
   SequenceAccDescrStatement: ["value"],
   StateAccDescrBlockStatement: ["value"],
+  StateAccDescrStatement: ["value"],
+  TimelineAccDescrBlockStatement: ["value"],
   TimelineAccDescrStatement: ["value"],
-  TimelineTitleStatement: ["value"],
   UsecaseAccDescrBlockStatement: ["value"],
   UsecaseAccDescrStatement: ["value"],
+  WardleyAccDescrBlockStatement: ["value"],
   XychartAccDescrBlockStatement: ["value"],
+  XychartAccDescrStatement: ["value"],
+}
+
+/**
+ * The fields of a text whose runs between words stay, since some version of
+ * mermaid.js draws them once the text wraps, and whose runs at the ends are
+ * printed as one space, since none draws them (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same). The title of a subgraph of a
+ * flowchart is such a text too (see `collectSubgraphTexts`).
+ */
+export const endTextSlots: TextSlots = {
+  // class
+  ClassAttribute: ["name"],
+  ClassMethod: ["name"],
+}
+
+/**
+ * The fields of a text whose runs stay as written, those at its ends too, since
+ * some version of mermaid.js draws them once the text wraps, and which
+ * mermaid.js draws the same with and without quotes (docs/requirement.md,
+ * Fields): a decision about its quotes reads each run as one space.
+ */
+export const keptTextSlots: TextSlots = {
+  // requirement
+  RequirementElementField: ["value"],
+  RequirementValueField: ["value"],
 }
 
 /**

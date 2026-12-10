@@ -299,6 +299,17 @@ The wrong forms of this section are listed in
   that counts accepts it. Wrong: a sequence `Note over A,`, a line break, and
   `%%{init: {}}%%`, which every version rejects, where the fixture holds
   `Note over A, %%{init: {}}%%`.
+- A sentence that says that the place of a text in the diagram is not asked
+  names the text that the test leaves out (the comments and the directives for a
+  word of a statement), and has a fixture for each of them. Wrong: "where
+  `style` stands is not asked" for a test that does not look in a comment, where
+  `%% style A fill:red` and a label with a `\` print the runs collapsed.
+- An example in a document or a changeset holds what the sentence names for it,
+  and the file is read after writing for the characters of the example: an
+  escape typed into a tool parameter is decoded before it is written. Wrong:
+  `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`,
+  where the example was written as `white\u002dspace` and the parameter turned
+  it into a hyphen.
 - A sentence about text that CSS reads names a mark as CSS reads it: the
   character after a backslash is part of a name or a value, and the text of a
   comment is no declaration, so neither holds a mark; one whitespace after a
@@ -338,7 +349,10 @@ The wrong forms of this section are listed in
   that it does not name with the same gap; the line last in the text and with a
   statement after it; one space, a run of spaces, a tab, a no-break space,
   U+2028, and U+2029; a directive that holds a line break and one that holds a
-  `;`; two directives, and a comment touching the directive.
+  `;`; two directives, and a comment touching the directive. For a clause that
+  decides on a line of the written text, also the statements it names joined by
+  `;` on one line, in both orders, which formatting prints on lines of their
+  own, with the second formatting.
 - A condition that keeps a form "because the other form cannot hold it" is
   backed by running the other form, with the neighbours inside the condition
   that should not differ and those outside it that do, each checked alone.
@@ -373,6 +387,20 @@ The wrong forms of this section are listed in
 - A claim that a whitespace character draws like a space covers only what was
   drawn: short and long words on each side, and one and two events after it. A
   style is drawn on a node that uses it.
+- A claim that a statement (a `style`, a `classDef`, a `linkStyle`) or a setting
+  keeps no run of a text has a control: the same statement written plainly
+  (`white-space`), drawn beside it, changes the runs between the words of a text
+  of the same kind. Without it, a drawing that is the same may come from a
+  statement that mermaid.js ignores. The kind is not an accessibility text (an
+  `accDescr` or an `accTitle`): the browser computes its description with the
+  runs collapsed whatever CSS the figure has, so it shows nothing about a style.
+- The unit of a condition that keeps a form is decided before its first
+  sentence, from what each text is reached by (the text, the statement that
+  reaches it, the value in the statement, how the statement gets to the text: in
+  the `style` attribute of the element or as a rule of the style sheet that CSS
+  reads, the classes that mermaid.js gives to the element, and each place where
+  a class is written), and every case is listed from that unit. A unit that is
+  widened by each input found is a sign that it was not decided.
 - A name that the renderer compares (a section name, a journey actor, a kanban
   group id, a class name) is drawn with a colliding pair (`section A` and
   `section  A`); such a name keeps its whitespace.
