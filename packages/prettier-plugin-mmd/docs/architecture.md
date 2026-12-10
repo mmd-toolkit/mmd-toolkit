@@ -476,15 +476,15 @@ one space, since the figure is the same (see
 
 [fixture: label-content/bare-padding]
 
-Whitespace-only and quoted-empty content, escapes, HTML, entities and
-hidden-looking text stay. mermaid.js keeps an escape, HTML, an entity, a U+2028
-or U+2029, and hidden-looking text in the value that it reads, apart from the
-escape of a quote and the quotes of an HTML attribute (`["A\"B\q\n"]` has the
-title `A"B\q\n`, `[<b>Service</b>]` the title `<b>Service</b>`, and `[%%{}%%]`
-the title `%%{}%%`), so another spelling changes that value. A group or service
-label of whitespace only is printed with one space, and an empty label in quotes
-keeps its quotes. Neither is printed empty, since versions of mermaid.js that
-count reject an empty label without quotes (see
+Quoted-empty content, escapes, HTML, entities and hidden-looking text stay.
+mermaid.js keeps an escape, HTML, an entity, a U+2028 or U+2029, and
+hidden-looking text in the value that it reads, apart from the escape of a quote
+and the quotes of an HTML attribute (`["A\"B\q\n"]` has the title `A"B\q\n`,
+`[<b>Service</b>]` the title `<b>Service</b>`, and `[%%{}%%]` the title
+`%%{}%%`), so another spelling changes that value. A group or service label of
+whitespace only is printed with one space, and an empty label in quotes keeps
+its quotes. Neither is printed empty, since versions of mermaid.js that count
+reject an empty label without quotes (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A title with a comment or a directive stays as written. Physical CR/CRLF alone
 follow the shared host policy.
