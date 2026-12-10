@@ -1004,9 +1004,10 @@
   > **NOTE:**\
   > Overturned in the next release: runs of spaces and tabs between words stay in
   > `class` members, `requirement` field values, `flowchart` subgraph titles, and
-  > `block` labels where the diagram names `htmlLabels`, and in the texts that CSS
-  > gives `white-space`: every text but an `accDescr` where the frontmatter or a
-  > directive declares the property, also spelled with an escape, and the text
+  > `block` labels where the settings of the diagram set `flowchart.htmlLabels`
+  > to false, and in the texts that CSS gives `white-space`: every text but an
+  > `accDescr` where the `themeCSS` or the `fontFamily` of the frontmatter or of
+  > a directive declares the property, also spelled with an escape, and the text
   > that the `classDef` or `style` of a `block`, `agentflow`, `er`, or `treemap`
   > diagram sets it on.
 

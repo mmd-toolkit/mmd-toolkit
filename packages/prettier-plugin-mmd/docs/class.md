@@ -1012,17 +1012,19 @@ printed `+m()` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
 as one space whatever follows it: `+ \tint x` is printed `+ int x`. A diagram
-that
-[can name `htmlLabels`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+whose settings
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 keeps the whole gap after the mark of an attribute as written, whether it starts
 with a space or a tab: with `flowchart.htmlLabels: false`, 10.9.8 draws its run.
 
 [fixture: member-lines/visibility-tab-kept] [fixture:
 member-lines/html-labels-mark-run-attribute-kept] [fixture:
 member-lines/html-labels-mixed-mark-gap-kept] [fixture:
-member-lines/html-labels-comment-mark-gap-kept] [fixture:
+member-lines/html-labels-comment-mark-gap-collapsed] [fixture:
 member-lines/uppercase-html-labels-mark-gap-collapsed] [fixture:
-member-lines/escaped-html-labels-mark-gap-kept]
+member-lines/escaped-html-labels-mark-gap-kept] [fixture:
+member-lines/html-labels-string-false-mark-gap-kept] [fixture:
+member-lines/html-labels-top-level-mark-gap-collapsed]
 
 An annotation line, `<< y z >>`, keeps the whitespace around its text in the Db.
 

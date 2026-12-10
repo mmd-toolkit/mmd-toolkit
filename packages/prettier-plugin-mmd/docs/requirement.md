@@ -256,21 +256,23 @@ The value of an `id`, a `text`, a `type`, and a `docRef` in quotes is printed
 without them where it is words of letters, digits, and `_` with spaces between
 them and its first word is not a keyword of the diagram: `text: "the test text"`
 is printed `text: the test text`, and `text: "risk high"` stays in quotes. A run
-of spaces and tabs between the words counts as one space here and stays as
-written, since the versions of mermaid.js that count draw the value the same
-with and without quotes whatever its runs are: `text: "a b"` with a tab between
-the letters is printed `text: a b` with the tab. In a diagram whose frontmatter
+of spaces between the words counts as one space here and stays as written, since
+the versions of mermaid.js that count draw the value the same with and without
+quotes whatever its runs are: `type: "a  b"` is printed `type: a  b`. A value
+with a tab between its words keeps its quotes, and the tab: no pair of marks
+stands round the value, so without the quotes the tab would look like a gap
+between two words ([rule 3](./printed-form.md#3-a-spelling)). So `text: "a b"`,
+with a tab between the letters, stays as written, in a diagram whose frontmatter
 or directives declare
-[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
-a value is judged as it is written, so one with a tab keeps its quotes. A
-`style` or a `classDef` that names the property reaches no value, so it changes
-nothing there.
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+too. A `style` or a `classDef` that names the property reaches no value, so it
+changes nothing there.
 
 [fixture: fields/plain-values-without-quotes] [fixture:
 fields/string-values-tabs-kept] [fixture:
 fields/string-values-tabs-kept-with-white-space] [fixture:
 fields/string-value-tabs-escaped-white-space-kept] [fixture:
-fields/string-values-tabs-white-space-style-quotes-dropped]
+fields/string-values-tabs-white-space-style-quotes-kept]
 
 A `#`, a `%`, and a `;` inside an unquoted value are characters of the value,
 not the start of a comment.

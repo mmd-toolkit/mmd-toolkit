@@ -29,9 +29,8 @@ import type {
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
-  declaresWhiteSpaceProperty,
-  decodeCssEscapes,
   decodeEntities,
+  findWhiteSpaceDeclarations,
   withoutFirstSemicolon,
 } from "./css-reading.ts"
 import type { Source } from "./source.ts"
@@ -54,7 +53,7 @@ interface RuleReading {
   readonly dropsFirstSemicolon: boolean
   /**
    * Whether a comment inside the name of a property joins its letters, as
-   * 11.7.0 and 11.8.1 read it (see `declaresWhiteSpaceProperty`).
+   * 11.7.0 and 11.8.1 read it (see `CssReading`).
    */
   readonly joinsComments: boolean
 }
@@ -88,10 +87,12 @@ const styleReadings = {
 
 /**
  * The classes that mermaid.js gives to the elements that hold the texts of a
- * block shape, and of a flow, a section, and a leaf of a treemap, in every
- * version that counts: a `classDef` of one of them is a rule that reaches the
- * text with no class written for it (docs/compatibility.md, Runs of whitespace
- * in a text that are drawn the same). A class of an element that the rule
+ * block shape, and of a flow, a section, and a leaf of a treemap: a `classDef`
+ * of one of them is a rule that reaches the text with no class written for it
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same). A class is among them when some version that counts gives it (the
+ * `nodeLabel` of a block shape from 11.17.2 only), since the text keeps its
+ * runs where one version draws them. A class of an element that the rule
  * cannot reach the text through is not among them (`treemapContainer`, which
  * holds the section and the leaf groups, and the classes of the text elements
  * themselves).
@@ -102,6 +103,7 @@ const agentflowFlowClasses = [
   "clusters",
   "cluster-label",
   "nodeLabel",
+  "nodes",
   "root",
 ]
 const treemapSectionClasses = ["treemapSection"]
@@ -122,7 +124,7 @@ interface StyledTarget {
   readonly writtenInRule: boolean
   /** The classes that mermaid.js gives to the elements that hold its texts. */
   readonly ownClasses: readonly string[]
-  /** Whether it is a leaf of a treemap, which mermaid.js numbers (`leaf0x`). */
+  /** Whether it is a leaf of a treemap, which mermaid.js numbers (`leaf1x`, or `leaf1` with a class that `:::` writes). */
   readonly isLeaf: boolean
   /** The ranges of its texts that formatting collapses. */
   readonly texts: readonly Range[]
@@ -236,20 +238,40 @@ function isReachedByStyles(target: StyledTarget, facts: StyleFacts): boolean {
         (target.writtenInRule && facts.ruleClasses.has(name)),
     ) ||
     target.ownClasses.some((name) => facts.ruleClasses.has(name)) ||
-    (target.isLeaf && [...facts.ruleClasses].some(isClassOfLeafNumber)) ||
+    (target.isLeaf && isReachedThroughLeafNumber(target, facts)) ||
     (target.id !== null && facts.styledIds.has(target.id))
   )
 }
 
 /**
- * Whether the name is `leaf`, the digits of a number, and `x`, which
- * mermaid.js gives a leaf of a treemap by the place of its value in the order
- * of the values. The formatter does not read the values, so it takes such a
- * class for the class of every leaf.
+ * Whether a rule of a `classDef` reaches the name of a leaf of a treemap
+ * through the classes that mermaid.js gives its element by the place of its
+ * value in the order of the values. The formatter does not read the values,
+ * so a number of any value stands for the number of the leaf. The element of a
+ * leaf with no `:::` has the class `leaf<n>x`, and the element of a leaf with
+ * `:::k` has the classes `leaf<n>` and `kx`; the other of each pair, `leaf<n>`
+ * for the first and `leaf<n>x` for the second, is a class that the element does
+ * not have (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same).
  */
-function isClassOfLeafNumber(name: string): boolean {
-  if (!name.startsWith("leaf") || !name.endsWith("x")) return false
-  const digits = name.slice("leaf".length, -1)
+function isReachedThroughLeafNumber(
+  target: StyledTarget,
+  facts: StyleFacts,
+): boolean {
+  const names = [...facts.ruleClasses]
+  if (target.classes.length === 0) {
+    return names.some((name) => isClassOfLeafNumber(name, "x"))
+  }
+  return (
+    names.some((name) => isClassOfLeafNumber(name, "")) ||
+    target.classes.some((name) => facts.ruleClasses.has(`${name}x`))
+  )
+}
+
+/** Whether the name is `leaf`, the digits of a number, and the suffix. */
+function isClassOfLeafNumber(name: string, suffix: "" | "x"): boolean {
+  if (!name.startsWith("leaf") || !name.endsWith(suffix)) return false
+  const digits = name.slice("leaf".length, name.length - suffix.length)
   if (digits === "") return false
   for (const digit of digits) if (digit < "0" || digit > "9") return false
   return true
@@ -292,12 +314,12 @@ function readStyles(
     if (reading.rule === undefined) continue
     const { joinsComments, trims } = reading.rule
     for (const part of splitAtCommas(trims ? text.trim() : text)) {
-      const declarations = readAsRule(part, reading.rule)
-      rule ||= declaresWhiteSpaceProperty(declarations, joinsComments)
-      const close = declarations.indexOf("}")
-      closesRule ||=
-        close !== -1 &&
-        declaresWhiteSpaceProperty(declarations.slice(close + 1), joinsComments)
+      const found = findWhiteSpaceDeclarations(readAsRule(part, reading.rule), {
+        startsInRule: true,
+        joinsComments,
+      })
+      rule ||= found.anywhere
+      closesRule ||= found.afterRuleCloses
     }
   }
   return { attribute, rule, closesRule }
@@ -334,19 +356,17 @@ function namesPropertyInAttribute(style: string): boolean {
 }
 
 /**
- * The style as the declarations of a rule of the style sheet, which CSS reads:
- * the first `;` taken out where the statement does it (an entity does not count,
- * see `withoutFirstSemicolon`), each entity replaced by its character, and each
- * escape of CSS read (see `decodeCssEscapes`). A second `;` stays, and ends a
+ * The style as the declarations of a rule of the style sheet, which CSS reads
+ * (see `findWhiteSpaceDeclarations`): the first `;` taken out where the
+ * statement does it (an entity does not count, see `withoutFirstSemicolon`), and
+ * each entity replaced by its character. A second `;` stays, and ends a
  * declaration: in a block diagram `fill:red;;white-space:pre` declares
  * `white-space`, and `fill:red;white-space:pre` declares `fill` with the value
  * `redwhite-space:pre`.
  */
 function readAsRule(style: string, reading: RuleReading): string {
-  return decodeCssEscapes(
-    decodeEntities(
-      reading.dropsFirstSemicolon ? withoutFirstSemicolon(style) : style,
-    ),
+  return decodeEntities(
+    reading.dropsFirstSemicolon ? withoutFirstSemicolon(style) : style,
   )
 }
 
