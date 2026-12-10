@@ -816,8 +816,8 @@ In a `style` and a `class` the whitespace is in the Db.
 no block `B`, and gives the class to a new block that the diagram does not show;
 and the class name of `class A c   d` is `c   d`, and that of `class A , B   c1`
 is `, B   c1`, since the whitespace after `A` ends the ids. In a `classDef` or a
-`style` statement, each style has no whitespace before its first `:` and one
-space after it where the value is not empty. The `,` between styles has no
+`style` statement, each style has no whitespace before the colon of its key and
+one space after it where the value is not empty. The `,` between styles has no
 whitespace before it and one space after it, as in ER and requirement (see
 [Styles and classes](./er.md#styles-and-classes)):
 `classDef c fill:#f00 , color:white` is printed
@@ -841,6 +841,29 @@ spaces and tabs between values that follow one another, as above.
 [fixture: styles/style-string-runs-kept] [fixture: styles/style-url-runs-kept]
 [fixture: styles/style-hex-escape-run-spaced]
 
+The colon of a key in a style is the first `:` that no backslash escapes and no
+comment holds: CSS reads `\:` as a character of a name, and the text of a
+comment is no part of a declaration (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+`classDef k --c\:d:red,fill:var(--c\:d)` is printed
+`classDef k --c\:d: red, fill: var(--c\:d)`, and `classDef k /*a:b*/fill:red` is
+printed `classDef k /*a:b*/fill: red`. The `:` after an escaped backslash
+(`--c\\:red`) is a colon. Nothing is added after the `:` of a style whose only
+`:` is escaped (`a\:b` stays as written), and a comment that is not closed holds
+the rest of its style (`classDef k /*a:b fill:red` stays as written).
+
+[fixture: styles/class-def-colon-escaped-kept] [fixture:
+styles/style-colon-escaped-kept] [fixture:
+styles/class-def-colon-escaped-backslash-spaced] [fixture:
+styles/class-def-colon-escaped-space-kept] [fixture:
+styles/class-def-colon-escaped-only-kept] [fixture:
+styles/class-def-colon-escaped-only-run-spaced] [fixture:
+styles/class-def-colon-escaped-only-tab-run-spaced] [fixture:
+styles/class-def-colon-in-comment-kept] [fixture:
+styles/class-def-colon-after-comment-spaced] [fixture:
+styles/class-def-colon-in-open-comment-kept] [fixture:
+styles/style-colon-in-comment-kept]
+
 A run of spaces, tabs, and form feeds between the last style and a `%%` comment
 on the same line is printed as one space, unless the line stays as written for
 another reason (see
@@ -860,6 +883,25 @@ colon of a key (rule 1 for spaces and tabs, as above).
 [fixture: styles/style-backslash-before-comma] [fixture:
 styles/style-colon-escaped-space-kept] [fixture:
 styles/style-colon-escaped-space-run-dropped]
+
+The first whitespace after the digits of a hexadecimal escape before the `:`
+stays as well, and the whitespace after it goes: `classDef k fil\6c   :red` is
+printed `classDef k fil\6c : red`, and a tab stays as it was written. CSS reads
+one whitespace after the escape, a backslash and one to six hexadecimal digits,
+as part of it, so it is no gap before the colon, and some of the versions that
+count draw a `classDef` without it differently (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+After seven digits the escape ends with the sixth, and the digits after `\\` are
+no escape, so the whitespace there is a gap before the colon and goes:
+`classDef k fil\0000006c :red` is printed `classDef k fil\0000006c: red`.
+
+[fixture: styles/class-def-colon-hex-escape-space-kept] [fixture:
+styles/class-def-colon-hex-escape-run-dropped] [fixture:
+styles/class-def-colon-hex-escape-tab-kept] [fixture:
+styles/class-def-colon-hex-escape-six-digits-kept] [fixture:
+styles/class-def-colon-hex-escape-seven-digits-dropped] [fixture:
+styles/class-def-colon-hex-escape-after-backslash-dropped] [fixture:
+styles/style-colon-hex-escape-space-kept]
 
 A `style` whose last style ends with a backslash keeps whether whitespace stands
 before a `,` after it, a run of whitespace becoming its first character, since

@@ -1039,15 +1039,15 @@ subgraph-header/agentflow-key-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/swimlane-word-in-comment-title-end-runs-collapsed]
 
 In a `style`, `classDef`, or `linkStyle` statement, each style has no whitespace
-before its first `:` and one space after it where the value is not empty. A
-style property gives a name its value, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) treats its first
-colon as the colon of a key: for spaces and tabs, no whitespace before it and
-one space after it when the value is nonempty. Where the value is empty, nothing
-but the `,` or the end of the line follows the `:`, and rule 1 puts no spaces or
-tabs before either, as Prettier prints `a{color: ;}` in CSS with `color:;`. The
-`,` between styles has no whitespace before it and one space after it, as
-Prettier prints the comma of `f(a,b)` as `f(a, b);`
+before the colon of its key and one space after it where the value is not empty.
+A style property gives a name its value, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the colon of a
+key, for spaces and tabs, no whitespace before it and one space after it when
+the value is nonempty. Where the value is empty, nothing but the `,` or the end
+of the line follows the `:`, and rule 1 puts no spaces or tabs before either, as
+Prettier prints `a{color: ;}` in CSS with `color:;`. The `,` between styles has
+no whitespace before it and one space after it, as Prettier prints the comma of
+`f(a,b)` as `f(a, b);`
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
 tabs): `style A fill :#f00,stroke:  #333` is printed
 `style A fill: #f00, stroke: #333`.
@@ -1055,6 +1055,18 @@ tabs): `style A fill :#f00,stroke:  #333` is printed
 [fixture: whitespace-between-tokens/style-colon-spaced] [fixture:
 whitespace-between-tokens/style-colon-empty-value-kept] [fixture:
 whitespace-between-tokens/style-comma-before-dropped]
+
+The colon of a key in a style is the first `:` that no backslash escapes and no
+comment holds: CSS reads `\:` as a character of a name, and the text of a
+comment is no part of a declaration (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+`style A fill\:red:blue` is printed `style A fill\:red: blue`, and
+`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`.
+
+[fixture: whitespace-between-tokens/style-colon-escaped-kept] [fixture:
+whitespace-between-tokens/swimlane-style-colon-escaped-kept] [fixture:
+whitespace-between-tokens/class-def-colon-in-comment-kept] [fixture:
+whitespace-between-tokens/swimlane-style-colon-in-comment-kept]
 
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space; a style
@@ -1216,13 +1228,25 @@ and
 
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
 
-A style of a `linkStyle` with a name that ends with `stroke` and a value of
-spaces and tabs only stays as written, since mermaid.js draws no colour of the
-arrowheads from it and does not try a later `stroke:`:
-`linkStyle 0 stroke: ,   stroke:#f00` is printed
-`linkStyle 0 stroke: , stroke: #f00`.
+A style of a `linkStyle` that ends with `stroke:` and at least one space or tab
+stays as written, since mermaid.js draws no colour of the arrowheads from it and
+does not try a later `stroke:`: `linkStyle 0 stroke: ,   stroke:#f00` is printed
+`linkStyle 0 stroke: , stroke: #f00`. What stands before the `stroke:` in the
+style does not matter, since mermaid.js looks for the first `stroke:` in the
+text of the styles of the link: `linkStyle 0 x\:stroke: ,   stroke:#f00` is
+printed `linkStyle 0 x\:stroke: , stroke: #f00`, and
+`linkStyle 0 x: stroke: ,   stroke:#f00` is printed
+`linkStyle 0 x: stroke: , stroke: #f00`.
 
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-kept]
+[fixture:
+whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-kept]
+[fixture:
+whitespace-between-tokens/link-style-blank-stroke-value-after-colon-kept]
+[fixture:
+whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-kept]
+[fixture:
+whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-kept]
 
 A style of a `linkStyle` that ends with a backslash keeps whether whitespace
 stands after it, a run of whitespace becoming its first character, since
@@ -1261,6 +1285,16 @@ whitespace-between-tokens/style-colon-escaped-space-run-dropped] [fixture:
 whitespace-between-tokens/style-escaped-space-before-comma] [fixture:
 whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
+
+The first whitespace after the digits of a hexadecimal escape before the `:`
+stays as well, and the whitespace after it goes, as before any `:`:
+`classDef k fil\6c   :red` is printed `classDef k fil\6c : red`. CSS reads that
+whitespace as part of the escape, so it is no gap before the colon, and some of
+the versions that count give a `classDef` without it another SVG (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: whitespace-between-tokens/class-def-colon-hex-escape-space-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-hex-escape-space-kept]
 
 A U+2028 or U+2029 stays where it is: some of the versions that count draw a
 style differently where a U+2028 or U+2029 before the `,` is taken out (see
@@ -4425,9 +4459,14 @@ written.
 The whitespace of a `linkStyle` after a `stroke:` is kept as well (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 `linkStyle default stroke: ` followed by `linkStyle 0 stroke:#f00` keeps the
-space.
+space, and so do `linkStyle default x\:stroke: ` and
+`linkStyle default x: stroke: ` in its place.
 
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-at-end-kept]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 
 A `linkStyle` that ends with a backslash keeps the whitespace after it too, as
 one character: `linkStyle default stroke-width:4px\ ` followed by
