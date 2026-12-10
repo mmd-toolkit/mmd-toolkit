@@ -236,8 +236,24 @@ The wrong forms of this section are listed in
   cells unnamed.
 - A sentence states only what its own table shows for the places and the diagram
   types it holds; types that print the same gap differently are named group by
-  group. Wrong: "a directive that anything but spaces, tabs, and directives
-  follows belongs to the text", which is not so in every type.
+  group. A word that groups kinds of one type ("value", "accessibility
+  statement", "style") names the kinds, and each kind is run on one line and
+  across lines, with a fixture. Wrong: "a directive that anything but spaces,
+  tabs, and directives follows belongs to the text", which is not so in every
+  type; "a run inside the text of an accessibility statement is printed as one
+  space", where an `accTitle` keeps it.
+- A sentence that says the whitespace inside a text stays, is kept, or is
+  printed as written names the runs of spaces and tabs that are printed as one
+  space, for every text of the kinds that
+  [Runs of whitespace in a text that are drawn the same](../../../packages/prettier-plugin-mmd/docs/compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+  lists. When that list changes, or a rules document is written, every rules
+  document, English and Japanese, is searched for such sentences with each kind
+  named in the list, and each one is run on a text with a run of spaces, with a
+  line break and without one. Wrong: "Formatting leaves the whitespace inside
+  quadrant labels and titles as written", "Strings keep their authored line
+  breaks and whitespace" (a string without a line break loses its runs), "Keep
+  the interior of each flow as written" for a Wardley map, "The whitespace
+  inside the text stays as written" for a title.
 - A reason stands right after the sentence it explains, not between a rule and
   its own reason. The section that a table row of
   [Forms kept for versions of mermaid.js that count](../../../packages/prettier-plugin-mmd/docs/compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
@@ -267,7 +283,11 @@ The wrong forms of this section are listed in
   unless entities are the point, since mermaid.js reads it as an entity. Wrong:
   `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;` of a line that holds `style` and `:#`, and the label is
-  `style:#xy`.
+  `style:#xy`. The input that a sentence writes out is the input of the fixture
+  that it cites, or the form that the formatter prints for it, and every version
+  that counts accepts it. Wrong: a sequence `Note over A,`, a line break, and
+  `%%{init: {}}%%`, which every version rejects, where the fixture holds
+  `Note over A, %%{init: {}}%%`.
 - A sentence about text that CSS reads names a mark as CSS reads it: the
   character after a backslash is part of a name or a value, and the text of a
   comment is no declaration, so neither holds a mark; one whitespace after a
