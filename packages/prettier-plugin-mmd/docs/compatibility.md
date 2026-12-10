@@ -12329,9 +12329,9 @@ every version that counts with its default layout and with `dagre`, which then
 draw without the style, and a space changes it in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The line also stays at the end of the value of a `classDef` of a class diagram,
-because a line break in place of the character changes the SVG in 11.7.0,
-11.17.2, 12.0.0, and 12.3.0 with the default layout and with `dagre`, and a
-space changes the drawing in every version that counts (see
+because a line break in place of the character changes the SVG in some of the
+versions that count, with the default layout and with `dagre`, and a space
+changes the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where mermaid.js reads either character as a node of a treeView diagram, the
 line stays as written because a line break in its place changes the drawing, and
@@ -12351,10 +12351,9 @@ that counts and the pixels in the later ones (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 So does the value of a `classDef` of a flowchart, since a line break in place of
 the character changes the drawing in every version that counts and a space
-changes it in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and the value of a
-`linkStyle`, since a line break changes the drawing in every version that counts
-and a space changes the SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 with the
-default look and with `dagre` (see
+changes it in some of them, and the value of a `linkStyle`, since a line break
+changes the drawing in every version that counts and a space changes the SVG in
+some of them, with the default look and with `dagre` (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The line also stays as written at the end of the title of a user journey, of a
 sequence diagram, and of a C4 diagram, at the end of the value of `dateFormat`
