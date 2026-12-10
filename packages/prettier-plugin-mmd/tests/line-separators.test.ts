@@ -9490,6 +9490,36 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  A --> B\n  linkStyle 0 stroke:#F00\u2029%% c\n",
   ],
   [
+    "a class style of a stroke that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A stroke:#F00\u2028%% c\n",
+    "classDiagram\n  class A\n  style A stroke:#F00\u2028%% c\n",
+  ],
+  [
+    "a class style of a stroke that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A stroke:#F00\u2029%% c\n",
+    "classDiagram\n  class A\n  style A stroke:#F00\u2029%% c\n",
+  ],
+  [
+    "a class style of a color that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A color:#F00\u2028%% c\n",
+    "classDiagram\n  class A\n  style A color:#F00\u2028%% c\n",
+  ],
+  [
+    "a class style of a color that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A color:#F00\u2029%% c\n",
+    "classDiagram\n  class A\n  style A color:#F00\u2029%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a color that ends with U+2028 before a comment line at the end of the text",
+    "flowchart LR\nA -->|x| B\nlinkStyle 0 color:#F00\u2028%% c\n",
+    "flowchart LR\n  A -->|x| B\n  linkStyle 0 color:#F00\u2028%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a color that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA -->|x| B\nlinkStyle 0 color:#F00\u2029%% c\n",
+    "flowchart LR\n  A -->|x| B\n  linkStyle 0 color:#F00\u2029%% c\n",
+  ],
+  [
     "a user journey title that ends with U+2029 before a comment line at the end of the text",
     "journey\ntitle T\u2029%% c\n",
     "journey\n  title T\u2029%% c\n",
