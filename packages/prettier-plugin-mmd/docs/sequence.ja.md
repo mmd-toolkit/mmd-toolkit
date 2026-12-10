@@ -2101,7 +2101,7 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 値の中の空白は、1 行に書いたときと同じ規則に従います。
 ノートのテキストの中の空白とタブの連なりは、
 空白 1 つで印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
-`Note over A,`、改行、`%%{init: {}}%%`、改行、`B: n   m` は、
+`Note over A, %%{init: {}}%%`、改行、`B: n   m` は、
 `Note over A, %%{init: {}}%%`、改行、`B: n m` と印字します。
 
 [fixture: multi-line-statements/note-text-runs-collapsed]

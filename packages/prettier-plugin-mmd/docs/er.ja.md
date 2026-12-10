@@ -2150,8 +2150,17 @@ erDiagram
 テキストは両端の空白を除きます。
 説明については [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)
 を参照してください。
+`accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`accTitle` のテキストの中の連なりは、ブラウザがツールチップとして表示するので、
+書かれたまま残します。
 
 [fixture: accessibility-statements/title-and-description]
+[fixture: accessibility-statements/accdescr-runs-collapsed]
+[fixture: accessibility-statements/acctitle-runs-kept]
+[fixture: accessibility-statements/block-runs-collapsed]
 [corpus fixture: er/db-acc-title-trailing-space]
 [corpus fixture: er/db-acc-title-spaces]
 
@@ -3384,10 +3393,14 @@ mermaid.js が複数行にわたって読む文は、改行が、
 コメント行やディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
 各隙間の最初の改行の前の空白は保ちます。
-値の中の空白は、1 行に書いたときと同じ規則に従います。
-アクセシビリティの文のテキストの中の空白とタブの連なりは、
-空白 1 つで印字し（[アクセシビリティの文](#アクセシビリティの文)を参照）、
-style の中の空白は保ちます。
+アクセシビリティの文のテキストの中の空白は、
+1 行に書いたときと同じ規則に従います。
+`accDescr` のテキストの中の空白とタブの連なりは空白 1 つで印字し、
+`accTitle` のテキストの中の連なりは書かれたまま残します。
+詳しくは [アクセシビリティの文](#アクセシビリティの文) を参照してください。
+style の中の空白は、下で述べるとおり書かれたまま残します。
+1 行に書いた style は、語と語の間の連なりを、
+空白 1 つで印字します（[スタイルとクラス](#スタイルとクラス)を参照）。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -3430,7 +3443,10 @@ U+2029 が色を `;` から離すときも、書かれたまま残します。
 スタイルのテキストが色の後ろに残す U+2028 か U+2029 が、
 色をその文字が接する語にするからです（[属性の空白](#属性の空白)を参照）。
 
-[fixture: multi-line-statements/accessibility-text-runs-collapsed]
+[fixture: multi-line-statements/accdescr-text-runs-collapsed]
+[fixture: multi-line-statements/acctitle-text-runs-kept]
+[fixture: multi-line-statements/classdef-runs-after-directive-kept]
+[fixture: multi-line-statements/style-runs-after-directive-kept]
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [fixture: multi-line-statements/style-comment-continuation]
 [fixture: multi-line-statements/classdef-tail-before-comment-line-kept]
