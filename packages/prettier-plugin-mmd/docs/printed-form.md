@@ -783,8 +783,8 @@ are:
   in [Data blocks](./eventmodeling.md#data-blocks);
 - the margin changes to eligible state note paragraphs, defined in
   [Notes](./state.md#notes);
-- the whitespace around the first `:` and the `,` of styles, the runs of spaces
-  and tabs between the words of a style, which become one space, and the
+- the whitespace around the colon of a key and the `,` of styles, the runs of
+  spaces and tabs between the words of a style, which become one space, and the
   whitespace at the end of a style, defined in
   [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same);
 - the spaces and tabs at the start and at the end of a title, of the date format
