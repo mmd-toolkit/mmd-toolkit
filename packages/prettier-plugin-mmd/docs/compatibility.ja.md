@@ -1129,6 +1129,19 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\nclass A {\n+alpha  beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi()\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\n  class A {\n    +alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi()\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2 は違って描く、ほかは同じに描く                                                                                 |
 | [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\nclass A {\n+f(alpha  beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi)\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\n  class A {\n    +f(alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi)\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2 は違って描く、ほかは同じに描く                                                                                 |
 | [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\nclass A {\n+   alpha\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\n  class A {\n    + alpha\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 は違って描く、ほかは同じに描く                                                                                                  |
+| [class](./class.ja.md#メンバーの行)                                            | `classDiagram\nclass A {\n<<inter   face this annotation has a long text that reaches the width at which the renderer wraps the words onto another line and keeps the spaces between them in the drawing>>\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `classDiagram\n  class A {\n    <<inter face this annotation has a long text that reaches the width at which the renderer wraps the words onto another line and keeps the spaces between them in the drawing>>\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0、11.17.2 は違って描く、ほかは同じに描く                                                                                         |
+| [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\nclass A {\n<<inter   face>>\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\n  class A {\n    <<inter face>>\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 は違って描く、ほかは同じに描く                                                                                                  |
+| [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\nclass A {\n<< alpha  beta >>\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\n  class A {\n    << alpha beta >>\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0、11.17.2、12.0.0、12.3.0 は違って描く、ほかは同じに描く                                                                         |
+| [class](./class.ja.md#メンバーの行)                                            | `classDiagram\nA : << inter   face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `classDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\nA : << inter   face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\nA : << inter   face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0、11.17.2、12.0.0、12.3.0 は違って描く、ほかは同じに描く                                                                         |
+| [class](./class.ja.md#メンバーの行)                                            | `classDiagram\nA : << inter\t\tface >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `classDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\nA : << inter\t\tface >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\nA : << inter\t\tface >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0、11.17.2、12.0.0、12.3.0 は違って描く、ほかは同じに描く                                                                         |
+| [class](./class.ja.md#メンバーの行)                                            | `classDiagram\nA : << inter \t face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `classDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\nA : << inter \t face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\nA : << inter \t face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0、11.17.2、12.0.0、12.3.0 は違って描く、ほかは同じに描く                                                                         |
+| [class](./class.ja.md#メンバーの行)                                            | `classDiagram\nA : <<inter   face>>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `classDiagram\n  A : <<inter face>>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [class](./class.ja.md#字下げ)                                                  | `classDiagram\n  namespace Box\u2028%% keep\n {\n    class Node\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\nnamespace Box\n%% keep\n {\nclass Node\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | どの版も、テキストは描き、比べたテキストは拒否する                                                                                     |
 | [class](./class.ja.md#字下げ)                                                  | `classDiagram\n  namespace Box\u2028%% keep\n {\n    class Node\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\n  namespace Box %% keep\n {\n    class Node\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | どの版も、テキストは描き、比べたテキストは拒否する                                                                                     |
 | [class](./class.ja.md#字下げ)                                                  | `classDiagram\n  namespace Box\u2029%% keep\n {\n    class Node\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\nnamespace Box\n%% keep\n {\nclass Node\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | どの版も、テキストは描き、比べたテキストは拒否する                                                                                     |
@@ -6332,12 +6345,14 @@ architecture 図のグループとサービスのラベルとアイコンのテ�
 象限チャートと radar チャートのラベル、下で定義するとおり、
 設定が `flowchart.htmlLabels` を false にしないブロック図の形のラベル、
 ブロック図のクラス名、下記の例外を除く agentflow 図の flow の題、
-ER 図の属性の型、requirement 図のクラスの並び、
-sequence 図のテキスト（メッセージ、ノート、ブロック、box、`as` の後の説明）、
-C4 図の引数のうち label、technology、type、description、Cynefin 図の項目、
-ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフィールドと、
-両端が同じ範囲（位置だけに印字する `0-0`）のフィールドのラベル、
-Venn 図の `set` と `union` のラベル、Wardley マップのリンク、treemap の名前、
+ER 図の属性の型、requirement 図の requirement と、名前とクラスだけの文の、
+`:::` の後のクラスの並び、sequence 図のテキスト（メッセージ、ノート、ブロック、
+box、`as` の後の説明）、C4 図の引数のうち label、technology、type、description、
+Cynefin 図の項目、ishikawa 図のリテラル、packet 図の、
+位置を 1 つだけ書いたフィールドと、
+両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
+`0-0`）で書いたフィールドのラベル、Venn 図の `set` と `union` のラベル、
+Wardley マップのリンク、treemap の名前、
 railroad 図の文字列と特殊シーケンスです。
 空白とタブだけの文字列は、ほかの文字列と同じ文字列として扱います。
 `["   "]` は `[" "]` と印字します。
@@ -6356,6 +6371,8 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: c4/argument-forms/text-places-element-runs-collapsed]
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
 [fixture: packet/label-content/label-padding]
+[fixture: packet/label-content/label-tabs-collapsed]
+[fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/range-label-runs-kept]
 [fixture: packet/label-content/count-label-runs-kept]
 [fixture: packet/label-content/count-one-label-runs-kept]
@@ -6363,10 +6380,49 @@ railroad 図の文字列と特殊シーケンスです。
 [fixture: packet/label-content/equal-range-label-runs-white-space-kept]
 [fixture: packet/label-content/equal-range-label-runs-directive-kept]
 [fixture: venn/labels/union-label-runs-collapsed]
+[fixture: requirement/class-lists/runs-collapsed]
+[fixture: architecture/label-content/title-edge-whitespace-dropped]
+[fixture: architecture/label-content/quoted-padding]
+[fixture: architecture/text-icons/padding]
+[fixture: block/styles/class-name-runs-collapsed]
+[fixture: agentflow/containers/flow-title-runs-collapsed]
+[fixture: requirement/class-lists/classes-with-spaces]
+[fixture: cynefin/strings/strings-padding]
+[fixture: ishikawa/node-text/values-spacing-unsafe]
+[fixture: venn/labels/set-label-runs-collapsed]
+[fixture: wardley/flows/flow-ports-and-label]
 
 次のものは、書かれたまま残します。
 
-- architecture 図のラベルの、タブだけの連続と、空白にはさまれたタブ。
+- 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
+  両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、
+  architecture 図の矢印のラベル、Venn 図の `text` 文のラベル、
+  クラス名の `:` の後の注釈の行のうち、
+  mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
+  と描きます）、requirement 図の element の `:::` の後のクラスの並びと、
+  `class` 文のクラス名。
+
+  [fixture: packet/label-content/range-label-runs-kept]
+  [fixture: packet/label-content/range-label-tabs-kept]
+  [fixture: packet/label-content/count-label-runs-kept]
+  [fixture: packet/label-content/count-one-label-runs-kept]
+  [fixture: packet/label-content/count-label-tabs-kept]
+  [fixture: packet/label-content/count-one-label-tabs-kept]
+  [fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
+  [fixture: architecture/arrow-labels/edge-label-runs-kept]
+  [fixture: architecture/arrow-labels/edge-label-tabs-kept]
+  [fixture: venn/labels/text-label-runs-kept]
+  [fixture: venn/labels/text-label-tabs-kept]
+  [fixture: venn/labels/implicit-text-label-runs-kept]
+  [fixture: venn/labels/implicit-text-label-tabs-kept]
+  [fixture: class/member-lines/colon-annotation-runs-kept]
+  [fixture: class/member-lines/colon-annotation-tabs-kept]
+  [fixture: requirement/class-lists/element-classes-runs-kept]
+  [fixture: requirement/styles-and-classes/class-names-over-lines-runs-kept]
+  [fixture: requirement/styles-and-classes/class-names-strings-runs-kept]
+
+- architecture 図のグループとサービスの題の、タブだけの連続と、
+  空白にはさまれたタブ。
   mermaid.js は、このラベルを 1 つの空白で区切って語ごとに描くからです。
   `["A<タブ>B"]` は `[A<タブ>B]` と印字し、`"A<タブ> B"` は `A B` と印字します。
   対象にする版の一部は、`[Alpha<タブ><タブ>Beta]` と `[Alpha <タブ> Beta]` を、
@@ -6407,6 +6463,84 @@ railroad 図の文字列と特殊シーケンスです。
   そのときの印字は、このリストの後の 2 番目の表のとおりです。
 
   [fixture: pie/directives-and-semicolons/global-value]
+
+- 行の規則が無視する `;` を含むテキストと、
+  無視される `;` が別の `;` と隣り合うときの、その前のテキスト。
+  詳しくは[`;` を含む行](#-を含む行)と
+  [`;` が終わらせる行](#-が終わらせる行)を参照してください。
+  `title a  b style:#x;  c` と `title a  style:#b;;` は変えません。
+  規則が無視しない `;` は、次の項目の場所を除いて、連なりを残しません。
+  テキストの後に 1 つだけある、無視される `;` も残しません。
+  `title a  b;  c` は `title a b; c` と、
+  `title a  style:#b;` は `title a style:#b;` と印字します。
+  `#` がコメントを始める所では、テキストはその前で終わり、
+  コメントの中の無視される `;` はテキストの中にありません。
+  `A ->> B: a  style:#x;  b` は `A ->> B: a style:#x;  b` と印字し、sequence、
+  state、journey の `title` も同じです。
+
+  [fixture: pie/title/title-ignored-semicolon-runs-kept]
+  [fixture: xychart/quotes/title-with-ignored-semicolon-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
+  [fixture: pie/title/title-semicolon-runs-collapsed]
+  [fixture: xychart/quotes/title-with-semicolon-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/text-before-hash-runs-collapsed]
+  [fixture: state/descriptions-and-labels/title-before-hash-runs-collapsed]
+  [fixture: journey/titles-and-sections/title-before-hash-runs-collapsed]
+
+  次のテキストでは、そのような 2 つの `;` の前の連なりを空白 1 つで印字し、
+  `;` は残します。
+  usecase の `accDescr:` の行、venn の title、ishikawa のテキスト、
+  agentflow の flow の title、sequence のブロック、ブロックの区切り、
+  box を始める行のテキストです。
+  `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
+
+  [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-runs-collapsed]
+  [fixture: venn/title/title-adjacent-semicolons-runs-collapsed]
+  [fixture: ishikawa/node-text/adjacent-semicolons-runs-collapsed]
+  [fixture: agentflow/containers/flow-title-adjacent-semicolons-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-runs-collapsed]
+
+- 次の場所では、どの `;` でも、それを含むテキスト。
+  flowchart、swimlane、agentflow の `accDescr:` の行、
+  wardley と railroad の `title` の行と `accDescr:` の行、
+  wardley のリンクのラベル、EBNF、ABNF、PEG で書いた railroad の文字列、
+  EBNF の特殊シーケンスです。
+  そこでは `accDescr: a  b;c  d` を変えません。
+  flowchart、swimlane、agentflow の `accDescr:` の行では、
+  テキストの後のディレクティブの中の `;` も、テキストの連なりを残します。
+  `accDescr: a  b %%{x;y}%%` は変えません。
+
+  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
+  [fixture: agentflow/accessibility/value-with-semicolon-runs-kept]
+  [fixture: wardley/title/title-with-semicolon-runs-kept]
+  [fixture: wardley/accessibility/description-with-semicolon-runs-kept]
+  [fixture: wardley/semicolon-labels/label-with-semicolon-runs-kept]
+  [fixture: wardley/flows/flow-label-with-semicolon-runs-kept]
+  [fixture: railroad/title/title-with-semicolon-runs-kept]
+  [fixture: railroad/accessibility-lines/description-with-semicolon-runs-kept]
+  [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-kept]
+  [fixture: railroad/quotes/abnf-string-with-semicolon-runs-kept]
+  [fixture: railroad/quotes/peg-string-with-semicolon-runs-kept]
+  [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-kept]
+  [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-kept]
+  [fixture: agentflow/accessibility/directive-with-semicolon-runs-kept]
+
+- [wardley のセミコロン](./wardley.ja.md#セミコロン)か
+  [railroad のセミコロン](./railroad.ja.md#セミコロン)
+  の節が書かれたまま残す行のテキスト。
+  残す理由が行のどこにあるかは問いません。
+  wardley では、
+  テキストの外の `;` が `A +'a  style:#b'> B;` の連なりを残します。
+  railroad では、
+  `style` か `classDef` という語が `title a  style` の連なりを残し、
+  行に `;` は要りません。
+
+  [fixture: wardley/semicolons/semicolon-after-text-runs-kept]
+  [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
+  [fixture: railroad/semicolons/word-line-text-runs-kept]
 
 - `<` を含むテキストと、
   CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2
@@ -7346,7 +7480,9 @@ railroad 図の文字列と特殊シーケンスです。
 
 - mermaid.js が HTML として描くラベル。
   flowchart と agentflow 図のノードと辺、state 図の説明、遷移、ノート、
-  mindmap のノード、class 図の関係のラベル、usecase 図のすべてのテキストです。
+  mindmap のノード、class 図の関係のラベルと本体内の注釈の行、
+  クラス名の `:` の後の注釈の行のうち mermaid.js がテキストとして描くもの、
+  usecase 図のすべてのテキストです。
   最大幅に達したラベルは `white-space: break-spaces` で配置され、
   連なりを描きます。
   （[`createText`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/createText.ts#L61-L77)）。
@@ -7366,6 +7502,18 @@ railroad 図の文字列と特殊シーケンスです。
   [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
   を参照）。
   引用符の中の空白も同じです。
+  class の本体内の注釈の行と、
+  クラス名の `:` の後の注釈の行のうち mermaid.js
+  がテキストとして描くもの（`A : << inter   face >>`）も、
+  連なりがある形と空白 1 つの形で描きました。
+  対象にする版の一部は、注釈を折り返すと連なりを描きます。
+  長い注釈は設定がなくても折り返し、
+  短い注釈は `themeVariables.fontSize` を大きくすると折り返します。
+  そのうちの 1 つは、`flowchart.htmlLabels: false` のとき、
+  本体内の短い注釈の連なりも SVG のテキストとして描きます。
+  ほかの描画では、
+  どちらの形も同じです（詳しくは
+  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
   [fixture: flowchart/label-inner-whitespace/inner-whitespace-kept]
   [fixture: agentflow/labels/labels-padding]
@@ -7373,6 +7521,19 @@ railroad 図の文字列と特殊シーケンスです。
   [fixture: mindmap/node-text/inner-whitespace-kept]
   [fixture: usecase/labels/label-interior-kept] [fixture: class/labels/spaced]
   [fixture: flowchart/label-inner-whitespace/long-label-run-kept]
+  [fixture: class/member-lines/long-annotation-runs-kept]
+  [fixture: class/member-lines/annotation-runs-font-size-kept]
+  [fixture: class/member-lines/annotation-runs-html-labels-false-kept]
+  [fixture: class/member-lines/annotation-tabs-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-font-size-40px-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-tabs-font-size-40px-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-mixed-font-size-40px-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-runs-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-font-size-28px-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-tabs-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-tabs-font-size-28px-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-mixed-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
 - state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明。
   `flowchart.htmlLabels` が `false` のとき、版の中には、
@@ -13237,9 +13398,12 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   空白 1 つのものとは別の requirement です。
   名前、値、クラスの両端の空白を落とします。
   フィールドの値の中の連なりは、
-  対象にする一部の版がテキストを折り返すと描くので残し、
-  クラスの並びの中の連なりは空白 1 つで印字します。
+  対象にする一部の版がテキストを折り返すと描くので残し、requirement と、
+  名前とクラスだけの文の、`:::` の後のクラスの並びの中の連なりは、
+  空白 1 つで印字します。
   （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
+  element の `:::` の後のクラスの並びの中と、
+  `class` 文のクラス名の中の連なりは、書かれたまま残します。
   requirement のフィールドのコロンの後の空白とタブを空白 1 つにし、
   引用符のない値とクラス行の末尾の空白とタブを除き、
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -13247,11 +13411,16 @@ mermaid.js は、requirement 図の名前や値の一部の空白を持ち、一
   [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
   並んで続く値に与える形です。
   Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-  クラスの並びの単語間の連なりは、空白 1 つにします。
+  requirement と、名前とクラスだけの文の、
+  `:::` の後のクラスの並びの単語間の連なりは、空白 1 つにします。
 
   [fixture: requirement/names/inner-whitespace-kept]
   [fixture: requirement/fields/value-inner-runs-kept]
   [fixture: requirement/class-lists/classes-with-spaces]
+  [fixture: requirement/class-lists/runs-collapsed]
+  [fixture: requirement/class-lists/element-classes-runs-kept]
+  [fixture: requirement/styles-and-classes/class-names-over-lines-runs-kept]
+  [fixture: requirement/styles-and-classes/class-names-strings-runs-kept]
 
 - 引用符のない名前や値の後ろの `#` と `%`。
   `id: 1 #c` の `#c` をコメント行に移すと、図が変わるので、
@@ -13608,11 +13777,30 @@ mermaid.js は sankey 図を CSV として読みます。
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
   `"a b"` と `a b` は同じテキストではないので、書かれたまま残します。
-  文字列の中の空白とタブの連なりは、空白 1 つで印字します。
+  文字列の中の空白とタブの連なりは書かれたまま残します。
+  例外はグラフの title で、空白 1 つで印字します。
+  ただし、
+  [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+  が書かれたまま残すテキストに当たる title は、書かれたまま残します。
+  どの印が title の中にあるかは、[引用符](./xychart.ja.md#引用符)が定めます。
   1 語のテキストの引用符は、
   [テキストの引用符](#テキストの引用符)に従う場合だけ変えます。
 
   [fixture: quotes/strings-runs-collapsed]
+  [fixture: quotes/title-with-line-break-runs-kept]
+  [fixture: quotes/title-with-directive-runs-kept]
+  [fixture: quotes/title-with-tag-runs-kept]
+  [fixture: quotes/title-with-white-space-runs-kept]
+  [fixture: quotes/title-with-directive-at-ends-runs-kept]
+  [fixture: quotes/title-with-white-space-frontmatter-runs-kept]
+  [fixture: quotes/title-beside-marks-runs-collapsed]
+  [fixture: quotes/title-with-ignored-semicolon-runs-kept]
+  [fixture: quotes/title-with-semicolon-runs-collapsed]
+  [test: U+2028 and a run of spaces in the title of a chart]
+  [test: U+2029 and a run of spaces in the title of a chart]
+  [fixture: quotes/axis-and-plot-titles-runs-kept]
+  [fixture: quotes/category-and-label-runs-kept]
+  [fixture: quotes/markdown-strings-runs] [fixture: quotes/strings-tabs]
   [fixture: quotes/texts-of-several-words]
   [fixture: multi-line-values/string-with-line-breaks-kept]
 

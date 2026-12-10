@@ -311,8 +311,30 @@ packet
 
 ラベルの余白、エスケープ、HTML、実体参照、隠れた形に見える文字列を、
 内部の共通注釈類を含む範囲全体として保ちます。
-ラベルの中の空白とタブの連なりは、空白 1 つにして印字します。
+位置を 1 つだけ書いたフィールドのラベルでは、
+空白とタブの連なりを空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+
+[fixture: packet/label-content/label-padding]
+[fixture: packet/label-content/label-tabs-collapsed]
+
+両端が違う範囲か個数で書いたフィールドのラベルでは、
+空白とタブの連なりを書かれたまま残します。
+両端が同じ範囲は位置 1 つで印字し、
+そのラベルも位置 1 つのラベルとして印字します。
+ただし、両端の間に空白と `-` 以外があるときは、その範囲を書かれたまま残し、
+ラベルも書かれたまま残します（[Block forms and order](#block-forms-and-order)
+を参照）。
+
+[fixture: packet/label-content/range-label-runs-kept]
+[fixture: packet/label-content/range-label-tabs-kept]
+[fixture: packet/label-content/count-label-runs-kept]
+[fixture: packet/label-content/count-one-label-runs-kept]
+[fixture: packet/label-content/count-label-tabs-kept]
+[fixture: packet/label-content/count-one-label-tabs-kept]
+[fixture: packet/label-content/equal-range-label-runs]
+[fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
+
 ラベルの実体参照のテキストを復号すると、SVG が変わります。
 HTML の実体参照のテキストを復号すると、図が変わります。
 物理改行だけは共有の埋め込み先方針に従います。

@@ -1069,15 +1069,40 @@ mermaid.js の文書と同じく、属性の分類記号はそのテキストに
 を参照してください。
 属性と注釈の行は、本体内でもクラス名の `:` の後でも、
 可視性記号の後の空白（後述）を除き、中身を書かれたまま保ちます。
-
-[fixture: member-lines/colon-annotation-runs-kept]
-
-本体内の注釈の行も、空白とタブの連なりを残します。
-`<< y  z >>` はそのまま残します。
-`<<y z>>` では、対象にするどの版も、
-テキストと形状を違って描くからです（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+注釈の行も、空白とタブの連なりを残します。
+`A : <<inter   face>>` はそのまま残します。
+本体内の `<< y  z >>` はそのまま残します。
+`<<y z>>` では、対象にするどの版も、テキストと形状を違って描くからです。
+本体内の注釈の連なりだけを詰めても、
+クラス名の `:` の後の注釈のうち mermaid.js
+がテキストとして描くもの（`A : << inter   face >>`）の連なりだけを詰めても、
+対象にする版の一部で図が変わります。
+その版は、注釈が折り返されると連なりを描き、
+折り返す幅を整形器は知りません（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+この理由は `A : <<inter   face>>` には当たりません。
+mermaid.js は `<inter   face>` を HTML のタグとして読み、
+対象にする版のすべてで、連なりがあってもなくても `<>` と描きます。
+
+[fixture: member-lines/runs-kept]
+[fixture: member-lines/colon-annotation-runs-kept]
+[fixture: member-lines/colon-annotation-tabs-kept]
+[fixture: member-lines/colon-annotation-spaced-font-size-40px-kept]
+[fixture: member-lines/colon-annotation-spaced-tabs-font-size-40px-kept]
+[fixture: member-lines/colon-annotation-spaced-mixed-font-size-40px-kept]
+[fixture: member-lines/colon-annotation-spaced-runs-kept]
+[fixture: member-lines/colon-annotation-spaced-font-size-28px-kept]
+[fixture: member-lines/colon-annotation-spaced-tabs-kept]
+[fixture: member-lines/colon-annotation-spaced-tabs-font-size-28px-kept]
+[fixture: member-lines/colon-annotation-spaced-mixed-kept]
+[fixture: member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
+[fixture: member-lines/long-annotation-runs-kept]
+[fixture: member-lines/annotation-runs-font-size-kept]
+[fixture: member-lines/annotation-runs-html-labels-false-kept]
+[fixture: member-lines/annotation-tabs-kept]
+
 メソッドの名前・引数・戻り値の中身も、語の間の連なりを含めて保ちます。
 総称型のつづりと分類記号に伴う末尾も保ちます。
 
@@ -2239,6 +2264,9 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
 
 - 属性と注釈の中身、メソッドの各フィールドの中身、
   `~` から `~` までのジェネリック型。
+  ただし、mermaid.js がテキストなしで描く、
+  クラス名の `:` の後の注釈（`A : <<inter   face>>`）は除きます（詳しくは
+  [メンバーの行](#メンバーの行)を参照）。
 
 - 空白だけのラベルの `:` の後の空白と、
   `;` を含む行のラベルの `:` の後に空白があるかどうか。

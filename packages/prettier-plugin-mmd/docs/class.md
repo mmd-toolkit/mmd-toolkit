@@ -986,14 +986,38 @@ member-lines/long-method-runs-kept] [fixture: member-lines/name-tabs-kept]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
 their contents as written, apart from the whitespace after a visibility mark
-(see below).
-
-[fixture: member-lines/colon-annotation-runs-kept]
-
-An annotation line in a body keeps its runs of spaces and tabs too: `<< y  z >>`
-stays, since every version that counts draws different text and geometry for
-`<<y z>>` (see
+(see below). An annotation line keeps its runs of spaces and tabs too:
+`A : <<inter   face>>` stays. In a body, `<< y  z >>` stays, since every version
+that counts draws different text and geometry for `<<y z>>`. Collapsing only a
+run of an annotation in a body, or of an annotation after the `:` of a class
+name that mermaid.js draws as text (`A : << inter   face >>`), changes the
+drawing in some of the versions that count: they draw the runs once the
+annotation wraps, and the formatter does not know the width at which it wraps
+(see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+That reason does not cover `A : <<inter   face>>`: mermaid.js reads
+`<inter   face>` as an HTML tag, and draws `<>` in every version that counts,
+with the run and without it.
+
+[fixture: member-lines/runs-kept] [fixture:
+member-lines/colon-annotation-runs-kept] [fixture:
+member-lines/colon-annotation-tabs-kept] [fixture:
+member-lines/colon-annotation-spaced-font-size-40px-kept] [fixture:
+member-lines/colon-annotation-spaced-tabs-font-size-40px-kept] [fixture:
+member-lines/colon-annotation-spaced-mixed-font-size-40px-kept] [fixture:
+member-lines/colon-annotation-spaced-runs-kept] [fixture:
+member-lines/colon-annotation-spaced-font-size-28px-kept] [fixture:
+member-lines/colon-annotation-spaced-tabs-kept] [fixture:
+member-lines/colon-annotation-spaced-tabs-font-size-28px-kept] [fixture:
+member-lines/colon-annotation-spaced-mixed-kept] [fixture:
+member-lines/colon-annotation-spaced-mixed-font-size-28px-kept] [fixture:
+member-lines/long-annotation-runs-kept] [fixture:
+member-lines/annotation-runs-font-size-kept] [fixture:
+member-lines/annotation-runs-html-labels-false-kept] [fixture:
+member-lines/annotation-tabs-kept]
+
 Methods preserve their name, parameter and return-type contents, including
 generic spelling, classifier-related tails, and the runs between their words.
 
@@ -2108,7 +2132,9 @@ because changing it would change the diagram or the input would be rejected:
   labels/accessibility-text-runs-collapsed]
 
 - attribute and annotation contents, method-field contents, and a generic type
-  from `~` to `~`;
+  from `~` to `~`, except the annotation after the `:` of a class name that
+  mermaid.js draws without its text (`A : <<inter   face>>`; see
+  [Member lines](#member-lines));
 
 - the whitespace after the `:` of a label of only whitespace, and whether
   whitespace follows the `:` of a label on a line that holds a `;`;

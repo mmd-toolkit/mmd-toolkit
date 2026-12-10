@@ -393,7 +393,7 @@ mermaid.js は、読むタイトルの外側の `"` か `'` の引用符 1 組�
 `"a\"b"` を `a\"b` と、`"'x'"` を `'x'` と印字すると、
 別のタイトルとして読まれます。
 引用符なしのラベルを引用符で囲むことはありません。
-ラベルの中の空白とタブの連続は空白 1 つにしますが、
+グループやサービスの題の中の空白とタブの連続は空白 1 つにしますが、
 それだけで 1 語になる場合は残します。
 mermaid.js はラベルを、1 つの空白で区切った語ごとに描くので、タブだけの連続と、
 空白にはさまれたタブは、別の語になります。
@@ -500,7 +500,8 @@ Prettier は、括弧の内側に空白を置かないからです。
 [test: architecture/label-content/title-with-semicolon-u2028]
 [test: architecture/label-content/title-with-semicolon-u2029]
 
-テキストの中の空白とタブの連なりは、図が同じなので、空白 1 つにして印字します。
+グループやサービスの題の中の空白とタブの連なりは、図が同じなので、
+空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `group labels[A  B]` は `group labels[A B]` と印字します。
 
@@ -514,7 +515,8 @@ mermaid.js は、エスケープ、HTML、entity、U+2028 と U+2029、
 `[<b>Service</b>]` のタイトルは `<b>Service</b>`、
 `[%%{}%%]` のタイトルは `%%{}%%` です。
 ほかの綴りにすると、その値が変わります。
-空白だけのラベルは空白 1 つで印字し、引用符付きの空のラベルは引用符を残します。
+グループやサービスの空白だけのラベルは空白 1 つで印字し、
+引用符付きの空のラベルは引用符を残します。
 どちらも空にはしません。
 数える版の mermaid.js が、引用符のない空のラベルを拒否するからです。
 詳しくは
@@ -650,7 +652,7 @@ group や service のタイトルと同じく除きます。
 [ラベルの内容](#label-content) を参照してください。
 `a:R -[ Label ]- L:b` は `a:R -[Label]- L:b` に、
 `a:R - [ "x" ] - L:b` は `a:R -["x"]- L:b` と印字します。
-引用符付きの空値も含め、ラベルの残りの範囲を保ちます。
+引用符付きの空値と、空白とタブの連なりも含め、ラベルの残りの範囲を保ちます。
 コメントやディレクティブがあるラベルと、U+2028 や U+2029 を含む空白は、
 書かれたまま残します。
 
@@ -663,6 +665,10 @@ group や service のタイトルと同じく除きます。
 [fixture: architecture/arrow-labels/edge-label-padding-dropped]
 
 [fixture: architecture/arrow-labels/edge-label-directive-kept]
+
+[fixture: architecture/arrow-labels/edge-label-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-tabs-kept]
 
 [test: architecture/arrow-labels/edge-label-padding-u2028]
 

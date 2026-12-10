@@ -1105,6 +1105,19 @@ clicked.
 | [class](./class.md#member-lines)                                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\nclass A {\n+alpha  beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi()\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\n  class A {\n    +alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi()\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, and 11.17.2 draw them differently; the others draw them the same                                                                                |
 | [class](./class.md#member-lines)                                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\nclass A {\n+f(alpha  beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi)\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\n  class A {\n    +f(alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi)\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, and 11.17.2 draw them differently; the others draw them the same                                                                                |
 | [class](./class.md#member-lines)                                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\nclass A {\n+   alpha\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\n  class A {\n    + alpha\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 draws them differently; the others draw them the same                                                                                                    |
+| [class](./class.md#member-lines)                                                            | `classDiagram\nclass A {\n<<inter   face this annotation has a long text that reaches the width at which the renderer wraps the words onto another line and keeps the spaces between them in the drawing>>\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `classDiagram\n  class A {\n    <<inter face this annotation has a long text that reaches the width at which the renderer wraps the words onto another line and keeps the spaces between them in the drawing>>\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0 and 11.17.2 draw them differently; the others draw them the same                                                                                         |
+| [class](./class.md#member-lines)                                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\nclass A {\n<<inter   face>>\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\n  class A {\n    <<inter face>>\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 draws them differently; the others draw them the same                                                                                                    |
+| [class](./class.md#member-lines)                                                            | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\nclass A {\n<< alpha  beta >>\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\n  class A {\n    << alpha beta >>\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently; the others draw them the same                                                                        |
+| [class](./class.md#member-lines)                                                            | `classDiagram\nA : << inter   face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `classDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
+| [class](./class.md#member-lines)                                                            | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\nA : << inter   face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
+| [class](./class.md#member-lines)                                                            | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\nA : << inter   face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently; the others draw them the same                                                                        |
+| [class](./class.md#member-lines)                                                            | `classDiagram\nA : << inter\t\tface >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `classDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
+| [class](./class.md#member-lines)                                                            | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\nA : << inter\t\tface >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
+| [class](./class.md#member-lines)                                                            | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\nA : << inter\t\tface >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently; the others draw them the same                                                                        |
+| [class](./class.md#member-lines)                                                            | `classDiagram\nA : << inter \t face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `classDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
+| [class](./class.md#member-lines)                                                            | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\nA : << inter \t face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeVariables": {"fontSize": "28px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
+| [class](./class.md#member-lines)                                                            | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\nA : << inter \t face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeVariables": {"fontSize": "40px"}}}%%\nclassDiagram\n  A : << inter face >>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently; the others draw them the same                                                                        |
+| [class](./class.md#member-lines)                                                            | `classDiagram\nA : <<inter   face>>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `classDiagram\n  A : <<inter face>>\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                  |
 | [class](./class.md#indentation)                                                             | `classDiagram\n  namespace Box\u2028%% keep\n {\n    class Node\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\nnamespace Box\n%% keep\n {\nclass Node\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | every one draws the text and rejects the compared one                                                                                                           |
 | [class](./class.md#indentation)                                                             | `classDiagram\n  namespace Box\u2028%% keep\n {\n    class Node\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\n  namespace Box %% keep\n {\n    class Node\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | every one draws the text and rejects the compared one                                                                                                           |
 | [class](./class.md#indentation)                                                             | `classDiagram\n  namespace Box\u2029%% keep\n {\n    class Node\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `classDiagram\nnamespace Box\n%% keep\n {\nclass Node\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | every one draws the text and rejects the compared one                                                                                                           |
@@ -6241,17 +6254,18 @@ architecture diagram, the labels of a quadrant chart and a radar chart, the
 shape labels of a block diagram whose settings do not set `flowchart.htmlLabels`
 to false, as defined below, the class names of a block diagram, the titles of
 the flows of an agentflow diagram with the exceptions below, the types of the
-attributes of an ER diagram, the class lists of a requirement diagram, the texts
+attributes of an ER diagram, the class lists after the `:::` of a requirement
+and of a statement of a name and its classes in a requirement diagram, the texts
 of a sequence diagram (the messages, notes, blocks, boxes, and descriptions
 after `as`), the labels, technologies, types, and descriptions among the
 arguments of a C4 diagram, the items of a Cynefin diagram, the literals of an
 ishikawa diagram, the labels of the fields of a packet diagram that are written
-with a single position or with a range whose two ends are the same (`0-0`, which
-is printed as the position alone), the labels of the `set` and `union`
-statements of a Venn diagram, the links of a Wardley map, the names of a
-treemap, and the strings and special sequences of a railroad diagram. A string
-of spaces and tabs only is a string like any other: `["   "]` is printed
-`[" "]`.
+with a single position or with a range whose two ends are the same and that has
+only whitespace and the `-` between them (`0-0`, which is printed as the
+position alone), the labels of the `set` and `union` statements of a Venn
+diagram, the links of a Wardley map, the names of a treemap, and the strings and
+special sequences of a railroad diagram. A string of spaces and tabs only is a
+string like any other: `["   "]` is printed `[" "]`.
 
 [fixture: pie/title/title-inner-text] [fixture:
 railroad/quotes/ir-string-runs-collapsed] [fixture:
@@ -6266,22 +6280,62 @@ treemap/names/whitespace] [fixture:
 c4/argument-forms/text-places-element-runs-collapsed] [fixture:
 flowchart/accessibility-lines/swimlane-description-runs-collapsed] [fixture:
 packet/label-content/label-padding] [fixture:
+packet/label-content/label-tabs-collapsed] [fixture:
+packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/range-label-runs-kept] [fixture:
 packet/label-content/count-label-runs-kept] [fixture:
 packet/label-content/count-one-label-runs-kept] [fixture:
 packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
 packet/label-content/equal-range-label-runs-directive-kept] [fixture:
-venn/labels/union-label-runs-collapsed]
+venn/labels/union-label-runs-collapsed] [fixture:
+requirement/class-lists/runs-collapsed] [fixture:
+architecture/label-content/title-edge-whitespace-dropped] [fixture:
+architecture/label-content/quoted-padding] [fixture:
+architecture/text-icons/padding] [fixture:
+block/styles/class-name-runs-collapsed] [fixture:
+agentflow/containers/flow-title-runs-collapsed] [fixture:
+requirement/class-lists/classes-with-spaces] [fixture:
+cynefin/strings/strings-padding] [fixture:
+ishikawa/node-text/values-spacing-unsafe] [fixture:
+venn/labels/set-label-runs-collapsed] [fixture:
+wardley/flows/flow-ports-and-label]
 
 These stay as written:
 
-- A run of tabs alone, or a tab between two spaces, in the label of an
-  architecture diagram, which mermaid.js splits at single spaces and draws word
-  by word: `["A<tab>B"]` is printed `[A<tab>B]`, and `"A<tab> B"` is printed
-  `A B`. Some of the versions that count draw `[Alpha<tab><tab>Beta]` and
-  `[Alpha <tab> Beta]` with the letters in other places than `[Alpha Beta]`, and
-  the others reject them (see
+- The labels of packet fields written with a range whose two ends differ or with
+  a count, or with a range whose two ends are the same and that has something
+  other than whitespace and the `-` between them, the labels of the arrows of an
+  architecture diagram, the labels of the `text` statements of a Venn diagram,
+  the annotation lines after the `:` of a class name that mermaid.js draws
+  without their text (`A : <<inter   face>>` is drawn as `<>`), and, in a
+  requirement diagram, the class list after the `:::` of an element and the
+  class names of a `class` statement.
+
+  [fixture: packet/label-content/range-label-runs-kept] [fixture:
+  packet/label-content/range-label-tabs-kept] [fixture:
+  packet/label-content/count-label-runs-kept] [fixture:
+  packet/label-content/count-one-label-runs-kept] [fixture:
+  packet/label-content/count-label-tabs-kept] [fixture:
+  packet/label-content/count-one-label-tabs-kept] [fixture:
+  packet/label-content/equal-range-yaml-between-ends-label-runs-kept] [fixture:
+  architecture/arrow-labels/edge-label-runs-kept] [fixture:
+  architecture/arrow-labels/edge-label-tabs-kept] [fixture:
+  venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
+  [fixture: venn/labels/implicit-text-label-runs-kept] [fixture:
+  venn/labels/implicit-text-label-tabs-kept] [fixture:
+  class/member-lines/colon-annotation-runs-kept] [fixture:
+  class/member-lines/colon-annotation-tabs-kept] [fixture:
+  requirement/class-lists/element-classes-runs-kept] [fixture:
+  requirement/styles-and-classes/class-names-over-lines-runs-kept] [fixture:
+  requirement/styles-and-classes/class-names-strings-runs-kept]
+
+- A run of tabs alone, or a tab between two spaces, in the title of a group or a
+  service of an architecture diagram, which mermaid.js splits at single spaces
+  and draws word by word: `["A<tab>B"]` is printed `[A<tab>B]`, and `"A<tab> B"`
+  is printed `A B`. Some of the versions that count draw `[Alpha<tab><tab>Beta]`
+  and `[Alpha <tab> Beta]` with the letters in other places than `[Alpha Beta]`,
+  and the others reject them (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   The words are what mermaid.js keeps of the title after it takes the brackets
   off, trims, takes one pair of outer quotes off, and trims again, so a quote
@@ -6314,6 +6368,81 @@ These stay as written:
   second table after this list gives what is printed.
 
   [fixture: pie/directives-and-semicolons/global-value]
+
+- A text that holds a `;` that the line rule ignores (see
+  [Lines that hold a `;`](#lines-that-hold-a-)), and a text before an ignored
+  `;` that stands next to another `;` (see
+  [A line that a `;` ends](#a-line-that-a--ends)): `title a  b style:#x;  c` and
+  `title a  style:#b;;` are not changed. A `;` that the rule does not ignore
+  keeps no run, except in the places of the next item, and neither does one
+  ignored `;` after the text: `title a  b;  c` is printed `title a b; c`, and
+  `title a  style:#b;` is printed `title a style:#b;`. Where a `#` starts a
+  comment, the text ends before it, and an ignored `;` in the comment is not in
+  the text: `A ->> B: a  style:#x;  b` is printed `A ->> B: a style:#x;  b`, and
+  so is the `title` of a sequence diagram, a state diagram, and a user journey.
+
+  [fixture: pie/title/title-ignored-semicolon-runs-kept] [fixture:
+  xychart/quotes/title-with-ignored-semicolon-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
+  [fixture: pie/title/title-semicolon-runs-collapsed] [fixture:
+  xychart/quotes/title-with-semicolon-runs-collapsed] [fixture:
+  sequence/whitespace-between-tokens/text-before-hash-runs-collapsed] [fixture:
+  state/descriptions-and-labels/title-before-hash-runs-collapsed] [fixture:
+  journey/titles-and-sections/title-before-hash-runs-collapsed]
+
+  In these texts the run before two such `;` is printed as one space, and the
+  `;` stay: the `accDescr:` line of a use case diagram, the title of a Venn
+  diagram, the texts of an ishikawa diagram, the title of a flow of an agentflow
+  diagram, and the text of a line that opens a block, a section of a block, or a
+  box of a sequence diagram. `loop a  style:#b;;` is printed
+  `loop a style:#b;;`.
+
+  [fixture:
+  usecase/direction-and-accessibility/description-adjacent-semicolons-runs-collapsed]
+  [fixture: venn/title/title-adjacent-semicolons-runs-collapsed] [fixture:
+  ishikawa/node-text/adjacent-semicolons-runs-collapsed] [fixture:
+  agentflow/containers/flow-title-adjacent-semicolons-runs-collapsed] [fixture:
+  sequence/whitespace-between-tokens/block-text-adjacent-semicolons-runs-collapsed]
+
+- A text that holds any `;`, in these places: the `accDescr:` line of a
+  flowchart, a swimlane diagram, and an agentflow diagram, the `title` line and
+  the `accDescr:` line of a Wardley map and a railroad diagram, the label of a
+  link of a Wardley map, a string of a railroad diagram in EBNF, ABNF, or PEG,
+  and a special sequence in EBNF. `accDescr: a  b;c  d` is not changed there. On
+  the `accDescr:` line of a flowchart, a swimlane diagram, and an agentflow
+  diagram, a `;` in a directive after the text keeps the runs of the text too:
+  `accDescr: a  b %%{x;y}%%` is not changed.
+
+  [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-kept]
+  [fixture:
+  flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-kept]
+  [fixture: agentflow/accessibility/value-with-semicolon-runs-kept] [fixture:
+  wardley/title/title-with-semicolon-runs-kept] [fixture:
+  wardley/accessibility/description-with-semicolon-runs-kept] [fixture:
+  wardley/semicolon-labels/label-with-semicolon-runs-kept] [fixture:
+  wardley/flows/flow-label-with-semicolon-runs-kept] [fixture:
+  railroad/title/title-with-semicolon-runs-kept] [fixture:
+  railroad/accessibility-lines/description-with-semicolon-runs-kept] [fixture:
+  railroad/quotes/ebnf-string-with-semicolon-runs-kept] [fixture:
+  railroad/quotes/abnf-string-with-semicolon-runs-kept] [fixture:
+  railroad/quotes/peg-string-with-semicolon-runs-kept] [fixture:
+  railroad/quotes/ir-string-with-semicolon-runs-collapsed] [fixture:
+  railroad/special-sequences/ebnf-with-semicolon-runs-kept] [fixture:
+  flowchart/accessibility-lines/directive-with-semicolon-runs-kept] [fixture:
+  flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-kept]
+  [fixture: agentflow/accessibility/directive-with-semicolon-runs-kept]
+
+- A text on a line that the section Semicolons of
+  [Wardley maps](./wardley.md#semicolons) or of
+  [railroad diagrams](./railroad.md#semicolons) keeps as written, whatever on
+  the line it is kept for: a `;` outside the text keeps the runs of
+  `A +'a  style:#b'> B;` in a Wardley map, and the word `style` or `classDef`
+  keeps those of `title a  style` in a railroad diagram, with no `;` on the
+  line.
+
+  [fixture: wardley/semicolons/semicolon-after-text-runs-kept] [fixture:
+  railroad/semicolons/semicolon-after-text-runs-kept] [fixture:
+  railroad/semicolons/word-line-text-runs-kept]
 
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
   (`<pre>`), and a text that CSS can give `white-space` or
@@ -7279,10 +7408,11 @@ These stay as written:
 
 - The labels that mermaid.js draws as HTML: the nodes and the edges of a
   flowchart and an agentflow diagram, the descriptions, transitions, and notes
-  of a state diagram, the nodes of a mindmap, the labels of a relation of a
-  class diagram, and all texts of a use case diagram. A label that reaches its
-  maximum width is laid out with `white-space: break-spaces`, which draws the
-  runs
+  of a state diagram, the nodes of a mindmap, the labels of a relation, the
+  annotation lines in a body of a class diagram and those after the `:` of a
+  class name that mermaid.js draws as text, and all texts of a use case diagram.
+  A label that reaches its maximum width is laid out with
+  `white-space: break-spaces`, which draws the runs
   ([`createText`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/createText.ts#L61-L77)),
   and whether a label does depends on the font and on the width setting, which
   the formatter does not know. A long label with runs was drawn with and without
@@ -7297,14 +7427,35 @@ These stay as written:
   text and the shape text of a mindmap and the label of a kanban board keep it
   in the Db and stay as written (see
   [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)),
-  and so does the whitespace inside quotes.
+  and so does the whitespace inside quotes. An annotation line in the body of a
+  class was drawn with a run and with one space, and so was one after the `:` of
+  a class name that mermaid.js draws as text, `A : << inter   face >>`. Some of
+  the versions that count draw the run once the annotation wraps, a long one
+  with no setting and a short one with a larger `themeVariables.fontSize`. One
+  of them also draws the run of a short one in a body with
+  `flowchart.htmlLabels: false`, as SVG text. The other drawings show both forms
+  the same (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: flowchart/label-inner-whitespace/inner-whitespace-kept] [fixture:
   agentflow/labels/labels-padding] [fixture:
   state/descriptions-and-labels/text-kept] [fixture:
   mindmap/node-text/inner-whitespace-kept] [fixture:
   usecase/labels/label-interior-kept] [fixture: class/labels/spaced] [fixture:
-  flowchart/label-inner-whitespace/long-label-run-kept]
+  flowchart/label-inner-whitespace/long-label-run-kept] [fixture:
+  class/member-lines/long-annotation-runs-kept] [fixture:
+  class/member-lines/annotation-runs-font-size-kept] [fixture:
+  class/member-lines/annotation-runs-html-labels-false-kept] [fixture:
+  class/member-lines/annotation-tabs-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-font-size-40px-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-tabs-font-size-40px-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-mixed-font-size-40px-kept]
+  [fixture: class/member-lines/colon-annotation-spaced-runs-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-font-size-28px-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-tabs-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-tabs-font-size-28px-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-mixed-kept] [fixture:
+  class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
 - The second description of an alias definition, and the descriptions of a state
   that has two or more, in a state diagram. Where `flowchart.htmlLabels` is
@@ -12994,20 +13145,28 @@ them as they are written. See [Names](./requirement.md#names),
   `requirement spaced  name` with two spaces is not the same requirement as the
   one with one space. The whitespace at the ends of a name, a value, or a class
   is dropped. A run inside a field value stays, since some versions that count
-  draw it once the text wraps; a run inside a class list is printed as one space
-  (see
-  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-  A requirement field's colon has one following space for spaces and tabs under
+  draw it once the text wraps; a run inside the class list after the `:::` of a
+  requirement or of a statement of a name and its classes is printed as one
+  space (see
+  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+  and a run inside the class list after the `:::` of an element or inside the
+  class names of a `class` statement stays as written. A requirement field's
+  colon has one following space for spaces and tabs under
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which also removes
   trailing spaces and tabs from unquoted values and class lines. The ID-to-class
   gap has one space for spaces and tabs, as
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for values
   that follow one another (Prettier prints `margin: 1px    2px;` in CSS as
-  `margin: 1px 2px;`). Runs between words of a class list become one space.
+  `margin: 1px 2px;`). Runs between words of the class list after the `:::` of a
+  requirement or of a statement of a name and its classes become one space.
 
   [fixture: requirement/names/inner-whitespace-kept] [fixture:
   requirement/fields/value-inner-runs-kept] [fixture:
-  requirement/class-lists/classes-with-spaces]
+  requirement/class-lists/classes-with-spaces] [fixture:
+  requirement/class-lists/runs-collapsed] [fixture:
+  requirement/class-lists/element-classes-runs-kept] [fixture:
+  requirement/styles-and-classes/class-names-over-lines-runs-kept] [fixture:
+  requirement/styles-and-classes/class-names-strings-runs-kept]
 
 - A `#` or a `%` after an unquoted name or value. Moving `#c` in `id: 1 #c` to a
   comment line changes the drawing, so the comment is not moved or touched.
@@ -13330,12 +13489,28 @@ Formatting changes most whitespace of an XY chart. See
   version that counts (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)):
   `"a b"` and `a b` are not the same text, so they stay as written. A run of
-  spaces and tabs in a string is printed as one space. A text of one word
-  changes its quotes only as [The quotes of a text](#the-quotes-of-a-text) says.
+  spaces and tabs in a string stays as written, except in the title of a chart,
+  where it is printed as one space unless the title is one of the texts that
+  [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+  keeps as written; [Quotes](./xychart.md#quotes) says which marks are inside
+  the title. A text of one word changes its quotes only as
+  [The quotes of a text](#the-quotes-of-a-text) says.
 
   [fixture: quotes/strings-runs-collapsed] [fixture:
-  quotes/texts-of-several-words] [fixture:
-  multi-line-values/string-with-line-breaks-kept]
+  quotes/title-with-line-break-runs-kept] [fixture:
+  quotes/title-with-directive-runs-kept] [fixture:
+  quotes/title-with-tag-runs-kept] [fixture:
+  quotes/title-with-white-space-runs-kept] [fixture:
+  quotes/title-with-directive-at-ends-runs-kept] [fixture:
+  quotes/title-with-white-space-frontmatter-runs-kept] [fixture:
+  quotes/title-beside-marks-runs-collapsed] [fixture:
+  quotes/title-with-ignored-semicolon-runs-kept] [fixture:
+  quotes/title-with-semicolon-runs-collapsed] [test: U+2028 and a run of spaces
+  in the title of a chart] [test: U+2029 and a run of spaces in the title of a
+  chart] [fixture: quotes/axis-and-plot-titles-runs-kept] [fixture:
+  quotes/category-and-label-runs-kept] [fixture: quotes/markdown-strings-runs]
+  [fixture: quotes/strings-tabs] [fixture: quotes/texts-of-several-words]
+  [fixture: multi-line-values/string-with-line-breaks-kept]
 
 - The digits of a category and of a title, which are text, so `007` and `.5`
   stay as written; the numbers of a range and of a plot are printed in the

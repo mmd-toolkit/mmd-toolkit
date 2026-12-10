@@ -370,14 +370,14 @@ and a quote keep theirs too: mermaid.js takes one pair of outer quotes, `"` or
 `'`, off the title that it reads, and turns `\"` and `\'` into `"` and `'` only
 in a title that had them, so `"a\"b"` printed `a\"b`, and `"'x'"` printed `'x'`,
 would be read as other titles. A label without quotes is never put in quotes. A
-run of spaces and tabs in a label is printed as one space, except where it makes
-a word of its own: mermaid.js draws a label word by word, split at single
-spaces, so a run of tabs alone, and a tab between two spaces, stay (`"A<tab>B"`
-is printed `A<tab>B`). The words are what mermaid.js keeps of the title: it
-takes the brackets off, trims, takes one pair of outer quotes off, and trims
-again. A quote inside the words, or beside a bracket inside them, is a character
-of a word like any other, so a tab beside it stays too (`["A'<tab>B"]` and
-`["A[<tab>B"]` are printed as written).
+run of spaces and tabs in the title of a group or a service is printed as one
+space, except where it makes a word of its own: mermaid.js draws a label word by
+word, split at single spaces, so a run of tabs alone, and a tab between two
+spaces, stay (`"A<tab>B"` is printed `A<tab>B`). The words are what mermaid.js
+keeps of the title: it takes the brackets off, trims, takes one pair of outer
+quotes off, and trims again. A quote inside the words, or beside a bracket
+inside them, is a character of a word like any other, so a tab beside it stays
+too (`["A'<tab>B"]` and `["A[<tab>B"]` are printed as written).
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-with-punctuation-without-quotes] [fixture:
@@ -469,8 +469,8 @@ architecture/label-content/title-u2029] [test:
 architecture/label-content/title-with-semicolon-u2028] [test:
 architecture/label-content/title-with-semicolon-u2029]
 
-A run of spaces and tabs inside the text is printed as one space, since the
-figure is the same (see
+A run of spaces and tabs inside the title of a group or a service is printed as
+one space, since the figure is the same (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
 `group labels[A  B]` is printed `group labels[A B]`.
 
@@ -481,10 +481,10 @@ mermaid.js keeps an escape, HTML, an entity, a U+2028 or U+2029, and
 hidden-looking text in the value that it reads, apart from the escape of a quote
 and the quotes of an HTML attribute (`["A\"B\q\n"]` has the title `A"B\q\n`,
 `[<b>Service</b>]` the title `<b>Service</b>`, and `[%%{}%%]` the title
-`%%{}%%`), so another spelling changes that value. A label of whitespace only is
-printed with one space, and an empty label in quotes keeps its quotes. Neither
-is printed empty, since versions of mermaid.js that count reject an empty label
-without quotes (see
+`%%{}%%`), so another spelling changes that value. A group or service label of
+whitespace only is printed with one space, and an empty label in quotes keeps
+its quotes. Neither is printed empty, since versions of mermaid.js that count
+reject an empty label without quotes (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A title with a comment or a directive stays as written. Physical CR/CRLF alone
 follow the shared host policy.
@@ -606,9 +606,9 @@ gaps, and the spaces, tabs, and no-break spaces next to the brackets of the
 label, as for the title of a group or a service (see
 [Label content](#label-content)): `a:R -[ Label ]- L:b` is printed
 `a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.
-Preserve the rest of the label range, including empty quoted content. A label
-with a comment or a directive stays as written, and so does a padding with a
-U+2028 or U+2029 in it.
+Preserve the rest of the label range, including empty quoted content and runs of
+spaces and tabs. A label with a comment or a directive stays as written, and so
+does a padding with a U+2028 or U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
@@ -619,6 +619,10 @@ U+2028 or U+2029 in it.
 [fixture: architecture/arrow-labels/edge-label-padding-dropped]
 
 [fixture: architecture/arrow-labels/edge-label-directive-kept]
+
+[fixture: architecture/arrow-labels/edge-label-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-tabs-kept]
 
 [test: architecture/arrow-labels/edge-label-padding-u2028]
 

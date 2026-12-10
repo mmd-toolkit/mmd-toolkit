@@ -626,16 +626,41 @@ bar の title は、文書の例にないので書かれたまま残します。
 `x-axis a-1 --> 2` の `a` がその例で、`-1` が範囲の始まりです。
 整形器がそのまま残す行のテキストも、書かれたまま残します。
 それ以外の文字列とマークダウン文字列は、書かれたままに印字します。
-引用符、テキスト、中の改行を残し、
-中の空白とタブの連なりは空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+引用符、テキスト、中の改行、中の空白とタブの連なりを残します。
+例外はグラフの title です。
+文字列でもマークダウン文字列でも、中の空白とタブの連なりは、
+ほかの図種の `title` と同じく、空白 1 つにして印字します。
+ただし、
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+が書かれたまま残すテキストに当たる title は、全体を書かれたまま残します。
+title のテキストは、引用符の間にあるものです。
+引用符の中のディレクティブは、テキストの先頭や末尾にあっても、
+title を書かれたまま残します。
+引用符の中の `%%` はコメントではなく、
+引用符の外のディレクティブは文字列の一部ではないので、
+どちらかを持つ title の連なりは、空白 1 つにして印字します。
 空の文字列は、mermaid.js にとってはトークンのないものですが、残し、
 何もない所に引用符は足しません。
 空の文字列は、文法が受け入れる位置にだけ置かれます。
 プロットの title、データの前の軸の title、値のラベルです。
 
-[fixture: quotes/strings-runs-collapsed] [fixture: quotes/titles-in-quotes]
-[fixture: quotes/categories-without-quotes]
+[fixture: quotes/strings-runs-collapsed]
+[fixture: quotes/title-ends-runs-collapsed]
+[fixture: quotes/title-with-line-break-runs-kept]
+[fixture: quotes/title-with-directive-runs-kept]
+[fixture: quotes/title-with-tag-runs-kept]
+[fixture: quotes/title-with-white-space-runs-kept]
+[fixture: quotes/title-with-directive-at-ends-runs-kept]
+[fixture: quotes/title-with-white-space-frontmatter-runs-kept]
+[fixture: quotes/title-beside-marks-runs-collapsed]
+[fixture: quotes/title-with-ignored-semicolon-runs-kept]
+[fixture: quotes/title-with-semicolon-runs-collapsed]
+[test: U+2028 and a run of spaces in the title of a chart]
+[test: U+2029 and a run of spaces in the title of a chart]
+[fixture: quotes/axis-and-plot-titles-runs-kept]
+[fixture: quotes/category-and-label-runs-kept]
+[fixture: quotes/markdown-strings-runs] [fixture: quotes/strings-tabs]
+[fixture: quotes/titles-in-quotes] [fixture: quotes/categories-without-quotes]
 [fixture: quotes/categories-that-need-quotes]
 [fixture: quotes/texts-of-several-words] [fixture: quotes/bar-titles-as-written]
 [fixture: quotes/texts-on-a-kept-line-as-written]
@@ -1037,7 +1062,8 @@ title、ヘッダー、軸、プロット、アクセシビリティの行の文
 
 ### 複数行の値
 
-文字列の改行と空白は値の一部なので、原文どおり保ちます。
+改行を含む文字列の改行と空白は値の一部なので、グラフの title でも、
+原文どおり保ちます（[引用符](#引用符)を参照してください）。
 説明本文の行は文より 1 段深くそろえます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
@@ -1375,7 +1401,18 @@ Prettier は JavaScript の `x = a; /*c*/  /*d*/` を `x = a; /*c*/ /*d*/`
 単位の間では字句解析器にとって空白で、
 文字列とアクセシビリティのテキストの中では文字です。
 単位の間では、空白の連なりと同じに空白 1 つにし、行頭と行末では落とします。
-文字列とアクセシビリティのテキストの一部であるものは、そのまま残します。
+改ページ、U+00A0、U+3000、U+FEFF は、
+文字列とアクセシビリティのテキストの一部であり、そのまま残します。
+タブも、文字列と `accTitle` の中ではそのまま残します。
+ただし、空白とタブの連なりは、
+[引用符](#引用符)が書かれたまま残すものを除くグラフの title と、
+`accDescr` のテキストでは、空白 1 つにして印字します。
+詳しくは[引用符](#引用符)と
+[アクセシビリティの文](#アクセシビリティの文)を参照してください。
+
+[fixture: quotes/strings-tabs]
+[fixture: accessibility-statements/title-tabs-kept]
+[fixture: accessibility-statements/text-inner-runs-collapsed]
 
 [test: U+00A0 between the words of a title]
 [test: a form feed between the words of a title]

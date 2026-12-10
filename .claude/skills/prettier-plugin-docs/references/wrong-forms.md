@@ -190,6 +190,22 @@ Contents:
   otherwise.
 - A restored-Db helper taken as proof that two forms draw the same; it follows
   the printer, not the drawing.
+- "Collapsing only a run of such a line changes the drawing in some of the
+  versions that count", written for the annotation lines of a class both in a
+  body and after the `:` of a class name. The runs that were drawn were those of
+  a long annotation in a body and `<<inter   face>>` in a body with
+  `flowchart.htmlLabels: false`. `A : <<inter   face>>` after the `:` is drawn
+  as `<>` in every version that counts, since mermaid.js takes `<inter   face>`
+  for an HTML tag; the run is not drawn with that setting or at a large font
+  size either, so no reason covers it. `<< alpha  beta >>` in a body is drawn
+  the same with no setting and differs where the annotation wraps, which a font
+  size of 28px makes it do in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+- A list that gives one reason to all of its items (the class list of text kept
+  as written "because changing it would change the diagram or the input would be
+  rejected") and holds an item that the reason does not cover: the annotation
+  after the `:` of a class name, which mermaid.js draws as `<>` with the run and
+  without it. The item states its exception, and each item of such a list is
+  checked against the reason of the list.
 - A reason for `classDef treemapNode fill: red`, U+2028, and `%% c`, taken from
   the drawings of `classDef cc fill: red`: each text of a place is compared with
   both forms, and with the class `treemapNode` the space form draws the same in
@@ -299,6 +315,44 @@ Contents:
 - `as in "themeCSS": "* { white-space: pre }"` for a condition about a `\`: the
   example was written as `white\u002dspace` through a tool parameter, which
   turned it into a hyphen.
+- "Runs of spaces and tabs inside the label of a field written with a range or a
+  count are kept as written", where a range whose two ends are the same is
+  printed as a single position and the second formatting then reads the label as
+  the label of a single position: `0-0: "a   b"` was printed `0: "a   b"`, and a
+  second formatting printed `0: "a b"`. A sentence that names a form by how it
+  is written also says what the form is printed as, when the printer rewrites
+  it.
+- "A run of spaces and tabs in a string is printed as one space", stated for
+  every string of an xychart (in the quotes section of its document and in the
+  compatibility document), where the formatter prints one space only in the
+  title of a chart; the title of a bar or a line, the title of an axis, a
+  category, and the label of a value stay as written. A sentence about a group
+  of places names the places that the printer changes, and the places it leaves.
+- A sentence of a diagram document that lists the cases that a section for every
+  diagram type already lists, as the quotes section of an xychart did for the
+  titles that keep their runs. The copy left out a directive, a U+2028, a
+  U+2029, a `<`, and a `white-space` setting at first, and later a `;` that the
+  line rule ignores, which the section itself did not name. Such a sentence
+  points to the section and states only what its diagram type does otherwise (a
+  directive at the start or the end of the quotes, a `%%` inside them, a
+  directive beside them), and a case that the section lacks is added to the
+  section.
+- "As in the `title` of every other diagram type", where the `title` of an
+  eventmodeling diagram keeps its runs. "Every" is written only after the form
+  has been run in each diagram type that it names.
+- "One ignored `;` after the text keeps no run", run only with the `;` at the
+  end of its line. A pie chart kept the run of `title a  style:#b; %%{x}%%` and
+  of `title a  style:#b; %% c`, and a Gantt chart printed `title a  style:#b;`
+  with a space after it in two ways, one for each formatting. A sentence about a
+  mark after a text is run with each thing that can follow the mark on the line:
+  nothing, whitespace, a directive with and without whitespace beside it, a
+  directive that holds a `;`, and a comment, each formatted twice.
+- "A run inside a class list is printed as one space", and "Runs between words
+  of a class list become one space", stated for every class list of a
+  requirement diagram, where the formatter prints one space only after the `:::`
+  of a requirement and in a statement of a name and its classes; the list after
+  the `:::` of an element, and the names of a `class` statement (a string, or an
+  unquoted name on a line after a line break), stay as written.
 - "The frontmatter counts only as the last clause says", beside the clause that
   makes the word `white-space` itself count wherever it stands, in a comment, in
   a label, and in the title of the frontmatter. A sentence that names one place
@@ -450,6 +504,13 @@ Contents:
 
 ## 3. How a sentence is backed
 
+- A list in the compatibility document of the kinds of text that are printed
+  with one space, with no fixture for an item that it names: the groups,
+  services, and icons of an architecture diagram, the class names of a block
+  diagram, the flows of an agentflow diagram, Cynefin, ishikawa, the links of a
+  Wardley map, the `set` statement of a Venn diagram, and a requirement class
+  list with spaces. Each item of such a list has a fixture that shows the run
+  collapsed in that kind of text.
 - A list of the types that draw the runs of an `accTitle` in the `title`
   element, made without drawing the types that share a document with another
   (swimlane shares the printer and the document of flowchart): swimlane draws

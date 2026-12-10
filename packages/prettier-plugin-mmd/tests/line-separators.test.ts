@@ -6457,6 +6457,16 @@ const xychartLineSeparatorExamples: readonly (readonly [
     'xychart\n  title "a\u2028b"\n',
   ],
   [
+    "U+2028 and a run of spaces in the title of a chart",
+    'xychart\ntitle "a  b\u2028c  d"\n',
+    'xychart\n  title "a  b\u2028c  d"\n',
+  ],
+  [
+    "U+2029 and a run of spaces in the title of a chart",
+    'xychart\ntitle "a  b\u2029c  d"\n',
+    'xychart\n  title "a  b\u2029c  d"\n',
+  ],
+  [
     "U+2028 in an accessibility text",
     "xychart\naccTitle: a\u2028b\n",
     "xychart\n  accTitle: a\u2028b\n",
