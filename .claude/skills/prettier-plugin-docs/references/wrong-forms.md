@@ -149,6 +149,10 @@ Contents:
 - 「ユーザーの指摘: …」 and "the user said that …" in a document.
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
+- "The first `:` of a style" as the colon of a key, where the name holds an
+  escaped colon (`--c\:d:red`): the printer put a space after the escaped colon
+  (`--c\: d:red`), which cuts the custom property and draws another figure in a
+  block and a state diagram.
 
 ## 3. How a sentence is backed
 

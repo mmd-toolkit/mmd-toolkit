@@ -1006,12 +1006,12 @@ subgraph-header/swimlane-title-runs-kept] [fixture:
 subgraph-header/layout-swimlane-title-runs-kept]
 
 In a `style`, `classDef`, or `linkStyle` statement, each style has no whitespace
-before its first `:` and one space after it where the value is not empty. A
-style property gives a name its value, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) treats its first
-colon as the colon of a key: no whitespace before it and one space after it when
-the value is nonempty. Where the value is empty, nothing but the `,` or the end
-of the line follows the `:`, and rule 1 puts no whitespace before either, as
+before its first `:` that no backslash escapes and one space after it where the
+value is not empty. A style property gives a name its value, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) treats that colon as
+the colon of a key: no whitespace before it and one space after it when the
+value is nonempty. Where the value is empty, nothing but the `,` or the end of
+the line follows the `:`, and rule 1 puts no whitespace before either, as
 Prettier prints `a{color: ;}` in CSS with `color:;`. The `,` between styles has
 no whitespace before it and one space after it, as Prettier prints the comma of
 `f(a,b)` as `f(a, b);`
@@ -1022,6 +1022,14 @@ no whitespace before it and one space after it, as Prettier prints the comma of
 [fixture: whitespace-between-tokens/style-colon-spaced] [fixture:
 whitespace-between-tokens/style-colon-empty-value-kept] [fixture:
 whitespace-between-tokens/style-comma-before-dropped]
+
+The first `:` of a style is the first one that no backslash escapes: CSS reads
+`\:` as a character of a name, not as the colon of a key (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+`style A fill\:red:blue` is printed `style A fill\:red: blue`.
+
+[fixture: whitespace-between-tokens/style-colon-escaped-kept] [fixture:
+whitespace-between-tokens/swimlane-style-colon-escaped-kept]
 
 A `linkStyle` with link numbers keeps whether whitespace follows the `,` before
 a style that starts with `fill`, a run of whitespace becoming one space; a style

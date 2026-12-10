@@ -584,9 +584,10 @@ rejects `note x as N`, the unquoted form of `note "x" as N`.
 [fixture: whitespace-between-tokens/floating-note-quotes-kept]
 
 In a `classDef` or a `style` statement, each style has no whitespace before its
-first `:` and one space after it where the value is not empty. The `,` between
-styles has no whitespace before it and one space after it, as in ER and
-requirement (see [Styles and classes](./er.md#styles-and-classes)):
+first `:` that no backslash escapes and one space after it where the value is
+not empty. The `,` between styles has no whitespace before it and one space
+after it, as in ER and requirement (see
+[Styles and classes](./er.md#styles-and-classes)):
 `classDef c fill:#f00 , color:white` is printed
 `classDef c fill: #f00, color: white`. A run of spaces and tabs between the
 words of a style is printed as one space, and whether whitespace stands between
@@ -608,6 +609,15 @@ whitespace-between-tokens/style-url-runs-kept] [fixture:
 whitespace-between-tokens/style-comment-runs-kept] [fixture:
 whitespace-between-tokens/style-backslash-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-run-spaced]
+
+The first `:` of a style is the first one that no backslash escapes: CSS reads
+`\:` as a character of a name, not as the colon of a key (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+`style A --c\:d:red,fill:var(--c\:d)` is printed
+`style A --c\:d: red, fill: var(--c\:d)`.
+
+[fixture: whitespace-between-tokens/class-def-colon-escaped-kept] [fixture:
+whitespace-between-tokens/style-colon-escaped-kept]
 
 A run of spaces, tabs, and form feeds between the last style and a `%%` comment
 on the same line of a `classDef` is printed as one space, unless the line stays

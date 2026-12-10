@@ -118,8 +118,8 @@ interface StyleReading {
 /**
  * The text of a style without the whitespace that mermaid.js takes away
  * before it draws the figure: what CSS reads as whitespace (see
- * `isCssWhitespace`) at its ends and around its first `:` (docs/flowchart.md,
- * Styles), except the whitespace described in `StyleReading`.
+ * `isCssWhitespace`) at its ends and around its first `:` that no backslash
+ * escapes (docs/flowchart.md, Styles), except the whitespace described in `StyleReading`.
  */
 function withoutStyleMargins(
   written: string,
@@ -142,7 +142,7 @@ function withoutStyleMargins(
   const escapedTail =
     joinsStyles && escapesNext(trimmed) && style !== trimCssWhitespaceEnd(style)
   const tail = escapedTail ? " " : ""
-  const colon = trimmed.indexOf(":")
+  const colon = indexOfKeyColon(trimmed)
   if (colon < 0) return `${trimmed}${tail}`
   const beforeColon = trimmed.slice(0, colon)
   const nameText = trimCssWhitespaceEnd(beforeColon)
@@ -162,7 +162,7 @@ function withoutStyleMargins(
       (splitsLabelStyles &&
         (trimmed.startsWith("color:") || trimmed.startsWith("text-align:"))))
   const value = trimCssWhitespaceStart(trimmed.slice(colon + 1))
-  const writtenValue = style.slice(style.indexOf(":") + 1)
+  const writtenValue = style.slice(indexOfKeyColon(style) + 1)
   const blank =
     readsLinkStyle &&
     name.endsWith("stroke") &&
@@ -271,6 +271,20 @@ function endOfString(text: string, start: number): number {
     else if (text[index] === text[start]) return index + 1
   }
   return text.length
+}
+
+/**
+ * The index of the first `:` of a style that no backslash escapes, or -1: CSS
+ * reads a backslash and the character after it as one character of a name or a
+ * value, so the `:` of `--c\:d` is part of the name (docs/compatibility.md,
+ * Styles that are drawn the same).
+ */
+function indexOfKeyColon(text: string): number {
+  for (let index = 0; index < text.length; index++) {
+    if (text[index] === "\\") index++
+    else if (text[index] === ":") return index
+  }
+  return -1
 }
 
 /** Whether a backslash at the end of a text escapes the next character. */

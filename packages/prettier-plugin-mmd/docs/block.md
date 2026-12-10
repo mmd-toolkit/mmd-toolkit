@@ -739,10 +739,10 @@ In a `style` and a `class` the whitespace is in the Db.
 no block `B`, and gives the class to a new block that the diagram does not show;
 and the class name of `class A c   d` is `c   d`, and that of `class A , B   c1`
 is `, B   c1`, since the whitespace after `A` ends the ids. In a `classDef` or a
-`style` statement, each style has no whitespace before its first `:` and one
-space after it where the value is not empty. The `,` between styles has no
-whitespace before it and one space after it, as in ER and requirement (see
-[Styles and classes](./er.md#styles-and-classes)):
+`style` statement, each style has no whitespace before its first `:` that no
+backslash escapes and one space after it where the value is not empty. The `,`
+between styles has no whitespace before it and one space after it, as in ER and
+requirement (see [Styles and classes](./er.md#styles-and-classes)):
 `classDef c fill:#f00 , color:white` is printed
 `classDef c fill: #f00, color: white`, and the styles of a `style` statement use
 the same form. Rule 1 gives both: the colon of a key has no whitespace before it
@@ -762,6 +762,21 @@ between values that follow one another, as above.
 [fixture: styles/style-colon-spaced] [fixture: styles/style-words-run-spaced]
 [fixture: styles/style-string-runs-kept] [fixture: styles/style-url-runs-kept]
 [fixture: styles/style-hex-escape-run-spaced]
+
+The first `:` of a style is the first one that no backslash escapes: CSS reads
+`\:` as a character of a name, not as the colon of a key (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+`classDef k --c\:d:red,fill:var(--c\:d)` is printed
+`classDef k --c\:d: red, fill: var(--c\:d)`. The `:` after an escaped backslash
+(`--c\\:red`) is a colon. Nothing is added after the `:` of a style whose only
+`:` is escaped (`a\:b` stays as written).
+
+[fixture: styles/class-def-colon-escaped-kept] [fixture:
+styles/style-colon-escaped-kept] [fixture:
+styles/class-def-colon-escaped-backslash-spaced] [fixture:
+styles/class-def-colon-escaped-space-kept] [fixture:
+styles/class-def-colon-escaped-only-kept] [fixture:
+styles/class-def-colon-escaped-only-run-spaced]
 
 A run of spaces, tabs, and form feeds between the last style and a `%%` comment
 on the same line is printed as one space, unless the line stays as written for

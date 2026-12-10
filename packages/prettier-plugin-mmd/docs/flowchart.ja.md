@@ -1017,10 +1017,10 @@ Markdown 文字列ではバッククォートの間の文字です。
 [fixture: subgraph-header/swimlane-title-runs-kept]
 [fixture: subgraph-header/layout-swimlane-title-runs-kept]
 
-`style`・`classDef`・`linkStyle` の文では、
-各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
-後ろに空白を 1 つ置きます。
-スタイルは名前に値を与えるので、最初の `:` はキーのコロンです。
+`style`・`classDef`・`linkStyle` の文では、各スタイルの、
+バックスラッシュにエスケープされていない最初の `:` の前に、空白を置かず、
+値が空でなければ、後ろに空白を 1 つ置きます。
+スタイルは名前に値を与えるので、その `:` はキーのコロンです。
 その前に空白を置かず、値が空でなければ後ろに空白 1 つを置く形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 値が空のときは、`:` の後ろには `,` か行末しか来ず、規則 1 は、
@@ -1035,6 +1035,16 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
 [fixture: whitespace-between-tokens/style-colon-spaced]
 [fixture: whitespace-between-tokens/style-colon-empty-value-kept]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
+
+スタイルのキーのコロンは、
+バックスラッシュにエスケープされていない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まないからです。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
+`style A fill\:red:blue` は、`style A fill\:red: blue` になります。
+
+[fixture: whitespace-between-tokens/style-colon-escaped-kept]
+[fixture: whitespace-between-tokens/swimlane-style-colon-escaped-kept]
 
 番号を指定した `linkStyle` では、`fill` で始まるスタイルの前の `,` の後ろに、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。

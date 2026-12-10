@@ -195,8 +195,8 @@ export function addWordGapEdits(
   edits: TextEdit[],
   joinsFormFeeds = false,
 ): void {
-  const colon = source.text.indexOf(":", start)
-  const hasColon = colon !== -1 && colon < end
+  const colon = findStyleColon(source.text, start, end)
+  const hasColon = colon !== -1
   for (const edit of styleRunEdits(source, start, end, joinsFormFeeds)) {
     const [from, to] = edit.range
     if (hasColon && (to === colon || from === colon + 1)) continue
@@ -1343,11 +1343,26 @@ interface ColonGap {
 }
 
 /**
- * The first `:` of the style at `[start, end)` and the whitespace around it,
- * or undefined where the style has no `:`. A style that starts with the `:`
- * has no name before it. A backslash directly before the whitespace before the
- * `:` escapes its first space, which CSS reads as a character of the name, so
- * that space stays and the whitespace after it goes.
+ * The offset of the first `:` of `text` in `[start, end)` that no backslash
+ * escapes, or -1 where there is none. CSS reads the character after a backslash
+ * as part of a name or a value, so a `\:` is no colon between a property and its
+ * value (`--c\:d` is one name), and the `:` after `\\` is one.
+ */
+function findStyleColon(text: string, start: number, end: number): number {
+  for (let index = start; index < end; index++) {
+    if (text[index] === "\\") index++
+    else if (text[index] === ":") return index
+  }
+  return -1
+}
+
+/**
+ * The first `:` of the style at `[start, end)` that no backslash escapes
+ * (see `findStyleColon`) and the whitespace around it, or undefined where the
+ * style has none. A style that starts with the `:` has no name before it. A
+ * backslash directly before the whitespace before the `:` escapes its first
+ * space, which CSS reads as a character of the name, so that space stays and
+ * the whitespace after it goes.
  */
 function findColonGap(
   source: Source,
@@ -1359,8 +1374,8 @@ function findColonGap(
   // Semicolons at the end of a style statement).
   if (holdsRemoved(source, start, end)) return undefined
   const { text } = source
-  const colon = text.indexOf(":", start)
-  if (colon === -1 || colon >= end) return undefined
+  const colon = findStyleColon(text, start, end)
+  if (colon === -1) return undefined
   let valueStart = colon + 1
   while (valueStart < end && isSpaceOrTab(text[valueStart])) valueStart++
   let nameEnd = colon

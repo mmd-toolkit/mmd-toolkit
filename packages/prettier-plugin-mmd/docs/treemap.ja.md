@@ -541,7 +541,8 @@ treemap
 mermaid.js は、バックスラッシュでエスケープされていないコンマで分割し、
 描く前に各スタイルの名前と値の前後の空白を取り除きます。
 CSS は空白の連続を 1 つとして読みます。
-スタイルの最初の `:` の前には空白を置きません。
+スタイルの、バックスラッシュにエスケープされていない最初の `:` の前には、
+空白を置きません。
 値が空でなければ、後に空白を 1 つ置きます。
 `,` の前には空白を置かず、後に 1 つ置きます。
 スタイルの語と語の間の空白とタブの連続は空白 1 つにし、末尾の空白は除きます。
@@ -555,6 +556,15 @@ Db は各スタイルの空白を保つので変わりますが、描かれる�
 [fixture: treemap/styles/spaced] [fixture: treemap/styles/trailing]
 [fixture: treemap/styles/trailing-before-semicolon]
 [fixture: treemap/styles/escaped-comma-spaced]
+
+スタイルのキーのコロンは、
+バックスラッシュにエスケープされていない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まないからです。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
+`classDef zz fill\:red:blue` は、`classDef zz fill\:red: blue` になります。
+
+[fixture: treemap/styles/class-def-colon-escaped-kept]
 
 スタイルの末尾の改ページは、後ろに `;` がなくても、
 空白やタブと同じく除きますが、

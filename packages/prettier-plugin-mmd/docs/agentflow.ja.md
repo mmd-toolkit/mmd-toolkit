@@ -724,8 +724,8 @@ classDefのエスケープしたコンマ、順序と反復を保ちます。
 同じ性質を指定する 2 つのスタイルを入れ替えると、
 対象にするどの版でも図が変わります。
 最初のstyleの空白は、flowchart と同じには揃えません。
-各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
-後ろに空白を 1 つ置きます。
+各スタイルの、バックスラッシュにエスケープされていない最初の `:` の前に、
+空白を置かず、値が空でなければ、後ろに空白を 1 つ置きます。
 コロンはスタイルに値を与えるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 前を詰めて後ろに空白 1 つを置きます。
@@ -741,6 +741,15 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [fixture: single-space-gaps/same-property-classdef-list]
 [fixture: single-space-gaps/same-property-link-style-list]
 [fixture: single-space-gaps/same-property-link-style-default-list]
+
+スタイルのキーのコロンは、
+バックスラッシュにエスケープされていない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まないからです。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
+`classDef c fill\:red:blue` は、`classDef c fill\:red: blue` になります。
+
+[fixture: single-space-gaps/class-def-colon-escaped-kept]
 
 スタイルの語と語の間の空白とタブの連続は、空白 1 つで印字し、
 語と語の間に空白があるかどうかは、書かれたまま残します。

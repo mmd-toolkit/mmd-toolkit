@@ -533,9 +533,9 @@ end of a line (see
 mermaid.js splits it at the commas that no backslash escapes, and takes the
 whitespace around the name and the value of each style away before it draws; CSS
 reads a run of whitespace as one. A style has no whitespace before its first `:`
-and one space after it where the value is not empty, a `,` has none before it
-and one space after it, a run of spaces and tabs between two words of a style is
-one space, and the style has no whitespace at its end.
+that no backslash escapes and one space after it where the value is not empty, a
+`,` has none before it and one space after it, a run of spaces and tabs between
+two words of a style is one space, and the style has no whitespace at its end.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these spaces,
 and no whitespace at the end of a value before the `,` or the end of the line.
 The Db keeps the whitespace in each style, so it changes, but the figure is the
@@ -545,6 +545,13 @@ same (see
 [fixture: treemap/styles/spaced] [fixture: treemap/styles/trailing] [fixture:
 treemap/styles/trailing-before-semicolon] [fixture:
 treemap/styles/escaped-comma-spaced]
+
+The first `:` of a style is the first one that no backslash escapes: CSS reads
+`\:` as a character of a name, not as the colon of a key (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+`classDef zz fill\:red:blue` is printed `classDef zz fill\:red: blue`.
+
+[fixture: treemap/styles/class-def-colon-escaped-kept]
 
 A form feed at the end of the styles is dropped like a space or a tab, also
 without a `;` after it, except where a character that CSS does not read as

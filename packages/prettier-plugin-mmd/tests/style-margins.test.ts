@@ -58,6 +58,15 @@ const restored: readonly DbPair[] = [
     after: { edges: [{ id: "L", style: ["stroke : #f00"] }] },
   },
   {
+    name: "the whitespace after the colon of a key that follows an escaped colon",
+    before: {
+      vertices: [{ id: "A", styles: ["--c\\:d:red", "fill:var(--c\\:d)"] }],
+    },
+    after: {
+      vertices: [{ id: "A", styles: ["--c\\:d: red", " fill: var(--c\\:d)"] }],
+    },
+  },
+  {
     name: "the whitespace around the first colon and the comma",
     before: {
       vertices: [{ id: "A", styles: ["fill:#f00", " stroke:#333"] }],
@@ -464,6 +473,11 @@ const kept: readonly DbPair[] = [
     name: "the escaped space before the colon taken away",
     before: { vertices: [{ id: "A", styles: ["fill\\ :red"] }] },
     after: { vertices: [{ id: "A", styles: ["fill\\:red"] }] },
+  },
+  {
+    name: "a space added after an escaped colon, which cuts the name",
+    before: { vertices: [{ id: "A", styles: ["--c\\:d:red"] }] },
+    after: { vertices: [{ id: "A", styles: ["--c\\: d:red"] }] },
   },
   {
     name: "whitespace added between two words of a style",

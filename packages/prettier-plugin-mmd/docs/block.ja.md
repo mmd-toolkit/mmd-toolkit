@@ -796,7 +796,8 @@ Db は変わりますが、対象にする版の mermaid.js のすべてが、�
 `class A c   d` のクラス名は `c   d` で、
 `class A , B   c1` のクラス名は `, B   c1` です。
 `A` の後の空白が id を終わらせるからです。
-`classDef` 文と `style` 文では、各スタイルの最初の `:` の前に空白を置かず、
+`classDef` 文と `style` 文では、各スタイルの、
+バックスラッシュにエスケープされていない最初の `:` の前に、空白を置かず、
 値が空でなければ、後ろに空白を 1 つ置きます。
 スタイルを区切る `,` は、ER と requirement と同じく、
 [スタイルとクラス](./er.ja.md#スタイルとクラス)のとおり、前に空白を置かず、
@@ -828,6 +829,24 @@ Db は変わりますが、mermaid.js が描く図は同じです。
 [fixture: styles/style-colon-spaced] [fixture: styles/style-words-run-spaced]
 [fixture: styles/style-string-runs-kept] [fixture: styles/style-url-runs-kept]
 [fixture: styles/style-hex-escape-run-spaced]
+
+スタイルのキーのコロンは、
+バックスラッシュにエスケープされていない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まないからです。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
+`classDef k --c\:d:red,fill:var(--c\:d)` は、
+`classDef k --c\:d: red, fill: var(--c\:d)` になります。
+エスケープされたバックスラッシュの後の `:`（`--c\\:red`）はコロンです。
+`:` が 1 つだけで、それがエスケープされているスタイルでは、
+その後ろに何も足しません（`a\:b` は書かれたまま）。
+
+[fixture: styles/class-def-colon-escaped-kept]
+[fixture: styles/style-colon-escaped-kept]
+[fixture: styles/class-def-colon-escaped-backslash-spaced]
+[fixture: styles/class-def-colon-escaped-space-kept]
+[fixture: styles/class-def-colon-escaped-only-kept]
+[fixture: styles/class-def-colon-escaped-only-run-spaced]
 
 最後のスタイルと同じ行の `%%` コメントの間の空白、タブ、改ページの連続は、
 別の理由で行を書かれたまま残す場合を除き、空白 1 つで印字します。
