@@ -163,13 +163,14 @@ that the line rule ignores keeps its statements together, since moving a
 statement to a line of its own can make the rule ignore another `;`; see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) and
 [Semicolons](#semicolons)). A keyword's comma group remains one statement; never
-duplicate its keyword. Rule 1 prints the comma of a list with no space before it
-and one after it (`class A,B c` is printed `class A, B c` in an ER diagram, one
-statement on one line), so a group stays on one line, and splitting it would
-replace each comma by a line break and a repeated keyword. Adjacent options
-without a comma are separate statements, including `ticks 7max 8`. A common line
-owns apparent keywords through physical EOL. Empty descriptions remain
-statements; protected header/body groups take precedence.
+duplicate its keyword. For spaces and tabs, rule 1 prints the comma of a list
+with no space before it and one after it (`class A,B c` is printed
+`class A, B c` in an ER diagram, one statement on one line), so a group stays on
+one line, and splitting it would replace each comma by a line break and a
+repeated keyword. Adjacent options without a comma are separate statements,
+including `ticks 7max 8`. A common line owns apparent keywords through physical
+EOL. Empty descriptions remain statements; protected header/body groups take
+precedence.
 
 [fixture: radar/statements-one-per-line/all-inline-kinds] [fixture:
 radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
@@ -205,18 +206,18 @@ radar-beta
 
 Put one ordinary space between a group keyword and its first member.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one ordinary
-space between a group keyword and its first member, as Prettier prints
-`return  x` as `return x;`. A comma has no space before it and one after it, in
-axis, curve, options and entry lists.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form, as
-Prettier prints `f(a ,b)` as `f(a, b);`. This makes lists consistent with
-xychart and quadrant. Do not insert visible newlines into axis/curve/options
-groups: those grammars reject them. A gap that holds a global directive is
-printed as under [Global directives](#global-directives), and a gap that holds a
-hidden form keeps its written contact (see [Hidden forms](#hidden-forms)):
-removing the two spaces between `%%{!x}%%` and the comma in
-`axis North %%{!x}%%  , South` makes every version that counts draw the chart
-without the `South` axis.
+space for spaces and tabs between a group keyword and its first member, as
+Prettier prints `return  x` as `return x;`. A comma has no space before it and
+one after it, in axis, curve, options and entry lists.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
+spaces and tabs, as Prettier prints `f(a ,b)` as `f(a, b);`. This makes lists
+consistent with xychart and quadrant. Do not insert visible newlines into
+axis/curve/options groups: those grammars reject them. A gap that holds a global
+directive is printed as under [Global directives](#global-directives), and a gap
+that holds a hidden form keeps its written contact (see
+[Hidden forms](#hidden-forms)): removing the two spaces between `%%{!x}%%` and
+the comma in `axis North %%{!x}%%  , South` makes every version that counts draw
+the chart without the `South` axis.
 
 [fixture: radar/groups-and-commas/axis-comma]
 
@@ -249,16 +250,17 @@ radar-beta
 ### Labels
 
 Print attached labels as `axis A["label"]` and `curve c['label']`: ordinary gaps
-before `[`, after `[` and before `]` are empty. Rule 1 gives none inside the
-brackets (`f( a )` is printed `f(a)` in its table) and none before the `[`
-(`x [ 0 ];` is printed `x[0];`, and its table gives `service a (server) [A]` of
-an architecture diagram as the example of the `[` of an index), and
-[architecture](./architecture.md#declaration-spacing) and [er](./er.md#entities)
-print the brackets of a label touching their name (`service a  [ A ]` is printed
-`service a[A]`, and `A  [ "x" ]` is printed `A["x"]`). This makes the label read
-with its name. Keep absent labels distinct from empty quoted labels: removing an
-empty label changes the ID fallback (see [Quotes](#quotes)). Quote interiors are
-values, not component spacing, and hidden/global boundaries take precedence.
+before `[`, after `[` and before `]` are empty. For spaces and tabs, rule 1
+gives none inside the brackets (`f( a )` is printed `f(a)` in its table) and
+none before the `[` (`x [ 0 ];` is printed `x[0];`, and its table gives
+`service a (server) [A]` of an architecture diagram as the example of the `[` of
+an index), and [architecture](./architecture.md#declaration-spacing) and
+[er](./er.md#entities) print the brackets of a label touching their name
+(`service a  [ A ]` is printed `service a[A]`, and `A  [ "x" ]` is printed
+`A["x"]`). This makes the label read with its name. Keep absent labels distinct
+from empty quoted labels: removing an empty label changes the ID fallback (see
+[Quotes](#quotes)). Quote interiors are values, not component spacing, and
+hidden/global boundaries take precedence.
 
 [fixture: radar/labels/axis-double-brackets]
 
@@ -415,10 +417,10 @@ radar-beta
 Keep authored optional colons. Print `A: 1` with no ordinary space before the
 colon and one after, or `A 1` with one space and no alignment. The row "The
 colon of a key" of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the spacing of `A: 1`, as Prettier prints JavaScript `x = {A :1};` as
-`x = { A: 1 };`. The "Values that follow one another" row of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the name and value in `A 1`, as Prettier prints CSS
+gives the spacing of `A: 1` for spaces and tabs, as Prettier prints JavaScript
+`x = {A :1};` as `x = { A: 1 };`. The "Values that follow one another" row of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the name and value in `A 1`, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`. `North 4` and `North: 4` give the
 same Db and figure in the versions that count, and the formatter adds and
 removes no colon (see
@@ -489,10 +491,10 @@ radar-beta
 ### Options
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one ordinary
-space between an option keyword and its value, as Prettier prints `return  x` as
-`return x;`. Keep fixed lowercase boolean/graticule words, numeric spellings,
-comma groups and every repeated assignment in source order: the numbers are
-under [Numbers](#numbers), the commas under
+space for spaces and tabs between an option keyword and its value, as Prettier
+prints `return  x` as `return x;`. Keep fixed lowercase boolean/graticule words,
+numeric spellings, comma groups and every repeated assignment in source order:
+the numbers are under [Numbers](#numbers), the commas under
 [Groups and commas](#groups-and-commas), and the order and the repeated
 assignments under [Source order](#source-order). Do not substitute effective
 defaults, cap ticks at 32 or reorder min/max. Radar drawing configuration does
@@ -577,7 +579,7 @@ Use the shared common-line layout, except as the paragraphs below and the
 one space before a nonempty value; null/whitespace-only values print `title`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between a keyword and its text, as Prettier prints `return  x` as `return x;`,
-and Prettier ends no line with whitespace. The one-space form that
+and Prettier ends no line with spaces or tabs. The one-space form that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives applies to
 spaces and tabs. This removes equivalent exterior padding while retaining
 internal spelling, quotes and apparent keywords, apart from a run of spaces and
@@ -659,9 +661,9 @@ directive and before the comment is printed as one space, also where the comment
 holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -2386,9 +2388,9 @@ before each directive and before the comment is printed as one space, also where
 the comment holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -3475,8 +3477,9 @@ keyword and the `{` of a block (`class A{}` is printed `class A {}`), as
 says, and [flowchart](./flowchart.md#multi-line-values),
 [class](./class.md#multi-line-values), and [state](./state.md#multi-line-values)
 print `accDescr {`. Whitespace-only interiors become `{}` because no text needs
-surrounding space. Rule 1 gives it: Prettier prints braces that hold nothing
-without whitespace inside (`x = { }` is printed `x = {};`, in the table of
+surrounding space. Rule 1 gives it for an interior of spaces and tabs: Prettier
+prints braces that hold nothing without whitespace inside (`x = { }` is printed
+`x = {};`, in the table of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where the interior
 holds a directive and whitespace, as in `accDescr {%%{init: {}}%% }`, the
 formatter prints whitespace inside the braces. Plain opener whitespace joins;
@@ -3657,10 +3660,10 @@ depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. A comment on a line of its own stands at the level of
 the statements around it. Inline comments keep their line. A comment that
 touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding;
-for the text before line-end padding,
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
+trailing padding; for the text before line-end padding,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says "The text of a
 comment, after its mark, is printed as written", including the third `%` of
 `%%%`, which follows the `%%` mark as comment text. Native comments end at
