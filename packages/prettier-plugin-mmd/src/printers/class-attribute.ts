@@ -1,13 +1,14 @@
 import type { Node } from "@mmd-toolkit/ast"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { textRead } from "./source.ts"
+import type { CssStart } from "./css-reading.ts"
 import {
-  findOpeningBrackets,
+  findSelectorBrackets,
   readCssEscape,
   skipSpaceAndComments,
 } from "./css-reading.ts"
 import { readStyleSheets } from "./settings.ts"
+import { readBlockClassDef } from "./styled-texts.ts"
 import { classAttributeSlots } from "./text-slots.ts"
 
 const readsClassBySource = new WeakMap<Source, boolean>()
@@ -30,8 +31,9 @@ export function canReadClassAttribute(source: Source): boolean {
   let can = readsClassBySource.get(source)
   if (can === undefined) {
     can =
-      readStyleSheets(source).some(holdsClassSelector) ||
-      holdsClassSelectorInClassDefs(source)
+      readStyleSheets(source).some(({ css, startsIn }) =>
+        holdsClassSelector(css, startsIn),
+      ) || holdsClassSelectorInClassDefs(source)
     readsClassBySource.set(source, can)
   }
   return can
@@ -53,36 +55,33 @@ export function holdsReadableClassText(source: Source, node: Node): boolean {
  * Whether a `classDef` of a block diagram closes its rule with a `}` and then
  * holds such a selector. 11.7.0 puts the styles of a class into the style sheet
  * as they are written, so what follows the `}` is a rule of its own; the other
- * versions that count reject the value. A selector before the first `}` stands
- * in a declaration and reads nothing (docs/compatibility.md, Class texts that
- * CSS can read).
+ * versions that count reject the value or do not read the selector
+ * (docs/compatibility.md, Class texts that CSS can read).
  */
 function holdsClassSelectorInClassDefs(source: Source): boolean {
   let found = false
   walk(source.root, (node) => {
     if (found || node.type !== "BlockClassDefStatement") return
-    const text = textRead(source, node.range[0], node.range[1])
-    const close = text.indexOf("}")
-    found = close !== -1 && holdsClassSelector(text.slice(close + 1))
+    found = holdsClassSelector(readBlockClassDef(source, node), "rule")
   })
   return found
 }
 
 /**
- * Whether the text holds an attribute selector on `class` that compares the
- * whole value: `[`, the name `class` in any case (CSS reads the name of an
+ * Whether a rule of the text has an attribute selector on `class` that compares
+ * the whole value (see `findSelectorBrackets`): `[`, the name `class` in any case (CSS reads the name of an
  * attribute of an HTML element in any case), and `=`, `|=`, `^=`, `$=`, or
  * `*=`. Blanks may stand between the parts, and the namespace prefix `*|` or
  * `|` before the name; a letter of the name may be written as an escape of CSS
  * (`[\63 lass*="a b"]`). A comment of CSS stands for a blank, as it separates
  * two tokens: between the parts it is one more blank, inside the name it splits
  * the name, which makes a selector on another attribute (drawn the same for
- * either whitespace), and a selector inside a comment counts nothing. A named
+ * either whitespace). A named
  * prefix (`[svg|class*="a b"]`) and `~=` are left out: both were drawn the same
  * for either whitespace (docs/compatibility.md, Class texts that CSS can read).
  */
-function holdsClassSelector(css: string): boolean {
-  return findOpeningBrackets(css).some((open) => {
+function holdsClassSelector(css: string, startsIn: CssStart): boolean {
+  return findSelectorBrackets(css, startsIn).some((open) => {
     const nameStart = skipNamespacePrefix(
       css,
       skipSpaceAndComments(css, open + 1),

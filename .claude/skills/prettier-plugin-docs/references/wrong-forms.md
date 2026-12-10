@@ -311,7 +311,16 @@ Contents:
   a `fontFamily` reported as having no effect on the `class` attribute, where
   the control wrote its own `!important` after the last declaration, which
   mermaid.js adds itself, and the rule was invalid. With a control that works,
-  the `classDef` acts in 11.7.0, and the other versions reject the value.
+  the `classDef` acts in 11.7.0, where the other versions reject the value or do
+  not read the selector, the `fontFamily` acts in every version after a `;`, and
+  the `style` statement acts in none.
+- A mark that a condition names, drawn only where it does what the sentence
+  says. A selector after the `}` of a `classDef` was drawn where the `}` closes
+  the rule, and not where it stands in a string, in a comment, or in a `url(…)`
+  (`content:"}"}[class*="c d"] * {fill:blue`), and a `[` in a style sheet was
+  not drawn in the value of a property (`--x: [class*="c d"]`). Draw the mark
+  also where the language reads it as something else, and written as an escape
+  and as an entity.
 - A condition on the lines of the written text (a line that holds `style` and a
   `\`) run on inputs whose statements stand on lines of their own. Where a `;`
   joined them, formatting printed them on lines of their own, the condition
@@ -392,8 +401,9 @@ Contents:
   `themeVariables.nodeBorder` (`#333;} [class*="c d"] * {…} .z{ `) against
   `nodeBorder: "#333"`. The figures differed because the value changed the style
   sheet, and the rule was not in it. The control has the same value without the
-  part in question, or the style text of the SVG is read. Only `themeCSS`
-  carries a selector in the drawings that were made.
+  part in question, or the style text of the SVG is read. The `themeCSS` and the
+  `fontFamily` at the top level of the settings carry a selector; no value of
+  `themeVariables` did in the drawings that were made.
 - A kept text drawn against a control that is the kept text itself. For the
   mindmap `:::cls   %% x`, `:::c  %%{init: {}}%%  d`, `:::cls   ;`, and the
   block and requirement classes with a directive inside, the "collapsed" text

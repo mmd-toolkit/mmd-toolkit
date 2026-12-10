@@ -7691,7 +7691,9 @@ mermaid.js は、ディレクティブをテキストのどこにあっても読
 `classDef` は、クラスのスタイルを書かれたままスタイルシートに入れます。
 そのため `}` がクラスの規則を閉じ、その後ろのセレクターは別の規則になります。
 例は `classDef k fill:red}[class*="c d"] * {fill:blue` です。
-数えるほかの版は、このような値を拒否します。
+対象にするほかの版は、このような値を拒否するか、
+受け付けてもセレクターを読みません。
+受け付ける値の例は `content:"}"}[class*="c d"] * {fill:blue` です。
 どちらも、このようなセレクターを付けて両方のテキストを描くと、図が違いました。
 `themeCSS` と `fontFamily` は対象にするすべての版で、
 `classDef` は 11.7.0 で違いました。
@@ -7703,11 +7705,14 @@ mermaid.js は、ディレクティブをテキストのどこにあっても読
 [fixture: block/styles/class-name-runs-kept-selector-in-frontmatter]
 [fixture: block/styles/class-name-runs-kept-selector-in-font-family]
 [fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
 
 次のものは `class` 属性に届きません。
 ラベルの中の `<style>` 要素、
 要素の `style` 属性になる値を持つ block 図の `style` 文、
-`classDef` の最初の `}` より前の宣言にあるセレクターです。
+`classDef` の規則を閉じる `}` より前のセレクターです。
+最後のものは、宣言の中にあっても、そこに入れ子になった規則にあっても同じです。
+入れ子の例は `x{fill:red} [class*="c d"] * {fill:blue` です。
 これらのどれでも、すべてのクラスのテキストに一致するセレクターは、
 一致しないセレクターと同じ図を描いたので、CSS は効いておらず、
 テキストを受け付ける、対象にするどの版でも、両方のテキストが同じに描かれました。
@@ -7718,10 +7723,11 @@ mermaid.js を使う側の設定のうち、テキストの外にあるものは
 [fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
 [fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
 [fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-nested-rule]
 
-上のクラスのテキストは、設定が与えるスタイルシートに、
-または block 図の `classDef` の `}` の後ろに、
-`class` の値を比べる属性セレクターがあれば、書かれたまま残します。
+上のクラスのテキストは、設定が与えるスタイルシートか、
+block 図の `classDef` でクラスの規則を閉じる `}` の後ろに、
+`class` の値を比べる属性セレクターを持つ規則があれば、書かれたまま残します。
 属性セレクターは、`[`、大文字小文字を問わない名前 `class`、演算子 `=`、`|=`、
 `^=`、`$=`、`*=` のどれかからなります。
 これらの間に、CSS の空白（空白、タブ、改行、復帰、改ページ）があってもかまわず、
@@ -7738,7 +7744,6 @@ CSS の文字列の中（`content: "/*"`）、`url(…)` の中、`\` の後ろ�
 コメントを始めません。
 `title` のような、設定のほかの所にある `/*` も同じです。
 そのため、その後ろのセレクターも数えます。
-`classDef` は、図の字句解析が読むとおりに読みます。
 答えは図ごとに 1 つです。
 CSS は図全体に適用されるので、
 上の種類のクラスのテキストはすべて書かれたまま残し、
@@ -7769,6 +7774,51 @@ CSS は図全体に適用されるので、
 [fixture: block/styles/class-name-runs-kept-selector-comment-start-in-title]
 [fixture: block/styles/class-name-runs-kept-selector-after-theme-variable-comment-start]
 [fixture: block/styles/class-name-runs-kept-class-def-escape-in-selector-name]
+
+規則のセレクターは、規則の `{` の前のテキストです。
+括弧の中（`:is([class*="c d"]) * { … }`）でも、
+ほかの規則に入れ子になった規則でも同じです。
+ほかの所の `[` はセレクターではなく、対象にするすべての版で、
+両方のテキストが同じに描かれました。
+プロパティの値の中（`--x: [class*="c d"]`）、後ろに `{` がないテキスト、
+`fontFamily` の最初の `;` より前がこれに当たります。
+`fontFamily` の最初の `;` より前は、そこにあるブロックも含めて、
+プロパティ `font-family` の値です（`arial, [class*="c d"] * { … }`）。
+セレクターが何に一致するかも、CSS がそれを受け付けるかも読みません。
+`arial; color: red [class*="c d"] * { … }` は、どの版も規則を適用しませんが、
+連なりを残します。
+
+[fixture: block/styles/class-name-runs-kept-selector-in-parentheses]
+[fixture: block/styles/class-name-runs-kept-selector-in-nested-rule]
+[fixture: block/styles/class-name-runs-kept-selector-in-font-family-after-declaration]
+[fixture: block/styles/class-name-runs-kept-selector-that-css-rejects]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-property-value]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-custom-property]
+[fixture: block/styles/class-name-runs-collapsed-selector-without-a-rule]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-font-family-value]
+
+`classDef` のスタイルは、11.7.0 がスタイルシートに書くとおりに、
+先頭から 1 つの規則の宣言として読みます。
+`,` で分けたスタイルはそれぞれ `;` で終わり、実体参照は、
+それが書く文字に置き換えます。
+そのため、文字列、コメント、`url(…)` の中の `}` は何も閉じず、
+その次の `}` の後ろのセレクターを数えます。
+例は `content:"}"}[class*="c d"] * {fill:blue` です。
+セレクターは、`}` より後のスタイルにあってもかまいません。
+例は `fill:red} .q,[class*="c d"] * {fill:blue` です。
+`#91;` は `[` を書きます。
+行の規則が `;` を無視する実体参照は、文字を書きません。
+`fill:red}[#99;lass*="c d"] * {fill:blue` では、`:` と `#` の間に空白がなく、
+行の規則が `;` を取るので、両方のテキストが同じに描かれました。
+
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-single-quoted-string]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-comment]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-url]
+[fixture: block/styles/class-name-runs-kept-class-def-selector-in-a-later-style]
+[fixture: block/styles/class-name-runs-kept-class-def-entity-for-bracket]
+[fixture: block/styles/class-name-runs-kept-class-def-entity-in-selector-name]
+[fixture: block/styles/class-name-runs-collapsed-class-def-entity-without-its-semicolon]
 
 設定の中のエスケープは、テキストに現れないセレクターを書けます。
 ディレクティブの JSON の `\u005b` とフロントマターの YAML の `\x5b` は `[`
@@ -7810,7 +7860,8 @@ CSS は図全体に適用されるので、
 名前付きの名前空間のセレクター（`[svg|class*="c d"]`）、設定の外、
 つまりラベルやコメント行に書かれたセレクターです。
 CSS の文字列かコメントの中のセレクターと、
-閉じていないコメントの後ろのセレクター、名前をコメントが分けるセレクター、
+閉じていない文字列かコメントの後ろのセレクター、
+名前をコメントが分けるセレクター、
 空白があるはずの所にノーブレークスペースがあるセレクターも同じです。
 名前のエスケープが別の文字を書くセレクター（`[\c lass*="c d"]`。
 `\c ` は U+000C）も、設定にあっても `classDef` にあっても同じです。
@@ -7829,6 +7880,9 @@ CSS の文字列かコメントの中のセレクターと、
 [fixture: block/styles/class-name-runs-collapsed-selector-in-label]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-comment]
 [fixture: block/styles/class-name-runs-collapsed-class-def-escape-is-another-character]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-comment]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-after-unclosed-comment]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-after-unclosed-string]
 
 クラスのテキストを書かれたまま残すとき、印字したテキストの Db のクラスは、
 書かれたテキストの Db のクラスと同じです。

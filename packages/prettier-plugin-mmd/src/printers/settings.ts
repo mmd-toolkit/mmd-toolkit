@@ -10,6 +10,7 @@
  */
 import type { Directive } from "@mmd-toolkit/ast"
 import yaml from "js-yaml"
+import type { CssStart } from "./css-reading.ts"
 import { findWhiteSpaceDeclarations } from "./css-reading.ts"
 import type { Source } from "./source.ts"
 
@@ -259,21 +260,33 @@ function isKeptByMermaid(css: string): boolean {
   )
 }
 
+/** A value of the configuration that mermaid.js writes into the style sheet of the figure. */
+export interface StyleSheet {
+  readonly css: string
+  /** Where CSS stands when it reads the value. */
+  readonly startsIn: CssStart
+}
+
 /**
  * The style sheets that the configuration gives to the diagram: the values of
  * `themeCSS` and of `fontFamily` at the top level, which mermaid.js writes into
- * the style sheet of the figure. A Wardley map has no `fontFamily` there.
+ * the style sheet of the figure, the second one as the value of the property
+ * `font-family`. A Wardley map has no `fontFamily` there.
  */
-export function readStyleSheets(source: Source): readonly string[] {
-  const configuration = findConfiguration(source)
-  const keys =
-    source.root.diagramType === "wardley"
-      ? ["themeCSS"]
-      : ["themeCSS", "fontFamily"]
-  return keys.flatMap((key) => {
-    const value = configuration[key]
-    return typeof value === "string" && isKeptByMermaid(value) ? [value] : []
-  })
+export function readStyleSheets(source: Source): readonly StyleSheet[] {
+  const { themeCSS, fontFamily } = findConfiguration(source)
+  const sheets: StyleSheet[] = []
+  if (typeof themeCSS === "string" && isKeptByMermaid(themeCSS)) {
+    sheets.push({ css: themeCSS, startsIn: "sheet" })
+  }
+  if (
+    source.root.diagramType !== "wardley" &&
+    typeof fontFamily === "string" &&
+    isKeptByMermaid(fontFamily)
+  ) {
+    sheets.push({ css: fontFamily, startsIn: "value" })
+  }
+  return sheets
 }
 
 const declarationsBySource = new WeakMap<Source, boolean>()
@@ -292,9 +305,9 @@ export function settingsDeclareWhiteSpace(source: Source): boolean {
   let declares = declarationsBySource.get(source)
   if (declares === undefined) {
     declares = readStyleSheets(source).some(
-      (css) =>
+      ({ css }) =>
         findWhiteSpaceDeclarations(css, {
-          startsInRule: false,
+          startsIn: "sheet",
           joinsComments: true,
         }).anywhere,
     )

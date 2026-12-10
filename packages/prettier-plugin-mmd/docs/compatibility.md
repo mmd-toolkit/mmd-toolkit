@@ -7740,9 +7740,10 @@ the header, and between the header and the first statement. The other is a
 style sheet as they are written, so a `}` closes the rule of the class and a
 selector after it is a rule of its own
 (`classDef k fill:red}[class*="c d"] * {fill:blue`); the other versions that
-count reject such a value. Both texts were drawn with such a selector in each
-way, and the figures differed: in every version that counts for the `themeCSS`
-and for the `fontFamily`, and in 11.7.0 for the `classDef`.
+count reject such a value, or accept it and do not read the selector
+(`content:"}"}[class*="c d"] * {fill:blue`). Both texts were drawn with such a
+selector in each way, and the figures differed: in every version that counts for
+the `themeCSS` and for the `fontFamily`, and in 11.7.0 for the `classDef`.
 
 [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
 block/styles/class-name-runs-kept-selector-after-header] [fixture:
@@ -7750,41 +7751,45 @@ block/styles/class-name-runs-kept-selector-on-the-header-line] [fixture:
 block/styles/class-name-runs-kept-selector-in-comment-line] [fixture:
 block/styles/class-name-runs-kept-selector-in-frontmatter] [fixture:
 block/styles/class-name-runs-kept-selector-in-font-family] [fixture:
-block/styles/class-name-runs-kept-class-def-closes-its-rule]
+block/styles/class-name-runs-kept-class-def-closes-its-rule] [fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
 
 These do not reach the class attribute: a `<style>` element in a label, a
 `style` statement of a block diagram, whose value is the `style` attribute of an
-element, and a selector in the declarations of a `classDef`, before its first
-`}`. A selector that matches every class text, in each of them, drew the same
-figure as one that matches none, so the CSS did not apply, and both texts were
-drawn the same in every version that counts and accepts the text. A `classDef`
-and a `style` statement of a requirement diagram cannot hold a selector: the
-versions that have them, 11.7.0 and later, reject a `}`, a `[`, a `"`, and a `*`
-in them. A setting of the host of mermaid.js, outside the text, is not read.
+element, and a selector in a `classDef` before the `}` that closes its rule, in
+a declaration or in a rule nested there
+(`x{fill:red} [class*="c d"] * {fill:blue`). A selector that matches every class
+text, in each of them, drew the same figure as one that matches none, so the CSS
+did not apply, and both texts were drawn the same in every version that counts
+and accepts the text. A `classDef` and a `style` statement of a requirement
+diagram cannot hold a selector: the versions that have them, 11.7.0 and later,
+reject a `}`, a `[`, a `"`, and a `*` in them. A setting of the host of
+mermaid.js, outside the text, is not read.
 
 [fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
 [fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
 [fixture:
 block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-selector-in-nested-rule]
 
-The class texts above stay as written where a style sheet of the settings holds
-an attribute selector that compares the value of `class`, or a `classDef` of a
-block diagram holds one after a `}`: `[`, the name `class` in any case, and one
-of the operators `=`, `|=`, `^=`, `$=`, and `*=`. Blanks of CSS (a space, a tab,
-a line feed, a carriage return, and a form feed) may stand between these parts,
-and so may a comment, which separates two tokens as a blank does. The namespace
-prefix `*|` or `|` may stand before the name, and a letter of the name may be an
-escape of CSS (`[\63 lass*="c d"]`). A comment inside the name splits it
-(`[cla/**/ss*="c d"]` selects another attribute, and the figure was the same for
-both texts), and a no-break space (U+00A0) is no blank of CSS. A comment that is
-not closed runs to the end of the text, so a selector after it is in the
-comment, and a selector before it is a selector. A `/*` in a string of CSS
-(`content: "/*"`), in a `url(…)`, or after a `\` starts no comment, and neither
-does one elsewhere in the settings, as in a `title`, so a selector after it
-counts. The `classDef` is read as the lexer of the diagram reads it. The answer
-is one for the diagram, since the CSS applies to the whole figure: every class
-text of the kinds above stays as written, also one that the selector does not
-match.
+The class texts above stay as written where a rule has an attribute selector
+that compares the value of `class`, in a style sheet of the settings or in a
+`classDef` of a block diagram after the `}` that closes the rule of the class:
+`[`, the name `class` in any case, and one of the operators `=`, `|=`, `^=`,
+`$=`, and `*=`. Blanks of CSS (a space, a tab, a line feed, a carriage return,
+and a form feed) may stand between these parts, and so may a comment, which
+separates two tokens as a blank does. The namespace prefix `*|` or `|` may stand
+before the name, and a letter of the name may be an escape of CSS
+(`[\63 lass*="c d"]`). A comment inside the name splits it (`[cla/**/ss*="c d"]`
+selects another attribute, and the figure was the same for both texts), and a
+no-break space (U+00A0) is no blank of CSS. A comment that is not closed runs to
+the end of the text, so a selector after it is in the comment, and a selector
+before it is a selector. A `/*` in a string of CSS (`content: "/*"`), in a
+`url(…)`, or after a `\` starts no comment, and neither does one elsewhere in
+the settings, as in a `title`, so a selector after it counts. The answer is one
+for the diagram, since the CSS applies to the whole figure: every class text of
+the kinds above stays as written, also one that the selector does not match.
 
 [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
 block/styles/class-name-runs-kept-selector-blank-tab] [fixture:
@@ -7813,6 +7818,49 @@ block/styles/class-name-runs-kept-selector-after-escaped-comment-start]
 [fixture:
 block/styles/class-name-runs-kept-selector-after-theme-variable-comment-start]
 [fixture: block/styles/class-name-runs-kept-class-def-escape-in-selector-name]
+
+The selector of a rule is the text before its `{`, also inside parentheses
+(`:is([class*="c d"]) * { … }`) and in a rule nested in another one. A `[`
+elsewhere is no selector, and both texts were drawn the same in every version
+that counts: in the value of a property (`--x: [class*="c d"]`), in a text that
+no `{` follows, and in the `fontFamily` before its first `;`, which is the value
+of the property `font-family` together with a block that stands there
+(`arial, [class*="c d"] * { … }`). What a selector matches is not read, and
+neither is whether CSS accepts it: `arial; color: red [class*="c d"] * { … }`
+keeps the run, though no version applies the rule.
+
+[fixture: block/styles/class-name-runs-kept-selector-in-parentheses] [fixture:
+block/styles/class-name-runs-kept-selector-in-nested-rule] [fixture:
+block/styles/class-name-runs-kept-selector-in-font-family-after-declaration]
+[fixture: block/styles/class-name-runs-kept-selector-that-css-rejects] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-property-value] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-custom-property] [fixture:
+block/styles/class-name-runs-collapsed-selector-without-a-rule] [fixture:
+block/styles/class-name-runs-collapsed-selector-in-font-family-value]
+
+The styles of a `classDef` are read from their start as the declarations of one
+rule, as 11.7.0 writes them into the style sheet: a `;` ends each style between
+two `,`, and each entity is replaced by its character. A `}` in a string, in a
+comment, or in a `url(…)` therefore closes nothing, and the selector after the
+next `}` counts (`content:"}"}[class*="c d"] * {fill:blue`). The selector may
+stand in a later style than the `}`
+(`fill:red} .q,[class*="c d"] * {fill:blue`), and `#91;` writes its `[`. An
+entity whose `;` the line rule ignores writes no character: in
+`fill:red}[#99;lass*="c d"] * {fill:blue` no space stands between the `:` and
+the `#`, the line rule takes the `;`, and both texts were drawn the same.
+
+[fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
+[fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule-after-single-quoted-string]
+[fixture:
+block/styles/class-name-runs-kept-class-def-closes-its-rule-after-comment]
+[fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-url]
+[fixture: block/styles/class-name-runs-kept-class-def-selector-in-a-later-style]
+[fixture: block/styles/class-name-runs-kept-class-def-entity-for-bracket]
+[fixture: block/styles/class-name-runs-kept-class-def-entity-in-selector-name]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-entity-without-its-semicolon]
 
 An escape in the settings can spell a selector that the text does not show:
 `\u005b` in the JSON of a directive and `\x5b` in the YAML of the frontmatter
@@ -7848,10 +7896,11 @@ reads words (`[class~="c"]`), the presence of the attribute (`[class]`), a class
 selector (`.c`), a selector on another attribute (`[data-class*="c d"]`), a
 selector with a named namespace (`[svg|class*="c d"]`), a selector that is
 written outside the settings, in a label or in a comment line, a selector in a
-string or a comment of CSS, or after a comment that is not closed, a selector
-whose name a comment splits or that has a no-break space where a blank would
-stand, and a selector whose name holds an escape that spells another character
-(`[\c lass*="c d"]`, where `\c ` is U+000C), in the settings or in a `classDef`.
+string or a comment of CSS, or after a string or a comment that is not closed, a
+selector whose name a comment splits or that has a no-break space where a blank
+would stand, and a selector whose name holds an escape that spells another
+character (`[\c lass*="c d"]`, where `\c ` is U+000C), in the settings or in a
+`classDef`.
 
 [fixture: block/styles/class-name-runs-collapsed-selector-in-css-string]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-css-comment]
@@ -7869,6 +7918,11 @@ block/styles/class-name-runs-collapsed-selector-named-namespace] [fixture:
 block/styles/class-name-runs-collapsed-selector-in-label] [fixture:
 block/styles/class-name-runs-collapsed-selector-in-comment] [fixture:
 block/styles/class-name-runs-collapsed-class-def-escape-is-another-character]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-comment]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-selector-after-unclosed-comment]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-selector-after-unclosed-string]
 
 Where the class texts stay as written, the classes of the printed text in the Db
 are the classes of the written text. The spaces and tabs at the ends of a class

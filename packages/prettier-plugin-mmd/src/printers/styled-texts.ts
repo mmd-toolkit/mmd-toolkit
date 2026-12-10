@@ -21,6 +21,7 @@
  */
 import type {
   AgentflowName,
+  BlockClassDefStatement,
   ErIdentifier,
   FlowchartLabel,
   Node,
@@ -301,28 +302,39 @@ function readStyles(
   statement: keyof typeof styleReadings,
   styles: readonly (Node | null)[],
 ): StyleNaming {
-  const reading: StyleReading = styleReadings[statement]
-  let attribute = false
-  let rule = false
-  let closesRule = false
-  for (const style of styles) {
-    if (style === null) continue
-    const text = textRead(source, ...style.range)
-    for (const part of splitAtCommas(text)) {
-      attribute ||= namesPropertyInAttribute(part)
-    }
-    if (reading.rule === undefined) continue
-    const { joinsComments, trims } = reading.rule
-    for (const part of splitAtCommas(trims ? text.trim() : text)) {
-      const found = findWhiteSpaceDeclarations(readAsRule(part, reading.rule), {
-        startsInRule: true,
-        joinsComments,
-      })
-      rule ||= found.anywhere
-      closesRule ||= found.afterRuleCloses
-    }
+  const attribute = styles.some(
+    (style) =>
+      style !== null &&
+      splitAtCommas(textRead(source, ...style.range)).some(
+        namesPropertyInAttribute,
+      ),
+  )
+  const { rule }: StyleReading = styleReadings[statement]
+  if (rule === undefined) return { attribute, rule: false, closesRule: false }
+  const found = findWhiteSpaceDeclarations(readAsRule(source, styles, rule), {
+    startsIn: "rule",
+    joinsComments: rule.joinsComments,
+  })
+  return {
+    attribute,
+    rule: found.anywhere,
+    closesRule: found.afterRuleCloses,
   }
-  return { attribute, rule, closesRule }
+}
+
+/**
+ * The styles of a `classDef` of a block diagram as the declarations of the rule
+ * that mermaid.js adds to the style sheet (see `readAsRule`).
+ */
+export function readBlockClassDef(
+  source: Source,
+  statement: BlockClassDefStatement,
+): string {
+  return readAsRule(
+    source,
+    statement.styles,
+    styleReadings[statement.type].rule,
+  )
 }
 
 /**
@@ -356,18 +368,35 @@ function namesPropertyInAttribute(style: string): boolean {
 }
 
 /**
- * The style as the declarations of a rule of the style sheet, which CSS reads
- * (see `findWhiteSpaceDeclarations`): the first `;` taken out where the
- * statement does it (an entity does not count, see `withoutFirstSemicolon`), and
- * each entity replaced by its character. A second `;` stays, and ends a
- * declaration: in a block diagram `fill:red;;white-space:pre` declares
- * `white-space`, and `fill:red;white-space:pre` declares `fill` with the value
+ * The styles of a statement as the declarations of a rule of the style sheet,
+ * which CSS reads (see `css-reading.ts`). In each style, the first `;` is taken
+ * out where the statement does it (an entity does not count, see
+ * `withoutFirstSemicolon`), and each entity is replaced by its character. A
+ * second `;` stays, and ends a declaration: in a block diagram
+ * `fill:red;;white-space:pre` declares `white-space`, and
+ * `fill:red;white-space:pre` declares `fill` with the value
  * `redwhite-space:pre`.
+ *
+ * The styles stand in one rule, each ended by a `;`, so a `}` in one of them
+ * closes the rule for those after it. mermaid.js writes ` !important` before
+ * that `;`: the space stands for it, and a `\` at the end of a style escapes the
+ * space and not the `;`.
  */
-function readAsRule(style: string, reading: RuleReading): string {
-  return decodeEntities(
-    reading.dropsFirstSemicolon ? withoutFirstSemicolon(style) : style,
-  )
+function readAsRule(
+  source: Source,
+  styles: readonly (Node | null)[],
+  { trims, dropsFirstSemicolon }: RuleReading,
+): string {
+  return styles
+    .filter((style) => style !== null)
+    .map((style) => textRead(source, ...style.range))
+    .flatMap((text) => splitAtCommas(trims ? text.trim() : text))
+    .map((style) =>
+      decodeEntities(
+        dropsFirstSemicolon ? withoutFirstSemicolon(style) : style,
+      ),
+    )
+    .join(" ;")
 }
 
 /** Records the statements and the shapes of a block diagram. */
