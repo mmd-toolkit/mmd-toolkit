@@ -48228,6 +48228,29 @@ describe("the directives on the icon line and the class line of a card or a colu
 })
 
 /**
+ * The names of a Wardley map that differ by a run stay as written beside the
+ * comment that a U+2028 or U+2029 ends (docs/wardley.md, Names and quotes).
+ */
+const wardleyNameRunExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a Wardley map with names that differ by a run and a comment that ends with U+2028",
+    "wardley-beta\ncomponent Alpha  beta [0.5,0.5] %% c\u2028\ncomponent Alpha beta [0.2,0.2]\n",
+    "wardley-beta\n  component Alpha  beta [0.5, 0.5] %% c\u2028\n  component Alpha beta [0.2, 0.2]\n",
+  ],
+  [
+    "a Wardley map with names that differ by a run and a comment that ends with U+2029",
+    "wardley-beta\ncomponent Alpha  beta [0.5,0.5] %% c\u2029\ncomponent Alpha beta [0.2,0.2]\n",
+    "wardley-beta\n  component Alpha  beta [0.5, 0.5] %% c\u2029\n  component Alpha beta [0.2, 0.2]\n",
+  ],
+]
+
+describe("the names of a Wardley map that differ by a run beside a comment that ends with a line separator", () => {
+  it.each(wardleyNameRunExamples)("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
  * Each example is a diagram whose `accTitle` lines hold U+2028, U+2029, or a
  * no-break space beside a run of spaces, which the printer keeps as written
  * (docs/compatibility.md, Records of drawings by the versions that count). The

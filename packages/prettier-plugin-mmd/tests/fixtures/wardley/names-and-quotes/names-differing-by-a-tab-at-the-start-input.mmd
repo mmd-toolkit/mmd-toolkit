@@ -1,0 +1,15 @@
+wardley-beta
+component "	a" [0.5,0.5]
+component " a" [0.2,0.2]
+anchor "	b" [0.9,0.5]
+anchor " b" [0.8,0.3]
+component P [0.4,0.4]
+pipeline P {
+component "	c" [0.6]
+component " c" [0.7]
+}
+component " d" [0.3,0.6]
+component G [0.1,0.1]
+"	d" -> G
+G -> "	d"
+evolve "	d" 0.9
