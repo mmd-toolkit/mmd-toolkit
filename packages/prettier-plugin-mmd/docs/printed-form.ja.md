@@ -874,7 +874,9 @@ Db を変えても描くものを変えない整形は、例外とする。
   引数のまわりの空白。
   [同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
   が定める。
-- mindmap のノードと kanban のカードの文章の、両端の空白とタブ。
+- mindmap のノードの id と形の間の空白とタブ、
+  mindmap のノードと kanban のカードのアイコンと class の両端の空白とタブ、
+  空白とタブだけの形のテキストやラベルの空白 1 つ。
   [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)
   が定める。
 - flowchart、swimlane、agentflow の各図のラベルの `labelType`。

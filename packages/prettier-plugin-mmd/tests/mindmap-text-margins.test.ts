@@ -11,14 +11,14 @@ interface DbPair {
 
 const restored: readonly DbPair[] = [
   {
-    name: "the spaces at the end of a node text and before a shape",
+    name: "the spaces before a shape",
     before: { root: { nodeId: "a ", descr: "x", children: [] } },
     after: { root: { nodeId: "a", descr: "x", children: [] } },
   },
   {
-    name: "the padding of the text of a shape",
-    before: { root: { nodeId: "b", descr: " y ", children: [] } },
-    after: { root: { nodeId: "b", descr: "y", children: [] } },
+    name: "a shape text of nothing but spaces and tabs",
+    before: { root: { nodeId: "b", descr: " \t  ", children: [] } },
+    after: { root: { nodeId: "b", descr: " ", children: [] } },
   },
   {
     name: "the padding of an icon and a class, below a node",
@@ -41,6 +41,16 @@ const restored: readonly DbPair[] = [
 
 const kept: readonly DbPair[] = [
   {
+    name: "the padding of the text of a shape",
+    before: { root: { nodeId: "b", descr: " y ", children: [] } },
+    after: { root: { nodeId: "b", descr: "y", children: [] } },
+  },
+  {
+    name: "the whitespace at the end of a bare node text",
+    before: { root: { nodeId: "a  ", descr: "a  ", children: [] } },
+    after: { root: { nodeId: "a  ", descr: "a", children: [] } },
+  },
+  {
     name: "a text that became a string",
     before: { root: { nodeId: "d", descr: ' "q" ', children: [] } },
     after: { root: { nodeId: "d", descr: "q", children: [] } },
@@ -57,7 +67,7 @@ const kept: readonly DbPair[] = [
   },
 ]
 
-describe("the spaces and tabs at the ends of mindmap texts that the formatter takes away", () => {
+describe("the whitespace of mindmap texts that the formatter takes away", () => {
   it.each(restored)("restores $name", ({ before, after }) => {
     expect(mindmapDbForFormattingComparison(before, after)).toEqual(before)
   })
