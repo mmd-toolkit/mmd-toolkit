@@ -542,7 +542,7 @@ treemap
 mermaid.js は、バックスラッシュでエスケープされていないコンマで分割し、
 描く前に各スタイルの名前と値の前後の空白を取り除きます。
 CSS は空白の連続を 1 つとして読みます。
-スタイルの最初の `:` の前には空白を置きません。
+スタイルの、キーのコロンの前には、空白を置きません。
 値が空でなければ、後に空白を 1 つ置きます。
 `,` の前には空白を置かず、後に 1 つ置きます。
 スタイルの語と語の間の空白とタブの連続は空白 1 つにし、末尾の空白は除きます。
@@ -556,6 +556,37 @@ Db は各スタイルの空白を保つので変わりますが、描かれる�
 [fixture: treemap/styles/spaced] [fixture: treemap/styles/trailing]
 [fixture: treemap/styles/trailing-before-semicolon]
 [fixture: treemap/styles/escaped-comma-spaced]
+
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、
+コメントにも含まれない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+コメントの文字は宣言の一部ではないからです。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
+`classDef zz fill\:red:blue` は、`classDef zz fill\:red: blue` に、
+`classDef treemapNode --c\:d:red,fill:var(--c\:d)` は、
+`classDef treemapNode --c\:d: red, fill: var(--c\:d)` に、
+`classDef treemapNode /*a:b*/fill:red` は、
+`classDef treemapNode /*a:b*/fill: red` になります。
+どの leaf もクラス `treemapNode` を持つので、
+その `classDef` はすべての leaf に届きます。
+
+[fixture: treemap/styles/class-def-colon-escaped-kept]
+[fixture: treemap/styles/class-def-treemap-node-colon-escaped-kept]
+[fixture: treemap/styles/class-def-colon-in-comment-kept]
+
+バックスラッシュの後ろで `:` の前にある空白と同じく、
+16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
+その後ろの空白は除きます。
+`classDef treemapNode fil\6c   :red` は、
+`classDef treemapNode fil\6c : red` と印字します。
+CSS はエスケープの後ろの空白 1 つをエスケープの一部として読むので、
+それは `:` の前の隙間ではなく、これを除いた `classDef` は、
+対象にする版の一部が違って描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: treemap/styles/class-def-colon-hex-escape-space-kept]
 
 スタイルの末尾の改ページは、後ろに `;` がなくても、
 空白やタブと同じく除きますが、
@@ -1207,7 +1238,13 @@ title Topic words
 共有の `accTitle: value` と `accDescr: value` の配置を使います。
 コロンをキーワードに付け、両端の空白を除いた非空値の前を空白 1 個にし、
 空値はコロンで終えます。
-内側の文字を保ち、コロン後の波括弧は行の文字として残します。
+内側の文字を保ちますが、
+`accDescr:` の値の中の空白とタブの連なりは空白 1 つで印字します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`accTitle:` の値の中の連なりは、書かれたまま残します。
+コロン後の波括弧は行の文字として残します。
 同じ読みのこの外側の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 空白とタブについて与える、キーのコロンの形と、行末に空白とタブを置かない形です。
 注釈の境界を保ち、次行の値を連結しません。

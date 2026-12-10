@@ -10,7 +10,7 @@ import {
   keptAsWritten,
   replaceInAtoms,
 } from "./layout.ts"
-import { styleRunEdits } from "./style-text.ts"
+import { findStyleColon, isHexDigit, styleRunEdits } from "./style-text.ts"
 import { collapseRunEdits, findTextEnd, staysAsWritten } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -195,8 +195,8 @@ export function addWordGapEdits(
   edits: TextEdit[],
   joinsFormFeeds = false,
 ): void {
-  const colon = source.text.indexOf(":", start)
-  const hasColon = colon !== -1 && colon < end
+  const colon = findStyleColon(source, start, end)
+  const hasColon = colon !== -1
   for (const edit of styleRunEdits(source, start, end, joinsFormFeeds)) {
     const [from, to] = edit.range
     if (hasColon && (to === colon || from === colon + 1)) continue
@@ -1249,21 +1249,19 @@ function endsStyle(
 }
 
 /**
- * Whether a style of a link has a `stroke` with a value of spaces and tabs
+ * Whether a style of a link has a `stroke:` with a value of spaces and tabs
  * only, which mermaid.js reads as a colour that is blank and so draws no
- * colour (see `StyleListUse`, `isLinkStyle`): the name ends with `stroke`, the
- * `:` follows it at once, and nothing but spaces and tabs, at least one, lies
- * after the `:`. `text` is the style with the whitespace after it.
+ * colour (see `StyleListUse`, `isLinkStyle`): the style ends with `stroke:`
+ * and at least one space or tab, and nothing else, follows. The `stroke:` is
+ * the one that mermaid.js looks for in the text of the styles, wherever it
+ * stands in the style (`x\:stroke: ` and `x: stroke: ` hold one), so it is no
+ * colon of a key that decides. `text` is the style with the whitespace after
+ * it.
  */
 export function hasBlankStrokeValue(text: string): boolean {
-  const colon = text.indexOf(":")
-  if (colon === -1) return false
-  const value = text.slice(colon + 1)
-  return (
-    value !== "" &&
-    [...value].every(isSpaceOrTab) &&
-    text.slice(0, colon).endsWith("stroke")
-  )
+  let end = text.length
+  while (end > 0 && isSpaceOrTab(text[end - 1])) end--
+  return end < text.length && text.slice(0, end).endsWith("stroke:")
 }
 
 /**
@@ -1275,6 +1273,18 @@ export function endsWithEscape(text: string): boolean {
   let backslashes = 0
   while (text[text.length - 1 - backslashes] === "\\") backslashes++
   return backslashes % 2 === 1
+}
+
+/**
+ * Whether the text of a name ends with an escape of hexadecimal digits: a
+ * backslash that no other backslash escapes, and one to six hexadecimal digits
+ * after it (`fil\6c`). CSS reads one whitespace after such an escape as part of
+ * the escape (docs/compatibility.md, Styles that are drawn the same).
+ */
+function endsWithHexEscape(text: string): boolean {
+  let digits = 0
+  while (digits < 6 && isHexDigit(text[text.length - 1 - digits])) digits++
+  return digits > 0 && endsWithEscape(text.slice(0, text.length - digits))
 }
 
 /**
@@ -1365,11 +1375,13 @@ interface ColonGap {
 }
 
 /**
- * The first `:` of the style at `[start, end)` and the whitespace around it,
- * or undefined where the style has no `:`. A style that starts with the `:`
- * has no name before it. A backslash directly before the whitespace before the
- * `:` escapes its first space, which CSS reads as a character of the name, so
- * that space stays and the whitespace after it goes.
+ * The first `:` of the style at `[start, end)` that no escape and no comment
+ * holds (see `findStyleColon`) and the whitespace around it, or undefined where
+ * the style has none. A style that starts with the `:` has no name before it.
+ * A backslash directly before the whitespace before the `:` escapes its first
+ * space, and CSS reads the first whitespace after the digits of an escape of
+ * hexadecimal digits (`\6c `) as part of the escape, so that whitespace stays
+ * and the whitespace after it goes (see `endsWithHexEscape`).
  */
 function findColonGap(
   source: Source,
@@ -1381,16 +1393,17 @@ function findColonGap(
   // Semicolons at the end of a style statement).
   if (holdsRemoved(source, start, end)) return undefined
   const { text } = source
-  const colon = text.indexOf(":", start)
-  if (colon === -1 || colon >= end) return undefined
+  const colon = findStyleColon(source, start, end)
+  if (colon === -1) return undefined
   let valueStart = colon + 1
   while (valueStart < end && isSpaceOrTab(text[valueStart])) valueStart++
   let nameEnd = colon
   while (nameEnd > start && isSpaceOrTab(text[nameEnd - 1])) nameEnd--
   if (nameEnd === start && colon > start) return undefined
-  const escapesSpace =
-    nameEnd < colon && endsWithEscape(text.slice(start, nameEnd))
-  return { nameEnd: escapesSpace ? nameEnd + 1 : nameEnd, colon, valueStart }
+  const name = text.slice(start, nameEnd)
+  const keepsSpace =
+    nameEnd < colon && (endsWithEscape(name) || endsWithHexEscape(name))
+  return { nameEnd: keepsSpace ? nameEnd + 1 : nameEnd, colon, valueStart }
 }
 
 /**

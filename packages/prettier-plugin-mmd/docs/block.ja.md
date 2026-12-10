@@ -802,7 +802,7 @@ Db は変わりますが、対象にする版の mermaid.js のすべてが、�
 `class A c   d` のクラス名は `c   d` で、
 `class A , B   c1` のクラス名は `, B   c1` です。
 `A` の後の空白が id を終わらせるからです。
-`classDef` 文と `style` 文では、各スタイルの最初の `:` の前に空白を置かず、
+`classDef` 文と `style` 文では、各スタイルの、キーのコロンの前に、空白を置かず、
 値が空でなければ、後ろに空白を 1 つ置きます。
 スタイルを区切る `,` は、ER と requirement と同じく、
 [スタイルとクラス](./er.ja.md#スタイルとクラス)のとおり、前に空白を置かず、
@@ -835,6 +835,33 @@ Db は変わりますが、mermaid.js が描く図は同じです。
 [fixture: styles/style-string-runs-kept] [fixture: styles/style-url-runs-kept]
 [fixture: styles/style-hex-escape-run-spaced]
 
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、
+コメントにも含まれない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+コメントの文字は宣言の一部ではないからです。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
+`classDef k --c\:d:red,fill:var(--c\:d)` は、
+`classDef k --c\:d: red, fill: var(--c\:d)` に、
+`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` になります。
+エスケープされたバックスラッシュの後の `:`（`--c\\:red`）はコロンです。
+`:` が 1 つだけで、それがエスケープされているスタイルでは、
+その後ろに何も足しません（`a\:b` は書かれたまま）。
+閉じていないコメントは、
+スタイルの残りを含みます（`classDef k /*a:b fill:red` は書かれたまま）。
+
+[fixture: styles/class-def-colon-escaped-kept]
+[fixture: styles/style-colon-escaped-kept]
+[fixture: styles/class-def-colon-escaped-backslash-spaced]
+[fixture: styles/class-def-colon-escaped-space-kept]
+[fixture: styles/class-def-colon-escaped-only-kept]
+[fixture: styles/class-def-colon-escaped-only-run-spaced]
+[fixture: styles/class-def-colon-escaped-only-tab-run-spaced]
+[fixture: styles/class-def-colon-in-comment-kept]
+[fixture: styles/class-def-colon-after-comment-spaced]
+[fixture: styles/class-def-colon-in-open-comment-kept]
+[fixture: styles/style-colon-in-comment-kept]
+
 最後のスタイルと同じ行の `%%` コメントの間の空白、タブ、改ページの連続は、
 別の理由で行を書かれたまま残す場合を除き、空白 1 つで印字します。
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
@@ -855,6 +882,29 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: styles/style-backslash-before-comma]
 [fixture: styles/style-colon-escaped-space-kept]
 [fixture: styles/style-colon-escaped-space-run-dropped]
+
+同じく、16 進のエスケープの後ろで `:` の前にある最初の空白も残し、
+その後ろの空白は除きます。
+16 進のエスケープは、バックスラッシュと 1〜6 桁の 16 進数字です。
+`classDef k fil\6c   :red` は `classDef k fil\6c : red` と印字し、
+タブは書かれたまま残します。
+CSS はエスケープの後ろの空白 1 つをエスケープの一部として読むので、
+それは `:` の前の隙間ではなく、これを除いた `classDef` は、
+対象にする版の一部が違って描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+数字が 7 桁以上あるとエスケープは 6 桁目で終わり、
+`\\` の後ろの数字はエスケープではないので、そこの空白は `:` の前の隙間で、
+除きます。
+`classDef k fil\0000006c :red` は `classDef k fil\0000006c: red` と印字します。
+
+[fixture: styles/class-def-colon-hex-escape-space-kept]
+[fixture: styles/class-def-colon-hex-escape-run-dropped]
+[fixture: styles/class-def-colon-hex-escape-tab-kept]
+[fixture: styles/class-def-colon-hex-escape-six-digits-kept]
+[fixture: styles/class-def-colon-hex-escape-seven-digits-dropped]
+[fixture: styles/class-def-colon-hex-escape-after-backslash-dropped]
+[fixture: styles/style-colon-hex-escape-space-kept]
 
 最後のスタイルがバックスラッシュで終わる `style` は、
 その後の `,` の前に空白があるかないかを保ち、空白の連続は最初の 1 文字にします。
@@ -1190,14 +1240,7 @@ block-arrow の方向は、`,` の後の空白を除いて原文のままです�
 [test: block: a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-line-break-join-is-lower-case]
 
 物理行を結ぶコメント領域は、元の配置を保ちます。
-`block: G` と `%% c` の間の U+2028 を ASCII 空白に置き換えると、
-mermaid.js は別の図を描きます。
-複合ブロックの中に `%%` と `c` の 2 つのノードが加わるからです。
-改行に置き換えると、
-同じ図を描きます（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
-U+2028 を書かれたまま保ちます。
+`block: G` と `%% c` の間の U+2028 は、書かれたまま保ちます。
 
 [test: block: ls-comment-after-composite-head-name]
 
