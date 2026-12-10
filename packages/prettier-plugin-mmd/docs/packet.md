@@ -17,9 +17,9 @@ a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
 line of the header on a line of its own. A header at column one is easier to
 find than an indented one. Only `packet` requires a following boundary; removing
-it is rejected in 11.17.2, 12.0.0, and 12.3.0, so never create a glued spelling.
-Hidden boundaries and protected header/body groups take precedence. Keep the
-authored synonym: some versions that count read `packet-beta` only (see
+it is rejected, so never create a glued spelling. Hidden boundaries and
+protected header/body groups take precedence. Keep the authored synonym: some
+versions that count read `packet-beta` only (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -78,9 +78,9 @@ line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), which
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 here. Splitting a common line value before an apparent later keyword changes the
-accessible text in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; do not split that text.
-Semicolons are not packet separators. Invalid adjacent blocks or block/common
-forms follow the shared failure path rather than being repaired.
+accessible text; do not split that text. Semicolons are not packet separators.
+Invalid adjacent blocks or block/common forms follow the shared failure path
+rather than being repaired.
 
 [fixture: packet/statements-one-per-line/inline-title]
 
@@ -133,9 +133,8 @@ packet/label-content/equal-range-label-runs-directive-kept]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
 Never merge or reconstruct statements: deleting empty assignments changes the
-drawing in every version that counts. Repeated labels at different positions
-stay because merging or deleting an occurrence changes the drawing in every
-version that counts.
+drawing. Repeated labels at different positions stay because merging or deleting
+an occurrence changes the drawing.
 
 [corpus fixture: packet/db-same-label]
 
@@ -164,11 +163,11 @@ packet
 
 Print ordinary range gaps with no spaces, as `0-15`, so the numeric range reads
 as one visual unit. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts no whitespace beside the `-` that joins the start and the end of a range of
-numbers, since `0 - 15` reads as a subtraction. Preserve global trivia and
-hidden boundaries instead of tightening them: a consumed LF is not an ordinary
-space. For `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`, the space before `-`
-stays, since some of the versions of mermaid.js that count reject
+puts no spaces or tabs beside the `-` that joins the start and the end of a
+range of numbers, since `0 - 15` reads as a subtraction. Preserve global trivia
+and hidden boundaries instead of tightening them: a consumed LF is not an
+ordinary space. For `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`, the space
+before `-` stays, since some of the versions of mermaid.js that count reject
 `0%%{!left}%%-%%{!right}%%2:"Hidden dash"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -291,9 +290,8 @@ Keep label padding, escapes, HTML, entities and hidden-looking text as the
 complete source range, including internal common trivia. A run of spaces and
 tabs inside the label is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-Decoding entity text in a label changes the SVG in 11.17.2, 12.0.0 and 12.3.0;
-decoding HTML entity text changes the drawing in 11.17.2, 12.0.0 and 12.3.0.
-Physical line endings alone follow the shared host policy.
+Decoding entity text in a label changes the SVG; decoding HTML entity text
+changes the drawing. Physical line endings alone follow the shared host policy.
 
 [fixture: packet/label-content/label-padding]
 
@@ -319,8 +317,8 @@ packet
 Print the written unsigned digits of start/end/count rather than
 NumericLiteral.value. Preserve zero, precision-losing integers and overflow
 digits. Rounded doubles can print rejected exponent/Infinity syntax; the
-exponent spelling is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. Invalid
-leading-zero, decimal, signed or exponent inputs remain corpus failures.
+exponent spelling is rejected. Invalid leading-zero, decimal, signed or exponent
+inputs remain corpus failures.
 
 [fixture: packet/numbers/number-zero]
 
@@ -353,14 +351,14 @@ packet
 Print `title`, one space and a nonempty value trimmed at common-whitespace
 edges; null or whitespace-only values print bare `title`. For equivalent
 exterior whitespace, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space between `title` and its value, as Prettier prints `return  x` as
-`return x;`, while keeping interior text, quotes and escapes, apart from a run
-of spaces and tabs inside the value, which is printed as one space (see
+gives one space between `title` and its value for spaces and tabs, as Prettier
+prints `return  x` as `return x;`, while keeping interior text, quotes and
+escapes, apart from a run of spaces and tabs inside the value, which is printed
+as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-Quotes in title text stay because removing them changes the drawing in every
-version that counts; backslashes stay because every version that counts rejects
-decoding them. With no title text, spaces and tabs after `title` stand at the
-end of the line, where
+Quotes in title text stay because removing them changes the drawing; backslashes
+stay because mermaid.js rejects decoding them. With no title text, spaces and
+tabs after `title` stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them. Never
 take a value from the next physical line, even across blank/comment/directive
 gaps. Keep empty final assignments and frontmatter fallback; protected
@@ -405,11 +403,10 @@ values end at the colon. This keeps consistent exterior spacing without changing
 interior text or comment attachment, except that a run of spaces and tabs inside
 the value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. An accessibility line gives the diagram one accessible title or
-description, so its colon is a key colon:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places it against the
-keyword with one space before a nonempty value.
+and that of an `accTitle` stays as written. An accessibility line gives the
+diagram one accessible title or description, so its colon is a key colon:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places it, for spaces
+and tabs, against the keyword with one space before a nonempty value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes the
 spaces and tabs at the line end, so an empty value ends at the colon. Braces
 after the colon are line text. Never join a next-line value; hidden suffixes and
@@ -449,25 +446,24 @@ packet
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the keyword and the opening brace, as Prettier prints `class A{}` as
-`class A {}`. Plain opener whitespace can join across physical or Unicode lines;
-real opener trivia keeps its break. Moving a removed comment region beside
-`accDescr` makes it a native comment that mermaid.js cannot read between the
-keyword and `{`, so the opening gap keeps the comment region on its own line
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Whitespace-only interiors become `{}` because no text needs surrounding
-whitespace. Prettier prints empty objects and arrays with no interior
-whitespace, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-`{}` for a description body containing only whitespace. A comment line in a
-block that holds only comment and directive lines stays on a line of its own: on
-the line of the `{`, every version of mermaid.js that counts reads the comment
-as the text of the description (`accDescr {%% removed comment` has the
-description `%% removed comment`), and a `}` after the comment on its line is
-part of the comment, so that the block ends at a `}` on a later line, and where
-none follows, every version that counts rejects the input. The directive lines
-of such a block stay on lines of their own:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the keyword and the opening brace, as Prettier prints
+`class A{}` as `class A {}`. Plain opener whitespace can join across physical or
+Unicode lines; real opener trivia keeps its break. Moving a removed comment
+region beside `accDescr` makes it a native comment that no version that counts
+can read between the keyword and `{` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so the opening gap keeps the comment region on its own line. Whitespace-only
+interiors become `{}` because no text needs surrounding whitespace. Prettier
+prints empty objects and arrays with no interior whitespace, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `{}` for a
+description body containing only spaces and tabs. A comment line in a block that
+holds only comment and directive lines stays on a line of its own: on the line
+of the `{`, mermaid.js reads the comment as the text of the description
+(`accDescr {%% removed comment` has the description `%% removed comment`), and a
+`}` after the comment on its line is part of the comment, so that the block ends
+at a `}` on a later line, and where none follows, mermaid.js rejects the input.
+The directive lines of such a block stay on lines of their own:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts each line inside
 a block on a line of its own. A bare `%%` line inside a description block is
 accessible-description text in the mermaid.js Db, so the block retains it:
@@ -566,11 +562,11 @@ packet
 
 ### Multiline values
 
-Do not wrap components or values at printWidth: every version that counts
-rejects a visible LF inserted between block components, and existing label line
-breaks stay as written. Keep existing physical label lines, their continuation
-columns and internal blanks. Description bodies use the shared indentation
-above; hidden consumed LFs use their boundary rules.
+Do not wrap components or values at printWidth: mermaid.js rejects a visible LF
+inserted between block components, and existing label line breaks stay as
+written. Keep existing physical label lines, their continuation columns and
+internal blanks. Description bodies use the shared indentation above; hidden
+consumed LFs use their boundary rules.
 
 [fixture: packet/multiline-values/long-no-wrap]
 
@@ -596,14 +592,14 @@ header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. Inline comments keep their line. A comment that
 touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding.
-Native comments end at physical LF/CR, keeping LS/PS as content. Earlier
-strings/blocks own percent text; common lines stop at it. Common removed regions
-keep complete source and joined columns, because moving them can change
-ownership. The first column reads better than the written indentation, for the
-reasons that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
+trailing padding. Native comments end at physical LF/CR, keeping LS/PS as
+content. Earlier strings/blocks own percent text; common lines stop at it.
+Common removed regions keep complete source and joined columns, because moving
+them can change ownership. The first column reads better than the written
+indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -634,16 +630,15 @@ packet
 
 Use shared Root directive attachment and preserve opaque content, order,
 component boundaries and value-internal text. Swapping two `init` directives
-that set the same option changes the drawing in every version that counts.
-Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken;
-where the written directive touches the header, leaving it there, as in
-`packet%%{wrap}%%`, joins its marker directly to the header word. Where a space
-separates the directive from the preceding header word, or the directive follows
-a `}`, the directive moves with the following unit, keeping its right-side
-contact or separation and breaking its left contact.
+that set the same option changes the drawing. Within a printed line, place a
+directive as under [Directives](./flowchart.md#directives). When formatting
+splits units that were on the same line, a directive in their gap moves with the
+following unit: its right boundary stays touching or separated, while its left
+contact is broken; where the written directive touches the header, leaving it
+there, as in `packet%%{wrap}%%`, joins its marker directly to the header word.
+Where a space separates the directive from the preceding header word, or the
+directive follows a `}`, the directive moves with the following unit, keeping
+its right-side contact or separation and breaking its left contact.
 
 [fixture: packet/global-directives/header-to-body]
 
@@ -759,7 +754,8 @@ interior gaps, seven statement suffix kinds, header contact and body forms after
 visible EOL. Keep arbitrary/multiline bodies, later qualifying closers, multiple
 forms and global cuts. The space after the last hidden form of a statement stays
 where another statement follows on the next line: without it the hidden form
-takes the line break, and the versions that count reject the next statement (see
+takes the line break, and some of the versions that count reject the next
+statement (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
@@ -867,8 +863,7 @@ semicolons/no-stretch-formatted]
 Keep protected header/first-statement groups together. Both style/classDef
 passes, case, colon/hash whitespace, repetitions, Unicode segment bounds and
 directive-rejoined triggers keep their reading. Removing one selected semicolon
-can select another and change the drawing in 11.17.2, 12.0.0 and 12.3.0; atomic
-cuts remain failures.
+can select another and change the drawing; atomic cuts remain failures.
 
 [fixture: packet/semicolons/native-field-value]
 
@@ -913,9 +908,9 @@ separate grammatical boundary. Keep value, block, directive and hidden
 interiors, common-region joins and retained prefixes: those breaks belong to
 content or source roles. After a hidden form consumes LF, keep one spare LF only
 when a following statement needs it: removing that LF before the following
-statement is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0. At the document
-end use one configured final newline; directly after the header remove blank
-lines, since the header needs no EOL before its first statement. By
+statement is rejected. At the document end use one configured final newline;
+directly after the header remove blank lines, since the header needs no EOL
+before its first statement. By
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), body-edge blank
 lines are removed and the text ends with one line break, as Prettier prints
 Markdown `\n\nA\n\n\n\nB\n\n\n` as `A\n\nB\n`. Elsewhere apply the ordinary

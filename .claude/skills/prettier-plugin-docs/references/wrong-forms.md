@@ -60,8 +60,9 @@ Contents:
   `<desc>` differs, but the description that Chromium computes is `x y` in both
   forms in every diagram type and version, so these reasons were taken out. A
   no-break space or a U+3000 there does change the computed description, and a
-  run inside an `accTitle` changes the text that the tooltip shows in gantt,
-  journey, quadrant, sequence and use case, and in 10.9.8 in pie and gitGraph.
+  run inside an `accTitle` changes the text that the tooltip shows in the types
+  that the bullet on the `accTitle` in compatibility.md lists, and in 10.9.8 in
+  pie and gitGraph.
 - "Every version that counts" for an info hidden YAML closer that 10.9.8 does
   not read, and the same for a timeline header form that 10.9.8 rejects. A
   version that rejects the written form, or both forms, does not need the kept
@@ -84,6 +85,69 @@ Contents:
 - All whitespace after an open directive dropped as rule 1 (treeView), and the
   removal of a final U+2028 or U+2029 given to rule 1. At the end of a line,
   rule 1 covers spaces and tabs.
+- A rule 1 reason for the one space before a comment or a directive, for whether
+  whitespace stands before a `;`, and for the `{}` of an empty description
+  block, where the written gap or interior holds a form feed, a vertical tab, a
+  no-break space, U+3000, U+2028, U+2029, or a line break; a rule 1 reason for
+  the empty line of a line made of such characters, and for the one space after
+  the colon of an event whose separator is one of them. The rows of rule 1 hold
+  spaces and tabs. For another character the form is printed with no reason of
+  rule 1, unless every language that has the mark or the place prints it alike,
+  which is run for that place (the dot of an event is one).
+- A rule 1 reason limited to spaces and tabs for a place where every language
+  that has it prints a line break alike, so that the line break written in the
+  sentence's own example has no reason: the `{` that opens a block, the value
+  after the colon of a key, and values that follow one another. A line break
+  before the colon of a key is no such place, since YAML rejects it.
+- A rule 1 reason for a line break that becomes one space, with the example
+  `x = a +`, a line break, and `b;`, written at a place that is none of those:
+  after a keyword before what it takes, at a keyword between two things, and
+  before the colon of a key. JavaScript prints `return`, a line break, and `x;`
+  as `return;` and `x;`, TypeScript prints `a`, a line break, `as`, a line
+  break, and `b` as three statements, and YAML rejects a line break before the
+  colon of a key. There rule 1 gives the one space for spaces and tabs only.
+- A rule 1 reason for the final line break of a text that ends with a U+2028 or
+  a U+2029: JavaScript drops such a character at the end of a text and YAML
+  keeps it, so the line break after it has no reason of rule 1. The same holds
+  for a text that ends with any character of the list of whitespace other than a
+  space, a tab, and a line feed.
+- "Whitespace-only lines are empty lines" given to rule 1. Only a line of spaces
+  and tabs is a blank line in JavaScript, CSS, YAML, and Markdown; a line that
+  holds a form feed alone is not.
+- A rule 1 reason for the indentation of a line whose leading whitespace holds a
+  form feed, a vertical tab, a no-break space, U+3000, U+2003, or U+FEFF (gantt,
+  journey, state, timeline). The row gives the indentation of a line whose
+  leading whitespace, if any, is spaces and tabs only; for a line whose leading
+  whitespace holds another character the form is printed with no reason of
+  rule 1.
+- A sentence "spaces, tabs, and line breaks there are joined into that space:"
+  followed by the reason of rule 1 (treemap `classDef`), and a line break
+  between the parts of an eventmodeling frame (`tf`, a line break, and
+  `01 evt Shop.Buy`) given to rule 1 as values that follow one another. The
+  reason covers spaces and tabs. `evt` is a keyword, so a line break beside it
+  is after a keyword before what it takes or at a keyword between two things,
+  and is printed with no reason.
+- The list of the places where rule 1 prints a line break as a space lacking a
+  place that another document credits to rule 1: the `(` of a call (railroad). A
+  sentence and the list name the same places.
+- A row of the table of forms kept for versions that count that names rule 1 for
+  a form that rule 1 gives only for spaces and tabs, or for a line break at a
+  place where rule 1 gives none: a `style` line that ends in a no-break space, a
+  U+2028 before a `{` or before a comma, a line break after `data` or after
+  `given evt`, and a line break after `click style`. The Rule column says none
+  for such a form. A row that holds a form of each kind (two spaces and a
+  no-break space after a directive; two spaces and a line break before a `#`
+  text) is one row for each.
+- A scope sentence for the row of rule 1 for the lines inside a block that says
+  "a line that starts with spaces and tabs". The scope is the leading
+  whitespace, spaces and tabs only if there is any: a line with none is covered,
+  and so is not a line of spaces followed by a form feed.
+- A drawn fact written as "once the run is gone" where the record compares the
+  run with one space (pie `"A  b"` and `"A b"`). The sentence says what the
+  record draws.
+- "A form feed is whitespace in CSS and the figure is the same" as the reason
+  for leaving a form feed out at the end of a line. A figure that is the same
+  makes both forms printable and picks neither.
 - A C4 `$key = "value"` changed to `$key="value"` because the examples of the
   documentation write it tight. The examples decide a spelling, not a gap.
 - A Venn `set A:3` counted as an example of the third kind of colon; a journey
@@ -97,7 +161,16 @@ Contents:
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form
   is the whole form that the rules print.
-- "A text that the tree holds whole" given as the reason of a pie form.
+- The cell "The rules would print" of the table of kept forms, written as the
+  written form with its case changed (`STYLE A fill:#f00;` against
+  `style A fill:#f00;`, ER and requirement) where the formatter prints
+  `style A fill: #f00`: the form of rules 1 to 3 is the whole print, and the
+  rule cell names every rule that gives a part of it.
+- "A text that the tree holds whole" given as the reason of a pie form, of the
+  whitespace inside the quotes of a floating note of a state diagram, and of the
+  whitespace at the end of a line of a flowchart data block. A pie label keeps
+  its whitespace because two labels that differ by a run are two slices; the
+  other two forms are printed with no reason.
 - A table row of kept forms for `autonumber 5%% c` (sequence), which rule 2
   already prints touching; a row for a form that no wrapping rule would print
   otherwise.
@@ -133,6 +206,13 @@ Contents:
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to
   the text", stated for every diagram type, where some read it otherwise.
+- "Collapsing name whitespace changes the drawing" (wardley), stated for every
+  name of a map. The names of an accelerator, a deaccelerator, and a stage of an
+  evolution are drawn the same with a run and with one space; the names of two
+  components, of two anchors, or of two components of a pipeline draw
+  differently where they differ by a run, and a link or an `evolve` statement
+  whose name differs by a run from the id of its component is drawn without its
+  line. A sentence about a kind of name names the kinds that its drawings cover.
 - A sentence moved from an earlier text that said Prettier does not line up the
   columns of a Markdown table; it does.
 - A reason for a no-break space placed between two sentences of another topic;
@@ -149,12 +229,70 @@ Contents:
 - 「ユーザーの指摘: …」 and "the user said that …" in a document.
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
+- A sentence that keeps the reason of a row of the table of kept forms after the
+  row is gone: "removing the last `;` from `style A fill:#f00;;` changes the
+  drawing in every version that counts", where the row compared the written text
+  with a form that no rule prints (`fill:#f00;`, which every version that draws
+  both draws differently), while the form that the rules print (`fill: #f00;`)
+  is drawn the same as the written text.
+- A sentence about the rows of the table that says "where the rule column of the
+  row says none", written after the last row with that value was taken out.
+- A paragraph that gives "changes the SVG" as the reason to keep the whitespace
+  before an empty description block in a subgraph header
+  (`subgraph "S"accDescr {} accDescr {}`), where the two forms differ only in
+  the id of a subgraph that no statement names. A `click S` after it shows a
+  difference (the cluster is clickable only in the form without the whitespace),
+  except with the header `flowchart-elk` of 10.9.8, where only the id of a node
+  differs.
+- A paragraph that gives "changes the SVG" as the reason to keep the blocks of a
+  subgraph header on its line, limited to "where whitespace follows a block",
+  where the id is generated also with whitespace before the first block
+  (`subgraph "S" accDescr {}`), and which holds for every block, where
+  `subgraph "T"accDescr {}` (no whitespace, nothing after it) draws the same SVG
+  on a line of its own in every version that counts.
+- A sentence that says two names of a Wardley map (a component, an anchor, a
+  component of a pipeline, the name of a link, the name of an `evolve`) differ
+  "only in the spaces and tabs between its words", where a run at the start or
+  end of a name between quotes draws the names otherwise in the same way in
+  every version that counts.
+- A row of the table of kept forms whose form cell has another whitespace run
+  than its fixture: `: A` with one space after the colon, and ` }` with one
+  space before the closing brace, in eventmodeling rows, and
+  `service a %%{!x}%%` with one space before the directive in an architecture
+  row, where the fixtures have two.
+- A Japanese sentence that says 「別のクラスの規則」 for "another rule of the
+  class", and a Japanese paragraph that holds the first of the three cases of
+  its English paragraph (a comment after `%%{}%%`) and not the other two (the
+  `%%{` not closed, and the text ending right after it with no line feed).
+- A sentence for the line that stays as written where a directive that holds a
+  `;` is followed by spaces, worded for every node of a mindmap, where a node
+  with a shape or an icon is printed without those spaces, and a class line
+  draws the same with them.
+- "Whitespace inside values remains unchanged" (class, multi-line statements)
+  and "Internal characters and whitespace … stay" (use case, accessibility
+  lines), beside the sentences of the same documents that print a run in the
+  text of `accDescr` as one space; "boundary title padding … remain authored"
+  (use case), where the padding inside the brackets is dropped and only the
+  padding inside the quotes stays.
+- A sentence of one language that says "a long text" where its pair says "a text
+  long enough to wrap".
 
 ## 3. How a sentence is backed
 
+- A list of the types that draw the runs of an `accTitle` in the `title`
+  element, made without drawing the types that share a document with another
+  (swimlane shares the printer and the document of flowchart): swimlane draws
+  them in 11.16.1, 11.17.2, 12.0.0, and 12.3.0 and was missing from the list. A
+  list of the types that do something is made by drawing each type of the list
+  of diagram types, and a type that rejects the line or reads it as a node
+  (block, ishikawa, kanban, mindmap, sankey, venn) is not on it.
 - A fix that took only the inputs that a review named, without the comment line,
   the line of a directive alone, the empty line, and the `;` cases.
 - A table of inputs built as a product of kinds and strings.
+- Two rows of the table of records with the same diagram, text, compared text,
+  and versions (a treeView `A   B` against `A B`, once with the result "the
+  others draw them differently" and once with the three versions named), which
+  record one run twice.
 - Fixtures of the line rule in kanban, mindmap, and gantt called fixtures that
   "distinguish nothing"; directions called impossible to write that could be
   written in other units of the line.
@@ -240,10 +378,35 @@ Contents:
 - A sentence that names several places, characters, or kinds drawn for the first
   one only; the places that were not drawn differ (a form feed at the end of the
   title of a Gantt chart against that of a user journey).
+- A drawing pair whose other form is not the form that rule 1 prints:
+  `A@{%%{init: {}}%%x:1}` against `A@{%%{init: {}}%%x: 1}` in agentflow.
+  Prettier's YAML formatter prints the flow mapping `{x:1}` as `{ x:1 }`, with
+  the colon touching, so `x: 1` changes the characters of the key and is no form
+  that a rule prints. The pair is drawn the same, since `x` is no key of a
+  vertex, and shows nothing about the printed form.
+- A form kept as written where the only comparison is the Db of a key that
+  nothing draws, against a form that no rule prints: the Db alone is no reason,
+  and the sentence is left with neither a reason nor a record.
 - A drawing tool that passed one options object to `initialize()` again: 10.9.8
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
   as drawn the same.
+- A fixture cited by a row of the table of kept forms that cannot show the
+  difference the row states. A requirement relationship between names that no
+  `requirement` or `element` defines is rejected by every version, the written
+  text and the joined text alike, so nothing is drawn. A flowchart, swimlane, or
+  agentflow `classDef c fill:a\ ,stroke:b` with no node that uses the class
+  draws the same SVG in both forms. A flowchart `subgraph "U"accDescr {} ;` with
+  nothing that names `U` differs only in a generated id, and a `click U` after
+  it shows the difference.
+- A test cited by a row for a form that its input does not hold: `class-A a` (an
+  entity name) cited for a `class` statement and a `direction` line, and
+  `timeline lR` cited for `timeline td` and `timeline TD title T`.
+- A claim about a character before a direction line of an ER diagram drawn from
+  the compared text only: the formatter drops a no-break space, a U+3000, and a
+  vertical tab there and keeps the line joined, and the line drawn from that
+  print is the same as the written line in every version that counts; a test
+  that expected the character kept failed.
 - A row of the records of drawings with the result "drawn the same" where the
   SVG differs in something that the preface of the table does not leave out: the
   `id` of a kanban column and of a kanban card, which the text of the label
@@ -280,6 +443,67 @@ Contents:
   and 12.3.0 accept both cases and draw them with another SVG. Where a form is
   ruled out from the rejection of one text, the neighbours of that text, a space
   before the `;` among them, are drawn too.
+- A sentence that says splitting a statement "is rejected by some of the
+  versions that count" for an ER `class` statement and a direction line
+  together, where the row says that 11.7.0 rejects the `class` line and draws
+  the direction line differently; and a sentence that says that moving the empty
+  description blocks of a subgraph header to a line of their own "changes the
+  SVG or is rejected in every version that counts", where the row compares the
+  blocks on a line of their own without the `;`, whose SVG differs in every
+  version that counts with a `click U` after the subgraph and which no version
+  rejects, while the sentence was about the blocks moved with their `;`, a form
+  that 10.9.8 stops on when it draws it.
+- Two rows of the table of kept forms that cite the same two fixtures, where
+  each fixture shows the difference of one row only: the requirement rows for a
+  line with a kept `;` and for a statement over lines cite
+  `semicolon-line-kept`, which holds no statement over lines, and
+  `relationship-last-line-semicolon-kept`, whose own-lines form (the statement
+  after the relationship on a line of its own, the relationship still over two
+  lines) draws the same SVG.
+- A row of the table of kept forms whose fixture draws the same SVG in both
+  forms: the ER rows for `STYLE A fill:#f00;` and `CLASSDEF c fill:#f00;` cited
+  a fixture whose last statement `STYLE A fill:red` sets the same property again
+  and whose class `c` no node used; the Venn row for `STYLE A color:"#f00;"`
+  cited a fixture with `color:"#a;b"`, an invalid color in both cases. Each
+  fixture of a row is drawn in both forms in every version and layout that the
+  row names.
+- A fixture cited by rows of the table of kept forms whose statements set the
+  same node, so that replacing one statement by its form changes nothing that is
+  drawn: the ER fixture gave the node `A` the class `c` and a later
+  `STYLE A …,fill:#f00;`, and the requirement fixture gave `A` the class `c`
+  with the same fill as `STYLE A fill:#f00 ;`. The statement of each row sets a
+  node of its own.
+- A paragraph that states what every version that counts draws for a `click S`
+  after a subgraph header (the cluster is clickable only in the form without the
+  whitespace, in each layout, and with the header `flowchart-elk` of 10.9.8 only
+  the id differs) with no row of the table of records, where the section that it
+  cites describes layouts only.
+- A sentence that keeps a treeView bare name `A   B` for "some of the versions
+  that count" and links to the table of kept forms, where no row holds that
+  input; the pair is drawn in the table of records (11.14.0 rejects both, the
+  others draw them differently). A sentence links to the table that holds the
+  row of its input.
+- Six fixtures for a sentence about the names of a Wardley map that held only
+  runs of spaces in bare names, and in quotes only for anchors and for the
+  components of a pipeline: no tab in place of a space, no quoted component,
+  link name, or `evolve` name, no first name of an evolution, and none for a
+  directive, a `;`, a comment line, an empty line, U+2028, U+2029, or the last
+  line without a line break at the places of the sentence.
+- `[test: …]` citations in a Japanese document only, for tests that do not exist
+  (U+00A0 and U+3000 in place of the separator for a line that starts with
+  U+2028 and direction); `docs.test.ts` reads the test citations of the English
+  documents only.
+- A sentence that says a long text is drawn otherwise (a long node text, label,
+  member, or stereotype), cited with fixtures whose texts are short (`a   b`,
+  `x  y`), where a fixture of a text that wraps is the case it distinguishes.
+- A row of the table of records whose text and compared text are the same string
+  (a use case actor stereotype with a run inside it), which compares no two
+  forms.
+- A row of the table of kept forms that cites a fixture whose text does not show
+  the difference of the row (a short text for a row about a long one, a pie
+  fixture for a treemap row, a fixture with another statement beside the
+  difference), and a "Needed by" cell that names versions the two forms of the
+  row do not draw differently in.
 
 ## 4. Reviewing a change of these documents
 

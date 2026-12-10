@@ -35,14 +35,17 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 入力に書かれた字下げは保ちません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-各行の段をブロックの深さから決めます。
+行頭に空白があっても空白とタブだけの行の段を、ブロックの深さから決めます。
 Prettier が `if (a) { ... }` の中の `x();` を、
 書かれた字下げによらず字下げするのと同じです。
 文の行頭の空白は、Mermaid による図の解釈に影響しないためです。
-字下げは構造だけで決められるので、1 つの規則で、
+字下げは構造だけで決められるので、段ごとに 1 つの規則で、
 入力の字下げによらず同じテキストになります。
+先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、
+U+FEFF のどれかがある行も、同じ字下げで印字し、その文字は残しません。
 
 [fixture: indentation/written-tabs-dropped]
+[test: state indentation written with another whitespace character]
 
 入力
 ([indentation/composite-states-input.mmd](../tests/fixtures/state/indentation/composite-states-input.mmd)):
@@ -80,8 +83,8 @@ stateDiagram-v2
 Prettier がブロックの中の行をそう印字するためです。
 その行をまたぐ値や保護された原文の境界は変えません。
 引用符で囲んだ別名の説明は、内側の改行と余白を Db に含みます。
-注釈を挟んで見出しが続く場合も、内側の改行は、変えると対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、書かれたまま残します。
+注釈を挟んで見出しが続く場合も、内側の改行は、変えると図が変わるため、
+書かれたまま残します。
 内側の余白は書かれたまま残します。
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
@@ -96,8 +99,8 @@ Prettier がブロックの中の行をそう印字するためです。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
 文と同じ段に置きます。
 `{` の前の空白 1 つは class 図と同じです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白と、
-次の行の `{` を名前の行に移す形を、どちらも与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白を空白、タブ、
+改行に与え、次の行の `{` を名前の行に移す形も与えます。
 Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 `class A {}` と印字します。
 
@@ -124,7 +127,6 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 
 `}` は、同じ行の後ろに行の規則が無視する `;` が続く場合、
 最後の文の行に残します（`state "style:#x" as S { B --> C };`）。
-`}` の前で改行すると、対象にするどの版でも図が変わるためです。
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
 
@@ -189,14 +191,18 @@ stateDiagram-v2
 ```
 
 `{` の直前の `%%` は、`{` まで書かれたまま残します。
-直前の `state X` の行に結ぶと、12.0.0、12.3.0 で図が変わり、10.9.8、
-11.7.0 は変更後の形を拒否します。
+直前の `state X` の行に結ぶと、対象にする版の一部で図が変わり、別の一部の版は、
+結んだ形を描くときにエラーで止まります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `state X` の次の行の `%%{}` は、
 mermaid.js が読まない `%%` を持つ X の本体を開きます。
 一方、1 行の `state X %%{}` は、X と、空の本体を持つ複合状態 `%%` です。
 また、`%%` の後に空白があるとコメントになります。
 
 [fixture: composite-states/percent-before-body-kept]
+[fixture: composite-states/percent-before-body-drawn]
 [fixture: composite-states/percent-space-brace-comment]
 
 `{` の前の空の説明ブロックも、書かれたまま残します。
@@ -207,8 +213,7 @@ mermaid.js が読まない `%%` を持つ X の本体を開きます。
 [fixture: composite-states/empty-block-before-body-kept]
 
 mermaid.js が無視する、`{` の前の `state` も、書かれたまま残します。
-`state "d" as A` と次の `state {` の行を結ぶと、
-対象にするどの版でも SVG が変わるからです。
+`state "d" as A` と次の `state {` の行を結ぶと、SVG が変わるからです。
 
 [fixture: composite-states/ignored-state-before-body-kept]
 [corpus fixture: state/gram-ignored-state-before-alias-body-next-line]
@@ -278,14 +283,19 @@ accDescr {}{
 ```
 
 `state` の名前の後に続く文は、`{` を含むときは、書かれた行のまま残します。
-`{` を名前の行に結ぶ形を、11.17.2、12.0.0、12.3.0 が拒否するためです。
+`{` を名前の行に結ぶ形を、対象にする版の一部が拒否するためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 状態の文脈は、名前、その後の改行、次の行の `{` までを、
 `{` の前の 2 つの名前として読み、mermaid.js はそれを拒否するからです。
 `state foo` に `state B {` の行が続くと拒否されますが、
 `state B` に `{` の行が続くと受理されます。
-11.17.2、12.0.0、12.3.0 が結んだ形を拒否するので、
-`{` はその名前の行に移しません。
+対象にする版の一部が結んだ形を拒否するので、`{` はその名前の行に移しません。
 id を次の行に書いたノートの行も、書かれたまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: composite-states/brace-after-state-name-kept]
 
@@ -334,6 +344,11 @@ accDescr {}
 （[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)を参照）。
 mermaid.js の文書の例は `stateDiagram-v2` を 17 回、`stateDiagram` を 5 回使い、
 固定版の mermaid.js はどちらも同じ図に描きます。
+`state.defaultRenderer` が `dagre-d3` のとき、
+対象にする版の 1 つは 2 つを違って描くので、一方を他方に書き換えません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 
@@ -444,8 +459,8 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [corpus fixture: state/lex-state-without-body]
 
 `state x "" y` と `state z ""` の、mermaid.js が読まない `""` も同じです。
-`state z ""` の `""` を自分の行に置くと、対象にする版のいくつかは拒否し、
-別の版は状態として描きます。
+`state z ""` の `""` を自分の行に置くと、対象にするどの版も拒否するか、
+状態として描きます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -587,7 +602,7 @@ mermaid.js はどの書き方も同じ状態として読みます。
 前に空白がある `:::` とその後の語を、
 mermaid.js は状態の名前の後のそれぞれの名前として読みます（仕様の
 [state の文脈](../../spec/docs/diagrams/state.ja.md#state-の文脈)）。
-その間の空白 1 つは、続けて並ぶ値の間の空白として、
+その間の空白とタブに与える空白 1 つは、続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
@@ -621,7 +636,7 @@ mermaid.js が読まない `""` も同じです。
 書かれたまま残します。
 エスケープは、16 進数字とその直後の空白かタブ 1 文字、
 または 16 進数字が続かないときの次の 1 文字です。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブにこの形を与えます。
 キーのコロンは、CSS の `color: red` のように、前に空白を置かず、
 後ろに空白を 1 つ置きます。
 コンマは前に空白を置かず、後ろに 1 つ置きます。
@@ -647,7 +662,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [test: prints a form feed before a comment as one space]
@@ -680,12 +695,13 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 ここではバックスラッシュは `,` をエスケープしません。
 `fill:a\,b ,stroke:c` は `fill: a\, b, stroke: c` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-このコンマを Prettier が CSS のコンマに置く空白と同じにします。
+このコンマの前後の空白とタブを、
+Prettier が CSS のコンマに置く空白と同じにします。
 `font-family:a\,b ,c` は `font-family: a\, b, c;` と印字します。
 バックスラッシュの後で `:` の前にある空白は残します。
 その空白の後ろの空白は除きます。
 名前の末尾でエスケープされた空白は残します。
-キーの `:` の前の余分な空白は、
+キーの `:` の前の余分な空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
@@ -696,8 +712,8 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 画素は同じでした（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、コンマの前の空白をなくし、
-後ろに空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
+コンマの前の空白をなくし、後ろに空白 1 つを置きます。
 Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 と印字する形です。
 
@@ -727,6 +743,9 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 `""` の前に空白が書かれているかどうかは保ちます。
 `state x"" {` の `""` の前に空白を足すと、
 対象にするどの版でも図が変わるからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/quotes-before-brace-kept]
 
@@ -738,8 +757,11 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 書かれた大文字小文字を保ちます。
 `STYLE` と `CLASSDEF` は、mermaid.js が独自の規則で読みます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
-`Left Of` のようなノートの位置は、変えると対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、書かれたまま残します。
+`LEFT OF` のようなノートの位置は、
+大文字小文字を変えると対象にするどの版でも図が変わるため、書かれたまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/keyword-case-one-form]
 [fixture: whitespace-between-tokens/keyword-case-more-one-form]
@@ -749,10 +771,10 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 `:` で始まるスタイルと、バックスラッシュと空白の後に `:` があるスタイルも、
 ほかのスタイルと同じく、`:` の後ろに空白を 1 つ置き、
 語と語の間の連続は空白 1 つで印字します。
-これも上の規則 1 の形です。
+これも空白とタブに上の規則 1 が与える形です。
 空でない名前がエスケープした空白で終わるときの `:` はキーのコロンなので、
 値が空でなければ、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-その後ろに空白を 1 つ置きます。
+その後ろの空白とタブに空白 1 つを与えます。
 
 `style A :  red   x` は `style A : red x` と印字します。
 
@@ -782,10 +804,13 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 `,` の前に空白が書かれていると、そこで id が終わり、残りがクラス名になります。
 `class A ,B c` は状態 `A` とクラス `,B c` です。
 その形は、`,` の後ろの空白も含めて、書かれたまま残します。
-`class A ,B c` の `,` の前の空白を除くと、対象にするどの版でも図が変わります。
+対象にするどの版でも、`class A ,B c` の `,` の前の空白を除くと、図が変わり、
 `,` の後ろに空白を足すと、
 状態 `A` の class 属性が `,B` の代わりに `,` と `B` の 2 つの class
-を並べるので、対象にするどの版でも SVG が変わります。
+を並べるので、SVG が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept]
 [fixture: whitespace-between-tokens/comma-kept]
@@ -799,7 +824,7 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つの形を与えます。
 `,` の前のディレクティブは、書かれた順序を保ち、その隙間を変えません。
 `,` の前で同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、
-対象にするどの版でも図が変わります。
+図が変わります。
 
 [fixture: whitespace-between-tokens/class-ids-line-break-and-directive]
 
@@ -826,8 +851,9 @@ ids の後ろのクラス（`class A x,y`）と、
 `style` 文の id（`style A,B fill:red`）は、書かれたまま印字します。
 `x, y` と書くと、`x, y` という名前の 1 つのクラスになり、
 `style A, B fill:red` は `A` にスタイル `B fill:red` を付けるので、
-対象にする版のすべてで描画が変わります。
-詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)
+対象にするどの版でも描画が変わります。
+詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)と
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
@@ -889,7 +915,7 @@ stateDiagram-v2
 遷移の矢印の前後には、空白を 1 つずつ置きます。
 `A-->B` は `A --> B` になります。
 Prettier は 2 つの被演算子の間の演算子に、前後 1 つずつの空白を置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 遷移の両端の間の矢印にもこの形を与えます。
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/tabs-around-arrow]
@@ -921,7 +947,9 @@ stateDiagram-v2
 矢印の両側を接したまま残します。
 `scale -->B` は scale 文の始まりになり、
 対象にする版の mermaid.js のすべてが拒否するからです。
-`classDef`、`class`、`note`、`stateDiagram` でも、同じ形を拒否します。
+`classDef`、`class`、`note`、`stateDiagram` でも、
+`:::` の後のクラスがその名前の状態でも（`A:::state --> B`）、
+同じ形を拒否します。
 `style --> B` は対象にする版のうち後の版が拒否し、
 `state --> B` は別の文として描かれます。
 詳しくは
@@ -938,7 +966,8 @@ stateDiagram-v2
 の手順 3 に従います。
 固定した mermaid.js の文書の例は、コロンの前を詰める形が 4 件、
 空白を置く形が 1 件です。
-後ろの空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+後ろの空白とタブには、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
 Prettier が CSS の `color:red` を `color: red;` と印字する形です。
 
 入力
@@ -970,15 +999,20 @@ stateDiagram-v2
 `accTitle  :  t` は `accTitle: t` になります。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 図に 1 つのタイトルか説明を与える行なので、
 `accTitle` と `accDescr` の `:` はキーのコロンです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、前は空白なし、
-後は空白 1 つの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+前は空白なし、後は空白 1 つの形を与えます。
 
 [fixture: descriptions-and-labels/acc-text-runs-collapsed]
 [fixture: descriptions-and-labels/acc-block-runs-collapsed]
+[fixture: descriptions-and-labels/acctitle-runs-kept]
+[test: state accTitle runs beside U+2028, U+2029, and U+00A0]
 
 説明の `:` は、状態の id に接し、後に空白を 1 つ置きます。
 `A : waiting` は `A: waiting` になります。
@@ -1003,16 +1037,20 @@ stateDiagram-v2
 
 キーワードと同じつづりのクラスの後の説明の `:` は、接したまま残します。
 `A:::style:x` は `A:::style: x` になります。
-`:` の前に空白がある形は、11.7.0、11.17.2、12.0.0、12.3.0 が拒否するからです。
+`:` の前に空白がある形は、対象にする版の一部が拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
 説明と遷移のラベルのテキストは、連なりも含めて書かれたまま残します。
-折り返すラベルは連なりを描くからです。
+折り返すラベルは、
+対象にする版の一部が連なりを描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-と
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
 [fixture: descriptions-and-labels/text-kept]
@@ -1112,10 +1150,10 @@ mermaid.js が id の直後から最初の 2 文字を除いて読み、両端�
 `note right of A: x` と `note left of A\t:\tz` は、
 `note right of A : x` と `note left of A : z` と印字します。
 本文の中の空白は残します。
-折り返すノートは連なりを描くからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+折り返すノートは、
+対象にする版の一部が連なりを描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 Db と図は同じです。
 ノートの本文はノートのもので、行ごとにノートが 1 つ増えるので、
 この colon はキーの colon ではありません。
@@ -1144,10 +1182,11 @@ ASCII 以外の文字を含むノートも書かれたままにします。
 id の前の空白は空白 1 つにします。
 `note left of%%x A` のように位置の直後にある、mermaid.js が読まないテキストは、
 位置に接したまま残します。
-ノートの位置から id までの通常の隙間は、
+ノートの位置から id までの通常の隙間の空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って空白 1 つにします。
 mermaid.js は位置に接した `%%x` を無視して次の id を読みますが、
-前に空白を入れると、id が空になり、この 1 行のノートを拒否します。
+前に空白を入れると、id が空になり、
+対象にする版の一部がこの 1 行のノートを拒否します。
 そのため、無視されるテキストは位置に接したまま残します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -1216,8 +1255,10 @@ Marked が段落の文字どおりの続きとして読む記号の行も、対�
 内容のある各行の行頭の ASCII 空白とタブを除いた入力本文で判定します。
 リストや下線で示す見出しなど、対応する段落以外の構文が現れる場合は、
 後続の余白を保ちます。
-リストの後続の余白をそろえると、11.7.0、11.17.2、12.0.0、
-12.3.0 で図が変わります。
+リストの後続の余白をそろえると、対象にする版の一部で図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: notes/markdown-unordered-list-kept]
 [fixture: notes/markdown-ordered-list-kept]
@@ -1286,7 +1327,10 @@ fixture が参照先の状態を宣言していない場合は、その状態を
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 Prettier が `if (a) {` と `}` の間の `x();` を空白 2 つで字下げする形です。
 空行で分かれた後続の段落は空白2個を保ちます。
-後続行を空白4個へ動かすと、Mermaid の読み取りと描画が変わるためです。
+後続行を空白4個へ動かすと、
+対象にする版の一部で描画が変わるためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 3行すべてを空白2個にしても描画は変わりませんが、この先頭行には、
 設定された本文の段を使う書式を採用しています。
 
@@ -1347,12 +1391,8 @@ stateDiagram-v2
 リストや見出しなどのブロック構文は、Marked が判別します。
 Mermaid がブロックの原文を文字どおりに表示する場合は、
 その余白も表示されるためです。
-たとえば空行後の空白を 2 個から 4 個に増やすと、
+たとえば空行後の空白を 2 個から 4 個に増やすと、対象にする版の一部で、
 表示されていた 3 つの段落が別の配置に変わります。
-対象にする版のうち最も古い版は別のテキストを、後の版は別の構造を描きます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 一般の Markdown を再整形するものではありません。
 
 [fixture: notes/over-lines-empty-lines-kept]
@@ -1425,16 +1465,8 @@ id が空の場合も同じです。
 
 独立したノートの引用符は書かれたまま残します。
 その間の本文は、空白ごと残します。
-[規則 1](./printed-form.ja.md#木が丸ごと持つテキスト)により、
-木が丸ごと持つテキストは、その中を書かれたまま印字するからです。
 `note ""floating" as N` の本文は `floating` で、
 `note "  floating   text  " as N` はそのまま残します。
-記録した `note "  floating   text  " as N` と `note "floating text" as N`
-の対では、対象にするどの版でも、mermaid.js は同じテキストを読み、
-同じノートを描きます。
-Db と画素が同じであることを確かめました（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
@@ -1445,7 +1477,8 @@ mermaid.js はこの 3 つの書き方を同じに読み、
 別名の定義の `as` と id も同じ形で印字します（[別名](#別名)を参照）。
 浮遊ノートの `as` は、引用符で囲む本文と id の間にあるキーワードです。
 Prettier が 2 つのものの間のキーワードに置く空白と同じく、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が前後に空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が前後の空白とタブに、
+空白 1 つを与えます。
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 U+2028 と U+2029 はそのまま残します。
 
@@ -1528,14 +1561,14 @@ stateDiagram-v2
 
 別名の定義の文字列、`as`、id の間は、接して書かれていても、空白 1 つにします。
 Prettier は 2 つのものの間のキーワードを、前後 1 つずつの空白で離します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 別名の `as` にもこの形を与えます。
 
 [fixture: aliases/second-description-kept] [fixture: aliases/tabs-between-parts]
 [fixture: aliases/id-kept]
 
 文字列の前後の、mermaid.js が読まない `""` も、同じように離します。
-この空白も、続けて並ぶ値の間の空白として、
+空白とタブについては、この空白も、続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は CSS の `content:"a""b"` を `content: "a" "b";` と印字します。
 `asA` は `as` ではなく、拒否されます。
@@ -1548,6 +1581,10 @@ mermaid.js の文書の例に 2 つ目の説明を書くものがなく、
 書かれたまま残します。
 mermaid.js は、説明を末尾のスペースとタブを除いて描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+末尾のノーブレークスペースは、除くと対象にするどの版も描画が変わるので、
+残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: aliases/second-description-kept]
 [fixture: aliases/second-description-trailing-whitespace-dropped]
@@ -1587,10 +1624,11 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: aliases/second-description-two-directives-trailing-blanks-dropped]
 [fixture: aliases/second-description-blank-kept]
 [fixture: aliases/second-description-semicolon-kept]
+[test: a no-break space at the end of the second description of a state with an alias]
 
 `:` の前の空白は空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-このコロンを 2 つのものの間に立つ記号として、前に空白 1 つを置きます。
+このコロンを 2 つのものの間に立つ記号として、前の空白とタブを空白 1 つにします。
 Prettier が `y=c?d:e` を `y = c ? d : e;` と印字する形で、
 後ろのテキストは説明です。
 
@@ -1670,7 +1708,7 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 文の後のコメントはその行に残します。
 文に接するコメントは接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: comments/kept] [fixture: comments/hash-after-statement-kept]
@@ -1788,10 +1826,6 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
-`style` 文の色でないテキストの大文字小文字を変えると、11.7.0、11.17.2、12.0.0、
-12.3.0 で SVG が変わります。
-12.0.0 と 12.3.0 のレイアウト `dagre` でも同じです。
-`classDef` 文では、対象にする版のすべてで SVG が変わります。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
@@ -1929,7 +1963,8 @@ Unicode の空白だけの内側も同じです。
 [flowchart のアクセシビリティの行](./flowchart.ja.md#アクセシビリティの行)、
 agentflow、usecase に合わせます。
 説明ブロック `accDescr` の開始括弧は、キーワードの後に置くので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が前の空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が前の空白とタブに、
+空白 1 つを与えます。
 前の説明は Db に残ります。
 
 [fixture: multi-line-values/empty-description-interiors]
@@ -2076,12 +2111,15 @@ mermaid.js は各スタイルの最初の `;` を取り除くためです。
 を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-terminators]
+[fixture: semicolons-at-the-end-of-a-style-statement/style-text-terminator-one-property]
 
 `classDef c fill:red;;`、`classDef c ;`、
 `style A fill : #f00;` は条件を満たさないので残します。
-`classDef c ;` のセミコロンは、除くと対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて SVG が変わるため、
-書かれたまま残します。
+`classDef c ;` のセミコロンは、状態にそのクラスが付いているとき、
+除くと対象にするどの版でも SVG が変わるため、書かれたまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `style A fill : #f00;` では、
 mermaid.js が `#` と `;` をエスケープされた文字として読むので、
 Db のスタイルも描画も、`style A fill : #f00` とは違います。
@@ -2107,6 +2145,9 @@ Db も別のスタイルを持ちます。
 
 `A --> B;` などの遷移のセミコロンは、
 除くと対象にするどの版でも図が変わるので保ちます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
@@ -2119,8 +2160,7 @@ Db も別のスタイルを持ちます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-無視される `;` が別の `;` の隣にある場合は、
-除くと対象にするどの版でも図が変わるので残します。
+無視される `;` が別の `;` の隣にある場合は、残します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -2139,15 +2179,14 @@ U+2028 と U+2029 の前も同じように保護します。
 [flowchart のセミコロン](./flowchart.ja.md#セミコロン)と同じく、
 この終端を削除します。
 前のディレクティブには、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-ブロックコメントと同じ空白を置きます。
+空白とタブについて、ブロックコメントと同じ空白を置きます。
 Prettier が `x=a; /*c*/` を `x = a; /*c*/` と印字する形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
 スタイルがすべて空の文（`style A ,%%{init: {}}%%` など）には、
 `;` が終わらせるスタイルのテキストがないので、通常どおり整形し、
-ディレクティブも残します。
-カンマの後に `;` を足すと、10.9.8 で図が変わるためです（詳しくは、
+ディレクティブも残します（詳しくは、
 [木](../../spec/docs/ast/state.ja.md#stateclassdefstatement)と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
@@ -2194,8 +2233,9 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 そのため `"accTitle:\n direction LR"` は `"  accTitle:\n    direction LR"`
 と印字します。
 `TD` は state の方向ではなく、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンの前を詰め、
-その後にキーと同じ行で空白を 1 つ置くので、`direction TD` は結合します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンの前の空白とタブを詰め、その後の空白、タブ、改行を、
+キーと同じ行の空白 1 つにするので、`direction TD` は結合します。
 
 [fixture: multi-line-statements/next-line-direction-title]
 [fixture: multi-line-statements/next-line-direction-description]
@@ -2381,7 +2421,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 `state a b` と `{` の間の U+2028 を空白に変えると、
 mermaid.js は波括弧の前に 2 つの語を読み、状態名を拒否します。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 そのため、区切り文字は残し、本体には通常の字下げの規則を使います。
 閉じる行にあるときも同じです。
@@ -2527,19 +2567,23 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 の表で挙げていないキーワードは、大文字小文字を保ちます。
 `scale`、`width`、`classDef` は書かれたままです。
 `style`、`click`、`href` は、
-大文字小文字を変えると 10.9.8 で図が変わるので残します。
-`left of` は、
-大文字小文字を変えると対象にする版のすべてで図が変わるので残します。
+大文字小文字を変えると対象にする版の一部で図が変わるので残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+`left of` と `default` は、
+大文字小文字を変えると対象にするどの版でも図が変わるので残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `right of` は書かれたままです。
-`default` は、大文字小文字を変えると対象にする版のすべてで、
-12.0.0 と 12.3.0 のレイアウト `dagre` でも図が変わるので残します。
-`stateDiagram` と `stateDiagram-v2` は、大文字小文字を変えた形を、10.9.8、
-11.7.0、11.17.2、12.0.0、12.3.0 が拒否するので残します。
+`stateDiagram` と `stateDiagram-v2` は、
+大文字小文字を変えた形を mermaid.js が拒否するので残します。
 
 [fixture: keyword-case/keywords-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 文に接するコメントは接したまま残します。

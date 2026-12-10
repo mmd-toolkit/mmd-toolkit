@@ -94,10 +94,10 @@ d,e,2
 リンクの元と先の欄では、空白はノードの名前の一部です。
 名前が空白の連なりだけ違う 2 つの元は 2 つのノードです。
 連なりを空白 1 つにすると、1 つのノードになります。
-対象にする版はどれも、描くノードが 1 つ減ります。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にするどの版も、
+描くノードが 1 つ減ります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: commas/spaces-around-commas-dropped]
 [fixture: commas/space-after-comma-dropped]
@@ -120,7 +120,10 @@ mermaid.js は引用符の隣の空白を拒否するので、文字列はコン
 空の欄は拒否されるので、空白 1 つにして印字します。
 空白の数は Db に入らず、1 つが欄を保つ最小だからです。
 空白だけの値が別の記録の前にあるときは、その空白で行が終わります。
-対象にするどの版も、その空白を除いた形を拒否します。
+空白のある形を読む対象の版はどれも、その空白を除いた形を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: commas/spaces-only-field-is-one-space]
 [fixture: commas/spaces-only-value-before-another-record]
@@ -129,7 +132,7 @@ mermaid.js は引用符の隣の空白を拒否するので、文字列はコン
 
 記録の末尾の空白は落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の「行の終わり」の行が、
-この空白を除きます。
+この空白とタブを除きます。
 Prettier は JavaScript で、
 `a = 1;   \nc = 2;  \n` を `a = 1;\nc = 2;\n` と印字します。
 
@@ -232,6 +235,9 @@ mermaid.js の文書の例では、始点と値はすべて引用符なしで、
 引用符のない欄には書けないコンマや二重の引用符がある欄、改行、`;`、`#`、`%%`、
 その他の文字を含む欄、中に指令がある文字列です。
 対象にするどの版も、コンマを含む欄の引用符を除いた形を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: quotes/plain-text-without-quotes]
 [fixture: quotes/symbols-without-quotes]

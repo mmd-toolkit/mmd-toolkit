@@ -34,13 +34,17 @@ default.
 [fixture: indentation/use-tabs] [fixture: indentation/tab-width-4]
 
 The indentation written in the input is not kept.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) assigns each line its
-block level, as Prettier indents `x();` inside `if (a) { ... }` regardless of
-its written indentation. Whitespace at the start of a line is nothing to
-mermaid.js, so the printer chooses the indentation from the structure alone, and
-one rule per level prints the same text whatever the input was indented with.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) assigns each line
+whose leading whitespace, if any, is spaces and tabs only its block level, as
+Prettier indents `x();` inside `if (a) { ... }` regardless of its written
+indentation. Whitespace at the start of a line is nothing to mermaid.js, so the
+printer chooses the indentation from the structure alone, and one rule per level
+prints the same text whatever the input was indented with. A line whose leading
+whitespace holds a form feed, a vertical tab, a no-break space, U+3000, U+2003,
+or U+FEFF is printed with the same indentation, and the character is not kept.
 
-[fixture: indentation/written-tabs-dropped]
+[fixture: indentation/written-tabs-dropped] [test: state indentation written
+with another whitespace character]
 
 Input
 ([indentation/composite-states-input.mmd](../tests/fixtures/state/indentation/composite-states-input.mmd)):
@@ -79,8 +83,7 @@ level deeper, as Prettier prints the lines inside a block. Do not change a value
 spanning that line or protected source boundaries. A quoted alias description
 includes its internal line breaks and margins in the Db. Internal line breaks
 stay as written when a header continues across trivia because changing them
-changes the drawing in every version that counts, including with the layout
-`dagre` in 12.0.0 and 12.3.0; internal margins stay as written.
+changes the drawing; internal margins stay as written.
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
 
@@ -90,7 +93,8 @@ composite-states/multiline-alias-label-kept]
 The `{` of a composite state, and of an alias definition with a body, stands on
 the line of its name, after one space, as in a class diagram; a `{` written on
 the next line is moved there.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, as
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
+spaces, tabs, and line breaks, and so the move of a `{` from the next line, as
 Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
 `class A {}`. Comments or directives between the name and the brace keep the
 line breaks; the brace aligns with the state keyword, and the intervening trivia
@@ -119,8 +123,7 @@ composite-states/split-nested] [fixture: composite-states/split-alias-body]
 composite-states/split-directive-in-body]
 
 The `}` stays on the line of the last statement where a `;` that the line rule
-ignores follows it on the line (`state "style:#x" as S { B --> C };`): a line
-break before the `}` changes the drawing in every version that counts.
+ignores follows it on the line (`state "style:#x" as S { B --> C };`).
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
 
@@ -185,13 +188,17 @@ stateDiagram-v2
 ```
 
 A `%%` right before a `{` is kept as written up to the `{`, since joining it to
-the preceding `state X` line changes the drawing in 12.0.0 and 12.3.0; 10.9.8
-and 11.7.0 reject the joined form. `state X` followed by a line `%%{}` opens a
-body of X, with a `%%` that mermaid.js does not read, while `state X %%{}` on
-one line is X and the composite state `%%` with an empty body; and `%%` followed
-by a space is a comment.
+the preceding `state X` line changes the drawing in some of the versions that
+count, and some of the others stop with an error when they draw the joined form
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`state X` followed by a line `%%{}` opens a body of X, with a `%%` that
+mermaid.js does not read, while `state X %%{}` on one line is X and the
+composite state `%%` with an empty body; and `%%` followed by a space is a
+comment.
 
 [fixture: composite-states/percent-before-body-kept] [fixture:
+composite-states/percent-before-body-drawn] [fixture:
 composite-states/percent-space-brace-comment]
 
 An empty description block before a `{` is kept as written too: `state "d" as A`
@@ -201,8 +208,7 @@ id is `A accDescr {}`, and mermaid.js rejects the body.
 [fixture: composite-states/empty-block-before-body-kept]
 
 A `state` before a `{`, which mermaid.js ignores, is kept as written too:
-joining `state "d" as A` and the following `state {` line changes the SVG in
-every version that counts.
+joining `state "d" as A` and the following `state {` line changes the SVG.
 
 [fixture: composite-states/ignored-state-before-body-kept] [corpus fixture:
 state/gram-ignored-state-before-alias-body-next-line]
@@ -272,13 +278,16 @@ accDescr {}{
 ```
 
 A statement that follows a `state` name keeps its lines where it holds a `{`,
-since joining the `{` to the line of its name is rejected in 11.17.2, 12.0.0,
-and 12.3.0. The state context reads the name, the line feeds after it, and the
-next line up to its `{` as two names before a `{`, and mermaid.js rejects them:
-`state foo` followed by a line `state B {` is rejected, while `state B` followed
-by a line `{` is accepted. The `{` is not moved to the line of its name there
-because 11.17.2, 12.0.0, and 12.3.0 reject the joined form, and the lines of a
-note whose id is written on the next line stay as written.
+since joining the `{` to the line of its name is rejected in some of the
+versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The state context reads the name, the line feeds after it, and the next line up
+to its `{` as two names before a `{`, and mermaid.js rejects them: `state foo`
+followed by a line `state B {` is rejected, while `state B` followed by a line
+`{` is accepted. The `{` is not moved to the line of its name there because some
+of the versions that count reject the joined form, and the lines of a note whose
+id is written on the next line stay as written (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: composite-states/brace-after-state-name-kept]
 
@@ -327,6 +336,9 @@ written, like the name of any other header (see
 [The names of a header](./compatibility.md#the-names-of-a-header)): the examples
 in the documentation of mermaid.js use `stateDiagram-v2` 17 times and
 `stateDiagram` 5 times, and pinned mermaid.js draws both with the same diagram.
+Where `state.defaultRenderer` is `dagre-d3`, one of the versions that count
+draws the two differently, so neither is rewritten to the other (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
 
@@ -428,8 +440,8 @@ statements, and on a line of its own `b` would add the state b, which
 [corpus fixture: state/lex-state-without-body]
 
 The same holds for the `""` that mermaid.js does not read in `state x "" y` and
-`state z ""`: on a line of its own, the `""` of `state z ""` is rejected by some
-of the versions that count and drawn as a state by another (see
+`state z ""`: on a line of its own, the `""` of `state z ""` is rejected or
+drawn as a state by every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: statements-one-per-line/state-names-kept]
@@ -565,9 +577,9 @@ alias, as in `state A :::c` and `state C ::: c {`, mermaid.js reads a `:::` with
 whitespace before it, and the words after it, as names of their own after the
 name of the state (the specification's
 [The state context](../../spec/docs/diagrams/state.md#the-state-context)), and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between them, as between values that follow one another: Prettier prints
-`margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between them, as between values that follow one another:
+Prettier prints `margin: 1px    2px;` as `margin: 1px 2px;` in CSS.
 
 [fixture: whitespace-between-tokens/css-class-in-definition-kept]
 
@@ -594,12 +606,12 @@ two words stays as written; a run inside a string, a comment, or the parentheses
 of `url(`, and the escape after a backslash, stay as written, since CSS reads
 them as part of the value: the hexadecimal digits and the one space or tab that
 follows them, or else the next character.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form: the
-colon of a key has no whitespace before it and one space after it (`color: red`
-in CSS), a comma has none before it and one space after it (Prettier prints
-`font-family: a,b` as `font-family: a, b;` in CSS), and one space stands between
-values that follow one another (Prettier prints `margin: 1px    2px;` in CSS as
-`margin: 1px 2px;`); see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
+spaces and tabs: the colon of a key has no whitespace before it and one space
+after it (`color: red` in CSS), a comma has none before it and one space after
+it (Prettier prints `font-family: a,b` as `font-family: a, b;` in CSS), and one
+space stands between values that follow one another (Prettier prints
+`margin: 1px    2px;` in CSS as `margin: 1px 2px;`); see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is).
 
 [fixture: whitespace-between-tokens/style-words-run-spaced] [fixture:
@@ -614,9 +626,9 @@ on the same line of a `classDef` is printed as one space, unless the line stays
 as written for another reason; the `style` keeps a form feed there (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [test: prints a form feed before a comment as one space] [test: keeps a form
 feed before a comment where a version that counts reads the text as words]
@@ -641,12 +653,12 @@ whitespace-between-tokens/style-description-commas-kept]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces this comma as
-Prettier spaces a CSS comma: `font-family:a\,b ,c` is printed
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces this comma for
+spaces and tabs as Prettier spaces a CSS comma: `font-family:a\,b ,c` is printed
 `font-family: a\, b, c;`. A space after a backslash before the `:` stays, and
 the whitespace after that space goes. An escaped space at the end of a style
 name stays. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-any further whitespace before the key colon.
+any further spaces and tabs before the key colon.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
 
@@ -654,9 +666,9 @@ A space after a backslash that ends a style is read as nothing here:
 `style S1 stroke-width:3px\ ,stroke:#0f0` is printed
 `style S1 stroke-width: 3px\, stroke: #0f0`, and the pixels were the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma no
-preceding whitespace and one following space, as Prettier prints CSS
-`font-family:a\ ,b` as `font-family: a\, b;`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma, for
+spaces and tabs, no preceding whitespace and one following space, as Prettier
+prints CSS `font-family:a\ ,b` as `font-family: a\, b;`.
 
 [fixture: whitespace-between-tokens/style-backslash-space-dropped] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
@@ -681,7 +693,8 @@ A U+2028 or U+2029 among the styles stays where it is.
 after the comma of a state classDef statement]
 
 Whether whitespace is written before a `""` is kept: adding a space before the
-`""` of `state x"" {` changes the drawing in every version that counts.
+`""` of `state x"" {` changes the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/quotes-before-brace-kept]
 
@@ -693,9 +706,9 @@ not list keeps the case in which it is written (`STYLE`, `CLASSDEF`, and
 `HIDE EMPTY DESCRIPTION`). `STYLE` and `CLASSDEF` are read by mermaid.js with a
 rule of its own (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)). The position
-of a note, such as `Left Of`, stays as written because changing it changes the
-drawing in every version that counts, including with the layout `dagre` in
-12.0.0 and 12.3.0.
+of a note, such as `LEFT OF`, stays as written because changing its case changes
+the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/keyword-case-one-form] [fixture:
 whitespace-between-tokens/keyword-case-more-one-form] [fixture:
@@ -704,11 +717,11 @@ keyword-case/accessibility-alias-direction-one-form]
 
 A style that starts with the `:`, and one whose `:` follows a backslash and a
 space, are printed as any other style: one space after the `:`, and the runs
-between their words as one space, as rule 1 gives (see above). After a nonempty
-name ending in an escaped space, `:` is a key colon, so
+between their words as one space, as rule 1 gives for spaces and tabs (see
+above). After a nonempty name ending in an escaped space, `:` is a key colon, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it one
-following space when the value is nonempty. `style A :  red   x` is printed
-`style A : red x`.
+following space for spaces and tabs when the value is nonempty.
+`style A :  red   x` is printed `style A : red x`.
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced] [fixture:
 whitespace-between-tokens/style-escaped-space-run-spaced]
@@ -732,11 +745,12 @@ which is the form printed.
 
 Whitespace written before a `,` ends the ids, and what follows is the name of
 the class: `class A ,B c` is the state `A` with the class `,B c`. Those forms
-stay as written, with the whitespace after the `,`; removing the whitespace
-before the `,` of `class A ,B c` changes the drawing in every version that
-counts, and adding a space after its `,` changes the SVG in every version that
-counts, since the class attribute of the state `A` then lists the classes `,`
-and `B` in place of `,B`.
+stay as written, with the whitespace after the `,`: in every version that
+counts, removing the whitespace before the `,` of `class A ,B c` changes the
+drawing, and adding a space after its `,` changes the SVG, since the class
+attribute of the state `A` then lists the classes `,` and `B` in place of `,B`
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept] [fixture:
 whitespace-between-tokens/comma-kept] [fixture:
@@ -749,7 +763,7 @@ occupies the comma's following gap, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints as one space.
 A directive before the comma stays in its written order, so it does not change
 that gap. Swapping two `init` directives before the comma that set the same
-option changes the drawing in every version that counts.
+option changes the drawing.
 
 [fixture: whitespace-between-tokens/class-ids-line-break-and-directive]
 
@@ -773,7 +787,8 @@ The classes after the ids, `class A x,y`, and the ids of a `style` statement,
 `style A,B fill:red`, are printed as written: `x, y` would be one class named
 `x, y`, and `style A, B fill:red` would give `A` the style `B fill:red`, so the
 drawing would change in every version that counts (see
-[Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
+[Lists separated by commas](./compatibility.md#lists-separated-by-commas) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
 
@@ -834,7 +849,7 @@ stateDiagram-v2
 A transition has one space before and after its arrow: `A-->B` becomes
 `A --> B`. Prettier prints an operator between two operands with one space on
 each side; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-transition arrow between its two ends the same spacing.
+transition arrow between its two ends the same spacing for spaces and tabs.
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/tabs-around-arrow]
 
@@ -864,8 +879,9 @@ ids otherwise. A transition from an id spelled so, or from a state whose class
 after `:::` is spelled so, keeps its arrow touching on both sides, as
 `scale-->B`: `scale -->B` would start a scale statement, which every version of
 mermaid.js that counts rejects, as it does the same form for `classDef`,
-`class`, `note`, and `stateDiagram`; `style --> B` is rejected by the later
-versions that count, and `state --> B` is drawn as another statement (see
+`class`, `note`, and `stateDiagram`, and for a state whose class after `:::` is
+spelled so (`A:::state --> B`); `style --> B` is rejected by the later versions
+that count, and `state --> B` is drawn as another statement (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: arrow-spacing/touching-before-keyword-kept] [fixture:
@@ -878,7 +894,7 @@ follows step 3 of
 in the documentation of the pinned mermaid.js write four touching colons against
 one spaced colon, while
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the following
-space, as Prettier prints CSS `color:red` as `color: red;`.
+space for spaces and tabs, as Prettier prints CSS `color:red` as `color: red;`.
 
 Input
 ([arrow-spacing/touching-before-keyword-kept-input.mmd](../tests/fixtures/state/arrow-spacing/touching-before-keyword-kept-input.mmd)):
@@ -908,14 +924,18 @@ The `:` after `accTitle` and `accDescr` touches the keyword and has one space
 after it: `accTitle  :  t` becomes `accTitle: t`, and a run of spaces and tabs
 in the text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-while that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. An accessibility line gives the diagram its one title or description,
-so its colon is a key colon.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that colon no
-preceding whitespace and one following space.
+while that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+An accessibility line gives the diagram its one title or description, so its
+colon is a key colon. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives that colon, for spaces and tabs, no preceding whitespace and one following
+space.
 
 [fixture: descriptions-and-labels/acc-text-runs-collapsed] [fixture:
-descriptions-and-labels/acc-block-runs-collapsed]
+descriptions-and-labels/acc-block-runs-collapsed] [fixture:
+descriptions-and-labels/acctitle-runs-kept] [test: state accTitle runs beside
+U+2028, U+2029, and U+00A0]
 
 The `:` of a description touches the id of its state and has one space after it:
 `A : waiting` becomes `A: waiting`. The whitespace before it is the one that the
@@ -935,16 +955,17 @@ directive: `A %%{init: {}}%%: x` becomes `A%%{init: {}}%%: x`.
 descriptions-and-labels/directive-between-id-and-colon]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
-`A:::style:x` becomes `A:::style: x`, because 11.7.0, 11.17.2, 12.0.0, and
-12.3.0 reject the form with a space before the `:`.
+`A:::style:x` becomes `A:::style: x`, because some of the versions that count
+reject the form with a space before the `:` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
 The text of a description and of a transition label is kept as written, with its
-runs: a label that wraps draws them (see
+runs: a label that wraps draws them in some of the versions that count (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: descriptions-and-labels/text-kept] [fixture:
 descriptions-and-labels/long-text-kept]
@@ -1042,9 +1063,9 @@ writes a space after the colon writes a space before it (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is); counted as
 under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
-The whitespace inside the text stays, since a note that wraps draws its runs
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The whitespace inside the text stays, since a note that wraps draws its runs in
+some of the versions that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The Db and the figure are the same.
 
 [fixture: notes/colon-and-text-spaced] [fixture: notes/long-text-kept]
@@ -1065,11 +1086,12 @@ state/lex-note-colon-then-one-character]
 
 The whitespace before the id becomes one space. A text that mermaid.js does not
 read right after the position, as in `note left of%%x A`, keeps touching the
-position. A note id follows its position with one space under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). With `%%x` touching
-the position, mermaid.js ignores it and reads the following id; whitespace
-before `%%x` makes the id empty and causes rejection of this note on one line.
-The ignored text therefore stays touching the position (see
+position. A note id follows its position with one space for spaces and tabs
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). With `%%x`
+touching the position, mermaid.js ignores it and reads the following id;
+whitespace before `%%x` makes the id empty, and some of the versions that count
+reject this note on one line. The ignored text therefore stays touching the
+position (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/lex-note-id-ignored-percent-after-position] [corpus
@@ -1130,7 +1152,8 @@ as literal paragraph continuations may then align. With fewer than four spaces,
 check the input content after removing each content line's leading ASCII-space
 and tab padding. Preserve later margins if this exposes a list, a setext
 heading, or another form outside the supported paragraph: aligning the later
-margins of the list changes the drawing in 11.7.0, 11.17.2, 12.0.0, and 12.3.0.
+margins of the list changes the drawing in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: notes/markdown-unordered-list-kept] [fixture:
 notes/markdown-ordered-list-kept] [fixture:
@@ -1191,10 +1214,12 @@ For example, the first line of the following note uses the configured four
 spaces. The trimmed first line follows the Lines inside a block row of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier indents
 `x();` two spaces between `if (a) {` and `}`. Its blank-separated later
-paragraphs retain their two spaces: moving them to four spaces changes Mermaid's
-reading and drawing. Keeping all three lines at two spaces would also preserve
-rendering, but this formatter uses the configured body indentation for the
-trimmed first line rather than adopting an authored margin.
+paragraphs retain their two spaces: moving them to four spaces changes the
+drawing in some of the versions that count (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Keeping all three lines at two spaces would also preserve rendering, but this
+formatter uses the configured body indentation for the trimmed first line rather
+than adopting an authored margin.
 
 Output
 ([notes/over-lines-empty-lines-kept-output.mmd](../tests/fixtures/state/notes/over-lines-empty-lines-kept-output.mmd)):
@@ -1252,11 +1277,8 @@ links enclosed in angle brackets, backslashes and whitespace other than ASCII
 spaces within content lines. Marked recognizes block syntax, including lists and
 headings. These margins can appear in rendered text when Mermaid displays a
 block's source literally. For example, increasing two spaces after a blank line
-to four changes three displayed paragraphs into a different layout: the oldest
-version that counts draws another text, and the later versions another structure
-(see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-This does not reformat general Markdown.
+to four changes three displayed paragraphs into a different layout in some of
+the versions that count. This does not reformat general Markdown.
 
 [fixture: notes/over-lines-empty-lines-kept] [fixture:
 notes/list-body-margin-kept] [fixture: notes/heading-at-paragraph-boundary-kept]
@@ -1324,14 +1346,8 @@ nothing after it, whose text is the `:` alone.
 [fixture: notes/blank-text-kept]
 
 The quotes of a floating note are kept as written. The text between them is kept
-with its whitespace, as a text that the tree holds whole is printed as written
-inside ([rule 1](./printed-form.md#a-text-that-the-tree-holds-whole)):
-`note ""floating" as N` has the text `floating`, and
-`note "  floating   text  " as N` stays. for the recorded pair
-`note "  floating   text  " as N` and `note "floating text" as N`, mermaid.js
-reads the same text and draws the same note in every version that counts; the Db
-and the pixels were the same (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+with its whitespace: `note ""floating" as N` has the text `floating`, and
+`note "  floating   text  " as N` stays.
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
@@ -1342,8 +1358,8 @@ the id of an alias definition are printed in the same way (see
 [Aliases](#aliases)). A floating note uses `as` between its quoted text and its
 id, like a keyword between two things in Prettier;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that keyword
-one space on each side. A directive in the gap is placed as under
-[Directives](#directives), and a U+2028 or U+2029 stays where it is.
+one space for spaces and tabs on each side. A directive in the gap is placed as
+under [Directives](#directives), and a U+2028 or U+2029 stays where it is.
 
 [fixture: notes/floating-note-as-gaps-spaced] [fixture:
 notes/floating-note-as-beside-directive] [test: U+2028 before the `as` of a
@@ -1425,23 +1441,26 @@ The string, the `as`, and the id of an alias definition have one space between
 them, also where they were written touching. Prettier separates a keyword
 between two things with one space on each side;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the alias `as`
-the same spacing.
+the same spacing for spaces and tabs.
 
 [fixture: aliases/second-description-kept] [fixture: aliases/tabs-between-parts]
 [fixture: aliases/id-kept]
 
 The `""` that it does not read before and after the string stand apart from it
 in the same way. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives that space too, as between values that follow one another: Prettier prints
-`content:"a""b"` as `content: "a" "b";` in CSS. `asA` is no `as`, and is
-rejected. The `:` before the second description stands after one space and the
-description after it as written: no example in the documentation of mermaid.js
-writes a second description, so the colon is printed as a mark that stands
-between two things (step 3 of
+gives that space for spaces and tabs too, as between values that follow one
+another: Prettier prints `content:"a""b"` as `content: "a" "b";` in CSS. `asA`
+is no `as`, and is rejected. The `:` before the second description stands after
+one space and the description after it as written: no example in the
+documentation of mermaid.js writes a second description, so the colon is printed
+as a mark that stands between two things (step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The second
 description, the text after the `:`, is kept as written, except for the spaces
 and tabs at its end: mermaid.js draws the description without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+A no-break space at its end stays, since removing it changes the drawing in
+every version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: aliases/second-description-kept] [fixture:
 aliases/second-description-trailing-whitespace-dropped] [fixture:
@@ -1475,12 +1494,13 @@ aliases/second-description-inner-run-kept] [fixture:
 aliases/second-description-trailing-directive-blanks-dropped] [fixture:
 aliases/second-description-two-directives-trailing-blanks-dropped] [fixture:
 aliases/second-description-blank-kept] [fixture:
-aliases/second-description-semicolon-kept]
+aliases/second-description-semicolon-kept] [test: a no-break space at the end of
+the second description of a state with an alias]
 
 The whitespace before the `:` becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this colon one
-preceding space as a mark between two things, as Prettier prints `y=c?d:e` as
-`y = c ? d : e;`; the text after it is the description.
+preceding space for spaces and tabs as a mark between two things, as Prettier
+prints `y=c?d:e` as `y = c ? d : e;`; the text after it is the description.
 
 Input
 ([aliases/second-description-kept-input.mmd](../tests/fixtures/state/aliases/second-description-kept-input.mmd)):
@@ -1555,9 +1575,9 @@ comments/before-closing-brace]
 
 A comment after a statement stays on its line. A comment that touches a
 statement stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: comments/kept] [fixture: comments/hash-after-statement-kept] [fixture:
 comments/after-brace-kept] [fixture: statements-one-per-line/split-then-comment]
@@ -1669,10 +1689,6 @@ and `classDef` statements of a state diagram are printed so. A color is a `#`
 and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a style;
 it is never shortened, and a text that is no color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-Changing the case of a text that is no color in a `style` statement changes the
-SVG in 11.7.0, 11.17.2, 12.0.0, and 12.3.0, including with the layout `dagre` in
-12.0.0 and 12.3.0; in a `classDef` statement it changes the SVG in every version
-that counts.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:
@@ -1805,7 +1821,8 @@ empty, and the keyword and opening brace have one space between them. The form
 follows [flowchart's accessibility lines](./flowchart.md#accessibility-lines),
 agentflow and usecase. An `accDescr` opening brace starts a block after its
 keyword, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-that brace one space before it. A prior description stays in the Db.
+that brace one space before it for spaces and tabs. A prior description stays in
+the Db.
 
 [fixture: multi-line-values/empty-description-interiors] [test: accessibility
 revisions: state empty-description-nbsp]
@@ -1944,15 +1961,19 @@ it as a state of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-terminators]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/style-text-terminator-one-property]
 
 Keep `classDef c fill:red;;`, `classDef c ;` and `style A fill : #f00;`; they do
 not meet these conditions. In `classDef c ;`, the semicolon stays because
-dropping it changes the SVG in every version that counts, including with the
-layout `dagre` in 12.0.0 and 12.3.0. In `style A fill : #f00;`, mermaid.js reads
-the `#` and the `;` as an escaped character, so the style that the Db holds, and
-the drawing, differ from those of `style A fill : #f00`; the semicolon stays
-too. The same holds for `style A fill: #f00;`: every version that counts draws
-another figure without the `;`, and the Db holds another style (see
+dropping it changes the SVG in every version that counts where a state has the
+class (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+In `style A fill : #f00;`, mermaid.js reads the `#` and the `;` as an escaped
+character, so the style that the Db holds, and the drawing, differ from those of
+`style A fill : #f00`; the semicolon stays too. The same holds for
+`style A fill: #f00;`: every version that counts draws another figure without
+the `;`, and the Db holds another style (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/db-classdef-semicolon-in-each-part] [corpus fixture:
@@ -1969,7 +1990,8 @@ whitespace follows the usual layout.
 fixture: state/lex-style-without-styles]
 
 A transition such as `A --> B;` keeps its semicolon, since removing it changes
-the drawing in every version that counts.
+the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
@@ -1982,8 +2004,7 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept, since removing it changes the drawing
-in every version that counts.
+An ignored `;` beside another `;` is kept.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -2002,15 +2023,15 @@ the `;` is dropped.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) drops
 this terminator as [flowchart semicolons](./flowchart.md#semicolons) do, while
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) spaces the preceding
-directive like a block comment, as Prettier prints `x=a; /*c*/` as
-`x = a; /*c*/`.
+directive for spaces and tabs like a block comment, as Prettier prints
+`x=a; /*c*/` as `x = a; /*c*/`.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
 A statement whose styles are all empty, such as `style A ,%%{init: {}}%%`, has
 no style text that a `;` could end, so it formats as usual and keeps its
-directive: adding a `;` after the comma changes the drawing in 10.9.8 (see
+directive (see
 [StateClassDefStatement](../../spec/docs/ast/state.md#stateclassdefstatement)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -2053,8 +2074,9 @@ so the line break preserves the title or description instead of changing the
 diagram's direction. Thus `"accTitle:\n direction LR"` prints
 `"  accTitle:\n    direction LR"`; `direction TD` still joins because `TD` is
 not a state direction, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
-before a key colon and one space after it, on the line of the key.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no spaces or
+tabs before a key colon and one space after it for spaces, tabs, and line
+breaks, on the line of the key.
 
 [fixture: multi-line-statements/next-line-direction-title] [fixture:
 multi-line-statements/next-line-direction-description] [fixture:
@@ -2235,7 +2257,7 @@ printed as any other body: `state a b`, U+2028, and `{` keeps the character and
 indents the statements of the body. Replacing the separator in `state a b`,
 U+2028, and `{` with a space makes mermaid.js read two words before the brace
 and reject the state name (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The separator therefore stays, while the body follows the ordinary indentation
 rule. So does one on the closing line, as in `state A {`, a body line `B`, and
 `}` followed by U+2028: the whitespace after the `}` stays as written, with the
@@ -2371,19 +2393,20 @@ diagram or the input would be rejected:
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 keep their case: `scale`, `width`, and `classDef` stay as written; `style`,
-`click`, and `href` stay because changing their case changes the drawing in
-10.9.8; `left of` stays because changing its case changes the drawing in every
-version that counts; `right of` stays as written; `default` stays because
-changing its case changes the drawing in every version that counts, including
-with the layout `dagre` in 12.0.0 and 12.3.0; `stateDiagram` and
-`stateDiagram-v2` stay because 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0
-reject the changed case.
+`click`, and `href` stay because changing their case changes the drawing in some
+of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+`left of` and `default` stay because changing their case changes the drawing in
+every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+`right of` stays as written; `stateDiagram` and `stateDiagram-v2` stay because
+mermaid.js rejects the changed case.
 
 [fixture: keyword-case/keywords-kept]
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 A comment that touches a statement stays touching.
 

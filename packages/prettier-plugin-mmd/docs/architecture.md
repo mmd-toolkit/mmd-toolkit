@@ -124,20 +124,22 @@ architecture-beta title t service a; junction j
 ### Declaration spacing
 
 Use one space between the keyword and ID.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the keyword and its ID, as Prettier prints `return  x` as `return x;`.
-Print `group g(cloud)[G]`, `service a(server)[A]` and `service a[A]`: touching
-parentheses and brackets make the attached parts read as one node.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the touching
-`(` and `[`: Prettier prints no whitespace before the `(` of a call and none
-before the `[` of an index (`f (a) [0]` is printed `f(a)[0];`).
-[Block](./block.md#shapes) and [mindmap](./mindmap.md#node-text) print the shape
-of a node touching its id too (`A ("x")` is printed `A("x")`, and `a (x)` is
-printed `a(x)`). A quoted text icon is an independent value, so print
-`service a "I" [A]`. Missing optional parts stay absent. Trivia-bearing gaps
-keep their contact. A hidden form that stands before the `(` of an icon keeps
-the gap after it: in `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches the
-hidden form draws the node without its label `A` in every version that counts.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the keyword and its ID, as Prettier prints `return  x`
+as `return x;`. Print `group g(cloud)[G]`, `service a(server)[A]` and
+`service a[A]`: touching parentheses and brackets make the attached parts read
+as one node. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the touching `(` and `[` for spaces and tabs: Prettier prints no whitespace
+before the `(` of a call and none before the `[` of an index (`f (a) [0]` is
+printed `f(a)[0];`). [Block](./block.md#shapes) and
+[mindmap](./mindmap.md#node-text) print the shape of a node touching its id too
+(`A ("x")` is printed `A("x")`, and `a (x)` is printed `a(x)`). A quoted text
+icon is an independent value, so print `service a "I" [A]`. Missing optional
+parts stay absent. Trivia-bearing gaps keep their contact. A hidden form that
+stands before the `(` of an icon keeps the gap after it: in
+`service a  %%{!x}%%  (cloud)[A]`, a `(` that touches the hidden form draws the
+node without its label `A` in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/global-directives/global-both-separated] [fixture:
 architecture/declaration-spacing/icon-hidden-form-gap-kept]
@@ -175,12 +177,12 @@ architecture-beta
 Put one space on each side of `in`, without column alignment. This gives
 equivalent padding a consistent spelling while preserving explicit references
 and their absence. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the space on each side of `in`: it is a mark between two things, as it is
-in JavaScript, where Prettier prints `[G]in p` as `[G] in p` and `a  in   b` as
-`a in b`, with one space on each side as for any other mark between two things.
-Do not move declarations to resolve parents or turn membership into a nested
-body. Swapping a `group` declaration and its parent `group` declaration is
-rejected in every version that counts.
+gives the space for spaces and tabs on each side of `in`: it is a mark between
+two things, as it is in JavaScript, where Prettier prints `[G]in p` as
+`[G] in p` and `a  in   b` as `a in b`, with one space on each side as for any
+other mark between two things. Do not move declarations to resolve parents or
+turn membership into a nested body. Swapping a `group` declaration and its
+parent `group` declaration is rejected.
 
 [fixture: architecture/parent-references/group-parent]
 
@@ -211,10 +213,10 @@ Keep each icon name as written inside its parentheses, including leading symbols
 and unknown names. The Db holds the icon name as it is written, and the drawing
 looks the icon up by that name, so another spelling is another name and not
 another form of the same name. The composite requires a nonempty unpadded name:
-inserting spaces would reject accepted input. Rule 1 prints none either:
-Prettier prints no whitespace inside parentheses (`f( a )` is printed `f(a);`).
-Global directives between complete components retain their boundaries. A
-directive in such a gap is placed as under
+inserting spaces would reject accepted input. Rule 1 prints none for spaces and
+tabs either: Prettier prints no whitespace inside parentheses (`f( a )` is
+printed `f(a);`). Global directives between complete components retain their
+boundaries. A directive in such a gap is placed as under
 [Directives](./flowchart.md#directives): the gap is printed as without the
 directive, and inside the parentheses of an icon it has no space, so the
 directive touches the unit on each side.
@@ -538,7 +540,8 @@ end, the side `R` of the service `a`, so no whitespace stands on either side
 is no aligned field. Keep trivia and hidden boundaries instead of tightening
 them. Where a hidden form stands before the colon, as in `a %%{!x}%%  :R`, the
 gap after the hidden form stays as written: a colon that touches the hidden
-form, as in `a %%{!x}%%:R`, is rejected in every version that counts.
+form, as in `a %%{!x}%%:R`, is rejected in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/port-colons/port-colons-tight] [fixture:
 architecture/port-colons/port-colon-hidden-form-gap-kept]
@@ -561,13 +564,13 @@ architecture-beta
 Keep the line and its optional markers together, with one ordinary space on each
 side: `a:R <-- L:b`, `a:T --> B:b`, `a:R <--> L:b`. This separates the line from
 the ports. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-space on each side: the line with its markers is a mark between two things, as
-the `-->` of a flowchart is, and Prettier prints a mark between two things with
-one space on each side (the row of rule 1 for another mark between two things:
-`A-->B` in a flowchart is printed `A --> B`, and `A<-->B` and `A---B` are
-printed `A <--> B` and `A --- B`). Keep both actual marker characters, including
-`>--<`; their presence flags do not specify their glyphs. No-marker lines use
-the same spaces.
+space for spaces and tabs on each side: the line with its markers is a mark
+between two things, as the `-->` of a flowchart is, and Prettier prints a mark
+between two things with one space on each side (the row of rule 1 for another
+mark between two things: `A-->B` in a flowchart is printed `A --> B`, and
+`A<-->B` and `A---B` are printed `A <--> B` and `A --- B`). Keep both actual
+marker characters, including `>--<`; their presence flags do not specify their
+glyphs. No-marker lines use the same spaces.
 
 [fixture: architecture/arrow-lines/arrow-both-markers]
 
@@ -671,16 +674,15 @@ architecture-beta
 
 Use one ordinary space between `align`, its row/column direction and each
 member. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space between a keyword and what it takes, as Prettier prints `return  x` as
-`return x;`, which gives the gap between `align` and its direction and the gap
-between the direction and the first member.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between values that follow one another, as Prettier prints CSS
+space for spaces and tabs between a keyword and what it takes, as Prettier
+prints `return  x` as `return x;`, which gives the gap between `align` and its
+direction and the gap between the direction and the first member.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between values that follow one another, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`: `a   b` and `a`, a tab, and `b` are
 printed `a b`. Do not align columns, sort members, merge repeated constraints or
-wrap them. Swapping two members of an alignment constraint changes the SVG in
-11.17.2, 12.0.0, and 12.3.0. The gaps do not change authored order or introduce
-visible EOL.
+wrap them. Swapping two members of an alignment constraint changes the SVG. The
+gaps do not change authored order or introduce visible EOL.
 
 [fixture: architecture/alignment/alignment-row-and-column]
 
@@ -710,23 +712,23 @@ Use shared common-line layout, except as the paragraphs below and the
 common-whitespace edges, and null or whitespace-only values print `title`. A run
 of spaces and tabs inside the value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and a nonempty value, as Prettier prints `return  x` as
-`return x;`. Never read the next physical line as a value, even across trivia.
-mermaid.js reads the next line as a statement of its own, so joining it would
-put that statement into the title, and what it declares (a node, a group, a
-junction, or an edge) would disappear. Keep occurrences and content even though
-the architecture summary does not publish title. Where a title has text and no
-directive stands before its text or inside it, and no U+2028 or U+2029 stands
-inside the text, the directives that end it are printed as follows, by what
-stands before them and after them, except when the line holds a `;` outside a
-comment from its first directive on (also inside a directive), when it holds a
-`;` inside a comment and a U+2028 or U+2029, when a U+2028 or U+2029 stands
-inside or after its first directive, when a directive holds a line break, or
-when a line between it and the next statement holds a `;` inside a comment or a
-directive. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to
-U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where item 6 splits a line, none of
-the other items applies to it:
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and a nonempty value, as Prettier prints
+`return  x` as `return x;`. Never read the next physical line as a value, even
+across trivia. mermaid.js reads the next line as a statement of its own, so
+joining it would put that statement into the title, and what it declares (a
+node, a group, a junction, or an edge) would disappear. Keep occurrences and
+content even though the architecture summary does not publish title. Where a
+title has text and no directive stands before its text or inside it, and no
+U+2028 or U+2029 stands inside the text, the directives that end it are printed
+as follows, by what stands before them and after them, except when the line
+holds a `;` outside a comment from its first directive on (also inside a
+directive), when it holds a `;` inside a comment and a U+2028 or U+2029, when a
+U+2028 or U+2029 stands inside or after its first directive, when a directive
+holds a line break, or when a line between it and the next statement holds a `;`
+inside a comment or a directive. A wide space is one of U+000B, U+000C, U+00A0,
+U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where item 6
+splits a line, none of the other items applies to it:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
   stands inside one of them, no directive holds a line break, a U+2028, or a
@@ -789,9 +791,9 @@ each directive and before the comment is printed as one space, also where the
 comment holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -2568,8 +2570,8 @@ whose label holds a `;` follows, in a title of an architecture diagram]
 
 In `title %%{x}%%  T  %% c`, the gap before the comment is printed as one space,
 since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment after something on its line, as Prettier prints `x = 1;   // c`
-as `x = 1; // c`.
+for spaces and tabs before a comment after something on its line, as Prettier
+prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: title/leading-directive-comment-gap]
 
@@ -2610,27 +2612,27 @@ below state, as the [paragraph on a directive before the text](#title) states,
 and as the [Semicolons](#semicolons) section states: the colon touches its
 keyword, with one space before a trimmed nonempty value; empty values end at the
 colon. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-colon: it is the colon of a key (step 2 of
+colon's spacing for spaces and tabs: it is the colon of a key (step 2 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is), and the table
 there has `accTitle: text`), so it touches the keyword and has one space after
 it. This keeps consistent outer spacing. A run of spaces and tabs inside the
 value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. Never join a next-line statement. mermaid.js reads the next line as a
-statement of its own, so joining it would put that statement into the title or
-the description, and what it declares (a node, a group, a junction, or an edge)
-would disappear. Braces after a colon remain line text. Where a value has text
-and no directive stands before its text or inside it, and no U+2028 or U+2029
-stands inside the text, the directives that end it are printed as follows, by
-what stands before them and after them, except where the exclusions listed
-before item 1 of the [title list](#title) apply. A wide space is one of U+000B,
-U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF.
-Where a U+2028 or U+2029 stands before the directives and a comment follows the
-last one, a line to which none of those exclusions applies is printed as under
-item 6 of the title list, and where item 6 of the title list splits it, none of
-the items below applies to it. The colon touches the keyword, so a gap before it
-is printed as no gap even where the line stays as written:
+and that of an `accTitle` stays as written. Never join a next-line statement.
+mermaid.js reads the next line as a statement of its own, so joining it would
+put that statement into the title or the description, and what it declares (a
+node, a group, a junction, or an edge) would disappear. Braces after a colon
+remain line text. Where a value has text and no directive stands before its text
+or inside it, and no U+2028 or U+2029 stands inside the text, the directives
+that end it are printed as follows, by what stands before them and after them,
+except where the exclusions listed before item 1 of the [title list](#title)
+apply. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A,
+U+202F, U+205F, U+3000, and U+FEFF. Where a U+2028 or U+2029 stands before the
+directives and a comment follows the last one, a line to which none of those
+exclusions applies is printed as under item 6 of the title list, and where item
+6 of the title list splits it, none of the items below applies to it. The colon
+touches the keyword, so a gap before it is printed as no gap even where the line
+stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
   stands inside one of them, no directive holds a line break, a U+2028, or a
@@ -2664,9 +2666,9 @@ spaces and tabs before each directive and before the comment is printed as one
 space, also where the comment holds a `;` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -3829,9 +3831,9 @@ Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces, separate the keyword and opening brace with
 one space so the block boundary is clear.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space:
-Prettier prints one space between a keyword and the `{` of its block
-(`try  { a }` is printed with `try {`, and `else   { z }` with `else {`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
+spaces and tabs: Prettier prints one space between a keyword and the `{` of its
+block (`try  { a }` is printed with `try {`, and `else   { z }` with `else {`).
 Whitespace-only interiors become `{}` because no text needs surrounding space.
 Plain opener whitespace can join; real trivia keeps its break.
 
@@ -3986,12 +3988,11 @@ architecture-beta
 
 ### Multiline values
 
-Do not wrap at printWidth. Visible LF between ordinary components is rejected in
-11.7.0, 11.17.2, 12.0.0 and 12.3.0; physical lines inside text icons stay as
-written, while joining physical lines inside labels changes the drawing in
-11.17.2, 12.0.0 and 12.3.0. Keep authored physical label and text-icon lines,
-continuation columns and internal blanks. Description bodies use the shared
-indentation above.
+Do not wrap at printWidth. Visible LF between ordinary components is rejected;
+physical lines inside text icons stay as written, while joining physical lines
+inside labels changes the drawing. Keep authored physical label and text-icon
+lines, continuation columns and internal blanks. Description bodies use the
+shared indentation above.
 
 [fixture: architecture/multiline-values/continuation-columns]
 
@@ -4028,13 +4029,13 @@ header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
 standalone comment line inside a block one level deeper than the line that opens
 it, as Prettier prints the lines inside a block. Inline comments keep their
 line. A comment that touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding
-for attachment. Native comments end at LF/CR and keep LS/PS as content. Earlier
-values own enclosed percent text; common lines stop at it. Removed common
-regions keep complete source and continuation columns. The first column reads
-better than the written indentation, for the reasons that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
+trailing padding for attachment. Native comments end at LF/CR and keep LS/PS as
+content. Earlier values own enclosed percent text; common lines stop at it.
+Removed common regions keep complete source and continuation columns. The first
+column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -4071,16 +4072,15 @@ architecture-beta
 ### Global directives
 
 Keep Root directive content, order and ownership. Swapping two `init` directives
-that set the same option changes the drawing in every version that counts.
-Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken;
-where the written directive touches `architecture-beta` on the header line,
-leaving it there makes it look like part of that keyword. Where a space
-separates the directive from the preceding header word, or the directive follows
-a `}`, the directive moves with the following unit, keeping its right-side
-contact or separation and breaking its left contact.
+that set the same option changes the drawing. Within a printed line, place a
+directive as under [Directives](./flowchart.md#directives). When formatting
+splits units that were on the same line, a directive in their gap moves with the
+following unit: its right boundary stays touching or separated, while its left
+contact is broken; where the written directive touches `architecture-beta` on
+the header line, leaving it there makes it look like part of that keyword. Where
+a space separates the directive from the preceding header word, or the directive
+follows a `}`, the directive moves with the following unit, keeping its
+right-side contact or separation and breaking its left contact.
 
 [fixture: architecture/global-directives/header-to-body]
 
@@ -4227,10 +4227,9 @@ body}%%
 Reuse the shared consumed-LF and closing-padding rules: these boundaries decide
 whether the following statement has visible EOL. A statement suffix without
 closing padding needs one spare LF before its successor: removing that spare LF
-is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; EOF also ends a statement.
-Before `service following`, the space after `service space_suffix%%{}%%` stays,
-since every version of mermaid.js that counts rejects the same lines without
-that space (see
+is rejected; EOF also ends a statement. Before `service following`, the space
+after `service space_suffix%%{}%%` stays, since every version of mermaid.js that
+counts rejects the same lines without that space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
@@ -4357,11 +4356,11 @@ architecture-beta
 Remove harmless exterior ASCII padding after the header and completed
 declarations, edges, alignments and description closers.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
-prints no whitespace at the end of a line (`a = 1;` followed by spaces and a tab
-is printed `a = 1;`). Keep source inside values and continuation lines, comment
-tails, directive/hidden interiors, retained prefixes and protected segments.
-Hidden closing padding remains even at EOF because trimming it can remove
-visible EOL.
+prints no spaces or tabs at the end of a line (`a = 1;` followed by spaces and a
+tab is printed `a = 1;`). Keep source inside values and continuation lines,
+comment tails, directive/hidden interiors, retained prefixes and protected
+segments. Hidden closing padding remains even at EOF because trimming it can
+remove visible EOL.
 
 [fixture: architecture/trailing-whitespace/trailing-exterior]
 
@@ -4393,9 +4392,9 @@ differently when a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
 retain the complete prefix, including leading LF, comments, passed bare trivia,
 second-scan forms and real/hidden order: cleanup could promote ignored YAML into
-effective data. Without the line feed before a `---` block of invalid YAML, the
-versions of mermaid.js that count read the block as frontmatter and reject the
-text (see
+effective data. Without the line feed before a `---` block of invalid YAML,
+12.0.0 and 12.3.0 read the block as frontmatter and reject the text, which they
+accept with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
@@ -4497,17 +4496,17 @@ architecture diagram]
 
 In `title a   b   style:#x;  %% c`, the gap before the comment is printed as one
 space, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space before a comment after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+one space for spaces and tabs before a comment after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [test: a comment after the `;` that the line rule ignores in a title, of an
 architecture diagram]
 
 Protected header/first-statement groups stay together. Keep selected semicolons,
 both passes, style/classDef triggers, nontriggers and entities: deleting a
-selected semicolon or moving a trigger changes the drawing in 11.17.2, 12.0.0
-and 12.3.0. Physical value lines stay as written; global-rejoined triggers stay
-because moving them changes the drawing in 11.17.2, 12.0.0 and 12.3.0.
+selected semicolon or moving a trigger changes the drawing. Physical value lines
+stay as written; global-rejoined triggers stay because moving them changes the
+drawing.
 
 [fixture: architecture/semicolons/native-service-value]
 
@@ -4665,15 +4664,16 @@ architecture-beta
 
 Keep every statement, reference, alignment member, repeated edge/constraint and
 empty assignment in source order. Do not rebuild the tree from the Db or sort
-declarations into publication order. Swapping two declarations, one `junction`
-and one `service`, changes the drawing in 11.7.0. Swapping two `group`
-declarations, two `service` declarations, two `junction` declarations, or the
-two endpoint references of an edge changes the SVG in every version that counts.
-Swapping two edges changes the drawing in every version that counts. Swapping
-two alignment members changes the SVG in 11.17.2, 12.0.0, and 12.3.0. Swapping
-two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts. Deleting an empty assignment can
-change the final value. Numeric-looking IDs remain written text.
+declarations into publication order. Swapping two `group` declarations, two
+`service` declarations, two `junction` declarations, or the two endpoint
+references of an edge changes the SVG. Swapping two edges changes the drawing.
+Swapping a `junction` declaration and a `service` declaration changes the
+drawing in a version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Swapping two alignment members changes the SVG. Swapping two `accTitle` lines,
+two `accDescr` lines, or two `accDescr` blocks changes the accessible text.
+Deleting an empty assignment can change the final value. Numeric-looking IDs
+remain written text.
 
 [fixture: architecture/source-order/authored-order]
 

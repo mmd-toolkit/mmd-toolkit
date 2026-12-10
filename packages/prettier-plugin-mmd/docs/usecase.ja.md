@@ -179,7 +179,7 @@ usecase-beta
 ### Declarations
 
 `actor` の後の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-キーワードとその値の間に与える空白 1 個です。
+キーワードとその値の間の空白とタブに与える空白 1 個です。
 Prettier が `return  x` を `return x;` と印字するためです。
 それ以外は、ER の[実体](./er.ja.md#実体)を再利用します。
 `actor` の後は空白 1 個、id と形の区切りは詰め、
@@ -189,12 +189,11 @@ Prettier が `return  x` を `return x;` と印字するためです。
 ステレオタイプの隙間は、[class に揃えた規則](#stereotypes)に従います。
 明示 id、楕円と長方形の綴り、markdown ラベル、接尾辞の順序、
 宣言と参照のすべての出現を保ちます。
-丸括弧と角括弧は、入れ替えると対象にするすべての版で、
-どちらの配置でも図が変わるため、use case の形を保ちます。
+丸括弧と角括弧は、入れ替えると、どちらの配置でも図が変わるため、
+use case の形を保ちます。
 接尾辞は固有の文法に従い、actor と use case ではメタデータ、ステレオタイプ、
 class の順、境界ではメタデータ、class の順に保ちます。
-ステレオタイプや class の後にメタデータを置くと、
-対象にする mermaid.js の版はどれも拒否します。
+ステレオタイプや class の後にメタデータを置くと、mermaid.js は拒否します。
 名前とラベルは、例で使われている形で印字します（[引用符](#quotes) を参照）。
 生成 id や解決後の actor を、書かれた端点の代わりにはしません。
 境界内のメタデータ形式は宣言、最上位の形式は更新のままです。
@@ -231,26 +230,32 @@ markdown はラベルの種類を変えるため、markdown ラベルは種類�
 
 [fixture: labels/label-empty-quotes]
 
-ラベルの両端の改行しない空白は、除くと対象にするすべての版で、
-どちらの配置でも SVG が変わるため、書かれたまま保ちます。
-バックスラッシュ、文字参照、HTML は、バックスラッシュの除去、文字参照の展開、
-HTML の除去によって対象にするすべての版で、どちらの配置でも図が変わるため、
+ラベルの両端の改行しない空白は、除くと、どちらの配置でも SVG が変わるため、
 書かれたまま保ちます。
-両端に改行しない空白があるラベルは、その空白を除いたラベルとは SVG が違います。
+バックスラッシュ、文字参照、HTML は、バックスラッシュの除去、文字参照の展開、
+HTML の除去によって、どちらの配置でも図が変わるため、書かれたまま保ちます。
+両端に改行しない空白があるラベルは、その空白を除いたラベルとは、
+対象にするどの版でも SVG が違います。
 バックスラッシュを 2 つ含むラベル、`A("a &amp; b")`、`A("<b>x</b>")` は、
-バックスラッシュなし、文字参照を展開、HTML を除いた同じラベルとは図が違います。
-その行は、
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-にあります。
+バックスラッシュなし、文字参照を展開、HTML を除いた同じラベルとは、
+対象にするどの版でも図が違います（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 markdown ラベルのバッククォートの内側の余白は、書かれたまま残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+テキストの前の空白 4 つかタブ、またはテキストの前後の改行しない空白を除くと、
+対象にするどの版でも SVG のラベルのテキストが変わります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 通常のラベルは、例で使われている形で印字します（[引用符](#quotes) を参照）。
 裸のラベルを構成する単位の外側にある ASCII の水平空白だけを除きます。
 内部の空白、Unicode の余白、バックスラッシュ、文字参照、HTML は保ちます。
 `A(unquoted  words)` の連なりは、
 印字する形 `A("unquoted  words")` でも残します。
+引用符で囲んだラベルの連なりと、引用符の内側の余白も残します。
+use case diagram で対象にするどの版も、長いラベルを、
+それらがあるときとないときで違って描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `'` で囲まれた文字列は、テキストに `'`、`"`、バックスラッシュ、改行、U+2028、
 U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
@@ -267,7 +272,7 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 [corpus fixture: usecase/html-all-texts]
 
 [fixture: labels/single-quote-sensitive-kept]
-[fixture: labels/label-quote-kinds]
+[fixture: labels/label-quote-kinds] [fixture: labels/long-label-run-kept]
 
 引用符で囲んでいないラベルのテキストが U+2028 か U+2029 で終わり、その後に、
 空白、改行、ディレクティブだけを挟んでコメントが続くときは、引用符で囲みません。
@@ -275,10 +280,11 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 詳しくは [コメント行](../../spec/docs/common.ja.md#コメント行)
 を参照してください。
 引用符で囲むと、閉じの引用符がその文字とコメントの間に入り、
-`%%` がラベルのテキストになって、mermaid.js が拒否するからです。
+`%%` がラベルのテキストになって、対象にするどの版も拒否するからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+
 そのような文字の前にあるテキストも同じです。
 コメントのある行は、次の行と合わせて読まれるので、
 引用符も含めて書かれたまま印字します。
@@ -307,6 +313,7 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 [fixture: labels/label-backslash-kept] [fixture: labels/label-html-entities]
 [fixture: labels/div-c4-label] [fixture: labels/label-markdown-remove-kept]
 [fixture: labels/label-markdown-padding-kept]
+[test: usecase: label-markdown-padding-no-break-space]
 [test: usecase: label-unicode-padding] [fixture: labels/single-quote-option]
 [fixture: labels/empty-shape-labels]
 [corpus fixture: usecase/div-c4-inline-percent-eof]
@@ -336,8 +343,7 @@ usecase 図の `style`、`classDef` 文のスタイルの色が対象です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 `url(#ABC)` の `#ABC` のように要素を指す、色でない `#` は書かれたままにします。
-断片を小文字にすると、対象にするすべての版で、
-ブラウザーが計算する `fill` が変わります。
+断片を小文字にすると、、ブラウザーが計算する `fill` が変わります。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
@@ -411,11 +417,13 @@ ASCII の英字、数字、`_` からなり、
 `include` と `extend` は、大文字小文字を問いません。
 `allowmixing`、`newpage`、`package`、`rectangle`、`skinparam` は、
 文法が文の先頭の名前として拒否する語であり、大文字小文字を問いません。
-文の先頭の `package` の引用符を外した形は、12.0.0 と 12.3.0 が拒否します。
 したがって、`"Alice"`、`"1a"`、`"td"`、`"Package2"` は引用符を外し、`"a b"`、
 `"a-b"`、`"日本語"`、`"actor"`、`"Extend"`、`"TD"`、`"package"`、
 `"accTitle"` は引用符を保ちます。
-文の先頭の `"package"` の引用符を外した形は、12.0.0 と 12.3.0 が拒否します。
+文の先頭の `"package"` の引用符を外した形は、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 
@@ -425,7 +433,10 @@ actor または use case の丸括弧内のラベル、id がある systemBounda
 `A -- likes --> B` は `A -- "likes" --> B`、
 `note for A text` は `note for A "text"` と印字します。
 バッククォートで始まるラベルは、書かれたままにします。
-これを二重引用符で囲んだ形は、12.0.0 と 12.3.0 が拒否するためです。
+これを二重引用符で囲んだ形は、対象にするどの版も拒否するか、違って描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 use case の角括弧内のラベルは、ASCII の英字、数字、
 `_` からなる語が空白 1 つずつで区切られている場合に、引用符なしで印字します。
 `Panel["Display"]` は `Panel[Display]` と印字し、
@@ -441,11 +452,7 @@ use case の角括弧内のラベルは、ASCII の英字、数字、
 `icon` のスカラーは、そのような語であれば、引用符で囲んで印字します。
 `icon: user` は `icon: "user"` と印字します。
 `"fa:user"` のような、語ではないスカラーはそのままにします。
-`"fa:user"` のようなスカラーは引用符を保ちます。
-その引用符を外した形は、12.0.0 と 12.3.0 が拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+mermaid.js は、引用符を外した `fa:user` を拒否します。
 
 [fixture: quotes/metadata]
 
@@ -533,11 +540,10 @@ Mermaid は内部の両端を除き、`<<` の前の空白は構造上の空白�
 語の間の隙間、入れ子の開始記号、引用、バックスラッシュ、句読点、
 ディレクティブを保ちます。
 actor のステレオタイプでは、`<<service  user>>` を保ちます。
-対象にする版の mermaid.js はすべて、
-`<<service user>>` では図に異なるアクセシビリティ属性を与えるためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にするどの版も、
+`<<service user>>` ではアクターに異なる `aria-label` を与えるためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 LS、PS、NBSP は内部の内容になれます。
 外側の共通空白は余白の規則に従います。
 
@@ -581,10 +587,11 @@ usecase-beta
 
 開始文、宣言の本文、`end` を別々の行に置きます。
 空の境界や空の引用名も同じです。
-`end` を開始文の行に置いた空の境界（`systemBoundary S end`）は拒否されます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`end` を開始文の行に置いた空の境界（`systemBoundary S end`）は、
+対象にするどの版も拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `end` は境界の開始文と同じ段に置きます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -592,7 +599,8 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: system-boundaries/boundary-header-comment-empty]
 
 タイトルの開き `[` または `(` は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が添字の `[` に与える形と同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+添字の `[` に与える形と同じく、
 id に接します（Prettier は `x [ 0 ];` を `x[0];` と印字します）。
 `systemBoundary S [t]` は `systemBoundary S["t"]` に、
 `systemBoundary S (t)` は `systemBoundary S("t")` になります。
@@ -605,9 +613,15 @@ mermaid.js が括弧内の両端の空白を除くからです。
 区切りの内側の空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 Prettier は `f( a );` を `f(a);`、`x = [ a ];` を `x = [a];` と印字します。
+タイトルの引用符の内側の余白は残します（`S[" x "]` は変えません）。
+use case diagram で対象にするどの版も、
+その余白がない形と違うアクセシビリティの名前を境界に付けるからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: system-boundaries/boundary-title-padding-dropped]
 [fixture: system-boundaries/boundary-title-opener-touches-id]
+[fixture: system-boundaries/boundary-title-quoted-padding-kept]
 
 タイトルの端にディレクティブがあれば、隙間に空白を置かないので、
 括弧とタイトルに接します（`S[ %%{x}%% T ]` は `S[%%{x}%%"T"]` になります）。
@@ -625,10 +639,10 @@ usecase の id には `:` を書けず、
 `systemBoundary mystyle%%{init:{}}%%[ #x; ]` は
 `systemBoundary mystyle%%{init:{}}%%[#x;]` になります。
 U+2028 や U+2029 を含む空白は、書かれたまま残します。
-区切り文字を除くと、Db が持つ境界のタイトルが変わり、
-境界の描画も変わるからです。
+区切り文字を除くと、Db が持つ境界のタイトルが変わり、対象にするどの版も、
+境界の描画が変わるからです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [fixture: system-boundaries/boundary-title-directive-or-semicolon]
@@ -676,7 +690,7 @@ class の[矢印の前後の空白](./class.ja.md#矢印の前後の空白)を�
 完全な矢印は二つの端点の間の記号であり、
 Prettier の二項演算子 `+` と同じ種類です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-矢印の両側の空白 1 個を与えます。
+矢印の両側の空白とタブに空白 1 個を与えます。
 方向、マーカー、ダッシュと点の数を保ちます。
 Db の長さが固定される分割矢印の長い右半分も同じです。
 意味を持つ演算子は、コロンの前後に空白を 1 つ置き、キーワードを小文字にして、
@@ -697,17 +711,16 @@ mermaid.js は `..>:include`、`..> :include`、`..>: include`、
 [fixture: arrows/semantic-colon-gaps]
 
 端点の交換や演算子の種類の変換はしません。
-関係の 2 つの端点を入れ替えると、対象にするどの版でも図が変わります。
-方向とマーカーは、変えると対象にするすべての版で、
-どちらの配置でも図が変わるため、書かれたまま保ちます。
-ダッシュの数は、変えると 12.0.0 と 12.3.0 の配置 `dagre` で図が変わるため、
+関係の 2 つの端点を入れ替えると、図が変わります。
+方向とマーカーは、変えると、どちらの配置でも図が変わるため、
 書かれたまま保ちます。
+ダッシュの数は、変えると配置 `dagre` で図が変わるため、書かれたまま保ちます。
 点の数は書かれたまま保ちます。
 `A---->B` を `A --> B` にすると最小の長さが変わり、
 `A<--B` を `B --> A` にすると始点と終点の順序が変わります。
 分割矢印は、Db の長さが固定される場合もダッシュの数を保ちます。
 `o` と `x` のマーカーは、別のマーカーやマーカーなしの矢印に置き換えると、
-対象にするすべての版で、どちらの配置でも図が変わるため、書かれたままにします。
+どちらの配置でも図が変わるため、書かれたままにします。
 
 [corpus fixture: usecase/db-arrows]
 
@@ -772,8 +785,7 @@ usecase-beta
 字句解析器は、正確に小文字の `--o` と `--x` だけを、
 前向きの円と交差の矢印として読むためです。
 長いマーカーなしのダッシュ列の後や、端点の先頭が大文字の `O`、`X` の場合に、
-先頭の文字をマーカーとして扱うと、対象にするすべての版で、
-どちらの配置でも図が変わります。
+先頭の文字をマーカーとして扱うと、、どちらの配置でも図が変わります。
 完全な単位の境界の隙間にあるディレクティブは、
 [ディレクティブ](#directives)のとおりに置きます。
 
@@ -810,7 +822,7 @@ usecase-beta
 flowchart
 の[辺のラベルの書き方](./flowchart.ja.md#辺のラベルの書き方)を保つ考え方を使い、
 分割ラベルの外側は空白 1 個とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 2 つのものの間のほかの記号に与える形です（Prettier は `x = a+b` を `x = a + b;`
 と印字します）。
 明示 id は `@` と、分割した矢印の開始側または単独の矢印に接して置きます。
@@ -820,7 +832,7 @@ actor の開始キーワード、二つの端点の出現を保ちます。
 関係の始点の `actor` キーワードは、アクターを宣言します。
 mermaid.js は、ほかに解決先のない端点を、暗黙の use case として読みます。
 ほかに解決先のない始点から、このキーワードを除くと、Db の端点の種類が変わり、
-対象にする mermaid.js の版はどれも違う図を描きます。
+mermaid.js は違う図を描きます。
 通常のラベルは、引用符で囲んで印字します（[引用符](#quotes) を参照）。
 明示 id は、後のメタデータ、class、style の対象のままです。
 パイプや class 風のコロンラベルは別の文法であり、
@@ -853,7 +865,7 @@ usecase-beta
 構造の空白だけを整え、対象と `@{` は詰め、プロパティのコロンの前は詰め、
 後は空白 1 個、同じ行のコンマの後と波括弧の内側も空白 1 個にします。
 空の場合は `@{ }` です。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 値を持つプロパティの空白を与えます。
 キーのコロンの前は詰め、
 後は空白 1 個にします（Prettier は `x = {a : 1}` を `x = { a: 1 };`
@@ -865,12 +877,12 @@ usecase-beta
 キーとスカラーの引用符は、[引用符](#quotes) のとおりに印字します。
 重複は、最終的な形状を変えたり競合で拒否されたりする場合があるため保ちます。
 繰り返した `icon` を持つ `U@{icon:'x',icon:''}` を `icon: '', icon: 'x'`
-の順にすると、最終的な icon が変わるので、対象にするどの版でも図が変わり、
+の順にすると、最終的な icon が変わるので、図が変わり、
 真偽値が必要な位置の `business: "true"` は拒否されます。
 `@{` は一つの開始記号として接したままです。
 `@ {` は拒否されるためです。
 キー、コロン、値の間には改行を入れません。
-コロンと値の間に物理改行を入れた形は、12.0.0 と 12.3.0 が拒否するためです。
+コロンと値の間に物理改行を入れた形は、mermaid.js は拒否するためです。
 
 [fixture: native-metadata/metadata-inline]
 [fixture: native-metadata/metadata-key-multiline-directive]
@@ -990,8 +1002,7 @@ mermaid.js の文書でも `@{` と書いているためです
 
 入れ子、重複、整数キーの順序、数とエスケープ、コメント風の文字を保ちます。
 キーの並べ替えは `propertyOrder` を変える場合があります。
-整数のキーを持つ 2 つのプロパティを入れ替えると、
-対象にするどの版でも図が変わります。
+整数のキーを持つ 2 つのプロパティを入れ替えると、図が変わります。
 釣り合った不正な内容は指定の不透明な読み、括弧の釣り合いの失敗は拒否のままです。
 Db の検査は共有のデータブロックの経路に従います。
 効果を渡さない整形 fixture の比較は `null` とし、
@@ -1103,9 +1114,15 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
 閉じていないディレクティブの後の `;` は残します。
-これを除くと、12.0.0 と 12.3.0 で図が変わるためです。
+次の行に `actor B` がある `style A fill:red %%{wrap;` では、これを除くと、
+ディレクティブがテキストの終わりまでを取らずに `actor` の後で終わり、
+`B` がスタイルの一部として読まれるため、対象にするどの版でも図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-before-line-kept]
 
 U+2028 と U+2029 の前も同じように保護します。
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
@@ -1134,19 +1151,20 @@ usecase-beta
 
 ### Classes and styles
 
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、キーワードとその値の間と、
-続く値同士の間に空白 1 個を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+キーワードとその値の間と、続く値同士の間に空白 1 個を与えます。
 Prettier は `return  x` を `return x;` と印字し、
 CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 対象名と class 名の間のコンマは前の名前に接して後ろに空白 1 個を置き、
-[規則 1](./printed-form.ja.md#1-記号の横の空白) が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が、空白とタブについて、
 一覧同士と最初の宣言の前を空白 1 個にします。
 Prettier が CSS の `margin: 1px    2px;` を印字すると、
 `margin: 1px 2px;` になるためです。
 CSS 宣言同士はコンマと空白で区切ります。
 
 宣言の最初のコロンの前には空白を置かず、後ろには空白を 1 つ置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンに与える形です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについてキーのコロンに与える形です。
 （[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)）。
 Mermaid はコロンの前後の余白を保存するため Db は変わりますが、
 描かれる図は同じです。
@@ -1165,9 +1183,8 @@ mermaid.js は `stroke:` だけでその矢印の先端を着色するため、
 `style A --  color:red` は `style A -- color: red` と印字し、
 `translate(1  2)` は `translate(1 2)` と印字します。
 一つの `style` 文、または一つの `classDef` 文の中で、
-同じ性質を指定する 2 つの宣言を入れ替えると、
-対象にするどの版でも図が変わります。
-一つの宣言の 2 つの値の成分を入れ替えると、対象にするどの版でも図が変わります。
+同じ性質を指定する 2 つの宣言を入れ替えると、図が変わります。
+一つの宣言の 2 つの値の成分を入れ替えると、図が変わります。
 文字列、コメント、`url(` の括弧の中の連続と、
 バックスラッシュの後ろのエスケープは、書かれたまま残します。
 
@@ -1225,11 +1242,11 @@ usecase-beta
 通常のラベルは、引用符で囲んで印字します（[引用符](#quotes) を参照）。
 値の原文を保つ理由は、
 class の[トークンの間の空白](./class.ja.md#トークンの間の空白)と同じです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、キーワードとその値の間と、
-続く値である対象とラベルの間に、空白 1 個を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+キーワードとその値の間と、続く値である対象とラベルの間に、空白 1 個を与えます。
 Prettier は `return  x` を `return x;` と印字し、
 CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-同じ対象の 2 つの `note` 文を入れ替えると、対象にするどの版でも図が変わります。
+同じ対象の 2 つの `note` 文を入れ替えると、図が変わります。
 前方参照の解決で id、位置、宣言を作りません。
 行内のパーセント文字はラベルの内容のままです。
 
@@ -1258,17 +1275,19 @@ class の[ラベル](./class.ja.md#ラベル)と C4
 コロンをキーワードに接し、両端の空白を除いた値の前を空白 1 個にします。
 Db が同じになる外側の空白を、兄弟の図種と同じ形に揃えるためです。
 内部の文字と空白、コメント、ディレクティブ、パーセントとセミコロンを保ちます。
+ただし、`accDescr:` の行のテキストの中の空白とタブの連なりは、
+テキストの中にディレクティブがないときは、空白 1 つで印字します。
+値を終えるディレクティブについての後の文が、この形を述べています。
 アクセシビリティのタイトルでは、`accTitle: first  last` を保ちます。
-対象にする版の mermaid.js はすべて、
-`accTitle: first last` では異なるタイトルのテキストを描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にするどの版も、
+`accTitle: first last` では異なるタイトルのテキストを描くためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 複数行の `accDescr` ブロックで、最後を除くテキスト行の末尾の空白は、
 書かれたまま残します。
 空と空白だけの行は、値のないコロン形式にします。
 空のアクセシビリティ行はコロンで終わり、その後ろの空白は行末の空白になります。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 コロンの後ろに空白を置かない形を与えます。
 次の物理行は別の文のままで、兄弟の次行の結合は取り込みません。
 空のコロン行の次の方向の文字も、値の文字ではなく独立した方向文のままです。
@@ -1278,7 +1297,9 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 [fixture: direction-and-accessibility/a11y-trimmed]
 [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept]
+[fixture: direction-and-accessibility/accessibility-lines-runs-collapsed]
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
+[test: usecase accTitle runs beside U+2028, U+2029, and U+00A0]
 
 説明ブロックは、本文行を文より 1 段深くします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
@@ -1324,8 +1345,9 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [test: accessibility revisions: usecase keyword-brace-tab]
 
 空と空白だけの内側は `{}` にします。
-Prettier が `x = { }` を `x = {}`
-と印字するのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+空白とタブの内側については、
+Prettier が `x = { }` を `x = {}` と印字するのと同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 
 [fixture: direction-and-accessibility/empty-block-lines]
 
@@ -1496,7 +1518,7 @@ ASCII 空白とタブだけの行も通常の空行です。
 裸の固有コメントの後や、独立したディレクティブの前後も同じです。
 値、固有のメタデータ、JSON、ディレクティブ、保護された共通領域の結合は、
 それぞれの空行を保ちます。
-markdown のラベルの中の空行を除くと、対象にする版のすべてで SVG が変わります。
+markdown のラベルの中の空行を除くと、SVG が変わります。
 C4 の復帰用の隙間や Ishikawa の空行の対の規則は取り込みません。
 
 [fixture: blank-lines/blank-runs] [fixture: blank-lines/blank-boundary]
@@ -1543,7 +1565,7 @@ LS と PS を越えて LF または EOF まで続きます。
 共通のコメント領域はすべての文脈で先に適用されます。
 隠れた後続部分、結合、継続列を保ちます。
 markdown ラベルの中で隠れたコメント行とその継続行を結合した形は、
-12.0.0 と 12.3.0 が拒否するためです。
+mermaid.js は拒否するためです。
 Agentflow のサイズによる分岐は適用しません。
 
 [fixture: comments/comments-align] [fixture: comments/comments-bare]
@@ -1571,7 +1593,7 @@ usecase-beta
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-ディレクティブとコメントの間に空白が書かれていれば空白 1 つにします。
+ディレクティブとコメントの間に空白かタブが書かれていれば、空白 1 つにします。
 
 [test: usecase: an accTitle line, U+2028, a directive, two spaces, and a comment]
 [test: usecase: an accTitle line, U+2028 right after the text, a directive, two spaces, and a comment]
@@ -1647,7 +1669,7 @@ markdown、JSON、ディレクティブ、共通領域の継続を保ちます�
 usecase は行指向なので、構造としての改行は関係を拒否させることがあります。
 `A-->` の次の行に `B` を置いた入力は拒否され、
 `LongSource-->LongTarget` の矢印の後ろに物理改行を入れた形は、
-12.0.0 と 12.3.0 が拒否します。
+mermaid.js は拒否します。
 markdown 文字列、JSON、説明ブロックは、値の文字として実際の改行を持てます。
 説明本文の列は [方向とアクセシビリティ](#direction-and-accessibility)
 に従います。
@@ -1690,13 +1712,8 @@ CSS 宣言のコロンの前後の余白は、
 引用と markdown の値、JSON、固有プロパティの文字列、コメント、
 ディレクティブ内の末尾の全文字は保ちます。
 固有の icon の文字列は、末尾の文字を書かれたまま保ちます。
-JSON の表の文字列は、
-末尾の文字を除くと対象にする版のすべてで SVG が変わるので残します。
-markdown のラベルは、
-末尾の文字を除くと対象にする版のすべてで図が変わるので残します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+JSON の表の文字列は、末尾の文字を除くと SVG が変わるので残します。
+markdown のラベルは、末尾の文字を除くと図が変わるので残します。
 
 [fixture: trailing-whitespace/trailing-values]
 [fixture: trailing-whitespace/opaque-and-metadata-lines]
@@ -1734,9 +1751,9 @@ LS と PS は文脈に従う文字として、ラベル、ステレオタイプ�
 固有の構文と CSS の、引用符で囲んだ値、アクセシビリティ、コメントに保ちます。
 アクセシビリティとステレオタイプの外側の空白は、それぞれの規則に従って整えます。
 ステレオタイプの本文内の U+2028 と U+2029 は書かれたまま残します。
-LF に置き換えると、12.0.0 と 12.3.0 は、レイアウト `dagre` でも拒否します。
+mermaid.js は、どちらのレイアウトでも LF への置き換えを拒否します。
 アクセシビリティのテキストでは、空白に置き換えると、
-対象にする版のすべてでアクセシビリティのテキストが変わります。
+アクセシビリティのテキストが変わります。
 note のラベルと、引用符で囲んだ固有のメタデータと CSS の値は、
 書かれたまま保ちます。
 固有コメントはこれらの文字を越えて続くので、LF への置き換えは、
@@ -1789,8 +1806,8 @@ id、隙間、プロパティ、CSS の拒否位置を修復しません。
 その行に空白があるときも同じです。
 ディレクティブの前、後、ディレクティブの間の空白と、
 空白だけの行の空白も保ちます。
-保った U+2028 を LF に置き換えると、
-12.0.0 と 12.3.0 でアクセシビリティのテキストが変わるためです。
+コメント行の次の行に文か `;` があるときは、保った U+2028 を LF に置き換えると、
+アクセシビリティのテキストが変わるか、拒否されます。
 
 [test: usecase: U+2028, a comment, and an empty line after the text of an accTitle line]
 [test: usecase: U+2028, a directive, a comment, and an empty line after the text of an accTitle line]
@@ -1911,7 +1928,7 @@ usecase-beta
 アクセシビリティ行の外側の空白は、単独ファイルと Markdown の両方で除きます。
 例えば `accTitle:  Title  ` は、どちらでも `accTitle: Title` になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
-キーのコロンの後ろには空白 1 つを置き、行末の空白とタブを除きます。
+キーのコロンの後ろの空白とタブには空白 1 つを置き、行末の空白とタブを除きます。
 Prettier は YAML の `accTitle:  Title  ` を `accTitle: Title` と印字します。
 拒否したコードブロックには、ホストの空白と改行の処理だけを適用します。
 

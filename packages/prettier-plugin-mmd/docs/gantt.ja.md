@@ -6,9 +6,13 @@ prettier-plugin-mmd が Gantt 図をどう整形するかを説明します。
 以下の各規則は、mermaid.js が図から読むものを保ちます。
 整形によって図の解釈が変わる箇所は、入力をそのまま残します。
 各項目でその条件を説明します。
-Gantt 図の多くの値では、両端の空白を除くと対象にするどの版でも図が変わるので、
-その空白を保ちます。
-どの空白を整形するかは各規則に書きます。
+`section` の名前の両端の空白は、書かれたまま残します。
+その空白のない同じ名前の section がほかにあるとき、空白を除くと、
+対象にするどの版も別の図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+ほかにどの空白を残すかは、各規則に書きます。
 
 各規則では、整形前のテキストと、プラグインが出力するテキストを、例で示します。
 例はテストが確かめる fixture で、各例の上のリンクはそのファイルへのものです。
@@ -42,12 +46,16 @@ Prettier がブロックの中の行を印字する形です。
 
 入力に書かれたインデントは残しません。
 Prettier は `function f(){\na();\n}` の `a();` を関数より 1 段深く印字するので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により、構造が各段を決めます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+行頭に空白があっても空白とタブだけの行の各段は、構造が決めます。
 行頭の空白は mermaid.js にとって無だからです。
-字下げは構造だけで決められるので、1 つの規則で、
+字下げは構造だけで決められるので、段ごとに 1 つの規則で、
 入力の字下げによらず同じテキストになります。
+先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、U+FEFF、U+2028、
+U+2029 のどれかがある行も、同じ字下げで印字し、その文字は残しません。
 
 [fixture: indentation/written-indentation-dropped]
+[test: gantt indentation written with another whitespace character]
 
 ヘッダーは、前に空白が書かれていても 1 桁目に置きます。
 1 桁目のヘッダーは、字下げしたヘッダーより見つけやすくなります。
@@ -181,15 +189,8 @@ mermaid.js が 2 つの文を読んだ所では、
 [fixture: statements-one-per-line/directive-after-statement]
 
 `;` がある行は、その文を一緒に残します。
-mermaid.js の行の規則は、`style`、その後の `:`、
-さらに後の `#` を含む行の最後の `;` を取り除きます。
-文を別の行に動かすと、規則が `;` を無視しなくなったり、
-別の `;` を無視したりします。
-`accDescr { style:#x } a : 1d;` はタスク `a ` とデータ `1d` ですが、
-`a : 1d;` だけの行は拒否されます。
-`;` がデータを終わらせ、データのないタスクのテキストになるからです。
-そのため、そのような行の文はその行に残し、文の間の空白はほかと同じに整形し、
-`;` は書かれたまま残します。
+文の間の空白はほかと同じに整形し、`;` は書かれたまま残します。
+そのため、`accDescr { style:#x } a : 1d;` はそのまま印字します。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
@@ -537,6 +538,9 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 コロンの前の空白を書かれたまま残し、ほかのタスクもそれにそろえません。
 `title:T` はタスクで、`title :T` は title です。
 コロンの前に空白を加えると対象にするどの版でも図が変わるので、空白を置きません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 データはほかのタスクと同じように印字します（`title:T` は `title: T`
 になります）。
 語は、`dateFormat`、`axisFormat`、`tickInterval`、`includes`、`excludes`、
@@ -582,13 +586,15 @@ Prettier は行の前にあるものの幅を引かずに `printWidth` をその
 コロンと `,` の周りの空白は Db に入らないので、残しません。
 コロンはタスクの名前に続くので、
 Prettier が名前やキーに続くコロンの後ろに印字する空白 1 つを置きます。
-`,` も[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
-前に空白を置かず、後ろに空白 1 つを置きます。
+`,` も、空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、前に空白を置かず、
+後ろに空白 1 つを置きます。
 Prettier は `f(a ,b)` を `f(a, b);` と印字します。
-mermaid.js の行の規則が読む範囲では、コロンの後ろの空白を書かれたまま残します。
+mermaid.js の行の規則が読む範囲では、コロンの後ろと `,` の前後の空白を保ちます。
+接していれば接したままにし、空白の連続は空白 1 つにします。
 規則は、`style` か `classDef` の後の最初の `:` から、
-行の最後の `;` の前の最後の `#` までを読み、
-そのようなコロンの後ろに空白を置くと、規則が無視する `;` が変わるからです。
+行の最後の `;` の前の最後の `#` までを読み、そこに空白を置くと、
+規則が無視する `;` が変わることがあるからです。
 `classDef it:a1,2024-01-01,2d;#y:3d;z:2d` は、
 タスク `classDef it` とタスク `#y` の 2 つです。
 最初のコロンの後ろに空白を置くと、タスクは 3 つになります。
@@ -617,7 +623,7 @@ Prettier は、行末の空白とタブを落とすので、タスクのデー�
 [fixture: task-data/inner-whitespace-kept] [fixture: task-data/tags]
 [fixture: task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
-空の項目は、そのコンマを除くと対象にするどの版でも SVG が変わるので残します。
+空の項目は、そのコンマを除くと SVG が変わるので残します。
 `,` は残り、空の項目は何も印字しないので、`a :,1d` は `a : , 1d` になり、
 `a : 1d,` は `,` を保ちます。
 
@@ -784,7 +790,7 @@ gantt
 mermaid.js はそれらを Db に残しますが、それらがなくても同じ図を描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `dateFormat   YYYY-MM-DD  ` は `dateFormat YYYY-MM-DD` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 取るものの前に置くキーワードの後の空白 1 つと、
 行末に空白を置かない形を与えます。
 Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
@@ -904,7 +910,7 @@ gantt
 Db はそれらを持ちますが、図では描かれません。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `title   Plan  ` は `title Plan` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 取るものの前に置くキーワードの後の空白 1 つと、
 行末に空白を置かない形を与えます。
 Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
@@ -912,8 +918,11 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 `title Plan  of   work` は `title Plan of work` と印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `section` の名前は、先頭と末尾の空白も含めて書かれたまま印字します。
-その空白で名前が異なる 2 つのセクションは別々に描かれ、
-除くとそうならないからです。
+対象にするどの版も、その空白で名前が異なる 2 つのセクションを別々に描き、
+除くと 1 つのセクションとして描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `section A` の後の `section  A` は、そのまま残します。
 半角空白とタブだけのタイトルは、書かれたままにします。
 後ろに何もない `title` は、対象にする版のどれもが拒否します。
@@ -940,9 +949,6 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
 間にコメント行があれば、
 文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
-改行のあった所の空白 1 個は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 
 [fixture: titles-and-sections/comment-line-inside-kept]
 
@@ -990,13 +996,14 @@ gantt
 空白がいくつ書かれていても同じです。
 Prettier は `return    x` を `return x;` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-キーワードとリストの間に空白 1 つを与えます。
+キーワードとリストの間の空白とタブに空白 1 つを与えます。
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
 項目の区切りは書かれたままにします。
 `,` は前の項目に接し、後ろに空白 1 つを置き、
 空白だけで区切られた項目は空白 1 つで区切ります。
+空白とタブについて、
 この空白は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は `f(a,b)` を `f(a, b);` と、
 `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
@@ -1037,7 +1044,7 @@ mermaid.js がリストを読む前にディレクティブを取り除き、
 を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
 Prettier が `return  x` を `return x;` と印字するのと同じく、
-キーワードとそのテキストの間を空白 1 個とします。
+キーワードとそのテキストの間の空白とタブを、空白 1 個とします。
 空白 1 個の形が拒否されるので、この 2 個の空白は残ります。
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
@@ -1175,6 +1182,9 @@ mermaid.js はどの大文字小文字でも読み、Db は同じです。
 `crit`、`milestone`、`vert` の大文字小文字のとおりに読まれるので、
 `Done` はタグではなく、書かれたまま保ちます。
 `done` に変えると、対象にするどの版でも図が変わるためです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: keyword-case/tags-case-kept]
 
@@ -1224,7 +1234,7 @@ gantt
 
 click 文は、`click`、ID、部分の間に空白 1 つを置いて 1 行に印字します。
 空白が多く書かれていたり、タブや改行で書かれていたりしても同じです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 キーワードの横の隙間を与えます。
 `click` とその ID の間は、キーワードとそれが取るものの間として、
 空白 1 つです（Prettier は `return  x` を `return x;` と印字します）。
@@ -1237,8 +1247,10 @@ click 文は、`click`、ID、部分の間に空白 1 つを置いて 1 行に�
 ID の間の `,` は両側の ID に接します。
 コンマの後に空白を加えた形は、対象にするどの版も拒否するためです。
 空の ID は残します。
-click 呼び出しの ID のテキストにある空の項目は、
-除くと対象にするどの版でも図が変わるので残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+click 呼び出しの ID のテキストにある空の項目は、除くと図が変わるので残します。
 空の ID は、ID が空のタスクを指すこともあります。
 
 [corpus fixture: gantt/db-click-call-ids-empty-id]
@@ -1269,7 +1281,7 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 同じ引数で関数を呼ぶからです。
 （[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)）。
 Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置きます。
-呼び出しの引数の `,` の前後にも、
+呼び出しの引数の `,` の前後の空白とタブにも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 引用符の中の空白は残し、空の部分を含む引数も書かれたままにします。
 空白だけの引数は落とします。
@@ -1383,7 +1395,7 @@ gantt
 `accTitle` と `accDescr` の `:` はキーワードに接し、後ろに空白 1 つを置きます。
 テキストの両端に空白は置きません。
 Prettier は `x = {a   :   1}` を `x = { a: 1 };` と印字するので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 これらのキーのコロンの前に空白を置かず、後ろに空白 1 つを置く形を与えます。
 行末の形により、末尾の空白とタブを除きます。
 
@@ -1426,11 +1438,20 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-kept]
 
-テキストの中の空白とタブの連なりは、空白 1 つで印字します。
+`accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 
 [fixture: accessibility-statements/block-inner-runs-collapsed]
 [fixture: accessibility-statements/accessibility-lines-runs-collapsed]
+
+`accTitle` の値の中の連なりは、書かれたまま残します。
+対象にするどの版も、
+ブラウザがツールチップとして表示する title にその連なりを描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: accessibility-statements/title-runs-kept]
+[test: gantt accTitle runs beside U+2028, U+2029, and U+00A0]
 
 キーワードとコロンや波括弧の間と、その後のディレクティブはその位置に残し、
 波括弧の隣にディレクティブがある 1 行のブロックは、コロンを先に書く形にします。
@@ -1485,16 +1506,17 @@ gantt
 
 何も変えない空のブロックは、文の 1 つです。
 内側が空白だけなら、タブ、改行、Unicode の空白を含めて `{}` と印字します。
-Prettier が `x = { }` を `x = {}`
-と印字するのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 囲む空白を要する本文がないためです。
+空白とタブの内側については、
+Prettier が `x = { }` を `x = {}` と印字するのと同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 すでに空の内側は空のままです。
 通常のキーワードと開き括弧の間には空白 1 つを置き、
 `accDescr{  }` は `accDescr {}` にします。
 Prettier は、
 ブロックを開く `{` の前に空白を 1 つ置いて印字する（`class A{}` を `class A {}`
-と印字する）ので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの空白を与えます。
+と印字する）ので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブにこの空白を与えます。
 
 [fixture: gantt/empty-description-blocks/touching-comment-body]
 [fixture: empty-description-blocks/empty-whitespace-interiors]
@@ -1571,9 +1593,9 @@ mermaid.js が複数行にわたって読む文は、
 `title`、`section`、設定、`weekday`、`weekend`、`includes`、`excludes`、
 `accTitle:`、`accDescr:` の後、click 文の部分の間、
 `accTitle` と `accDescr` の `:` の前後が該当し、そこの空行も落とします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 キーワードとそれが取るものの間に空白 1 つを与えます。
-Prettier が `return  x` を `return x;` と印字するのと同じなので、
+Prettier が `return  x` を `return x;` と印字するのと同じです。
 後の行にあった値は、キーワードの後に空白 1 つで印字します。
 
 [fixture: multi-line-statements/value-on-next-line-joined]
@@ -1600,12 +1622,12 @@ click 文では、この改行がリンク先を保ちます。
 同じ文を 1 行にすると、`x:#y#z` にリンクします。
 対象にする版はどれも同じです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 最終行の別の文にある `;` も、同じ判定をします。
 物理行を結ぶコメント領域とリスト区切りの U+FEFF も、元の配置を保ちます。
-物理行を結ぶコメント領域では、対象にする版はどれも、`accDescr`、U+2028、`%% c`、
-改行、`{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
+物理行を結ぶコメント領域では、mermaid.js は、`accDescr`、U+2028、`%% c`、改行、
+`{ D }` を受理しますが、U+2028 を空白 1 つに替えると拒否します。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
@@ -1622,7 +1644,7 @@ click 文では、この改行がリンク先を保ちます。
 値をその行の先頭に置きます。
 `weekday` の値のように 1 段内側には置きません。
 `tickInterval` は全体で 1 つとして読まれ、1 段内側に置くと値の前に付く空白で、
-対象にするどの版も目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
+目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
 [test: gantt keeps a comment region between a tickInterval and its value]
@@ -1782,7 +1804,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 ### トークンの間の空白
 
 引数が空白だけの呼び出しの括弧は互いに接します。
-括弧の内側に空白を置かない形は、
+括弧の内側の空白とタブについて、空白を置かない形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます（Prettier は `f( )` を
 `f();` と印字します）。
 そのため `f(    )` は `f()` になります。
@@ -1828,9 +1850,9 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 [test: gantt: a tab beside the braces of a description block]
 
 ヘッダーの行末の空白は落とします。
-Prettier は、行末に空白を置かずに印字するので、
+Prettier は、行末に空白とタブを置かずに印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-この空白を落とす形を与えます。
+この空白とタブを落とす形を与えます。
 [radar](./radar.ja.md#trailing-whitespace) と
 [architecture](./architecture.ja.md#trailing-whitespace)も、
 ヘッダーの後ろの空白を落とします。
@@ -1933,7 +1955,7 @@ mermaid.js は、その `%%{` を、前の空白が 1 文字か、
 文やヘッダーの後ろのコメントは、その行に残します。
 空白が書かれていれば空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接するコメントは接したままにします。
 文に接するコメントを mermaid.js が別に読むことがあるためです。
@@ -2262,9 +2284,9 @@ U+2028 と U+2029 は空白やタブではなくテキストの文字なので�
 に従って除いても、図が変わらないので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、行末から落とす形を与えます。
 タイトルの末尾の U+2028 や U+2029 の前の空白 1 つは、
-除くと対象にするすべての版で図が変わるので残します。
+除くと図が変わるので残します。
 日付書式では、その空白は書かれたまま残します。
-軸の書式では、除くと対象にするすべての版で図が変わるので残します。
+軸の書式では、除くと図が変わるので残します。
 
 [test: U+2028 and spaces at the end of a title]
 [test: U+2029 and spaces at the end of a date format]
@@ -2276,7 +2298,7 @@ U+2028 と U+2029 は空白やタブではなくテキストの文字なので�
 なければ空白を置きません。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-ディレクティブとコメントの間に空白が書かれている所を、空白 1 つにします。
+ディレクティブとコメントの間に空白かタブが書かれている所を、空白 1 つにします。
 
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment at the end of the text]
 [test: gantt: a percent comment line, U+2028, a directive, two spaces, and a comment]

@@ -272,6 +272,13 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: label-markdown-padding-no-break-space",
+    id: "usecase/labels/label-markdown-padding-no-break-space",
+    input: 'usecase-beta\nA("`\u00a0x`")\nB("`x\u00a0`")',
+    output: 'usecase-beta\n  A("`\u00a0x`")\n  B("`x\u00a0`")\n',
+    options: {},
+  },
+  {
     name: "usecase: css-other-case-segment",
     id: "usecase/classes-and-styles/css-other-case-segment",
     input: "usecase-beta\nA(Style:#abc;x\u2028classDef: #def;y)",
