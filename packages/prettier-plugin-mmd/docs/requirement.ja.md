@@ -1641,7 +1641,10 @@ style の文脈の改行の後で続きます。
 構造の続きの行と間の注釈を 1 段深く置きます。
 ブロックのヘッダー、フィールド、関係文、ほかの文も同じです。
 名前と `{` を持つブロックの行は、文と同じ段に置きます。
-値の中の空白と、各隙間の最初の改行の前の空白は保ちます。
+値の中の空白は、1 行に書いたときと同じ規則に従います。
+詳しくは[フィールド](#フィールド)と、
+[アクセシビリティの文](#アクセシビリティの文)を参照してください。
+各隙間の最初の改行の前の空白は保ちます。
 関係の `-` の後で、そのような改行の前にある空白は必要です。
 それがない `a -`、改行、`satisfies -> b` は、対象にする版のどれもが拒否します。
 詳しくは
@@ -1658,6 +1661,10 @@ style の文脈の改行の後で続きます。
 [fixture: multi-line-statements/relation-dash-space-kept]
 [fixture: multi-line-statements/header-directive-continuation]
 [fixture: fields/comment-and-directive-continuations]
+[fixture: multi-line-statements/field-value-runs-after-directive]
+[fixture: multi-line-statements/quoted-field-value-runs-after-directive]
+[fixture: multi-line-statements/accessibility-description-runs-after-directive]
+[fixture: multi-line-statements/accessibility-title-runs-after-directive]
 [fixture: multi-line-statements/comment-line-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
 [fixture: multi-line-statements/semicolon-joined]

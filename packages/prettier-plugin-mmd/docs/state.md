@@ -2186,9 +2186,27 @@ is a style of `a`, not a transition, and the printed text shows it.
 multi-line-statements/classdef-takes-next-line]
 
 A statement with a comment or directive keeps its line breaks, while structural
-continuations and intervening trivia stand one level deeper. Whitespace inside
-other values remains unchanged. Multiline note paragraph margins follow the
-limited [Notes](#notes) rule.
+continuations and intervening trivia stand one level deeper. The whitespace
+inside a text follows the rules of its text, here as on one line: a run of
+spaces and tabs inside the text of an `accDescr` is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and that of an `accTitle`, of a description (also one that `state "…" as`
+gives), of a transition label, and of a note stays as written. The whitespace
+inside a style on a line after the line break of a comment or a directive stays
+as written, where on one line a run between two words of a style is printed as
+one space (see [Whitespace between tokens](#whitespace-between-tokens)).
+Multiline note paragraph margins follow the limited [Notes](#notes) rule.
+
+[fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
+multi-line-statements/acctitle-text-runs-kept] [fixture:
+multi-line-statements/description-text-runs-kept] [fixture:
+multi-line-statements/transition-label-runs-kept] [fixture:
+multi-line-statements/note-text-runs-kept] [fixture:
+multi-line-statements/quoted-name-runs-kept] [fixture:
+multi-line-statements/classdef-runs-after-directive-kept] [fixture:
+multi-line-statements/classdef-runs-after-comment-line-kept] [fixture:
+multi-line-statements/style-runs-after-directive-kept] [fixture:
+multi-line-statements/style-runs-after-comment-line-kept]
 
 [fixture: notes/payment-prose]
 
@@ -2334,13 +2352,9 @@ comment stays written]
 
 A composite statement whose opening line holds one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and
-indents the statements of the body. Replacing the separator in `state a b`,
-U+2028, and `{` with a space makes mermaid.js read two words before the brace
-and reject the state name (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The separator therefore stays, while the body follows the ordinary indentation
-rule. So does one on the closing line, as in `state A {`, a body line `B`, and
-`}` followed by U+2028: the whitespace after the `}` stays as written, with the
+indents the statements of the body, which follow the ordinary indentation rule.
+So does one on the closing line, as in `state A {`, a body line `B`, and `}`
+followed by U+2028: the whitespace after the `}` stays as written, with the
 character, and the body is indented.
 
 [corpus fixture: state/lex-state-two-names-body]
@@ -2380,10 +2394,7 @@ on the closing line of a composite statement]
 
 In a state diagram, these characters bound the text in which mermaid.js looks
 for a pseudostate mark, a direction line, and a second name before a `{`:
-`state a`, U+2028, and `b <<fork>>` is the name `a` and the fork `b`, while with
-a space in place of the U+2028, it is the fork `a b`, which has another id and
-label in the Db, while every version that counts draws the same figure (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+`state a`, U+2028, and `b <<fork>>` is the name `a` and the fork `b`.
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 

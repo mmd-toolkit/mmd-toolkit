@@ -2361,8 +2361,30 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 コメントかディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-ほかの値の内部の空白は変えません。
+テキストの中の空白は、1 行に書いたときと同じ規則に従います。
+`accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`accTitle`、説明（`state "…" as` が与えるものも含みます）、遷移のラベル、
+ノートのテキストの中の連なりは、書かれたまま残します。
+コメントかディレクティブの改行の後の行にある style の中の空白は、
+書かれたまま残します。
+1 行に書いたときは、
+style の語と語の間の連なりを空白 1
+つで印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
 複数行のノートの段落の余白は、[ノート](#ノート)の限定規則に従います。
+
+[fixture: multi-line-statements/accdescr-text-runs-collapsed]
+[fixture: multi-line-statements/acctitle-text-runs-kept]
+[fixture: multi-line-statements/description-text-runs-kept]
+[fixture: multi-line-statements/transition-label-runs-kept]
+[fixture: multi-line-statements/note-text-runs-kept]
+[fixture: multi-line-statements/quoted-name-runs-kept]
+[fixture: multi-line-statements/classdef-runs-after-directive-kept]
+[fixture: multi-line-statements/classdef-runs-after-comment-line-kept]
+[fixture: multi-line-statements/style-runs-after-directive-kept]
+[fixture: multi-line-statements/style-runs-after-comment-line-kept]
 
 [fixture: notes/payment-prose]
 
@@ -2512,12 +2534,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 それを開く行に持つ composite の文は、その文字を残し、
 本体はほかの本体と同じように印字します。
 `state a b`、U+2028、`{` は、文字を残して本体の文を字下げします。
-`state a b` と `{` の間の U+2028 を空白に変えると、
-mermaid.js は波括弧の前に 2 つの語を読み、状態名を拒否します。
-詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
-そのため、区切り文字は残し、本体には通常の字下げの規則を使います。
+本体には通常の字下げの規則を使います。
 閉じる行にあるときも同じです。
 `state A {`、本体の行 `B`、U+2028 が後ろにある `}` では、
 `}` の後ろの空白を文字ごと書かれたまま残し、本体は字下げします。
@@ -2557,14 +2574,9 @@ Prettier が `if (a) { ... }` の中の `x();` を字下げする形です。
 [test: a `;` after U+2029 on the closing line of a composite statement]
 [test: a comment line after U+2028 on the closing line of a composite statement]
 
-state 図では、mermaid.js が擬似状態の印、方向の行、
-`{` の前の 2 つ目の名前を探す範囲を、これらの文字が区切るからです。
-`state a`、U+2028、`b <<fork>>` は名前 `a` とフォーク `b` ですが、
-U+2028 の代わりに空白を置くと、フォーク `a b` になり、
-Db では id とラベルも違い、
-対象にする版のすべてで描画は同じです（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+state 図では、これらの文字が、mermaid.js が擬似状態の印、方向の行、
+`{` の前の 2 つ目の名前を探す範囲を区切ります。
+`state a`、U+2028、`b <<fork>>` は名前 `a` とフォーク `b` です。
 
 [corpus fixture: state/lex-pseudostate-mark-after-line-separator]
 

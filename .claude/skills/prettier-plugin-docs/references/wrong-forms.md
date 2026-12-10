@@ -161,6 +161,20 @@ Contents:
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form
   is the whole form that the rules print.
+- A whitespace character that no rule gives a form for (a no-break space,
+  U+3000, U+2028, U+2029) kept because one form of the text is rejected or drawn
+  differently, where another form that the rules print draws the same in every
+  version that counts: `state a b`, U+2028, and `{` (state), where a space is
+  rejected and a line break is drawn the same; `state a`, U+2028, and
+  `b <<fork>>` (state), where a space is drawn the same. The character is
+  compared with both forms: read as a space, and, for U+2028 and U+2029, read as
+  a line break. Where one of them is drawn the same, there is no reason, and the
+  list holds the form.
+- A sentence that removing a no-break space or U+3000 "changes the drawing or
+  the accessible text in every version that counts", for the two ends of a title
+  taken together (C4, journey, sequence), where the end alone is drawn the same
+  and only the start changes the drawing. Each character is compared alone, at
+  one place.
 - The cell "The rules would print" of the table of kept forms, written as the
   written form with its case changed (`STYLE A fill:#f00;` against
   `style A fill:#f00;`, ER and requirement) where the formatter prints
@@ -176,6 +190,16 @@ Contents:
   otherwise.
 - A restored-Db helper taken as proof that two forms draw the same; it follows
   the printer, not the drawing.
+- A reason for `classDef treemapNode fill: red`, U+2028, and `%% c`, taken from
+  the drawings of `classDef cc fill: red`: each text of a place is compared with
+  both forms, and with the class `treemapNode` the space form draws the same in
+  every version that counts, so that text has no reason.
+- A timeline `title T`, U+2028, and a comment given no reason because the
+  difference shows only for a title longer than the figure, as one of 109
+  characters is. The formatter does not know the width, so the reason holds for
+  the whole place. So does a form feed at the end of a title or an event
+  described as drawn the same, where a title of 109 characters or a word of
+  twenty `W` draws differently.
 
 ## 2. What a sentence states
 
@@ -202,6 +226,46 @@ Contents:
 - A sentence that says a form is decided under rule 4, taken out with the links
   to section 4 of the printed-form document as if it said that no rule gives the
   form.
+- A sentence that keeps the whitespace inside a text of a kind that the list of
+  runs printed as one space holds, without naming the runs: "Formatting leaves
+  the whitespace inside quadrant labels and titles as written", "Strings keep
+  their authored line breaks and whitespace" for a string without a line break,
+  "Keep the interior of each flow as written" for a Wardley map, "The whitespace
+  inside the text stays as written" for a title, and "Every interior character
+  stays as written" for a Venn label. The same wording in a paragraph about
+  statements over several lines ("Whitespace inside values stays unchanged" for
+  a sequence diagram, where the text of a note and of an `accDescr` is printed
+  with its runs as one space, "Whitespace inside other values remains unchanged"
+  for a state diagram, where the text of an `accDescr` is printed with its runs
+  as one space and a style on one line prints a run between two words as one
+  space, and "Whitespace inside values and before the first line break of each
+  gap stays" for a requirement diagram, where the runs inside a field value are
+  printed as one space), and in a paragraph about accessibility lines ("Keep
+  internal text" for a treemap, "retain internal text" for a Cynefin diagram,
+  "Internal characters and whitespace … stay" for a use case diagram, and "Keep
+  interior whitespace" for an info diagram, where the `accDescr:` text is
+  printed with its runs as one space and the `accTitle:` text keeps them).
+- A sentence that keeps a kind of content "as written" and lists a case that is
+  printed otherwise: "Whitespace-only and quoted-empty content … stay" for an
+  architecture label, where a label of whitespace only is printed with one
+  space, as the sentence after it says.
+- A list word that names a kind of text of which a part is printed otherwise:
+  "the literals of a Cynefin diagram" in the list of runs printed as one space,
+  where the label of a transition keeps its runs and the items do not.
+- An exception to a rule that names fewer places than the form stands in: "on
+  the header line and on the line of a frame statement" for the runs inside a
+  `title` and an `accDescr:` of an eventmodeling diagram, which also stand on
+  the line of an entity statement and of a `gwt` statement, and inside an
+  `accDescr { }` block. The list that came next ("on the header line, and on the
+  line of a frame statement, of an entity statement, or of a `gwt` statement")
+  left out the line of the `}` that closes a `note` statement and a `data`
+  statement, where a `title`, an `accDescr:`, and an `accDescr { }` block keep
+  their runs too.
+- "(see Semicolon labels)" for the runs inside the label of a flow, in a section
+  that points back to the section of the flow, and "(see Runs of whitespace in a
+  text that are drawn the same)" for the runs inside an `accTitle:` text, in a
+  section that lists the texts printed with one space and names no `accTitle:`:
+  a pointer for an exception goes to the section that states it.
 - A reason for the directives at the start of a text that left most of the cells
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to
@@ -299,6 +363,30 @@ Contents:
   class", and a Japanese paragraph that holds the first of the three cases of
   its English paragraph (a comment after `%%{}%%`) and not the other two (the
   `%%{` not closed, and the text ending right after it with no line feed).
+- "Apart from X and Y, the boundary stays, since …", where the boundary also
+  stays in X and Y and only its reason is missing there: the sentence says that
+  the boundary stays in each of them and names the cases that the reason does
+  not cover.
+- A reason that moving a comment inside a line changes whether the text is
+  accepted, given with an example that moves no comment (a space or a line break
+  in place of the U+2028 is rejected). The place of the comment is a rule 1
+  form, and the U+2028 stays because every version that counts rejects both
+  other forms.
+- A sentence that gives one printing for a group of kinds and holds for only
+  some of them: "a run of spaces and tabs inside the text of an accessibility
+  statement is printed as one space" for an ER diagram, where an `accDescr`
+  prints it so and an `accTitle` keeps it; and "the whitespace inside a value
+  follows the rules of its text, here as on one line … and the whitespace inside
+  a style stays" for an ER and a state diagram, where a style on one line prints
+  a run between two words as one space and a style after a comment or a
+  directive keeps it, and "the whitespace inside other values remains unchanged"
+  for a state diagram, which named neither the style nor the kinds of text that
+  keep their runs on one line too (a description, a transition label, a note, an
+  `accTitle`).
+- "Is printed as it is on one line" for the whitespace inside a value in a
+  requirement diagram, which reads as "is printed as written"; the sentences of
+  the other diagram types say "follows the rules of its text, here as on one
+  line".
 - A sentence for the line that stays as written where a directive that holds a
   `;` is followed by spaces, worded for every node of a mindmap, where a node
   with a shape or an icon is printed without those spaces, and a class line
@@ -528,6 +616,20 @@ Contents:
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English
   documents only.
+- A row of the space form of a class `style` with four versions where all five
+  draw different SVG, and a flowchart row without 10.9.8 where its SVG differs
+  too.
+- "Is drawn with the same pixels as without it, and it stays as written" with no
+  link to a row of the table of records.
+- A section that names where a line stays as written after a U+2028 or U+2029
+  and leaves out places that the formatter keeps: a user journey, sequence, and
+  C4 `title`, `dateFormat` of a Gantt chart, and `x-axis` of a quadrant chart,
+  which a line break draws the same; the `title` of a Venn diagram,
+  `axisFormat`, `todayMarker`, and the names of sections of a Gantt chart, a
+  user journey, and a timeline, `accDescription` of a C4 diagram, and the
+  `classDef` and `linkStyle` of a flowchart and a class diagram, which it draws
+  differently. Every place where the formatter keeps the line is run for U+2028
+  and U+2029 with both forms.
 - A sentence that says a long text is drawn otherwise (a long node text, label,
   member, or stereotype), cited with fixtures whose texts are short (`a   b`,
   `x  y`), where a fixture of a text that wraps is the case it distinguishes.
@@ -539,6 +641,12 @@ Contents:
   fixture for a treemap row, a fixture with another statement beside the
   difference), and a "Needed by" cell that names versions the two forms of the
   row do not draw differently in.
+
+- An example in a sentence that no version that counts accepts, and that is not
+  the input of the fixture that the sentence cites: a sequence `Note over A,`, a
+  line break, `%%{init: {}}%%`, a line break, and `B: n   m`, where the fixture
+  has `Note over A, %%{init: {}}%%`, a line break, and `B: n   m`. An example is
+  the input of its fixture, or the form that the formatter prints for it.
 
 ## 4. Reviewing a change of these documents
 

@@ -1253,18 +1253,21 @@ title Topic words
 
 Use the shared `accTitle: value` and `accDescr: value` layout: colon touching
 the keyword, one space before a trimmed nonempty value, and no space after an
-empty colon. Keep internal text; braces after a colon remain line text.
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these
-equivalent outer gaps for spaces and tabs: those of the colon of a key, and none
-at the end of a line. Trivia retains boundaries and no next-line value is
-joined. An accessibility value ends at a line terminator or at the first `%%`,
-so a statement on the next line is not part of it: mermaid.js reads `accTitle:`
-followed by a leaf line as an empty title and a separate leaf. Joining the leaf
-to the value changes the accessible text, so the line boundary stays. Where only
-directives follow the text of the value, they are printed with one space before
-each that has spaces or tabs before it, and the spaces and tabs after the last
-one are left out, unless a directive of the line holds a line break, a `;`, a
-U+2028, or a U+2029 (see
+empty colon. Keep internal text, except that a run of spaces and tabs inside an
+`accDescr:` value is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+while the runs inside an `accTitle:` value stay as written; braces after a colon
+remain line text. [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives these equivalent outer gaps for spaces and tabs: those of the colon of a
+key, and none at the end of a line. Trivia retains boundaries and no next-line
+value is joined. An accessibility value ends at a line terminator or at the
+first `%%`, so a statement on the next line is not part of it: mermaid.js reads
+`accTitle:` followed by a leaf line as an empty title and a separate leaf.
+Joining the leaf to the value changes the accessible text, so the line boundary
+stays. Where only directives follow the text of the value, they are printed with
+one space before each that has spaces or tabs before it, and the spaces and tabs
+after the last one are left out, unless a directive of the line holds a line
+break, a `;`, a U+2028, or a U+2029 (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
 and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
