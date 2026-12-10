@@ -47,8 +47,8 @@ Prettier は `function f(){\na();\n}` の `a();` を関数より 1 段深く印�
 行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、1 つの規則で、
 入力の字下げによらず同じテキストになります。
-先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、
-U+FEFF のどれかがある行も、同じ字下げで印字し、その文字は残しません。
+先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、U+FEFF、U+2028、
+U+2029 のどれかがある行も、同じ字下げで印字し、その文字は残しません。
 
 [fixture: indentation/written-indentation-dropped]
 [test: gantt indentation written with another whitespace character]

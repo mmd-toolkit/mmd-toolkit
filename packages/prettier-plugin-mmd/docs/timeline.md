@@ -48,8 +48,8 @@ from the structure alone, and one rule per level prints the same text whatever
 the input was indented with, and a period that is indented more than the one
 before it is another period (diagrams/timeline.md, Lexical structure). A line
 whose leading whitespace holds a form feed, a vertical tab, a no-break space,
-U+3000, U+2003, or U+FEFF is printed with the same indentation, and the
-character is not kept.
+U+3000, U+2003, U+FEFF, U+2028, or U+2029 is printed with the same indentation,
+and the character is not kept.
 
 [fixture: indentation/written-indentation-dropped] [test: timeline indentation
 written with another whitespace character]
