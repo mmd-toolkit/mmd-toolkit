@@ -9275,9 +9275,19 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "classDiagram\n  class A\n  style A fill:#F00\u2028%% c\n",
   ],
   [
+    "a class style that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A fill:#F00\u2029%% c\n",
+    "classDiagram\n  class A\n  style A fill:#F00\u2029%% c\n",
+  ],
+  [
     "a flowchart style that ends with U+2028 before a comment line at the end of the text",
     "flowchart LR\nA\nstyle A fill:#F00\u2028%% c\n",
     "flowchart LR\n  A\n  style A fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a flowchart style that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA\nstyle A fill:#F00\u2029%% c\n",
+    "flowchart LR\n  A\n  style A fill:#F00\u2029%% c\n",
   ],
   [
     "a treemap title, U+2028, a comment line, and a line of whitespace only at the end of the text",
@@ -9318,6 +9328,11 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "a swimlane style that ends with U+2028 before a comment line at the end of the text",
     "swimlane-beta TB\nA\nstyle A fill:#F00\u2028%% c\n",
     "swimlane-beta TB\n  A\n  style A fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a swimlane style that ends with U+2029 before a comment line at the end of the text",
+    "swimlane-beta TB\nA\nstyle A fill:#F00\u2029%% c\n",
+    "swimlane-beta TB\n  A\n  style A fill:#F00\u2029%% c\n",
   ],
   [
     "a swimlane style that ends with U+2028 before a comment line and a directive line at the end of the text",
@@ -9518,6 +9533,76 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "a flowchart linkStyle of a color that ends with U+2029 before a comment line at the end of the text",
     "flowchart LR\nA -->|x| B\nlinkStyle 0 color:#F00\u2029%% c\n",
     "flowchart LR\n  A -->|x| B\n  linkStyle 0 color:#F00\u2029%% c\n",
+  ],
+  [
+    "a class style of a stroke width that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A fill:#0F0,stroke-width:4px\u2028%% c\n",
+    "classDiagram\n  class A\n  style A fill:#0f0,stroke-width:4px\u2028%% c\n",
+  ],
+  [
+    "a class style of a stroke width that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A fill:#0F0,stroke-width:4px\u2029%% c\n",
+    "classDiagram\n  class A\n  style A fill:#0f0,stroke-width:4px\u2029%% c\n",
+  ],
+  [
+    "a class classDef of a stroke that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k stroke:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k stroke:#F00\u2028%% c\n",
+  ],
+  [
+    "a class classDef of a stroke that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k stroke:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k stroke:#F00\u2029%% c\n",
+  ],
+  [
+    "a class classDef of a stroke width that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#0F0,stroke-width:4px\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,stroke-width:4px\u2028%% c\n",
+  ],
+  [
+    "a class classDef of a stroke width that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#0F0,stroke-width:4px\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,stroke-width:4px\u2029%% c\n",
+  ],
+  [
+    "a class classDef of a color that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k color:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k color:#F00\u2028%% c\n",
+  ],
+  [
+    "a class classDef of a color that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k color:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k color:#F00\u2029%% c\n",
+  ],
+  [
+    "a class classDef of a fill and a color that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#0F0,color:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,color:#F00\u2028%% c\n",
+  ],
+  [
+    "a class classDef of a fill and a color that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#0F0,color:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,color:#F00\u2029%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a stroke width that ends with U+2028 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nlinkStyle 0 stroke-width:4px\u2028%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke-width:4px\u2028%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a stroke width that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nlinkStyle 0 stroke-width:4px\u2029%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke-width:4px\u2029%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a fill that ends with U+2028 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nA --> C\nlinkStyle 0 fill:#F00\u2028%% c\n",
+    "flowchart LR\n  A --> B\n  A --> C\n  linkStyle 0 fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a fill that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nA --> C\nlinkStyle 0 fill:#F00\u2029%% c\n",
+    "flowchart LR\n  A --> B\n  A --> C\n  linkStyle 0 fill:#F00\u2029%% c\n",
   ],
   [
     "a user journey title that ends with U+2029 before a comment line at the end of the text",
