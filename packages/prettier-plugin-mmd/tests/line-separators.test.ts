@@ -9028,6 +9028,23 @@ describe("an ER style that is rejected", () => {
   )
 })
 
+/** Texts that the parser rejects, though mermaid.js reads them as the same as the text with the U+2029: the comment after the relation takes the line break (the known divergence `comment-takes-line-break`; docs/class.md, Multi-line statements). */
+const rejectedClassExamples: readonly (readonly [string, string])[] = [
+  [
+    "class: a space in place of the U+2029 before a comment after a relation, then a label line",
+    "classDiagram\nA   -->   B %% keep\n  : x\nclass C\n",
+  ],
+]
+
+describe("a class diagram with a space in place of a line separator that is rejected", () => {
+  it.each(rejectedClassExamples)(
+    "reports a syntax error for %s",
+    async (_name, input) => {
+      await expect(format(input)).rejects.toBeInstanceOf(SyntaxError)
+    },
+  )
+})
+
 describe("a flowchart with a line separator", () => {
   it.each(flowchartExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -9248,6 +9265,11 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "timeline\n  WWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
   ],
   [
+    "a timeline event with a word of twenty `W` that ends with U+2028 before a comment line at the end of the text",
+    "timeline\n2020 : WWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
+    "timeline\n  2020 : WWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
+  ],
+  [
     "an ER relationship label that ends with U+2028 before a comment line at the end of the text",
     "erDiagram\nA ||--o{ B : x\u2028%% c\n",
     "erDiagram\n  A ||--o{ B : x\u2028%% c\n",
@@ -9263,9 +9285,19 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "classDiagram\n  class A\n  style A fill:#F00\u2028%% c\n",
   ],
   [
+    "a class style that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A fill:#F00\u2029%% c\n",
+    "classDiagram\n  class A\n  style A fill:#F00\u2029%% c\n",
+  ],
+  [
     "a flowchart style that ends with U+2028 before a comment line at the end of the text",
     "flowchart LR\nA\nstyle A fill:#F00\u2028%% c\n",
     "flowchart LR\n  A\n  style A fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a flowchart style that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA\nstyle A fill:#F00\u2029%% c\n",
+    "flowchart LR\n  A\n  style A fill:#F00\u2029%% c\n",
   ],
   [
     "a treemap title, U+2028, a comment line, and a line of whitespace only at the end of the text",
@@ -9308,6 +9340,11 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "swimlane-beta TB\n  A\n  style A fill:#F00\u2028%% c\n",
   ],
   [
+    "a swimlane style that ends with U+2029 before a comment line at the end of the text",
+    "swimlane-beta TB\nA\nstyle A fill:#F00\u2029%% c\n",
+    "swimlane-beta TB\n  A\n  style A fill:#F00\u2029%% c\n",
+  ],
+  [
     "a swimlane style that ends with U+2028 before a comment line and a directive line at the end of the text",
     "swimlane-beta TB\nA\nstyle A fill:#F00\u2028%% c\n%%{x}%%\n",
     "swimlane-beta TB\n  A\n  style A fill:#F00\u2028%% c\n%%{x}%%\n",
@@ -9328,6 +9365,11 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n',
   ],
   [
+    "a treemap classDef of the node class that ends with U+2028 before a comment line at the end of the text",
+    'treemap\n"a": 1\nclassDef treemapNode fill: red\u2028%% c\n',
+    'treemap\n  "a": 1\n  classDef treemapNode fill: red\u2028%% c\n',
+  ],
+  [
     "a treemap classDef that ends with U+2028 before a comment line and a directive line at the end of the text",
     'treemap\n"a": 1:::cc\nclassDef cc fill: red\u2028%% c\n%%{x}%%\n',
     'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n%%{x}%%\n',
@@ -9341,6 +9383,301 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "a treemap classDef that ends with U+2028 before a comment line, an empty line, and a statement",
     'treemap\n"a": 1:::cc\nclassDef cc fill: red\u2028%% c\n\n"b": 2\n',
     'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n\n  "b": 2\n',
+  ],
+  [
+    "a timeline title that ends with U+2028 before a comment line at the end of the text",
+    "timeline\n2004 : a\ntitle T\u2028%% c\n",
+    "timeline\n  2004 : a\n  title T\u2028%% c\n",
+  ],
+  [
+    "a timeline title that ends with U+2029 before a comment line at the end of the text",
+    "timeline\n2004 : a\ntitle T\u2029%% c\n",
+    "timeline\n  2004 : a\n  title T\u2029%% c\n",
+  ],
+  [
+    "a timeline title of 109 characters that ends with U+2028 before a comment line at the end of the text",
+    "timeline\n2004 : a\ntitle A title that is much longer than the figure of the diagram that it belongs to, so the figure grows to hold it\u2028%% c\n",
+    "timeline\n  2004 : a\n  title A title that is much longer than the figure of the diagram that it belongs to, so the figure grows to hold it\u2028%% c\n",
+  ],
+  [
+    "a timeline title of 109 characters that ends with U+2029 before a comment line at the end of the text",
+    "timeline\n2004 : a\ntitle A title that is much longer than the figure of the diagram that it belongs to, so the figure grows to hold it\u2029%% c\n",
+    "timeline\n  2004 : a\n  title A title that is much longer than the figure of the diagram that it belongs to, so the figure grows to hold it\u2029%% c\n",
+  ],
+  [
+    "a Venn title that ends with U+2028 before a comment line at the end of the text",
+    "venn-beta\nset A\ntitle T\u2028%% c\n",
+    "venn-beta\n  set A\n  title T\u2028%% c\n",
+  ],
+  [
+    "a Venn title that ends with U+2029 before a comment line at the end of the text",
+    "venn-beta\nset A\ntitle T\u2029%% c\n",
+    "venn-beta\n  set A\n  title T\u2029%% c\n",
+  ],
+  [
+    "a Gantt axisFormat that ends with U+2028 before a comment line at the end of the text",
+    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\naxisFormat %Y\u2028%% c\n",
+    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    axisFormat %Y\u2028%% c\n",
+  ],
+  [
+    "a Gantt axisFormat that ends with U+2029 before a comment line at the end of the text",
+    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\naxisFormat %Y\u2029%% c\n",
+    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    axisFormat %Y\u2029%% c\n",
+  ],
+  [
+    "a Gantt todayMarker that ends with U+2028 before a comment line at the end of the text",
+    "gantt\nsection S\nTask : a1, 2020-01-01, 3650d\ntodayMarker stroke-width:9px\u2028%% c\n",
+    "gantt\n  section S\n    Task : a1, 2020-01-01, 3650d\n    todayMarker stroke-width:9px\u2028%% c\n",
+  ],
+  [
+    "a Gantt todayMarker that ends with U+2029 before a comment line at the end of the text",
+    "gantt\nsection S\nTask : a1, 2020-01-01, 3650d\ntodayMarker stroke-width:9px\u2029%% c\n",
+    "gantt\n  section S\n    Task : a1, 2020-01-01, 3650d\n    todayMarker stroke-width:9px\u2029%% c\n",
+  ],
+  [
+    "a C4 accDescription that ends with U+2028 before a comment line at the end of the text",
+    'C4Context\nPerson(a, "A")\naccDescription D\u2028%% c\n',
+    'C4Context\n  Person(a, "A")\n  accDescription D\u2028%% c\n',
+  ],
+  [
+    "a C4 accDescription that ends with U+2029 before a comment line at the end of the text",
+    'C4Context\nPerson(a, "A")\naccDescription D\u2029%% c\n',
+    'C4Context\n  Person(a, "A")\n  accDescription D\u2029%% c\n',
+  ],
+  [
+    "a Gantt section name that repeats an earlier one and ends with U+2028 before a comment line, an empty line, and a statement",
+    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n\nTask : a2, 2024-01-03, 1d\n",
+    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2028%% c\n\n    Task : a2, 2024-01-03, 1d\n",
+  ],
+  [
+    "a Gantt section name that repeats an earlier one and ends with U+2029 before a comment line, an empty line, and a statement",
+    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n\nTask : a2, 2024-01-03, 1d\n",
+    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2029%% c\n\n    Task : a2, 2024-01-03, 1d\n",
+  ],
+  [
+    "a user journey section name that ends with U+2028 before a comment line, an empty line, and a statement",
+    "journey\nsection S1\nA: 5: Me\nsection S2\u2028%% c\n\nB: 5: Me\n",
+    "journey\n  section S1\n    A: 5: Me\n  section S2\u2028%% c\n\n    B: 5: Me\n",
+  ],
+  [
+    "a user journey section name that ends with U+2029 before a comment line, an empty line, and a statement",
+    "journey\nsection S1\nA: 5: Me\nsection S2\u2029%% c\n\nB: 5: Me\n",
+    "journey\n  section S1\n    A: 5: Me\n  section S2\u2029%% c\n\n    B: 5: Me\n",
+  ],
+  [
+    "a timeline section name that repeats an earlier one and ends with U+2028 before a comment line at the end of the text",
+    "timeline\nsection S\n2004 : a\nsection S\u2028%% c\n",
+    "timeline\n  section S\n    2004 : a\n  section S\u2028%% c\n",
+  ],
+  [
+    "a timeline section name that repeats an earlier one and ends with U+2029 before a comment line at the end of the text",
+    "timeline\nsection S\n2004 : a\nsection S\u2029%% c\n",
+    "timeline\n  section S\n    2004 : a\n  section S\u2029%% c\n",
+  ],
+  [
+    "a timeline section name of twenty `W` that ends with U+2028 before a comment line, an empty line, and a statement",
+    "timeline\nsection S\n2004 : a\nsection WWWWWWWWWWWWWWWWWWWW\u2028%% c\n\n2005 : b\n",
+    "timeline\n  section S\n    2004 : a\n  section WWWWWWWWWWWWWWWWWWWW\u2028%% c\n\n    2005 : b\n",
+  ],
+  [
+    "a timeline section name of twenty `W` that ends with U+2029 before a comment line, an empty line, and a statement",
+    "timeline\nsection S\n2004 : a\nsection WWWWWWWWWWWWWWWWWWWW\u2029%% c\n\n2005 : b\n",
+    "timeline\n  section S\n    2004 : a\n  section WWWWWWWWWWWWWWWWWWWW\u2029%% c\n\n    2005 : b\n",
+  ],
+  [
+    "a class classDef that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a class classDef that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#F00\u2029%% c\n",
+  ],
+  [
+    "a flowchart classDef that ends with U+2028 before a comment line at the end of the text",
+    "flowchart LR\nA:::k\nclassDef k fill:#F00\u2028%% c\n",
+    "flowchart LR\n  A:::k\n  classDef k fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a flowchart classDef that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA:::k\nclassDef k fill:#F00\u2029%% c\n",
+    "flowchart LR\n  A:::k\n  classDef k fill:#F00\u2029%% c\n",
+  ],
+  [
+    "a flowchart linkStyle that ends with U+2028 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nlinkStyle 0 stroke:#F00\u2028%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke:#F00\u2028%% c\n",
+  ],
+  [
+    "a flowchart linkStyle that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nlinkStyle 0 stroke:#F00\u2029%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke:#F00\u2029%% c\n",
+  ],
+  [
+    "a class style of a stroke that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A stroke:#F00\u2028%% c\n",
+    "classDiagram\n  class A\n  style A stroke:#F00\u2028%% c\n",
+  ],
+  [
+    "a class style of a stroke that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A stroke:#F00\u2029%% c\n",
+    "classDiagram\n  class A\n  style A stroke:#F00\u2029%% c\n",
+  ],
+  [
+    "a class style of a color that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A color:#F00\u2028%% c\n",
+    "classDiagram\n  class A\n  style A color:#F00\u2028%% c\n",
+  ],
+  [
+    "a class style of a color that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A color:#F00\u2029%% c\n",
+    "classDiagram\n  class A\n  style A color:#F00\u2029%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a color that ends with U+2028 before a comment line at the end of the text",
+    "flowchart LR\nA -->|x| B\nlinkStyle 0 color:#F00\u2028%% c\n",
+    "flowchart LR\n  A -->|x| B\n  linkStyle 0 color:#F00\u2028%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a color that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA -->|x| B\nlinkStyle 0 color:#F00\u2029%% c\n",
+    "flowchart LR\n  A -->|x| B\n  linkStyle 0 color:#F00\u2029%% c\n",
+  ],
+  [
+    "a class style of a stroke width that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A fill:#0F0,stroke-width:4px\u2028%% c\n",
+    "classDiagram\n  class A\n  style A fill:#0f0,stroke-width:4px\u2028%% c\n",
+  ],
+  [
+    "a class style of a stroke width that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A\nstyle A fill:#0F0,stroke-width:4px\u2029%% c\n",
+    "classDiagram\n  class A\n  style A fill:#0f0,stroke-width:4px\u2029%% c\n",
+  ],
+  [
+    "a class classDef of a stroke that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k stroke:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k stroke:#F00\u2028%% c\n",
+  ],
+  [
+    "a class classDef of a stroke that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k stroke:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k stroke:#F00\u2029%% c\n",
+  ],
+  [
+    "a class classDef of a stroke width that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#0F0,stroke-width:4px\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,stroke-width:4px\u2028%% c\n",
+  ],
+  [
+    "a class classDef of a stroke width that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#0F0,stroke-width:4px\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,stroke-width:4px\u2029%% c\n",
+  ],
+  [
+    "a class classDef of a color that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k color:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k color:#F00\u2028%% c\n",
+  ],
+  [
+    "a class classDef of a color that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k color:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k color:#F00\u2029%% c\n",
+  ],
+  [
+    "a class classDef of a fill and a color that ends with U+2028 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#0F0,color:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,color:#F00\u2028%% c\n",
+  ],
+  [
+    "a class classDef of a fill and a color that ends with U+2029 before a comment line at the end of the text",
+    "classDiagram\nclass A:::k\nclassDef k fill:#0F0,color:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,color:#F00\u2029%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a stroke width that ends with U+2028 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nlinkStyle 0 stroke-width:4px\u2028%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke-width:4px\u2028%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a stroke width that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nlinkStyle 0 stroke-width:4px\u2029%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke-width:4px\u2029%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a fill that ends with U+2028 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nA --> C\nlinkStyle 0 fill:#F00\u2028%% c\n",
+    "flowchart LR\n  A --> B\n  A --> C\n  linkStyle 0 fill:#F00\u2028%% c\n",
+  ],
+  [
+    "a flowchart linkStyle of a fill that ends with U+2029 before a comment line at the end of the text",
+    "flowchart LR\nA --> B\nA --> C\nlinkStyle 0 fill:#F00\u2029%% c\n",
+    "flowchart LR\n  A --> B\n  A --> C\n  linkStyle 0 fill:#F00\u2029%% c\n",
+  ],
+  [
+    "a user journey title that ends with U+2029 before a comment line at the end of the text",
+    "journey\ntitle T\u2029%% c\n",
+    "journey\n  title T\u2029%% c\n",
+  ],
+  [
+    "a sequence diagram title that ends with U+2028 before a comment line at the end of the text",
+    "sequenceDiagram\nA->>B: x\ntitle T\u2028%% c\n",
+    "sequenceDiagram\n  A ->> B: x\n  title T\u2028%% c\n",
+  ],
+  [
+    "a sequence diagram title that ends with U+2029 before a comment line at the end of the text",
+    "sequenceDiagram\nA->>B: x\ntitle T\u2029%% c\n",
+    "sequenceDiagram\n  A ->> B: x\n  title T\u2029%% c\n",
+  ],
+  [
+    "a C4 title that ends with U+2028 before a comment line at the end of the text",
+    'C4Context\nPerson(a, "A")\ntitle T\u2028%% c\n',
+    'C4Context\n  Person(a, "A")\n  title T\u2028%% c\n',
+  ],
+  [
+    "a C4 title that ends with U+2029 before a comment line at the end of the text",
+    'C4Context\nPerson(a, "A")\ntitle T\u2029%% c\n',
+    'C4Context\n  Person(a, "A")\n  title T\u2029%% c\n',
+  ],
+  [
+    "a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text",
+    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2028%% c\n",
+    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2028%% c\n",
+  ],
+  [
+    "a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text",
+    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
+    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2029%% c\n",
+  ],
+  [
+    "a quadrant x-axis that ends with U+2028 before a comment line at the end of the text",
+    "quadrantChart\ny-axis B --> T\nA: [0.5, 0.5]\nx-axis A --> B\u2028%% c\n",
+    "quadrantChart\n  y-axis B --> T\n  A: [0.5, 0.5]\n  x-axis A --> B\u2028%% c\n",
+  ],
+  [
+    "a quadrant x-axis that ends with U+2029 before a comment line at the end of the text",
+    "quadrantChart\ny-axis B --> T\nA: [0.5, 0.5]\nx-axis A --> B\u2029%% c\n",
+    "quadrantChart\n  y-axis B --> T\n  A: [0.5, 0.5]\n  x-axis A --> B\u2029%% c\n",
+  ],
+  [
+    "a Gantt section name that ends with U+2028 before a comment line at the end of the text",
+    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n",
+    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2028%% c\n",
+  ],
+  [
+    "a Gantt section name that ends with U+2029 before a comment line at the end of the text",
+    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n",
+    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2029%% c\n",
+  ],
+  [
+    "a user journey section name that ends with U+2028 before a comment line at the end of the text",
+    "journey\nsection S\nA: 5: Me\nsection S\u2028%% c\n",
+    "journey\n  section S\n    A: 5: Me\n  section S\u2028%% c\n",
+  ],
+  [
+    "a user journey section name that ends with U+2029 before a comment line at the end of the text",
+    "journey\nsection S\nA: 5: Me\nsection S\u2029%% c\n",
+    "journey\n  section S\n    A: 5: Me\n  section S\u2029%% c\n",
   ],
 ]
 
