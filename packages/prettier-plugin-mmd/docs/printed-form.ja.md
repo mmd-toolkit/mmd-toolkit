@@ -347,7 +347,7 @@ Markdown は段落、見出し、表のセル、
 HTML と JSX は要素のテキストで（`<p>a   b</p>` を `<p>a b</p>` と印字し、
 mermaid.js が `accDescr` を書き込む要素の `<desc>a   b</desc>` も
 `<desc>a b</desc>` と印字する）そうする。
-JavaScript の文字列、YAML のスカラー、HTML の属性の値は、
+JavaScript の文字列、YAML のスカラー、HTML の `title` のような属性のテキストは、
 そのようなテキストではない。
 プログラムが連なりも含めて読む値で、`x = "a   b";`、`a: b   c`、
 `<p title="a   b">x</p>` は書かれたまま印字される。

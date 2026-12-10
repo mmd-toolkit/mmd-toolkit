@@ -310,12 +310,12 @@ Markdown in a paragraph, a heading, the cell of a table, and the text of a link
 (`A   B` is printed `A B`), and HTML and JSX in the text of an element
 (`<p>a   b</p>` is printed `<p>a b</p>`, and `<desc>a   b</desc>`, the element
 that mermaid.js writes an `accDescr` into, is printed `<desc>a b</desc>`). A
-string of JavaScript, a scalar of YAML, and the value of an attribute of HTML
-are no such texts: a program reads them with the run in them, and
-`x = "a   b";`, `a: b   c`, and `<p title="a   b">x</p>` are printed as written.
-Neither is a text that is drawn with its runs, as the text of a `pre` element of
-HTML is, which Prettier prints as written. Which texts of a diagram are drawn
-the same is said in
+string of JavaScript, a scalar of YAML, and the text in an attribute of HTML
+such as `title` are no such texts: a program reads them with the run in them,
+and `x = "a   b";`, `a: b   c`, and `<p title="a   b">x</p>` are printed as
+written. Neither is a text that is drawn with its runs, as the text of a `pre`
+element of HTML is, which Prettier prints as written. Which texts of a diagram
+are drawn the same is said in
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 The end of a line, the end of the text, and blank lines are the same in
