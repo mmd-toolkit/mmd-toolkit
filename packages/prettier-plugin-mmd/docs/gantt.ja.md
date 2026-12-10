@@ -1291,10 +1291,24 @@ Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置き�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 引用符の中の空白は残し、空の部分を含む引数も書かれたままにします。
 空白だけの引数は落とします。
+関数は、引用符の中の空白を引数の一部として受け取ります。
+`click A call f(" a , b ", c)` は、両端に空白が 1 つずつと、
+`,` の前に空白が 1 つある引数を `f` に渡します。
+`click A call f("a, b", c)` は、それらの空白のない引数を渡します。
+`click A call f("Alpha  Beta")` は、`Alpha`、2 つの空白、
+`Beta` の引数を渡します。
+`click A call f("Alpha Beta")` は、その間が空白 1 つの引数を渡します。
+引用符の外の引数の中にある空白の連なりも、同じ理由で残します。
+`click A call f(a  b)` は、`a`、2 つの空白、`b` の引数を渡します。
+`click A call f(a b)` は、
+その間が空白 1 つの引数を渡します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: click-statements/call-name-kept-arguments-spaced]
 [fixture: click-statements/call-name-middle-run-kept]
 [fixture: click-statements/call-arguments-spaced]
+[fixture: click-statements/call-argument-runs-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。

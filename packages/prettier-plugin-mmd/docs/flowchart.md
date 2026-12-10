@@ -1455,13 +1455,25 @@ after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
 mermaid.js splits the arguments at the `,` outside quotes and trims each part,
 and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-The whitespace inside quotes stays, and so do arguments with an empty part. For
-ordinary call arguments, mermaid.js splits at commas outside quotes and trims
-each part, so changing the surrounding whitespace leaves the arguments
+The whitespace inside quotes stays, and so do arguments with an empty part. The
+function gets the whitespace inside quotes as part of its argument:
+`click A call f(" a , b ", c)` gives `f` an argument with a space at each end
+and a space before the `,`, where `click A call f("a, b", c)` gives it an
+argument without them, and `click A call f("Alpha  Beta")` gives it the argument
+`Alpha`, two spaces, and `Beta`, where `click A call f("Alpha Beta")` gives it
+one space between them. A run of whitespace inside an argument without quotes
+stays for the same reason: `click A call f(a  b)` gives `f` the argument `a`,
+two spaces, and `b`, where `click A call f(a b)` gives it one space between them
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+For ordinary call arguments, mermaid.js splits at commas outside quotes and
+trims each part, so changing the surrounding whitespace leaves the arguments
 unchanged. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 those commas no whitespace before them and one space after them.
 
-[fixture: whitespace-between-tokens/callback-arguments-spaced]
+[fixture: whitespace-between-tokens/callback-arguments-spaced] [fixture:
+whitespace-between-tokens/callback-argument-runs-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-argument-runs-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click A call f(style:x,#b;c)` stays as written,

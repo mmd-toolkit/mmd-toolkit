@@ -2641,8 +2641,20 @@ The arguments of a call have no whitespace at their ends or before a `,`, and
 one space after it, as in [flowchart](./flowchart.md#whitespace-between-tokens):
 `click A call f(  "x" ,y )` is printed `click A call f("x", y)` (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
+The whitespace inside quotes stays, as in
+[flowchart](./flowchart.md#whitespace-between-tokens). The function gets the
+whitespace inside quotes as part of its argument: `click A call f(" a , b ", c)`
+gives `f` an argument with a space at each end and a space before the `,`, where
+`click A call f("a, b", c)` gives it an argument without them, and
+`click A call f("Alpha  Beta")` gives it the argument `Alpha`, two spaces, and
+`Beta`, where `click A call f("Alpha Beta")` gives it one space between them. A
+run of whitespace inside an argument without quotes stays for the same reason:
+`click A call f(a  b)` gives `f` the argument `a`, two spaces, and `b`, where
+`click A call f(a b)` gives it one space between them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: click-statements/callback-arguments-spaced]
+[fixture: click-statements/callback-arguments-spaced] [fixture:
+click-statements/callback-argument-runs-kept]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps
 whether it holds whitespace: `click A call f(style:x,#b;c)` stays as written,
