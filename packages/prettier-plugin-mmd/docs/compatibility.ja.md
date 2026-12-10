@@ -6207,6 +6207,10 @@ mermaid.js がその連なりを描かずにテキストを描く場合に、空
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は、Markdown の段落の `A   B` を `A B` と、
 HTML の `<p>a   b</p>` を `<p>a b</p>` と印字します。
+ブロック図のクラス名と requirement 図のクラスの並びは、
+テキストとして描かれるものではなく、並んで続く値です。
+規則 1 は、並んで続く値の間にも空白 1 つを与えます。
+Prettier は、CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 対象は、すべての図種の `title` と `accDescr` です。
 ただし、eventmodeling 図の `title`、`accDescr:`、
 `accDescr { }` ブロックは除きます（[Title](./eventmodeling.ja.md#title)
