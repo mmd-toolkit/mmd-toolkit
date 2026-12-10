@@ -637,7 +637,7 @@ mermaid.js の行の規則がその行に働かないとき、
 題にテキストがあり、そのテキストの前にも中にもディレクティブがなく、
 テキストの中に U+2028 も U+2029 もないとき、題の終わりのディレクティブは、
 その前と後に何があるかで、次のように印字します。
-ただし、ディレクティブのある行のうち、ディレクティブのほかに、
+ただし、ディレクティブのある行のうち、最初のディレクティブから先に、
 コメントの外の `;`（ディレクティブの中のものも含みます）がある行、
 コメントの中の `;` と U+2028 か U+2029 がある行、
 最初のディレクティブの中か後に U+2028 か U+2029 がある行、
@@ -647,7 +647,7 @@ mermaid.js の行の規則がその行に働かないとき、
 U+205F、U+3000、U+FEFF のどれかです。
 項目 6 が行を分けるときは、ほかの項目はその行に当たりません。
 
-- ディレクティブの前が空白とタブだけ、または何もなく、その前のテキストにも、
+- ディレクティブの前が空白とタブだけ、または何もなく、
   どのディレクティブの中にも `;` がなく、どのディレクティブも改行、U+2028、
   U+2029 を含まず、最後のディレクティブの後が空白とタブだけのときは、
   それぞれのディレクティブの前に空白かタブがあれば空白 1 つを置き、
@@ -904,7 +904,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a semicolon and U+2029 before the directive that ends a title of a radar chart]
 [test: a semicolon and a tab before the directive that ends a title of a radar chart]
 [test: released output that the document does not state: a semicolon that the line rule ignores and spaces before the directive that ends a title of a radar chart]
-[test: released output that the document does not state: a semicolon that the line rule ignores before the directive of a title of a radar chart, spaces after it]
+[test: a semicolon that the line rule ignores before the directive of a title of a radar chart, spaces after it]
 [test: a semicolon before the directive of a title of a radar chart, a space and a comment after it]
 [test: a semicolon and spaces before a directive that a comment touches in a title of a radar chart]
 [test: a comment that ends with a semicolon after the last directive of a title of a radar chart]
@@ -953,7 +953,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: released output that the document does not state: spaces and a directive that a comment touches after the semicolon that the line rule ignores, in a title of a radar chart]
-[test: released output that the document does not state: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of a radar chart]
+[test: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: a semicolon at the end of a title with whitespace around its text, of a radar chart]
 [test: a semicolon in the text of a title, spaces and a directive after it, of a radar chart]
 [test: spaces around a semicolon in the text of a title, a directive after it, of a radar chart]
@@ -1493,7 +1493,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: nothing after the `;` that the line rule ignores in a title, runs before it, of a radar chart]
 [test: a run inside the stretch of the line rule, nothing after the `;` in a title, spaces at the end, of a radar chart]
 [test: released output that the document does not state: nothing after the last of two `;` that the line rule reads in a title, of a radar chart]
-[test: released output that the document does not state: a comment after the `;` that the line rule ignores in a title, of a radar chart]
+[test: a comment after the `;` that the line rule ignores in a title, of a radar chart]
 [test: released output that the document does not state: a `;` inside the comment at the end of a title, a run and spaces at the end, of a radar chart]
 [test: nothing after the `;` that the line rule ignores in a title, spaces at the end, of a radar chart]
 [test: a run after the keyword of a title, nothing after the `;` that the line rule ignores, of a radar chart]
@@ -1864,7 +1864,7 @@ U+205F、U+3000、U+FEFF のどれかです。
 コロンはキーワードに接するので、コロンの前の隙間は、
 行を書かれたままにするときも、隙間なしで印字します。
 
-- ディレクティブの前が空白とタブだけ、または何もなく、その前のテキストにも、
+- ディレクティブの前が空白とタブだけ、または何もなく、
   どのディレクティブの中にも `;` がなく、どのディレクティブも改行、U+2028、
   U+2029 を含まず、最後のディレクティブの後が空白とタブだけのときは、
   それぞれのディレクティブの前に空白かタブがあれば空白 1 つを置き、
@@ -2002,7 +2002,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: the gap before the colon of an accTitle line with a space, a tab, and U+3000 after the last directive of a radar chart]
 [test: the gap before the colon of an accTitle line with a space, a tab, and U+2028 after the last directive of a radar chart]
 [test: the gap before the colon of an accTitle line with a space, a tab, and U+2029 after the last directive of a radar chart]
-[test: released output that the document does not state: a semicolon that the line rule ignores before the directive of an accTitle line of a radar chart, spaces after it]
+[test: a semicolon that the line rule ignores before the directive of an accTitle line of a radar chart, spaces after it]
 [test: U+3000 before a directive that a space and a comment follow in an accDescr line of a radar chart]
 [test: the gap before the colon of an accDescr line with U+2028 before the last directive, a space and a tab after it of a radar chart]
 [test: the gap before the colon of an accDescr line with U+2029 before the last directive, a space and a tab after it of a radar chart]
@@ -2013,7 +2013,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: the gap before the colon of an accDescr line with a space, a tab, and U+3000 after the last directive of a radar chart]
 [test: the gap before the colon of an accDescr line with a space, a tab, and U+2028 after the last directive of a radar chart]
 [test: the gap before the colon of an accDescr line with a space, a tab, and U+2029 after the last directive of a radar chart]
-[test: released output that the document does not state: a semicolon that the line rule ignores before the directive of an accDescr line of a radar chart, spaces after it]
+[test: a semicolon that the line rule ignores before the directive of an accDescr line of a radar chart, spaces after it]
 [test: the gap before the colon of an accTitle line that holds only `a;` of a radar chart]
 [test: the gap before the colon of an accDescr line that holds only `a;` of a radar chart]
 [test: the gap before the colon of an accTitle line that holds only `style:#x;` of a radar chart]

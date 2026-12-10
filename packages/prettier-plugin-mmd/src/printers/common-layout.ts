@@ -276,7 +276,7 @@ export function layoutCommonLine(
     hasTrivia &&
     !valueReachesComment &&
     (statement.textAfter?.length ?? 0) === 0 &&
-    endsWithDirectives(source, value.range)
+    endsWithDirectives(source, value.range, isSpaceOrTab, "ends", true)
   let valueStart = value?.range[0] ?? delimiter.range[1]
   let valueEnd = value?.range[1] ?? valueStart
   const valueTextEnd = trimmedTextEnd(

@@ -7574,13 +7574,16 @@ that read no direction draw as text (see
 `{`, a `:`, a `#`, a directive, and any whitespace character that is no line
 break (a no-break space, U+3000, a vertical tab, a form feed, U+FEFF, U+2028, or
 U+2029), and a run of spaces and tabs in it is printed by the rule of
-[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
-A directive stays where it is, and the block is printed as the same text written
-with the colon is. The whitespace beside a directive inside the text is part of
-the description, so a directive that touches the text on both sides stays so: in
-a pie chart, `accDescr {a%%{init: {}}%%b}` has the accessible description `ab`,
-and the same block with a space on each side of the directive `a b`, in 10.9.8,
-11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+whatever follows the `}` on its line: a block that keeps its braces because a
+comment follows it is printed with the run as one space,
+`accDescr { a   b } %% c` as `accDescr { a b } %% c` in a gitGraph and a C4
+diagram. A directive stays where it is, and the block is printed as the same
+text written with the colon is. The whitespace beside a directive inside the
+text is part of the description, so a directive that touches the text on both
+sides stays so: in a pie chart, `accDescr {a%%{init: {}}%%b}` has the accessible
+description `ab`, and the same block with a space on each side of the directive
+`a b`, in 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
@@ -7649,7 +7652,12 @@ block] [test: U+2028 in the text of a flowchart description block] [test: U+2029
 in the text of a flowchart description block] [test: U+2028 before the text of a
 flowchart description block] [test: U+2028 after the text of a flowchart
 description block] [fixture:
-pie/accessibility-lines/block-with-directive-inside-the-text]
+pie/accessibility-lines/block-with-directive-inside-the-text] [fixture:
+gitgraph/title-and-common-values/block-then-comment-runs-collapsed] [fixture:
+gitgraph/title-and-common-values/block-touching-comment-runs-collapsed]
+[fixture:
+gitgraph/title-and-common-values/block-semicolon-then-comment-runs-collapsed]
+[fixture: c4/description-blocks/block-semicolon-then-comment-runs-collapsed]
 
 The tests for line breaks, separation from `direction`, and treeView box
 characters read the diagram text, after directives and the whitespace they take
@@ -9130,25 +9138,36 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
 
-Whitespace after a `;` that the line rule ignores, up to the end of its line, is
-not printed, so the line that is printed is the line that a second formatting
-reads. The tree holds that `;` inside the text of a statement where whitespace
-follows it, and after the text where nothing does, and the rules that trim the
-end of a text would keep the whitespace before the `;` in the first case and
-remove it in the second. The text is therefore decided as it is without the
-whitespace after the `;`: a title `style fill:#f00 ;` followed by a space is
-printed `style fill:#f00;`, as it is without the space, and not with the space
-at the first formatting and without it at the second. This holds for the texts
-that the formatter trims at their end: those of a timeline, journey, treeView,
-radar, use case, cynefin, info, pie, gitGraph, packet, architecture, treemap,
-and ishikawa diagram, and the title of a Gantt chart. Removing the whitespace at
-the end of a Gantt section name changes the drawing in every version that
-counts, and removing it from `todayMarker` changes the SVG in every version that
-counts, so the name and marker, `section style:#x;y; ` followed by a space, stay
-as written. A `;` that the line rule does not ignore is part of the text and
-stays with the whitespace before it. A U+2028 or U+2029 after the whitespace is
-a character of the text, which the formatter does not trim at its end, so
-nothing changes there.
+What follows a `;` that the line rule ignores, up to the end of its line, does
+not decide how the text before it is printed, whether it is whitespace, a closed
+directive, or a comment. A `%%` after the text starts a comment in a pie,
+gitGraph, packet, architecture, radar, treemap, treeView, cynefin, and info
+diagram, and in the title of a journey diagram; in a statement of a timeline,
+ishikawa, Venn, use case, or Gantt diagram it is part of the text, which then
+holds the `;`, so no comment follows there. Whitespace after the `;` is not
+printed, so the line that is printed is the line that a second formatting reads.
+The tree holds that `;` inside the text of a statement where whitespace follows
+it, and after the text where nothing does, and the rules that trim the end of a
+text and print a run of spaces and tabs inside it as one space would decide
+differently in the two cases. The text is therefore decided as it is without
+what follows the `;`: a title `style fill:#f00 ;` followed by a space is printed
+`style fill:#f00;`, as it is without the space, and not with the space at the
+first formatting and without it at the second; a pie title `a   b style:#x;`
+followed by two spaces and `%%{x}%%` at the end of the line is printed
+`a b style:#x; %%{x}%%`, with the run printed as one space as it is where
+nothing follows the `;`. This holds for the texts that the formatter trims at
+their end: those of a timeline, journey, treeView, radar, use case, cynefin,
+info, pie, gitGraph, packet, architecture, treemap, and ishikawa diagram, and
+the title of a Gantt chart and of a Venn diagram. Removing the whitespace at the
+end of a Gantt section name changes the drawing in every version that counts,
+and removing it from `todayMarker` changes the SVG in every version that counts,
+so the name and marker, `section style:#x;y; ` followed by a space, stay as
+written. A `;` that the line rule does not ignore is part of the text and stays
+with the whitespace before it. What follows it on its line does not decide the
+runs inside the text either: a pie title `a   b;  c` followed by `%%{x}%%` and
+two spaces is printed `a b; c%%{x}%%`, as it is with nothing after the text. A
+U+2028 or U+2029 after the whitespace is a character of the text, which the
+formatter does not trim at its end, so nothing changes there.
 
 [fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-space]
 [fixture: timeline/statements-one-per-line/ignored-semicolon-trailing-tab]
@@ -9181,6 +9200,68 @@ ishikawa/line-rule-and-kept-lines/ignored-semicolon-trailing-directive]
 [fixture: ishikawa/line-rule-and-kept-lines/nonignored-semicolon-trailing-space]
 [fixture: gantt/titles-and-sections/ignored-semicolon-trailing-section]
 [fixture: gantt/titles-and-sections/ignored-semicolon-trailing-today-marker]
+[fixture: architecture/semicolons/title-ignored-semicolon-then-comment]
+[fixture: cynefin/semicolons/title-ignored-semicolon-then-comment] [fixture:
+gitgraph/semicolons/title-ignored-semicolon-then-comment] [fixture:
+info/semicolons/title-ignored-semicolon-then-comment] [fixture:
+packet/semicolons/title-ignored-semicolon-then-comment] [fixture:
+radar/semicolons/title-ignored-semicolon-then-comment] [fixture:
+treeview/semicolons/title-ignored-semicolon-then-comment] [fixture:
+treemap/semicolons/title-ignored-semicolon-then-comment] [fixture:
+gantt/titles-and-sections/title-ignored-semicolon-then-comment] [fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-comment]
+[fixture:
+usecase/statements-and-semicolons/acc-descr-ignored-semicolon-then-comment]
+[fixture: venn/line-rule-and-kept-lines/title-ignored-semicolon-then-comment]
+[fixture: timeline/titles-and-sections/title-ignored-semicolon-then-comment]
+[fixture:
+timeline/titles-and-sections/title-ignored-semicolon-then-directive-and-comment]
+[fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-directive]
+[fixture:
+pie/directives-and-semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-comment]
+[fixture:
+pie/directives-and-semicolons/title-ignored-semicolon-then-directive-and-comment]
+[fixture:
+pie/directives-and-semicolons/title-semicolon-in-the-text-then-directive]
+[fixture:
+pie/directives-and-semicolons/title-semicolon-in-the-text-then-directive-and-comment]
+[fixture:
+pie/directives-and-semicolons/title-semicolon-at-the-end-then-directive]
+[fixture:
+pie/directives-and-semicolons/title-semicolon-at-the-end-then-directive-and-comment]
+[fixture: timeline/titles-and-sections/title-ignored-semicolon-then-directive]
+[fixture:
+timeline/titles-and-sections/title-ignored-semicolon-then-directive-and-blanks]
+[fixture:
+timeline/titles-and-sections/title-blanks-before-ignored-semicolon-then-directive]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-directive]
+[fixture:
+ishikawa/line-rule-and-kept-lines/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: architecture/semicolons/title-ignored-semicolon-then-directive]
+[fixture: architecture/semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: cynefin/semicolons/title-ignored-semicolon-then-directive] [fixture:
+cynefin/semicolons/title-semicolon-in-the-text-then-directive] [fixture:
+gitgraph/semicolons/title-ignored-semicolon-then-directive] [fixture:
+gitgraph/semicolons/title-semicolon-in-the-text-then-directive] [fixture:
+info/semicolons/title-ignored-semicolon-then-directive] [fixture:
+info/semicolons/title-semicolon-in-the-text-then-directive] [fixture:
+packet/semicolons/title-ignored-semicolon-then-directive] [fixture:
+packet/semicolons/title-semicolon-in-the-text-then-directive] [fixture:
+radar/semicolons/title-ignored-semicolon-then-directive] [fixture:
+radar/semicolons/title-semicolon-in-the-text-then-directive] [fixture:
+treeview/semicolons/title-ignored-semicolon-then-directive] [fixture:
+treeview/semicolons/title-semicolon-in-the-text-then-directive] [fixture:
+treemap/semicolons/title-ignored-semicolon-then-directive] [fixture:
+treemap/semicolons/title-semicolon-in-the-text-then-directive] [fixture:
+gantt/titles-and-sections/title-ignored-semicolon-then-directive] [fixture:
+usecase/statements-and-semicolons/acc-descr-ignored-semicolon-then-directive]
+[fixture: venn/line-rule-and-kept-lines/title-ignored-semicolon-then-directive]
+[fixture:
+pie/directives-and-semicolons/acc-title-semicolon-in-the-text-then-directive]
+[fixture:
+pie/directives-and-semicolons/acc-descr-ignored-semicolon-then-directive-and-comment]
 [test: ignored semicolon trailing blanks: pie/nbsp] [test: ignored semicolon
 trailing blanks: pie/ideographic-space] [test: ignored semicolon trailing
 blanks: pie/form-feed] [test: ignored semicolon trailing blanks: timeline/ls]

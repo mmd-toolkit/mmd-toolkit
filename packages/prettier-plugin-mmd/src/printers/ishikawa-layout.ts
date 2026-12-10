@@ -129,7 +129,11 @@ export function layoutIshikawaLine(
   const lineEnd = collectLineEndEdits(
     source,
     [start, end],
-    { runs: "collapsedWithoutLeadingDirectives", gapBeforePlace: "likeRuns" },
+    {
+      runs: "collapsedWithoutLeadingDirectives",
+      gapBeforePlace: "likeRuns",
+      endsAtIgnoredSemicolon: true,
+    },
     line.range[1],
   )
   if (lineEnd !== null) {

@@ -75,6 +75,8 @@ export const textSlots: TextSlots = {
   PacketSingleBlockStatement: ["label"],
   // pie
   PieAccDescrBlockStatement: ["value"],
+  // gitgraph
+  GitgraphAccDescrBlockStatement: ["value"],
   // radar
   RadarAxis: ["label"],
   RadarCurve: ["label"],

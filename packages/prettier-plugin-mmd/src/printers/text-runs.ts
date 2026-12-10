@@ -13,9 +13,12 @@ import type { Doc } from "prettier"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import type { TextEdit } from "./layout.ts"
+import { printWithEdits } from "./layout.ts"
+import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
   findCoveringRange,
+  findDirectiveEndingAt,
   findTriviaBetween,
   holdsRemoved,
   isSpaceOrTab,
@@ -167,9 +170,13 @@ export function collapseLabelRuns(label: string, bracketed: boolean): string {
  * `staysAsWritten`), which a style that keeps the runs of a label can need
  * for every text of a diagram that holds `white-space`. An atom that has a
  * planned layout keeps it, with the runs of its text printed as one space.
- * `label` tells that the atom is the label of a group, a service, or an edge of
- * an architecture diagram, with its brackets, whose words are drawn one by one
- * (see `collapseLabelRuns`).
+ * What stands after the end of the text (see `findTextEnd`) stays as written:
+ * the runs of the text are printed as one space by edits, so that the layout of
+ * an atom that has edits (see `replaceInAtoms`) keeps them, and an atom that
+ * has another layout, or is the label of an architecture diagram, stays as it
+ * is. `label` tells that the atom is the label of a group, a service, or an
+ * edge of an architecture diagram, with its brackets, whose words are drawn
+ * one by one (see `collapseLabelRuns`).
  */
 export function collapsedRunsAtom(
   source: Source,
@@ -179,6 +186,9 @@ export function collapsedRunsAtom(
     readonly label?: boolean
   } = {},
 ): Atom {
+  const textEnd = findTextEnd(source, atom.start, atom.end)
+  if (textEnd < atom.end)
+    return collapsedTextOfAtom(source, atom, textEnd, options)
   const text = writtenWithRespellings(source, atom.start, atom.end)
   if (collapseRuns(text) === " ") {
     return options.printsBlankAsOne === true &&
@@ -198,22 +208,94 @@ export function collapsedRunsAtom(
 }
 
 /**
+ * `collapsedRunsAtom` for an atom with something after the end of its text at
+ * `textEnd`: the edits of the runs inside the text are added to the edits that
+ * the atom has, except those that reach a run that an edit of the atom
+ * prints already.
+ */
+function collapsedTextOfAtom(
+  source: Source,
+  atom: Atom,
+  textEnd: number,
+  options: { readonly printsBlankAsOne?: boolean; readonly label?: boolean },
+): Atom {
+  const text = source.text.slice(atom.start, textEnd)
+  if (collapseRuns(text) === " ") {
+    return options.printsBlankAsOne === true &&
+      text !== " " &&
+      atom.doc === undefined
+      ? {
+          ...atom,
+          doc: [" ", printAsWritten(source, textEnd, atom.end)],
+        }
+      : atom
+  }
+  if (
+    options.label === true ||
+    (atom.doc !== undefined && atom.edits === undefined)
+  )
+    return atom
+  const edits = atom.edits ?? []
+  const collapses = collapseRunEdits(source, atom.start, atom.end).filter(
+    (collapse) =>
+      !edits.some(
+        (edit) =>
+          edit.range[0] < collapse.range[1] &&
+          collapse.range[0] < edit.range[1],
+      ),
+  )
+  if (collapses.length === 0) return atom
+  const all = [...edits, ...collapses].sort((a, b) => a.range[0] - b.range[0])
+  return {
+    ...atom,
+    doc: printWithEdits(source, [atom.start, atom.end], all),
+    edits: all,
+  }
+}
+
+/**
+ * Where the text at `[start, end)` ends: at the `;` that the line rule ignores,
+ * where only spaces, tabs, and directives stand after it. What stands from the
+ * `;` on is no part of the text, which mermaid.js reads without it, and no run
+ * of the text reaches it (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same). Where no such `;` stands, the text ends at `end`.
+ */
+export function findTextEnd(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  let position = end
+  for (;;) {
+    while (position > start && isSpaceOrTab(source.text[position - 1]))
+      position--
+    if (position > start && source.ignoredSemicolons.has(position - 1))
+      return position - 1
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined || directive.range[0] < start) return end
+    position = directive.range[0]
+  }
+}
+
+/**
  * Whether the text at `[start, end)` stays as written: it holds a comment, a
- * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or U+2029, which are characters of the
- * text and mark where a rule of mermaid.js reads the line, or a `<`, which may
- * start an HTML tag that keeps the whitespace (`<pre>`), or the diagram holds
- * `white-space`.
+ * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or
+ * U+2029, which are characters of the text and mark where a rule of
+ * mermaid.js reads the line, or a `<`, which may start an HTML tag that keeps
+ * the whitespace (`<pre>`), or the diagram holds `white-space`. What stands
+ * after the end of the text (see `findTextEnd`) is no mark of it.
  */
 export function staysAsWritten(
   source: Source,
   start: number,
   end: number,
 ): boolean {
-  const text = source.text.slice(start, end)
+  const textEnd = findTextEnd(source, start, end)
+  const text = source.text.slice(start, textEnd)
   return (
     text.includes("<") ||
     holdsWhiteSpaceProperty(source) ||
-    holdsRemoved(source, start, end) ||
+    holdsRemoved(source, start, textEnd) ||
     [...text].some(
       (character) =>
         character === "\n" ||
@@ -221,7 +303,7 @@ export function staysAsWritten(
         character === "\u2028" ||
         character === "\u2029",
     ) ||
-    findTriviaBetween(source, start, end).length > 0
+    findTriviaBetween(source, start, textEnd).length > 0
   )
 }
 
@@ -237,15 +319,16 @@ export function collapseRunEdits(
   end: number,
 ): TextEdit[] {
   if (staysAsWritten(source, start, end)) return []
+  const textEnd = findTextEnd(source, start, end)
   const edits: TextEdit[] = []
   let position = start
-  while (position < end) {
+  while (position < textEnd) {
     if (!isSpaceOrTab(source.text[position])) {
       position++
       continue
     }
     let runEnd = position
-    while (runEnd < end && isSpaceOrTab(source.text[runEnd])) runEnd++
+    while (runEnd < textEnd && isSpaceOrTab(source.text[runEnd])) runEnd++
     edits.push({ range: [position, runEnd], replacement: " " })
     position = runEnd
   }

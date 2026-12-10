@@ -38,6 +38,7 @@ import {
   findTokensBetween,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
+  isLineSeparator,
   isStructural,
   isWhitespace,
 } from "./source.ts"
@@ -415,7 +416,19 @@ function splitC4EmptyEntryTokens(
 export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   const [start, end] = statement.range
   if (statement.type === "C4AccDescrBlockStatement") {
-    if (source.text.slice(start, end).includes(";"))
+    // A block over several lines that holds a `;` stays as written; one on a
+    // line is formatted like the block of any other diagram type, with its
+    // `;` where the line rule reads it (docs/c4.md, Description blocks).
+    const block = source.text.slice(start, end)
+    if (
+      block.includes(";") &&
+      [...block].some(
+        (character) =>
+          character === "\n" ||
+          character === "\r" ||
+          isLineSeparator(character),
+      )
+    )
       return keptAsWritten(start, end)
     // Ordinary block spacing and closing-brace alignment follow the sibling
     // diagrams. The shared layout aligns body lines and the closer while

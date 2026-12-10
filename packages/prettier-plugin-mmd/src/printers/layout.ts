@@ -1162,13 +1162,31 @@ export function replaceInAtoms(
   }
   for (const [index, list] of byAtom) {
     const atom = atoms[index]
-    const parts: Doc[] = []
-    let at = atom.start
-    for (const edit of list.sort((a, b) => a.range[0] - b.range[0])) {
-      parts.push(printAsWritten(source, at, edit.range[0]), edit.replacement)
-      at = edit.range[1]
+    const sorted = list.sort((a, b) => a.range[0] - b.range[0])
+    atoms[index] = {
+      ...atom,
+      doc: printWithEdits(source, [atom.start, atom.end], sorted),
+      edits: sorted,
     }
-    parts.push(printAsWritten(source, at, atom.end))
-    atoms[index] = { ...atom, doc: parts }
   }
+}
+
+/**
+ * The source between the offsets of `range` as written, with the replacement of
+ * each edit printed in place of its range. The edits are disjoint and in source
+ * order.
+ */
+export function printWithEdits(
+  source: Source,
+  range: Range,
+  edits: readonly TextEdit[],
+): Doc[] {
+  const parts: Doc[] = []
+  let at = range[0]
+  for (const edit of edits) {
+    parts.push(printAsWritten(source, at, edit.range[0]), edit.replacement)
+    at = edit.range[1]
+  }
+  parts.push(printAsWritten(source, at, range[1]))
+  return parts
 }

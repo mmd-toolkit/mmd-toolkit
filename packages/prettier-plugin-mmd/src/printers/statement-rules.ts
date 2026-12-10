@@ -569,6 +569,11 @@ export function trimmedTextEnd(
  * printed so leaves out the whitespace at its end, and prints the whitespace
  * around the directives as the end of a line (see `trimTextAfterKeyword`).
  *
+ * `allowsSemicolonInText` tells that a `;` before the first directive is a
+ * character of the text, as it is in the lines of the diagram types of
+ * `common-layout.ts`, so it does not stop the text; a `;` in a directive or
+ * after it does.
+ *
  * `separatorInDirective` says what a U+2028 or U+2029 in the range of a
  * directive does. A directive that one cuts ends before it, so it is not in
  * the range, and what follows is text; one in the range belongs to a directive
@@ -591,13 +596,22 @@ export function endsWithDirectives(
   [from, to]: Range,
   isBlank: (character: string) => boolean = isSpaceOrTab,
   separatorInDirective: "ends" | "removed" = "ends",
+  allowsSemicolonInText = false,
 ): boolean {
   const text = source.text.slice(from, to)
-  if ([";", "\n", "\r"].some((c) => text.includes(c))) return false
+  if (["\n", "\r"].some((c) => text.includes(c))) return false
   if (hasTriviaBesidesTrailingDirectives(source, from, to, isBlank))
     return false
   const trivia = findTriviaBetween(source, from, to)
   const first = trivia[0]
+  if (
+    text.includes(";") &&
+    !(
+      allowsSemicolonInText &&
+      !source.text.slice(first?.range[0] ?? to, to).includes(";")
+    )
+  )
+    return false
   const follows = findTriviaBetween(source, to, to + 1).some(
     (item) => item.type === "Directive" && item.range[0] === to,
   )
@@ -687,12 +701,17 @@ function collapsesBeforeEnd(runs: TextRuns, skipsDirective: boolean): boolean {
  * one space or as the runs of that text: as one space whatever the text holds
  * (`"oneSpace"`), or as one space where the text collapses and as written where
  * it stays as written (`"likeRuns"`; see `staysAsWritten`). Without it, such a
- * text stays as written.
+ * text stays as written. `endsAtIgnoredSemicolon` tells that the layout leaves
+ * out the spaces and tabs at the end of the text, so that a `;` that the line
+ * rule ignores and that touches the place ends the text, and the spaces and
+ * tabs before it are left out, as they are where no blank follows the place
+ * and the text ends before that `;` (an ishikawa literal).
  */
 export interface LineEndRules {
   readonly isBlank?: (character: string) => boolean
   readonly runs: Extract<TextRuns, "kept" | "collapsedWithoutLeadingDirectives">
   readonly gapBeforePlace?: "oneSpace" | "likeRuns"
+  readonly endsAtIgnoredSemicolon?: boolean
 }
 
 /**
@@ -724,7 +743,12 @@ export interface LineEndRules {
 export function collectLineEndEdits(
   source: Source,
   [from, to]: Range,
-  { isBlank = isSpaceOrTab, runs, gapBeforePlace }: LineEndRules,
+  {
+    isBlank = isSpaceOrTab,
+    runs,
+    gapBeforePlace,
+    endsAtIgnoredSemicolon = false,
+  }: LineEndRules,
   editsEnd: number = to,
 ): TextEdit[] | null {
   const { start, skipsDirective } = findTextStart(source, [from, to], isBlank)
@@ -743,6 +767,7 @@ export function collectLineEndEdits(
       source,
       [start, editsEnd],
       collapsesBeforeEnd(runs, skipsDirective),
+      endsAtIgnoredSemicolon,
     )
   return null
 }
@@ -857,6 +882,7 @@ function collectPlaceEdits(
   source: Source,
   range: Range,
   collapsesRuns: boolean,
+  endsAtIgnoredSemicolon: boolean,
 ): TextEdit[] {
   const [from, to] = range
   const { placeStart, afterPlace, headEnd } = findPlace(source, range)
@@ -864,7 +890,20 @@ function collectPlaceEdits(
   if (afterPlace < to) edits.push({ range: [afterPlace, to], replacement: "" })
   if (headEnd < placeStart)
     edits.push({ range: [headEnd, placeStart], replacement: " " })
-  if (collapsesRuns) appendItems(edits, collapseRunEdits(source, from, headEnd))
+  let textEnd = headEnd
+  if (
+    endsAtIgnoredSemicolon &&
+    headEnd === placeStart &&
+    headEnd > from &&
+    source.ignoredSemicolons.has(headEnd - 1)
+  ) {
+    const semicolon = headEnd - 1
+    textEnd = semicolon
+    while (textEnd > from && isSpaceOrTab(source.text[textEnd - 1])) textEnd--
+    if (textEnd < semicolon)
+      edits.push({ range: [textEnd, semicolon], replacement: "" })
+  }
+  if (collapsesRuns) appendItems(edits, collapseRunEdits(source, from, textEnd))
   return edits
 }
 
@@ -1068,6 +1107,23 @@ export function collectTextEndEdits(
     if (directive === undefined || directive.range[0] <= offset) break
     position = directive.range[0]
     afterLastDirective = false
+  }
+  // A `;` that the line rule ignores and that touches the first directive of the
+  // end stays against the text, as it does where whitespace follows the last
+  // directive and the `;` is not inside the statement.
+  if (
+    position !== to &&
+    headEnd > offset &&
+    source.ignoredSemicolons.has(headEnd - 1)
+  ) {
+    const semicolon = headEnd - 1
+    if (headEnd === position) {
+      let before = semicolon
+      while (before > offset && isSpaceOrTab(source.text[before - 1])) before--
+      if (before < semicolon)
+        edits.push({ range: [before, semicolon], replacement: "" })
+      headEnd = before
+    } else headEnd = semicolon
   }
   // A text that directives end holds them, so the collapse of the runs in the
   // texts does not reach it; the runs before them are the same as when the
