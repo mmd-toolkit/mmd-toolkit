@@ -1491,11 +1491,21 @@ flowchart LR
   linkStyle default interpolate basis %%{init: {}}%%%%{init: {}}%%stroke:red
 ```
 
-`call` の後の関数名と、その後の `(` の間の空白は、書かれたまま残します。
-mermaid.js は、名前を `(` の前まで、空白も含めて読むので、
-`click A call fn  ()` は、`fn` と 2 つの空白を名前とする関数を呼びます。
+`call` の後の関数名は、名前の中の空白と、その後の `(` との間の空白も含めて、
+書かれたまま残します。
+mermaid.js は、名前を `(` の前まで、空白も含めて読み、
+クリックはその名前の関数を呼びます。
+`click A call fn  ()` は、`fn` と 2 つの空白を名前とする関数を呼び、
+`click A call fn()` は `fn` を呼びます。
+`click A call alpha  beta()` は、`alpha`、2 つの空白、
+`beta` を名前とする関数を呼び、
+`click A call alpha beta()` は `alpha beta` を名前とする関数を呼びます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: whitespace-between-tokens/callback-name-arguments-forms-kept]
+[fixture: whitespace-between-tokens/callback-name-middle-run-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-name-kept]
 
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。
@@ -2610,6 +2620,23 @@ cb
 変えるのは、1 行のブロックの両端、移動できる複数行ブロックの余白、
 長すぎる行にある 1 行のブロックを複数行に分けることの 3 つです。
 変わるのは空白、改行、項目間の `,` だけです。
+
+`label` は、両端の空白も中の空白も、書かれたまま残します。
+折り返される label は、持っている空白のとおりに描かれます。
+単語の間に空白が 2 つある label、先頭に空白がある label、
+末尾に空白がある label は、
+単語の間が空白 1 つで両端に空白がない同じ label と違うものが描かれます。
+これは、データブロックを読むどの版でも、
+flowchart でも swimlane 図でも同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: data-blocks/label-leading-run-kept]
+[fixture: data-blocks/label-middle-run-kept]
+[fixture: data-blocks/label-trailing-run-kept]
+[fixture: data-blocks/label-leading-run-kept-swimlane]
+[fixture: data-blocks/label-middle-run-kept-swimlane]
+[fixture: data-blocks/label-trailing-run-kept-swimlane]
 
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 `A@{shape: circle}` も `A@{   shape: circle   }` も `A@{ shape: circle }`

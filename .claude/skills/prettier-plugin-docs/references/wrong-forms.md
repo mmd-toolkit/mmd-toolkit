@@ -393,6 +393,15 @@ Contents:
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English
   documents only.
+- A class `callback A "alpha  beta"` filed with the forms that draw the same
+  after the SVG and the pixels of both spellings were compared: the nodes were
+  not clicked, and a click calls `window["alpha  beta"]` or
+  `window["alpha beta"]`, two functions.
+- A data block written as `A@{shape:rect,label:"alpha  beta"}`, with no space
+  after the colons: YAML reads `shape:rect` as one key, the label is never set,
+  and every spelling of it draws the node `A`. A label that wraps in no version,
+  such as `alpha  beta` alone, draws the same with either spelling; the runs
+  show in a label long enough to wrap.
 
 ## 4. Reviewing a change of these documents
 

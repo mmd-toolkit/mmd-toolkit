@@ -1223,10 +1223,16 @@ The statement does not depend on the tasks that its ids name.
 
 The name of a call is printed as written, with the whitespace and the line
 breaks in it (see [Whitespace between tokens](#whitespace-between-tokens)):
-`f ()` has the name `f` and a space. The arguments have no whitespace at their
-ends or before a `,`, and one space after it: `f( 1,2 )` is printed `f(1, 2)`,
-since mermaid.js splits the arguments at the `,` outside quotes and trims each
-part, and calls the function with the same arguments (see
+`f ()` has the name `f` and a space. A click calls the function of that name, so
+`click t1 call fn  ()` calls the function named `fn` and two spaces, where
+`click t1 call fn()` calls `fn`, and `click t1 call alpha  beta()` calls the
+function named `alpha`, two spaces, and `beta`, where
+`click t1 call alpha beta()` calls the function named `alpha beta` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The arguments have no whitespace at their ends or before a `,`, and one space
+after it: `f( 1,2 )` is printed `f(1, 2)`, since mermaid.js splits the arguments
+at the `,` outside quotes and trims each part, and calls the function with the
+same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 Prettier prints a comma with no whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
@@ -1234,6 +1240,7 @@ spacing to commas between call arguments. The whitespace inside quotes stays,
 and so do arguments with an empty part; blank arguments are dropped.
 
 [fixture: click-statements/call-name-kept-arguments-spaced] [fixture:
+click-statements/call-name-middle-run-kept] [fixture:
 click-statements/call-arguments-spaced]
 
 A gap between the arguments that the line rule of mermaid.js may read keeps

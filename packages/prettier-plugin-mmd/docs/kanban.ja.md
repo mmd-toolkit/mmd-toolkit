@@ -627,6 +627,18 @@ mermaid.js は拒否します（既知の差異
 [fixture: data-blocks/db-metadata-quoted-brace]
 [fixture: data-blocks/data-line-rule-gap]
 
+`label`、`ticket`、`assigned` の値は、先頭の空白も中の空白の連なりも、
+書かれたまま残します。
+値が折り返されるカードは、持っている空白のとおりに描かれます。
+単語の間に空白が 2 つある値と、先頭に空白がある値は、
+単語の間が空白 1 つで先頭に空白がない同じ値と違うものが描かれます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+値の末尾の空白も、書かれたまま残します。
+
+[fixture: data-blocks/text-leading-run-kept]
+[fixture: data-blocks/text-middle-run-kept]
+
 1 行のブロックは、[データブロック](./flowchart.ja.md#データブロック)と同じく、
 両端の内側に空白を 1 つずつ置いて印字します。
 `A@{ticket: X}` は `A@{ ticket: X }` になります。

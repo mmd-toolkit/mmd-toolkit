@@ -566,6 +566,17 @@ data-blocks/db-metadata-ticket-false] [fixture:
 data-blocks/db-metadata-assigned-zero] [fixture:
 data-blocks/db-metadata-quoted-brace] [fixture: data-blocks/data-line-rule-gap]
 
+A `label`, a `ticket`, and an `assigned` value stay as written, with the spaces
+at their start and the runs of spaces inside them: a card whose value wraps is
+drawn with the spaces that it holds, so a value with two spaces between two
+words, or with spaces at its start, is drawn differently from the same value
+with one space between its words and none at its start (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The spaces at the end of such a value stay as written too.
+
+[fixture: data-blocks/text-leading-run-kept] [fixture:
+data-blocks/text-middle-run-kept]
+
 A block on one line is printed with one space inside each end, as in
 [Data blocks](./flowchart.md#data-blocks): `A@{ticket: X}` becomes
 `A@{ ticket: X }`. Where its line is too long it prints on lines, one entry on

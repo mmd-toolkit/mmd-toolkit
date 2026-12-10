@@ -1433,12 +1433,19 @@ flowchart LR
   linkStyle default interpolate basis %%{init: {}}%%%%{init: {}}%%stroke:red
 ```
 
-The whitespace between the name of the function after `call` and the `(` that
-follows it is kept as written: mermaid.js reads the name up to the `(`,
-whitespace included, so `click A call fn  ()` calls the function named `fn` and
-two spaces.
+The name of the function after `call` is kept as written, with the whitespace
+inside it and the whitespace between it and the `(` that follows it: mermaid.js
+reads the name up to the `(`, whitespace included, and a click calls the
+function of that name. `click A call fn  ()` calls the function named `fn` and
+two spaces, where `click A call fn()` calls `fn`, and
+`click A call alpha  beta()` calls the function named `alpha`, two spaces, and
+`beta`, where `click A call alpha beta()` calls the function named `alpha beta`
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: whitespace-between-tokens/callback-name-arguments-forms-kept]
+[fixture: whitespace-between-tokens/callback-name-middle-run-kept] [fixture:
+whitespace-between-tokens/swimlane-callback-name-kept]
 
 The arguments have no whitespace at their ends or before a `,`, and one space
 after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
@@ -2499,6 +2506,21 @@ see
 Three things change: the ends of a block on one line, the margin of an eligible
 multiline block, and a block on one line whose line is too long, which prints on
 several lines. Only whitespace, line breaks and the `,` between entries change.
+
+A `label` stays as written, with the whitespace at its ends and inside it. A
+label that wraps is drawn with the spaces that it holds, so a label with two
+spaces between two words, with spaces at its start, or with spaces at its end is
+drawn differently from the same label with one space between its words and none
+at its ends, in every version that counts and reads a data block, in a flowchart
+and in a swimlane diagram alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: data-blocks/label-leading-run-kept] [fixture:
+data-blocks/label-middle-run-kept] [fixture:
+data-blocks/label-trailing-run-kept] [fixture:
+data-blocks/label-leading-run-kept-swimlane] [fixture:
+data-blocks/label-middle-run-kept-swimlane] [fixture:
+data-blocks/label-trailing-run-kept-swimlane]
 
 A block on one line is printed with one space inside each end:
 `A@{shape: circle}` and `A@{   shape: circle   }` become `A@{ shape: circle }`.

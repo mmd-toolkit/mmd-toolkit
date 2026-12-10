@@ -1262,6 +1262,15 @@ Prettier は、行末の空白とタブを落とすので、click 文の末尾�
 呼び出しの名前は、中の空白と改行も含めて書かれたまま印字します。
 （[トークンの間の空白](#トークンの間の空白)を参照）。
 `f ()` の名前は `f` と空白です。
+クリックはその名前の関数を呼ぶので、`click t1 call fn  ()` は、
+`fn` と 2 つの空白を名前とする関数を呼び、
+`click t1 call fn()` は `fn` を呼びます。
+`click t1 call alpha  beta()` は、`alpha`、2 つの空白、
+`beta` を名前とする関数を呼び、
+`click t1 call alpha beta()` は `alpha beta`
+を名前とする関数を呼びます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `f( 1,2 )` は `f(1, 2)` と印字します。
 mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の空白を除き、
@@ -1274,6 +1283,7 @@ Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置き�
 空白だけの引数は落とします。
 
 [fixture: click-statements/call-name-kept-arguments-spaced]
+[fixture: click-statements/call-name-middle-run-kept]
 [fixture: click-statements/call-arguments-spaced]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、

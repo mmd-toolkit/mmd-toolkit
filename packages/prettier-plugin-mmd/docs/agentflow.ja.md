@@ -1253,6 +1253,19 @@ agentflow の後の振り分けや別名解決を根拠に YAML を書き換え�
 [fixture: metadata-blocks/metadata-alias-rewrite-unsafe]
 [fixture: metadata-blocks/metadata-multiline]
 
+`label` は、[データブロック](./flowchart.ja.md#データブロック)と同じく、
+両端の空白も中の空白も、書かれたまま残します。
+折り返される label は、持っている空白のとおりに描かれます。
+単語の間に空白が 2 つある label、先頭に空白がある label、
+末尾に空白がある label は、
+単語の間が空白 1 つで両端に空白がない同じ label と違うものが描かれます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: metadata-blocks/label-leading-run-kept]
+[fixture: metadata-blocks/label-middle-run-kept]
+[fixture: metadata-blocks/label-trailing-run-kept]
+
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 書かれたままにする場合は、
 [データブロック](./flowchart.ja.md#データブロック)に挙げたとおりです。
@@ -2785,11 +2798,17 @@ Prettier は `f( )` を `f();` と印字します。
 空白はコールバック名の一部です。
 `f ()` のクリックは `window["f "]` を呼ぶので、
 Prettier が JavaScript の `f ()` を `f();` と印字するように空白を除くと、
-別の関数を呼びます。
+別の関数を呼びます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+名前の中の空白の連なりも、同じ理由で残します。
+`click A call alpha  beta()` は `window["alpha  beta"]` を呼び、
+`click A call alpha beta()` は `window["alpha beta"]` を呼びます。
 `)` の後の空白は、ここで空白がもう 1 文字あると拒否されることがあるので、
 書かれたままです。
 
 [fixture: click-statements/callback-blank-parentheses-touch]
+[fixture: click-statements/callback-name-middle-run-kept]
 [test: agentflow: U+2028 between the parentheses of a blank callback]
 [test: agentflow: U+2029 between the parentheses of a blank callback]
 

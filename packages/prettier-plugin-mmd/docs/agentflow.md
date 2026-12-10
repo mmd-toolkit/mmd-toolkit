@@ -1185,6 +1185,17 @@ failures remain failures.
 metadata-blocks/metadata-alias-rewrite-unsafe] [fixture:
 metadata-blocks/metadata-multiline]
 
+A `label` stays as written, with the whitespace at its ends and inside it, as in
+[Data blocks](./flowchart.md#data-blocks): a label that wraps is drawn with the
+spaces that it holds, so a label with two spaces between two words, with spaces
+at its start, or with spaces at its end is drawn differently from the same label
+with one space between its words and none at its ends (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: metadata-blocks/label-leading-run-kept] [fixture:
+metadata-blocks/label-middle-run-kept] [fixture:
+metadata-blocks/label-trailing-run-kept]
+
 A block on one line is printed with one space inside each end, and stays as
 written in the cases listed under [Data blocks](./flowchart.md#data-blocks). In
 a block with a directive, `A@{%%{init: {}}%%x:1}` is printed as written.
@@ -2636,13 +2647,17 @@ mermaid.js reads both spellings as the same call. The parentheses follow
 space inside, as Prettier prints `f( )` as `f();`. `f ()`, with whitespace
 before the `(`, stays, because the name takes that whitespace. The space belongs
 to the callback name: a click on `f ()` calls `window["f "]`, so removing it, as
-Prettier prints JavaScript `f ()` as `f();`, would call another function. The
-whitespace after the `)` stays written, since one more whitespace character
-there can reject.
+Prettier prints JavaScript `f ()` as `f();`, would call another function (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A run of whitespace inside the name stays for the same reason:
+`click A call alpha  beta()` calls `window["alpha  beta"]`, and
+`click A call alpha beta()` calls `window["alpha beta"]`. The whitespace after
+the `)` stays written, since one more whitespace character there can reject.
 
-[fixture: click-statements/callback-blank-parentheses-touch] [test: agentflow:
-U+2028 between the parentheses of a blank callback] [test: agentflow: U+2029
-between the parentheses of a blank callback]
+[fixture: click-statements/callback-blank-parentheses-touch] [fixture:
+click-statements/callback-name-middle-run-kept] [test: agentflow: U+2028 between
+the parentheses of a blank callback] [test: agentflow: U+2029 between the
+parentheses of a blank callback]
 
 A statement whose line breaks are all inside a string or between the parentheses
 of a call with arguments has its first click-keyword gap normalized like one on
