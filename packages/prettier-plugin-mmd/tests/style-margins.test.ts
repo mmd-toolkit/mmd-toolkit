@@ -67,6 +67,33 @@ const restored: readonly DbPair[] = [
     },
   },
   {
+    name: "a run of whitespace after a hexadecimal escape before the colon",
+    diagramType: "block",
+    before: { classDefs: [{ id: "k", styles: ["fil\\6c\t :red"] }] },
+    after: { classDefs: [{ id: "k", styles: ["fil\\6c\t: red"] }] },
+  },
+  {
+    name: "the whitespace before the colon after seven digits that follow a backslash",
+    diagramType: "block",
+    before: { classDefs: [{ id: "k", styles: ["fil\\0000006c :red"] }] },
+    after: { classDefs: [{ id: "k", styles: ["fil\\0000006c: red"] }] },
+  },
+  {
+    name: "the whitespace after the colon of a key that follows a comment",
+    before: { vertices: [{ id: "A", styles: ["/*a:b*/fill:red"] }] },
+    after: { vertices: [{ id: "A", styles: ["/*a:b*/fill: red"] }] },
+  },
+  {
+    name: "the amount of whitespace in a value of a stroke after an escaped colon",
+    before: { edges: [{ id: "L", style: ["x\\:stroke:\t", " stroke:#f00"] }] },
+    after: { edges: [{ id: "L", style: ["x\\:stroke: ", " stroke: #f00"] }] },
+  },
+  {
+    name: "the amount of whitespace in a value of a stroke after another colon",
+    before: { edges: [{ id: "L", style: ["x: stroke:\t", " stroke:#f00"] }] },
+    after: { edges: [{ id: "L", style: ["x: stroke: ", " stroke: #f00"] }] },
+  },
+  {
     name: "the whitespace around the first colon and the comma",
     before: {
       vertices: [{ id: "A", styles: ["fill:#f00", " stroke:#333"] }],
@@ -478,6 +505,33 @@ const kept: readonly DbPair[] = [
     name: "a space added after an escaped colon, which cuts the name",
     before: { vertices: [{ id: "A", styles: ["--c\\:d:red"] }] },
     after: { vertices: [{ id: "A", styles: ["--c\\: d:red"] }] },
+  },
+  {
+    name: "the whitespace after a hexadecimal escape before the colon taken away",
+    diagramType: "block",
+    before: { classDefs: [{ id: "k", styles: ["fil\\6c :red"] }] },
+    after: { classDefs: [{ id: "k", styles: ["fil\\6c: red"] }] },
+  },
+  {
+    name: "whitespace taken away after the six digits of an escape before the colon",
+    diagramType: "block",
+    before: { classDefs: [{ id: "k", styles: ["fil\\00006c :red"] }] },
+    after: { classDefs: [{ id: "k", styles: ["fil\\00006c: red"] }] },
+  },
+  {
+    name: "a space added after a colon in a comment, which is no colon of a key",
+    before: { vertices: [{ id: "A", styles: ["/*a:b*/fill:red"] }] },
+    after: { vertices: [{ id: "A", styles: ["/*a: b*/fill:red"] }] },
+  },
+  {
+    name: "whitespace taken away from a value of a stroke after an escaped colon",
+    before: { edges: [{ id: "L", style: ["x\\:stroke: "] }] },
+    after: { edges: [{ id: "L", style: ["x\\:stroke:"] }] },
+  },
+  {
+    name: "whitespace taken away from a value of a stroke after another colon",
+    before: { edges: [{ id: "L", style: ["x: stroke: "] }] },
+    after: { edges: [{ id: "L", style: ["x: stroke:"] }] },
   },
   {
     name: "whitespace added between two words of a style",

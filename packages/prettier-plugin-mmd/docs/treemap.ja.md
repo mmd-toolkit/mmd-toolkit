@@ -541,8 +541,7 @@ treemap
 mermaid.js は、バックスラッシュでエスケープされていないコンマで分割し、
 描く前に各スタイルの名前と値の前後の空白を取り除きます。
 CSS は空白の連続を 1 つとして読みます。
-スタイルの、バックスラッシュでエスケープされていない最初の `:` の前には、
-空白を置きません。
+スタイルの、キーのコロンの前には、空白を置きません。
 値が空でなければ、後に空白を 1 つ置きます。
 `,` の前には空白を置かず、後に 1 つ置きます。
 スタイルの語と語の間の空白とタブの連続は空白 1 つにし、末尾の空白は除きます。
@@ -557,14 +556,36 @@ Db は各スタイルの空白を保つので変わりますが、描かれる�
 [fixture: treemap/styles/trailing-before-semicolon]
 [fixture: treemap/styles/escaped-comma-spaced]
 
-スタイルのキーのコロンは、
-バックスラッシュでエスケープされていない最初の `:` です。
-CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まないからです。
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、
+コメントにも含まれない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
-`classDef zz fill\:red:blue` は、`classDef zz fill\:red: blue` になります。
+`classDef zz fill\:red:blue` は、`classDef zz fill\:red: blue` に、
+`classDef treemapNode --c\:d:red,fill:var(--c\:d)` は、
+`classDef treemapNode --c\:d: red, fill: var(--c\:d)` に、
+`classDef treemapNode /*a:b*/fill:red` は、
+`classDef treemapNode /*a:b*/fill: red` になります。
+どの leaf もクラス `treemapNode` を持つので、
+その `classDef` はすべての leaf に届きます。
 
 [fixture: treemap/styles/class-def-colon-escaped-kept]
+[fixture: treemap/styles/class-def-treemap-node-colon-escaped-kept]
+[fixture: treemap/styles/class-def-colon-in-comment-kept]
+
+バックスラッシュの後ろで `:` の前にある空白と同じく、
+16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
+その後ろの空白は除きます。
+`classDef treemapNode fil\6c   :red` は、
+`classDef treemapNode fil\6c : red` と印字します。
+CSS はエスケープの後ろの空白 1 つをエスケープの一部として読むので、
+それは `:` の前の隙間ではなく、これを除いた `classDef` は、
+11.8.1 が違って描きます（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
+
+[fixture: treemap/styles/class-def-colon-hex-escape-space-kept]
 
 スタイルの末尾の改ページは、後ろに `;` がなくても、
 空白やタブと同じく除きますが、

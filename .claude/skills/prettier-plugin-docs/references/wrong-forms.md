@@ -158,6 +158,25 @@ Contents:
   `:`, before CSS reads the text, and the other three were not drawn in every
   version that counts. The sentence names the formatter as the one that takes
   the colon.
+- "The first `:` of a style is the first one that no backslash escapes" as the
+  sentence that defines the colon of a key: where a backslash or a comment holds
+  an earlier `:` (`--c\:d`, `/*a:b*/fill:red`) the first `:` of the text is not
+  the colon of a key, so the sentence calls what it defines by a name that its
+  own text contradicts. The sentence names the colon of a key and says which `:`
+  it is.
+- A paragraph of the colon of a key that names block and state diagrams, where a
+  treemap `classDef treemapNode`, which reaches every leaf, goes the same way
+  and was not drawn.
+- "A name that ends with `stroke` and a value of spaces and tabs only" as the
+  condition of a blank `stroke:`: in `linkStyle 0 x\:stroke: ,stroke:#f00` and
+  `linkStyle 0 x: stroke: ,stroke:#f00` the first `:` stands after `x\` or `x`,
+  so the formatter found no such name and dropped the blank, though mermaid.js
+  reads the first `stroke:` of the joined text and draws no colour of the
+  arrowheads.
+- "The whitespace after `fil\6c` is a gap before the colon": CSS reads it as
+  part of the hexadecimal escape, and without it 11.7.0 draws a block `classDef`
+  differently and a state or flowchart `classDef` as another SVG, and 11.8.1
+  draws a treemap `classDef` differently.
 - "Class, ER, requirement, and use case diagrams reject it", beside fixtures and
   records of the types that accept the form only. A sentence about what
   mermaid.js rejects has a fixture or a record of the run, or it is left out

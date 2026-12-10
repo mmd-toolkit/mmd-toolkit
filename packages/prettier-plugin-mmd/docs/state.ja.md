@@ -607,8 +607,7 @@ mermaid.js が読まない `""` も同じです。
 
 [fixture: whitespace-between-tokens/floating-note-quotes-kept]
 
-`classDef` 文と `style` 文では、各スタイルの、
-バックスラッシュでエスケープされていない最初の `:` の前に、空白を置かず、
+`classDef` 文と `style` 文では、各スタイルの、キーのコロンの前に、空白を置かず、
 値が空でなければ、後ろに空白を 1 つ置きます。
 スタイルを区切る `,` は、ER と requirement と同じく、
 [スタイルとクラス](./er.ja.md#スタイルとクラス)のとおり、前に空白を置かず、
@@ -640,16 +639,19 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: whitespace-between-tokens/style-backslash-run-spaced]
 [fixture: whitespace-between-tokens/style-hex-escape-run-spaced]
 
-スタイルのキーのコロンは、
-バックスラッシュでエスケープされていない最初の `:` です。
-CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まないからです。
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、
+コメントにも含まれない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 `style A --c\:d:red,fill:var(--c\:d)` は、
-`style A --c\:d: red, fill: var(--c\:d)` になります。
+`style A --c\:d: red, fill: var(--c\:d)` に、`classDef k /*a:b*/fill:red` は、
+`classDef k /*a:b*/fill: red` になります。
 
 [fixture: whitespace-between-tokens/class-def-colon-escaped-kept]
 [fixture: whitespace-between-tokens/style-colon-escaped-kept]
+[fixture: whitespace-between-tokens/class-def-colon-in-comment-kept]
 
 `classDef` の最後のスタイルと同じ行の `%%` コメントの間の空白、タブ、
 改ページの連続は、別の理由で行を書かれたまま残す場合を除き、
@@ -701,6 +703,19 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
+
+同じく、16 進のエスケープの後ろで `:` の前にある最初の空白も残し、
+その後ろの空白は除きます。
+16 進のエスケープは、バックスラッシュと 1〜6 桁の 16 進数字です。
+`classDef k fil\6c   :red` は `classDef k fil\6c : red` と印字します。
+CSS はエスケープの後ろの空白 1 つをエスケープの一部として読むので、
+それは `:` の前の隙間ではなく、これを除いた `classDef` は、
+11.7.0 が画素の同じ別の SVG に描きます（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
+
+[fixture: whitespace-between-tokens/class-def-colon-hex-escape-space-kept]
+[fixture: whitespace-between-tokens/style-colon-hex-escape-space-kept]
 
 ここでは、スタイルの末尾のバックスラッシュの後の空白は読まれません。
 `style S1 stroke-width:3px\ ,stroke:#0f0` は、
@@ -2492,9 +2507,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 - 値のテキスト。
   説明（別名の定義の 2 つ目の説明では、
   テキストの前のスペースとタブを除きます）、ラベル、ノート、`as` の後の id、
-  擬似状態の名前、
-  スタイル（バックスラッシュでエスケープされていない最初の `:` と `,`
-  の前後の空白と、文字列、コメント、`url(` の外で、
+  擬似状態の名前、スタイル（キーのコロンと `,` の前後の空白と、文字列、
+  コメント、`url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
   `class` 文の CSS クラス、`accTitle` のテキスト。
 

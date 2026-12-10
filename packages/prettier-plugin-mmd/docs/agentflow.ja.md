@@ -724,8 +724,8 @@ classDefのエスケープしたコンマ、順序と反復を保ちます。
 同じ性質を指定する 2 つのスタイルを入れ替えると、
 対象にするどの版でも図が変わります。
 最初のstyleの空白は、flowchart と同じには揃えません。
-各スタイルの、バックスラッシュでエスケープされていない最初の `:` の前に、
-空白を置かず、値が空でなければ、後ろに空白を 1 つ置きます。
+各スタイルの、キーのコロンの前に、空白を置かず、値が空でなければ、
+後ろに空白を 1 つ置きます。
 コロンはスタイルに値を与えるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 前を詰めて後ろに空白 1 つを置きます。
@@ -742,14 +742,17 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [fixture: single-space-gaps/same-property-link-style-list]
 [fixture: single-space-gaps/same-property-link-style-default-list]
 
-スタイルのキーのコロンは、
-バックスラッシュでエスケープされていない最初の `:` です。
-CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まないからです。
+スタイルのキーのコロンは、バックスラッシュがエスケープせず、
+コメントにも含まれない最初の `:` です。
+CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読まず、
+コメントの文字は宣言の一部ではないからです。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
-`classDef c fill\:red:blue` は、`classDef c fill\:red: blue` になります。
+`classDef c fill\:red:blue` は、`classDef c fill\:red: blue` に、
+`classDef k /*a:b*/fill:red` は、`classDef k /*a:b*/fill: red` になります。
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept]
+[fixture: single-space-gaps/class-def-colon-in-comment-kept]
 
 スタイルの語と語の間の空白とタブの連続は、空白 1 つで印字し、
 語と語の間に空白があるかどうかは、書かれたまま残します。
@@ -829,10 +832,13 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 [fixture: single-space-gaps/style-backslash-space-dropped]
 
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
-`linkStyle` のスタイルのうち、名前が `stroke` で終わり、
-値が空白とタブだけのものは、書かれたまま残します。
+`linkStyle` のスタイルのうち、`stroke:` と、空白かタブ 1 つ以上で終わるものは、
+スタイルの中で `stroke:` がどこにあっても（`x\:stroke: ` と `x: stroke: ` も）、
+書かれたまま残します。
 
 [fixture: single-space-gaps/link-style-blank-stroke-value-kept]
+[fixture: single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept]
+[fixture: single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
 
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
 バックスラッシュで終わる `linkStyle` のスタイルは、
@@ -852,6 +858,14 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 [fixture: single-space-gaps/style-backslash-before-comma]
 [fixture: single-space-gaps/style-colon-escaped-space-kept]
 [fixture: single-space-gaps/style-colon-escaped-space-run-dropped]
+
+同じく、16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
+その後ろの空白は、
+[flowchart](./flowchart.ja.md#トークンの間の空白)と同じく除きます。
+`classDef k fil\6c   :red` は `classDef k fil\6c : red` と印字します。
+
+[fixture: single-space-gaps/class-def-colon-hex-escape-space-kept]
+[fixture: single-space-gaps/style-colon-hex-escape-space-kept]
 
 最後のスタイルの終わりより前にディレクティブやコメントがある文、
 空白だけのスタイルがある文、スタイルに改行か U+2028・U+2029 があるか、
