@@ -655,11 +655,23 @@ Where none of these rules gives a form, a reason that the printed form reads
 better stands only where every disinterested reader, set the two forms side by
 side, picks it on the point that the reason names, and that point agrees with
 how mermaid.js reads the text. Such a reason is written in the document of the
-diagram type: it does not depend on who judges, which is why these rules are
-written down, and it changes no output. Where readers differ, or pick the other
-form, the output is not changed on the judgment of whoever is working on the
-formatter: the form is decided as AGENTS.md (item 4) says, added to these rules,
-and printed after that.
+diagram type, or here where it holds for every diagram type: it does not depend
+on who judges, which is why these rules are written down, and it changes no
+output. Where readers differ, or pick the other form, the output is not changed
+on the judgment of whoever is working on the formatter: the form is decided as
+AGENTS.md (item 4) says, added to these rules, and printed after that.
+
+One such reason holds for every diagram type. A whitespace character that is no
+space or tab (a no-break space, U+2028, U+2029, a form feed, U+3000, and the
+like) leaves no mark of its own in a text: a reader cannot tell a gap that holds
+it from a gap that holds a space, nor a line that ends with it, or that holds
+nothing else, from a line without it. So, between two units, at the start or the
+end of a line, and on a line of its own, the formatter prints a text with such a
+character as it prints the same text with a space in its place: `title\u00a0T`
+in a Venn diagram is printed `title T`, and a U+2028 after the `end` of a
+subgraph of a flowchart is left out. The exceptions are the places where the
+document of a diagram type says that the character stays, or that a line break
+takes its place.
 
 ### Forms decided under rule 4
 
