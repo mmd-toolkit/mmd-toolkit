@@ -231,9 +231,12 @@ A plain label is printed in the form that the examples use (see
 [Quotes](#quotes)). Only exterior ASCII HWS outside a bare label's contributing
 units is trimmed. Internal gaps, Unicode padding, backslashes, entities and HTML
 stay. The run in `A(unquoted  words)` stays in the printed form
-`A("unquoted  words")`. A string between `'` is printed between `"`, unless its
-text holds a `'`, a `"`, a backslash, a line break, U+2028, U+2029, a backquote,
-`&`, `#`, or `<` (see
+`A("unquoted  words")`, and so do the run in a label between quotes and the
+padding inside its quotes: every version that counts for a use case diagram
+draws a long label with them otherwise than without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
+a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string that holds a `"` stays between `'`,
 since every version of mermaid.js that counts rejects `B("a"b")` (see
@@ -244,7 +247,7 @@ usecase/lex-plain-backslash] [corpus fixture: usecase/entity-all-texts] [corpus
 fixture: usecase/html-all-texts]
 
 [fixture: labels/single-quote-sensitive-kept] [fixture:
-labels/label-quote-kinds]
+labels/label-quote-kinds] [fixture: labels/long-label-run-kept]
 
 A plain label whose text ends with a U+2028 or U+2029, and that a comment
 follows with only whitespace, line breaks, and directives between, is not put in
@@ -487,9 +490,11 @@ stereotypes/stereotype-padding] [fixture: stereotypes/declaration-suffixes]
 
 Keep the interior text as written: word gaps, nested openers, quotes,
 backslashes, punctuation and directives remain. For an actor stereotype,
-`<<service  user>>` stays, since mermaid.js gives the figure different
-accessibility attributes for `<<service user>>`. LS/PS and NBSP can be interior
-content; exterior common whitespace follows the padding rule.
+`<<service  user>>` stays, since every version that counts gives the actor a
+different `aria-label` for `<<service user>>` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+LS/PS and NBSP can be interior content; exterior common whitespace follows the
+padding rule.
 
 [fixture: stereotypes/stereotype-inner-kept] [fixture:
 stereotypes/stereotype-plain-backslash] [fixture: stereotypes/directive-padding]
@@ -548,10 +553,15 @@ inside the brackets or the parentheses are dropped, since mermaid.js trims them
 `systemBoundary S["x"]`, and `S("x" )` is printed `S("x")`. The spaces and tabs
 inside the delimiters follow
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-`f( a );` as `f(a);` and `x = [ a ];` as `x = [a];`.
+`f( a );` as `f(a);` and `x = [ a ];` as `x = [a];`. The padding inside the
+quotes of the title stays (`S[" x "]` is not changed): every version that counts
+for a use case diagram gives the boundary another accessible name without it
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: system-boundaries/boundary-title-padding-dropped] [fixture:
-system-boundaries/boundary-title-opener-touches-id]
+system-boundaries/boundary-title-opener-touches-id] [fixture:
+system-boundaries/boundary-title-quoted-padding-kept]
 
 A directive at an edge of the title touches the bracket and the title, as the
 gap has no space (`S[ %%{x}%% T ]` is printed `S[%%{x}%%"T"]`). The padding is
@@ -1158,9 +1168,12 @@ rather than rebuilding the final direction. Reuse
 [C4 accessibility lines](./c4.md#accessibility-lines): the colon touches its
 keyword and one space precedes the trimmed value. Equivalent exterior whitespace
 gets the same compact form as the sibling diagrams. Internal characters and
-whitespace, comments, directives, percent and semicolon text stay. For an
-accessibility title, `accTitle: first  last` stays, since every version that
-counts draws different title text for `accTitle: first last` (see
+whitespace, comments, directives, percent and semicolon text stay, except that a
+run of spaces and tabs in the text of an `accDescr:` line is printed as one
+space where no directive stands in the text, as the sentences below on the
+directives that end the value state. For an accessibility title,
+`accTitle: first  last` stays, since every version that counts draws different
+title text for `accTitle: first last` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The spaces at the end of each text line but the last in a multiline `accDescr`
 block stay as written. Empty and whitespace-only lines print the colon form
@@ -1176,6 +1189,7 @@ direction statement, rather than becoming accessibility value text.
 direction-and-accessibility/description-next-direction-separate] [fixture:
 direction-and-accessibility/a11y-trimmed] [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept] [fixture:
+direction-and-accessibility/accessibility-lines-runs-collapsed] [fixture:
 direction-and-accessibility/acc-descr-line-trailing-spaces-kept] [test: usecase
 accTitle runs beside U+2028, U+2029, and U+00A0]
 
