@@ -200,14 +200,14 @@ changing their syntax. Prettier prints each statement of the languages it
 formats on a line of its own (`a(); b()` in JavaScript becomes two lines), as
 [flowchart](./flowchart.md#statements-one-per-line) says, and the 14 railroad
 examples in the documentation of mermaid.js write one statement on each line (a
-rule may span lines). Rule 1 gives the `;` that ends a rule: its table has the
-row of a `;` that ends a statement, which Prettier prints without whitespace
-before it (`a ;` is printed `a;`). All four dialects require the last terminator
-too. ABNF terminators must be followed immediately by LF or EOF: `; note` is a
-comment and cannot replace a terminator. Keep such a comment and the real
-terminator on their original sides of the line break: joining the comment to the
-real terminator on one line is rejected in every version that counts. Shared
-semicolon protection takes precedence.
+rule may span lines). For spaces and tabs, rule 1 gives the gap before the `;`
+that ends a rule: its table has the row of a `;` that ends a statement, which
+Prettier prints without whitespace before it (`a ;` is printed `a;`). All four
+dialects require the last terminator too. ABNF terminators must be followed
+immediately by LF or EOF: `; note` is a comment and cannot replace a terminator.
+Keep such a comment and the real terminator on their original sides of the line
+break: joining the comment to the real terminator on one line is rejected in
+every version that counts. Shared semicolon protection takes precedence.
 
 [fixture: railroad/statements-one-per-line/abnf-terminator]
 
@@ -276,8 +276,8 @@ touching `=`, giving the same construct uneven spacing.
 
 [fixture: railroad/assignment/aligned-assignments-one-space]
 
-Rule 1 gives the spaces: Prettier prints the `=` that gives a name its value
-with one space on each side (`function f(a=1) {}` is printed
+For spaces and tabs, rule 1 gives the spaces: Prettier prints the `=` that gives
+a name its value with one space on each side (`function f(a=1) {}` is printed
 `function f(a = 1) {}`), and another mark between two things, as the `<-` of
 PEG, in the same way. IR and ABNF keep `=`, EBNF prints `::=` as `=`, and PEG
 keeps `<-`. The examples in the documentation of mermaid.js write `=` 35 times
@@ -345,12 +345,13 @@ railroad-peg-beta
 ### Choices
 
 EBNF bars use `a | b`; ABNF and PEG slashes use `a / b`. One ordinary space on
-each side under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
-Prettier prints an operator between two things: `a|b;` as `a | b;` and `a/b;` as
-`a / b;`. Keep their order and hierarchy; IR choice calls follow Calls. Swapping
-two EBNF choice alternatives, two ABNF choice alternatives, two PEG choice
-alternatives, or two arguments of an IR `choice` call changes the drawing in
-every version that counts.
+each side for spaces and tabs under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
+an operator between two things: `a|b;` as `a | b;` and `a/b;` as `a / b;`. Keep
+their order and hierarchy; IR choice calls follow Calls. Swapping two EBNF
+choice alternatives, two ABNF choice alternatives, two PEG choice alternatives,
+or two arguments of an IR `choice` call changes the drawing in every version
+that counts.
 
 [fixture: railroad/choices/abnf-slashes]
 
@@ -414,9 +415,10 @@ railroad-ebnf-beta
 
 Separate adjacent ABNF or PEG sequence members with one ordinary space,
 including strings and groups that originally touched.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this space:
-Prettier prints values that follow one another one space apart, also where they
-touch (`content:"a""b"` in CSS is printed `content: "a" "b";`). Add no comma.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this space for
+spaces and tabs: Prettier prints values that follow one another one space apart,
+also where they touch (`content:"a""b"` in CSS is printed `content: "a" "b";`).
+Add no comma.
 
 [fixture: railroad/sequences/abnf-members]
 
@@ -598,11 +600,11 @@ railroad-abnf-beta
 IR prints its eight constructors as `name(...)`: sequence, choice, optional,
 oneOrMore, zeroOrMore, terminal, nonterminal and special. Ordinary gaps before
 `(` and at the inner edges are empty; argument commas have no space before and
-one after on a line. Rule 1 gives these gaps: Prettier prints a call without
-whitespace before its `(` (`f (a)` is printed `f(a);`) and inside its
-parentheses (`f( a )` is printed `f(a);`), and a comma with none before it and
-one space after it (`f(a,b)` is printed `f(a, b);`). mermaid.js rejects a space
-before the `(` of a call in a C4 diagram (see
+one after on a line. Rule 1 gives these gaps for spaces and tabs: Prettier
+prints a call without whitespace before its `(` (`f (a)` is printed `f(a);`) and
+inside its parentheses (`f( a )` is printed `f(a);`), and a comma with none
+before it and one space after it (`f(a,b)` is printed `f(a, b);`). mermaid.js
+rejects a space before the `(` of a call in a C4 diagram (see
 [Rejected inputs](./c4.md#rejected-inputs)). Call layout follows
 [Long lines](#long-lines). Retain empty quoted arguments, nested calls and
 singleton sequence/choice calls. Trailing commas are not added because every
@@ -843,12 +845,12 @@ layout. EBNF, ABNF and PEG keep an authored line break after the assignment of
 an outermost choice and before its `|` or `/` separators. The continuation uses
 one extra level. The separator stays with the following alternative: a plain
 line break after it still joins. Other expression padding remains compact, and
-single-line rules gain no new breaks. Rule 1 gives the compact padding: Prettier
-prints no whitespace inside parentheses, brackets, and braces that hold values
-alone (`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is printed `x = [1, 2];`),
-and a comma with none before it and one space after it. The braces of an EBNF
-`{expr}` hold terms alone, with no name given a value, as the array of
-`[ 1, 2 ]` does. `printWidth` controls no diagram line breaks.
+single-line rules gain no new breaks. Rule 1 gives the compact padding for
+spaces and tabs: Prettier prints no whitespace inside parentheses, brackets, and
+braces that hold values alone (`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is
+printed `x = [1, 2];`), and a comma with none before it and one space after it.
+The braces of an EBNF `{expr}` hold terms alone, with no name given a value, as
+the array of `[ 1, 2 ]` does. `printWidth` controls no diagram line breaks.
 
 [fixture: railroad/long-lines/ebnf-written-alternatives] [fixture:
 railroad/long-lines/abnf-written-alternatives] [fixture:
@@ -1081,13 +1083,14 @@ last";
 Use the shared common-line layout: trim ordinary exterior whitespace around a
 nonempty value and print `title value`; null or whitespace-only values print
 bare `title`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space between `title` and a nonempty value, as Prettier prints `return  x`
-as `return x;`, and drops the spaces and tabs at the end of the line, so an
-empty value prints bare `title`. Keep quote-looking content and escape spelling,
-and print a run of spaces and tabs inside the value as one space. Do not read a
-value from the next physical line: `title`, a line break, and `r=terminal("x");`
-joined as `title r=terminal("x");` make the rule `r` the text of the title: the
-Db of the pinned version and the figure of every version that counts change (see
+one space between `title` and a nonempty value for spaces and tabs, as Prettier
+prints `return  x` as `return x;`, and drops the spaces and tabs at the end of
+the line, so an empty value prints bare `title`. Keep quote-looking content and
+escape spelling, and print a run of spaces and tabs inside the value as one
+space. Do not read a value from the next physical line: `title`, a line break,
+and `r=terminal("x");` joined as `title r=terminal("x");` make the rule `r` the
+text of the title: the Db of the pinned version and the figure of every version
+that counts change (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A bare title prefix followed by a rule becomes two statements, keeping the rule
 out of the title. The two stand on lines of their own as every statement does
@@ -1308,10 +1311,11 @@ Description blocks on one line follow
 In a block that keeps its braces, put one space between `accDescr` and `{` and
 join a plain keyword-to-opener gap. Whitespace-only interiors become `{}`
 because no content needs surrounding padding, as rule 1 prints braces that hold
-nothing (`x = { }` is printed `x = {};`). The one space between the keyword and
-the brace and the joined plain gap are the form that
-[pie](./pie.md#description-blocks), [info](./info.md#description-blocks), and
-[radar](./radar.md#description-blocks) print, which
+nothing (`x = { }` is printed `x = {};`), for an interior of spaces and tabs.
+The one space between the keyword and the brace and the joined plain gap are the
+form that [pie](./pie.md#description-blocks),
+[info](./info.md#description-blocks), and [radar](./radar.md#description-blocks)
+print, which
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives.
 
 [fixture: railroad/description-blocks/abnf-edges] [fixture:
@@ -1468,11 +1472,11 @@ Every dialect has `%%`; IR also has `/* */`, EBNF `/* */` and `(* *)`, ABNF `;`
 line comments, and PEG `#` line comments. Bare ABNF `;` is punctuation; `//` is
 not a native comment. Text owned by a value stays in that value. These choices
 preserve ownership and prevent a line comment from taking code.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. The text of a comment is kept as written, with
-the whitespace at its end: mermaid.js does not read it. The first column reads
-better than the written indentation, for the reasons that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. The text of a comment is kept
+as written, with the whitespace at its end: mermaid.js does not read it. The
+first column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1497,14 +1501,14 @@ both instead of joining all three into `terminal/* call */(`. Comments before an
 argument use that argument's ordinary separator before them and one space after
 them. Comments before a comma or closer use one space before them and none after
 them; the closing parenthesis stands on its own line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing beside existing
-line breaks without moving punctuation across comments. Preserve each comment
-run's contents, internal contacts, continuation columns and trailing whitespace,
-including with tabs or zero-width indentation. A standalone comment line inside
-an argument list stands at the level of the arguments around it, as a comment
-line stands at the level of the statements around it in
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing
+beside existing line breaks without moving punctuation across comments. Preserve
+each comment run's contents, internal contacts, continuation columns and
+trailing whitespace, including with tabs or zero-width indentation. A standalone
+comment line inside an argument list stands at the level of the arguments around
+it, as a comment line stands at the level of the statements around it in
 [flowchart](./flowchart.md#comments), [sequence](./sequence.md#comments), and
 [state](./state.md#comments), and a run of empty lines becomes one, as in
 [radar](./radar.md#blank-lines) and [info](./info.md#blank-lines).
@@ -1649,10 +1653,10 @@ the comment lines on lines of their own, and the `;` keeps the spaces and tabs
 written after it: `;`, a space, U+2028, `%% c`, an empty line, and a rule are
 printed with `; ` and `%% c` on two lines. The space after the `;` stays,
 although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would drop
-it as the whitespace at the end of a line, as Prettier prints `a = 1; ` as
-`a = 1;`: without it the `;` is a bare `;`, as said below. Where no whitespace
-stood between the `;` and the character, one space stands after the `;`, the one
-space of a separated gap above. A bare `;` is punctuation, and every version of
+it as a space at the end of a line, as Prettier prints `a = 1; ` as `a = 1;`:
+without it the `;` is a bare `;`, as said below. Where no whitespace stood
+between the `;` and the character, one space stands after the `;`, the one space
+of a separated gap above. A bare `;` is punctuation, and every version of
 mermaid.js that counts rejects it where a comment is meant, so a `;` printed
 without that whitespace would give a text that the second formatting cannot
 read. Where the text of the comment holds more than the `;`, as in `; %%{x}%%`,
@@ -2910,11 +2914,11 @@ removes blank lines at the edges of a block and of the text. Empty ordinary
 whitespace-only lines and remove harmless ASCII padding at headers or completed
 structures. Prettier prints blank lines empty and removes spaces and tabs at the
 end of a line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-prints ordinary whitespace-only lines empty and removes harmless ASCII padding
-after headers and completed structures. Values, comment tails, directive/hidden
-contents, necessary closer padding, prefixes and protected segments retain their
-own rules. ABNF space after an apparent terminator is not assumed harmless: its
-AST can instead contain a comment.
+prints ordinary lines of spaces and tabs only empty and removes harmless ASCII
+padding after headers and completed structures. Values, comment tails,
+directive/hidden contents, necessary closer padding, prefixes and protected
+segments retain their own rules. ABNF space after an apparent terminator is not
+assumed harmless: its AST can instead contain a comment.
 
 [fixture: railroad/blank-lines/abnf-collapse]
 
@@ -3094,8 +3098,8 @@ drawing in every version that counts. Shared common-value edges still trim
 Notation whitespace. This follows native lexical ownership rather than
 converting Unicode separators into structural newlines. For a nonempty one-line
 accessibility value, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space after the key colon, and removes the spaces and tabs at the end
-of the line, so the value loses its trailing padding.
+gives one space for spaces and tabs after the key colon, and removes the spaces
+and tabs at the end of the line, so the value loses its trailing padding.
 
 [corpus fixture: railroad/ebnf-line-string-values] [corpus fixture:
 railroad/ir-space-string-values]
