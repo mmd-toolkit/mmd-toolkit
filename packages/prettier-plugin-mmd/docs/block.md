@@ -787,18 +787,25 @@ styles/style-colon-escaped-space-kept] [fixture:
 styles/style-colon-escaped-space-run-dropped]
 
 A `style` whose last style ends with a backslash keeps whether whitespace stands
-after it, a run of whitespace becoming its first character, also at the end of
-the statement, since the shapes of a block arrow and of a group put the styles
-into their `style` attribute joined with `;` as they are, and the backslash
-would escape the `;` (see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
+before a `,` after it, a run of whitespace becoming its first character, since
+the shapes of a block arrow and of a group put the styles into their `style`
+attribute joined with `;` as they are, and the backslash would escape the `;`:
+on a block arrow and on a group every version that counts draws another figure
+for `style A stroke-width:3px\,stroke:#0f0` than for
+`style A stroke-width:3px\ ,stroke:#0f0`, and on any other node some of the
+versions that count do (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 `style A stroke-width:3px\ ,stroke:#0f0` is printed
 `style A stroke-width: 3px\ , stroke: #0f0`. The first character of the run is
-the one that the backslash escapes, and the rest stands before a `,` or at the
-end of the statement, where no whitespace is printed (rule 1, and the end of a
-statement as below).
+the one that the backslash escapes, and the rest stands before the `,`, where no
+whitespace is printed
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). At the end of the
+statement, the whitespace after a backslash stays as written.
 
 [fixture: styles/style-backslash-space-kept] [fixture:
+styles/style-backslash-space-plain-node-kept] [fixture:
 styles/style-backslash-at-end-kept]
 
 A `classDef` takes the whitespace away first, and is printed in the one form.
