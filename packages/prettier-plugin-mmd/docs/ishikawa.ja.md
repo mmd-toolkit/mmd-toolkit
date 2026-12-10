@@ -55,13 +55,15 @@ Prettier は行末の空白とタブを除きます。
 間にあるのが指令だけの場合も同じで、
 指令は見出しを読む前に取り除かれます（`ishikawa-beta-beta` は、
 見出し `ishikawa-beta` と根 `-beta` です）。
-その `-beta` の根を短い見出しに直接つなぐと、
-対象にするどの版でも図が変わるためです。
+その `-beta` の根を短い見出しに直接つなぐと、図が変わるためです。
 ノードの字下げを書かれたままにするか、ディレクティブが根に接するか、
 閉じていないディレクティブが次の行をつなぐことで、根が見出しの行に残る場合は、
 見出しも書かれたままにします。
 根の `-beta` が接したまま見出しを短くすると、
 対象にするどの版でも図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `-betax` や `-x` のような根は、この語ではないので、見出しを短くします。
 
 [fixture: ishikawa/header/header-beta-then-beta-root]
@@ -199,7 +201,7 @@ Ishikawa の見出しは、
 根に含まれる文らしいテキストは分割しません。
 mermaid.js では、根の中のセミコロンは節点を分けないので、
 文らしいテキストをそこで分割せず、ひと続きに保ちます。
-分割すると、対象にするどの版でも図が変わるためです。
+分割すると、図が変わるためです。
 これは、書かれた字下げが入れ子だけで木を示すときです（[字下げ](#indentation)）。
 見出しと根の間の空白より深くない原因があるときは、根は見出しの行に残り、
 原因は書かれた字下げを残します。
@@ -420,8 +422,7 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 詳しくは
 [ヘッダーより前のコメント行と指令の行](./compatibility.ja.md#ヘッダーより前のコメント行と指令の行)
 を参照してください。
-同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、
-対象にするどの版でも図が変わります。
+同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、図が変わります。
 
 [fixture: ishikawa/standalone-directives/directives-align]
 
@@ -436,7 +437,9 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 見出しに接するディレクティブは、同じ行の根があってもなくても、
 接したままにします。
 対象にするどの版でも、
-見出しの後に空白とディレクティブを置く形を拒否するためです。
+見出しの後に空白とディレクティブを置く形を拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 一方、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 末尾のディレクティブの前に空白 1 つを与えます。
 Prettier は `x = 1;/*c*/` を `x = 1; /*c*/` と印字します。
@@ -863,11 +866,10 @@ title、アクセシビリティ、style、装飾、データらしい形も同�
 [fixture: ishikawa/node-text/values-html-entities]
 
 他の文法のトークン間隔や値変換は適用しません。
-ラベルを値として再構築すると、対象にするどの版でも図が変わるため、
-再構築しません。
+ラベルを値として再構築すると、図が変わるため、再構築しません。
 mermaid.js は、句読点、引用符、数に見える綴りを、節点のテキストとして読みます。
 記した空白とタブの変更を除き、他の文法のトークン間隔や値変換を適用すると、
-対象にするどの版でも図が変わります。
+図が変わります。
 
 [corpus fixture: ishikawa/lex-text-punctuation]
 
@@ -916,7 +918,7 @@ ishikawa
 ### Line rule and kept lines
 
 セミコロンはすべて残します。
-根の `R;A` からセミコロンを落とすと、対象にするどの版でも図が変わります。
+根の `R;A` からセミコロンを落とすと、図が変わります。
 共有の厳密な綴りの `style`、続く `classDef` が無視するものも残します。
 
 [fixture: ishikawa/line-rule-and-kept-lines/semicolon-plain]
@@ -940,7 +942,7 @@ ishikawa
 
 コロンとハッシュ記号の隙間、不一致、実体参照、Unicode の区間境界、
 閉じていないディレクティブを止めるセミコロンの違いも保ちます。
-コロンとハッシュ記号の隙間を除くと、対象にするどの版でも図が変わるためです。
+コロンとハッシュ記号の隙間を除くと、図が変わるためです。
 
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-colon-unsafe]
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-spaced-hash]
@@ -964,7 +966,7 @@ ishikawa
 ### Physical lines
 
 `printWidth` に合わせて節点を折り返したり結合したりしません。
-節点のテキストの空白の所で折り返すと、対象にするどの版でも図が変わるためです。
+節点のテキストの空白の所で折り返すと、図が変わるためです。
 
 [fixture: ishikawa/physical-lines/long-no-wrap]
 [fixture: ishikawa/physical-lines/long-wrap-unsafe]
@@ -1005,7 +1007,7 @@ ishikawa
 見出しは書かれた大文字小文字によらず `ishikawa`
 と印字します（[ヘッダー](#header) を参照）。
 兄弟の順序と繰返しは、ソート、重複除去、同じラベルのまとめを行うと、
-対象にするどの版でも図が変わるため、書かれたまま保ちます。
+図が変わるため、書かれたまま保ちます。
 
 [fixture: ishikawa/case-and-order/case-order-kept]
 [fixture: ishikawa/case-and-order/deduplicate-unsafe]

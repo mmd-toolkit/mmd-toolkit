@@ -60,8 +60,9 @@ Contents:
   `<desc>` differs, but the description that Chromium computes is `x y` in both
   forms in every diagram type and version, so these reasons were taken out. A
   no-break space or a U+3000 there does change the computed description, and a
-  run inside an `accTitle` changes the text that the tooltip shows in gantt,
-  journey, quadrant, sequence and use case, and in 10.9.8 in pie and gitGraph.
+  run inside an `accTitle` changes the text that the tooltip shows in the types
+  that the bullet on the `accTitle` in compatibility.md lists, and in 10.9.8 in
+  pie and gitGraph.
 - "Every version that counts" for an info hidden YAML closer that 10.9.8 does
   not read, and the same for a timeline header form that 10.9.8 rejects. A
   version that rejects the written form, or both forms, does not need the kept
@@ -160,6 +161,11 @@ Contents:
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form
   is the whole form that the rules print.
+- The cell "The rules would print" of the table of kept forms, written as the
+  written form with its case changed (`STYLE A fill:#f00;` against
+  `style A fill:#f00;`, ER and requirement) where the formatter prints
+  `style A fill: #f00`: the form of rules 1 to 3 is the whole print, and the
+  rule cell names every rule that gives a part of it.
 - "A text that the tree holds whole" given as the reason of a pie form, of the
   whitespace inside the quotes of a floating note of a state diagram, and of the
   whitespace at the end of a line of a flowchart data block. A pie label keeps
@@ -318,6 +324,36 @@ Contents:
   single-quoted, and a block scalar too, which have none, and each of those
   scalars is a string. The sentence says what the formatter reads and the
   declarations that it keeps though the figure is the same.
+- A sentence that keeps the reason of a row of the table of kept forms after the
+  row is gone: "removing the last `;` from `style A fill:#f00;;` changes the
+  drawing in every version that counts", where the row compared the written text
+  with a form that no rule prints (`fill:#f00;`, which every version that draws
+  both draws differently), while the form that the rules print (`fill: #f00;`)
+  is drawn the same as the written text.
+- A sentence about the rows of the table that says "where the rule column of the
+  row says none", written after the last row with that value was taken out.
+- A paragraph that gives "changes the SVG" as the reason to keep the whitespace
+  before an empty description block in a subgraph header
+  (`subgraph "S"accDescr {} accDescr {}`), where the two forms differ only in
+  the id of a subgraph that no statement names. A `click S` after it shows a
+  difference (the cluster is clickable only in the form without the whitespace),
+  except with the header `flowchart-elk` of 10.9.8, where only the id of a node
+  differs.
+- A paragraph that gives "changes the SVG" as the reason to keep the blocks of a
+  subgraph header on its line, limited to "where whitespace follows a block",
+  where the id is generated also with whitespace before the first block
+  (`subgraph "S" accDescr {}`), and which holds for every block, where
+  `subgraph "T"accDescr {}` (no whitespace, nothing after it) draws the same SVG
+  on a line of its own in every version that counts.
+- A row of the table of kept forms whose form cell has another whitespace run
+  than its fixture: `: A` with one space after the colon, and ` }` with one
+  space before the closing brace, in eventmodeling rows, and
+  `service a %%{!x}%%` with one space before the directive in an architecture
+  row, where the fixtures have two.
+- A Japanese sentence that says 「別のクラスの規則」 for "another rule of the
+  class", and a Japanese paragraph that holds the first of the three cases of
+  its English paragraph (a comment after `%%{}%%`) and not the other two (the
+  `%%{` not closed, and the text ending right after it with no line feed).
 
 ## 3. How a sentence is backed
 
@@ -328,6 +364,13 @@ Contents:
   Wardley map, the `set` statement of a Venn diagram, and a requirement class
   list with spaces. Each item of such a list has a fixture that shows the run
   collapsed in that kind of text.
+- A list of the types that draw the runs of an `accTitle` in the `title`
+  element, made without drawing the types that share a document with another
+  (swimlane shares the printer and the document of flowchart): swimlane draws
+  them in 11.16.1, 11.17.2, 12.0.0, and 12.3.0 and was missing from the list. A
+  list of the types that do something is made by drawing each type of the list
+  of diagram types, and a type that rejects the line or reads it as a node
+  (block, ishikawa, kanban, mindmap, sankey, venn) is not on it.
 - A fix that took only the inputs that a review named, without the comment line,
   the line of a directive alone, the empty line, and the `;` cases.
 - A table of inputs built as a product of kinds and strings.
@@ -421,6 +464,15 @@ Contents:
   joined them, formatting printed them on lines of their own, the condition
   answered otherwise for the printed text, and the second formatting collapsed
   the runs that the first kept (flowchart `style A fill:red;B["x\\y"]`).
+- A drawing pair whose other form is not the form that rule 1 prints:
+  `A@{%%{init: {}}%%x:1}` against `A@{%%{init: {}}%%x: 1}` in agentflow.
+  Prettier's YAML formatter prints the flow mapping `{x:1}` as `{ x:1 }`, with
+  the colon touching, so `x: 1` changes the characters of the key and is no form
+  that a rule prints. The pair is drawn the same, since `x` is no key of a
+  vertex, and shows nothing about the printed form.
+- A form kept as written where the only comparison is the Db of a key that
+  nothing draws, against a form that no rule prints: the Db alone is no reason,
+  and the sentence is left with neither a reason nor a record.
 - A drawing tool that passed one options object to `initialize()` again: 10.9.8
   had written `themeVariables` into it, so theme directives and the theme of the
   frontmatter had no effect, and texts that set different themes were reported
@@ -502,6 +554,22 @@ Contents:
   10.9.8 accepts a `classDef` with one style and draws it the same, and rejects
   one with two or more. A sentence about the rejection of a version is run with
   one form of each size that the grammar distinguishes.
+- A fixture cited by a row of the table of kept forms that cannot show the
+  difference the row states. A requirement relationship between names that no
+  `requirement` or `element` defines is rejected by every version, the written
+  text and the joined text alike, so nothing is drawn. A flowchart, swimlane, or
+  agentflow `classDef c fill:a\ ,stroke:b` with no node that uses the class
+  draws the same SVG in both forms. A flowchart `subgraph "U"accDescr {} ;` with
+  nothing that names `U` differs only in a generated id, and a `click U` after
+  it shows the difference.
+- A test cited by a row for a form that its input does not hold: `class-A a` (an
+  entity name) cited for a `class` statement and a `direction` line, and
+  `timeline lR` cited for `timeline td` and `timeline TD title T`.
+- A claim about a character before a direction line of an ER diagram drawn from
+  the compared text only: the formatter drops a no-break space, a U+3000, and a
+  vertical tab there and keeps the line joined, and the line drawn from that
+  print is the same as the written line in every version that counts; a test
+  that expected the character kept failed.
 - A row of the records of drawings with the result "drawn the same" where the
   SVG differs in something that the preface of the table does not leave out: the
   `id` of a kanban column and of a kanban card, which the text of the label
@@ -538,6 +606,45 @@ Contents:
   and 12.3.0 accept both cases and draw them with another SVG. Where a form is
   ruled out from the rejection of one text, the neighbours of that text, a space
   before the `;` among them, are drawn too.
+- A sentence that says splitting a statement "is rejected by some of the
+  versions that count" for an ER `class` statement and a direction line
+  together, where the row says that 11.7.0 rejects the `class` line and draws
+  the direction line differently; and a sentence that says that moving the empty
+  description blocks of a subgraph header to a line of their own "changes the
+  SVG or is rejected in every version that counts", where the row compares the
+  blocks on a line of their own without the `;`, whose SVG differs in every
+  version that counts with a `click U` after the subgraph and which no version
+  rejects, while the sentence was about the blocks moved with their `;`, a form
+  that 10.9.8 stops on when it draws it.
+- Two rows of the table of kept forms that cite the same two fixtures, where
+  each fixture shows the difference of one row only: the requirement rows for a
+  line with a kept `;` and for a statement over lines cite
+  `semicolon-line-kept`, which holds no statement over lines, and
+  `relationship-last-line-semicolon-kept`, whose own-lines form (the statement
+  after the relationship on a line of its own, the relationship still over two
+  lines) draws the same SVG.
+- A row of the table of kept forms whose fixture draws the same SVG in both
+  forms: the ER rows for `STYLE A fill:#f00;` and `CLASSDEF c fill:#f00;` cited
+  a fixture whose last statement `STYLE A fill:red` sets the same property again
+  and whose class `c` no node used; the Venn row for `STYLE A color:"#f00;"`
+  cited a fixture with `color:"#a;b"`, an invalid color in both cases. Each
+  fixture of a row is drawn in both forms in every version and layout that the
+  row names.
+- A fixture cited by rows of the table of kept forms whose statements set the
+  same node, so that replacing one statement by its form changes nothing that is
+  drawn: the ER fixture gave the node `A` the class `c` and a later
+  `STYLE A …,fill:#f00;`, and the requirement fixture gave `A` the class `c`
+  with the same fill as `STYLE A fill:#f00 ;`. The statement of each row sets a
+  node of its own.
+- A paragraph that states what every version that counts draws for a `click S`
+  after a subgraph header (the cluster is clickable only in the form without the
+  whitespace, in each layout, and with the header `flowchart-elk` of 10.9.8 only
+  the id differs) with no row of the table of records, where the section that it
+  cites describes layouts only.
+- `[test: …]` citations in a Japanese document only, for tests that do not exist
+  (U+00A0 and U+3000 in place of the separator for a line that starts with
+  U+2028 and direction); `docs.test.ts` reads the test citations of the English
+  documents only.
 
 ## 4. Reviewing a change of these documents
 

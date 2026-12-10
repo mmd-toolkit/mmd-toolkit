@@ -1,13 +1,15 @@
 import type { Range } from "@mmd-toolkit/ast"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab, textRead } from "./source.ts"
+import { isSpaceOrTab } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 
 /**
- * The printing of the texts of a mindmap or a kanban board without the spaces
- * and tabs at their ends: the text of a node, the text of its shape, its icon,
- * and its class (docs/compatibility.md, Mindmap texts that are drawn the
- * same).
+ * The printing of the texts of a mindmap or a kanban board where the spaces and
+ * tabs at their ends are no part of what is drawn: the whitespace before and
+ * after a shape, an icon, a class, and a shape text of nothing but whitespace
+ * (docs/compatibility.md, Mindmap texts that are drawn the same). The padding
+ * of a shape text and the whitespace at the end of a node text are drawn, so
+ * they stay as written.
  */
 
 /** The shape of a node, with the part that carries its text. */
@@ -103,16 +105,13 @@ export function printPaddedLiteral(
 }
 
 /**
- * The shape with the spaces and tabs at the ends of its text left out. A string
- * and a markdown string keep theirs, and so does a text that would start with a
- * quote once its padding is gone: `a[ "x" ]` has the text `"x"` with its
- * quotes, and `a["x"]` is a string. A text of nothing but spaces and tabs is
- * printed as one space.
+ * The shape with its text as written, except that a string whose quotes the
+ * printer takes off is printed as the text, and a text of nothing but spaces
+ * and tabs is printed as one space: the padding of a text is drawn once the
+ * text reaches its maximum width (docs/compatibility.md, Mindmap texts that are
+ * drawn the same).
  */
-export function printShapeWithoutPadding(
-  source: Source,
-  shape: PaddedShape,
-): string {
+export function printShapeText(source: Source, shape: PaddedShape): string {
   const { label } = shape
   // A string whose quotes the printer takes off is printed as the text.
   const respelling = findRespellings(source).get(label.range[0])
@@ -120,24 +119,9 @@ export function printShapeWithoutPadding(
     respelling?.end === label.range[1]
       ? respelling.text
       : source.text.slice(...label.range)
-  const trimmed = trimBlanks(text)
-  // The text as mermaid.js reads it, without the `;` that the line rule
-  // ignores and the directives: `[ ;"x" ]` has the text `"x"`.
-  const read = trimBlanks(
-    respelling?.end === label.range[1]
-      ? text
-      : textRead(source, ...label.range),
-  )
-  const keepsPadding = label.kind !== "text" || read.startsWith('"')
   return (
     source.text.slice(shape.range[0], label.range[0]) +
-    (read === "" && label.kind === "text"
-      ? trimmed === ""
-        ? " "
-        : text
-      : keepsPadding
-        ? text
-        : trimmed) +
+    (label.kind === "text" && trimBlanks(text) === "" ? " " : text) +
     source.text.slice(label.range[1], shape.range[1])
   )
 }
