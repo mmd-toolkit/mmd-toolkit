@@ -122,6 +122,16 @@ Contents:
   otherwise.
 - A restored-Db helper taken as proof that two forms draw the same; it follows
   the printer, not the drawing.
+- A reason for `classDef treemapNode fill: red`, U+2028, and `%% c`, taken from
+  the drawings of `classDef cc fill: red`: each text of a place is compared with
+  both forms, and with the class `treemapNode` the space form draws the same in
+  every version that counts, so that text has no reason.
+- A timeline `title T`, U+2028, and a comment given no reason because the
+  difference shows only for a title longer than the figure, as one of 109
+  characters is. The formatter does not know the width, so the reason holds for
+  the whole place. So does a form feed at the end of a title or an event
+  described as drawn the same, where a title of 109 characters or a word of
+  twenty `W` draws differently.
 
 ## 2. What a sentence states
 
@@ -198,6 +208,15 @@ Contents:
   class", and a Japanese paragraph that holds the first of the three cases of
   its English paragraph (a comment after `%%{}%%`) and not the other two (the
   `%%{` not closed, and the text ending right after it with no line feed).
+- "Apart from X and Y, the boundary stays, since …", where the boundary also
+  stays in X and Y and only its reason is missing there: the sentence says that
+  the boundary stays in each of them and names the cases that the reason does
+  not cover.
+- A reason that moving a comment inside a line changes whether the text is
+  accepted, given with an example that moves no comment (a space or a line break
+  in place of the U+2028 is rejected). The place of the comment is a rule 1
+  form, and the U+2028 stays because every version that counts rejects both
+  other forms.
 
 ## 3. How a sentence is backed
 
@@ -393,6 +412,20 @@ Contents:
   (U+00A0 and U+3000 in place of the separator for a line that starts with
   U+2028 and direction); `docs.test.ts` reads the test citations of the English
   documents only.
+- A row of the space form of a class `style` with four versions where all five
+  draw different SVG, and a flowchart row without 10.9.8 where its SVG differs
+  too.
+- "Is drawn with the same pixels as without it, and it stays as written" with no
+  link to a row of the table of records.
+- A section that names where a line stays as written after a U+2028 or U+2029
+  and leaves out places that the formatter keeps: a user journey, sequence, and
+  C4 `title`, `dateFormat` of a Gantt chart, and `x-axis` of a quadrant chart,
+  which a line break draws the same; the `title` of a Venn diagram,
+  `axisFormat`, `todayMarker`, and the names of sections of a Gantt chart, a
+  user journey, and a timeline, `accDescription` of a C4 diagram, and the
+  `classDef` and `linkStyle` of a flowchart and a class diagram, which it draws
+  differently. Every place where the formatter keeps the line is run for U+2028
+  and U+2029 with both forms.
 
 ## 4. Reviewing a change of these documents
 
