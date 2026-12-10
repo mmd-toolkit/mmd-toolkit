@@ -9255,6 +9255,11 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "timeline\n  WWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
   ],
   [
+    "a timeline event with a word of twenty `W` that ends with U+2028 before a comment line at the end of the text",
+    "timeline\n2020 : WWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
+    "timeline\n  2020 : WWWWWWWWWWWWWWWWWWWW\u2028%% c\n",
+  ],
+  [
     "an ER relationship label that ends with U+2028 before a comment line at the end of the text",
     "erDiagram\nA ||--o{ B : x\u2028%% c\n",
     "erDiagram\n  A ||--o{ B : x\u2028%% c\n",
@@ -9333,6 +9338,11 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     "a treemap classDef that ends with U+2028 before a comment line at the end of the text",
     'treemap\n"a": 1:::cc\nclassDef cc fill: red\u2028%% c\n',
     'treemap\n  "a": 1:::cc\n  classDef cc fill: red\u2028%% c\n',
+  ],
+  [
+    "a treemap classDef of the node class that ends with U+2028 before a comment line at the end of the text",
+    'treemap\n"a": 1\nclassDef treemapNode fill: red\u2028%% c\n',
+    'treemap\n  "a": 1\n  classDef treemapNode fill: red\u2028%% c\n',
   ],
   [
     "a treemap classDef that ends with U+2028 before a comment line and a directive line at the end of the text",
