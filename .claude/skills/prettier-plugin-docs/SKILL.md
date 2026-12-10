@@ -266,6 +266,23 @@ The wrong forms of this section are listed in
   `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;` of a line that holds `style` and `:#`, and the label is
   `style:#xy`.
+- A sentence about text that CSS reads names a mark as CSS reads it: the
+  character after a backslash is part of a name or a value, and the text of a
+  comment is no declaration, so neither holds a mark; one whitespace after a
+  backslash and one to six hexadecimal digits is part of that escape, so it is
+  no gap. Wrong: "the first `:` of a style" as the colon of a key, where
+  `--c\:d:red` has an escaped colon first; the printer put a space after it
+  (`--c\: d:red`), which cuts the custom property and draws another figure.
+  Wrong: the same sentence where `/*a:b*/fill:red` has a colon in a comment
+  first. Wrong: the whitespace after `fil\6c` taken for a gap before the colon
+  and dropped, which draws another figure in 11.7.0.
+- A condition on text that mermaid.js reads names the text it reads, not the
+  parts that the formatter splits it into. Wrong: "a name that ends with
+  `stroke` and a value of spaces and tabs only" for a blank `stroke:` of a
+  `linkStyle`, where mermaid.js looks for the first `stroke:` in the joined text
+  of the styles of a link, so `x\:stroke: ` and `x: stroke: ` draw no colour of
+  the arrowheads either, though the text before the first `:` of either does not
+  end with `stroke`.
 
 ## 4. How a sentence is backed
 
