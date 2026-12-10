@@ -595,9 +595,9 @@ rejects `note x as N`, the unquoted form of `note "x" as N`.
 
 [fixture: whitespace-between-tokens/floating-note-quotes-kept]
 
-In a `classDef` or a `style` statement, each style has no whitespace before its
-first `:` and one space after it where the value is not empty. The `,` between
-styles has no whitespace before it and one space after it, as in ER and
+In a `classDef` or a `style` statement, each style has no whitespace before the
+colon of its key and one space after it where the value is not empty. The `,`
+between styles has no whitespace before it and one space after it, as in ER and
 requirement (see [Styles and classes](./er.md#styles-and-classes)):
 `classDef c fill:#f00 , color:white` is printed
 `classDef c fill: #f00, color: white`. A run of spaces and tabs between the
@@ -620,6 +620,18 @@ whitespace-between-tokens/style-url-runs-kept] [fixture:
 whitespace-between-tokens/style-comment-runs-kept] [fixture:
 whitespace-between-tokens/style-backslash-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-run-spaced]
+
+The colon of a key in a style is the first `:` that no backslash escapes and no
+comment holds: CSS reads `\:` as a character of a name, and the text of a
+comment is no part of a declaration (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+`style A --c\:d:red,fill:var(--c\:d)` is printed
+`style A --c\:d: red, fill: var(--c\:d)`, and `classDef k /*a:b*/fill:red` is
+printed `classDef k /*a:b*/fill: red`.
+
+[fixture: whitespace-between-tokens/class-def-colon-escaped-kept] [fixture:
+whitespace-between-tokens/style-colon-escaped-kept] [fixture:
+whitespace-between-tokens/class-def-colon-in-comment-kept]
 
 A run of spaces, tabs, and form feeds between the last style and a `%%` comment
 on the same line of a `classDef` is printed as one space, unless the line stays
@@ -661,6 +673,16 @@ name stays. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
 any further spaces and tabs before the key colon.
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
+
+The first whitespace after the digits of a hexadecimal escape before the `:`
+stays as well, and the whitespace after it goes: `classDef k fil\6c   :red` is
+printed `classDef k fil\6c : red`. CSS reads that whitespace as part of the
+escape, so it is no gap before the colon, and some of the versions that count
+give a `classDef` without it another SVG (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: whitespace-between-tokens/class-def-colon-hex-escape-space-kept]
+[fixture: whitespace-between-tokens/style-colon-hex-escape-space-kept]
 
 A space after a backslash that ends a style is read as nothing here:
 `style S1 stroke-width:3px\ ,stroke:#0f0` is printed
@@ -2106,9 +2128,27 @@ is a style of `a`, not a transition, and the printed text shows it.
 multi-line-statements/classdef-takes-next-line]
 
 A statement with a comment or directive keeps its line breaks, while structural
-continuations and intervening trivia stand one level deeper. Whitespace inside
-other values remains unchanged. Multiline note paragraph margins follow the
-limited [Notes](#notes) rule.
+continuations and intervening trivia stand one level deeper. The whitespace
+inside a text follows the rules of its text, here as on one line: a run of
+spaces and tabs inside the text of an `accDescr` is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and that of an `accTitle`, of a description (also one that `state "…" as`
+gives), of a transition label, and of a note stays as written. The whitespace
+inside a style on a line after the line break of a comment or a directive stays
+as written, where on one line a run between two words of a style is printed as
+one space (see [Whitespace between tokens](#whitespace-between-tokens)).
+Multiline note paragraph margins follow the limited [Notes](#notes) rule.
+
+[fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
+multi-line-statements/acctitle-text-runs-kept] [fixture:
+multi-line-statements/description-text-runs-kept] [fixture:
+multi-line-statements/transition-label-runs-kept] [fixture:
+multi-line-statements/note-text-runs-kept] [fixture:
+multi-line-statements/quoted-name-runs-kept] [fixture:
+multi-line-statements/classdef-runs-after-directive-kept] [fixture:
+multi-line-statements/classdef-runs-after-comment-line-kept] [fixture:
+multi-line-statements/style-runs-after-directive-kept] [fixture:
+multi-line-statements/style-runs-after-comment-line-kept]
 
 [fixture: notes/payment-prose]
 
@@ -2348,8 +2388,8 @@ diagram or the input would be rejected:
 
 - the text of a value: a description (excluding the spaces and tabs before the
   text of the second description of an alias definition), a label, a note, an id
-  after `as`, a pseudostate name, a style, apart from the whitespace around its
-  first `:` and its `,` and the runs between its words outside strings,
+  after `as`, a pseudostate name, a style, apart from the whitespace around the
+  colon of its key and its `,` and the runs between its words outside strings,
   comments, `url(`, and the escape after a backslash, the CSS class of a `class`
   statement, and the text of `accTitle`;
 

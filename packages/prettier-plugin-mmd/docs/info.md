@@ -183,7 +183,10 @@ value. An accessibility line gives the diagram its one accessible title or
 description, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 prints the colon, for spaces and tabs, as the colon of a key: no space before it
 and one before a nonempty value. Empty values end at the colon. This consistent
-compact form preserves interior text and touching comments. A brace after the
+compact form preserves interior text and touching comments, except that a run of
+spaces and tabs inside an `accDescr:` text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+while the runs inside an `accTitle:` text stay as written. A brace after the
 colon remains line content. Empty values never take the next physical line
 across blank/comment/directive gaps:
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -333,11 +336,18 @@ info
 
 ### Authored values
 
-Print InfoLiteral source rather than decoding or reconstructing it. Keep
-interior whitespace, case, quotes, escapes, HTML and entities, even though info
-publishes no common values. `singleQuote` does not rewrite quotes and
-`printWidth` does not wrap values. Physical multiline block content retains line
-breaks and blank lines, with body margins following
+Print InfoLiteral source rather than decoding or reconstructing it. Keep case,
+quotes, escapes, HTML and entities, and the whitespace inside a value, even
+though info publishes no common values. A run of spaces and tabs is printed as
+one space inside a `title` (see [Title](#title)) and inside an `accDescr:` text,
+also that of a block with one line of text, which is printed as an `accDescr:`
+line (see [Accessibility lines](#accessibility-lines),
+[Description blocks](#description-blocks), and
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The runs inside an `accTitle:` text, and the lines of a block with several lines
+of text, stay as written. `singleQuote` does not rewrite quotes and `printWidth`
+does not wrap values. Physical multiline block content retains line breaks and
+blank lines, with body margins following
 [Description blocks](#description-blocks).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level of
 these lines, since mermaid.js reads them without their indentation, and keeps
@@ -346,6 +356,10 @@ value. A range cut by common trivia keeps its complete source without
 duplicating that trivia.
 
 [fixture: info/authored-values/literal-quotes-escapes]
+
+[fixture: info/title/title-trim] [fixture: info/accessibility-lines/a11y-lines]
+[fixture: info/description-blocks/block-one-line-runs-collapsed] [fixture:
+info/authored-values/block-lines-runs-kept]
 
 [test: info/authored-values/literal-html-entity]
 

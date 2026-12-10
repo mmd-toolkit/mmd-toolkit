@@ -733,8 +733,8 @@ escaped classDef commas, order and repetition. Swapping two styles that set the
 same property in a `style` list, in a `classDef` list, in a numbered `linkStyle`
 list, or in a `linkStyle default` list changes the drawing. The first-style
 whitespace does not collapse as in flowchart. Each style has no whitespace
-before its first `:` and one space after it where the value is not empty. The
-colon gives a style its value, so
+before the colon of its key and one space after it where the value is not empty.
+The colon gives a style its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, for spaces
 and tabs, no space before and one after, as Prettier prints `fill :#f00` in CSS
 as `fill: #f00;`. The `,` between styles has no whitespace before it and one
@@ -748,6 +748,16 @@ single-space-gaps/same-property-style-list] [fixture:
 single-space-gaps/same-property-classdef-list] [fixture:
 single-space-gaps/same-property-link-style-list] [fixture:
 single-space-gaps/same-property-link-style-default-list]
+
+The colon of a key in a style is the first `:` that no backslash escapes and no
+comment holds: CSS reads `\:` as a character of a name, and the text of a
+comment is no part of a declaration (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+`classDef c fill\:red:blue` is printed `classDef c fill\:red: blue`, and
+`classDef k /*a:b*/fill:red` is printed `classDef k /*a:b*/fill: red`.
+
+[fixture: single-space-gaps/class-def-colon-escaped-kept] [fixture:
+single-space-gaps/class-def-colon-in-comment-kept]
 
 A run of spaces and tabs between the words of a style is printed as one space,
 and whether whitespace stands between two words stays as written: a run inside a
@@ -820,11 +830,14 @@ tabs before a comma (Prettier prints `f(a,b)` as `f(a, b);`).
 
 [fixture: single-space-gaps/style-backslash-space-dropped]
 
-A style of a `linkStyle` with a name that ends with `stroke` and a value of
-spaces and tabs only stays as written, as in
+A style of a `linkStyle` that ends with `stroke:` and at least one space or tab
+stays as written, wherever the `stroke:` stands in the style (`x\:stroke: ` and
+`x: stroke: ` hold one), as in
 [flowchart](./flowchart.md#whitespace-between-tokens).
 
-[fixture: single-space-gaps/link-style-blank-stroke-value-kept]
+[fixture: single-space-gaps/link-style-blank-stroke-value-kept] [fixture:
+single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept] [fixture:
+single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
 
 A style of a `linkStyle` that ends with a backslash keeps whether whitespace
 stands after it, a run of whitespace becoming its first character, as in
@@ -844,6 +857,14 @@ that space goes, as in [flowchart](./flowchart.md#whitespace-between-tokens).
 single-space-gaps/style-backslash-before-comma] [fixture:
 single-space-gaps/style-colon-escaped-space-kept] [fixture:
 single-space-gaps/style-colon-escaped-space-run-dropped]
+
+The first whitespace after the digits of a hexadecimal escape before the `:`
+stays as well, and the whitespace after it goes, as in
+[flowchart](./flowchart.md#whitespace-between-tokens):
+`classDef k fil\6c   :red` is printed `classDef k fil\6c : red`.
+
+[fixture: single-space-gaps/class-def-colon-hex-escape-space-kept] [fixture:
+single-space-gaps/style-colon-hex-escape-space-kept]
 
 A statement stays as written where a directive or a comment stands inside it,
 before the end of its last style, where a style is all whitespace, or where a

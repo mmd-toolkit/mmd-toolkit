@@ -1129,9 +1129,10 @@ ishikawa/lex-thin-space-positions] [corpus fixture:
 ishikawa/lex-three-per-em-positions] [corpus fixture: ishikawa/lex-vt-positions]
 [test: ishikawa: unicode-indentation]
 
-Internal literal characters, and the trailing ones that are no spaces or tabs,
-stay as written values. NEL, zero-width space, NUL and supplementary text remain
-literal text.
+The characters of a literal that are no spaces or tabs stay as written values,
+inside the literal and at its end (a run of spaces and tabs inside a literal is
+printed as one space, as [Trailing whitespace](#trailing-whitespace) says). NEL,
+zero-width space, NUL and supplementary text remain literal text.
 
 [test: ishikawa: unicode-value-kept] [test: ishikawa: nel-zero-width-text]
 

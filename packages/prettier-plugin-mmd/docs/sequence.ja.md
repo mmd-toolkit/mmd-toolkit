@@ -2098,7 +2098,13 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 `autonumber 5 %%{init: {}}%%`、改行、`2` と印字します。
 各隙間の最初の改行の前の空白は保ちます。
 その空白によって、mermaid.js が後の行も同じ文の一部として読むためです。
-値の中の空白は変えません。
+値の中の空白は、1 行に書いたときと同じ規則に従います。
+ノートのテキストの中の空白とタブの連なりは、
+空白 1 つで印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
+`Note over A, %%{init: {}}%%`、改行、`B: n   m` は、
+`Note over A, %%{init: {}}%%`、改行、`B: n m` と印字します。
+
+[fixture: multi-line-statements/note-text-runs-collapsed]
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
