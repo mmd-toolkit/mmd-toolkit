@@ -6974,12 +6974,15 @@ These stay as written:
   block, and every title of a diagram that draws lanes, as defined below, or
   whose frontmatter or directives declare
   [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same), stay
-  as written. A long title with the layout `swimlane` at the top level of the
-  settings was drawn otherwise with a run than with one space by 11.7.0,
-  11.17.2, 12.0.0, and 12.3.0, and one with it under the key `flowchart` by
-  11.7.0, 12.0.0, and 12.3.0; with it under the key `agentflow`, in upper case,
-  or as a word in a comment, it was drawn the same in every version that counts
-  (see
+  as written. A long markdown title, as the name of a subgraph or in the
+  brackets after its id, was drawn otherwise with a run than with one space by
+  every version that counts (see
+  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  A long title with the layout `swimlane` at the top level of the settings was
+  drawn otherwise with a run than with one space by 11.7.0, 11.17.2, 12.0.0, and
+  12.3.0, and one with it under the key `flowchart` by 11.7.0, 12.0.0, and
+  12.3.0; with it under the key `agentflow`, in upper case, or as a word in a
+  comment, it was drawn the same in every version that counts (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   The `classDef`, `style`, `linkStyle`, and `linkStyle default` of the flowchart
   reach no title, whatever they spell: the figure was the same with a run at an
