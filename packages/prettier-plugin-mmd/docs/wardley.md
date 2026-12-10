@@ -88,15 +88,15 @@ wardley-beta
 ### Pipeline
 
 Print pipeline Parent { with children one step deeper and } aligned with the
-parent statement. Rule 1 gives one space before the `{` that opens a block
-(`class A{}` is printed `class A {}`). The `}` stands on a line of its own.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the children of
-a pipeline one level deeper than the parent statement and the `}` at the level
-of that statement, as Prettier prints the lines inside a block, with the closing
-line at the level of the opening line. Keep the visible LF after { and each
-child, including at tabWidth zero: the grammar requires them. These delimiters
-show the authored parent and children without adding coordinates or generated
-IDs.
+parent statement. Rule 1 gives one space for spaces and tabs before the `{` that
+opens a block (`class A{}` is printed `class A {}`). The `}` stands on a line of
+its own. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+children of a pipeline one level deeper than the parent statement and the `}` at
+the level of that statement, as Prettier prints the lines inside a block, with
+the closing line at the level of the opening line. Keep the visible LF after {
+and each child, including at tabWidth zero: the grammar requires them. These
+delimiters show the authored parent and children without adding coordinates or
+generated IDs.
 
 [fixture: wardley/pipeline/pipeline-depth]
 
@@ -124,17 +124,17 @@ wardley-beta
 
 ### Statements one per line
 
-Put ordinary statements on separate lines and keep their required EOL: replacing
-the LF between an anchor and a component with spaces is rejected in every
-version that counts. mermaid.js rejects a second statement after a space on the
+Put ordinary statements on separate lines and keep their required EOL:
+mermaid.js rejects the text when the LF between an anchor and a component is
+replaced with spaces. mermaid.js rejects a second statement after a space on the
 line of a statement, and after a U+2028 or U+2029, which is no line break, a
 statement on the line of the `{` that opens a pipeline, and a `;` after any
 statement but a link, a title, an `accTitle` line, and an `accDescr` line. A `;`
 after a link opens its label (see [Semicolon labels](#semicolon-labels)), and
 after one of the other three it is part of the text. Add no semicolon: adding
-one after an anchor is rejected in every version that counts, and Wardley does
-not use semicolons as statement separators. Apparent statements inside values
-remain value text; the source tree already distinguishes them.
+one after an anchor is rejected, and Wardley does not use semicolons as
+statement separators. Apparent statements inside values remain value text; the
+source tree already distinguishes them.
 
 [fixture: wardley/statements-one-per-line/statement-eol] [corpus fixture:
 wardley/line-ls-gap] [corpus fixture: wardley/line-ps-gap] [corpus fixture:
@@ -168,14 +168,14 @@ wardley-beta
 
 Put one ordinary space between each command keyword and its first complete name,
 number, string or bracket.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space,
-also before a bracket: Prettier prints one space between a keyword and what it
-takes (`return  x` is printed `return x;`), including the `[` that opens the
-values of the keyword (`return  [800, 600]` is printed `return [800, 600];`).
-The same rule formats glued keywords, including the pipeline keyword: keyword
-terminals have no trailing boundary, and the AST already separates them from the
-name. Keep trivia and hidden boundaries instead of applying ordinary gap rules
-through them.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space for
+spaces and tabs, also before a bracket: Prettier prints one space between a
+keyword and what it takes (`return  x` is printed `return x;`), including the
+`[` that opens the values of the keyword (`return  [800, 600]` is printed
+`return [800, 600];`). The same rule formats glued keywords, including the
+pipeline keyword: keyword terminals have no trailing boundary, and the AST
+already separates them from the name. Keep trivia and hidden boundaries instead
+of applying ordinary gap rules through them.
 
 [fixture: wardley/component-spacing/keyword-anchor]
 
@@ -225,8 +225,9 @@ rejects it without them (see
 The name of a link without an arrow, `"A" "B"`, and a name that touches the
 `---` of a hidden YAML block keep their quotes. Without the quotes the two names
 are rejected in every version that counts, and the name that touches the `---`
-is rejected in 11.17.2, 12.0.0, and 12.3.0 (see
-[The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
+is rejected in some of the versions that count (see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: names-and-quotes/plain-names-without-quotes] [fixture:
 names-and-quotes/names-that-need-quotes]
@@ -238,14 +239,9 @@ of spaces and tabs as one space (see [Semicolon labels](#semicolon-labels)). The
 name of a component is its id in the Db, and a pipeline finds its component by
 the exact id, so a name with another run of whitespace is another name: the Db
 holds the id with the whitespace as written, and mermaid.js rejects a pipeline
-whose name differs from its component's by a tab for a space. The figures differ
-too for two components whose names differ by a run: every version of mermaid.js
-that counts draws two components where the names keep their runs, and one where
-the runs become alike (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A string of a name between `'` is printed between `"` unless its text holds a
-`'`, a `"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or
-`<` (see
+whose name differs from its component's by a tab for a space. A string of a name
+between `'` is printed between `"` unless its text holds a `'`, a `"`, a
+backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 `"`: the examples in the documentation of mermaid.js write 408 of the 409
@@ -258,12 +254,79 @@ there.
 [corpus fixture: wardley/space-name-values] [corpus fixture:
 wardley/gram-reference-same-whitespace]
 
-Collapsing name whitespace changes the drawing in every version that counts;
-string contents stay as written, and a requoting that needs another escape
-interpretation is not made because 11.17.2, 12.0.0, and 12.3.0 reject it.
+Collapsing the whitespace of a name changes the drawing in every version that
+counts where two components outside a pipeline, two anchors, a component and an
+anchor, or two components of one pipeline have names that differ only in the
+length or the characters of a run of spaces and tabs that both names have,
+between its words or at its start or end between quotes, and where the name in a
+link or an `evolve` statement differs only in such a run from the id of the
+anchor, or of the component outside a pipeline, that it names. Two names that
+differ so are drawn as two where the whitespace stays and as one where it
+becomes alike, and a link or an `evolve` statement whose name differs so is
+drawn without its line, which it has once the whitespace becomes alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A link to a component of a pipeline gets its line so in some of the versions
+that count only. An `evolve` statement that names a component of a pipeline has
+no line with either name. The names of an accelerator, a deaccelerator, and a
+stage of an evolution stay as written; string contents stay as written.
 
 [fixture: wardley/names-and-quotes/name-spaces] [fixture:
-wardley/names-and-quotes/names-differing-by-a-run]
+wardley/names-and-quotes/names-differing-by-a-run] [fixture:
+wardley/names-and-quotes/anchors-differing-by-a-run] [fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-run] [fixture:
+wardley/names-and-quotes/evolve-name-differing-by-a-run] [fixture:
+wardley/names-and-quotes/link-source-differing-by-a-run] [fixture:
+wardley/names-and-quotes/link-target-differing-by-a-run] [fixture:
+wardley/names-and-quotes/stage-names-with-runs-kept] [fixture:
+wardley/names-and-quotes/components-and-anchors-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/link-and-evolve-names-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/component-names-in-quotes-differing-by-a-run] [fixture:
+wardley/names-and-quotes/link-names-in-quotes-differing-by-a-run] [fixture:
+wardley/names-and-quotes/evolve-name-in-quotes-differing-by-a-run] [fixture:
+wardley/names-and-quotes/component-names-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run-at-the-start]
+[fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-start]
+[fixture:
+wardley/names-and-quotes/component-names-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run-at-the-end]
+[fixture:
+wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/stage-first-name-with-a-run-kept] [fixture:
+wardley/names-and-quotes/names-differing-by-a-run-beside-directives] [fixture:
+wardley/names-and-quotes/names-differing-by-a-run-beside-a-comment-and-empty-lines]
+[fixture:
+wardley/names-and-quotes/names-differing-by-a-run-at-the-end-of-the-text]
+[fixture: wardley/names-and-quotes/link-name-differing-by-a-run-with-a-label]
+[test: a Wardley map with names that differ by a run and a comment that ends
+with U+2028] [test: a Wardley map with names that differ by a run and a comment
+that ends with U+2029] [fixture:
+wardley/names-and-quotes/component-and-anchor-differing-by-a-run] [fixture:
+wardley/names-and-quotes/component-and-anchor-differing-by-a-tab] [fixture:
+wardley/names-and-quotes/component-and-anchor-differing-at-the-start] [fixture:
+wardley/names-and-quotes/component-and-anchor-differing-at-the-end] [fixture:
+wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-by-a-run]
+[fixture:
+wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-by-a-tab]
+[fixture:
+wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-at-the-start]
+[fixture:
+wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-at-the-end]
+[fixture:
+wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-by-a-run]
+[fixture:
+wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-by-a-tab]
+[fixture:
+wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-at-the-start]
+[fixture:
+wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-at-the-end]
+[fixture: wardley/names-and-quotes/names-differing-by-a-tab-at-the-start]
+[fixture: wardley/names-and-quotes/names-differing-by-a-tab-at-the-end]
 
 [fixture: wardley/names-and-quotes/name-parenthesis-ampersand]
 
@@ -291,15 +354,15 @@ coordinates, a pipeline brace, an evolve target, arrows, ports, @ and /. The one
 space is the gap of [Component spacing](#component-spacing) after a keyword, of
 [Pipeline](#pipeline) before a `{`, and of [Links](#links) around an arrow. The
 space before the number of an `evolve` is the one that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between values
-that follow one another, as Prettier prints CSS `margin: 1px    2px;` as
-`margin: 1px 2px;` (see [Evolves](#evolves)). Before the `[` of a coordinate
-pair the space is the one that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives before the `[`
-that opens the values of a statement, also after a name or a string, since the
-coordinates are what the statement takes and no label of the name. Whitespace
-after title makes it metadata instead of a name. Quoted "title" and bare titlex
-follow ordinary spacing; uppercase names stay names.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs between values that follow one another, as Prettier prints CSS
+`margin: 1px    2px;` as `margin: 1px 2px;` (see [Evolves](#evolves)). Before
+the `[` of a coordinate pair the space is the one that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs before the `[` that opens the values of a statement, also after a name or a
+string, since the coordinates are what the statement takes and no label of the
+name. Whitespace after title makes it metadata instead of a name. Quoted "title"
+and bare titlex follow ordinary spacing; uppercase names stay names.
 
 [fixture: wardley/name-boundaries/component-title-contact]
 
@@ -398,21 +461,22 @@ order. Separate decorations by one space and compact parenthesized interiors;
 the space between `(build)` and `(inertia)` shows two separate annotations,
 where `(build)(inertia)` runs them together as one chained token. Prettier
 prints no space inside parentheses
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
-before the `[` of a label offset, which the keyword `label` takes (see
-[Component spacing](#component-spacing)). The decorations are values that follow
-one another, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space between a `]` and the word `label` or the bare `inertia` that follows
-it, and between the `)` of a strategy in parentheses and the bare `inertia` that
-follows it, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`.
-Those descriptions are of a gap in which no directive stands. A directive in the
-gap is printed after one space and touches the unit that follows it
-(`label [1, 2] %%{x}%% (build)` is printed `label [1, 2] %%{x}%%(build)`). The
-gap before a `(` that follows a `]`, which holds a strategy or `(inertia)` in
-parentheses, is printed as one space. Keep bare inertia and (inertia) distinct,
-along with build, buy, outsource and market. The inertia forms can share a Db;
-do not supply defaults.
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
+tabs). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+space for spaces and tabs before the `[` of a label offset, which the keyword
+`label` takes (see [Component spacing](#component-spacing)). The decorations are
+values that follow one another, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between a `]` and the word `label` or the bare `inertia` that
+follows it, and between the `)` of a strategy in parentheses and the bare
+`inertia` that follows it, as Prettier prints CSS `margin: 1px    2px;` as
+`margin: 1px 2px;`. Those descriptions are of a gap in which no directive
+stands. A directive in the gap is printed after one space and touches the unit
+that follows it (`label [1, 2] %%{x}%% (build)` is printed
+`label [1, 2] %%{x}%%(build)`). The gap before a `(` that follows a `]`, which
+holds a strategy or `(inertia)` in parentheses, is printed as one space. Keep
+bare inertia and (inertia) distinct, along with build, buy, outsource and
+market. The inertia forms can share a Db; do not supply defaults.
 
 [fixture: wardley/decorations/decorations-all] [fixture:
 wardley/decorations/decorations-spaced] [fixture:
@@ -481,13 +545,13 @@ Separate complete AST names, ports and arrows by one ordinary space, including
 arrowless links: the spaces separate the names from the port and arrow marks, so
 `Source` and `Target` can be found without taking apart a run such as
 `Source+<+' keep flow '<>Target+>`. Preserve every port and arrow spelling.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
-around an arrow, a mark between two things: a flowchart prints `A-->B` as
-`A --> B`, and Prettier prints `x = a+b` as `x = a + b;`. A-->B is the name A-
-and arrow ->, but the first version with the diagram rejects a name with a `-`
-in it and reads the same text as the name A and the arrow -->, so an arrow is
-not separated from a name that ends with `-`: A-->B prints A--> B, which every
-version draws as it draws A-->B, not A- -> B (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
+spaces and tabs around an arrow, a mark between two things: a flowchart prints
+`A-->B` as `A --> B`, and Prettier prints `x = a+b` as `x = a + b;`. A-->B is
+the name A- and arrow ->, but the first version with the diagram rejects a name
+with a `-` in it and reads the same text as the name A and the arrow -->, so an
+arrow is not separated from a name that ends with `-`: A-->B prints A--> B,
+which every version draws as it draws A-->B, not A- -> B (see
 [Wardley authored text and required line breaks](./compatibility.md#wardley-authored-text-and-required-line-breaks)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -547,10 +611,10 @@ Keep the interior of each +'label'>, +'label'< or +'label'<> flow as written:
 empty labels, padding, backslashes and physical continuation columns included. A
 backslash is an ordinary character in the label and no escape is read, so
 `A +'a\n\q'> B` has the label `a\n\q`; decoding the apparent `\n` or `\q` escape
-changes the drawing in every version that counts. A label over several lines
-stays as written. Root directives between its complete components retain their
-source boundaries. Ordinary inserted spaces reject the composite unit: every
-version of mermaid.js that counts rejects `Alpha+ ' F  G\n\q ' >Beta` (see
+changes the drawing. A label over several lines stays as written. Root
+directives between its complete components retain their source boundaries.
+Ordinary inserted spaces reject the composite unit: every version of mermaid.js
+that counts rejects `Alpha+ ' F  G\n\q ' >Beta` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep both ports and the semicolon label even when flow precedence hides them.
 
@@ -624,13 +688,13 @@ wardley-beta
 
 Print evolve Name 0.80 with one ordinary space between components, preserving
 the authored reference and decimal.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the keyword and its name, as Prettier prints `return  x` as `return x;`
-(see [Component spacing](#component-spacing)), and one space between the name
-and its number as values that follow one another, as Prettier prints CSS
-`margin: 1px    2px;` as `margin: 1px 2px;`. Keep empty quoted names and
-unpublished targets. A missing ID does not justify deleting the statement, and
-joining a bare name to its number can reject it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, one space between the keyword and its name, as Prettier prints `return  x`
+as `return x;` (see [Component spacing](#component-spacing)), and one space
+between the name and its number as values that follow one another, as Prettier
+prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`. Keep empty quoted names
+and unpublished targets. A missing ID does not justify deleting the statement,
+and joining a bare name to its number can reject it.
 
 [fixture: wardley/evolves/evolve-numeric-gap]
 
@@ -656,12 +720,12 @@ follows coordinate punctuation without aligning columns. The space between a
 keyword and a string is that of [Component spacing](#component-spacing), the
 space before the `[` after a string and the one before the `[` of `annotations`
 are the space that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives before the `[` that opens the values of a statement (see
-[Component spacing](#component-spacing)), and the comma is the whitespace that
-Prettier prints beside a comma
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Keep empty
-strings, annotation zero, integer/decimal coordinate forms and later unchecked
-annotations boxes.
+gives for spaces and tabs before the `[` that opens the values of a statement
+(see [Component spacing](#component-spacing)), and the space after the comma is
+the whitespace that Prettier prints beside a comma
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and
+tabs). Keep empty strings, annotation zero, integer/decimal coordinate forms and
+later unchecked annotations boxes.
 
 [fixture: wardley/notes-and-annotations/note-spacing]
 
@@ -687,10 +751,10 @@ wardley-beta
 
 Attach @ on both sides and put one ordinary space around / and each stage arrow
 ->. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space
-around `/` and `->`, each a mark between two things, as under [Links](#links):
-Prettier prints `x = a/b` as `x = a / b;`. Preserve optional boundaries, second
-names, empty quoted names and source stage order. Swapping two stages of an
-`evolution` statement changes the drawing in every version that counts. The
+for spaces and tabs around `/` and `->`, each a mark between two things, as
+under [Links](#links): Prettier prints `x = a/b` as `x = a / b;`. Preserve
+optional boundaries, second names, empty quoted names and source stage order.
+Swapping two stages of an `evolution` statement changes the drawing. The
 annotation mark is tight and the alternatives are separated, without filling
 missing values; bare title retains Name boundaries.
 
@@ -724,10 +788,11 @@ integer source spans. Zero dimensions remain zero; no effective drawing size
 replaces the written statement. The common bracket form makes these numeric
 pairs consistent. The comma and the brackets are those of
 [Coordinates](#coordinates)
-([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): none inside a
-bracket, none before a comma and one after it), the space between `size` and the
-`[` is the one that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives before the `[` that opens the values of a keyword (see
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs:
+none inside a bracket, none before a comma and one after it), the space between
+`size` and the `[` is the one that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs before the `[` that opens the values of a keyword (see
 [Component spacing](#component-spacing)).
 
 [fixture: wardley/size/size-spacing]
@@ -753,10 +818,10 @@ quotes, apart from a run of spaces and tabs inside the value, which is printed
 as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Empty titles stay empty and never take a value from the next line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between `title` and a nonempty value, as Prettier prints `return  x` as
-`return x;`. This chooses a Db-equal edge without treating the common value as a
-quoted string.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between `title` and a nonempty value, as Prettier prints
+`return  x` as `return x;`. This chooses a Db-equal edge without treating the
+common value as a quoted string.
 
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 gives the reason of the trim. The text of a title stops before the line break,
@@ -826,9 +891,9 @@ layouts, and neither of items 7 and 8 applies, a run of spaces and tabs before
 each directive and before the comment is printed as one space (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -2572,20 +2637,21 @@ Value, retaining empty assignments, except as the paragraphs below state, as the
 [Semicolons](#semicolons) section states. A run of spaces and tabs inside the
 value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. The colon of `accTitle` and `accDescr` is the colon of a key, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form
-`accTitle: text`: no whitespace before the colon and one space after it. Where a
-value has text and no directive stands before its text or inside it, and no
-U+2028 or U+2029 stands inside the text, the directives that end it are printed
-as follows, by what stands before them and after them, for lines that meet the
-conditions for directive layouts in the [title list](#title). A wide space is
-one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
-and U+FEFF. Where a U+2028 or U+2029 stands before the directives and a comment
-follows the last one, a line that meets those conditions is printed as under
-item 6 of the title list, and where item 6 of the title list splits it, none of
-the items below applies to it. The colon touches the keyword, so a gap before it
-is printed as no gap even where the line stays as written:
+and that of an `accTitle` stays as written. The colon of `accTitle` and
+`accDescr` is the colon of a key, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the form `accTitle: text`: no whitespace before the colon and one space
+after it. Where a value has text and no directive stands before its text or
+inside it, and no U+2028 or U+2029 stands inside the text, the directives that
+end it are printed as follows, by what stands before them and after them, for
+lines that meet the conditions for directive layouts in the
+[title list](#title). A wide space is one of U+000B, U+000C, U+00A0, U+1680,
+U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where a U+2028 or U+2029
+stands before the directives and a comment follows the last one, a line that
+meets those conditions is printed as under item 6 of the title list, and where
+item 6 of the title list splits it, none of the items below applies to it. The
+colon touches the keyword, so a gap before it is printed as no gap even where
+the line stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
   stands in the text before them or inside one of them, no directive holds a
@@ -2616,9 +2682,9 @@ the text and the comment, the line meets those conditions, and neither of items
 comment is printed as one space (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out the spaces
 at the end of the line (item 1), as Prettier ends no line with whitespace.
@@ -3837,9 +3903,10 @@ wardley-beta
 
 Use the shared hidden-gap and block rules for consumed LF outside ranges, inline
 contact and closer space/tab, including EOF padding. A suffix that consumes LF
-needs a spare visible LF before another statement; closer padding can instead
-keep the first LF visible. This is one of the places where mermaid.js decides
-against the whitespace of rule 1 (see
+needs a spare visible LF before another statement, since every version that
+counts rejects the text without it; closer padding can instead keep the first LF
+visible. This is one of the places where mermaid.js decides against the
+whitespace of rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -3958,24 +4025,23 @@ wardley-beta
 ### Global directives
 
 Keep Root directive source, order and ownership. Swapping two `init` directives
-that set the same option changes the drawing in every version that counts.
-Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken.
-`component%%{wrap}%%Glued` is printed `component %%{wrap}%%Glued`. Ordinary
-standalone directives align with their body.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
-standalone directive line inside the diagram body, as Prettier prints the lines
+that set the same option changes the drawing. Within a printed line, place a
+directive as under [Directives](./flowchart.md#directives). When formatting
+splits units that were on the same line, a directive in their gap moves with the
+following unit: its right boundary stays touching or separated, while its left
+contact is broken. `component%%{wrap}%%Glued` is printed
+`component %%{wrap}%%Glued`. Ordinary standalone directives align with their
+body. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth
+of a standalone directive line inside the diagram body, as Prettier prints the
+lines inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts a directive line between two pipeline children of the same depth at their
+level, as Prettier prints a comment line between two lines of the same depth
 inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
-a directive line between two pipeline children of the same depth at their level,
-as Prettier prints a comment line between two lines of the same depth inside a
-block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
-standalone directive line at the start or the end of a pipeline at the level of
-its children, as Prettier prints the lines inside a block; multiline interiors
-and EOF-reaching unfinished endings remain written. Do not format their JSON or
-reorder them: common removal joins surrounding text and can change acceptance or
-values. Native hidden directives remain separate nodes.
+a standalone directive line at the start or the end of a pipeline at the level
+of its children, as Prettier prints the lines inside a block; multiline
+interiors and EOF-reaching unfinished endings remain written. Do not format
+their JSON or reorder them: common removal joins surrounding text and can change
+acceptance or values. Native hidden directives remain separate nodes.
 
 [fixture: wardley/global-directives/header-to-body]
 
@@ -4019,10 +4085,10 @@ at column one. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 the depth of a standalone comment line inside the diagram body, as Prettier
 prints the lines inside a block. Inline comments keep their line. A comment that
 touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, text and trailing padding;
-pipeline comments use child depth.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, text and
+trailing padding; pipeline comments use child depth.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
 between two pipeline children of the same depth at their level, as Prettier
 prints a comment line between two lines of the same depth inside a block.
@@ -4240,7 +4306,7 @@ the form that [Line wrapping](./flowchart.md#line-wrapping) decides under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). Keep
 physical string and flow contents, continuation columns and interior blank
 lines. Description bodies use the shared indentation above. A visible LF between
-ordinary statement components is rejected by every version that counts. Long
+ordinary statement components is rejected by mermaid.js. Long
 component/evolution statements stay unwrapped; description openers and closers
 use Accessibility.
 
@@ -4287,7 +4353,7 @@ If textBeforeHeader is present, keep the complete prefix, including leading LF,
 passed trivia, second-scan forms and real/retained order. The shared keepsPrefix
 rule prevents ignored YAML from becoming effective frontmatter and changing
 configuration or title. Swapping the real frontmatter block and a retained block
-after it changes the drawing in every version that counts.
+after it changes the drawing.
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 
@@ -4330,10 +4396,9 @@ as it reads LF, and Prettier prints the line ending of its `endOfLine` option,
 as for every other language (see
 [Line endings](./compatibility.md#line-endings)). LS/PS retain their lexical
 roles; NBSP/BOM retain theirs because converting them to general padding changes
-the drawing in every version that counts. Shared common-value edge trimming and
-plain description-opener whitespace are the exceptions. Prettier
-removes/restores a file-leading BOM; original frontmatter status and byte
-identity are not guaranteed.
+the drawing. Shared common-value edge trimming and plain description-opener
+whitespace are the exceptions. Prettier removes/restores a file-leading BOM;
+original frontmatter status and byte identity are not guaranteed.
 
 [test: wardley/line-terminators-and-unicode/cr-structure]
 
@@ -4359,7 +4424,7 @@ Keep every authored statement, child, stage, decoration, reference and empty
 assignment in source order. Repeated declarations and pipelines, unpublished
 evolves, first annotations boxes and last size/evolution/common assignments stay
 written. Statement source order stays as written because sorting it changes the
-SVG in every version that counts.
+SVG.
 
 [fixture: wardley/source-order/order-repeated-components]
 
@@ -4456,8 +4521,10 @@ leaves bare ; and makes Wardley reject the payload. Standalone formatting
 preserves that padding; this is the existing Markdown host limitation, not a
 rewritten label form. Trimming that padding in the standalone text would make
 every version that counts reject it (see
-[Trailing whitespace](#trailing-whitespace)). Test actual host output and
-three-pass idempotence separately from standalone payload Db equality.
+[Trailing whitespace](#trailing-whitespace) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Test actual host output and three-pass idempotence separately from standalone
+payload Db equality.
 
 [test: wardley Markdown: top-level]
 

@@ -16,7 +16,7 @@ describe("a mindmap in a Markdown code block", () => {
   it("is formatted at the top level", async () => {
     expect(
       await formatTwice(
-        "# Title\n\n```mermaid\nmindmap\n      root((x))\n          a   \n          b\n```\n",
+        "# Title\n\n```mermaid\nmindmap\n      root((x))\n          a\n          b\n```\n",
       ),
     ).toBe(
       "# Title\n\n```mermaid\nmindmap\n  root((x))\n      a\n      b\n```\n",
@@ -31,9 +31,9 @@ describe("a mindmap in a Markdown code block", () => {
     ).toBe("- item\n\n  ```mermaid\n  mindmap\n    root\n      a\n  ```\n")
   })
 
-  it("drops the whitespace at the end of a node text", async () => {
+  it("keeps the whitespace at the end of a node text and drops it after a shape", async () => {
     expect(
-      await formatTwice("```mermaid\nmindmap\n  root   \n    a\n```\n"),
-    ).toBe("```mermaid\nmindmap\n  root\n    a\n```\n")
+      await formatTwice("```mermaid\nmindmap\n  root   \n    a[x]   \n```\n"),
+    ).toBe("```mermaid\nmindmap\n  root   \n    a[x]\n```\n")
   })
 })

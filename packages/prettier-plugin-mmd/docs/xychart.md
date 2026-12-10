@@ -112,8 +112,8 @@ the line is dropped. [Flowchart](./flowchart.md#semicolons) and
 this form. The line that is printed has no `;` for the rule to read, so its
 whitespace is formatted as anywhere else, with one space between successive
 values and before their value list, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints values that
-follow one another.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints spaces and
+tabs between values that follow one another.
 
 [fixture:
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
@@ -244,8 +244,8 @@ gap keeps that line break and aligns its continuation one level inside the
 header (see [Multi-line statements](#multi-line-statements)). A comment takes
 the rest of its line, as a line comment does in Prettier, so `horizontal` after
 a comment line stays on its line: with `horizontal` on the line of the comment
-(`xychart %% c horizontal`), every version that counts that accepts the header
-`xychart` draws another figure, since the comment takes `horizontal`.
+(`xychart %% c horizontal`), mermaid.js draws another figure, since the comment
+takes `horizontal`.
 
 [fixture: header-and-orientation/plain-header] [fixture:
 header-and-orientation/beta-header-kept] [fixture:
@@ -269,11 +269,12 @@ reads it after whitespace of any kind and also after whitespace and a line
 break; the line break is whitespace to the lexer, so the orientation goes to the
 header's line, and no whitespace is left at the end of a line that nobody sees
 (see [Multi-line statements](#multi-line-statements)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the header and its orientation, as between a keyword and what it takes
-(Prettier prints `return  x` as `return x;`). The orientation is printed as
-written, in the case written: only `horizontal`, in lower case, makes the chart
-horizontal, and `Horizontal` makes it vertical, so the case is in the Db.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the header and its orientation, as between a keyword and
+what it takes (Prettier prints `return  x` as `return x;`). The orientation is
+printed as written, in the case written: only `horizontal`, in lower case, makes
+the chart horizontal, and `Horizontal` makes it vertical, so the case is in the
+Db.
 
 [fixture: header-and-orientation/orientation-after-one-space] [fixture:
 header-and-orientation/orientation-after-a-tab] [fixture:
@@ -326,18 +327,19 @@ is made of units: a run of letters, a run of digits, or one of `-`, `_`, `.`,
 of whitespace becomes one space. Units that touch keep touching, because whether
 they touch is in the reading: a keyword is a keyword only where no character of
 a word follows it, so `x-axis Title1 --> 5` has the title `Title` and the range,
-while every version of mermaid.js that counts rejects `x-axis Title 1 --> 5`,
-since `Title` is then a keyword (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-`x-axis a-1 --> 2` has the title `a` and a range from the number `-1`, and a
-space between the `-` and the `1` would make the word `-` and the number `1`,
-which is another chart. Units apart cannot be joined, either: `title ba r` is
-the title `bar`, which `title bar` is not, since `bar` is a keyword. So the
-printer changes the amount of whitespace and nothing else, and one space is the
-least that keeps the units apart. The same holds between the title of an axis
-and the data after it, and between the words of a category; for the axis title
-and its data, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space between values that follow one another where they were written apart.
+while every version that counts rejects `x-axis Title 1 --> 5` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+since `Title` is then a keyword; `x-axis a-1 --> 2` has the title `a` and a
+range from the number `-1`, and a space between the `-` and the `1` would make
+the word `-` and the number `1`, which is another chart. Units apart cannot be
+joined, either: `title ba r` is the title `bar`, which `title bar` is not, since
+`bar` is a keyword. So the printer changes the amount of whitespace and nothing
+else, and one space is the least that keeps the units apart. The same holds
+between the title of an axis and the data after it, and between the words of a
+category; for the axis title and its data,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between values that follow one another where they were written
+apart.
 
 [fixture: text-units/title-words-apart] [fixture:
 text-units/title-words-apart-by-a-tab] [fixture: text-units/words-touching-kept]
@@ -400,19 +402,19 @@ xychart
 
 The categories and the values stand between brackets.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives their
-whitespace, as Prettier prints it in code. The `[` that opens the values that a
-keyword or a statement takes has one space before it, after the keyword or the
-title, also where it was written touching (`x-axis[a]`, `line T[1]`,
-`bar"Costs"[1,2]`): after a keyword as Prettier prints `return  [800, 600]` as
-`return [800, 600];`, and after a title as between values that follow one
-another, as Prettier prints CSS `margin: 1px    2px;` as `margin: 1px 2px;`.
-There is no space after the `[` or before the `]`, and a comma has no space
-before it and one after it (`[jan, feb, mar]`), as Prettier prints `[ 1,2 ]` as
-`[1, 2]`. A keyword and the string that follows it are separated by one space
-(`title"T"` is printed `title "T"`), as Prettier prints `return  x` as
-`return x;`. None of this whitespace is in the Db, and none of it changes how
-units are read, since a bracket, a comma, and a quote are no characters of a
-word.
+whitespace for spaces and tabs, as Prettier prints it in code. The `[` that
+opens the values that a keyword or a statement takes has one space before it,
+after the keyword or the title, also where it was written touching (`x-axis[a]`,
+`line T[1]`, `bar"Costs"[1,2]`): after a keyword as Prettier prints
+`return  [800, 600]` as `return [800, 600];`, and after a title as between
+values that follow one another, as Prettier prints CSS `margin: 1px    2px;` as
+`margin: 1px 2px;`. There is no space after the `[` or before the `]`, and a
+comma has no space before it and one after it (`[jan, feb, mar]`), as Prettier
+prints `[ 1,2 ]` as `[1, 2]`. A keyword and the string that follows it are
+separated by one space (`title"T"` is printed `title "T"`), as Prettier prints
+`return  x` as `return x;`. None of this whitespace is in the Db, and none of it
+changes how units are read, since a bracket, a comma, and a quote are no
+characters of a word.
 
 [fixture: brackets-and-commas/spaces-inside-and-around-commas] [fixture:
 brackets-and-commas/bracket-touching-the-keyword] [fixture:
@@ -465,15 +467,15 @@ xychart
 The arrow of a range has one space on each side: `4000 --> 11000`, also where it
 was written touching (`4000-->11000`) or with more whitespace. The arrow follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), which puts one space
-on each side of a mark between two things: Prettier prints `x = 4000+11000` as
-`x = 4000 + 11000;`. The whitespace around the arrow is not in the Db, and a
-number touching the arrow, with a sign or not, is not read as part of it
-(`1-->-2` and `1 --> -2` have the same range). The documentation of mermaid.js
-writes the arrow with spaces. A title without quotes before the range follows
-[Text units](#text-units): it touches the range where it was written touching
-(`x-axis Title1 --> 5`), and one space apart otherwise, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between values that follow one another.
+for spaces and tabs on each side of a mark between two things: Prettier prints
+`x = 4000+11000` as `x = 4000 + 11000;`. The whitespace around the arrow is not
+in the Db, and a number touching the arrow, with a sign or not, is not read as
+part of it (`1-->-2` and `1 --> -2` have the same range). The documentation of
+mermaid.js writes the arrow with spaces. A title without quotes before the range
+follows [Text units](#text-units): it touches the range where it was written
+touching (`x-axis Title1 --> 5`), and one space apart otherwise, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between values that follow one another.
 
 [fixture: ranges/arrow-touching] [fixture: ranges/arrow-with-more-whitespace]
 [fixture: ranges/arrow-touching-on-one-side] [fixture:
@@ -504,12 +506,12 @@ xychart
 A value and the label after it are separated by one space (`20 "peak"`), also
 where they were written touching (`10"peak"`): mermaid.js reads the label
 whether it touches the value or not, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between values that follow one another, as Prettier prints CSS
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between values that follow one another, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`. A comma follows the label with no
 space before it: Prettier prints a comma with no space before it, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the comma after
-a value label the same form.
+a value label the same form for spaces and tabs.
 
 [fixture: values-and-labels/label-touching-the-value] [fixture:
 values-and-labels/label-with-more-whitespace] [fixture:
@@ -675,21 +677,23 @@ directive stays as written.
 ### Accessibility statements
 
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
-it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the
-colon of a key (Prettier prints `x = {a : 1}` as `x = { a: 1 };`). The text has
-no whitespace at its ends: Prettier removes spaces and tabs at the end of a
-line, and rule 1 gives the same removal at the end of the text of `accTitle` and
-`accDescr`. A run of spaces and tabs inside the text of an `accDescr` is printed
-as one space (see
+it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
+spaces and tabs at the colon of a key (Prettier prints `x = {a : 1}` as
+`x = { a: 1 };`). The text has no whitespace at its ends: Prettier removes
+spaces and tabs at the end of a line, and rule 1 gives the same removal at the
+end of the text of `accTitle` and `accDescr`. A run of spaces and tabs inside
+the text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip, which the Db keeps (`accTitle: a  b` has the title `a  b` and is
-printed `accTitle: a  b`). A text written on a later line, a colon written on a
-later line than the keyword, and whitespace before the colon are printed on one
-line: the line breaks are whitespace to the lexer, and the text of the statement
-is the same. An `accTitle:` or `accDescr:` without text, at the end of the text,
-is printed as the keyword and the colon with nothing after them. Prettier
-removes spaces and tabs at the end of a line, so
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The Db keeps the runs of the title too (`accTitle: a  b` has the title `a  b`
+and is printed `accTitle: a  b`). A text written on a later line, a colon
+written on a later line than the keyword, and whitespace before the colon are
+printed on one line: the line breaks are whitespace to the lexer, and the text
+of the statement is the same. An `accTitle:` or `accDescr:` without text, at the
+end of the text, is printed as the keyword and the colon with nothing after
+them. Prettier removes spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no space after
 the colon of an empty final `accTitle:` or `accDescr:`.
 
@@ -702,7 +706,9 @@ accessibility-statements/text-on-the-next-line-joined] [fixture:
 accessibility-statements/colon-on-the-next-line-joined] [fixture:
 accessibility-statements/text-that-looks-like-a-statement] [fixture:
 accessibility-statements/without-text-at-the-end] [fixture:
-accessibility-statements/without-text-and-trailing-whitespace]
+accessibility-statements/without-text-and-trailing-whitespace] [fixture:
+accessibility-statements/acctitle-runs-kept] [test: xychart accTitle runs beside
+U+2028, U+2029, and U+00A0]
 
 A block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -719,7 +725,7 @@ gives this depth when the `{` stands on the `accDescr` line: it puts the closing
 line at the level of the opening line, as Prettier prints the closing line of a
 block. A block that is not closed runs to the end of the text without adding a
 `}` because adding it either changes the accessible text or keeps the drawing
-from finishing in every version that counts.
+from finishing.
 
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
@@ -840,8 +846,8 @@ whitespace-only interior of a description block, including tabs, line breaks and
 Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. Prettier prints braces that hold nothing as `{}`, with no interior
 whitespace; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-same form to a description block whose interior contains only whitespace. An
-already empty interior stays empty. The ordinary keyword/opener gap uses one
+same form to a description block whose interior contains only spaces and tabs.
+An already empty interior stays empty. The ordinary keyword/opener gap uses one
 space: `accDescr{  }` becomes `accDescr {}`.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: xychart
@@ -930,12 +936,11 @@ multi-line-statements/next-statement-after-trailing-whitespace]
 
 Keep line breaks between structural parts with a comment or directive in their
 gaps: titles, headers, axes, plots and accessibility line statements. For
-example, every version that counts rejects `xychart %% orientation` followed by
-`horizontal` on the next line, so the comment cannot move onto the header. Place
-later parts and standalone trivia lines one continuation level inside their
-statement. Preserve each gap's first line tail, including complete inline
-directives: removing the whitespace before an inline directive is rejected in
-every version that counts.
+example, mermaid.js rejects `xychart %% orientation` followed by `horizontal` on
+the next line, so the comment cannot move onto the header. Place later parts and
+standalone trivia lines one continuation level inside their statement. Preserve
+each gap's first line tail, including complete inline directives: removing the
+whitespace before an inline directive is rejected.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
@@ -1093,12 +1098,12 @@ comments/comment-line-ending-ignored-semicolon-trailing-whitespace-kept]
 
 A comment after a statement stays on the line of the statement. Where whitespace
 was written, it becomes one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. A comment that touches stays touching, since
-mermaid.js reads a `%%` that touches a unit of one character together with that
-character (the known divergence `comment-takes-character`): `title T%% c` is
-rejected, and `title A B%% c` has the title `A`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
+touching, since mermaid.js reads a `%%` that touches a unit of one character
+together with that character (the known divergence `comment-takes-character`):
+`title T%% c` is rejected, and `title A B%% c` has the title `A`.
 
 [fixture: comments/comment-after-a-statement-spaced] [fixture:
 comments/comment-after-a-statement-touching] [fixture:
@@ -1219,8 +1224,7 @@ xychart
 The frontmatter is formatted as YAML by Prettier, as in the other diagrams (see
 [Frontmatter YAML](./flowchart.md#frontmatter-yaml)); a frontmatter that is no
 valid YAML stays as written. The title value of the frontmatter stays as
-written; its orientation setting stays because changing it changes the drawing
-in every version that counts.
+written; its orientation setting stays because changing it changes the drawing.
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/orientation-setting] [fixture:
@@ -1279,11 +1283,12 @@ end of the text]
 A line of only a `;` ends at a U+2028 or U+2029, and the text after the
 character is a line of its own. A directive and a comment on that line are
 printed as on a line after a line feed, with one space between them where the
-source has whitespace there. The space between the directive and the following
-comment follows [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
-Prettier prints JavaScript `x = a; /*c*/  /*d*/` as `x = a; /*c*/ /*d*/`, and
-CSS uses the same single space between the comments. The `;` is dropped, as on a
-line of its own. A standalone `;` follows
+source has whitespace there. For spaces and tabs, the space between the
+directive and the following comment follows
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
+JavaScript `x = a; /*c*/  /*d*/` as `x = a; /*c*/ /*d*/`, and CSS uses the same
+single space between the comments. The `;` is dropped, as on a line of its own.
+A standalone `;` follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [flowchart](./flowchart.md#semicolons) drops it too.
 

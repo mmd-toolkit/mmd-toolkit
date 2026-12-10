@@ -94,7 +94,7 @@ wardley-beta
 
 pipeline Parent { と印字し、
 子文はさらに 1 段深く、} は親の文と同じ段に置きます。
-規則 1 は、
+規則 1 は、空白とタブについて、
 ブロックを開く `{` の前に空白 1 つを置きます（`class A{}` は `class A {}`
 と印字します）。
 `}` は単独の行に置きます。
@@ -133,7 +133,7 @@ wardley-beta
 
 普通の文は 1 行ずつにして、必須の EOL を保ちます。
 アンカーとコンポーネントの間の LF を空白に置き換えると、
-対象にするどの版でも拒否されるためです。
+mermaid.js がテキストを拒否するためです。
 mermaid.js は、文と同じ行にある、空白の後の 2 つ目の文と、
 U+2028 や U+2029（改行ではありません）の後の 2 つ目の文と、
 パイプラインを開く `{` と同じ行にある文と、リンク、タイトル、`accTitle` の行、
@@ -142,7 +142,7 @@ U+2028 や U+2029（改行ではありません）の後の 2 つ目の文と、
 ラベルを開きます（[セミコロンのラベル](#セミコロンのラベル)を参照）。
 ほかの 3 つの後の `;` は、そのテキストの一部です。
 セミコロンは足しません。
-アンカーの後にセミコロンを足すと、対象にするどの版でも拒否されます。
+アンカーの後にセミコロンを足すと、拒否されます。
 Wardley のセミコロンは文の区切りではありません。
 値の内部の見かけの文は、木が区別した値のテキストとして残します。
 
@@ -182,8 +182,8 @@ wardley-beta
 ### 部品間の空白
 
 命令語と最初の完全な名前、数、文字列、括弧の間は空白 1 つにします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、括弧の前も含めて、
-この空白を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+括弧の前も含めて、この空白を与えます。
 Prettier は、
 キーワードとそれが取るものの間に空白 1 つを印字し（`return  x` を `return x;`
 と印字する）、
@@ -244,8 +244,10 @@ mermaid.js の文書の例と同じく引用符で囲んで印字します。
 矢印のない link（`"A" "B"`）の名前と、
 読み飛ばす YAML ブロックの `---` に接する名前は、引用符を残します。
 引用符がなければ、2 つの名前は対象にするどの版でも拒否され、
-`---` に接する名前は 11.17.2、12.0.0、12.3.0 で拒否されるからです。
-詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
+`---` に接する名前は対象にする版の一部で拒否されるからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [テキストの引用符](./compatibility.ja.md#テキストの引用符)
 を参照してください。
 
 [fixture: names-and-quotes/plain-names-without-quotes]
@@ -261,12 +263,6 @@ component の名前は Db の id で、pipeline は同じ id で component を�
 そのため、空白の連なりが違う名前は別の名前です。
 Db は書かれたとおりの空白を持つ id を保ち、mermaid.js は、
 名前の空白がタブかスペースかで component と違う pipeline を拒否します。
-名前が空白の連なりだけ違う 2 つの component は、描かれる図も違います。
-対象にする版の mermaid.js のすべてが、連なりを残せば component を 2 つ描き、
-連なりをそろえると 1 つしか描きません。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 名前の文字列が `'` で囲まれていれば、`"` で囲んで印字しますが、内容に `'`、`"`、
 バックスラッシュ、改行、U+2028、U+2029、バッククォート、`&`、`#`、
 `<` が含まれる場合は書かれたままにします。
@@ -283,13 +279,71 @@ mermaid.js がその場所で読む引用符は、それだけだからです。
 [corpus fixture: wardley/space-name-values]
 [corpus fixture: wardley/gram-reference-same-whitespace]
 
-名前の空白を畳むと、対象にする版のすべてで図が変わります。
+名前の空白を畳むと、次のとき、対象にするどの版でも図が変わります。
+pipeline の外にある 2 つの component、2 つの anchor、component と anchor、
+1 つの pipeline の 2 つの component の名前が、
+両方の名前にある空白とタブの連なりの長さや文字だけ違うとき、また、
+link や `evolve` 文の名前が、
+それが指す anchor か pipeline の外の component の id と、
+そのような連なりだけ違うときです。
+連なりは、単語の間にあるものと、引用符の中の先頭か末尾にあるものです。
+そのように名前が違う 2 つのものは、空白を残せば 2 つ描かれ、
+空白をそろえると 1 つしか描かれません。
+link や `evolve` 文の名前がそのように違うときは、空白を残せばその線が描かれず、
+空白をそろえると描かれます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+pipeline の component への link は、対象にする版の一部だけで、
+そろえると線が付きます。
+pipeline の component を指す `evolve` 文は、どちらの名前でも線が描かれません。
+`accelerator`、`deaccelerator`、evolution の段階の名前は書かれたまま残します。
 文字列の内容は書かれたまま残します。
-エスケープの別の解釈が必要になる引用符への変更は、11.17.2、12.0.0、
-12.3.0 が拒否するので行いません。
 
 [fixture: wardley/names-and-quotes/name-spaces]
 [fixture: wardley/names-and-quotes/names-differing-by-a-run]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run]
+[fixture: wardley/names-and-quotes/pipeline-components-differing-by-a-run]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run]
+[fixture: wardley/names-and-quotes/link-source-differing-by-a-run]
+[fixture: wardley/names-and-quotes/link-target-differing-by-a-run]
+[fixture: wardley/names-and-quotes/stage-names-with-runs-kept]
+[fixture: wardley/names-and-quotes/components-and-anchors-differing-by-a-tab]
+[fixture: wardley/names-and-quotes/pipeline-components-differing-by-a-tab]
+[fixture: wardley/names-and-quotes/link-and-evolve-names-differing-by-a-tab]
+[fixture: wardley/names-and-quotes/component-names-in-quotes-differing-by-a-run]
+[fixture: wardley/names-and-quotes/link-names-in-quotes-differing-by-a-run]
+[fixture: wardley/names-and-quotes/evolve-name-in-quotes-differing-by-a-run]
+[fixture: wardley/names-and-quotes/component-names-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-start]
+[fixture: wardley/names-and-quotes/component-names-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/anchors-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/pipeline-components-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/link-names-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/evolve-name-differing-by-a-run-at-the-end]
+[fixture: wardley/names-and-quotes/stage-first-name-with-a-run-kept]
+[fixture: wardley/names-and-quotes/names-differing-by-a-run-beside-directives]
+[fixture: wardley/names-and-quotes/names-differing-by-a-run-beside-a-comment-and-empty-lines]
+[fixture: wardley/names-and-quotes/names-differing-by-a-run-at-the-end-of-the-text]
+[fixture: wardley/names-and-quotes/link-name-differing-by-a-run-with-a-label]
+[test: a Wardley map with names that differ by a run and a comment that ends with U+2028]
+[test: a Wardley map with names that differ by a run and a comment that ends with U+2029]
+[fixture: wardley/names-and-quotes/component-and-anchor-differing-by-a-run]
+[fixture: wardley/names-and-quotes/component-and-anchor-differing-by-a-tab]
+[fixture: wardley/names-and-quotes/component-and-anchor-differing-at-the-start]
+[fixture: wardley/names-and-quotes/component-and-anchor-differing-at-the-end]
+[fixture: wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-by-a-run]
+[fixture: wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-by-a-tab]
+[fixture: wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-at-the-start]
+[fixture: wardley/names-and-quotes/anchor-names-in-links-and-evolve-differing-at-the-end]
+[fixture: wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-by-a-run]
+[fixture: wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-by-a-tab]
+[fixture: wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-at-the-start]
+[fixture: wardley/names-and-quotes/pipeline-component-names-in-links-and-evolve-differing-at-the-end]
+[fixture: wardley/names-and-quotes/names-differing-by-a-tab-at-the-start]
+[fixture: wardley/names-and-quotes/names-differing-by-a-tab-at-the-end]
 
 [fixture: wardley/names-and-quotes/name-parenthesis-ampersand]
 
@@ -318,12 +372,12 @@ evolve の数、矢印、port、@、/ との接し方を保ちます。
 `{` の前なら[pipeline](#pipeline)、
 矢印の前後なら[link](#link) の各節と同じ隙間です。
 evolve の数の前の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白) が、
-並んで続く値の間に与える空白 1 つです。
+並んで続く値の間の空白とタブに与える空白 1 つです。
 Prettier が CSS の `margin: 1px    2px;` を印字すると、
 `margin: 1px 2px;` になるのと同じです。
 詳しくは [evolve](#evolve) を参照してください。
 座標の組の `[` の前の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-文が取る値を開く `[` の前に与える空白です。
+文が取る値を開く `[` の前の空白とタブに与える空白です。
 名前や文字列の後でも同じで、座標は文が取る値であり、名前のラベルではありません。
 
 title の後に空白があると、名前でなくメタデータとして読まれます。
@@ -427,15 +481,17 @@ wardley-beta
 装飾の外側は空白 1 つ、括弧の内側は詰めます。
 `(build)` と `(inertia)` の間の空白は、2 つの注釈を分けて示します。
 `(build)(inertia)` では、両方がつながった 1 つのトークンに見えます。
-括弧の内側に空白を置かないのは、
+括弧の内側の空白とタブを取り除くのは、
 Prettier と同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 ラベルの位置のずれの角括弧は、キーワード `label` が取る角括弧なので、
-その前の空白は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+その前の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブに与えます。
 詳しくは[部品間の空白](#部品間の空白)を参照してください。
 装飾は並んで続く値なので、`]` と、
 その後ろの `label` や括弧なしの `inertia` の間、括弧の中の戦略の `)` と、
 その後ろの括弧なしの `inertia` の間に、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブに空白 1 つを与えます。
 Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 と印字するのと同じです。
 ここに挙げたのは、ディレクティブのない隙間です。
@@ -518,7 +574,8 @@ wardley-beta
 `Source+<+' keep flow '<>Target+>` のような連なりを分解せずに、
 `Source` と `Target` を見つけられます。
 port と矢印の原綴は保ちます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が矢印の前後の空白を決めます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについて矢印の前後の空白を決めます。
 矢印は 2 つのものの間の記号で、flowchart は `A-->B` を `A --> B` と印字し、
 Prettier は `x = a+b` を `x = a + b;` と印字します。
 A-->B は名前 A- と矢印 -> ですが、図を持つ最初の版は、`-` を含む名前を拒否して、
@@ -587,8 +644,7 @@ wardley-beta
 空ラベル、余白、バックスラッシュ、継続行の列も含みます。
 バックスラッシュはラベルの中で普通の文字で、エスケープとしては読まれません。
 `A +'a\n\q'> B` のラベルは `a\n\q` です。
-エスケープに見える `\n` や `\q` を復号すると、
-対象にする版のすべてで図が変わります。
+エスケープに見える `\n` や `\q` を復号すると、図が変わります。
 複数行にわたるラベルは書かれたまま残します。
 完全な部品間の大域的なディレクティブの境界も保ちます。
 普通の空白を挿入すると複合単位が拒否されます。
@@ -670,11 +726,11 @@ wardley-beta
 ### evolve
 
 evolve Name 0.80 とし、部品間は空白 1 つにします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白) が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が、空白とタブについて、
 キーワードとその名前の間を空白 1 つにします。
 Prettier が `return  x` を `return x;` と印字するためです。
 詳しくは[部品間の空白](#部品間の空白)を参照してください。
-名前と数の間も、並んで続く値として、空白 1 つにします。
+名前と数の間も、空白とタブについて、並んで続く値として、空白 1 つにします。
 Prettier が CSS の `margin: 1px    2px;` を印字すると、
 `margin: 1px 2px;` になるためです。
 書かれた参照と小数、空の引用名、未反映の対象を保ちます。
@@ -706,8 +762,8 @@ annotation の外側のコンマも前を詰め、後を空白 1 つにします
 文字列の後の `[` の前の空白と、`annotations` の後の `[` の前の空白は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 文が取る値を開く `[`
-の前に与える空白です（[部品間の空白](#部品間の空白)を参照）。
-コンマは、Prettier がコンマの横に印字する空白です。
+の前の空白とタブに与える空白です（ [部品間の空白](#部品間の空白)を参照）。
+コンマの後の空白は、Prettier がコンマの横の空白とタブに与える空白です。
 詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
 空文字、番号 0、整数と小数の座標、後続の検査されない box を保ちます。
 
@@ -735,11 +791,12 @@ wardley-beta
 
 @ は両側を詰め、/ と段階の矢印 -> の左右は空白 1 つにします。
 `/` と `->` は 2 つのものの間の記号なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がその左右の空白を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+その左右の空白とタブに空白を与えます。
 [link](#link) と同じです。
 Prettier は `x = a/b` を `x = a / b;` と印字します。
 任意の境界と第 2 名、空の引用名、段階の原順を保ちます。
-`evolution` 文の 2 つの段階を入れ替えると、対象にするどの版でも図が変わります。
+`evolution` 文の 2 つの段階を入れ替えると、図が変わります。
 付属する印は詰め、選択肢どうしは分け、欠けた値は補いません。
 引用符なしの title には名前の境界を適用します。
 
@@ -773,10 +830,11 @@ size [800, 600] とし、座標と同じ括弧の形にします。
 実効的な描画寸法で文を置き換えず、数の組の表記を揃えます。
 コンマと括弧は[座標](#座標)と同じです。
 括弧の内側は詰め、コンマの前は詰めて後に空白 1 つにします。
-詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
+空白とタブについては、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
 `size` と `[` の間の空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードが取る値を開く `[`
-の前に与える空白です（[部品間の空白](#部品間の空白)を参照）。
+の前の空白とタブに与える空白です（ [部品間の空白](#部品間の空白)を参照）。
 
 [fixture: wardley/size/size-spacing]
 
@@ -802,7 +860,7 @@ wardley-beta
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 空の title は空のままで、次の行を値にしません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
-`title` と空でない値の間に空白 1 つを与えます。
+`title` と空でない値の間の空白とタブに空白 1 つを与えます。
 Prettier が `return  x` を `return x;` と印字するためです。
 値を引用文字列として扱わず、Db が同じ端の形にします。
 
@@ -887,7 +945,7 @@ U+205F、U+3000、U+FEFF のどれかです。
 （[同じに描かれるキーワードの後のテキスト
 ](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -2066,12 +2124,11 @@ accTitle: Value と accDescr: Value は、下の段落と、
 [セミコロン](#セミコロン)の節が述べるところを除いて、共有の行配置を使います。
 空の代入も残します。
 `accDescr` の値の中の空白とタブの連なりは空白 1 つにして印字し、
-`accTitle` の連なりはブラウザがツールチップとして表示するので、
-書かれたまま残します。
+`accTitle` の連なりは書かれたまま残します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が `accTitle: text`
-の形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+`accTitle: text` の形を与えます。
 コロンの前に空白を置かず、後ろに空白を 1 つ置きます。
 
 値にテキストがあり、そのテキストの前にも中にもディレクティブがなく、
@@ -2121,7 +2178,7 @@ U+205F、U+3000、U+FEFF のどれかです。
 （[同じに描かれるキーワードの後のテキスト
 ](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -3011,6 +3068,7 @@ wardley-beta
 範囲外で消費する LF、行内の接触、閉じ記号後の空白とタブには、
 共有の `hidden-gap` と block 規則を使い、EOF の余白も保ちます。
 後続部分が LF を消費したら次の文に予備の可視 LF が必要です。
+対象にするどの版も、それがないテキストを拒否するからです。
 閉じ記号の余白があれば最初の LF が可視のままになります。
 これは、mermaid.js が規則 1 の空白を許さない所の 1 つです。
 詳しくは
@@ -3134,8 +3192,7 @@ wardley-beta
 ### global directive
 
 大域的なディレクティブの原文、順、所属先を保ちます。
-同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、
-対象にするどの版でも図が変わります。
+同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 元は同じ行にあった単位を別の行へ分けるときは、
@@ -3206,7 +3263,7 @@ Prettier がブロックの中の行をそう印字するためです。
 行内コメントは同じ行に残します。
 接するコメントは接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 印、本文、末尾余白を保ち、pipeline 内では子文の段にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
@@ -3435,7 +3492,7 @@ flowchart も折り返しません（[折り返し](./flowchart.ja.md#折り返�
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がその形を与えます。
 文字列と flow の物理的な中身、継続行の列、内部の空行を保ちます。
 説明本文は前述の共有の字下げを使います。
-普通の文の部品の間に見える LF があると、対象にするどの版も拒否します。
+普通の文の部品の間に見える LF があると、mermaid.js は拒否します。
 長い component と evolution の行も折り返しません。
 説明の開始記号と閉じ記号にはアクセシビリティを使います。
 
@@ -3487,8 +3544,7 @@ YAML は字下げでブロックスカラーと入れ子の値を表すので、
 実形と保持形の順を含め、完全な前置部分を保ちます。
 共有の `keepsPrefix` により、
 無視する YAML が実フロントマターになって設定や title を変えることを防ぎます。
-実フロントマターと、その後に保持される囲みを入れ替えると、
-対象にするどの版でも図が変わります。
+実フロントマターと、その後に保持される囲みを入れ替えると、図が変わります。
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 
@@ -3531,8 +3587,7 @@ mermaid.js は CR と CRLF を LF と同じく読み、
 Prettier は `endOfLine` オプションの改行を印字します。
 ほかの言語でも同じです（[行末](./compatibility.ja.md#行末)を参照）。
 LS/PS は字句上の役割を保ちます。
-NBSP/BOM も、一般の余白に変えると対象にする版のすべてで図が変わるので、
-字句上の役割を保ちます。
+NBSP/BOM も、一般の余白に変えると図が変わるので、字句上の役割を保ちます。
 例外は共通値の外端の空白除去と、通常の説明ブロックの開始記号の前の空白です。
 先頭 BOM は Prettier が除去・復元するため、
 元のフロントマターの判定とバイト一致は保証しません。
@@ -3560,7 +3615,7 @@ NBSP/BOM も、一般の余白に変えると対象にする版のすべてで�
 文、子文、段階、装飾、参照、空の代入を、全出現とともに原順で保ちます。
 繰り返した宣言と pipeline、未反映の evolve、最初の annotations box、
 最後の size、evolution、共通代入も書かれたまま残します。
-文の原順は、並べ替えると対象にするどの版でも SVG が変わるため、保ちます。
+文の原順は、並べ替えると SVG が変わるため、保ちます。
 
 [fixture: wardley/source-order/order-repeated-components]
 
@@ -3661,8 +3716,10 @@ Markdown では埋め込みを断ります。
 Wardley が図のテキストを拒否します。
 単独ファイルではその余白を保ちます。
 ラベルを書き換える規則は加えず、既存の Markdown 側の制限として記録します。
-単独のテキストでその余白を除くと、
-対象にする版のすべてが拒否します（[行末の空白](#行末の空白)を参照）。
+単独のテキストでその余白を除くと、対象にする版のすべてが拒否します。
+詳しくは [行末の空白](#行末の空白) と
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 実際の呼び出し側出力と 3 回の冪等性は、
 単独の図のテキストの Db 比較とは別に検査します。
 

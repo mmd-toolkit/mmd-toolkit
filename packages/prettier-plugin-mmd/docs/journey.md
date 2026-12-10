@@ -4,10 +4,11 @@ Japanese version: [journey.ja.md](./journey.ja.md)
 
 How prettier-plugin-mmd formats a user journey. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
-kept as written, and the rule says where. Many values of a user journey are
-printed with the whitespace at their ends as written because changing it changes
-the drawing in every version that counts; the rules say which whitespace is
-formatted.
+kept as written, and the rule says where. The whitespace at the ends of the name
+of a `section` stays as written, because every version that counts draws another
+figure without it where another section has the same name without it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+the rules say which other whitespace stays.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -39,15 +40,18 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept. The depth follows the Lines
-inside a block row of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier indents
-`x();` two spaces between `if (a) {` and `}`. Whitespace at the start of a line
-is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with.
+The indentation written in the input is not kept. The depth of a line whose
+leading whitespace, if any, is spaces and tabs only follows the Lines inside a
+block row of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as
+Prettier indents `x();` two spaces between `if (a) {` and `}`. Whitespace at the
+start of a line is nothing to mermaid.js, so the printer chooses the indentation
+from the structure alone, and one rule per level prints the same text whatever
+the input was indented with. A line whose leading whitespace holds a form feed,
+a vertical tab, a no-break space, U+3000, U+2003, or U+FEFF is printed with the
+same indentation, and the character is not kept.
 
-[fixture: indentation/written-indentation-dropped]
+[fixture: indentation/written-indentation-dropped] [test: journey indentation
+written with another whitespace character]
 
 The header stands at the first column, also where whitespace was written before
 it. A header at the first column is easier to find than an indented one.
@@ -183,7 +187,7 @@ statements-one-per-line/protected-description-task-gap]
 
 In `accDescr { style:#x } A ; : 5`, `A ; : 5` becomes `A;: 5`:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first task
-colon its touching form by step 3 of
+colon its touching form for spaces and tabs by step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is), which says
 that where one form is written at least twice as often as the other, that form
 is printed, and the ten counted task colons all have no space before them (see
@@ -372,10 +376,10 @@ A score or a person stands after one space, after a colon and after a comma
 alike; a colon and a comma touch what is before them. Prettier prints a comma
 with no space before it and one space after it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
-spacing between people's names. The space is written only before a value, and a
-colon after the score touches it: of the colons that the examples in the
-documentation of mermaid.js write with a space after them, none has a space
-before it (10 colons; step 3 of
+spacing for spaces and tabs between people's names. The space is written only
+before a value, and a colon after the score touches it: of the colons that the
+examples in the documentation of mermaid.js write with a space after them, none
+has a space before it (10 colons; step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is); counted as
 under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
@@ -390,11 +394,10 @@ empty people stay, since mermaid.js reads each as a name.
 task-data/no-people-no-score]
 
 The score is printed as written; whitespace inside a person's name stays because
-changing it changes the drawing in every version that counts. Two people whose
-names differ only by a run of spaces are two people, and with the run printed as
-one space they would be one: every version that counts draws one person fewer in
-the legend (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+changing it changes the drawing. Two people whose names differ only by a run of
+spaces are two people, and with the run printed as one space they would be one:
+every version that counts draws one person fewer in the legend (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: task-data/people-inner-whitespace-kept] [fixture:
 task-data/people-differing-by-a-run-kept] [fixture: task-data/score-forms-kept]
@@ -557,20 +560,22 @@ journey
 ### Titles and sections
 
 A `title` is printed with one space after the keyword, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between a
-keyword and its value (Prettier prints `return  x` as `return x;`), and the
-value without the spaces and tabs at its start or at its end, which the Db keeps
-and which are drawn without (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
+tabs between a keyword and its value (Prettier prints `return  x` as
+`return x;`), and the value without the spaces and tabs at its start or at its
+end, which the Db keeps and which are drawn without (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 `title   My trip  ` is printed `title My trip`. The spaces and tabs at the end
 of the value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
 Prettier removes spaces and tabs at the end of a line. The name of a `section`
-is printed as written, the whitespace at its start and at its end included: two
-sections whose names differ by it are drawn apart, and would not be once it is
-left out. A title of spaces and tabs only stays as written. For `title` followed
-by two spaces, a tab, and a space, every version of mermaid.js that counts
-rejects `title` with nothing after it (see
+is printed as written, the whitespace at its start and at its end included:
+every version that counts draws two sections whose names differ by it apart, and
+as one section once it is left out (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A title of spaces and tabs only stays as written. For `title` followed by two
+spaces, a tab, and a space, every version of mermaid.js that counts rejects
+`title` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
@@ -582,9 +587,6 @@ titles-and-sections/one-space-after-keyword]
 A value written on a later line is printed after the keyword on one line; a
 comment line between them makes the statement printed as written (see
 [Multi-line statements](#multi-line-statements)).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-where the line broke, as Prettier prints `x = a +`, a line break, and `b;` as
-`x = a + b;`.
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
 titles-and-sections/comment-line-inside-kept]
@@ -597,9 +599,9 @@ titles-and-sections/value-ends-at-hash]
 The whitespace before that `#` is part of the value. For a `title` it is left
 out like the other spaces and tabs at the end of a title, and one space stands
 before the `#`; for a `section` it stays.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
 
@@ -683,9 +685,9 @@ journey
 ### Accessibility statements
 
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
-it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the
-colon of a key (Prettier prints `x = {a : 1}` as `x = { a: 1 };`); the text has
-no whitespace at its ends.
+it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
+spaces and tabs at the colon of a key (Prettier prints `x = {a : 1}` as
+`x = { a: 1 };`); the text has no whitespace at its ends.
 
 [fixture: accessibility-statements/colon-touches-keyword] [fixture:
 accessibility-statements/text-whitespace-dropped]
@@ -718,11 +720,19 @@ block.
 [fixture: accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-kept]
 
-A run of spaces and tabs inside the text is printed as one space (see
+A run of spaces and tabs inside the text of an `accDescr` is printed as one
+space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: accessibility-statements/block-inner-runs-collapsed] [fixture:
 accessibility-statements/accessibility-lines-runs-collapsed]
+
+The runs inside the value of an `accTitle` stay as written, since every version
+that counts draws them in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: accessibility-statements/acctitle-runs-kept] [test: journey accTitle
+runs beside U+2028, U+2029, and U+00A0]
 
 A directive between the keyword and the colon or the brace, or after them, stays
 where it is, and a block on one line with a directive beside its braces is
@@ -781,10 +791,13 @@ whitespace-only interior of a description block, including tabs, line breaks and
 Unicode whitespace, prints `{}`: there is no text for interior whitespace to
 surround. An already empty interior stays empty. The ordinary keyword/opener gap
 uses one space: `accDescr{  }` becomes `accDescr {}`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: Prettier
-prints braces that hold nothing with nothing inside (`x = { }` is printed
-`x = {};`) and one space before the `{` that opens a block (`class A{}` is
-printed `class A {}`).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, the first
+for an interior of spaces and tabs and the second for a gap of spaces, tabs, and
+line breaks: Prettier prints braces that hold nothing with nothing inside
+(`x = { }` is printed `x = {};`) and one space before the `{` that opens a block
+(`class A{}` is printed `class A {}`). An interior that holds a line break or
+another whitespace character, such as a no-break space, U+2028, or U+2029, is
+printed `{}` too.
 
 [fixture: empty-description-blocks/empty-whitespace-interiors] [test: journey
 Unicode and tab interiors] [fixture:
@@ -867,13 +880,13 @@ does the whitespace before it, as
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
-written: moving a line makes every version that counts reject the changed form.
-The runs of spaces and tabs inside the value of an `accTitle` stay as written,
-since the browser shows the title as a tooltip and every version that counts
-draws the runs in it. Joining comment regions keep their original layout. In
-such a region, every version that counts accepts `accDescr`, U+2028, `%% c`, a
-line break, and `{ D }`, but rejects the same text with a space in place of
-U+2028 (see
+written, where mermaid.js rejects the form with a line moved. The runs of spaces
+and tabs inside the value of an `accTitle` stay as written, since every version
+that counts draws them in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Joining comment regions keep their original layout. In such a region, mermaid.js
+accepts `accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the
+same text with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A `;` does not keep a statement over several lines from being joined: no `;`
 separates statements in a journey, and the first line of such a statement holds
@@ -1035,9 +1048,9 @@ whitespace-between-tokens/description-block-text-on-brace-lines-semicolon]
 [test: journey: a tab beside the braces of a description block]
 
 The whitespace at the end of the header's line is dropped. Prettier prints no
-whitespace at the end of a line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the whitespace
-after the header.
+spaces or tabs at the end of a line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
+tabs after the header.
 
 [fixture: whitespace-between-tokens/trailing-whitespace-after-header]
 
@@ -1096,13 +1109,13 @@ gives.
 
 A comment after a statement, or after the header, stays on the line. A comment
 that touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. One rule keeps the comment on its line, as in
-a Gantt chart. A one-line block followed by a hash comment stays a block: in the
-colon form of `accDescr`, mermaid.js reads the `#` and its comment after the
-colon as part of the accessible description, which changes the Db and the
-description in the SVG of every version that counts (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. One rule keeps the comment on
+its line, as in a Gantt chart. A one-line block followed by a hash comment stays
+a block: in the colon form of `accDescr`, mermaid.js reads the `#` and its
+comment after the colon as part of the accessible description, which changes the
+Db and the description in the SVG of every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
@@ -1359,7 +1372,7 @@ line are printed as on a line after a line feed: with one space between them
 where the source has whitespace there, and none where it has none. Prettier
 prints `/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the directive and the comment where whitespace was written.
+between the directive and the comment where spaces or tabs were written.
 
 [test: journey: a hash comment line, U+2028, a directive, two spaces, a comment,
 and a line of whitespace only after it] [test: journey: a hash comment line,
@@ -1376,9 +1389,9 @@ text. Where the lexer reads one whitespace character, such as the separator
 after a keyword, a space stands for it; around the score and the people of a
 task they are dropped like spaces; and before the colon of a task, the
 description keeps them. U+00A0 before the first colon of a task stays because
-removing it changes the drawing in every version that counts; U+FEFF there also
-stays as written. The examples are written as strings, in which `\u00a0` is
-U+00A0 and `\ufeff` is U+FEFF.
+removing it changes the drawing; U+FEFF there also stays as written. The
+examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
+U+FEFF.
 
 [corpus fixture: journey/lex-task-text-nbsp]
 

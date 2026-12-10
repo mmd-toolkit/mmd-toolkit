@@ -44,6 +44,9 @@ Prettier がブロックの中の行をそう印字するためです。
 style の前置きがある方向文でこの字下げの下限を取り除いた形は、
 対象にするどの版も拒否します。
 桁位置で読みが変わる非方向行は、後述の規則で元の字下げを保ちます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: indentation/zero-direction-description-subgraph]
 [fixture: indentation/zero-direction-title]
@@ -128,6 +131,7 @@ flowchart LR
 [fixture: indentation/direction-text-with-directive-kept]
 [fixture: indentation/acc-descr-block-direction-text-kept]
 [fixture: indentation/direction-text-kept]
+[fixture: indentation/accessibility-title-direction-text-kept]
 
 入力
 ([indentation/direction-text-kept-input.mmd](../tests/fixtures/flowchart/indentation/direction-text-kept-input.mmd)):
@@ -159,6 +163,9 @@ accDescr: d ; direction LR
 同じ区間のブロックの後ろに direction の文がある行は、字下げも元のまま保ちます。
 `accDescr {D;}` と direction 文のある行を字下げすると、
 対象にするどの版でもアクセシビリティのテキストが変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 行の文は通常の規則で印字し、行は 1 行のままです。
 中身のないブロックは、字下げがあってもなくても同じ空の説明を読みます。
 印字器が分ける行は、文を別々の行に印字します。
@@ -167,6 +174,7 @@ direction 行はそれより前へは届きません。
 どれもこの規則では桁を保ちません。
 
 [fixture: indentation/joined-direction-column-zero]
+[fixture: indentation/joined-direction-column-zero-top-level]
 [fixture: indentation/joined-direction-end-of-text]
 [fixture: indentation/swimlane-joined-direction-end-of-text]
 [fixture: indentation/swimlane-joined-direction-column-zero]
@@ -367,8 +375,11 @@ flowchart LR
 リンクスタイル文は、ブロックと `;` と一緒に、それらがまたがる行のまま残します。
 ブロックはトークンを読まないので、ブロックの前の空白が文の最後の単位を終わらせ、
 ブロックの後の空白が、空白だけの最後のスタイルになります。
-`classDef c` の後ろの空の説明ブロックと `;` を別の行に移した形は、
+`classDef c` の後ろの空の説明ブロックをそれぞれの行に移して `;` を落とした形は、
 対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 mermaid.js は、`style A`、`classDef c`、`linkStyle 0 interpolate basis` に、
 空白と改行が続く形も拒否します。
 
@@ -415,6 +426,9 @@ flowchart LR
 `;` が後の行にあるときも、`;` はそのまま残り、その前の空白も書かれたまま、
 `subgraph` の行の一部になります。
 その `;` を取り除くと、対象にするどの版でも図が変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [corpus fixture: flowchart/semicolon-after-end-name-2a3a795c]
 [fixture: statements-one-per-line/name-semicolon-after-directive-line]
@@ -502,6 +516,9 @@ mermaid.js ではコメントを始めません。
 テキストの始まりで、頂点 `%%x` になります。
 単独の行に移すと、対象にするどの版でも図が変わるので、
 その行は書かれたとおりにトークンを保ち、文は単独の行に移しません。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept]
 [fixture: statements-one-per-line/percent-token-after-whitespace-kept]
@@ -694,8 +711,10 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 `:` とその後の `#` の間の空白は、あるかないかを保ちます。
 行の規則は、その間に空白がないときだけ、行の最後の `;` を無視するので、
 `A[style:]-->B[# z;y]` の矢印の周りのように、
-そこで空白を落としたり書いたりすると、10.9.8、11.17.2、12.0.0、
-12.3.0 で図が変わるからです。
+そこで空白を落としたり書いたりすると、対象にする版の一部で図が変わるからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: semicolons/style-line-gap-between-colon-and-hash-kept]
 
@@ -703,7 +722,7 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 規則が問うのは空白があるかどうかで、いくつあるかではないからです。
 `A[style: ]-->B[#z;y]` はそのままで、
 `C[style:]   -->   D[#z;y]` は `C[style:] --> D[#z;y]` になります。
-辺の横にある隙間は、
+辺の横にある空白とタブの隙間は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の空白 1 つの幅で印字します。
 Prettier は `x = a   +   b;` を `x = a + b;` と印字します。
 
@@ -713,7 +732,7 @@ Prettier は `x = a   +   b;` を `x = a + b;` と印字します。
 行の末尾にある、規則が無視する `;` は落とします。
 印字した行には規則が読む `;` がないので、その空白はほかと同じに整えます。
 無視される末尾の `;` を落とした後も、リンクは 2 つのものの間の記号です。
-リンクの両側の空白 1 つは、
+リンクの両側の空白とタブについて、空白 1 つの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 
 [fixture: semicolons/style-line-dropped-semicolon-formats-the-gap]
@@ -833,8 +852,8 @@ flowchart LR
 文の 2 つのトークンの間か同じ行の 2 つの文の間で、行の規則が無視する `;` は、
 ないものとして読まれます。
 そのため、その周りの空白は、`;` がないものとして隙間の通常の規則に従います。
-空白 1 つを置く隙間では、書かれた空白によらず、`;` を直前のトークンに付け、
-後ろに空白 1 つを置きます。
+空白 1 つを置く隙間では、書かれた空白とタブによらず、
+`;` を直前のトークンに付け、後ろに空白 1 つを置きます。
 空白を置かない隙間では、`;` は両側のトークンに接します。
 矢印の始まりと同じ形の辺の id の前の隙間では、
 [矢印の前後の空白](#矢印の前後の空白)のとおり、
@@ -842,7 +861,6 @@ flowchart LR
 なければ接したままにします。
 形の閉じ括弧の後のエッジ id の前の隙間は、
 [矢印の前後の空白](#矢印の前後の空白)のとおり空白 1 つです。
-接する形を、11.7.0、11.17.2、12.0.0 が拒否するためで、
 `A[style:#x];e1@-->B` は `A[style:#x]; e1@--> B` と印字します。
 行の規則が読む範囲の中の隙間と、U+2028 か U+2029 を含む隙間、
 図種のキーワードの直後の隙間は、書かれたままの空白を保ちます。
@@ -921,8 +939,7 @@ Prettier はブロックの先頭と末尾の空行を除き、
 行をまたいで書かれた値（ラベルなど）のテキストの中の空行は、
 値の一部なので残します。
 空行によって図が変わります。
-`A["x\n\n\n y"]` は `A["x\n\n y"]` と、10.9.8、11.17.2、12.0.0、
-12.3.0 では異なって描かれ、11.7.0 では同じに描かれます。
+`A["x\n\n\n y"]` は `A["x\n\n y"]` と異なって描かれます。
 
 [fixture: blank-lines/inside-values-kept]
 
@@ -983,11 +1000,14 @@ mermaid.js には、接しているときだけ読むトークンがあります
 `A @{ shape: rect }` のように `@{` の前に空白があると、拒否されます。
 接するトークンの間に空白を書く規則は、その場所ごとの例外を要するからです。
 `&` と両側の頂点の間に空白があるときは、`&` は 2 つの間に立つ印なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 両側に空白 1 つの形を与えます。
 頂点に接する `&` は接したままです。
-`A&B` は頂点 1 つ、`A & B` は 2 つで、対象にするどの版でも、どちらの配置でも、
+`A&B` は頂点 1 つ、`A & B` は 2 つで、対象にするどの版も、どちらの配置でも、
 違う図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: arrow-spacing/ampersand-spacing-kept]
 [fixture: whitespace-between-tokens/compat-empty-description-block-own-line]
@@ -1022,13 +1042,13 @@ Markdown 文字列ではバッククォートの間の文字です。
 後ろに空白を 1 つ置きます。
 スタイルは名前に値を与えるので、最初の `:` はキーのコロンです。
 その前に空白を置かず、値が空でなければ後ろに空白 1 つを置く形は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 値が空のときは、`:` の後ろには `,` か行末しか来ず、規則 1 は、
-そのどちらの前にも空白を置きません。
+そのどちらの前にも空白とタブを置きません。
 Prettier も、CSS の `a{color: ;}` を `color:;` と印字します。
 スタイルの間の `,` の前に空白を置かず、後ろに空白を 1 つ置く形は、
 Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 `style A fill :#f00,stroke:  #333` は、
 `style A fill: #f00, stroke: #333` になります。
 
@@ -1040,15 +1060,19 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するとおり、
 空白があるかないかを保ち、空白の連続は空白 1 つにします。
 mermaid.js は先頭だけを読むので、`fill-opacity` で始まるスタイルも含みます。
 番号つきの `linkStyle` で、`,` と `fill` で始まるスタイルの間に空白があれば、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その幅を空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブを空白 1 つにします。
 
 [fixture: whitespace-between-tokens/link-style-fill-after-comma-kept]
 [fixture: whitespace-between-tokens/link-style-fill-opacity-after-comma-kept]
 
 番号か `default` を指定した `linkStyle` では、`stroke:` で始まるスタイルも、
 前に空白があるかないかを保ちます。
-look が `handDrawn` のとき、`stroke:` の前に空白を足すと、11.7.0、11.17.2、
-12.0.0、12.3.0 で SVG が変わるからです。
+look が `handDrawn` のとき、`stroke:` の前に空白を足すと、
+対象にする版の一部で SVG が変わるからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: whitespace-between-tokens/link-style-stroke-after-comma-kept]
 
@@ -1078,9 +1102,12 @@ mermaid.js はリンクのスタイルから `stroke:` を探し、
 そう始まるスタイルをノードのラベルのスタイルに入れるものがあるためです。
 `style A color   :red,fill:#f00` は `style A color : red, fill: #f00`
 と印字します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 コンマの後ろの幅を空白 1 つにするのは、コンマの前に空白を置かず、
 後ろに空白を 1 つ置く
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与える形です。
 前に空白があるスタイルは、名前と `:` の間に空白があってもなくても、
 そう始まりません。
 `style A fill:#f00, color :red` は `style A fill: #f00, color: red`
@@ -1091,7 +1118,7 @@ mermaid.js はリンクのスタイルから `stroke:` を探し、
 名前と `:` の間に空白があってもなくても、
 mermaid.js がラベルのスタイルとして読みません。
 キーの `:` の前の空白を除き、後ろを空白 1 つにするのは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与える形です。
 `style A fill:#f00,color   :red` は `style A fill: #f00, color: red`
 と印字します。
 `style A fill:#f00,color:white` は `style A fill: #f00,color: white` と印字し、
@@ -1111,10 +1138,13 @@ mermaid.js がラベルのスタイルとして読みません。
 [fixture: whitespace-between-tokens/style-label-name-colon-gap-after-space-spaced]
 
 `linkStyle` も、`color:` か `text-align:` で始まるスタイルに同じ空白を残します。
-`color:` の前に空白を足すと、10.9.8 で図が変わるためです。
+`color:` の前に空白を足すと、対象にする版の一部で図が変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 コンマの後ろの幅を空白 1 つにするのは、コンマの前に空白を置かず、
 後ろに空白を 1 つ置く
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与える形です。
 
 [fixture: whitespace-between-tokens/link-style-label-names-kept]
 
@@ -1161,7 +1191,7 @@ swimlane 図で最初ではないスタイルがそうです。
 `linkStyle` のスタイルがすべて後の文に置き換えられると、
 ラベルはそのスタイルを読みません。
 そのキーの `:` の前には空白を置かず、値が空でなければ後ろに空白を 1 つ置く形を、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 一部の辺についてだけ置き換えられる `linkStyle` のスタイルは、そのまま残します。
 `linkStyle 0,1 fill :#f00` の後に `linkStyle 0 stroke:#000` があるとき、
 `:` の前の空白を保ちます。
@@ -1201,7 +1231,9 @@ agentflow 図をそう読む、対象にする版はないので、
 バックスラッシュが `;` をエスケープするからです。
 `style A stroke-width:3px\ ,stroke:#0f0` は、
 `style A stroke-width: 3px\ , stroke: #0f0` と印字します。
-詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
@@ -1225,10 +1257,13 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 [fixture: whitespace-between-tokens/link-style-backslash-space-kept]
 
 `classDef` では、バックスラッシュの後の `,` はスタイルの一部です。
-バックスラッシュと `,` の間の空白は、除くと、11.7.0、11.17.2、12.0.0、
-12.3.0 で図が変わるので残します。
-`classDef c fill:a\ ,stroke:b` は、
-`classDef c fill: a\ , stroke: b` と印字します。
+バックスラッシュと `,` の間の空白は、除くと、
+対象にする版の一部で図が変わるので残します。
+`classDef c fill:#f00\ ,stroke:#00f` は、
+`classDef c fill: #f00\ , stroke: #00f` と印字します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `style` と `linkStyle` では、`,` は前に何があってもスタイルを終えます。
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
@@ -1237,7 +1272,7 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 ほかの `:` の前と同じく除きます。
 `style A fill\   :#f00` は `style A fill\ : #f00` と印字します。
 バックスラッシュの後の空白に続く空白は、キーの `:` の前の空白なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が取り除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブを取り除きます。
 最後のスタイルの終わりより前にコメントやディレクティブがある文、
 空白だけのスタイルがある文、スタイルに改行があるか、行に保つ `;` がある文は、
 書かれたまま残します。
@@ -1258,7 +1293,7 @@ U+2028 と U+2029 は、その場所に残します。
 対象にする版のうち、
 `,` の前の U+2028 か U+2029 を除いたスタイルを別に描くものがあるからです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [test: U+2028 between the value of a flowchart style and its comma]
@@ -1326,16 +1361,16 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 バックスラッシュがエスケープする空白のほかは `:` の前に空白を置かず、
 後ろに空白 1 つを置き、語と語の間の連続を空白 1 つで印字します。
 CSS が `:` の前後の空白を捨て、連続を 1 つとして読むためです。
-規則 1 も同じ空白を与えます。
+規則 1 も空白とタブに同じ空白を与えます。
 キーのコロンの後に 1 つ、続けて並ぶ値の間に 1 つです（上を参照）。
 エスケープされた空白の後の `:` は、スタイル名に値を与える印なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-空でない値の前の空白 1 つを与えます。
+空でない値の前の空白とタブに空白 1 つを与えます。
 `style A :  red   x` は `style A : red x` と印字し、
 `style A fill\ :red   x` は `style A fill\ : red x` と印字します。
 スタイル名が、エスケープされた空白で終わっても、`:` は名前に値を与える印です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-空でない値の前の空白 1 つを与えます。
+空でない値の前の空白とタブに空白 1 つを与えます。
 
 [fixture: whitespace-between-tokens/style-colon-first-run-spaced]
 [fixture: whitespace-between-tokens/style-escaped-space-run-spaced]
@@ -1479,7 +1514,7 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 通常の呼び出しの引数は、mermaid.js が引用符の外の `,` で分け、
 各部分の両端の空白を除くので、その空白を変えても引数は変わりません。
 引数を分ける `,` の前の空白をなくし、後ろを空白 1 つにする形は、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 
 [fixture: whitespace-between-tokens/callback-arguments-spaced]
 
@@ -1499,7 +1534,7 @@ mermaid.js はどちらも引数のない同じ呼び出しとして読むから
 mermaid.js は呼び出しを読む前に、ディレクティブを取り除くので、
 ほかに引数がなければ、括弧の中は空です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-空の括弧の内側を空白なしにします。
+空の括弧の内側の空白とタブを空白なしにします。
 残すディレクティブも、その隙間に置くので、両側の括弧に接します。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
@@ -1523,16 +1558,20 @@ mermaid.js は呼び出しを読む前に、ディレクティブを取り除く
 [fixture: whitespace-between-tokens/click-without-call-collapsed]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
-これらの隙間に空白 1 つを与えます。
+これらの隙間の空白とタブに空白 1 つを与えます。
 `click` の後の隙間は、取るものの前に置くキーワードの隙間で、
 Prettier は `return  x;` を `return x;` と印字します。
 id、コールバック、ツールチップの間の隙間は、並んで続く値の隙間で、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 コールバックとツールチップが接しているときは、接したままにします。
-対象にするどの版でも、`click A cb"tip"` は名前が `cb"tip"` のコールバックで、
+`click A cb"tip"` は名前が `cb"tip"` のコールバックで、
 ツールチップがありません。
 クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。
-`click A cb "tip"` は、描ける版と配置で、`cb` を呼び、`title="tip"` があります。
+`click A cb "tip"` は、対象にするどの版でも、どちらの配置でも、`cb` を呼び、
+`title="tip"` があります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 各部の間の改行しない空白は空白 1 つにして印字し、U+2028 と U+2029 は、
 その横の空白も含めて書かれたまま残します。
 
@@ -1567,7 +1606,8 @@ flowchart LR
 辺の前と後に、mermaid.js のドキュメントの書き方のとおり、
 空白を 1 つずつ置きます。
 辺は 2 つのものの間の記号なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が両側に空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+両側の空白とタブを空白 1 つにします。
 Prettier は `x = a+b` を `x = a + b;` と印字します。
 
 [fixture: arrow-spacing/other-link-kinds]
@@ -1576,7 +1616,7 @@ Prettier は `x = a+b` を `x = a + b;` と印字します。
 
 2 つの矢印の間に書いたテキストは、両側に空白を 1 つずつ置きます。
 テキストを挟む矢印の各部分は、2 つの間に立つ印です。
-矢印の各部分の両側に、空白 1 つを置く形は、
+矢印の各部分の両側の空白とタブに、空白 1 つを置く形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 このため、間にあるテキストの両側にも、空白 1 つを置きます。
 
@@ -1613,9 +1653,9 @@ Prettier は `x = a+b` を `x = a + b;` と印字します。
 
 それ以外の辺の id の前には、空白を 1 つ置きます（`=a`、`~~a`、`.a`、`x-a`、
 `x~~~a` など）。
-形の閉じ括弧の後では、対象にする版の一部が、接する形の `A[x]e1@--> B` を拒否し、
-`A[x] e1@--> B` を受理するからです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+対象にする版のうち、形の閉じ括弧に辺の id が接する `A[x]e1@-->B` を拒否し、
+空白がある `A[x] e1@--> B` なら読む版があります（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
 [fixture: arrow-spacing/edge-id-not-arrow-like-gets-one-space]
@@ -1783,8 +1823,8 @@ flowchart LR
 ### ラベルの内側の空白
 
 引用符のないラベルの両端の空白は、mermaid.js が取り除くのと同じく取り除きます。
-区切りはラベルを持つので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が内側の余白をなくします。
+区切りはラベルを持つので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+内側の空白とタブの余白をなくします。
 Prettier は `f( "x" )` を `f("x");`、
 `x = [ "x" ];` を `x = ["x"];` と印字します。
 
@@ -1809,7 +1849,8 @@ mermaid.js は空白とタブがいくつあっても同じ空のテキストと
 閉じの引用符と閉じ括弧の間の空白は落とします。
 `A["x" ]` は `A["x"]` に、`B{"x" }`、`C(("x" ))`、`D[/"t" /]` も同じです。
 閉じ引用符の後の空白はラベルの区切りの内側の余白なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについては落とします。
 Prettier は `f( "x" )` を `f("x");` と印字します。
 
 [fixture: label-inner-whitespace/quotes-kept]
@@ -1838,8 +1879,11 @@ U+2028、U+2029 は残します。
 
 ラベルの先頭の空白は、ラベルが `/`、`\`、`-`、`"` のどれかで始まるときと、
 最初の語（空白か `"` まで）が `@` を含むとき、空白 1 つとして残します。
-最初の語が `@` を含むラベルの先頭の空白を取り除いた形は、11.7.0、11.17.2、
-12.0.0 版が拒否します。
+最初の語が `@` を含むラベルの先頭の空白を取り除いた形は、
+対象にする版の一部が拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: label-inner-whitespace/compat-leading-backslash-kept]
 [fixture: label-inner-whitespace/leading-whitespace-trimmed-without-trigger]
@@ -2141,8 +2185,8 @@ flowchart LR
 通常の行は`accTitle: value`または`accDescr: value`と印字します。
 コロンを語に接し、値の前にASCII空白1つを置き、値の両端の空白を落とします。
 アクセシビリティの語は値に名前を付けるので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、コロンにキーの間隔を与え、
-行末の空白とタブを落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについてコロンにキーの間隔を与え、行末の空白とタブを落とします。
 Prettier は `x = {a : 1}` を `x = { a: 1 };` と印字します。
 
 [fixture: accessibility-lines/tight-colon]
@@ -2156,13 +2200,20 @@ flowchartの通常のアクセシビリティ行に固有の理由はないの�
 
 `accDescr` の値の中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-ブラウザーが `accTitle` をツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 インラインの`%%`と`#`は値の文字として保ちます。
 
 [fixture: accessibility-lines/value-runs-collapsed]
 [fixture: accessibility-lines/block-runs-collapsed]
 [fixture: accessibility-lines/inline-percent-hash]
+[fixture: accessibility-lines/swimlane-title-runs-kept]
+[fixture: accessibility-lines/acctitle-runs-kept]
+[test: flowchart accTitle runs beside U+2028, U+2029, and U+00A0]
+[test: swimlane accTitle runs beside U+2028, U+2029, and U+00A0]
 
 値が空または空白だけでも文の形を保ち、`accTitle:`または`accDescr:`とし、
 後ろに空白を足しません。
@@ -2177,22 +2228,22 @@ flowchartの通常のアクセシビリティ行に固有の理由はないの�
 Mermaidはコロンの次行の通常の文字を値と読むので、語と同じ行につなぎます。
 アクセシビリティの語は、図にタイトルか説明を与えるので、
 コロンはキーのコロンです。
-値を次行から読む場合も、コロンの前に空白を置かず、
-同じ行の値の前に空白 1 つを置く形は、
+コロンの前に空白を置かず、同じ行の値の前に空白 1 つを置く形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+コロンの前は空白とタブ、値の前は空白、タブ、改行の場合で、
+値を次行から読む場合も同じです。
 
 [fixture: accessibility-lines/next-line-values]
 
 文中の実コメントやディレクティブがあれば短い形につなぎません。
-対象にする版はどれも、
+mermaid.js は、
 `accTitle: %% actual comment` の後に `Comment-separated title` とノード `A`
 を別々の行に置いた形を拒否するからです。
 従来の[複数行の文](#複数行の文)の配置を保ち、
 コメントやディレクティブを含む継続行はキーワードより1段深く置きます。
 コメントやディレクティブの文字と、著者が文を区切った改行を保ちます。
 ほかの規則は、空白を含むテキストを書かれたまま残します。
-行を動かす形は、10.9.8 の配置 `elk`、12.0.0 と 12.3.0 の配置 `dagre` も含め、
-対象にするすべての版が拒否するため、その行を元の位置に残します。
+行を動かす形は、mermaid.js は拒否するため、その行を元の位置に残します。
 flowchartはコロンの後のコメントを読み飛ばして後の値を読みます。
 通常の結合が使えない場合も、従来の継続行の規則を保つためです。
 
@@ -2213,8 +2264,9 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 [fixture: accessibility-lines/neighbour-semicolon-kept]
 
 `;` があるだけでは、行をつなぐ妨げにはならないのは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンの前を空白なし、
-後ろを空白 1 つとし、次の行から読む値の前にも同じ空白を置くためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンの前の空白とタブを空白なしにし、後ろの空白、タブ、
+改行を空白 1 つにして、次の行から読む値の前にも同じ空白を置くためです。
 
 [fixture: accessibility-lines/next-line-semicolon-joined]
 
@@ -2224,10 +2276,10 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 1 行の `accTitle: direction TB` につなぐと、Db が変わります。
 書かれたテキストでは、タイトルが `direction` で、頂点が `TB` です。
 つないだテキストでは、タイトルが `direction TB` になり、図も変わります。
-対象にするどの版も、つないだテキストで別の図を描きます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にするどの版も、
+つないだテキストで別の図を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: accessibility-lines/direction-text-kept]
 [fixture: accessibility-lines/next-line-direction-kept]
@@ -2247,9 +2299,8 @@ CRには共通の改行の正規化を使います。
 受理する外側の隙間のNBSP、U+2028、U+2029も同じコロンと値の規則で整え、
 値内部の文字と保持する`;`の脇の空白は保ちます。
 コロン形式のアクセシビリティの文では、mermaid.js は値を LF で終えます。
-値内部の U+2028 と U+2029 は、LF に置き換えると対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めてアクセシブルなテキストが変わるため、
-書かれたまま残します。
+値内部の U+2028 と U+2029 は、
+LF に置き換えるとアクセシブルなテキストが変わるため、書かれたまま残します。
 これらの文字はエスケープしたinlineテストに置きます。
 
 [corpus fixture: flowchart/db-acc-title-line-separator]
@@ -2272,10 +2323,6 @@ CRには共通の改行の正規化を使います。
 [fixture: accessibility-lines/empty-block-lines]
 
 空ブロック内で受理するNBSP、U+2028、U+2029も落とします。
-受理される NBSP、U+2028、U+2029 だけの説明ブロックには、
-波括弧で囲む内容がありません。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-内側に空白のない形を与えます。
 
 [test: accessibility blocks: flowchart empty-block-unicode]
 
@@ -2419,8 +2466,7 @@ U+2028 と U+2029 は、テキストの行を終わらせません。
 
 途中のコメント行は文の中に残り、2 行目以降と同じ段に置きます。
 ほかの規則は、空白を含むテキストを書かれたまま残します。
-行を動かす形は、10.9.8 の配置 `elk`、12.0.0 と 12.3.0 の配置 `dagre` も含め、
-対象にするすべての版が拒否するため、その行を元の位置に残します。
+行を動かす形は、mermaid.js は拒否するため、その行を元の位置に残します。
 
 [fixture: multi-line-statements/several-comments-inside]
 
@@ -2440,7 +2486,7 @@ mermaid.js は、2 行目以降が字下げされていると、その一部を�
 対象にするどの版でも、`click C "x`、改行、`y"` のリンク先は `xy` で、
 `y"` の前に空白 4 つを置くと、`x`、空白 4 つ、`y` になります。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 複数行に書いた呼び出しの引数の引用符の中の行は、数える版のすべてで、
 同じように別の引数を受け取ります。
@@ -2462,7 +2508,7 @@ Prettier が JavaScript のテンプレートリテラルの中のテキスト�
 そのような文のほかの隙間には、普通の規則を掛けます。
 `click   A "/u" "x` と次の行の `y"` は、
 1 行の文と同じように `click A "/u" "x` と `y"` になります。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 `click` の後と続く値の間に空白 1 つを置きます。
 Prettier は `return  x;` を `return x;`、
 CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
@@ -2491,12 +2537,11 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 U+2028 や U+2029 の後にコメント行がある範囲は書かれたまま残します。
 mermaid.js がコメント行とその前の空白を除き、
 後続の行を前のテキストにつなぐためです。
-U+2028 や U+2029 の代わりに改行を書くと、10.9.8、11.7.0、11.17.2、12.0.0、
-12.3.0 は、`flowchart`、U+2028、`%% c`、` TD` の `TD` を頂点として読み、
-`subgraph`、U+2028、`%% c`、` S` の図は描きません。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+U+2028 や U+2029 の代わりに改行を書くと、対象にするどの版も、`flowchart`、
+U+2028、`%% c`、` TD` の `TD` を頂点として読み、`subgraph`、U+2028、`%% c`、
+` S` の図は描きません（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: a comment line after U+2028 in a flowchart header]
 [test: a comment line after U+2029 in a flowchart header]
@@ -2590,7 +2635,7 @@ cb
 になります。
 波括弧は名前とその値を持つので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-両端の内側に空白 1 つを与えます。
+書かれた隙間が空白とタブか何もないときに、両端の内側に空白 1 つを与えます。
 Prettier は `x = {a:1}` を `x = { a: 1 };` と印字します。
 mermaid.js は 1 行のブロックの文字列を、前に `{` と改行、
 後ろに改行と `}` を付けて、YAML のフロー形式のマッピングとして読みます。
@@ -2663,7 +2708,7 @@ sequence 図では、`@{}` は拒否され、`@{   }` は受理されます。
 同じ文の複数行のブロックの隣にある 1 行のブロックも同じです。
 各 1 行のブロックの波括弧は名前とその値を持つので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-両端の内側に空白 1 つを与えます。
+両端の内側の空白とタブに空白 1 つを与えます。
 Prettier は `x = {a:1}` を `x = { a: 1 };` と印字します。
 
 [fixture: data-blocks/one-line-separate-blocks-padded]
@@ -2712,8 +2757,11 @@ mermaid.js は、1 行のブロックのテキストを、
 どの項目も両方の読み方で同じに読まれるキーと値であれば、両者は同じに読まれます。
 下の条件がこれを保証します。
 各項目は、両端の空白とタブを除いて書かれたまま印字します。
-項目間の改行や `,` は、変えた形を 11.7.0、11.17.2、12.0.0、12.3.0 が、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて拒否する所では、書かれたまま残します。
+項目間の改行や `,` は、対象にする版の一部が変えた形を拒否する所では、
+書かれたまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 次の条件をすべて満たす場合だけ、ブロックを分けます。
 
 - flowchart、agentflow、kanban のいずれかの図のブロックであること。
@@ -2773,6 +2821,10 @@ mermaid.js は、1 行のブロックのテキストを、
   これらをフロー形式のマッピングとは違って読むためです。
   値がない項目（`{ pos, h: 60 }` の `pos`）、空の項目（末尾の `,` の後）、
   アンカーや別名参照である値、`pos:t` のような項目は、どれもこれに当たりません。
+  値がない項目を自分の行に置いた形は、対象にする版の一部が拒否します。
+  詳しくは
+  [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+  を参照してください。
 
   [fixture: data-blocks/long-entry-without-value-kept]
   [fixture: data-blocks/long-trailing-comma-kept]
@@ -2918,7 +2970,8 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
   ブロックを 2 つ持つ文は、複数行のブロックを書かれたまま残します。
   1 行のブロックは、もう一方と接していなければ、
   名前と値を持つ波括弧の内側に空白 1 つを置く
-  [規則 1](./printed-form.ja.md#1-記号の横の空白) に従って整えます。
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)
+  が空白とタブに与える形で整えます。
 
   [fixture: data-blocks/second-block-kept]
   [fixture: data-blocks/adjacent-single-line-after-kept]
@@ -3062,10 +3115,7 @@ mermaid.js が字下げをノードの段として読む kanban のノードで�
 
 本文に文字がなく、行が空か空白だけのブロックには、
 最も浅い文字のある行がないため、行を動かす距離がなく、書かれたまま残します。
-mermaid.js は、文字のない複数行のブロックを拒否します（flowchart では 11.7.0、
-11.17.2、12.0.0、12.3.0 が、swimlane では 11.16.1、11.17.2、12.0.0、
-12.3.0 が `Cannot read properties of null (reading 'shape')` で止まり、
-10.9.8 はデータブロックを読みません）。
+mermaid.js は、文字のない複数行のブロックを拒否します。
 1 行のブロック `@{ }` は受理します。
 そのため、その場合に 1 行のブロックは印字しません。
 mermaid.js が拒否するテキストから、図を描かせることになるからです。
@@ -3089,15 +3139,10 @@ Mermaid はブロック全体の両端の空白を除いて最初の行の字下
 空白だけの行も同じ量だけ動かし、空白がなくなる場合は空行にします。
 空行は空のままにします。
 本文の各行の末尾空白は、書かれたまま保ちます。
-本文は、木が丸ごと持つテキストで、
-[規則 1](./printed-form.ja.md#木が丸ごと持つテキスト)は、
-この節が定めるもの以外を、書かれたまま印字します。
-リテラルブロックスカラー（`|`）は、行末の空白と空行の幅を値に残します。
-`label: |` の次の行の `Alpha` に空白 3 つが続くと、
-値は `Alpha` と空白 3 つと改行になり、
-空白がない同じ行では `Alpha` と改行になります。
-整形器は YAML を読まないので、そのような行と、
-行末の空白に意味のないプレーンスカラーの行を区別できず、どちらも保ちます。
+リテラルブロックスカラー（`|`）の中でも、プレーンスカラーでも同じです。
+`label: |` の次の行の `Alpha` に続く空白 3 つはそのまま残し、
+`h: 60` に続く空白 2 つもそのまま残します。
+本文は、この節が定めるもの以外を、書かれたまま保ちます。
 
 [fixture: data-blocks/scalar-blank-lines]
 [fixture: data-blocks/scalar-blank-lines-outdent]
@@ -3107,9 +3152,7 @@ Mermaid はブロック全体の両端の空白を除いて最初の行の字下
 捨てる文区切りの `;` はそれぞれの規則に従います。
 CRLF と CR は `endOfLine` に従い、値の U+2028 と U+2029 は文字として保ちます。
 データブロックの値の中の U+2028 と U+2029 は、書かれたまま残します。
-値の中で空白の隣にある U+2028 か U+2029 を空白に置き換えると、11.7.0、11.17.2、
-12.0.0、12.3.0 の既定のレイアウトと、
-12.0.0 と 12.3.0 の `dagre` で描画が変わります。
+値の中で空白の隣にある U+2028 か U+2029 を空白に置き換えると、描画が変わります。
 
 [fixture: data-blocks/surrounding-trivia] [test: data blocks: flowchart CRLF]
 [test: data blocks: flowchart CR] [test: data blocks: flowchart U+2028]
@@ -3545,7 +3588,7 @@ mermaid.js はテキストを読む前にディレクティブを取り除くの
 
 規則が空白を置かない隙間では、ディレクティブは両側の単位に接します。
 `click C call m( %%{x}%%  )` は `click C call m(%%{x}%%)` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 ディレクティブに空の丸括弧の中のブロックコメントと同じ間隔を与えます。
 Prettier は `m( /*x*/  );` を `m(/*x*/);` と印字します。
 
@@ -3565,7 +3608,7 @@ mermaid.js の行の規則が空白を読む可能性のある隙間では、
 印字する行の初めや終わりのディレクティブは、
 隣の単位との隙間に空白があるかないかを保ち、空白の連続は空白 1 つにします。
 反対側には単位がなく、隙間に固有の規則は要らないからです。
-空白の連続を空白 1 つにするのは、
+空白とタブの連続を空白 1 つにするのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の中の何かの後ろのコメントの前に空白を 1 つ置き（`x = a;   /*c*/` は
 `x = a; /*c*/` と印字されます）、
@@ -3573,7 +3616,7 @@ mermaid.js の行の規則が空白を読む可能性のある隙間では、
 `x = a; /*c*/ /*d*/` と印字されます）ためです。
 そのためディレクティブの隣の単位は、別のディレクティブでもかまいません。
 `A   %%{x}%%   %%{y}%%` は `A %%{x}%% %%{y}%%` と印字します。
-その連なりの中の U+2028 と U+2029 も、単位の隣でも別のディレクティブの隣でも、
+U+2028 か U+2029 を含む連なりも、単位の隣でも別のディレクティブの隣でも、
 空白 1 つにします。
 Db も描画も同じです。
 
@@ -3832,7 +3875,7 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 区切りではありません。
 そのテキストは書かれたまま残し、それと `direction` の間、
 `direction` と値の間の空白は、空白 1 つにします。
-`direction` は取る値の前に置くキーワードなので、この空白の形は、
+`direction` は取る値の前に置くキーワードなので、空白とタブについてのこの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 「取るものの前に置くキーワード」の行で与えます。
 `A[direction TB]` のような行も `direction` の文で、頂点も接続も読まれず、
@@ -3842,10 +3885,11 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 
 ヘッダーの方向は、記号がキーワードに接していても空白 1 つの後に置きます。
 `graph>` は `graph >` に、`flowchart^` は `flowchart ^` と印字します。
-`TD` のような文字の方向では、空白がない形を対象にするすべての版が拒否するため、
+`TD` のような文字の方向では、空白がない形をmermaid.js は拒否するため、
 空白を残します。
 ヘッダーは取る方向の前に置くキーワードなので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、その間に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+その間の空白とタブを空白 1 つにします。
 その間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 U+2028 と U+2029 はそのまま残します。
 
@@ -3918,7 +3962,8 @@ mermaid.js は、どちらの書き方も同じ subgraph として読みます�
 `subgraph S [t]` は `subgraph S[t]` になります。
 名前が 1 語でも、複数の語でも、文字列でも、markdown 文字列でも同じです。
 タイトルの `[` は、添字が式に付くのと同じように名前に付くので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が隙間を置きません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブについては隙間を置きません。
 Prettier は `x [ 0 ];` を `x[0];` と印字します。
 
 [fixture: subgraph-header/title-whitespace-before-dropped]
@@ -3927,7 +3972,8 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 
 mermaid.js はどちらの形も同じに読むので、形を強いるものはありません。
 ノードのラベルの `[` は id に接します（`A[t]`）。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白とタブにこの形を与えます。
 タイトルの `[` は、添字の `[` と同じく名前に付くからです。
 Prettier は `x [ 0 ];` を `x[0];` と印字し、
 規則 1 は `subgraph S [t]` を `subgraph S[t]` と印字する例を挙げています。
@@ -3961,9 +4007,9 @@ mermaid.js は、名前のテキストに空白がないときだけ名前を id
 後ろに空白があってもなくても id が生成されるため、行末の空白を除きます。
 ただし、名前をブロック、保持する `;`、
 または同じ行のディレクティブから区切る空白は残します。
-Prettier は、行末に空白を残しません。
+Prettier は、行末に空白とタブを残しません。
 複数の語からなる subgraph の名前は、
-後ろの空白の有無によらず id が生成されるので、行末の空白を除く形を、
+後ろの空白の有無によらず id が生成されるので、行末の空白とタブを除く形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 その空白は、あるかどうかを保ち、連続は空白 1 つにします。
 [トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
@@ -3981,11 +4027,10 @@ markdown 文字列や swimlane 図でも同じで、
 名前の末尾の空白は幅にかかわらず同じに描かれます。
 ``subgraph "`o p`"   %%{init: {}}%%`` は、
 ``subgraph "`o p`" %%{init: {}}%%`` と印字します。
-10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は、長い markdown の名前を、
-連なりのある形とない形で違う形に描きます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にするどの版も、長い markdown の名前を、
+連なりのある形とない形で違う形に描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `end` で終わる名前が取り込む次の行の字下げは、この空白には当たりません（後述）。
 
 [fixture: subgraph-header/name-several-words-directive-run-collapsed]
@@ -4014,9 +4059,19 @@ markdown 文字列や swimlane 図でも同じで、
 
 ブロックは何のトークンも読まれず、その空白が名前の後に続くとみなされ、
 subgraph の id は `subGraph0` になり、空白がなければ `S` になります。
-最初のブロックの前、ブロックの間、最後のブロックと `;` の間の空白を除くと、
-対象にするどの版も、各版の既定のレイアウト、12.0.0 と 12.3.0 の `dagre`、
-10.9.8 の同梱の ELK レイアウトで SVG が変わります。
+id が見えるのは、文がそれを挙げるときです。
+`click S href "u"` が後にあるとき、最初のブロックの前、ブロックの間、
+最後のブロックと `;` の間に空白がない形は、クラスタがリンクの対象になり、
+クラスに `clickable` が付きます。
+空白がある形は、そうなりません。
+これは対象にするどの版でも、各版が既定で使うレイアウトで起こり、
+12.0.0 と 12.3.0 では `dagre` でも起こります。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)と
+[描画に使った配置](./compatibility.ja.md#描画に使った配置)を参照してください。
+10.9.8 のヘッダー `flowchart-elk` では、
+2 つの形は subgraph の id だけが違います。
+id を挙げる文がなければ、2 つの形の違いはその id だけです。
 空白があることは残し、最初のブロックの前、ブロックの間、`;` の前の空白の連続は、
 それを保つ最小の空白 1 つにします。
 
@@ -4026,10 +4081,20 @@ subgraph の id は `subGraph0` になり、空白がなければ `S` になり�
 
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
 
-ブロックは、`;` とその後のディレクティブとともに、
+ブロックは、その後の `;` とディレクティブとともに、
 ヘッダーの行に書かれたまま残します。
-ブロックを、その後のディレクティブと `;` とともに独立した行に移すと、11.7.0、
-11.17.2、12.0.0、12.3.0 で SVG が変わり、10.9.8 版は変更後の形を拒否します。
+名前の後やブロックの後に空白が続くときは、subgraph の id は生成されたものです。
+その位置は、最初のブロックの前、ブロックの間、`;` の前、ディレクティブの前です。
+ブロックを、その後のディレクティブとともに、`;` なしで独立した行に置くと、
+その id はタイトルが挙げる id になり、
+後ろの `click U` がそれにリンクを付けます。
+そのため、対象にするどの版でも SVG が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+記録は
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+にあります。
 
 タイトルのない 1 語の名前の前の空白は、`subgraph` と名前の間に、
 ディレクティブを除いて空白文字が 2 つ以上あり、
@@ -4043,10 +4108,13 @@ subgraph の id は `subGraph0` になり、空白がなければ `S` になり�
 後ろの `click S href "u"` は、空白 1 つの形では subgraph にリンクを付け、
 もう一方では何にも付きません。
 swimlane 図を描く、対象にする版の一部も、そう読みます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 id を挙げる文がなければ、id は見えないので、空白は 1 つにします。
 タイトルのある名前、複数の語の名前、タブ 1 つの場合も同じです。
 `subgraph` の後の名前の前は、空白 1 つです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 Prettier が `return  x` を `return x;` と印字するのと同じく、
 タイトルのある名前、複数の語の名前、id を挙げる文のない 1 語の名前の前や、
 タブ 1 つの場合に、この空白 1 つの形を与えます。
@@ -4098,6 +4166,7 @@ end
 subgraph "V"accDescr {} %%{init: {}}%%;
 D
 end
+click U href "https://example.com"
 ```
 
 出力
@@ -4117,6 +4186,7 @@ flowchart LR
   subgraph "V"accDescr {} %%{init: {}}%%;
     D
   end
+  click U href "https://example.com"
 ```
 
 入力
@@ -4282,12 +4352,18 @@ mermaid.js はどちらの形も同じ名前として読みます。
 [対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-同じ行で語が接する名前（`subgraph "S"accDescr {}`）と、
-コメントが続く名前（`subgraph "C" %% note`）は、
-引用符なしのテキストが語やコメントを取り込んでしまうため、引用符を保ちます。
+同じ行で語が接する名前（`subgraph "S"accDescr {}`）は、
+引用符なしのテキストがその語を取り込んでしまうため、引用符を保ちます。
 タイトルのあるサブグラフでは、空白 2 文字だけからなる名前も引用符を保ちます。
 そこでは名前が id であり、空白の連なりが異なる 2 つの id は別の id だからです。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+一部だけが引用符の中にある名前は、書かれたまま印字します。
+`subgraph "A" B` の名前は `A B`、
+`subgraph "C" %% note` の名前は `C %% note` で、
+この `%% note` はコメントではなく名前の一部です。
+mermaid.js は引用符がなくても同じ名前を読むので、
+[規則 3](./printed-form.ja.md#3-綴り)は `subgraph A B` と `subgraph C %% note`
+を与えます。
 名前の後の `;` やディレクティブは何も取り込まないので、
 引用符なしで印字する名前は、そこでは引用符を失います。
 `subgraph "D"%%{init: {}}%%` は `subgraph D%%{init: {}}%%` と印字します。
@@ -4520,7 +4596,7 @@ flowchart と swimlane では、最後のスタイルと同じ行の `%%` コメ
 を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [test: prints a form feed before a comment as one space]
@@ -4539,7 +4615,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 バックスラッシュで終わる `linkStyle` は、その後の空白も 1 文字として保ちます。
 `linkStyle default stroke-width:4px\ ` の後に、
 `linkStyle 0 stroke:#0f0` がある場合も、その空白を保ちます。
-対象にする版の mermaid.js のうちいくつかは、その空白を除くと違う線を描きます。
+対象にする版の mermaid.js のすべてが、その空白を除くと違う線を描きます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -4556,15 +4632,9 @@ mermaid.js がその空白を、
 [fixture: style-trailing-whitespace/whitespace-only-value-before-directive-kept]
 [fixture: style-trailing-whitespace/escaped-comma-kept]
 
-ディレクティブの後や、mermaid.js が無視する `;` の後の、
-空白だけのスタイルも同じです。
-`style A fill:red,%%{init: {}}%% ` と `style A fill:#f00,; ` がそうです。
-`style A fill:red,%%{init: {}}%% ` の末尾の空白を保ちます。
-対象にする版の mermaid.js のすべてが、
-`style A fill:red,%%{init: {}}%%` を拒否するためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+mermaid.js が無視する `;` の後の、空白だけのスタイルも同じです。
+`style A fill:#f00,; ` がそうです。
+`style A fill:red,%%{init: {}}%% ` の末尾の空白は保ちます。
 
 [fixture: style-trailing-whitespace/whitespace-only-value-after-directive-kept]
 [fixture: style-trailing-whitespace/whitespace-only-value-after-ignored-semicolon-kept]
@@ -4605,6 +4675,9 @@ HTML タグの中の `="..."` を書き換えます。
 たとえば、対象にする版はどれも、
 `title: '<a b="c">'` の属性の引用符を `'` に書き換えた後、
 `YAMLException: bad indentation of a mapping entry` で拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/compat-tag-start-digit-kept]

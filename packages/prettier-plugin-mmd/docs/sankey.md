@@ -92,7 +92,7 @@ inside a field stays. In the source and the target of a link it is part of the
 name of a node: two sources whose names differ only by a run of spaces are two
 nodes, which the run printed as one space would make one. Every version that
 counts draws one node fewer (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: commas/spaces-around-commas-dropped] [fixture:
 commas/space-after-comma-dropped] [fixture: commas/spaces-inside-fields-kept]
@@ -114,7 +114,8 @@ A field of spaces only is a field with an empty text, and an empty field is
 rejected, so it is printed as one space: the number of the spaces is not in the
 Db, and one is the least that keeps the field. A value of spaces only before
 another record ends its line with that space: removing it is rejected in every
-version that counts.
+version that counts that reads the text with it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: commas/spaces-only-field-is-one-space] [fixture:
 commas/spaces-only-value-before-another-record] [fixture:
@@ -123,8 +124,8 @@ blank-lines/after-a-value-of-spaces-only]
 
 The whitespace at the end of a record is dropped. The
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) row The end of a line
-removes these spaces, as Prettier prints JavaScript `a = 1;   \nc = 2;  \n` as
-`a = 1;\nc = 2;\n`.
+removes the spaces and tabs here, as Prettier prints JavaScript
+`a = 1;   \nc = 2;  \n` as `a = 1;\nc = 2;\n`.
 
 [fixture: commas/trailing-whitespace-dropped]
 
@@ -220,8 +221,9 @@ and the target of a link without quotes 83 times against 4 in quotes (see
 is printed `a,b,1`, `"a b"` is `a b`, and `" a "` is `a`. A field with a text
 that is not plain stays in quotes: a comma or a doubled quote, which a field
 without quotes cannot hold, a line break, a `;`, a `#`, a `%%`, or any other
-character, and a string with a directive in it. Removing the quotes from a field
-containing a comma is rejected in every version that counts.
+character, and a string with a directive in it. Every version that counts
+rejects a field containing a comma without its quotes (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: quotes/plain-text-without-quotes] [fixture:
 quotes/symbols-without-quotes] [fixture:
