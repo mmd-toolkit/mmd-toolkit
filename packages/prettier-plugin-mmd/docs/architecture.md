@@ -138,7 +138,8 @@ icon is an independent value, so print `service a "I" [A]`. Missing optional
 parts stay absent. Trivia-bearing gaps keep their contact. A hidden form that
 stands before the `(` of an icon keeps the gap after it: in
 `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches the hidden form draws the
-node without its label `A` in every version that counts.
+node without its label `A` in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/global-directives/global-both-separated] [fixture:
 architecture/declaration-spacing/icon-hidden-form-gap-kept]
@@ -181,7 +182,7 @@ two things, as it is in JavaScript, where Prettier prints `[G]in p` as
 `[G] in p` and `a  in   b` as `a in b`, with one space on each side as for any
 other mark between two things. Do not move declarations to resolve parents or
 turn membership into a nested body. Swapping a `group` declaration and its
-parent `group` declaration is rejected in every version that counts.
+parent `group` declaration is rejected.
 
 [fixture: architecture/parent-references/group-parent]
 
@@ -539,7 +540,8 @@ end, the side `R` of the service `a`, so no whitespace stands on either side
 is no aligned field. Keep trivia and hidden boundaries instead of tightening
 them. Where a hidden form stands before the colon, as in `a %%{!x}%%  :R`, the
 gap after the hidden form stays as written: a colon that touches the hidden
-form, as in `a %%{!x}%%:R`, is rejected in every version that counts.
+form, as in `a %%{!x}%%:R`, is rejected in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/port-colons/port-colons-tight] [fixture:
 architecture/port-colons/port-colon-hidden-form-gap-kept]
@@ -679,9 +681,8 @@ direction and the gap between the direction and the first member.
 spaces and tabs between values that follow one another, as Prettier prints CSS
 `margin: 1px    2px;` as `margin: 1px 2px;`: `a   b` and `a`, a tab, and `b` are
 printed `a b`. Do not align columns, sort members, merge repeated constraints or
-wrap them. Swapping two members of an alignment constraint changes the SVG in
-11.17.2, 12.0.0, and 12.3.0. The gaps do not change authored order or introduce
-visible EOL.
+wrap them. Swapping two members of an alignment constraint changes the SVG. The
+gaps do not change authored order or introduce visible EOL.
 
 [fixture: architecture/alignment/alignment-row-and-column]
 
@@ -2618,21 +2619,21 @@ there has `accTitle: text`), so it touches the keyword and has one space after
 it. This keeps consistent outer spacing. A run of spaces and tabs inside the
 value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. Never join a next-line statement. mermaid.js reads the next line as a
-statement of its own, so joining it would put that statement into the title or
-the description, and what it declares (a node, a group, a junction, or an edge)
-would disappear. Braces after a colon remain line text. Where a value has text
-and no directive stands before its text or inside it, and no U+2028 or U+2029
-stands inside the text, the directives that end it are printed as follows, by
-what stands before them and after them, except where the exclusions listed
-before item 1 of the [title list](#title) apply. A wide space is one of U+000B,
-U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF.
-Where a U+2028 or U+2029 stands before the directives and a comment follows the
-last one, a line to which none of those exclusions applies is printed as under
-item 6 of the title list, and where item 6 of the title list splits it, none of
-the items below applies to it. The colon touches the keyword, so a gap before it
-is printed as no gap even where the line stays as written:
+and that of an `accTitle` stays as written. Never join a next-line statement.
+mermaid.js reads the next line as a statement of its own, so joining it would
+put that statement into the title or the description, and what it declares (a
+node, a group, a junction, or an edge) would disappear. Braces after a colon
+remain line text. Where a value has text and no directive stands before its text
+or inside it, and no U+2028 or U+2029 stands inside the text, the directives
+that end it are printed as follows, by what stands before them and after them,
+except where the exclusions listed before item 1 of the [title list](#title)
+apply. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A,
+U+202F, U+205F, U+3000, and U+FEFF. Where a U+2028 or U+2029 stands before the
+directives and a comment follows the last one, a line to which none of those
+exclusions applies is printed as under item 6 of the title list, and where item
+6 of the title list splits it, none of the items below applies to it. The colon
+touches the keyword, so a gap before it is printed as no gap even where the line
+stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
   stands in the text before them or inside one of them, no directive holds a
@@ -3989,12 +3990,11 @@ architecture-beta
 
 ### Multiline values
 
-Do not wrap at printWidth. Visible LF between ordinary components is rejected in
-11.7.0, 11.17.2, 12.0.0 and 12.3.0; physical lines inside text icons stay as
-written, while joining physical lines inside labels changes the drawing in
-11.17.2, 12.0.0 and 12.3.0. Keep authored physical label and text-icon lines,
-continuation columns and internal blanks. Description bodies use the shared
-indentation above.
+Do not wrap at printWidth. Visible LF between ordinary components is rejected;
+physical lines inside text icons stay as written, while joining physical lines
+inside labels changes the drawing. Keep authored physical label and text-icon
+lines, continuation columns and internal blanks. Description bodies use the
+shared indentation above.
 
 [fixture: architecture/multiline-values/continuation-columns]
 
@@ -4074,16 +4074,15 @@ architecture-beta
 ### Global directives
 
 Keep Root directive content, order and ownership. Swapping two `init` directives
-that set the same option changes the drawing in every version that counts.
-Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken;
-where the written directive touches `architecture-beta` on the header line,
-leaving it there makes it look like part of that keyword. Where a space
-separates the directive from the preceding header word, or the directive follows
-a `}`, the directive moves with the following unit, keeping its right-side
-contact or separation and breaking its left contact.
+that set the same option changes the drawing. Within a printed line, place a
+directive as under [Directives](./flowchart.md#directives). When formatting
+splits units that were on the same line, a directive in their gap moves with the
+following unit: its right boundary stays touching or separated, while its left
+contact is broken; where the written directive touches `architecture-beta` on
+the header line, leaving it there makes it look like part of that keyword. Where
+a space separates the directive from the preceding header word, or the directive
+follows a `}`, the directive moves with the following unit, keeping its
+right-side contact or separation and breaking its left contact.
 
 [fixture: architecture/global-directives/header-to-body]
 
@@ -4230,10 +4229,9 @@ body}%%
 Reuse the shared consumed-LF and closing-padding rules: these boundaries decide
 whether the following statement has visible EOL. A statement suffix without
 closing padding needs one spare LF before its successor: removing that spare LF
-is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; EOF also ends a statement.
-Before `service following`, the space after `service space_suffix%%{}%%` stays,
-since every version of mermaid.js that counts rejects the same lines without
-that space (see
+is rejected; EOF also ends a statement. Before `service following`, the space
+after `service space_suffix%%{}%%` stays, since every version of mermaid.js that
+counts rejects the same lines without that space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
@@ -4396,9 +4394,9 @@ differently when a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
 retain the complete prefix, including leading LF, comments, passed bare trivia,
 second-scan forms and real/hidden order: cleanup could promote ignored YAML into
-effective data. Without the line feed before a `---` block of invalid YAML, the
-versions of mermaid.js that count read the block as frontmatter and reject the
-text (see
+effective data. Without the line feed before a `---` block of invalid YAML,
+12.0.0 and 12.3.0 read the block as frontmatter and reject the text, which they
+accept with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding-kept]
@@ -4508,9 +4506,9 @@ that the line rule ignores in a title, of an architecture diagram]
 
 Protected header/first-statement groups stay together. Keep selected semicolons,
 both passes, style/classDef triggers, nontriggers and entities: deleting a
-selected semicolon or moving a trigger changes the drawing in 11.17.2, 12.0.0
-and 12.3.0. Physical value lines stay as written; global-rejoined triggers stay
-because moving them changes the drawing in 11.17.2, 12.0.0 and 12.3.0.
+selected semicolon or moving a trigger changes the drawing. Physical value lines
+stay as written; global-rejoined triggers stay because moving them changes the
+drawing.
 
 [fixture: architecture/semicolons/native-service-value]
 
@@ -4668,15 +4666,16 @@ architecture-beta
 
 Keep every statement, reference, alignment member, repeated edge/constraint and
 empty assignment in source order. Do not rebuild the tree from the Db or sort
-declarations into publication order. Swapping two declarations, one `junction`
-and one `service`, changes the drawing in 11.7.0. Swapping two `group`
-declarations, two `service` declarations, two `junction` declarations, or the
-two endpoint references of an edge changes the SVG in every version that counts.
-Swapping two edges changes the drawing in every version that counts. Swapping
-two alignment members changes the SVG in 11.17.2, 12.0.0, and 12.3.0. Swapping
-two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text in every version that counts. Deleting an empty assignment can
-change the final value. Numeric-looking IDs remain written text.
+declarations into publication order. Swapping two `group` declarations, two
+`service` declarations, two `junction` declarations, or the two endpoint
+references of an edge changes the SVG. Swapping two edges changes the drawing.
+Swapping a `junction` declaration and a `service` declaration changes the
+drawing in a version that counts (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Swapping two alignment members changes the SVG. Swapping two `accTitle` lines,
+two `accDescr` lines, or two `accDescr` blocks changes the accessible text.
+Deleting an empty assignment can change the final value. Numeric-looking IDs
+remain written text.
 
 [fixture: architecture/source-order/authored-order]
 

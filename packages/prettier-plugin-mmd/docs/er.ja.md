@@ -51,7 +51,7 @@ subgraph の中でも同じです。
 
 入力に書かれた字下げは保ちません。
 行頭の空白は、mermaid.js にとって何でもないためです。
-字下げは構造だけで決められるので、1 つの規則で、
+字下げは構造だけで決められるので、段ごとに 1 つの規則で、
 入力の字下げによらず同じテキストになります。
 
 [fixture: indentation/written-indentation-dropped]
@@ -450,9 +450,11 @@ Prettier が CSS の `margin: 1px    2px;` を、
 空白とタブについては、mermaid.js が一覧を同じに読む所では、
 Prettier がコンマをそう印字するからです。
 詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
-キーは、大文字小文字を変えると対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、
+キーは、大文字小文字を変えると対象にするどの版でも図が変わるため、
 書かれた大文字小文字を保ちます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: attribute-spacing/keys-comma-space]
 [fixture: attribute-spacing/keys-case-kept]
@@ -464,8 +466,11 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 
 [fixture: attribute-spacing/comment-one-space]
 
-型のテキストは、内側の余白を除くと対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、書かれたまま残します。
+型のテキストは、内側の余白を除くと対象にするどの版でも図が変わるため、
+書かれたまま残します。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 ただし、チルダの語の中の空白とタブの連なりは、空白 1 つにして印字します。
 名前は、バッククォートの語の中の空白とタブの連なりを空白 1 つにするほかは、
 書かれたまま残します。
@@ -737,8 +742,6 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 無視される `;` は、行規則がそれを無視する根拠となる行に残します。
 `"style:#x" end;` の `end` は、前の実体と同じ行に、大文字でも残します。
-`end;` を独立した行に置くと、対象にするどの版も拒否します。
-`end` だけなら、どの版も受け入れます。
 `class` や `subgraph` と最初の名前の間に無視される `;` があるときは、
 隙間全体を書かれたまま残します。
 `class;-A a`、`subgraph;-x`、`subgraph;é` は、
@@ -782,6 +785,8 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 その行と subgraph は、書かれたまま残します。
 
 [fixture: statements-one-per-line/number-name-then-name-kept]
+[fixture: statements-one-per-line/number-name-one-digit-kept]
+[fixture: statements-one-per-line/number-name-two-digits-kept]
 [fixture: statements-one-per-line/number-name-before-uppercase]
 [fixture: statements-one-per-line/number-name-before-non-ascii]
 [fixture: statements-one-per-line/number-name-in-subgraph-kept]
@@ -798,6 +803,10 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 隙間を書かれたままにして残します。
 `endé` は、固定した版ではキーワード `end` と実体 `é` ですが、
 対象にする版の一部では 1 つの名前だからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 `end` の行の終わりにある同じ種類の空白文字は、1 回だけ残します。
 コメントやディレクティブの前や、空行を挟んで別の文が続くときも同じで、
 理由も同じです。
@@ -820,14 +829,22 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 [test: U+3000 in place of the separator: er/statements-one-per-line/R74-er-LS-g-directive]
 
 そうした文字で始まる文も、対象にする版の一部がテキストを、
-空白の終わりから `class` の文、または方向の行として読む場合は、
+空白の終わりから `class` の文として、
+または U+2028 か U+2029 の後なら方向の行として読む場合は、
 後ろの文と一緒に残します。
-最初の名前の後で分けた形は、11.7.0 版が拒否するからです。
+`class` の 2 つ目の名前を別の行にした形は、対象にする版の一部が拒否し、
+方向の行の値の後の文を別の行にした形は、一部の版が違う図を描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `class A a` は、キーワードの後ろに名前が 2 つあるので、行にわたって続きます。
 どちらの名前の前の空白も、改行以外の空白で始まる場合は、改行を越えて続きます。
 この場合は、2 番目の名前までの両方の隙間を、コメント行、ディレクティブ、
 空行を含めて書かれたまま残します。
-改行の前の空白を取り除いた形は、11.7.0 版が拒否します。
+改行の前の空白を取り除いた形は、対象にする版の一部が拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 キーワードや最初の名前の直後にある改行は、class の文を続けません。
 
 [test: er/statements-one-per-line/R45-er-class-LS-d]
@@ -853,6 +870,9 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 値だけが続く `direction` は、後ろの文と分けます。
 そうした `end` の後の引用符つきの名前は、引用符を残します。
 引用符を外すと、版によって名前の描かれ方が違うためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 キーワードとその後ろの間にディレクティブがあっても、変わりません。
 mermaid.js は、テキストを読む前にディレクティブを取り除くからです。
 ディレクティブが U+2028 や U+2029 の前にあっても、ASCII 外の文字に接していても、
@@ -954,7 +974,10 @@ mermaid.js は、その空白を実体の名前として読み、その実体を
 U+FEFF などが 1 つか複数）の文が、同じ行のほかの文の後にあり、その名前の後に、
 属性ブロック、別名、CSS のクラス、関係が続くときも、
 その行に残します（`"Alpha"`、その文字、`{ int x }`）。
-その文を単独の行に移した形は、10.9.8、11.7.0 版が拒否するからです。
+その文を単独の行に移した形は、対象にする版の一部が拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 その文字の後の 2 つ目の名前は、分けます。
 その文字とほかの文字からなる名前（`LR`）も、行を始めるので、分けます。
 
@@ -986,12 +1009,16 @@ U+FEFF などが 1 つか複数）の文が、同じ行のほかの文の後に�
 
 複数の属性がある行は、その行の後ろの属性が、
 `int a List~int~ b` のように `~` を 2 つ持つときに、書かれたまま印字します。
-属性を分けると、10.9.8 で図が変わるからです。
+属性を分けると、対象にする版の一部で図が変わるからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `~` が文字列かディレクティブの中にしかない行と、
 自分の型が `~` を 2 つ持つ属性は、分けます。
 ディレクティブは、mermaid.js がテキストを読む前に取り除くからです。
 
 [fixture: attribute-spacing/attributes-with-tilde-on-one-line-kept]
+[fixture: attribute-spacing/attributes-with-tilde-on-one-line-plain-kept]
 [fixture: attribute-spacing/attributes-with-generic-type-later-on-one-line-kept]
 [fixture: attribute-spacing/attributes-with-generic-type-first-on-one-line-split]
 [fixture: attribute-spacing/attributes-with-tilde-in-quotes-on-one-line-split]
@@ -1237,15 +1264,20 @@ erDiagram
 [fixture: whitespace-between-tokens/collapsed]
 [fixture: whitespace-between-tokens/touching-kept]
 
-`SUBGRAPH` と `END` は、小文字にすると 10.9.8 と 11.7.0 で図が変わるため、
+`SUBGRAPH` と `END` は、小文字にすると対象にする版の一部で図が変わるため、
 書かれた大文字小文字を保ちます。
-`DIRECTION` は、小文字にすると 10.9.8 で図が変わるため、
+`DIRECTION` は、小文字にすると対象にする版の一部で図が変わるため、
 書かれた大文字小文字を保ちます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `CLASS`、`CLASSDEF`、`STYLE` は、書かれた大文字小文字を保ちます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
-属性のキーは、大文字小文字を変えると対象にするすべての版で、
-12.0.0 と 12.3.0 の配置 `dagre` も含めて図が変わるため、
+属性のキーは、大文字小文字を変えると対象にするどの版でも図が変わるため、
 書かれた大文字小文字を保ちます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 関係の語は記号として印字します（[関係の空白](#関係の空白)を参照）。
 
 [fixture: whitespace-between-tokens/keyword-case-kept]
@@ -1421,13 +1453,19 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 3 つの場合は、注意が必要です。
 空白や綴りを変えると mermaid.js が別の単位を読むからです。
 右のカーディナリティ `u` は、右の実体に接したままにします。
-その間に空白を入れた形は、11.17.2、12.0.0、12.3.0 版が拒否します。
+その間に空白を入れた形は、対象にする版の一部が拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: relationship-spacing/md-parent]
 [corpus fixture: er/lex-md-parent-right-glued-name]
 
 実体 `1` は、文字、数字、`_` で始まる形で印字するカーディナリティに接します。
-その間に空白を入れた形は、11.17.2、12.0.0、12.3.0 版が拒否するからです。
+その間に空白を入れた形は、対象にする版の一部が拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 記号として印字する語の前には、空白を置きます。
 `1one to one B` は `1 ||--|| B` と印字します。
 
@@ -1435,7 +1473,7 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 [corpus fixture: er/lex-one-space-letter]
 
 実体 `only` は、`one` で始まるカーディナリティの前でも実体のままです。
-その間の空白 2 つを空白 1 つに変えた形は、対象にするどの版も拒否します。
+間を空白 1 つにした `only one to one B` は、mermaid.js が拒否します。
 カーディナリティは、その記号として印字します。
 `only  one to one B` は `only ||--|| B` と印字します。
 
@@ -1725,6 +1763,7 @@ subgraph と同じ段に行に単独で置き（[字下げ](#字下げ)を参照
 mermaid.js は、それを書かれたまま subgraph のノードに並べます。
 
 [fixture: subgraphs/statement-keywords-case-kept]
+[fixture: subgraphs/class-keyword-case-kept]
 
 `end` の後に同じ行で続く文は、[1 行に 1 文](#1-行に-1-文)のとおり、
 次の行に置きます。
@@ -2116,13 +2155,22 @@ erDiagram
 [corpus fixture: er/db-acc-title-trailing-space]
 [corpus fixture: er/db-acc-title-spaces]
 
+`accTitle` の値の中の空白とタブの連なりは、書かれたまま残します。
+対象にするどの版も、
+ブラウザがツールチップとして表示する title にその連なりを描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: accessibility-statements/title-runs-kept]
+[test: er accTitle runs beside U+2028, U+2029, and U+00A0]
+
 後の行に書かれたテキストは、`:` の後に 1 行で印字します。
 下で [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 その前にコメント行があるときは、改行を残し、
 コメントとテキストを 1 段深く置きます。
 コメントは行の終わりまでを取るので、その後ろのテキストは次の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します。
-数える版のすべてで、
+mermaid.js では、
 `accTitle: %% a comment line T` の SVG の題は `%% a comment line T` になります。
 `accTitle` と `accDescr` のコロンはキーのコロンなので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -2166,9 +2214,6 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 余分な空白が誤って残ったように見えるためです。
 subgraph の中では、mermaid.js はそのようなブロックのテキストも、
 両端の空白なしで、2 行目以降の列とともに subgraph のノードとして読みます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 ノードが持つものは書かれたまま残します。
 ノードが持つのは、2 行目以降のテキストの字下げ、
 テキストの行の間の空白だけの行と空行の連なり、
@@ -2274,8 +2319,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 そのため、最初に印字される行に `direction`、改行を含む 1 つ以上の空白、
 方向（`TB`、`BT`、`RL`、`LR`。大文字小文字は問わない）を含む `accTitle`、
 `accDescr:`、`accDescr {` の文は、subgraph の中でも 1 桁目を保ちます。
-`accTitle: direction LR` を字下げすると、11.7.0、11.17.2、12.0.0、
-12.3.0 でアクセシビリティのテキストが変わるからです。
+`accTitle: direction LR` を字下げすると、対象にする版の一部で、
+アクセシビリティのテキストが変わるからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 行は、字句解析器が読む形、
 つまり mermaid.js が字句解析の前に取り除くディレクティブなしの形で判定します。
 `dir%%{init: {}}%%ection LR` は `direction LR` で、
@@ -2288,8 +2336,11 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 の行に寄せるので（[複数行の文](#複数行の文)を参照）、`accTitle:`、改行、
 `direction LR` は、`accTitle:` が字下げの後に書かれていた場合も、
 1 桁目の `accTitle: direction LR` として印字します。
-字下げした `accTitle: direction LR` は、11.7.0、11.17.2、12.0.0、
-12.3.0 でアクセシビリティのテキストが変わります。
+字下げした `accTitle: direction LR` は、対象にする版の一部で、
+アクセシビリティのテキストが変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `direction` と方向の間のコメント行とディレクティブは、
 字句解析器がそれらなしにテキストを読むので、飛ばし（diagrams/er.md、
 単位の間のトリビア）、空行も同じです。
@@ -2874,6 +2925,9 @@ Prettier が読めない YAML、字下げされた `---` の行、
 整形後の YAML の行が `---` の行になる場合、および、`<` の後に文字、数字、
 `_` が続く YAML は、書かれたまま残します。
 二重引用符を一重引用符に変えた形は、対象にするどの版も拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/indented-delimiters-kept]
@@ -3061,7 +3115,6 @@ style の続きになります。
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 
 無視される `;` が別の `;` の隣にある場合は、残します。
-取り除くと、11.7.0、11.17.2、12.0.0、12.3.0 で図が変わるからです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -3190,15 +3243,25 @@ style が `;` を含む行も、書かれたまま残します。
 [属性の空白](#属性の空白)と[複数行の文](#複数行の文)のとおりに印字します。
 文字を落とすと mermaid.js の読む値が変わるおそれのあるときも、行を残します。
 文字の後に同じ行でコメントかディレクティブが続くときも、行を残します。
-mermaid.js は、その文字を style のテキストに残し、描く SVG は、
+mermaid.js は、その文字を style のテキストに残します。
+属性を持つエンティティへの `style` では、
+コメントとディレクティブのどちらが続く場合も、描く SVG が、
 その文字をエンティティの箱を囲むグループの style 属性に持ちます。
-図の画素は同じですが、
-SVG は同じではありません（書かれた形は `style="fill:red "`、
-文字のない形は `style="fill:red"` です）。
+ディレクティブが続く場合、図の画素は同じですが、
+SVG は同じではありません（書かれた形は `style="fill:red\u2028"`、
+文字のない形は `style="fill:red"` です。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 整形が変えてはならないのは SVG です（AGENTS.md の項目 4、
 [印字する形の決め方](./printed-form.ja.md)を参照）。
-そのため、コメントやディレクティブが後に続く文字は style に残ります。
+そのため、そこでは、コメントやディレクティブが後に続く文字は style に残ります。
 2 つ目の文字と、その間の空白も残り、コメントやディレクティブは同じ行に残ります。
+属性を持たないエンティティへの `style` と、`classDef` でも、文字は残ります。
+そこでは、コメントかディレクティブの後でテキストが終わる場合、
+文字のあるテキストとないテキストは同じ SVG を描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 mermaid.js は、U+2028 や U+2029 の後にあるコメント行も、
 その前の空白とともに取り除きます。
 そのため、文字 1 つの後のコメントがコメント行になるのは、
@@ -3236,6 +3299,8 @@ mermaid.js は style 自身の行にあるコメントを拒否し、
 [test: ER a style that no semicolon ends is printed without the U+2028 and the no-break space after it before a comment line at the end of the text]
 [test: ER a terminator after U+2028 and whitespace of another kind is dropped with all of them]
 [test: ER a style that no semicolon ends keeps the U+2028 that a comment follows on its line]
+[test: ER a style on an entity with attributes keeps the U+2028 that a comment follows at the end of the text]
+[test: ER a classDef on an entity with attributes keeps the U+2028 that a directive follows at the end of the text]
 [test: ER a style that no semicolon ends prints two spaces between the U+2028 and a comment on its line as one space]
 [test: ER a style that no semicolon ends prints a tab between the U+2028 and a comment on its line as one space]
 [test: ER a style that no semicolon ends keeps two U+2028 or U+2029 that a comment follows on its line]
@@ -3344,9 +3409,8 @@ U+2000 から U+200A、U+202F、U+205F、U+FEFF）と、
 コンマの前の幅のある空白（ノーブレークスペース、U+1680、U+2000 から U+200A、
 U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、色とともに書かれたまま残します。
 `classDef` と `style` の行の終わりの連なりは、コメント行の前でも残します。
-11.7.0、11.17.2、12.0.0、12.3.0 は、
-改行がすぐ後ろに続く `classDef c` と `style` を拒否し、
-10.9.8 はどちらの形も読まないからです。
+対象にする版の一部が、改行がすぐ後ろに続く `classDef c` と `style` を拒否し、
+残りの版はどちらの形も読まないからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -3681,12 +3745,12 @@ mermaid.js がコメント行とその前の空白を除き、
 後続の行を区切り文字の前のテキストにつなぐためです。
 また、U+2028 のある実体ヘッダーで、
 コメント前の区切り文字を含む隙間全体を ASCII 空白 1 個に置き換えると、
-対象にする版の mermaid.js はどれも拒否します。
+対象にするどの版も拒否します。
 区切り文字を改行にすると、後続の行が独立した行になり、
-数える版の mermaid.js はそのテキストを拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+実体ヘッダーと subgraph のヘッダーのテキストは対象にするどの版も、
+クラス定義のテキストは対象にする版の一部が拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [test: a comment line after U+2028 in an ER entity header]
 [test: a comment line after U+2029 in an ER entity header]

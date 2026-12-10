@@ -51,12 +51,13 @@ A root that starts with the word `-beta` right after the header, with at most
 directives between them, which mermaid.js removes before it reads the header
 (`ishikawa-beta-beta` has the header `ishikawa-beta` and the root `-beta`), goes
 to a line of its own, since joining that `-beta` root directly to the short
-header changes the drawing in every version that counts. Where the root stays on
-the line of the header, because the indentation of the nodes is kept as written,
-a directive touches it, or a directive that is not closed joins the next line to
-it, the header stays as written too: shortening it while its `-beta` root
-remains attached changes the drawing in every version that counts. A root such
-as `-betax` or `-x` is no such word, and the header is shortened.
+header changes the drawing. Where the root stays on the line of the header,
+because the indentation of the nodes is kept as written, a directive touches it,
+or a directive that is not closed joins the next line to it, the header stays as
+written too: shortening it while its `-beta` root remains attached changes the
+drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A root such as `-betax` or `-x` is no such word, and the header is shortened.
 
 [fixture: ishikawa/header/header-beta-then-beta-root] [fixture:
 ishikawa/header/header-beta-then-beta-root-kept] [fixture:
@@ -192,7 +193,7 @@ whole as well: the Ishikawa header adds no `style` or `classDef` trigger to the
 shared line rule. Header comments and directive attachment follow their narrower
 rules; apparent statements inside the root are never split. Semicolons inside a
 root do not separate Ishikawa nodes in mermaid.js, so apparent statements there
-stay together: splitting them changes the drawing in every version that counts.
+stay together: splitting them changes the drawing.
 
 [fixture: ishikawa/root-on-header-line/header-root] [fixture:
 ishikawa/root-on-header-line/header-root-kept] [fixture:
@@ -400,8 +401,7 @@ lines of `root:\n # c\n child: 1\n # tail\n` by two spaces. Before the header,
 the directive starts at the left edge like the header, so it does not appear
 indented under nothing (see
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)).
-Swapping two `init` directives that set the same option changes the drawing in
-every version that counts.
+Swapping two `init` directives that set the same option changes the drawing.
 
 [fixture: ishikawa/standalone-directives/directives-align]
 
@@ -414,9 +414,11 @@ separated root moves below; the root can move because root indentation does not
 choose a parent, so placing it below a header directive keeps the reading. A
 directive that touches the header stays touching it, with or without a same-line
 root: mermaid.js rejects the header followed by a space and the directive in
-every version that counts, while
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space
-before a trailing directive, as Prettier prints `x = 1;/*c*/` as `x = 1; /*c*/`.
+every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+while [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one
+space before a trailing directive, as Prettier prints `x = 1;/*c*/` as
+`x = 1; /*c*/`.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: the root moves below the header as a header-line statement
@@ -834,11 +836,10 @@ ishikawa/node-text/unquoted-root] [fixture:
 ishikawa/node-text/values-html-entities]
 
 No foreign token-spacing or value conversion applies. Labels are not
-reconstructed as values because doing so changes the drawing in every version
-that counts. Punctuation, quotes and number-like spellings are literal node text
-in mermaid.js. Apart from the stated changes to spaces and tabs, applying
-another syntax's token-spacing or value conversions changes the drawing in every
-version that counts.
+reconstructed as values because doing so changes the drawing. Punctuation,
+quotes and number-like spellings are literal node text in mermaid.js. Apart from
+the stated changes to spaces and tabs, applying another syntax's token-spacing
+or value conversions changes the drawing.
 
 [corpus fixture: ishikawa/lex-text-punctuation]
 
@@ -887,7 +888,7 @@ ishikawa
 
 Every semicolon stays, including the semicolons ignored by the shared exact-case
 `style` pass followed by `classDef`. Dropping the semicolon from the root `R;A`
-changes the drawing in every version that counts.
+changes the drawing.
 
 [fixture: ishikawa/line-rule-and-kept-lines/semicolon-plain] [fixture:
 ishikawa/line-rule-and-kept-lines/semicolon-split-unsafe] [fixture:
@@ -908,7 +909,7 @@ crossing-region-semicolon] [test: ishikawa: unicode-comment-kept]
 
 Colon/hash gaps, nonmatches, entities, Unicode segment boundaries and
 open-directive semicolon stops keep their distinctions, since removing the
-colon/hash gap changes the drawing in every version that counts.
+colon/hash gap changes the drawing.
 
 [fixture: ishikawa/line-rule-and-kept-lines/line-rule-colon-unsafe] [fixture:
 ishikawa/line-rule-and-kept-lines/line-rule-spaced-hash] [fixture:
@@ -932,7 +933,7 @@ ishikawa
 ### Physical lines
 
 Node text never wraps or joins for `printWidth`: wrapping a node's text at a
-space changes the drawing in every version that counts.
+space changes the drawing.
 
 [fixture: ishikawa/physical-lines/long-no-wrap] [fixture:
 ishikawa/physical-lines/long-wrap-unsafe] [fixture:
@@ -971,8 +972,7 @@ ishikawa
 Literal case, source/sibling order and repeated nodes remain, including equal
 labels with different children. The header is printed `ishikawa` whatever case
 it was written in (see [Header](#header)); sibling order and repetitions stay as
-written because sorting, deduplication or grouping changes the drawing in every
-version that counts.
+written because sorting, deduplication or grouping changes the drawing.
 
 [fixture: ishikawa/case-and-order/case-order-kept] [fixture:
 ishikawa/case-and-order/deduplicate-unsafe] [fixture:

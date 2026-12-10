@@ -246,12 +246,13 @@ block stands at the level of the line that opens it.
 
 The statements of an eventmodeling diagram stand at column one, and not one
 level deeper than its header. Every version of mermaid.js that counts rejects
-the `}` that closes a `data` or a `note` block indented, so that `}` stands at
-column one; with the statements one level deeper, it would stand to the left of
-the line that opens its block. At column one, each `}` stands at the column of
-the line that opens its block, as the closing line does in this row. This form
-corrects the form of this row, as AGENTS.md (item 4) says of a rule whose form
-reads worse than another form that draws the same (see
+the `}` that closes a `data` or a `note` block indented (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so that `}` stands at column one; with the statements one level deeper, it would
+stand to the left of the line that opens its block. At column one, each `}`
+stands at the column of the line that opens its block, as the closing line does
+in this row. This form corrects the form of this row, as AGENTS.md (item 4) says
+of a rule whose form reads worse than another form that draws the same (see
 [Indentation](./eventmodeling.md#indentation)).
 
 The whitespace at the end of a line of text of a description block of a timeline
@@ -480,11 +481,13 @@ without it (`section S %%{wrap}%%` before `section S`); the value of
 (`tickInterval 1week %%{wrap}%%`); and `todayMarker off %%{wrap}%%` draws the
 line of today, which `todayMarker off%%{wrap}%%` does not. It stays touching too
 where mermaid.js rejects a space there, as after `autonumber 10` of a sequence
-diagram, after a statement of a gitGraph diagram in 10.9.8, and after the `{`
-that opens the body of an eventmodeling `data` block that a frame reads. Where
-the space is read into the value and mermaid.js draws the same figure with it,
-as with `title T %%{wrap}%%` of a timeline, which gives the title `T ` and draws
-the same figure as the title `T`, only the Db differs, and
+diagram, after a statement of a gitGraph diagram in some of the versions that
+count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and after the `{` that opens the body of an eventmodeling `data` block that a
+frame reads. Where the space is read into the value and mermaid.js draws the
+same figure with it, as with `title T %%{wrap}%%` of a timeline, which gives the
+title `T ` and draws the same figure as the title `T`, only the Db differs, and
 [rule 1](#1-the-whitespace-beside-a-mark) gives one space before the directive
 for spaces and tabs.
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
@@ -553,7 +556,8 @@ the suffix away from the block, sankey, xychart, and packet diagrams when they
 became stable, and the examples of its documentation write these four without it
 since ([The names of a header](./compatibility.md#the-names-of-a-header)).
 `block-beta` stays as written, because some of the versions that count read only
-that name.
+that name (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 A tree of a treeView diagram written with box-drawing characters is another
 exception. Of the 13 tree diagrams in the documentation of mermaid.js, 10 are
@@ -724,6 +728,14 @@ begins to count when the pinned version is raised would join such a claim
 without having drawn the text, and nothing would show which claims to check
 again.
 
+Where the formatter would print no other form, since no rule of this document
+and no section of [the compatibility document](./compatibility.md) gives one, as
+for the order of two statements, the form has no row. The sentence that gives
+its reason then speaks of the pinned version alone, whose drawing keeps the form
+whatever the other versions are: it says what mermaid.js does with the other
+form, without naming a version and without saying every or some, as "Swapping
+two sections changes the drawing" of a pie chart.
+
 When the pinned version is raised, the rows are gone through for one diagram
 type at a time, since a row can name several:
 
@@ -740,10 +752,6 @@ type at a time, since a row can name several:
 - Only where none of them needs it is the rule taken out for that diagram type:
   the form is the one that the rules above give, and the reason in the section
   that the row linked to is taken out, or states the form that is now printed.
-  Where the rule column of the row says none, the rules above give no form: the
-  form that is printed is decided as
-  [section 4](#4-where-none-of-these-rules-gives-a-form) says, and the row stays
-  until it is decided.
 
 A record that lacks a version that counts now is drawn again in that version
 before its names change; where that version draws the two forms differently, the
@@ -796,8 +804,10 @@ are:
 - the whitespace around the arguments of a `click` call in flowchart, agentflow,
   class, and Gantt diagrams, defined in
   [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same);
-- the spaces and tabs at the ends of the texts of a mindmap node and of a kanban
-  card, defined in
+- the spaces and tabs between the id of a mindmap node and its shape, at the
+  ends of an icon and of a class of a mindmap node and of a kanban card, and the
+  one space of the text of a shape or a label of nothing but spaces and tabs,
+  defined in
   [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same);
 - the `labelType` of the labels of flowchart, swimlane, and agentflow diagrams,
   which differs between a label in quotes and a label without them, defined in

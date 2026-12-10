@@ -98,10 +98,9 @@ directives/directive-between-two-statements-moves-with-the-next]
 
 A `;` inside a title, an accessibility text, or a description block is a
 character of the text, and stays: `title T; quadrant-1 A` is one title; removing
-its `;` changes the drawing in every version that counts. An empty description
-block that stands in a title, as in `title T accDescr {}`, is part of the title,
-and stays with it: moving the block to its own line changes the drawing in every
-version that counts.
+its `;` changes the drawing. An empty description block that stands in a title,
+as in `title T accDescr {}`, is part of the title, and stays with it: moving the
+block to its own line changes the drawing.
 
 [fixture: statements-one-per-line/semicolon-in-a-title-is-text] [fixture:
 statements-one-per-line/semicolon-in-an-accessibility-text-is-text] [fixture:
@@ -374,9 +373,8 @@ The documentation of mermaid.js writes `-->` six times and no longer arrow.
 axes/markdown-string] [fixture: axes/axis-only-one-text]
 
 An axis with the arrow and no second text, as in `x-axis L -->`, is printed with
-the arrow, after one space: removing the arrow changes the drawing in every
-version that counts (the text of the left end is `L` and the arrow character),
-so the arrow is not dropped.
+the arrow, after one space: removing the arrow changes the drawing (the text of
+the left end is `L` and the arrow character), so the arrow is not dropped.
 
 [fixture: axes/arrow-only]
 
@@ -524,12 +522,11 @@ styles/style-text-as-written]
 
 `classDef` is followed by one space, the name of the class, one space, and the
 styles, which are laid out as those of a point. Removing the whitespace after
-`classDef` is rejected in 11.7.0, 11.17.2, 12.0.0, and 12.3.0; the name and the
-first style are values that follow one another, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-between them for spaces and tabs, as Prettier prints `margin: 1px 2px;` as
-`margin: 1px 2px;`, and more than one space is drawn the same in 11.7.0,
-11.17.2, 12.0.0, and 12.3.0 (see
+`classDef` is rejected; the name and the first style are values that follow one
+another, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
+one space between them for spaces and tabs, as Prettier prints
+`margin: 1px    2px;` as `margin: 1px 2px;`, and more than one space is drawn
+the same in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: styles/class-definition] [fixture: styles/class-definition-spaces]
@@ -638,10 +635,10 @@ The text of a point keeps its quotes where it holds a closed directive.
 Any other string and a markdown string are printed as written: their quotes and
 their text, with a run of spaces and tabs inside them printed as one space.
 Removing the quotes from a markdown string, as in ``quadrant-1 "`a`" b``,
-changes the drawing in every version that counts, since the text is then no
-markdown string. A string can hold what a text without quotes cannot (`"a: b"`
-has a colon, which a text without quotes is rejected for), so the quotes of such
-a text stay, and a quote is never added.
+changes the drawing, since the text is then no markdown string. A string can
+hold what a text without quotes cannot (`"a: b"` has a colon, which a text
+without quotes is rejected for), so the quotes of such a text stay, and a quote
+is never added.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/plain-texts-without-quotes] [fixture:
@@ -720,11 +717,13 @@ it, as in the other diagrams (see
 no whitespace at its ends. A run of spaces and tabs inside the text of an
 `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip; the Db keeps both. A text written on a later line, a colon written on a
-later line than the keyword, and whitespace before the colon are printed on one
-line: the line breaks are whitespace to the lexer, and the text of the statement
-is the same.
+and that of an `accTitle` stays as written, since every version that counts
+draws the run in the title that the browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+the Db keeps both. A text written on a later line, a colon written on a later
+line than the keyword, and whitespace before the colon are printed on one line:
+the line breaks are whitespace to the lexer, and the text of the statement is
+the same.
 
 [fixture: titles-and-accessibility-statements/colon-touches-keyword] [fixture:
 titles-and-accessibility-statements/colon-without-space-after] [fixture:
@@ -732,7 +731,9 @@ titles-and-accessibility-statements/text-whitespace-dropped] [fixture:
 titles-and-accessibility-statements/text-inner-whitespace-kept] [fixture:
 titles-and-accessibility-statements/text-on-the-next-line-joined] [fixture:
 titles-and-accessibility-statements/colon-on-the-next-line-joined] [fixture:
-titles-and-accessibility-statements/text-that-looks-like-a-statement]
+titles-and-accessibility-statements/text-that-looks-like-a-statement] [fixture:
+titles-and-accessibility-statements/acctitle-runs-kept] [test: quadrant accTitle
+runs beside U+2028, U+2029, and U+00A0]
 
 A block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -934,9 +935,9 @@ keeps the statement as written too: `classDef A`, U+2028, `%% c`, and a line
 indented, and a statement after it is printed on a line of its own. The form
 `classDef A\u2028%% c\nBar color: #ff0000` (with `\u2028` for U+2028 and `\n`
 for a line break) stays instead of
-`  classDef A\u2028%% c\n  Bar color: #ff0000`, since some of the versions of
-mermaid.js that count reject the latter (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`  classDef A\u2028%% c\n  Bar color: #ff0000`, since some of the versions that
+count reject the latter (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a comment line after U+2028 inside the name of a class] [test: a comment
 line after U+2029 inside the name of a class] [test: a comment line after a
@@ -1300,9 +1301,9 @@ run of spaces does, and at the start or the end of a line they are dropped.
 Inside a text, a string, and an accessibility text they are characters and stay.
 U+00A0, U+3000, and U+FEFF are characters of a word and stay in a text, a name,
 and the name of a class. The form `quadrant-1 a\u00a0b` (with `\u00a0` for
-U+00A0) stays instead of `  quadrant-1 a b`, since every version of mermaid.js
-that counts draws different text for the latter (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+U+00A0) stays instead of `  quadrant-1 a b`, since every version that counts
+draws different text for the latter (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Around the `:`, the brackets, and the comma of a point, however, and around the
 colon and the brace of an accessibility statement, mermaid.js reads them as
 whitespace, and a space is printed in their place. Every version of mermaid.js

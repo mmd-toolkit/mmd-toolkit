@@ -639,6 +639,18 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
+    name: "treeview/trailing-whitespace/box-unprefixed-name-no-break-space-kept",
+    input: "treeView-beta\n├── a\nb\u00a0\n",
+    output: "treeView-beta\n├── a\nb\u00a0\n",
+    options: {},
+  },
+  {
+    name: "treeview/trailing-whitespace/box-unprefixed-name-ideographic-space-kept",
+    input: "treeView-beta\n├── a\nb\u3000\n",
+    output: "treeView-beta\n├── a\nb\u3000\n",
+    options: {},
+  },
+  {
     name: "treeview/line-terminators-and-unicode/eol-block-and-directive",
     input: "treeView-beta\r\naccDescr{A\r\n B}\r\nR%%{init: {\r\n}}%%\r\n",
     output: "treeView-beta\n  accDescr {A\n    B}\n  R%%{init: {\n}}%%\n",

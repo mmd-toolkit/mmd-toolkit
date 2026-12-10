@@ -258,8 +258,8 @@ mermaid.js はどちらも同じ図種として読みますが、
 コメントは行の終わりまでを取るので、
 コメント行の後の `horizontal` は自分の行に置きます。
 Prettier も、行コメントの後ろのものを次の行に印字します。
-コメントの行に `horizontal` を続けた形（`xychart %% c horizontal`）は、
-ヘッダー `xychart` を受け付ける数える版のすべてで、別の図を描きます。
+コメントの行に `horizontal` を続けた形（`xychart %% c horizontal`）では、
+mermaid.js は別の図を描きます。
 コメントが `horizontal` を取るからです。
 
 [fixture: header-and-orientation/plain-header]
@@ -346,10 +346,9 @@ title は `Twowords`）。
 キーワードは、後ろに単語の文字が続かないときだけキーワードなので、
 `x-axis Title1 --> 5` の title は `Title` で、その後ろが範囲ですが、
 `x-axis Title 1 --> 5` は、`Title` がキーワードになるので、
-対象にする版の mermaid.js のすべてが拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にするどの版も拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `x-axis a-1 --> 2` の title は `a` で、範囲は数 `-1` から始まります。
 `-` と `1` の間に空白を置くと、単語 `-` と数 `1` になり、別の図になります。
 離れている単位も、つなげません。
@@ -728,8 +727,11 @@ Prettier は行末の空白とタブを取り除き、
 規則 1 が `accTitle` と `accDescr` のテキストの末尾にも同じ除去を与えます。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 中の空白は Db に入り、`accTitle: a  b` の title は `a  b` で、
 `accTitle: a  b` と印字します。
 後ろの行に書かれたテキスト、キーワードより後ろの行に書かれたコロン、
@@ -752,6 +754,8 @@ Prettier は行末の空白とタブを取り除きます。
 [fixture: accessibility-statements/text-that-looks-like-a-statement]
 [fixture: accessibility-statements/without-text-at-the-end]
 [fixture: accessibility-statements/without-text-and-trailing-whitespace]
+[fixture: accessibility-statements/acctitle-runs-kept]
+[test: xychart accTitle runs beside U+2028, U+2029, and U+00A0]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
@@ -768,8 +772,7 @@ mermaid.js が説明から LF 後の字下げを除くためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 閉じていないブロックはテキストの最後まで続き、`}` を足しません。
-足すと、対象にするどの版でも、アクセシビリティのテキストが変わるか、
-描画が終わらなくなるためです。
+足すと、アクセシビリティのテキストが変わるか、描画が終わらなくなるためです。
 
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
@@ -988,11 +991,11 @@ mermaid.js が複数行にわたって読む文は、
 
 title、ヘッダー、軸、プロット、アクセシビリティの行の文では、
 構造部分の隙間にコメントや指令がある場合、その改行を保ちます。
-たとえば対象にする版はどれも、
+たとえばmermaid.js は、
 `xychart %% orientation` と次の行の `horizontal` を拒否するので、
 コメントをヘッダーの行へ移せません。
 後続の部分と独立した注釈行を、その文より 1 段深くそろえます。
-行内の指令の前の空白を除くと、対象にするどの版も変更後の形を拒否します。
+行内の指令の前の空白を除くと、mermaid.js は変更後の形を拒否します。
 そのため、各隙間の最初の行の末尾と、その中の完全な行内の指令を保ちます。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
@@ -1286,7 +1289,7 @@ xychart
 [フロントマターの YAML](./flowchart.ja.md#フロントマターの-yaml) を参照）。
 正しい YAML でないフロントマターは、書かれたまま残します。
 フロントマターの title の値は、書かれたまま残します。
-向きの設定は、変えると対象にするどの版でも図が変わるので残します。
+向きの設定は、変えると図が変わるので残します。
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
 [fixture: frontmatter-yaml/orientation-setting]
