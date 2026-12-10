@@ -2150,8 +2150,16 @@ it, as the colon of a key does (see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)); the text is
 without the whitespace at its ends (for the description, see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+A run of spaces and tabs inside the text of an `accDescr` is printed as one
+space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and that of an `accTitle` stays as written, since the browser shows it as a
+tooltip.
 
-[fixture: accessibility-statements/title-and-description] [corpus fixture:
+[fixture: accessibility-statements/title-and-description] [fixture:
+accessibility-statements/accdescr-runs-collapsed] [fixture:
+accessibility-statements/acctitle-runs-kept] [fixture:
+accessibility-statements/block-runs-collapsed] [corpus fixture:
 er/db-acc-title-trailing-space] [corpus fixture: er/db-acc-title-spaces]
 
 A text written on a later line is printed after the `:` on one line, as rule 1
@@ -3448,11 +3456,14 @@ multi-line-statements/style-over-lines-joined]
 A statement with a comment or directive keeps its line breaks; structural
 continuations and intervening trivia stand one level deeper. The whitespace
 before the first line break of each gap stays unchanged, and the whitespace
-inside a value follows the rules of its text, here as on one line: a run of
-spaces and tabs inside the text of an accessibility statement is printed as one
-space (see [Accessibility statements](#accessibility-statements)), and the
-whitespace inside a style stays. A line break next to a comment or a directive
-stays, and so does the whitespace before it, as
+inside the text of an accessibility statement follows the rules of its text,
+here as on one line: a run of spaces and tabs inside the text of an `accDescr`
+is printed as one space, and that of an `accTitle` stays as written (see
+[Accessibility statements](#accessibility-statements)). The whitespace inside a
+style stays as written, as said below, where on one line a run between two words
+of a style is printed as one space (see
+[Styles and classes](#styles-and-classes)). A line break next to a comment or a
+directive stays, and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -3490,7 +3501,10 @@ follows it on its line: where one does, the color stays as written, since the
 U+2028 or U+2029 that the text of the style keeps after the color makes it a
 word that the character touches (see [Attribute spacing](#attribute-spacing)).
 
-[fixture: multi-line-statements/accessibility-text-runs-collapsed] [fixture:
+[fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
+multi-line-statements/acctitle-text-runs-kept] [fixture:
+multi-line-statements/classdef-runs-after-directive-kept] [fixture:
+multi-line-statements/style-runs-after-directive-kept] [fixture:
 multi-line-statements/semicolon-joining-changes-kept] [fixture:
 multi-line-statements/style-comment-continuation] [fixture:
 multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:

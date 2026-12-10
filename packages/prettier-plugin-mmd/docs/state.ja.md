@@ -2262,15 +2262,30 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 コメントかディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-値の中の空白は、1 行に書いたときと同じ規則に従います。
+テキストの中の空白は、1 行に書いたときと同じ規則に従います。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-ほかの値の内部の空白は変えません。
+`accTitle`、説明（`state "…" as` が与えるものも含みます）、遷移のラベル、
+ノートのテキストの中の連なりは、書かれたまま残します。
+コメントかディレクティブの改行の後の行にある style の中の空白は、
+書かれたまま残します。
+1 行に書いたときは、
+style の語と語の間の連なりを空白 1
+つで印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
 複数行のノートの段落の余白は、[ノート](#ノート)の限定規則に従います。
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
+[fixture: multi-line-statements/acctitle-text-runs-kept]
+[fixture: multi-line-statements/description-text-runs-kept]
+[fixture: multi-line-statements/transition-label-runs-kept]
+[fixture: multi-line-statements/note-text-runs-kept]
+[fixture: multi-line-statements/quoted-name-runs-kept]
+[fixture: multi-line-statements/classdef-runs-after-directive-kept]
+[fixture: multi-line-statements/classdef-runs-after-comment-line-kept]
+[fixture: multi-line-statements/style-runs-after-directive-kept]
+[fixture: multi-line-statements/style-runs-after-comment-line-kept]
 
 [fixture: notes/payment-prose]
 

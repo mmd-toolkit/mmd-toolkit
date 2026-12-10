@@ -2101,13 +2101,26 @@ multi-line-statements/classdef-takes-next-line]
 
 A statement with a comment or directive keeps its line breaks, while structural
 continuations and intervening trivia stand one level deeper. The whitespace
-inside a value follows the rules of its text, here as on one line: a run of
+inside a text follows the rules of its text, here as on one line: a run of
 spaces and tabs inside the text of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and the whitespace inside other values remains unchanged. Multiline note
-paragraph margins follow the limited [Notes](#notes) rule.
+and that of an `accTitle`, of a description (also one that `state "…" as`
+gives), of a transition label, and of a note stays as written. The whitespace
+inside a style on a line after the line break of a comment or a directive stays
+as written, where on one line a run between two words of a style is printed as
+one space (see [Whitespace between tokens](#whitespace-between-tokens)).
+Multiline note paragraph margins follow the limited [Notes](#notes) rule.
 
-[fixture: multi-line-statements/accdescr-text-runs-collapsed]
+[fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
+multi-line-statements/acctitle-text-runs-kept] [fixture:
+multi-line-statements/description-text-runs-kept] [fixture:
+multi-line-statements/transition-label-runs-kept] [fixture:
+multi-line-statements/note-text-runs-kept] [fixture:
+multi-line-statements/quoted-name-runs-kept] [fixture:
+multi-line-statements/classdef-runs-after-directive-kept] [fixture:
+multi-line-statements/classdef-runs-after-comment-line-kept] [fixture:
+multi-line-statements/style-runs-after-directive-kept] [fixture:
+multi-line-statements/style-runs-after-comment-line-kept]
 
 [fixture: notes/payment-prose]
 

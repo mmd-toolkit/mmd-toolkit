@@ -236,8 +236,12 @@ The wrong forms of this section are listed in
   cells unnamed.
 - A sentence states only what its own table shows for the places and the diagram
   types it holds; types that print the same gap differently are named group by
-  group. Wrong: "a directive that anything but spaces, tabs, and directives
-  follows belongs to the text", which is not so in every type.
+  group. A word that groups kinds of one type ("value", "accessibility
+  statement", "style") names the kinds, and each kind is run on one line and
+  across lines, with a fixture. Wrong: "a directive that anything but spaces,
+  tabs, and directives follows belongs to the text", which is not so in every
+  type; "a run inside the text of an accessibility statement is printed as one
+  space", where an `accTitle` keeps it.
 - A sentence that says the whitespace inside a text stays, is kept, or is
   printed as written names the runs of spaces and tabs that are printed as one
   space, for every text of the kinds that
@@ -279,7 +283,11 @@ The wrong forms of this section are listed in
   unless entities are the point, since mermaid.js reads it as an entity. Wrong:
   `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;` of a line that holds `style` and `:#`, and the label is
-  `style:#xy`.
+  `style:#xy`. The input that a sentence writes out is the input of the fixture
+  that it cites, or the form that the formatter prints for it, and every version
+  that counts accepts it. Wrong: a sequence `Note over A,`, a line break, and
+  `%%{init: {}}%%`, which every version rejects, where the fixture holds
+  `Note over A, %%{init: {}}%%`.
 
 ## 4. How a sentence is backed
 

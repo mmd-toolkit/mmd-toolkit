@@ -1065,8 +1065,10 @@ title の前置空白、1 個の区切り、本文、末尾テキストを原文
 
 `title`、`accDescr:`、`accDescr { }` ブロックのテキストの中の、
 空白とタブの連なりは、その文がどこにあっても書かれたまま印字します。
-ヘッダー行、フレーム文の行、エンティティ文の行、`gwt` 文の行のどれでも同じです。
+ヘッダー行、フレーム文の行、エンティティ文の行、`gwt` 文の行、
+`note` 文か `data` 文を閉じる `}` の行のどれでも同じです。
 `eventmodeling title A   B` は、そのまま印字します。
+`note` 文か `data` 文の本文の後の `} title A   B` も、そのまま印字します。
 複数行にわたる `accDescr` ブロックの各行も、そのまま印字します。
 
 [fixture: eventmodeling/title/header-line-title-inner-spaces-kept]
@@ -1093,6 +1095,18 @@ title の前置空白、1 個の区切り、本文、末尾テキストを原文
 [fixture: eventmodeling/title/gwt-line-accdescr-inner-tabs-kept]
 [fixture: eventmodeling/title/gwt-line-accdescr-block-inner-spaces-kept]
 [fixture: eventmodeling/title/gwt-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/note-line-title-inner-spaces-kept]
+[fixture: eventmodeling/title/note-line-title-inner-tabs-kept]
+[fixture: eventmodeling/title/note-line-accdescr-inner-spaces-kept]
+[fixture: eventmodeling/title/note-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/note-line-accdescr-block-inner-spaces-kept]
+[fixture: eventmodeling/title/note-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/data-line-title-inner-spaces-kept]
+[fixture: eventmodeling/title/data-line-title-inner-tabs-kept]
+[fixture: eventmodeling/title/data-line-accdescr-inner-spaces-kept]
+[fixture: eventmodeling/title/data-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/data-line-accdescr-block-inner-spaces-kept]
+[fixture: eventmodeling/title/data-line-accdescr-block-inner-tabs-kept]
 [fixture: eventmodeling/title/header-line-accdescr-block-lines-inner-runs-kept]
 
 ヘッダー行とフレーム文の行では、`title`、`accTitle:`、`accDescr:` のテキストは、
