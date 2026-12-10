@@ -22,6 +22,12 @@ export const eventmodelingCases: readonly EventmodelingCase[] = [
     output: "eventmodeling\ntf 01 evt Shop.Bought\n",
   },
   {
+    name: "eventmodeling/qualified-names/qualified-form-feed",
+    input: "eventmodeling\nentity Shop\f.\fBuy\n",
+    options: {},
+    output: "eventmodeling\nentity Shop.Buy\n",
+  },
+  {
     name: "eventmodeling/gwt-clauses-and-items/gwt-blanks-and-separators",
     input:
       "eventmodeling gwt 01 given evt Alpha\n\n\ncmd Beta\u2028then\u2029ui Screen",

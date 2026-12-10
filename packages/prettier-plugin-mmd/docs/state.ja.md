@@ -35,14 +35,17 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 入力に書かれた字下げは保ちません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-各行の段をブロックの深さから決めます。
+行頭に空白があっても空白とタブだけの行の段を、ブロックの深さから決めます。
 Prettier が `if (a) { ... }` の中の `x();` を、
 書かれた字下げによらず字下げするのと同じです。
 文の行頭の空白は、Mermaid による図の解釈に影響しないためです。
-字下げは構造だけで決められるので、1 つの規則で、
+字下げは構造だけで決められるので、段ごとに 1 つの規則で、
 入力の字下げによらず同じテキストになります。
+先頭の空白に、改ページ、垂直タブ、U+00A0、U+3000、U+2003、
+U+FEFF のどれかがある行も、同じ字下げで印字し、その文字は残しません。
 
 [fixture: indentation/written-tabs-dropped]
+[test: state indentation written with another whitespace character]
 
 入力
 ([indentation/composite-states-input.mmd](../tests/fixtures/state/indentation/composite-states-input.mmd)):
@@ -96,8 +99,8 @@ Prettier がブロックの中の行をそう印字するためです。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
 文と同じ段に置きます。
 `{` の前の空白 1 つは class 図と同じです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白と、
-次の行の `{` を名前の行に移す形を、どちらも与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、この空白を空白、タブ、
+改行に与え、次の行の `{` を名前の行に移す形も与えます。
 Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 `class A {}` と印字します。
 
@@ -599,7 +602,7 @@ mermaid.js はどの書き方も同じ状態として読みます。
 前に空白がある `:::` とその後の語を、
 mermaid.js は状態の名前の後のそれぞれの名前として読みます（仕様の
 [state の文脈](../../spec/docs/diagrams/state.ja.md#state-の文脈)）。
-その間の空白 1 つは、続けて並ぶ値の間の空白として、
+その間の空白とタブに与える空白 1 つは、続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
@@ -633,7 +636,7 @@ mermaid.js が読まない `""` も同じです。
 書かれたまま残します。
 エスケープは、16 進数字とその直後の空白かタブ 1 文字、
 または 16 進数字が続かないときの次の 1 文字です。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブにこの形を与えます。
 キーのコロンは、CSS の `color: red` のように、前に空白を置かず、
 後ろに空白を 1 つ置きます。
 コンマは前に空白を置かず、後ろに 1 つ置きます。
@@ -659,7 +662,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 を参照してください。
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前を、空白 1 つにします。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [test: prints a form feed before a comment as one space]
@@ -692,12 +695,13 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 ここではバックスラッシュは `,` をエスケープしません。
 `fill:a\,b ,stroke:c` は `fill: a\, b, stroke: c` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-このコンマを Prettier が CSS のコンマに置く空白と同じにします。
+このコンマの前後の空白とタブを、
+Prettier が CSS のコンマに置く空白と同じにします。
 `font-family:a\,b ,c` は `font-family: a\, b, c;` と印字します。
 バックスラッシュの後で `:` の前にある空白は残します。
 その空白の後ろの空白は除きます。
 名前の末尾でエスケープされた空白は残します。
-キーの `:` の前の余分な空白は、
+キーの `:` の前の余分な空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が除きます。
 
 [fixture: whitespace-between-tokens/style-backslash-before-comma]
@@ -708,8 +712,8 @@ mermaid.js は state 図では `,` の前後の空白を何もないものとし
 画素は同じでした（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、コンマの前の空白をなくし、
-後ろに空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
+コンマの前の空白をなくし、後ろに空白 1 つを置きます。
 Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 と印字する形です。
 
@@ -767,10 +771,10 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 `:` で始まるスタイルと、バックスラッシュと空白の後に `:` があるスタイルも、
 ほかのスタイルと同じく、`:` の後ろに空白を 1 つ置き、
 語と語の間の連続は空白 1 つで印字します。
-これも上の規則 1 の形です。
+これも空白とタブに上の規則 1 が与える形です。
 空でない名前がエスケープした空白で終わるときの `:` はキーのコロンなので、
 値が空でなければ、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-その後ろに空白を 1 つ置きます。
+その後ろの空白とタブに空白 1 つを与えます。
 
 `style A :  red   x` は `style A : red x` と印字します。
 
@@ -911,7 +915,7 @@ stateDiagram-v2
 遷移の矢印の前後には、空白を 1 つずつ置きます。
 `A-->B` は `A --> B` になります。
 Prettier は 2 つの被演算子の間の演算子に、前後 1 つずつの空白を置きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 遷移の両端の間の矢印にもこの形を与えます。
 
 [fixture: arrow-spacing/spaced] [fixture: arrow-spacing/tabs-around-arrow]
@@ -962,7 +966,8 @@ stateDiagram-v2
 の手順 3 に従います。
 固定した mermaid.js の文書の例は、コロンの前を詰める形が 4 件、
 空白を置く形が 1 件です。
-後ろの空白は、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+後ろの空白とタブには、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
 Prettier が CSS の `color:red` を `color: red;` と印字する形です。
 
 入力
@@ -994,15 +999,20 @@ stateDiagram-v2
 `accTitle  :  t` は `accTitle: t` になります。
 `accDescr` のテキストの中の空白とタブの連なりは、空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`accTitle` はブラウザがツールチップとして表示するので、
-その連なりは書かれたまま残します。
+`accTitle` の連なりは、対象にするどの版も、
+ブラウザがツールチップとして表示する title に描くので、
+書かれたまま残します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 図に 1 つのタイトルか説明を与える行なので、
 `accTitle` と `accDescr` の `:` はキーのコロンです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、前は空白なし、
-後は空白 1 つの形を与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
+前は空白なし、後は空白 1 つの形を与えます。
 
 [fixture: descriptions-and-labels/acc-text-runs-collapsed]
 [fixture: descriptions-and-labels/acc-block-runs-collapsed]
+[fixture: descriptions-and-labels/acctitle-runs-kept]
+[test: state accTitle runs beside U+2028, U+2029, and U+00A0]
 
 説明の `:` は、状態の id に接し、後に空白を 1 つ置きます。
 `A : waiting` は `A: waiting` になります。
@@ -1172,7 +1182,7 @@ ASCII 以外の文字を含むノートも書かれたままにします。
 id の前の空白は空白 1 つにします。
 `note left of%%x A` のように位置の直後にある、mermaid.js が読まないテキストは、
 位置に接したまま残します。
-ノートの位置から id までの通常の隙間は、
+ノートの位置から id までの通常の隙間の空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って空白 1 つにします。
 mermaid.js は位置に接した `%%x` を無視して次の id を読みますが、
 前に空白を入れると、id が空になり、
@@ -1455,16 +1465,8 @@ id が空の場合も同じです。
 
 独立したノートの引用符は書かれたまま残します。
 その間の本文は、空白ごと残します。
-[規則 1](./printed-form.ja.md#木が丸ごと持つテキスト)により、
-木が丸ごと持つテキストは、その中を書かれたまま印字するからです。
 `note ""floating" as N` の本文は `floating` で、
 `note "  floating   text  " as N` はそのまま残します。
-記録した `note "  floating   text  " as N` と `note "floating text" as N`
-の対では、対象にするどの版でも、mermaid.js は同じテキストを読み、
-同じノートを描きます。
-Db と画素が同じであることを確かめました（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
 
 [fixture: notes/floating-note-text-whitespace-kept] [fixture: notes/over-lines]
 
@@ -1475,7 +1477,8 @@ mermaid.js はこの 3 つの書き方を同じに読み、
 別名の定義の `as` と id も同じ形で印字します（[別名](#別名)を参照）。
 浮遊ノートの `as` は、引用符で囲む本文と id の間にあるキーワードです。
 Prettier が 2 つのものの間のキーワードに置く空白と同じく、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が前後に空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が前後の空白とタブに、
+空白 1 つを与えます。
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
 U+2028 と U+2029 はそのまま残します。
 
@@ -1558,14 +1561,14 @@ stateDiagram-v2
 
 別名の定義の文字列、`as`、id の間は、接して書かれていても、空白 1 つにします。
 Prettier は 2 つのものの間のキーワードを、前後 1 つずつの空白で離します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 別名の `as` にもこの形を与えます。
 
 [fixture: aliases/second-description-kept] [fixture: aliases/tabs-between-parts]
 [fixture: aliases/id-kept]
 
 文字列の前後の、mermaid.js が読まない `""` も、同じように離します。
-この空白も、続けて並ぶ値の間の空白として、
+空白とタブについては、この空白も、続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は CSS の `content:"a""b"` を `content: "a" "b";` と印字します。
 `asA` は `as` ではなく、拒否されます。
@@ -1625,7 +1628,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 
 `:` の前の空白は空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-このコロンを 2 つのものの間に立つ記号として、前に空白 1 つを置きます。
+このコロンを 2 つのものの間に立つ記号として、前の空白とタブを空白 1 つにします。
 Prettier が `y=c?d:e` を `y = c ? d : e;` と印字する形で、
 後ろのテキストは説明です。
 
@@ -1705,7 +1708,7 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 文の後のコメントはその行に残します。
 文に接するコメントは接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: comments/kept] [fixture: comments/hash-after-statement-kept]
@@ -1960,7 +1963,8 @@ Unicode の空白だけの内側も同じです。
 [flowchart のアクセシビリティの行](./flowchart.ja.md#アクセシビリティの行)、
 agentflow、usecase に合わせます。
 説明ブロック `accDescr` の開始括弧は、キーワードの後に置くので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が前の空白 1 つを与えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が前の空白とタブに、
+空白 1 つを与えます。
 前の説明は Db に残ります。
 
 [fixture: multi-line-values/empty-description-interiors]
@@ -2175,7 +2179,7 @@ U+2028 と U+2029 の前も同じように保護します。
 [flowchart のセミコロン](./flowchart.ja.md#セミコロン)と同じく、
 この終端を削除します。
 前のディレクティブには、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-ブロックコメントと同じ空白を置きます。
+空白とタブについて、ブロックコメントと同じ空白を置きます。
 Prettier が `x=a; /*c*/` を `x = a; /*c*/` と印字する形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -2229,8 +2233,9 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 そのため `"accTitle:\n direction LR"` は `"  accTitle:\n    direction LR"`
 と印字します。
 `TD` は state の方向ではなく、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)がキーのコロンの前を詰め、
-その後にキーと同じ行で空白を 1 つ置くので、`direction TD` は結合します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンの前の空白とタブを詰め、その後の空白、タブ、改行を、
+キーと同じ行の空白 1 つにするので、`direction TD` は結合します。
 
 [fixture: multi-line-statements/next-line-direction-title]
 [fixture: multi-line-statements/next-line-direction-description]
@@ -2578,7 +2583,7 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 [fixture: keyword-case/keywords-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前に空白 1 つを与えます。
+同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 文に接するコメントは接したまま残します。
