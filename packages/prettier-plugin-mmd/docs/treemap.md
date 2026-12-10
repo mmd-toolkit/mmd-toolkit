@@ -565,9 +565,9 @@ The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes:
 `classDef treemapNode fil\6c   :red` is printed
 `classDef treemapNode fil\6c : red`. CSS reads that whitespace as part of the
-escape, so it is no gap before the colon, and some of the versions that count
-draw a `classDef` without it differently (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+escape, so it is no gap before the colon, and a `classDef` without it can be
+drawn differently (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: treemap/styles/class-def-colon-hex-escape-space-kept]
 

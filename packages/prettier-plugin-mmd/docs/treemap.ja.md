@@ -581,9 +581,9 @@ CSS は `\:` を名前の 1 文字として読み、キーのコロンとは読�
 `classDef treemapNode fil\6c   :red` は、
 `classDef treemapNode fil\6c : red` と印字します。
 CSS はエスケープの後ろの空白 1 つをエスケープの一部として読むので、
-それは `:` の前の隙間ではなく、これを除いた `classDef` は、
-対象にする版の一部が違って描きます（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+それは `:` の前の隙間ではなく、
+これを除いた `classDef` は違って描かれることがあります（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照）。
 
 [fixture: treemap/styles/class-def-colon-hex-escape-space-kept]
