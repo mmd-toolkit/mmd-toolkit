@@ -3178,15 +3178,42 @@ Mermaid はブロック全体の両端の空白を除いて最初の行の字下
 
 空白だけの行も同じ量だけ動かし、空白がなくなる場合は空行にします。
 空行は空のままにします。
-本文の各行の末尾空白は、書かれたまま保ちます。
-リテラルブロックスカラー（`|`）の中でも、プレーンスカラーでも同じです。
-`label: |` の次の行の `Alpha` に続く空白 3 つはそのまま残し、
-`h: 60` に続く空白 2 つもそのまま残します。
 本文は、この節が定めるもの以外を、書かれたまま保ちます。
 
 [fixture: data-blocks/scalar-blank-lines]
 [fixture: data-blocks/scalar-blank-lines-outdent]
+
+本文の各行の末尾空白は、書かれたまま保ちます。
+リテラルブロックスカラー（`|`）、折り畳みブロックスカラー（`>`）、
+行をまたいで書いた二重引用符の文字列、プレーンスカラーのどれでも同じです。
+`label: |` の次の行の `Alpha` に続く空白 3 つはそのまま残し、
+`h: 60` に続く空白 2 つもそのまま残します。
+
 [fixture: data-blocks/body-line-trailing-whitespace-kept]
+
+頂点の `label` では、リテラルブロック、折り畳みブロック、
+行をまたいで書いた文字列の行末の空白は label の一部になり、
+label は持っている空白のとおりに描かれます。
+折り返される label で、行の末尾に空白 2 つかタブがあると、その行の最後の単語は、
+空白やタブがない同じ label と別の位置に描かれます。
+リテラルブロックの 1 行に `Alpha` と空白 3 つがあり、
+次の行が `Beta` の label は、`Alpha Beta` の 1 行に描かれ、
+空白 3 つがない同じ label は 2 行に描かれます。
+これらの描画は、データブロックを読むどの版でも違い、
+flowchart でも swimlane 図でも同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: data-blocks/label-literal-last-line-end-kept]
+[fixture: data-blocks/label-literal-last-line-tab-end-kept]
+[fixture: data-blocks/label-literal-line-end-kept]
+[fixture: data-blocks/label-folded-line-end-kept]
+[fixture: data-blocks/label-quoted-lines-line-end-kept]
+[fixture: data-blocks/label-literal-last-line-end-kept-swimlane]
+[fixture: data-blocks/label-literal-last-line-tab-end-kept-swimlane]
+[fixture: data-blocks/label-literal-line-end-kept-swimlane]
+[fixture: data-blocks/label-folded-line-end-kept-swimlane]
+[fixture: data-blocks/label-quoted-lines-line-end-kept-swimlane]
 
 前後のディレクティブ、コメント、空行、空の説明ブロック、
 捨てる文区切りの `;` はそれぞれの規則に従います。

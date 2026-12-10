@@ -1213,6 +1213,23 @@ with one space between its words and none at its ends (see
 metadata-blocks/label-middle-run-kept] [fixture:
 metadata-blocks/label-trailing-run-kept]
 
+The whitespace at the end of a line of a `label` that is a literal block, a
+folded block, or a string written over several lines stays as written too, as in
+[Data blocks](./flowchart.md#data-blocks): the label holds it, and a label is
+drawn with the whitespace that it holds. A label that wraps, with two spaces or
+a tab at the end of one of its lines, is drawn with the last word of that line
+at another place than the same label without them. The label `Alpha` followed by
+three spaces on one line of a literal block, with `Beta` on the next line, is
+drawn on one line, `Alpha Beta`, where the same label without the three spaces
+is drawn on two lines (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: metadata-blocks/label-literal-last-line-end-kept] [fixture:
+metadata-blocks/label-literal-last-line-tab-end-kept] [fixture:
+metadata-blocks/label-literal-line-end-kept] [fixture:
+metadata-blocks/label-folded-line-end-kept] [fixture:
+metadata-blocks/label-quoted-lines-line-end-kept]
+
 A block on one line is printed with one space inside each end, and stays as
 written in the cases listed under [Data blocks](./flowchart.md#data-blocks). In
 a block with a directive, `A@{%%{init: {}}%%x:1}` is printed as written.

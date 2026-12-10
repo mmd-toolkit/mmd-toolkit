@@ -3021,15 +3021,42 @@ line's margin, and indenting later keys can make accepted YAML fail. See
 and [Multi-line values](./sequence.md#multi-line-values).
 
 Space-only lines move by the same amount, becoming empty if the movement removes
-all their spaces; empty lines stay empty. The whitespace at the end of a body
-line stays as written, in a literal block scalar (`|`) and in a plain scalar
-alike: the lines `label: |` and `Alpha` followed by three spaces stay with the
-three spaces, and so does `h: 60` followed by two spaces. The body stays as
-written inside, apart from what this section defines.
+all their spaces; empty lines stay empty. The body stays as written inside,
+apart from what this section defines.
 
 [fixture: data-blocks/scalar-blank-lines] [fixture:
-data-blocks/scalar-blank-lines-outdent] [fixture:
-data-blocks/body-line-trailing-whitespace-kept]
+data-blocks/scalar-blank-lines-outdent]
+
+The whitespace at the end of a body line stays as written, in a literal block
+scalar (`|`), in a folded block scalar (`>`), in a string in double quotes
+written over several lines, and in a plain scalar alike: the lines `label: |`
+and `Alpha` followed by three spaces stay with the three spaces, and so does
+`h: 60` followed by two spaces.
+
+[fixture: data-blocks/body-line-trailing-whitespace-kept]
+
+In the `label` of a vertex, the whitespace at the end of a line of a literal
+block, of a folded block, and of a string written over several lines is part of
+the label, and a label is drawn with the whitespace that it holds. A label that
+wraps, with two spaces or a tab at the end of one of its lines, is drawn with
+the last word of that line at another place than the same label without them.
+The label `Alpha` followed by three spaces on one line of a literal block, with
+`Beta` on the next line, is drawn on one line, `Alpha Beta`, where the same
+label without the three spaces is drawn on two lines. These drawings differ in
+every version that counts and reads a data block, in a flowchart and in a
+swimlane diagram alike (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: data-blocks/label-literal-last-line-end-kept] [fixture:
+data-blocks/label-literal-last-line-tab-end-kept] [fixture:
+data-blocks/label-literal-line-end-kept] [fixture:
+data-blocks/label-folded-line-end-kept] [fixture:
+data-blocks/label-quoted-lines-line-end-kept] [fixture:
+data-blocks/label-literal-last-line-end-kept-swimlane] [fixture:
+data-blocks/label-literal-last-line-tab-end-kept-swimlane] [fixture:
+data-blocks/label-literal-line-end-kept-swimlane] [fixture:
+data-blocks/label-folded-line-end-kept-swimlane] [fixture:
+data-blocks/label-quoted-lines-line-end-kept-swimlane]
 
 Directives, comments, blank lines, empty description blocks and a discarded
 statement `;` beside the block keep their own rules. CRLF and CR follow
