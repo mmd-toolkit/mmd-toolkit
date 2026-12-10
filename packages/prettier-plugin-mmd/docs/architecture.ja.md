@@ -504,8 +504,7 @@ Prettier は、括弧の内側に空白を置かないからです。
 
 [fixture: label-content/bare-padding]
 
-空白だけの値、引用符付きの空値、エスケープ、HTML、entity、
-隠れた形に見える文字は保ちます。
+引用符付きの空値、エスケープ、HTML、entity、隠れた形に見える文字は保ちます。
 mermaid.js は、エスケープ、HTML、entity、U+2028 と U+2029、
 隠れた形に見える文字を、読む値に持ちます。
 引用符のエスケープと、HTML の属性の引用符は別です。

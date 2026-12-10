@@ -142,13 +142,20 @@ Contents:
   inside the text stays as written" for a title, and "Every interior character
   stays as written" for a Venn label. The same wording in a paragraph about
   statements over several lines ("Whitespace inside values stays unchanged" for
-  a sequence diagram and "Whitespace inside other values remains unchanged" for
-  a state diagram, where the text of a note and of an `accDescr` is printed with
-  its runs as one space), and in a paragraph about accessibility lines ("Keep
-  internal text" for a treemap, "retain internal text" for a Cynefin diagram,
-  "Internal characters and whitespace … stay" for a use case diagram, and "Keep
-  interior whitespace" for an info diagram, where the `accDescr:` text is
-  printed with its runs as one space and the `accTitle:` text keeps them).
+  a sequence diagram, "Whitespace inside other values remains unchanged" for a
+  state diagram, where the text of a note and of an `accDescr` is printed with
+  its runs as one space, and "Whitespace inside values and before the first line
+  break of each gap stays" for a requirement diagram, where the runs inside a
+  field value are printed as one space), and in a paragraph about accessibility
+  lines ("Keep internal text" for a treemap, "retain internal text" for a
+  Cynefin diagram, "Internal characters and whitespace … stay" for a use case
+  diagram, and "Keep interior whitespace" for an info diagram, where the
+  `accDescr:` text is printed with its runs as one space and the `accTitle:`
+  text keeps them).
+- A sentence that keeps a kind of content "as written" and lists a case that is
+  printed otherwise: "Whitespace-only and quoted-empty content … stay" for an
+  architecture label, where a label of whitespace only is printed with one
+  space, as the sentence after it says.
 - A list word that names a kind of text of which a part is printed otherwise:
   "the literals of a Cynefin diagram" in the list of runs printed as one space,
   where the label of a transition keeps its runs and the items do not.
