@@ -119,11 +119,17 @@ its documentation write the position alone 7 times against none of the range
 with equal ends (see
 [Spellings that are drawn the same](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 A range with something other than whitespace and the `-` between its ends, a
-hidden YAML block for example, stays as written.
+hidden YAML block for example, stays as written. The label of a range that is
+printed as the position alone is printed as the label of a field written with a
+single position (see [Label content](#label-content)), so that a second
+formatting, which reads the position alone, changes nothing.
 
 [fixture: packet/block-forms-and-order/equal-range-single] [fixture:
 packet/block-forms-and-order/equal-range-yaml-between-ends-kept] [fixture:
-packet/block-forms-and-order/equal-range-yaml-after-single]
+packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
+packet/label-content/equal-range-label-runs] [fixture:
+packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
+packet/label-content/equal-range-label-runs-directive-kept]
 
 Keep every occurrence in order, repeated labels and empty common assignments.
 Never merge or reconstruct statements: deleting empty assignments changes the
@@ -157,11 +163,11 @@ packet
 
 Print ordinary range gaps with no spaces, as `0-15`, so the numeric range reads
 as one visual unit. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts no whitespace beside the `-` that joins the start and the end of a range of
-numbers, since `0 - 15` reads as a subtraction. Preserve global trivia and
-hidden boundaries instead of tightening them: a consumed LF is not an ordinary
-space. For `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`, the space before `-`
-stays, since some of the versions of mermaid.js that count reject
+puts no spaces or tabs beside the `-` that joins the start and the end of a
+range of numbers, since `0 - 15` reads as a subtraction. Preserve global trivia
+and hidden boundaries instead of tightening them: a consumed LF is not an
+ordinary space. For `0%%{!left}%% -%%{!right}%% 2:"Hidden dash"`, the space
+before `-` stays, since some of the versions of mermaid.js that count reject
 `0%%{!left}%%-%%{!right}%%2:"Hidden dash"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -345,9 +351,10 @@ packet
 Print `title`, one space and a nonempty value trimmed at common-whitespace
 edges; null or whitespace-only values print bare `title`. For equivalent
 exterior whitespace, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space between `title` and its value, as Prettier prints `return  x` as
-`return x;`, while keeping interior text, quotes and escapes, apart from a run
-of spaces and tabs inside the value, which is printed as one space (see
+gives one space between `title` and its value for spaces and tabs, as Prettier
+prints `return  x` as `return x;`, while keeping interior text, quotes and
+escapes, apart from a run of spaces and tabs inside the value, which is printed
+as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Quotes in title text stay because removing them changes the drawing; backslashes
 stay because mermaid.js rejects decoding them. With no title text, spaces and
@@ -396,11 +403,10 @@ values end at the colon. This keeps consistent exterior spacing without changing
 interior text or comment attachment, except that a run of spaces and tabs inside
 the value of an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle` stays as written, since the browser shows it as a
-tooltip. An accessibility line gives the diagram one accessible title or
-description, so its colon is a key colon:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places it against the
-keyword with one space before a nonempty value.
+and that of an `accTitle` stays as written. An accessibility line gives the
+diagram one accessible title or description, so its colon is a key colon:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) places it, for spaces
+and tabs, against the keyword with one space before a nonempty value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) also removes the
 spaces and tabs at the line end, so an empty value ends at the colon. Braces
 after the colon are line text. Never join a next-line value; hidden suffixes and
@@ -440,18 +446,18 @@ packet
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 For blocks that keep their braces,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between the keyword and the opening brace, as Prettier prints `class A{}` as
-`class A {}`. Plain opener whitespace can join across physical or Unicode lines;
-real opener trivia keeps its break. Moving a removed comment region beside
-`accDescr` makes it a native comment that no version that counts can read
-between the keyword and `{` (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the keyword and the opening brace, as Prettier prints
+`class A{}` as `class A {}`. Plain opener whitespace can join across physical or
+Unicode lines; real opener trivia keeps its break. Moving a removed comment
+region beside `accDescr` makes it a native comment that no version that counts
+can read between the keyword and `{` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so the opening gap keeps the comment region on its own line. Whitespace-only
 interiors become `{}` because no text needs surrounding whitespace. Prettier
 prints empty objects and arrays with no interior whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives `{}` for a
-description body containing only whitespace. A comment line in a block that
+description body containing only spaces and tabs. A comment line in a block that
 holds only comment and directive lines stays on a line of its own: on the line
 of the `{`, mermaid.js reads the comment as the text of the description
 (`accDescr {%% removed comment` has the description `%% removed comment`), and a
@@ -586,14 +592,14 @@ header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. Inline comments keep their line. A comment that
 touches stays touching.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-before a comment that stands after something on its line, as Prettier prints
-`x = 1;   // c` as `x = 1; // c`. Preserve marks, content and trailing padding.
-Native comments end at physical LF/CR, keeping LS/PS as content. Earlier
-strings/blocks own percent text; common lines stop at it. Common removed regions
-keep complete source and joined columns, because moving them can change
-ownership. The first column reads better than the written indentation, for the
-reasons that
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks, content and
+trailing padding. Native comments end at physical LF/CR, keeping LS/PS as
+content. Earlier strings/blocks own percent text; common lines stop at it.
+Common removed regions keep complete source and joined columns, because moving
+them can change ownership. The first column reads better than the written
+indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
