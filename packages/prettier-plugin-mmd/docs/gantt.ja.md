@@ -1281,6 +1281,16 @@ Prettier は、行末の空白とタブを落とすので、click 文の末尾�
 を名前とする関数を呼びます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+名前の中にディレクティブがあっても同じです。
+mermaid.js はディレクティブを取り除き、その両側の空白を残すので、
+`click t1 call a  %%{x}%%  b()` は、`a`、4 つの空白、
+`b` を名前とする関数を呼び、`click t1 call a %%{x}%% b()` は、`a`、2 つの空白、
+`b` を名前とする関数を呼びます。
+`click t1 call a  %%{x}%%()` は `a` と 2 つの空白を名前とする関数を呼び、
+`click t1 call a %%{x}%%()` は `a` と 1
+つの空白を名前とする関数を呼びます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `f( 1,2 )` は `f(1, 2)` と印字します。
 mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の空白を除き、
@@ -1307,6 +1317,8 @@ Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置き�
 
 [fixture: click-statements/call-name-kept-arguments-spaced]
 [fixture: click-statements/call-name-middle-run-kept]
+[fixture: click-statements/call-name-runs-around-directive-kept]
+[fixture: click-statements/call-name-run-before-directive-and-parenthesis-kept]
 [fixture: click-statements/call-arguments-spaced]
 [fixture: click-statements/call-argument-runs-kept]
 

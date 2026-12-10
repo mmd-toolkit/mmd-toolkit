@@ -1233,6 +1233,14 @@ breaks in it (see [Whitespace between tokens](#whitespace-between-tokens)):
 function named `alpha`, two spaces, and `beta`, where
 `click t1 call alpha beta()` calls the function named `alpha beta` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A directive inside the name does not change that: mermaid.js takes the directive
+out and keeps the whitespace on both sides of it, so
+`click t1 call a  %%{x}%%  b()` calls the function named `a`, four spaces, and
+`b`, where `click t1 call a %%{x}%% b()` calls the function named `a`, two
+spaces, and `b`, and `click t1 call a  %%{x}%%()` calls the function named `a`
+and two spaces, where `click t1 call a %%{x}%%()` calls the function named `a`
+and one space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The arguments have no whitespace at their ends or before a `,`, and one space
 after it: `f( 1,2 )` is printed `f(1, 2)`, since mermaid.js splits the arguments
 at the `,` outside quotes and trims each part, and calls the function with the
@@ -1255,6 +1263,8 @@ two spaces, and `b`, where `click A call f(a b)` gives it one space between them
 
 [fixture: click-statements/call-name-kept-arguments-spaced] [fixture:
 click-statements/call-name-middle-run-kept] [fixture:
+click-statements/call-name-runs-around-directive-kept] [fixture:
+click-statements/call-name-run-before-directive-and-parenthesis-kept] [fixture:
 click-statements/call-arguments-spaced] [fixture:
 click-statements/call-argument-runs-kept]
 
