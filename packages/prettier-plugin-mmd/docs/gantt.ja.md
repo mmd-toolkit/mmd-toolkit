@@ -1275,6 +1275,25 @@ Prettier は、行末の空白とタブを落とすので、click 文の末尾�
 呼び出しの名前は、中の空白と改行も含めて書かれたまま印字します。
 （[トークンの間の空白](#トークンの間の空白)を参照）。
 `f ()` の名前は `f` と空白です。
+クリックはその名前の関数を呼ぶので、`click t1 call fn  ()` は、
+`fn` と 2 つの空白を名前とする関数を呼び、
+`click t1 call fn()` は `fn` を呼びます。
+`click t1 call alpha  beta()` は、`alpha`、2 つの空白、
+`beta` を名前とする関数を呼び、
+`click t1 call alpha beta()` は `alpha beta`
+を名前とする関数を呼びます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+名前の中にディレクティブがあっても同じです。
+mermaid.js はディレクティブを取り除き、その両側の空白を残すので、
+`click t1 call a  %%{x}%%  b()` は、`a`、4 つの空白、
+`b` を名前とする関数を呼び、`click t1 call a %%{x}%% b()` は、`a`、2 つの空白、
+`b` を名前とする関数を呼びます。
+`click t1 call a  %%{x}%%()` は `a` と 2 つの空白を名前とする関数を呼び、
+`click t1 call a %%{x}%%()` は `a` と 1
+つの空白を名前とする関数を呼びます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
 `f( 1,2 )` は `f(1, 2)` と印字します。
 mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の空白を除き、
@@ -1285,9 +1304,28 @@ Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置き�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 引用符の中の空白は残し、空の部分を含む引数も書かれたままにします。
 空白だけの引数は落とします。
+関数は、引用符の中の空白を引数の一部として受け取ります。
+`click A call f(" a , b ", c)` は、両端に空白が 1 つずつと、
+`,` の前に空白が 1 つある引数を `f` に渡します。
+`click A call f("a, b", c)` は、それらの空白のない引数を渡します。
+`click A call f("Alpha  Beta")` は、`Alpha`、2 つの空白、
+`Beta` の引数を渡します。
+`click A call f("Alpha Beta")` は、その間が空白 1 つの引数を渡します。
+引用符の外の引数の中にある空白の連なりも、同じ理由で残します。
+`click A call f(a  b)` は、`a`、2 つの空白、`b` の引数を渡します。
+`click A call f(a b)` は、
+その間が空白 1 つの引数を渡します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: click-statements/call-name-kept-arguments-spaced]
+[fixture: click-statements/call-name-middle-run-kept]
+[fixture: click-statements/call-name-and-argument-tabs-kept]
+[fixture: click-statements/call-name-runs-around-directive-kept]
+[fixture: click-statements/call-name-run-before-directive-and-parenthesis-kept]
 [fixture: click-statements/call-arguments-spaced]
+[fixture: click-statements/call-argument-runs-kept]
+[fixture: click-statements/call-name-and-argument-tabs-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。
