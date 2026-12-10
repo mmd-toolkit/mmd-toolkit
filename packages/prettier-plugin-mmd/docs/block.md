@@ -554,10 +554,10 @@ shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
 written with the line breaks inside it; a run of spaces and tabs inside it is
-printed as one space, except where the diagram
-[can name `htmlLabels`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-or declares `white-space` in its frontmatter or directives, and in the label of
-a shape that a `classDef` or a `style` that names the property reaches
+printed as one space, except where the settings of the diagram
+[set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+or its frontmatter or directives declare `white-space`, and in the label of a
+shape that a `classDef` or a `style` that names the property reaches
 (`classDef k white\-space:pre` and `class A k`, or `style A white-space:pre`).
 With `flowchart.htmlLabels: false`, some of the versions of mermaid.js that
 count draw the runs between the words, so collapsing them changes the drawing.
@@ -568,10 +568,19 @@ shapes/html-labels-frontmatter-runs-kept] [fixture:
 shapes/html-labels-long-label-runs-kept] [fixture:
 shapes/html-labels-composite-label-runs-kept] [fixture:
 shapes/html-labels-initialize-runs-kept] [fixture:
-shapes/html-labels-comment-runs-kept] [fixture:
+shapes/html-labels-comment-runs-collapsed] [fixture:
 shapes/escaped-html-labels-directive-runs-kept] [fixture:
 shapes/escaped-html-labels-frontmatter-runs-kept] [fixture:
 shapes/uppercase-html-labels-runs-collapsed] [fixture:
+shapes/html-labels-zero-runs-kept] [fixture:
+shapes/html-labels-string-false-runs-kept] [fixture:
+shapes/html-labels-string-null-runs-kept] [fixture:
+shapes/html-labels-string-zero-runs-kept] [fixture:
+shapes/html-labels-spaced-uppercase-false-runs-kept] [fixture:
+shapes/html-labels-true-runs-collapsed] [fixture:
+shapes/html-labels-other-string-runs-collapsed] [fixture:
+shapes/html-labels-top-level-false-runs-collapsed] [fixture:
+shapes/html-labels-block-key-false-runs-collapsed] [fixture:
 shapes/quote-only-escape-runs-collapsed] [fixture:
 shapes/label-backslash-runs-collapsed] [fixture:
 shapes/escaped-classdef-runs-kept] [fixture:

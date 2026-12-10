@@ -596,9 +596,8 @@ mermaid.js は向きの後の空白と、
 
 ラベルは文字列で、文法の引用符の間にあり、
 中の改行を含めて書かれたまま印字しますが、中の空白とタブの連なりは、
-図が
-[`htmlLabels`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を名指しえず、
+図の設定が
+[`flowchart.htmlLabels` を false にせず](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)、
 フロントマターかディレクティブで
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言せず、
@@ -616,10 +615,19 @@ mermaid.js は向きの後の空白と、
 [fixture: shapes/html-labels-long-label-runs-kept]
 [fixture: shapes/html-labels-composite-label-runs-kept]
 [fixture: shapes/html-labels-initialize-runs-kept]
-[fixture: shapes/html-labels-comment-runs-kept]
+[fixture: shapes/html-labels-comment-runs-collapsed]
 [fixture: shapes/escaped-html-labels-directive-runs-kept]
 [fixture: shapes/escaped-html-labels-frontmatter-runs-kept]
 [fixture: shapes/uppercase-html-labels-runs-collapsed]
+[fixture: shapes/html-labels-zero-runs-kept]
+[fixture: shapes/html-labels-string-false-runs-kept]
+[fixture: shapes/html-labels-string-null-runs-kept]
+[fixture: shapes/html-labels-string-zero-runs-kept]
+[fixture: shapes/html-labels-spaced-uppercase-false-runs-kept]
+[fixture: shapes/html-labels-true-runs-collapsed]
+[fixture: shapes/html-labels-other-string-runs-collapsed]
+[fixture: shapes/html-labels-top-level-false-runs-collapsed]
+[fixture: shapes/html-labels-block-key-false-runs-collapsed]
 [fixture: shapes/quote-only-escape-runs-collapsed]
 [fixture: shapes/label-backslash-runs-collapsed]
 [fixture: shapes/escaped-classdef-runs-kept]

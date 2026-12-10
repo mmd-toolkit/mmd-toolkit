@@ -1117,8 +1117,9 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 を参照）。
 空白で始まる隙間は、対象にするどの版も空白として読み、
 後に何が続いても空白 1 つと印字します（`+ \tint x` は `+ int x` と印字します）。
-[`htmlLabels`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を名指しうる図では、属性の記号の後の隙間は、空白で始まってもタブで始まっても、
+設定が
+[`flowchart.htmlLabels` を false にする](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+図では、属性の記号の後の隙間は、空白で始まってもタブで始まっても、
 全体を書かれたまま残します。
 `flowchart.htmlLabels: false` では 10.9.8 が連なりを描くからです。
 詳しくは
@@ -1128,9 +1129,11 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 [fixture: member-lines/visibility-tab-kept]
 [fixture: member-lines/html-labels-mark-run-attribute-kept]
 [fixture: member-lines/html-labels-mixed-mark-gap-kept]
-[fixture: member-lines/html-labels-comment-mark-gap-kept]
+[fixture: member-lines/html-labels-comment-mark-gap-collapsed]
 [fixture: member-lines/uppercase-html-labels-mark-gap-collapsed]
 [fixture: member-lines/escaped-html-labels-mark-gap-kept]
+[fixture: member-lines/html-labels-string-false-mark-gap-kept]
+[fixture: member-lines/html-labels-top-level-mark-gap-collapsed]
 
 注釈の行 `<< y z >>` は、テキストの周りの空白も Db に残ります。
 

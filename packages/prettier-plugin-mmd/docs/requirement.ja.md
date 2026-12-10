@@ -266,15 +266,18 @@ Prettier の行末の空白とタブの扱いと、キーのコロンの間隔�
 引用符なしで印字します。
 `text: "the test text"` は `text: the test text` と印字し、
 `text: "risk high"` は引用符を残します。
-語の間の空白とタブの連なりは、ここでは空白 1 つとして数え、
-書かれたまま残します。
+語の間の空白の連なりは、ここでは空白 1 つとして数え、書かれたまま残します。
 対象にする版の mermaid.js は、どんな連なりがあっても、
 引用符の有無で値を同じに描くからです。
-文字の間にタブがある `text: "a b"` は、タブを残して `text: a b` と印字します。
+`type: "a  b"` は `type: a  b` と印字します。
+語の間にタブがある値は、引用符もタブも保ちます。
+値を囲む 1 対の記号がないので、引用符がないと、
+タブは 2
+つの語の間の隙間に見えるからです（[規則 3](./printed-form.ja.md#3-綴り)）。
+そのため、文字の間にタブがある `text: "a b"` は、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図では、値を書かれたままで判定するので、
-タブのある値は引用符を保ちます。
+を宣言する図でも、書かれたまま残ります。
 `white-space` を名指す `style` と `classDef` はどの値にも届かないので、
 そこでは何も変えません。
 
@@ -282,7 +285,7 @@ Prettier の行末の空白とタブの扱いと、キーのコロンの間隔�
 [fixture: fields/string-values-tabs-kept]
 [fixture: fields/string-values-tabs-kept-with-white-space]
 [fixture: fields/string-value-tabs-escaped-white-space-kept]
-[fixture: fields/string-values-tabs-white-space-style-quotes-dropped]
+[fixture: fields/string-values-tabs-white-space-style-quotes-kept]
 
 引用符のない値の中の `#`、`%`、`;` は値の文字で、
 コメントの始まりではありません。

@@ -167,20 +167,26 @@ in a markdown string, in a flow with a data block (`F@{ view: "collapsed" }`;
 the id of a flow named by a string is the text between the quotes, without the
 whitespace at its ends, and for a markdown string the text between its
 backquotes: `flow "F"` and `flow " F "` have the id `F`), and in a diagram that
-names `swimlane`, also with an escape in a setting (`swim\u006cane`), where
-mermaid.js wraps the title. A diagram whose frontmatter or directives declare
+draws lanes (the setting `layout: swimlane`, in lower case, at the top level or
+under `agentflow`), where mermaid.js wraps the title. A diagram whose
+frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 also keeps every title as written, and so does a flow that a `classDef` or a
 `style` that names the property reaches, by its class or by its id (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A flow named by two words (`flow "F" G[…]`) has the id `F G`, and a data block
+written for `F` or for `G` reaches no flow, so its title is printed with one
+space.
 
 [fixture: containers/flow-title-runs-collapsed] [fixture:
 containers/flow-title-collapsed-runs-kept] [fixture:
 containers/flow-quoted-name-title-collapsed-runs-kept] [fixture:
 containers/flow-spaced-quoted-name-title-collapsed-runs-kept] [fixture:
 containers/flow-markdown-name-title-collapsed-runs-kept] [fixture:
-containers/flow-two-part-name-title-collapsed-runs-kept] [fixture:
+containers/flow-two-part-name-title-runs-collapsed] [fixture:
 containers/escaped-swimlane-title-runs-kept] [fixture:
+containers/agentflow-key-layout-swimlane-title-runs-kept] [fixture:
+containers/flowchart-key-layout-swimlane-title-runs-collapsed] [fixture:
 containers/white-space-classdef-flow-title-runs-kept] [fixture:
 containers/white-space-class-list-flow-title-runs-kept] [fixture:
 containers/white-space-class-before-classdef-flow-title-runs-kept] [fixture:

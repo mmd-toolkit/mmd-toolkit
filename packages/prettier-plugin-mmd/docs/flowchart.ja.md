@@ -1006,7 +1006,9 @@ subgraph のタイトルと、タイトルになる名前は、
 データブロックがある subgraph（文字列で名前を書く subgraph の id は、
 引用符の間の文字から両端の空白を除いたもので、
 Markdown 文字列ではバッククォートの間の文字です。
-`subgraph "S"` と `subgraph " S "` の id は `S`）、`swimlane` を書く図や、
+`subgraph "S"` と `subgraph " S "` の id は `S`）、
+レーンを描く図（`swimlane-beta` の図、
+または設定が `layout: swimlane` を与える図）や、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図では、書かれたまま残します。
@@ -1034,6 +1036,11 @@ flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
 [fixture: subgraph-header/white-space-style-title-end-runs-collapsed]
 [fixture: subgraph-header/white-space-linkstyle-title-end-runs-collapsed]
 [fixture: subgraph-header/white-space-default-linkstyle-title-end-runs-collapsed]
+[fixture: subgraph-header/white-space-theme-css-title-end-runs-kept]
+[fixture: subgraph-header/flowchart-key-layout-swimlane-title-end-runs-kept]
+[fixture: subgraph-header/agentflow-key-layout-swimlane-title-end-runs-collapsed]
+[fixture: subgraph-header/uppercase-layout-swimlane-title-end-runs-collapsed]
+[fixture: subgraph-header/swimlane-word-in-comment-title-end-runs-collapsed]
 
 `style`・`classDef`・`linkStyle` の文では、
 各スタイルの最初の `:` の前に空白を置かず、値が空でなければ、
@@ -4271,17 +4278,23 @@ mermaid.js はどちらの形の名前も同じテキストとして読み、
 先頭か末尾に `-` があるか、2 つ続く名前（`"-a"`、`"a-"`、`"a--b"`）、
 `.` や ASCII 以外の文字を含む名前と、markdown 文字列は書かれたままにします。
 
-名前の語の間、または角括弧の題の語の間の、より長い空白とタブの連なりは、
-ここでは空白 1 つとして数え、書かれたまま残します。
+名前の語の間の、より長い空白の連なり、または角括弧の題の語の間の、
+より長い空白とタブの連なりは、ここでは空白 1 つとして数え、
+書かれたまま残します。
 `subgraph "a  b"` は `subgraph a  b` と印字します。
 対象にする版の mermaid.js は、どちらの形も同じに描きます。
-題の連なりを書かれたままのテキストとして丸ごと残す場合（`swimlane` を書く図、
+語の間にタブがある名前は、引用符もタブも保ちます。
+名前を囲む 1 対の記号がないので、引用符がないと、
+タブは 2
+つの語の間の隙間に見えるからです（[規則 3](./printed-form.ja.md#3-綴り)）。
+題の連なりを書かれたままのテキストとして丸ごと残す場合（レーンを描く図、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図、データブロックがある subgraph）は、そのような連なりのある名前と、
+を宣言する図、データブロックがある subgraph）は、空白の連なりのある名前と、
 タブのある角括弧の題は引用符を保ちます。
 
 [fixture: quotes/subgraph-names-with-runs-without-quotes]
+[fixture: quotes/subgraph-names-tabs-quotes-kept]
 [fixture: whitespace-between-tokens/subgraph-quoted-name-runs-kept]
 [fixture: quotes/subgraph-names-with-runs-in-swimlane-kept]
 [fixture: quotes/subgraph-names-tabs-kept-with-white-space]
