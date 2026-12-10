@@ -269,6 +269,41 @@ Contents:
 - 「ユーザーの指摘: …」 and "the user said that …" in a document.
 - `S["style:#x;y"]` (flowchart) documented as the label `style:#x;y`; the line
   rule drops the `;`, and the label is `style:#xy`.
+- "The first `:` of a style" as the colon of a key, where the name holds an
+  escaped colon (`--c\:d:red`): the printer put a space after the escaped colon
+  (`--c\: d:red`), which cuts the custom property and draws another figure in a
+  block and a state diagram.
+- "Flowchart, swimlane, agentflow, and treemap diagrams take the colon after the
+  `\:` as the colon of a key": mermaid.js reads a treemap style by its first
+  `:`, before CSS reads the text, and the other three were not drawn in every
+  version that counts. The sentence names the formatter as the one that takes
+  the colon.
+- "The first `:` of a style is the first one that no backslash escapes" as the
+  sentence that defines the colon of a key: where a backslash or a comment holds
+  an earlier `:` (`--c\:d`, `/*a:b*/fill:red`) the first `:` of the text is not
+  the colon of a key, so the sentence calls what it defines by a name that its
+  own text contradicts. The sentence names the colon of a key and says which `:`
+  it is.
+- A paragraph of the colon of a key that names block and state diagrams, where a
+  treemap `classDef treemapNode`, which reaches every leaf, goes the same way
+  and was not drawn.
+- "A name that ends with `stroke` and a value of spaces and tabs only" as the
+  condition of a blank `stroke:`: in `linkStyle 0 x\:stroke: ,stroke:#f00` and
+  `linkStyle 0 x: stroke: ,stroke:#f00` the first `:` stands after `x\` or `x`,
+  so the formatter found no such name and dropped the blank, though mermaid.js
+  reads the first `stroke:` of the joined text and draws no colour of the
+  arrowheads.
+- "The whitespace after `fil\6c` is a gap before the colon": CSS reads it as
+  part of the hexadecimal escape, and without it 11.7.0 draws a block `classDef`
+  differently and a state or flowchart `classDef` as another SVG, and 11.8.1
+  draws a treemap `classDef` differently.
+- "Class, ER, requirement, and use case diagrams reject it", beside fixtures and
+  records of the types that accept the form only. A sentence about what
+  mermaid.js rejects has a fixture or a record of the run, or it is left out
+  where the rule needs no such statement.
+- "A run of spaces and tabs after it is printed as one space", with a fixture
+  whose run holds spaces only: a case that a sentence names, a tab here, has its
+  own fixture.
 - A sentence that keeps the reason of a row of the table of kept forms after the
   row is gone: "removing the last `;` from `style A fill:#f00;;` changes the
   drawing in every version that counts", where the row compared the written text
