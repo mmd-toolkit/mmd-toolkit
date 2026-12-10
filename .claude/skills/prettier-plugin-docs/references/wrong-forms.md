@@ -307,6 +307,11 @@ Contents:
   and versions (a treeView `A   B` against `A B`, once with the result "the
   others draw them differently" and once with the three versions named), which
   record one run twice.
+- Two rows of the table of kept forms with the same diagram, kept form, printed
+  form, rule, versions, and fixture that differ only in the section they link to
+  (an agentflow `classDef c fill: white\ , stroke: red`, once linked to
+  compatibility.md and once to agentflow.md). The row links to the one section
+  that states the claim for that diagram type with its reason.
 - Fixtures of the line rule in kanban, mindmap, and gantt called fixtures that
   "distinguish nothing"; directions called impossible to write that could be
   written in other units of the line.
