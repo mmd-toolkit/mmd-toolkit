@@ -1010,9 +1010,9 @@ style.
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
 A `;` after an unclosed directive stays. In `style A fill:red %%{wrap;` before
-the line `actor B`, removing it changes the drawing, since the directive then
-ends after `actor` instead of taking the rest of the text, and `B` is read as a
-part of the style (see
+the line `actor B`, removing it changes the drawing in every version that
+counts, since the directive then ends after `actor` instead of taking the rest
+of the text, and `B` is read as a part of the style (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]

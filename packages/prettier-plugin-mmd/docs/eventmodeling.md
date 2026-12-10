@@ -1006,8 +1006,10 @@ spaces and tabs before the mark belongs to the value, and so does a wide space
 written.
 
 The run stays as written in an `accTitle:`, with a `%%`, a `//`, or a `/* */`
-after it: collapsing it changes the Db and the text that mermaid.js draws. The
-formatter keeps `title T  %% c`, `title T  // c`, `title T  /* c */`,
+after it: in every version that counts, collapsing it changes the title that the
+browser shows as a tooltip (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The formatter keeps `title T  %% c`, `title T  // c`, `title T  /* c */`,
 `accDescr: T  %% c`, `accDescr: T  // c`, and `accDescr: T  /* c */` as written.
 
 [fixture: eventmodeling/title/header-line-title-run-before-percent-comment-kept]
@@ -1092,11 +1094,15 @@ Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
 text. The padding between the header and an `accTitle` or an `accDescr` stays as
 written. The padding after the colon of an `accTitle` stays as written, since
-the browser shows the title as a tooltip with the padding in it and mermaid.js
-draws it so. The padding after the colon of an `accDescr`, and at the end of an
-`accDescr` line, stays as written. The padding at the end of an `accTitle` line
-is part of the value: the accessible name differs with and without it, so it
-stays. For the `accTitle` line with a space and a tab before `:`, that gap
+every version that counts draws it in the title that the browser shows as a
+tooltip (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+The padding after the colon of an `accDescr`, and at the end of an `accDescr`
+line, stays as written. The padding at the end of an `accTitle` line is part of
+the value: the accessible name differs with and without it in every version that
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so it stays. For the `accTitle` line with a space and a tab before `:`, that gap
 stays, since every version of mermaid.js that counts draws different
 accessibility text when the gap is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

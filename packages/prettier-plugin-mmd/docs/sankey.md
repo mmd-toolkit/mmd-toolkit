@@ -221,8 +221,9 @@ and the target of a link without quotes 83 times against 4 in quotes (see
 is printed `a,b,1`, `"a b"` is `a b`, and `" a "` is `a`. A field with a text
 that is not plain stays in quotes: a comma or a doubled quote, which a field
 without quotes cannot hold, a line break, a `;`, a `#`, a `%%`, or any other
-character, and a string with a directive in it. Removing the quotes from a field
-containing a comma is rejected.
+character, and a string with a directive in it. Every version that counts
+rejects a field containing a comma without its quotes (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: quotes/plain-text-without-quotes] [fixture:
 quotes/symbols-without-quotes] [fixture:

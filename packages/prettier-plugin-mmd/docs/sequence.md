@@ -677,11 +677,7 @@ all in lower case. `box rgb(33,66,99) Team (x)` stays as written, since the
 pattern of mermaid.js reads up to the last `)`, and so do
 `box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`, and a `rect` with more text
 than the function. The whitespace before a comma, immediately after the opening
-`(`, and immediately before the closing `)` stays as written. The whitespace
-immediately after the `(` and before the `)` of a `rect` stays too, since every
-version that counts draws another `fill` attribute for `rect rgb( 1,2,3)` and
-`rect rgb(1,2,3 )` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`(`, and immediately before the closing `)` stays as written.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept] [fixture:
@@ -1849,8 +1845,8 @@ characters as escapes too (see
   comment, which is kept as written, and the rest of the line is formatted. A
   `;` on the next line, after the line break that follows the character, stays
   as written too: `participant Z@{ "style": "x:#y" };`, U+2028, a line break,
-  and `;`, followed by a statement, is accepted by mermaid.js, while the same
-  text without the second `;` is rejected (see
+  and `;`, followed by a statement, is accepted by some of the versions that
+  count, which reject the same text without the second `;` (see
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the

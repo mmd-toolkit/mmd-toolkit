@@ -425,7 +425,10 @@ flowchart LR
 `A` で、メンバーはなく、`subgraph Front end ;` ではメンバー A があります。
 `;` が後の行にあるときも、`;` はそのまま残り、その前の空白も書かれたまま、
 `subgraph` の行の一部になります。
-その `;` を取り除くと、図が変わるためです。
+その `;` を取り除くと、対象にするどの版でも図が変わるためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [corpus fixture: flowchart/semicolon-after-end-name-2a3a795c]
 [fixture: statements-one-per-line/name-semicolon-after-directive-line]
@@ -1000,7 +1003,11 @@ mermaid.js には、接しているときだけ読むトークンがあります
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 両側に空白 1 つの形を与えます。
 頂点に接する `&` は接したままです。
-`A&B` は頂点 1 つ、`A & B` は 2 つで、どちらの配置でも、違う図を描くためです。
+`A&B` は頂点 1 つ、`A & B` は 2 つで、対象にするどの版も、どちらの配置でも、
+違う図を描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: arrow-spacing/ampersand-spacing-kept]
 [fixture: whitespace-between-tokens/compat-empty-description-block-own-line]
@@ -1569,7 +1576,11 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 `click A cb"tip"` は名前が `cb"tip"` のコールバックで、
 ツールチップがありません。
 クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。
-`click A cb "tip"` は、描ける版と配置で、`cb` を呼び、`title="tip"` があります。
+`click A cb "tip"` は、対象にするどの版でも、どちらの配置でも、`cb` を呼び、
+`title="tip"` があります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 各部の間の改行しない空白は空白 1 つにして印字し、U+2028 と U+2029 は、
 その横の空白も含めて書かれたまま残します。
 

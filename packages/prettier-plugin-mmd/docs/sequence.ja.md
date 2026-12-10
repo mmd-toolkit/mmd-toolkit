@@ -705,13 +705,6 @@ mermaid.js の正規表現が最後の `)` まで読むので、書かれたま�
 関数のほかにテキストがある `rect` も、書かれたままです。
 コンマの前、開き括弧 `(` の直後、閉じ括弧 `)` の直前の空白は、書かれたままです。
 
-`rect` の `(` の直後と `)` の直前の空白も残します。
-対象にする版の mermaid.js のすべてが、
-`rect rgb( 1,2,3)` と `rect rgb(1,2,3 )` に別の `fill` 属性を描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-kept]
 [fixture: colors/rect-leading-and-comma-padding-kept]
 [fixture: colors/rect-open-paren-padding-kept]
@@ -1886,9 +1879,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ダイアグラムコメントの中の `;` はコメントの一部で、
   コメントを書かれたまま残し、行のほかの部分は整形します。
   文字の後の改行に続く次の行の `;` も、書かれたまま残します。
-  `participant Z@{ "style": "x:#y" };`、U+2028、改行、`;`、
-  続く文は mermaid.js が受理し、
-  続く文があって 2 つ目の `;` がない同じテキストは拒否されます。
+  `participant Z@{ "style": "x:#y" };`、U+2028、改行、`;`、続く文は、
+  対象にする版の一部が受理し、その版は、
+  続く文があって 2 つ目の `;` がない同じテキストを拒否します。
   詳しくは
   [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
   を参照してください。

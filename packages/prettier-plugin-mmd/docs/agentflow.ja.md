@@ -113,11 +113,15 @@ connector には本文がありません。
 `useTabs`では1段をタブ1つにします。
 agentflowは共有の意味を持つ字下げ幅を使い、
 `tabWidth: 0`でも本文の1段を最低1つの空白にします。
-字下げのある`accTitle: direction LR`は方向文ですが、1桁目へ移すと、、
-どちらの配置でも、アクセシビリティのテキストが変わるためです。
+字下げのある `accTitle: direction LR` は方向文で、1 桁目へ移すと、
+対象にするどの版でも、どちらの配置でも、
+アクセシビリティのテキストが変わるためです。
 style で始まる方向行は字下げを保ちます。
-`style A direction LR` を 1 桁目へ移すと、mermaid.js は、
+`style A fill:red direction LR` を 1 桁目へ移すと、対象にするどの版も、
 どちらの配置でも拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 桁位置で読みが変わる非方向行は方向の節に従って元の字下げを保ちます。
 
 [fixture: indentation/indent-direction-unsafe]
@@ -239,7 +243,11 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 複数の部分からなる名前（消された `click` や空の文字列を含む名前）は、
 最初の部分から最後の部分まで、タイトルの前の空白を含めて、書かれたまま残します。
 `click` の後では、その空白が click の id を終わらせるので、
-`flow F click [T]` を `flow F click[T]` に変えると、図が変わります。
+`flow F click [T]` を `flow F click[T]` に変えると、対象にするどの版でも、
+既定の配置 `elk` では図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 空の文字列の後では、名前を書かれたまま残します。
 
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
@@ -612,9 +620,14 @@ click の id として読む名前の行末で削除すると、対象にする�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-タイトルの前で削除すると、既定の配置 `elk` では図が変わり、
-配置 `dagre` では mermaid.js が変更後の形を拒否します。
-データの前では、mermaid.js はどちらの配置でも変更後の形を拒否します。
+flow のタイトルの前で削除すると、対象にするどの版でも、
+既定の配置 `elk` では図が変わり、配置 `dagre` では変更後の形が拒否されます。
+connector のタイトルの前で削除すると、対象にするどの版でも、
+どちらの配置でも図が変わります。
+データの前では、対象にするどの版も、どちらの配置でも変更後の形を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 後続の文の前では、改行になる `;` の後に文が続く場合も含め、
 削除すると対象にするすべての版で、どちらの配置でも図が変わります。
 詳しくは
@@ -660,6 +673,7 @@ connectorの名前では、消される空文字列に直続する文字が`;`�
 [fixture: names-and-headings/name-exit-tab-eof]
 [fixture: names-and-headings/name-ordinary-fragment-blank]
 [fixture: names-and-headings/name-click-exit-before-data-tab]
+[fixture: names-and-headings/name-click-exit-connector]
 [fixture: names-and-headings/name-click-exit-before-title-tab]
 
 click の ID として読む名前が、終了文字なしで EOF に達するときは、
@@ -841,7 +855,11 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 [fixture: single-space-gaps/link-style-backslash-space-kept]
 
 `classDef` では、バックスラッシュの後の `,` はスタイルの一部です。
-バックスラッシュと `,` の間の空白は、除くと、図が変わるので残します。
+バックスラッシュと `,` の間の空白は、除くと、
+対象にするどの版でも図が変わるので残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `style` と `linkStyle` では、`,` は前に何があってもスタイルを終えます。
 バックスラッシュの後で `:` の前にある空白も残します。
 その空白の後ろの空白は、
@@ -1575,9 +1593,9 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 
 文か名前がaccTitle/accDescr/direction/click/call/hrefで終わる場合と、
 IDがdirectionで終わる場合は、その後の区切りセミコロンを保ちます。
-区切りセミコロンを改行に置き換えると、図が変わるか、
-mermaid.js が拒否するテキストになるためです。
-`call` と `B` を別々の行に置いた形は、対象にするどの版も拒否します。
+対象にするどの版でも、区切りセミコロンを改行に置き換えると、
+`A --> direction; TB` と `accTitle ; :` は図が変わり、
+`call` と `B` を別々の行に置いた形は拒否されるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -2726,7 +2744,11 @@ tooltip 内の空白の連続は、書かれたままにします。
 callback と tooltip が接しているときは、接したままにします。
 `click A cb"tip"` は名前が `cb"tip"` の callback で、tooltip がありません。
 クリックは関数 `cb"tip"` を呼び、SVG に `title` 属性がありません。
-`click A cb "tip"` は、描ける版と配置で、`cb` を呼び、`title="tip"` があります。
+`click A cb "tip"` は、対象にするどの版でも、どちらの配置でも、`cb` を呼び、
+`title="tip"` があります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 agentflowのtextBeforeUrl/textBeforeTooltipには、消されるclick、
 空の説明・文字列・markdown・callを各節点と元の隙間で保ちます。
 hrefの両側も同じです。
