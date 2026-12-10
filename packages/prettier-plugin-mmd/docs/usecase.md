@@ -82,10 +82,9 @@ the level of its opener, as Prettier prints the lines inside a block.
 A step follows `tabWidth` and `useTabs`, two spaces by default or one tab per
 level. Indentation does not determine usecase syntax, so `tabWidth: 0` stays
 zero; accessibility remains accessibility at column zero and after ASCII
-whitespace. YAML retains the shared minimum of one, since every version of
-mermaid.js that counts rejects a block scalar whose text stands at column zero,
-and draws a nested `config` value at column zero differently (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+whitespace. YAML retains the shared minimum of one, since a block scalar whose
+text stands at column zero is rejected, and a nested `config` value at column
+zero is drawn differently (see [Frontmatter](./compatibility.md#frontmatter)).
 Value and directive continuation columns stay authored; eligible JSON margins
 follow [JSON tables](#json-tables).
 

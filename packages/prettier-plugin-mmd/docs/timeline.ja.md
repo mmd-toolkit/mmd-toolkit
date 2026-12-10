@@ -932,9 +932,10 @@ Prettier は `return    x` を `return x;` と印字します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 そのため `timeline td` と `timeline TD` は、
-これらの版では大文字小文字だけが違う period で、`td` は `TD` と印字しません。
+方向を読まない版では大文字小文字だけが違う period で、
+`td` は `TD` と印字しません。
 方向の後ろのテキストは、ヘッダーの行に残します。
-`timeline TD title T` は、これらの版では 1 つの period で、
+`timeline TD title T` は、方向を読まない版では 1 つの period で、
 `timeline TD` の次の行が `title T` の形は、period と title だからです。
 `timeline TD LR`（方向と period `LR`）と `timeline LR 2004 : a` も同じです。
 方向のないヘッダーの後ろのテキストは、
@@ -986,7 +987,7 @@ timeline について対象にする版は、
 このブロックは、`accDescr: alpha` にせず、ブロックのまま印字し、
 後ろの文もその場所に残します。
 `timeline TD accDescr {alpha} Phase : done` は、
-これらの版では event `done` を持つ 1 つの period です。
+方向を読まない版では event `done` を持つ 1 つの period です。
 `accDescr: alpha` にしても、同じには描きません。
 `Phase : done` を自分の行に移しても、同じには描きません。
 ブロックのトークンの間と、ブロックと後ろの文の間の空白は、上の形で印字します。
@@ -1060,7 +1061,7 @@ timeline について対象にする版は、
 [test: U+2029 between two description blocks on the header line]
 
 複数行にわたるブロックは、行をそのまま残します。
-これらの版が、その各行を period のテキストとして描くからです。
+方向を読まない版が、その各行を period のテキストとして描くからです。
 テキストの行はほかのブロックと同じに字下げし、`}` は文の字下げに置きます。
 テキストのないブロックは、波括弧の間の改行を残します（`accDescr {` と `}`）。
 印字した `{}` では、行がつながるからです。

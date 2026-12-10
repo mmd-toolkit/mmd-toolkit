@@ -1685,12 +1685,15 @@ mermaid.js は、この 2 つの形を同じに読み、同じ図を描きます
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-接する形が、データブロックを読むすべての版で読める形です。
+接する形が、対象にする版のうちデータブロックを読むすべての版で読める形です。
 ブロックと辺の id の間にディレクティブか、行の規則が無視する `;` があるときは、
 テキストを読む前にそれが取り除かれるので、ブロック、ディレクティブか `;`、
 辺の id は互いに接します（`A@{ shape: circle }%%{init: {}}%%e1@--> B`）。
 形の閉じ括弧の後の辺の id には空白が 1 つあります（`A[x] e1@--> B`）。
-同じ版が `A[x]e1@--> B` を拒否するからです。
+対象にする版の一部が `A[x]e1@--> B` を拒否するからです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 swimlane 図も同じ規則です。
 
 [fixture: arrow-spacing/edge-id-after-data-block-touches]
@@ -1907,7 +1910,7 @@ mermaid.js が、その空白と `?` や `=` をテキストとして読むか�
 [fixture: label-inner-whitespace/leading-whitespace-every-shape-kept]
 [fixture: label-inner-whitespace/leading-whitespace-pipe-label-kept]
 
-最初の語の `@` は、mermaid.js の版によって読み方が違います。
+最初の語の `@` は、対象にする版によって読み方が違います。
 固定した版は、辺の id の並びを括弧類と `|` で止めるので、
 `A[user@example.com]` と `A-->|x@|B` を、
 空白があるときと同じラベルとして読みます（詳しくは
@@ -1920,7 +1923,8 @@ mermaid.js が、その空白と `?` や `=` をテキストとして読むか�
 空白がある形は受け入れます（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-空白なしで印字したテキストは、書かれたとおりのテキストを読む版に拒否されるので、
+空白なしで印字したテキストは、
+対象にする版のうち書かれたとおりのテキストを読む一部に拒否されるので、
 空白は残します。
 どの形でも、subgraph の題でも、flowchart、swimlane 図、
 agentflow 図のどれでも同じで、ラベルの末尾にも空白 1 つを置きます。
@@ -3781,7 +3785,7 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 `flowchart TB` は `flowchart TD` に、`graph TB` は `graph TD` に、
 `flowchart-elk TB` は `flowchart-elk TD` になります。
 対象にする版の一部が、`TB` と `TD` で図を違って描くときは、`TB` のまま残します。
-それらの版の dagre の配置は、ある subgraph を図から取り出して単独で並べます。
+そのような版の dagre の配置は、ある subgraph を図から取り出して単独で並べます。
 図の向きが `TB` のときは `LR`、そうでないときは `TB` で並べます。
 取り出すのは、自分の `direction` の文がなく、メンバーがあり、
 中の頂点と外の頂点を結ぶ接続がない subgraph です。
@@ -3860,7 +3864,7 @@ mermaid.js は subgraph の中の `direction` の文の `TD` を、
 swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 `TD` を `TB` と印字します（[ヘッダー](./agentflow.ja.md#header)を参照）。
 どちらの図種も、
-`TD` が `TB` と同じように振る舞うようになった版より後のものです（詳しくは
+対象にするどの版でも `TD` と `TB` を同じに描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 ヘッダーに続くディレクティブの後にある `TD` も、`TB` と印字します。
