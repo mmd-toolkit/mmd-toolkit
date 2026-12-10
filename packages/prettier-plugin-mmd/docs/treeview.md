@@ -59,7 +59,8 @@ treeView-beta
 ### Keyword case
 
 The annotation `icon(` is read in lower case only: `ICON(logos:react)` stays as
-written, since lowercasing it changes the drawing.
+written, since some of the versions that count reject the form with `icon` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: keyword-case/icon-kept]
 

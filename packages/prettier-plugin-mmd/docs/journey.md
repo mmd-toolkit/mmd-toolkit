@@ -4,9 +4,11 @@ Japanese version: [journey.ja.md](./journey.ja.md)
 
 How prettier-plugin-mmd formats a user journey. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
-kept as written, and the rule says where. Many values of a user journey are
-printed with the whitespace at their ends as written because changing it makes
-mermaid.js draw another figure; the rules say which whitespace is formatted.
+kept as written, and the rule says where. The whitespace at the ends of the name
+of a `section` stays as written, because every version that counts draws another
+figure without it where another section has the same name without it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+the rules say which other whitespace stays.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -564,11 +566,13 @@ and which are drawn without (see
 of the value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
 Prettier removes spaces and tabs at the end of a line. The name of a `section`
-is printed as written, the whitespace at its start and at its end included: two
-sections whose names differ by it are drawn apart, and would not be once it is
-left out. A title of spaces and tabs only stays as written. For `title` followed
-by two spaces, a tab, and a space, every version of mermaid.js that counts
-rejects `title` with nothing after it (see
+is printed as written, the whitespace at its start and at its end included:
+every version that counts draws two sections whose names differ by it apart, and
+as one section once it is left out (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A title of spaces and tabs only stays as written. For `title` followed by two
+spaces, a tab, and a space, every version of mermaid.js that counts rejects
+`title` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-padding-dropped] [fixture:

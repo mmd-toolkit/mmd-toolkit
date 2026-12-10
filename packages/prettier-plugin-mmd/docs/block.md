@@ -8,9 +8,10 @@ kept as written, and the rule says where. A block diagram is a header followed
 by statements that need no separator: a line break is whitespace like a space,
 so any number of statements may stand on a line, and a statement may run over
 several lines. Ordinary whitespace is formatted as the rules below state;
-block-arrow direction whitespace stays as written because changing it changes
-the drawing, `style` whitespace is formatted as its rule states, and `class` id
-whitespace stays as written because changing it changes the drawing.
+block-arrow direction whitespace and `class` id whitespace stay as written
+because changing them changes the drawing in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and `style` whitespace is formatted as its rule states.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -502,17 +503,21 @@ next line is not indented; after a `,`, the comment line or the directive line
 and the next line stand one level deeper. After the `(`, before a `,`, and
 before the `)`, a directive on the direction line keeps its surrounding padding,
 and a touching directive stays touching, because removing that padding or
-separating the touching directive changes the drawing; a separated directive
-keeps its written gap (`(right %%{x}%%, down)` and `(right%%{x}%%, down)` stay).
-After a `,` the gap is printed as without the directive, and the directive
-stands after its space and touches the unit that follows it, as under
-[Directives](#directives): `(right,  %%{x}%%  down)` and `(right,%%{x}%%down)`
-are printed `(right, %%{x}%%down)`. Where the gap holds a U+2028 or U+2029, it
-stays as written, a directive in it included: `(right,`, U+2028, and
-` %%{x}%% down)` stay. Where a line break follows a directive after a `,`, the
-whitespace before it stays as written and the next line stands one level deeper:
-`(right,  %%{x}%%` and a line break stay. A run of spaces or tabs before the
-directive stays too.
+separating the touching directive changes the drawing in every version that
+counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+a separated directive keeps its written gap (`(right %%{x}%%, down)` and
+`(right%%{x}%%, down)` stay). After a `,` the gap is printed as without the
+directive, and the directive stands after its space and touches the unit that
+follows it, as under [Directives](#directives): `(right,  %%{x}%%  down)` and
+`(right,%%{x}%%down)` are printed `(right, %%{x}%%down)`. Where the gap holds a
+U+2028 or U+2029, it stays as written, a directive in it included: `(right,`,
+U+2028, and ` %%{x}%% down)` stay. Where a line break follows a directive after
+a `,`, the whitespace before it stays as written and the next line stands one
+level deeper: `(right,  %%{x}%%` and a line break stay. A run of spaces or tabs
+before the directive stays too.
 
 [fixture: shapes/block-arrow-comma-space] [fixture:
 shapes/block-arrow-comma-comment-line] [fixture:
@@ -782,18 +787,25 @@ styles/style-colon-escaped-space-kept] [fixture:
 styles/style-colon-escaped-space-run-dropped]
 
 A `style` whose last style ends with a backslash keeps whether whitespace stands
-after it, a run of whitespace becoming its first character, also at the end of
-the statement, since the shapes of a block arrow and of a group put the styles
-into their `style` attribute joined with `;` as they are, and the backslash
-would escape the `;` (see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
+before a `,` after it, a run of whitespace becoming its first character, since
+the shapes of a block arrow and of a group put the styles into their `style`
+attribute joined with `;` as they are, and the backslash would escape the `;`:
+on a block arrow and on a group every version that counts draws another figure
+for `style A stroke-width:3px\,stroke:#0f0` than for
+`style A stroke-width:3px\ ,stroke:#0f0`, and on any other node some of the
+versions that count do (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+and
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 `style A stroke-width:3px\ ,stroke:#0f0` is printed
 `style A stroke-width: 3px\ , stroke: #0f0`. The first character of the run is
-the one that the backslash escapes, and the rest stands before a `,` or at the
-end of the statement, where no whitespace is printed (rule 1, and the end of a
-statement as below).
+the one that the backslash escapes, and the rest stands before the `,`, where no
+whitespace is printed
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). At the end of the
+statement, the whitespace after a backslash stays as written.
 
 [fixture: styles/style-backslash-space-kept] [fixture:
+styles/style-backslash-space-plain-node-kept] [fixture:
 styles/style-backslash-at-end-kept]
 
 A `classDef` takes the whitespace away first, and is printed in the one form.
@@ -975,8 +987,10 @@ block-beta
 ```
 
 A `class` with several class names is printed as written: `class A x,y` stays,
-because inserting a space after the comma changes the drawing (see
-[Lists separated by commas](./compatibility.md#lists-separated-by-commas)).
+because inserting a space after the comma changes the drawing in every version
+that counts (see
+[Lists separated by commas](./compatibility.md#lists-separated-by-commas) and
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: styles/class-names-without-space-kept]
 

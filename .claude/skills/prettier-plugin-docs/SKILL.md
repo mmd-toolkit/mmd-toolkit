@@ -129,18 +129,27 @@ The wrong forms of this section are listed in
   sentence claims only some of the versions that count and points to a row of
   the table of forms kept for versions that count. Wrong: "every version that
   counts" for an info hidden YAML closer that 10.9.8 does not read.
-- A sentence that gives a reason names no version and points to the row of the
-  table of forms kept for versions that count, or to the record of the drawing,
-  so that the versions are written in one place; it says in its own words
-  whether every version that counts or only some of them is meant. The row names
-  every version that counts and needs the kept form, also where every version
-  that counts needs it. The record names every version that the text was drawn
-  in, also where the claim holds for every version that counts. A claim without
-  the names cannot be checked again when a version begins or stops to count.
-  Wrong: a row taken out because its sentence claims every version that counts;
-  a table cell that says "some of the versions that count" in place of the
-  names; a sentence that names the versions in its own text where a row or a
-  record holds them.
+- A sentence that gives a reason for keeping a form where the formatter would
+  print another one names no version and points to the row of the table of forms
+  kept for versions that count, or to the record of the drawing, so that the
+  versions are written in one place; it says in its own words whether every
+  version that counts or only some of them is meant. The row names every version
+  that counts and needs the kept form, also where every version that counts
+  needs it. The record names every version that the text was drawn in, also
+  where the claim holds for every version that counts. A claim without the names
+  cannot be checked again when a version begins or stops to count. Wrong: a row
+  taken out because its sentence claims every version that counts; a table cell
+  that says "some of the versions that count" in place of the names; a sentence
+  that names the versions in its own text where a row or a record holds them.
+- Where the formatter would print no other form there (no rule of the
+  printed-form document and no section of the compatibility document gives one),
+  a sentence that gives a reason has no row, names no version, and says neither
+  every nor some: it says what the pinned version does with the other form,
+  after both forms were drawn in it. Where one of them gives another form, as
+  the one space of a run of spaces, the sentence says every or some and points
+  to the row or the record. Wrong: "mermaid.js draws a long node text with a run
+  otherwise than with one space" in a mindmap, where only some of the versions
+  that count do.
 - The unit of one level of indentation (`useTabs` and `tabWidth`) is no rule: a
   sentence states it as the setting that the formatter follows, not as a form
   that rule 1 gives. Wrong: "the configured indentation of rule 1".
@@ -168,23 +177,24 @@ The wrong forms of this section are listed in
   what its section prints. Wrong: a precedent that is itself a row of the list
   of forms printed without a reason (`state f1 <<fork>>` for the space before a
   class annotation).
-- Where rules 1 to 3 give a form, the other form that a reason compares with is
-  exactly the form that they print from the kept form, and a run shows that a
-  version that counts rejects it or draws it differently. A form that moves a
-  comment, a directive, or a `;` past another unit, joins or hides one, or is
-  normalized only in part is no comparison. Wrong: `rgb( 1 ,2,3 )` compared with
+- Where the formatter would print another form, the form that a reason compares
+  with is exactly that form, as the rules and the sections of the compatibility
+  document print it from the kept form, and a run shows that a version that
+  counts rejects it or draws it differently. A form that moves a comment, a
+  directive, or a `;` past another unit, joins or hides one, or is normalized
+  only in part is no comparison. Wrong: `rgb( 1 ,2,3 )` compared with
   `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`.
-- Where they give no form for a whitespace character that is no space or tab (a
-  no-break space, U+3000, a byte order mark), the other form is the one that
-  they print where the character is read as a space and, for U+2028 and U+2029,
-  also the one that they print where it is read as a line break. Each character
-  is compared alone, at one place. The character stays for a reason only where a
-  version that counts rejects each of these forms or draws it differently: it is
-  then a part of what is drawn, and the document says how the drawing changes.
-  Where every version that counts draws one of them the same, the document
-  states the printed form alone, and the list holds the form. Wrong:
-  `state a b`, U+2028, and `{` kept because mermaid.js rejects a space there,
-  where a line break is drawn the same.
+- Where rules 1 to 3 give no form for a whitespace character that is no space or
+  tab (a no-break space, U+3000, a byte order mark), the other form is the one
+  that they print where the character is read as a space and, for U+2028 and
+  U+2029, also the one that they print where it is read as a line break. Each
+  character is compared alone, at one place. The character stays for a reason
+  only where a version that counts rejects each of these forms or draws it
+  differently: it is then a part of what is drawn, and the document says how the
+  drawing changes. Where every version that counts draws one of them the same,
+  the document states the printed form alone, and the list holds the form.
+  Wrong: `state a b`, U+2028, and `{` kept because mermaid.js rejects a space
+  there, where a line break is drawn the same.
 - "A text that the tree holds whole", "as written", "the written text", and "the
   chosen form" are no reason. Where the tree holds a text whole, the reason is a
   fact about what the text is or what mermaid.js draws.
@@ -374,9 +384,9 @@ wrong forms of this section are listed in
   a run behind it.
 - Every precedent of a rule 2 reason is opened and run; a precedent that section
   2 of the printed-form document does not count is a finding.
-- The other form of a reason is compared with the form that rules 1 to 3 print,
-  run in every counted version of the type; a partly normalized or moved form is
-  a finding.
+- Where the formatter would print another form, the other form of a reason is
+  compared with that form, run in every counted version of the type; a partly
+  normalized or moved form is a finding.
 - A reason that claims the form is forced is checked against the other documents
   of the printer and against the closest sibling printer run on the same input
   (mindmap and kanban, flowchart and block).
