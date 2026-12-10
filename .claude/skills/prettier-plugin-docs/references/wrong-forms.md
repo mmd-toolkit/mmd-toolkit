@@ -202,6 +202,46 @@ Contents:
 - A sentence that says a form is decided under rule 4, taken out with the links
   to section 4 of the printed-form document as if it said that no rule gives the
   form.
+- A sentence that keeps the whitespace inside a text of a kind that the list of
+  runs printed as one space holds, without naming the runs: "Formatting leaves
+  the whitespace inside quadrant labels and titles as written", "Strings keep
+  their authored line breaks and whitespace" for a string without a line break,
+  "Keep the interior of each flow as written" for a Wardley map, "The whitespace
+  inside the text stays as written" for a title, and "Every interior character
+  stays as written" for a Venn label. The same wording in a paragraph about
+  statements over several lines ("Whitespace inside values stays unchanged" for
+  a sequence diagram, where the text of a note and of an `accDescr` is printed
+  with its runs as one space, "Whitespace inside other values remains unchanged"
+  for a state diagram, where the text of an `accDescr` is printed with its runs
+  as one space and a style on one line prints a run between two words as one
+  space, and "Whitespace inside values and before the first line break of each
+  gap stays" for a requirement diagram, where the runs inside a field value are
+  printed as one space), and in a paragraph about accessibility lines ("Keep
+  internal text" for a treemap, "retain internal text" for a Cynefin diagram,
+  "Internal characters and whitespace … stay" for a use case diagram, and "Keep
+  interior whitespace" for an info diagram, where the `accDescr:` text is
+  printed with its runs as one space and the `accTitle:` text keeps them).
+- A sentence that keeps a kind of content "as written" and lists a case that is
+  printed otherwise: "Whitespace-only and quoted-empty content … stay" for an
+  architecture label, where a label of whitespace only is printed with one
+  space, as the sentence after it says.
+- A list word that names a kind of text of which a part is printed otherwise:
+  "the literals of a Cynefin diagram" in the list of runs printed as one space,
+  where the label of a transition keeps its runs and the items do not.
+- An exception to a rule that names fewer places than the form stands in: "on
+  the header line and on the line of a frame statement" for the runs inside a
+  `title` and an `accDescr:` of an eventmodeling diagram, which also stand on
+  the line of an entity statement and of a `gwt` statement, and inside an
+  `accDescr { }` block. The list that came next ("on the header line, and on the
+  line of a frame statement, of an entity statement, or of a `gwt` statement")
+  left out the line of the `}` that closes a `note` statement and a `data`
+  statement, where a `title`, an `accDescr:`, and an `accDescr { }` block keep
+  their runs too.
+- "(see Semicolon labels)" for the runs inside the label of a flow, in a section
+  that points back to the section of the flow, and "(see Runs of whitespace in a
+  text that are drawn the same)" for the runs inside an `accTitle:` text, in a
+  section that lists the texts printed with one space and names no `accTitle:`:
+  a pointer for an exception goes to the section that states it.
 - A reason for the directives at the start of a text that left most of the cells
   of its table unnamed.
 - "A directive that anything but spaces, tabs, and directives follows belongs to
@@ -347,6 +387,21 @@ Contents:
   class", and a Japanese paragraph that holds the first of the three cases of
   its English paragraph (a comment after `%%{}%%`) and not the other two (the
   `%%{` not closed, and the text ending right after it with no line feed).
+- A sentence that gives one printing for a group of kinds and holds for only
+  some of them: "a run of spaces and tabs inside the text of an accessibility
+  statement is printed as one space" for an ER diagram, where an `accDescr`
+  prints it so and an `accTitle` keeps it; and "the whitespace inside a value
+  follows the rules of its text, here as on one line … and the whitespace inside
+  a style stays" for an ER and a state diagram, where a style on one line prints
+  a run between two words as one space and a style after a comment or a
+  directive keeps it, and "the whitespace inside other values remains unchanged"
+  for a state diagram, which named neither the style nor the kinds of text that
+  keep their runs on one line too (a description, a transition label, a note, an
+  `accTitle`).
+- "Is printed as it is on one line" for the whitespace inside a value in a
+  requirement diagram, which reads as "is printed as written"; the sentences of
+  the other diagram types say "follows the rules of its text, here as on one
+  line".
 - A sentence for the line that stays as written where a directive that holds a
   `;` is followed by spaces, worded for every node of a mindmap, where a node
   with a shape or an icon is printed without those spaces, and a class line
@@ -669,6 +724,12 @@ Contents:
   fixture for a treemap row, a fixture with another statement beside the
   difference), and a "Needed by" cell that names versions the two forms of the
   row do not draw differently in.
+
+- An example in a sentence that no version that counts accepts, and that is not
+  the input of the fixture that the sentence cites: a sequence `Note over A,`, a
+  line break, `%%{init: {}}%%`, a line break, and `B: n   m`, where the fixture
+  has `Note over A, %%{init: {}}%%`, a line break, and `B: n   m`. An example is
+  the input of its fixture, or the form that the formatter prints for it.
 
 ## 4. Reviewing a change of these documents
 
