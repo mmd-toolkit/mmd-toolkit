@@ -251,6 +251,11 @@ markdown ラベルのバッククォートの内側の余白は、書かれた�
 内部の空白、Unicode の余白、バックスラッシュ、文字参照、HTML は保ちます。
 `A(unquoted  words)` の連なりは、
 印字する形 `A("unquoted  words")` でも残します。
+引用符で囲んだラベルの連なりと、引用符の内側の余白も残します。
+use case diagram で対象にするどの版も、長いラベルを、
+それらがあるときとないときで違って描くからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `'` で囲まれた文字列は、テキストに `'`、`"`、バックスラッシュ、改行、U+2028、
 U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
@@ -267,7 +272,7 @@ U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` 
 [corpus fixture: usecase/html-all-texts]
 
 [fixture: labels/single-quote-sensitive-kept]
-[fixture: labels/label-quote-kinds]
+[fixture: labels/label-quote-kinds] [fixture: labels/long-label-run-kept]
 
 引用符で囲んでいないラベルのテキストが U+2028 か U+2029 で終わり、その後に、
 空白、改行、ディレクティブだけを挟んでコメントが続くときは、引用符で囲みません。
@@ -535,8 +540,10 @@ Mermaid は内部の両端を除き、`<<` の前の空白は構造上の空白�
 語の間の隙間、入れ子の開始記号、引用、バックスラッシュ、句読点、
 ディレクティブを保ちます。
 actor のステレオタイプでは、`<<service  user>>` を保ちます。
-mermaid.js は、
-`<<service user>>` では図に異なるアクセシビリティ属性を与えるためです。
+対象にするどの版も、
+`<<service user>>` ではアクターに異なる `aria-label` を与えるためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 LS、PS、NBSP は内部の内容になれます。
 外側の共通空白は余白の規則に従います。
 
@@ -606,9 +613,15 @@ mermaid.js が括弧内の両端の空白を除くからです。
 区切りの内側の空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 Prettier は `f( a );` を `f(a);`、`x = [ a ];` を `x = [a];` と印字します。
+タイトルの引用符の内側の余白は残します（`S[" x "]` は変えません）。
+use case diagram で対象にするどの版も、
+その余白がない形と違うアクセシビリティの名前を境界に付けるからです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: system-boundaries/boundary-title-padding-dropped]
 [fixture: system-boundaries/boundary-title-opener-touches-id]
+[fixture: system-boundaries/boundary-title-quoted-padding-kept]
 
 タイトルの端にディレクティブがあれば、隙間に空白を置かないので、
 括弧とタイトルに接します（`S[ %%{x}%% T ]` は `S[%%{x}%%"T"]` になります）。
@@ -1262,6 +1275,9 @@ class の[ラベル](./class.ja.md#ラベル)と C4
 コロンをキーワードに接し、両端の空白を除いた値の前を空白 1 個にします。
 Db が同じになる外側の空白を、兄弟の図種と同じ形に揃えるためです。
 内部の文字と空白、コメント、ディレクティブ、パーセントとセミコロンを保ちます。
+ただし、`accDescr:` の行のテキストの中の空白とタブの連なりは、
+テキストの中にディレクティブがないときは、空白 1 つで印字します。
+値を終えるディレクティブについての後の文が、この形を述べています。
 アクセシビリティのタイトルでは、`accTitle: first  last` を保ちます。
 対象にするどの版も、
 `accTitle: first last` では異なるタイトルのテキストを描くためです（詳しくは
@@ -1281,6 +1297,7 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 [fixture: direction-and-accessibility/a11y-trimmed]
 [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept]
+[fixture: direction-and-accessibility/accessibility-lines-runs-collapsed]
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [test: usecase accTitle runs beside U+2028, U+2029, and U+00A0]
 
