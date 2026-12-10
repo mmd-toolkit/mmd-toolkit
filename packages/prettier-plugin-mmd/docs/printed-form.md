@@ -804,8 +804,10 @@ are:
 - the whitespace around the arguments of a `click` call in flowchart, agentflow,
   class, and Gantt diagrams, defined in
   [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same);
-- the spaces and tabs at the ends of the texts of a mindmap node and of a kanban
-  card, defined in
+- the spaces and tabs between the id of a mindmap node and its shape, at the
+  ends of an icon and of a class of a mindmap node and of a kanban card, and the
+  one space of the text of a shape or a label of nothing but spaces and tabs,
+  defined in
   [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same);
 - the `labelType` of the labels of flowchart, swimlane, and agentflow diagrams,
   which differs between a label in quotes and a label without them, defined in
