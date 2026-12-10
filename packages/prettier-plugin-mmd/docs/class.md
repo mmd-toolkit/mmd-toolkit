@@ -1825,9 +1825,16 @@ every version that counts reads `class A`, U+2028, a comment line, and `B` as
 the class `A` instead of `AB`, and rejects a relation whose label stands on the
 next line (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+With a space in place of the U+2029 in `A --> B`, U+2029, `%% keep`, a line
+break, and `: x`, every version that counts draws the same, but the comment
+after the relation then takes the line break (the known divergence
+`comment-takes-line-break`, see
+[A line of only whitespace after a comment](./compatibility.md#a-line-of-only-whitespace-after-a-comment)),
+which the parser does not read, so the formatter prints no such form.
 
 [test: class: ls-comment-in-class-statement] [test: class:
-ps-comment-in-relation-statement]
+ps-comment-in-relation-statement] [test: class: a space in place of the U+2029
+before a comment after a relation, then a label line]
 
 Input
 ([multi-line-statements/joined-input.mmd](../tests/fixtures/class/multi-line-statements/joined-input.mmd)):
