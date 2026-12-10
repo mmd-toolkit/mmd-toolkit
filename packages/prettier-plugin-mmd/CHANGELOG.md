@@ -865,6 +865,11 @@
   `dateFormat` and `axisFormat` of `gantt`, the last event of a line of
   `timeline`, and the second description of an alias in `stateDiagram`.
 
+  > **NOTE:**\
+  > Overturned in the next release: the spaces and tabs around the directives
+  > that end a `mindmap` node or a `kanban` card without a shape stay, as in
+  > `A  %%{init: {}}%%  `.
+
 - [#63](https://github.com/mmd-toolkit/mmd-toolkit/pull/63) [`dd2658b`](https://github.com/mmd-toolkit/mmd-toolkit/commit/dd2658b2c36a1406aeb5c49a922f724820ebb151) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print empty call parentheses without spaces in `flowchart`, `agentflow`,
   `class`, and `gantt`: `click A call f( )` becomes `click A call f()`.
 
@@ -919,6 +924,11 @@
   > **NOTE:**\
   > Overturned in the next release: the spaces and tabs in the id of a `kanban`
   > card stay, as in `A  ` and `A [x]`.
+  >
+  > **NOTE:**\
+  > Overturned in the next release: the spaces and tabs at the ends of the text
+  > of a `mindmap` node and of its shape, and of a `kanban` label, stay, as in
+  > `a[  long text  ]`.
   >
   > **NOTE:**\
   > Overturned in the next release: the spaces and tabs around the icon and the

@@ -93,8 +93,7 @@ Prettier が `if (a) {\n  f();\n}` の `}` を `if` にそろえるのと同じ�
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-対象の版の mermaid.js はどれも、
-`data` と `note` の閉じ波括弧の前の空白を受理しないため、
+mermaid.js は、`data` と `note` の閉じ波括弧の前の空白を受理しないため、
 見出しを閉じ波括弧にそろえ、同じ階層の文も字下げせず、
 存在しない親子関係を示さないようにし、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が eventmodeling
@@ -209,10 +208,10 @@ note 01 {
 隠れた形か `;` を含む行は、
 [Hidden forms](#hidden-forms) と [Semicolons](#semicolons) を参照してください。
 最上位の `tf` 文 2 つ、または最上位の `rf` 文 2 つを入れ替えると、
-対象にするどの版でも図が変わります。
+図が変わります。
 `accTitle` 行 2 つ、`accDescr` 行 2 つ、
 または `accDescr` ブロック 2 つを入れ替えると、
-対象にするどの版でもアクセシビリティのテキストが変わります。
+アクセシビリティのテキストが変わります。
 完全な単位の間に可視の EOL を要しない文法なので、Db は変わりません。
 次が共通文なら先行単位との接続を保ちます。
 `eventmodeling accDescr {}  title Next` は 1 行のまま残します。
@@ -225,11 +224,10 @@ note 01 {
 閉じた説明ブロックの後の普通の文は、新しい行へ分けます。
 `eventmodeling tf 01 evt Alpha {x} tf 02 evt Beta {y}` の `tf 02 evt Beta {y}`
 は、値の中に残します。
-対象にする版の mermaid.js のすべてが、
-それを自分の行にすると違う図を描くためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+対象にするどの版も、
+それを自分の行にすると違う図を描くためです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: eventmodeling/statements-one-per-line/adjacent-frame-reset-entity]
 [fixture: eventmodeling/statements-one-per-line/description-followed-by-common]
@@ -273,6 +271,9 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 普通の LF は継続行にし、隠れた形が消費する LF の後の空白は原文どおりです。
 隠れた形が消費する LF の後で必須の `title` の前に空白を加えると、
 対象にするどの版でも拒否されます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [fixture: eventmodeling/frame-components/time-parts-glued-number-type]
 
@@ -476,13 +477,16 @@ JavaScript のメンバーアクセスを `a.b` と印字します。
 空白、改行、改ページ、ノーブレークスペース、U+3000 のどれでも同じで、
 `x = a . b;` は `x = a.b;` になります。
 ドットは既存の識別子区間を接続する記号だからです。
-完全な識別子の綴りは、変えると対象にするどの版でも図が変わるので保ちます。
+完全な識別子の綴りは、変えると図が変わるので保ちます。
 ドットのそばのコメントと隠れた形は、その前に空白があるかどうかを保ち、
 コメントは後ろに空白があるかどうかも保ちます。
 そこにある空白とタブの連なりは空白 1 つに印字し、
 隠れた形の後ろの空白は書かれたままです。
 隠れた形が消費する LF の後の `title` 区間に空白を足しません。
 空白を足した形を、対象にするどの版も拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: eventmodeling/qualified-names/qualified-padded]
 [test: eventmodeling/qualified-names/qualified-form-feed]
@@ -550,7 +554,9 @@ data 本文の規則が余白の変更を許す場合、
 原文の順序、値の継続行、必須の隠れた形の境界を保ちます。
 閉じ波括弧は引き続き第 1 列に置きます。
 対象にする版の mermaid.js のすべてが、字下げした閉じ波括弧を拒否するためです。
-詳しくは [Data blocks](#data-blocks) を参照してください。
+詳しくは [Data blocks](#data-blocks) と
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: eventmodeling/declarations-and-notes/header-completion-comments]
 
@@ -599,7 +605,7 @@ Prettier は、ブロックを開く `{` の前に空白 1 個を置きます。
 対象にする版の mermaid.js のすべてが、
 `eventmodeling data title {` を 1 行にした形を拒否するためです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [fixture: eventmodeling/declarations-and-notes/entity-ordinary]
@@ -648,7 +654,7 @@ GWT の見出しがコメントやディレクティブの後に続く場合、�
 各項目は、さらに 1 段深くします。
 架空の閉じ記号を足さず、書かれた節と項目の関係を見せます。
 必須の given・then、任意の when、項目の順序・反復・型語を保ちます。
-`gwt` 文の節 2 つの入れ替えは、対象にするどの版でも拒否されます。
+`gwt` 文の節 2 つの入れ替えは、拒否されます。
 普通の項目部品は空白 1 個で分けます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
 キーワードとそれが取るものの間の空白とタブを、空白 1 個にします。
@@ -659,7 +665,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 対象にする版の mermaid.js のすべてが、
 改行を空白 1 つにした形を拒否するためです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
 [fixture: eventmodeling/gwt-clauses-and-items/given-when-then-nested]
@@ -706,7 +712,7 @@ tf 01 evt End
 `singleQuote` では終端トークンを書き直しません。
 字句解析器は同じ行の最後の対応する閉じまで読むため、
 その範囲の見かけの後続フレームは data であり、文ではありません。
-両端の空白を除いたり分割したりすると、対象にするどの版でも図が変わります。
+両端の空白を除いたり分割したりすると、mermaid.js は別の図を描きます。
 引用符は書かれたまま残します。
 
 [fixture: eventmodeling/inline-data/inline-braces-unchanged]
@@ -768,7 +774,7 @@ Db のどの欄にもなく、mermaid.js はそのどこも描きません。
 図固有の隠れた形を含む見出しはその境界の列を保ち、本文は通常の 1 段にします。
 `useTabs` でも空白を使います。
 `tabWidth: 0` では本文を書かれたまま残します。
-余白は 0 個で、後の行の余白を除くと別の図を描くためです。
+余白は 0 個で、後の行の余白を除くと、対象にするどの版も別の図を描くためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の、後の行を第 1 列に置く形と 2 つの空白で字下げする形の行を参照してください。
@@ -962,8 +968,12 @@ LS・PS の先読みは終端トークンの外のままで、LF へ変えませ
 そこに LF を置くとブロックに消費されるので、理由は同じです。
 次が共通文なら、最初の LF の有無、前置の連なり全体、
 先行単位との接続を幅 0 でも保ちます。
-余分な LF を足すこと、前置の字下げを除くこと、
-同じ行の共通文の前のタブを除くことは、対象にするどの版も拒否します。
+余分な LF を足した形と、同じ行の共通文の前のタブを除いた形は、
+mermaid.js が拒否します。
+前置の字下げを除いた形は、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 最初の LF の前にある閉じ記号の後の余白は、書かれたまま残します。
 EOF の論理 LF は明示的な末尾 LF 1 個にできます。
 mermaid.js は、読む前にテキストへ LF を足します。
@@ -1056,8 +1066,11 @@ U+2029 も値に属するので、書かれたまま残します。
 
 `accTitle:` では、`%%`、`//`、`/* */` のどれが続くときも、
 連なりを書かれたまま残します。
-つなぐと、対象にするどの版でも、
-Db と mermaid.js が描くテキストが変わるからです。
+空白 1 つにすると、対象にするどの版でも、
+ブラウザがツールチップとして表示するタイトルが変わるからです。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 整形器は、`title T  %% c`、`title T  // c`、`title T  /* c */`、
 `accDescr: T  %% c`、`accDescr: T  // c`、`accDescr: T  /* c */` を、
 書かれたまま残します。
@@ -1120,12 +1133,20 @@ tf 01 evt Alpha
 アクセシビリティの行形式は前置空白、キーワードとコロンの間、
 コロン後と末尾の空白、空本文、引用符、波括弧風のテキストを保ちます。
 見出しと `accTitle` や `accDescr` の間の空白は、書かれたまま残します。
-コロンの後の `accTitle` の空白は、書かれたまま残します。
-ブラウザがタイトルをツールチップとして表示し、
-対象にするどの版もその空白を描くからです。
+`accTitle` のコロンの後の空白と、テキストの中で続く空白やタブは、
+書かれたまま残します。
+対象にするどの版も、
+ブラウザがツールチップとして表示する title にその空白を描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 `accDescr` のコロンの後と行末の空白も、書かれたまま残します。
 `accTitle` の行末の空白は値の一部です。
 その有無で、対象にするどの版でもアクセシブルな名前が違うので、残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 `accTitle` と `:` の間が空白 1 個とタブ 1 個のときは、その隙間を保ちます。
 対象にする版の mermaid.js のすべてが、
 隙間をなくすとアクセシビリティのテキストを違って描くためです。
@@ -1136,6 +1157,9 @@ tf 01 evt Alpha
 行の値の LS・PS は内容のままです。
 
 [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
+
+[fixture: eventmodeling/accessibility-lines/acctitle-runs-kept]
+[test: eventmodeling accTitle runs beside U+2028, U+2029, and U+00A0]
 
 [fixture: eventmodeling/accessibility-lines/accessibility-shared-trim-changes]
 
@@ -1342,7 +1366,10 @@ data ブロック、note、`accDescr` ブロック、スラッシュのブロッ
 `data` ブロック内の列は、
 [データブロック](#data-blocks) の本文の余白の変更を除いて保ちます。
 フレームが読む `data` ブロックでは、第 1 列のコメントに見える行を字下げすると、
-12.3.0 で図が変わります。
+対象にする版の一部で図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 note 内の列は書かれたまま残します。
 `accDescr` ブロック内の列は書かれたまま残します。
 スラッシュのブロックコメントや隠れた形の内部の列は、書かれたまま残します。
@@ -1351,6 +1378,9 @@ note 内の列は書かれたまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与える形、
 コメントの両側に空白 1 つを置いた `entity /*anchor*/ title` を、
 対象にするどの版でも拒否するため、コメントを `title` に接したまま残します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 検出が拒否するため、スラッシュのコメントを見出し前へ移しません。
 見出しの前のコメント行は第 1 列に置きます。
 ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
@@ -1541,7 +1571,10 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 
 字下げや末尾の改行で上限を越えることを防ぎます。
 フレームが読む data の本文にコメント行があるときは、
-上限を越えると 12.3.0 で図が変わります。
+上限を越えると対象にする版の一部で図が変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 50000 単位でも 49999 単位でも、
 後ろの行（コメント行を含む）が 1 つ以上の空白の内側にある data
 本文の最初の行を字下げすると、対象にする版の 1 つが別のテキスト、構造、
@@ -1796,6 +1829,9 @@ entity Shop.Buy
 字下げした `data` と `note` の閉じ波括弧を拒否するため、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の eventmodeling の形では、
 この `}` を文と同じ第 1 列に置きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 ほかの規則が書かれたまま残す後続の行は、動かしません。
 次の行がそれです。
 
@@ -1883,11 +1919,10 @@ tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDat
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 フレームのデータの本文（行内の波括弧の中か、
-`data` 宣言のブロック内）の引用符は、
-除くと対象にするどの版でも図が変わるので残します。
+`data` 宣言のブロック内）の引用符は、除くと図が変わるので残します。
 タイトルの引用符は、書かれたまま残します。
-アクセシビリティの値の引用符は、除くと対象にするどの版でも、
-アクセシビリティのテキストが変わるので残します。
+アクセシビリティの値の引用符は、
+除くとアクセシビリティのテキストが変わるので残します。
 
 [fixture: quotes/quotes-as-written]
 
@@ -1926,7 +1961,8 @@ YAML の入れ子は幅 0 でも正の最小字下げを使います。
 `tabWidth` が 0 のとき、対象にする版の mermaid.js のすべてが、
 字下げのないブロックスカラーを拒否し、
 入れ子の `config` の値が入れ子でなくなると、図を別に描きます。
-詳しくは [フロントマター](./compatibility.ja.md#フロントマター)
+詳しくは [フロントマター](./compatibility.ja.md#フロントマター) と
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 `textBeforeHeader` があれば見出しまでの前置部分全体を保ちます。
 図固有の YAML や `DIRECTIVE` を本物のフロントマター・設定へ昇格させると、
