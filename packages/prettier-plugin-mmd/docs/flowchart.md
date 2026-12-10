@@ -1476,6 +1476,7 @@ those commas no whitespace before them and one space after them for spaces and
 tabs.
 
 [fixture: whitespace-between-tokens/callback-arguments-spaced] [fixture:
+whitespace-between-tokens/swimlane-callback-arguments-spaced] [fixture:
 whitespace-between-tokens/callback-argument-runs-kept] [fixture:
 whitespace-between-tokens/swimlane-callback-argument-runs-kept]
 

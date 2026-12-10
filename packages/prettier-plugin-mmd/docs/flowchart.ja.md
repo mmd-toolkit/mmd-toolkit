@@ -1540,6 +1540,9 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 
 [fixture: whitespace-between-tokens/callback-arguments-spaced]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-spaced]
+[fixture: whitespace-between-tokens/callback-argument-runs-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-argument-runs-kept]
 
 mermaid.js の行の規則が読むかもしれない引数の間の隙間は、
 空白があるかないかを保ちます。
