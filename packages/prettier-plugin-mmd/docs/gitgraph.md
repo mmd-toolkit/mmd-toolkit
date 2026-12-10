@@ -14,8 +14,8 @@ Keep the exact `gitGraph` word, since changing it is rejected, and the authored
 direction, since changing it changes the drawing. Print ordinary gaps as
 `gitGraph LR:` or `gitGraph`, with the one space between a keyword and what it
 takes that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for
-spaces and tabs (Prettier prints `return x;` as `return x;`); an ordinary inline
-first statement moves below the header. The colon of a header without a
+spaces and tabs (Prettier prints `return  x;` as `return x;`); an ordinary
+inline first statement moves below the header. The colon of a header without a
 direction is left out, as the documentation of mermaid.js writes it (30 headers
 without it, 2 with it): `gitGraph:` is printed `gitGraph`, and every version
 that counts reads and draws the two forms the same (see

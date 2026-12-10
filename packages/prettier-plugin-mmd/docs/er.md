@@ -1349,7 +1349,7 @@ space (see
 [ER lines that the place or the whitespace decides](./compatibility.md#er-lines-that-the-place-or-the-whitespace-decides)),
 and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 for spaces and tabs between a keyword and its text, as Prettier prints
-`return x` as `return x;` (see
+`return  x` as `return x;` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `;` that the line rule ignores does not part the keyword and the `-` either.
 

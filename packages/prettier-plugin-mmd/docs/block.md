@@ -89,7 +89,7 @@ printed `block: G`, and `block:G:2` is printed `block: G:2`, the colon of the
 width touching the node as it does elsewhere in a block diagram, for the reason
 given under [Shapes](#shapes).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs between `block:` and its node, as Prettier prints `return x` as
+spaces and tabs between `block:` and its node, as Prettier prints `return  x` as
 `return x;`. mermaid.js reads `block: G` and `block:G` alike, and so do all the
 versions that count, so none needs the touching form (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

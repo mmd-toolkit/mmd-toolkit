@@ -3185,7 +3185,7 @@ a link (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 So in flowchart and agentflow, in a `linkStyle` and in a `classDef`, a name that
 ends with `stroke` keeps whether whitespace stands between it and the `:`, a run
-of whitespace becoming one space: `linkStyle 0 stroke :#f00` is printed
+of whitespace becoming one space: `linkStyle 0 stroke  :#f00` is printed
 `linkStyle 0 stroke : #f00`. A `style` styles a node, and is printed in the one
 form: the pixels of `style A stroke :#f00` and `style A stroke: #f00` were the
 same (see
@@ -4188,7 +4188,7 @@ sequence diagram, a Venn diagram, and a C4 diagram the character starts the text
 of the title (the title of the Db is the character and `%% c`), which the
 exception for the spaces and tabs at the start of a title does not cover, and
 each of them draws the title otherwise without it, for a form feed and for a
-no-break space. With spaces around the comment (`\u00a0%%{x}%% %% c `), the
+no-break space. With spaces around the comment (`\u00a0%%{x}%%  %% c  `), the
 Langium types, a Venn diagram, and a C4 diagram keep the title as written, a
 quadrant chart prints `%%{x}%%%% c`, and a Gantt chart, a user journey, a
 timeline, and a sequence diagram keep the character and the spaces before the
@@ -4204,9 +4204,9 @@ After the text, two directives and a comment (`T  %%{x}%%  %%{y}%%  %% c`) are
 printed with one space before each by the Langium types.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form for
 spaces and tabs: a directive after something on its line is a block comment,
-Prettier prints `x = a /*c*/ /*d*/` as `x = a; /*c*/ /*d*/` and `x = 1; // c` as
-`x = 1; // c`, and in the recorded radar pair the Db of the pinned version and
-the drawing of every version that counts are the same (a radar chart has the
+Prettier prints `x = a /*c*/ /*d*/` as `x = a; /*c*/ /*d*/` and `x = 1;   // c`
+as `x = 1; // c`, and in the recorded radar pair the Db of the pinned version
+and the drawing of every version that counts are the same (a radar chart has the
 title `T` for both; see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The other types read the `%%` after the text as part of the title, so the spaces
@@ -4269,15 +4269,15 @@ column (a Venn diagram has no such line). Where the table prints `T %% c` for
 one space before a comment after something on its line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the form of the
 Langium types for spaces and tabs before two directives and a comment after the
-text (`T %%{x}%% %%{y}%% %% c`), as it gives it for a title: the value is `T` in
-the Db of the pinned version and in the drawing of every version that counts
+text (`T  %%{x}%%  %%{y}%%  %% c`), as it gives it for a title: the value is `T`
+in the Db of the pinned version and in the drawing of every version that counts
 either way in the recorded radar pairs (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A U+3000 before a comment (`T\u3000%% c`) is printed as one space by the Langium
 types but a pie chart and a gitGraph, the Db and the drawing being the same in
 the recorded radar pairs (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-The last column leaves `T %%{x}%% %%{y}%% %% c` as written in both lines. The
+The last column leaves `T  %%{x}%%  %%{y}%%  %% c` as written in both lines. The
 value holds the spaces before the `%%` (`T`, six spaces, and `%% c`). The
 section
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
@@ -10733,7 +10733,7 @@ comment line]
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   These words are keywords before what they take, so
   [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
-  after them for spaces and tabs, as Prettier prints JavaScript `return x;` as
+  after them for spaces and tabs, as Prettier prints JavaScript `return  x;` as
   `return x;`.
 
   [fixture: er/whitespace-between-tokens/keyword-then-dash-touching-kept]
