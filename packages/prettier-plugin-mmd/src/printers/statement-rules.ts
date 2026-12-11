@@ -11,7 +11,7 @@ import {
   replaceInAtoms,
 } from "./layout.ts"
 import { findStyleColon, isHexDigit, styleRunEdits } from "./style-text.ts"
-import { collapseRunEdits, staysAsWritten } from "./text-runs.ts"
+import { collapseRunEdits, findTextEnd, staysAsWritten } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
   isInsideStyleRuleStretch,
@@ -569,6 +569,11 @@ export function trimmedTextEnd(
  * printed so leaves out the whitespace at its end, and prints the whitespace
  * around the directives as the end of a line (see `trimTextAfterKeyword`).
  *
+ * `allowsSemicolonInText` tells that a `;` before the first directive is a
+ * character of the text, as it is in the lines of the diagram types of
+ * `common-layout.ts`, so it does not stop the text; a `;` in a directive or
+ * after it does.
+ *
  * `separatorInDirective` says what a U+2028 or U+2029 in the range of a
  * directive does. A directive that one cuts ends before it, so it is not in
  * the range, and what follows is text; one in the range belongs to a directive
@@ -591,13 +596,22 @@ export function endsWithDirectives(
   [from, to]: Range,
   isBlank: (character: string) => boolean = isSpaceOrTab,
   separatorInDirective: "ends" | "removed" = "ends",
+  allowsSemicolonInText = false,
 ): boolean {
   const text = source.text.slice(from, to)
-  if ([";", "\n", "\r"].some((c) => text.includes(c))) return false
+  if (["\n", "\r"].some((c) => text.includes(c))) return false
   if (hasTriviaBesidesTrailingDirectives(source, from, to, isBlank))
     return false
   const trivia = findTriviaBetween(source, from, to)
   const first = trivia[0]
+  if (
+    text.includes(";") &&
+    !(
+      allowsSemicolonInText &&
+      !source.text.slice(first?.range[0] ?? to, to).includes(";")
+    )
+  )
+    return false
   const follows = findTriviaBetween(source, to, to + 1).some(
     (item) => item.type === "Directive" && item.range[0] === to,
   )
@@ -864,6 +878,8 @@ function collectPlaceEdits(
   if (afterPlace < to) edits.push({ range: [afterPlace, to], replacement: "" })
   if (headEnd < placeStart)
     edits.push({ range: [headEnd, placeStart], replacement: " " })
+  const { blanks } = findTextEnd(source, from, headEnd)
+  if (blanks !== null) edits.push({ range: blanks, replacement: "" })
   if (collapsesRuns) appendItems(edits, collapseRunEdits(source, from, headEnd))
   return edits
 }
@@ -1068,6 +1084,12 @@ export function collectTextEndEdits(
     if (directive === undefined || directive.range[0] <= offset) break
     position = directive.range[0]
     afterLastDirective = false
+  }
+  // A `;` that the line rule ignores ends the text, and the blanks before it are
+  // left out, whatever stands after it (see `findTextEnd`).
+  if (position !== to && headEnd > offset) {
+    const { blanks } = findTextEnd(source, offset, headEnd)
+    if (blanks !== null) edits.push({ range: blanks, replacement: "" })
   }
   // A text that directives end holds them, so the collapse of the runs in the
   // texts does not reach it; the runs before them are the same as when the

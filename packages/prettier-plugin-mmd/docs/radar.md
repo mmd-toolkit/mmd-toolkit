@@ -592,20 +592,20 @@ one makes it ignore another (see
 has text and no directive stands before its text or inside it, and no U+2028 or
 U+2029 stands inside the text, the directives that end it are printed as
 follows, by what stands before them and after them, except for a line with
-directives in any of these cases: it holds a `;` outside a comment (also inside
-a directive); it holds a `;` inside a comment and a U+2028 or U+2029; a U+2028
-or U+2029 stands inside or after its first directive; a directive holds a line
-break; or a line between it and the next statement holds a `;` inside a comment
-or a directive. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to
-U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where item 6 splits a line, none of
-the other items applies to it:
+directives in any of these cases: it holds a `;` outside a comment from its
+first directive on (also inside a directive); it holds a `;` inside a comment
+and a U+2028 or U+2029; a U+2028 or U+2029 stands inside or after its first
+directive; a directive holds a line break; or a line between it and the next
+statement holds a `;` inside a comment or a directive. A wide space is one of
+U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, and
+U+FEFF. Where item 6 splits a line, none of the other items applies to it:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands in the text before them or inside one of them, no directive holds a
-  line break, a U+2028, or a U+2029, and nothing but spaces and tabs follow the
-  last one, one space is printed before each directive that has spaces or tabs
-  before it, and the spaces and tabs after the last one are left out, whatever
-  the spaces and tabs at the end of the line.
+  stands inside one of them, no directive holds a line break, a U+2028, or a
+  U+2029, and nothing but spaces and tabs follow the last one, one space is
+  printed before each directive that has spaces or tabs before it, and the
+  spaces and tabs after the last one are left out, whatever the spaces and tabs
+  at the end of the line.
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run.
@@ -852,92 +852,91 @@ radar chart] [test: a semicolon and U+2029 before the directive that ends a
 title of a radar chart] [test: a semicolon and a tab before the directive that
 ends a title of a radar chart] [test: released output that the document does not
 state: a semicolon that the line rule ignores and spaces before the directive
-that ends a title of a radar chart] [test: released output that the document
-does not state: a semicolon that the line rule ignores before the directive of a
-title of a radar chart, spaces after it] [test: a semicolon before the directive
-of a title of a radar chart, a space and a comment after it] [test: a semicolon
-and spaces before a directive that a comment touches in a title of a radar
-chart] [test: a comment that ends with a semicolon after the last directive of a
-title of a radar chart] [test: a comment that has a space before its semicolon
-after the last directive of a title of a radar chart] [test: a comment that
-starts with a semicolon after the last directive of a title of a radar chart]
-[test: a semicolon inside the directive that ends a title, spaces after it, of a
-radar chart] [test: a semicolon inside the directive that ends a title, spaces
-and a comment after it, of a radar chart] [test: a semicolon inside the
-directive that ends a title, a space and a comment after it, of a radar chart]
+that ends a title of a radar chart] [test: a semicolon that the line rule
+ignores before the directive of a title of a radar chart, spaces after it]
+[test: a semicolon before the directive of a title of a radar chart, a space and
+a comment after it] [test: a semicolon and spaces before a directive that a
+comment touches in a title of a radar chart] [test: a comment that ends with a
+semicolon after the last directive of a title of a radar chart] [test: a comment
+that has a space before its semicolon after the last directive of a title of a
+radar chart] [test: a comment that starts with a semicolon after the last
+directive of a title of a radar chart] [test: a semicolon inside the directive
+that ends a title, spaces after it, of a radar chart] [test: a semicolon inside
+the directive that ends a title, spaces and a comment after it, of a radar
+chart] [test: a semicolon inside the directive that ends a title, a space and a
+comment after it, of a radar chart] [test: a semicolon inside the last of two
+directives that end a title, spaces after it, of a radar chart] [test: a
+semicolon inside the first of two directives that end a title, spaces between
+them, of a radar chart] [test: a semicolon inside the first of two directives
+that end a title, a space between them, of a radar chart] [test: a semicolon
+inside the only directive that ends a title, spaces before it, of a radar chart]
 [test: a semicolon inside the last of two directives that end a title, spaces
-after it, of a radar chart] [test: a semicolon inside the first of two
-directives that end a title, spaces between them, of a radar chart] [test: a
-semicolon inside the first of two directives that end a title, a space between
-them, of a radar chart] [test: a semicolon inside the only directive that ends a
-title, spaces before it, of a radar chart] [test: a semicolon inside the last of
-two directives that end a title, spaces before both, of a radar chart] [test: a
-semicolon inside a directive that a comment touches in a title, spaces before
-the directive, of a radar chart] [test: a semicolon inside the first of two
-directives that touch in a title, spaces before them, of a radar chart] [test: a
-semicolon inside the directive that ends a title, a no-break space before it, of
-a radar chart] [test: a semicolon inside the directive that ends a title, U+2028
-before it, of a radar chart] [test: a semicolon in the text, two directives with
-spaces between them, a title, of a radar chart] [test: a semicolon in the text,
-two directives with a space between them, a title, of a radar chart] [test: a
-semicolon and a space before two directives with spaces between them, a title,
-of a radar chart] [test: a semicolon in the text, two directives with a tab
-between them, a title, of a radar chart] [test: a semicolon in the text, two
-directives that touch, spaces before them, a title, of a radar chart] [test: a
-semicolon that touches two directives in a title, of a radar chart] [test: a
-semicolon that touches the second of two directives in a title, of a radar
-chart] [test: a semicolon that touches the first of two directives in a title,
-of a radar chart] [test: a semicolon between two directives in a title, spaces
-around it, of a radar chart] [test: a semicolon touching the last of two
-directives in a title, of a radar chart] [test: a semicolon after the last of
-two directives in a title, spaces around it and a comment after it, of a radar
-chart] [test: released output that the document does not state: a second
-semicolon touching the semicolon that the line rule ignores, spaces and a
-directive after them, in a title of a radar chart] [test: released output that
+before both, of a radar chart] [test: a semicolon inside a directive that a
+comment touches in a title, spaces before the directive, of a radar chart]
+[test: a semicolon inside the first of two directives that touch in a title,
+spaces before them, of a radar chart] [test: a semicolon inside the directive
+that ends a title, a no-break space before it, of a radar chart] [test: a
+semicolon inside the directive that ends a title, U+2028 before it, of a radar
+chart] [test: a semicolon in the text, two directives with spaces between them,
+a title, of a radar chart] [test: a semicolon in the text, two directives with a
+space between them, a title, of a radar chart] [test: a semicolon and a space
+before two directives with spaces between them, a title, of a radar chart]
+[test: a semicolon in the text, two directives with a tab between them, a title,
+of a radar chart] [test: a semicolon in the text, two directives that touch,
+spaces before them, a title, of a radar chart] [test: a semicolon that touches
+two directives in a title, of a radar chart] [test: a semicolon that touches the
+second of two directives in a title, of a radar chart] [test: a semicolon that
+touches the first of two directives in a title, of a radar chart] [test: a
+semicolon between two directives in a title, spaces around it, of a radar chart]
+[test: a semicolon touching the last of two directives in a title, of a radar
+chart] [test: a semicolon after the last of two directives in a title, spaces
+around it and a comment after it, of a radar chart] [test: released output that
 the document does not state: a second semicolon touching the semicolon that the
-line rule ignores, a directive and spaces after them, in a title of a radar
+line rule ignores, spaces and a directive after them, in a title of a radar
 chart] [test: released output that the document does not state: a second
-semicolon touching the semicolon that the line rule ignores, a directive
-touching them, in a title of a radar chart] [test: released output that the
+semicolon touching the semicolon that the line rule ignores, a directive and
+spaces after them, in a title of a radar chart] [test: released output that the
 document does not state: a second semicolon touching the semicolon that the line
-rule ignores, a directive that a comment touches, in a title of a radar chart]
-[test: released output that the document does not state: a second semicolon
-touching the semicolon that the line rule ignores, a directive and a space and a
-comment, in a title of a radar chart] [test: released output that the document
-does not state: spaces and a second semicolon after the semicolon that the line
-rule ignores, a directive after them, in a title of a radar chart] [test:
-released output that the document does not state: a space and a second semicolon
-after the semicolon that the line rule ignores, a directive after them, in a
-title of a radar chart] [test: released output that the document does not state:
-a tab and a second semicolon after the semicolon that the line rule ignores, a
-directive after them, in a title of a radar chart] [test: released output that
-the document does not state: a no-break space and a second semicolon after the
-semicolon that the line rule ignores, a directive after them, in a title of a
-radar chart] [test: released output that the document does not state: a second
-semicolon touching the semicolon that the line rule ignores, a no-break space
-and a directive after them, in a title of a radar chart] [test: released output
-that the document does not state: a second semicolon touching the semicolon that
-the line rule ignores, U+2028 and a directive after them, in a title of a radar
-chart] [test: released output that the document does not state: two semicolons
-after the semicolon that the line rule ignores, a directive after them, in a
-title of a radar chart] [test: released output that the document does not state:
-U+2028 and a directive after the semicolon that the line rule ignores, in a
-title of a radar chart] [test: released output that the document does not state:
-U+2029 and a directive after the semicolon that the line rule ignores, in a
-title of a radar chart] [test: released output that the document does not state:
-U+2028, a directive and spaces after the semicolon that the line rule ignores,
-in a title of a radar chart] [test: two semicolons that the line rule does not
-ignore, spaces and a directive after them, in a title of a radar chart] [test:
-released output that the document does not state: text and a semicolon after the
-semicolon that the line rule does not ignore, spaces and a directive after them,
-in a title of a radar chart] [test: released output that the document does not
-state: a tab and a directive after the semicolon that the line rule ignores, in
+rule ignores, a directive touching them, in a title of a radar chart] [test:
+released output that the document does not state: a second semicolon touching
+the semicolon that the line rule ignores, a directive that a comment touches, in
 a title of a radar chart] [test: released output that the document does not
-state: a no-break space and a directive after the semicolon that the line rule
-ignores, in a title of a radar chart] [test: released output that the document
-does not state: spaces and a directive that a comment touches after the
-semicolon that the line rule ignores, in a title of a radar chart] [test:
-released output that the document does not state: spaces and two directives with
+state: a second semicolon touching the semicolon that the line rule ignores, a
+directive and a space and a comment, in a title of a radar chart] [test:
+released output that the document does not state: spaces and a second semicolon
+after the semicolon that the line rule ignores, a directive after them, in a
+title of a radar chart] [test: released output that the document does not state:
+a space and a second semicolon after the semicolon that the line rule ignores, a
+directive after them, in a title of a radar chart] [test: released output that
+the document does not state: a tab and a second semicolon after the semicolon
+that the line rule ignores, a directive after them, in a title of a radar chart]
+[test: released output that the document does not state: a no-break space and a
+second semicolon after the semicolon that the line rule ignores, a directive
+after them, in a title of a radar chart] [test: released output that the
+document does not state: a second semicolon touching the semicolon that the line
+rule ignores, a no-break space and a directive after them, in a title of a radar
+chart] [test: released output that the document does not state: a second
+semicolon touching the semicolon that the line rule ignores, U+2028 and a
+directive after them, in a title of a radar chart] [test: released output that
+the document does not state: two semicolons after the semicolon that the line
+rule ignores, a directive after them, in a title of a radar chart] [test:
+released output that the document does not state: U+2028 and a directive after
+the semicolon that the line rule ignores, in a title of a radar chart] [test:
+released output that the document does not state: U+2029 and a directive after
+the semicolon that the line rule ignores, in a title of a radar chart] [test:
+released output that the document does not state: U+2028, a directive and spaces
+after the semicolon that the line rule ignores, in a title of a radar chart]
+[test: two semicolons that the line rule does not ignore, spaces and a directive
+after them, in a title of a radar chart] [test: released output that the
+document does not state: text and a semicolon after the semicolon that the line
+rule does not ignore, spaces and a directive after them, in a title of a radar
+chart] [test: released output that the document does not state: a tab and a
+directive after the semicolon that the line rule ignores, in a title of a radar
+chart] [test: released output that the document does not state: a no-break space
+and a directive after the semicolon that the line rule ignores, in a title of a
+radar chart] [test: released output that the document does not state: spaces and
+a directive that a comment touches after the semicolon that the line rule
+ignores, in a title of a radar chart] [test: spaces and two directives with
 spaces between them after the semicolon that the line rule ignores, in a title
 of a radar chart] [test: a semicolon at the end of a title with whitespace
 around its text, of a radar chart] [test: a semicolon in the text of a title,
@@ -1762,78 +1761,77 @@ ignores after classDef in a title, of a radar chart] [test: nothing after the
 [test: a run inside the stretch of the line rule, nothing after the `;` in a
 title, spaces at the end, of a radar chart] [test: released output that the
 document does not state: nothing after the last of two `;` that the line rule
-reads in a title, of a radar chart] [test: released output that the document
-does not state: a comment after the `;` that the line rule ignores in a title,
-of a radar chart] [test: released output that the document does not state: a `;`
-inside the comment at the end of a title, a run and spaces at the end, of a
-radar chart] [test: nothing after the `;` that the line rule ignores in a title,
-spaces at the end, of a radar chart] [test: a run after the keyword of a title,
-nothing after the `;` that the line rule ignores, of a radar chart] [test: the
-literal style without the trigger and a `;` at the end of a title, spaces at the
-end, of a radar chart] [test: the word Style with a capital and a `;` at the end
-of a title, spaces at the end, of a radar chart] [test: a tab after the `;` that
-the line rule ignores in a title, runs before it, of a radar chart] [test: a
-classDef trigger with nothing after the `;` in a title, runs before it, of a
-radar chart] [test: the literal classDef and a `;` at the end of a title, spaces
-at the end, of a radar chart] [test: the literal style inside a word and a `;`
-at the end of a title, spaces at the end, of a radar chart] [test: the word
-classdef in lower case and a `;` at the end of a title, spaces at the end, of a
-radar chart] [test: U+2028 before a directive that a comment touches, a line
-follows, in a title of a radar chart] [test: U+2028 before a directive that a
-comment touches, the text ends, in a title of a radar chart] [test: U+2028
-before a directive that a comment touches, an empty line follows, in a title of
-a radar chart] [test: U+2028 before a directive that a comment follows after
-spaces, a line follows, in a title of a radar chart] [test: U+2028 before a
-directive that a comment follows after spaces, the text ends, in a title of a
-radar chart] [test: U+2028 before a directive that a comment follows after
-spaces, an empty line follows, in a title of a radar chart] [test: U+2029 before
-a directive that a comment touches, a line follows, in a title of a radar chart]
-[test: U+2029 before a directive that a comment touches, the text ends, in a
-title of a radar chart] [test: U+2029 before a directive that a comment touches,
-an empty line follows, in a title of a radar chart] [test: U+2029 before a
-directive that a comment follows after spaces, a line follows, in a title of a
-radar chart] [test: U+2029 before a directive that a comment follows after
-spaces, the text ends, in a title of a radar chart] [test: U+2029 before a
-directive that a comment follows after spaces, an empty line follows, in a title
-of a radar chart] [test: U+2028 before a directive that a comment touches, a
-comment line follows, in a title of a radar chart] [test: U+2028 before a
-directive that a comment touches, a line of whitespace follows, in a title of a
-radar chart] [test: U+2028 before a directive that a comment touches, a
-directive line follows, in a title of a radar chart] [test: U+2028 before a
-directive that a comment touches, a directive line and a comment line follow, in
-a title of a radar chart] [test: U+2028 before a directive that a comment
-touches, an empty line and a comment line follow, in a title of a radar chart]
-[test: U+2028 before a directive that a comment touches, a directive line, an
-empty line, and a comment line follow, in a title of a radar chart] [test:
-U+2028 before a directive that a comment touches, an empty line and a directive
-line follow, in a title of a radar chart] [test: U+2028 before a directive that
-a comment touches, a directive line follows and the text ends, in a title of a
-radar chart] [test: U+2028 before two directives with spaces between them that a
-comment touches, the text ends, in a title of a radar chart] [test: U+2028
-before two directives with a tab between them that a comment follows after
-spaces, the text ends, in a title of a radar chart] [test: U+2029 before a
-directive that a comment touches, a directive line and a comment line follow, in
-a title of a radar chart] [test: U+2028 after the last directive, spaces and a
-comment after it, a comment line follows, in a title of a radar chart] [test:
-U+2028 after the last directive, spaces and a comment after it, a line of
-whitespace follows, in a title of a radar chart] [test: U+2028 after the last
-directive, spaces and a comment after it, a directive line follows, in a title
-of a radar chart] [test: U+2028 after the last directive, spaces and a comment
-after it, a directive line and a comment line follow, in a title of a radar
-chart] [test: U+2028 after the last directive, spaces and a comment after it, an
-empty line and a comment line follow, in a title of a radar chart] [test: U+2028
-after the last directive, spaces and a comment after it, a directive line, an
-empty line, and a comment line follow, in a title of a radar chart] [test:
-U+2028 after the last directive, spaces and a comment after it, an empty line
-and a directive line follow, in a title of a radar chart] [test: U+2028 after
-the last directive, spaces and a comment after it, a directive line follows and
-the text ends, in a title of a radar chart] [test: U+2028 after the last
-directive, spaces and a comment after it, the text ends, in a title of a radar
-chart] [test: U+2028 after the last directive, spaces and a comment after it, an
-empty line follows, in a title of a radar chart] [test: U+2028 after the last
-directive, spaces and a comment after it, a line follows, in a title of a radar
-chart] [test: U+2029 after the last directive, spaces and a comment after it,
-the text ends, in a title of a radar chart] [test: U+2028 after the last
+reads in a title, of a radar chart] [test: a comment after the `;` that the line
+rule ignores in a title, of a radar chart] [test: released output that the
+document does not state: a `;` inside the comment at the end of a title, a run
+and spaces at the end, of a radar chart] [test: nothing after the `;` that the
+line rule ignores in a title, spaces at the end, of a radar chart] [test: a run
+after the keyword of a title, nothing after the `;` that the line rule ignores,
+of a radar chart] [test: the literal style without the trigger and a `;` at the
+end of a title, spaces at the end, of a radar chart] [test: the word Style with
+a capital and a `;` at the end of a title, spaces at the end, of a radar chart]
+[test: a tab after the `;` that the line rule ignores in a title, runs before
+it, of a radar chart] [test: a classDef trigger with nothing after the `;` in a
+title, runs before it, of a radar chart] [test: the literal classDef and a `;`
+at the end of a title, spaces at the end, of a radar chart] [test: the literal
+style inside a word and a `;` at the end of a title, spaces at the end, of a
+radar chart] [test: the word classdef in lower case and a `;` at the end of a
+title, spaces at the end, of a radar chart] [test: U+2028 before a directive
+that a comment touches, a line follows, in a title of a radar chart] [test:
+U+2028 before a directive that a comment touches, the text ends, in a title of a
+radar chart] [test: U+2028 before a directive that a comment touches, an empty
+line follows, in a title of a radar chart] [test: U+2028 before a directive that
+a comment follows after spaces, a line follows, in a title of a radar chart]
+[test: U+2028 before a directive that a comment follows after spaces, the text
+ends, in a title of a radar chart] [test: U+2028 before a directive that a
+comment follows after spaces, an empty line follows, in a title of a radar
+chart] [test: U+2029 before a directive that a comment touches, a line follows,
+in a title of a radar chart] [test: U+2029 before a directive that a comment
+touches, the text ends, in a title of a radar chart] [test: U+2029 before a
+directive that a comment touches, an empty line follows, in a title of a radar
+chart] [test: U+2029 before a directive that a comment follows after spaces, a
+line follows, in a title of a radar chart] [test: U+2029 before a directive that
+a comment follows after spaces, the text ends, in a title of a radar chart]
+[test: U+2029 before a directive that a comment follows after spaces, an empty
+line follows, in a title of a radar chart] [test: U+2028 before a directive that
+a comment touches, a comment line follows, in a title of a radar chart] [test:
+U+2028 before a directive that a comment touches, a line of whitespace follows,
+in a title of a radar chart] [test: U+2028 before a directive that a comment
+touches, a directive line follows, in a title of a radar chart] [test: U+2028
+before a directive that a comment touches, a directive line and a comment line
+follow, in a title of a radar chart] [test: U+2028 before a directive that a
+comment touches, an empty line and a comment line follow, in a title of a radar
+chart] [test: U+2028 before a directive that a comment touches, a directive
+line, an empty line, and a comment line follow, in a title of a radar chart]
+[test: U+2028 before a directive that a comment touches, an empty line and a
+directive line follow, in a title of a radar chart] [test: U+2028 before a
+directive that a comment touches, a directive line follows and the text ends, in
+a title of a radar chart] [test: U+2028 before two directives with spaces
+between them that a comment touches, the text ends, in a title of a radar chart]
+[test: U+2028 before two directives with a tab between them that a comment
+follows after spaces, the text ends, in a title of a radar chart] [test: U+2029
+before a directive that a comment touches, a directive line and a comment line
+follow, in a title of a radar chart] [test: U+2028 after the last directive,
+spaces and a comment after it, a comment line follows, in a title of a radar
+chart] [test: U+2028 after the last directive, spaces and a comment after it, a
+line of whitespace follows, in a title of a radar chart] [test: U+2028 after the
+last directive, spaces and a comment after it, a directive line follows, in a
+title of a radar chart] [test: U+2028 after the last directive, spaces and a
+comment after it, a directive line and a comment line follow, in a title of a
+radar chart] [test: U+2028 after the last directive, spaces and a comment after
+it, an empty line and a comment line follow, in a title of a radar chart] [test:
+U+2028 after the last directive, spaces and a comment after it, a directive
+line, an empty line, and a comment line follow, in a title of a radar chart]
+[test: U+2028 after the last directive, spaces and a comment after it, an empty
+line and a directive line follow, in a title of a radar chart] [test: U+2028
+after the last directive, spaces and a comment after it, a directive line
+follows and the text ends, in a title of a radar chart] [test: U+2028 after the
+last directive, spaces and a comment after it, the text ends, in a title of a
+radar chart] [test: U+2028 after the last directive, spaces and a comment after
+it, an empty line follows, in a title of a radar chart] [test: U+2028 after the
+last directive, spaces and a comment after it, a line follows, in a title of a
+radar chart] [test: U+2029 after the last directive, spaces and a comment after
+it, the text ends, in a title of a radar chart] [test: U+2028 after the last
 directive, a comment touching it, the text ends, in a title of a radar chart]
 [test: U+2028 after the last directive, a comment touching it, a directive line
 follows, in a title of a radar chart] [test: U+2028 between two directives,
@@ -2352,11 +2350,11 @@ the items below applies to it. The colon touches the keyword, so a gap before it
 is printed as no gap even where the line stays as written:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no `;`
-  stands in the text before them or inside one of them, no directive holds a
-  line break, a U+2028, or a U+2029, and nothing but spaces and tabs follow the
-  last one, one space is printed before each directive that has spaces or tabs
-  before it, and the spaces and tabs after the last one are left out, whatever
-  the spaces and tabs at the end of the line.
+  stands inside one of them, no directive holds a line break, a U+2028, or a
+  U+2029, and nothing but spaces and tabs follow the last one, one space is
+  printed before each directive that has spaces or tabs before it, and the
+  spaces and tabs after the last one are left out, whatever the spaces and tabs
+  at the end of the line.
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
@@ -2503,520 +2501,518 @@ tab, and U+3000 after the last directive of a radar chart] [test: the gap before
 the colon of an accTitle line with a space, a tab, and U+2028 after the last
 directive of a radar chart] [test: the gap before the colon of an accTitle line
 with a space, a tab, and U+2029 after the last directive of a radar chart]
-[test: released output that the document does not state: a semicolon that the
-line rule ignores before the directive of an accTitle line of a radar chart,
-spaces after it] [test: U+3000 before a directive that a space and a comment
-follow in an accDescr line of a radar chart] [test: the gap before the colon of
-an accDescr line with U+2028 before the last directive, a space and a tab after
-it of a radar chart] [test: the gap before the colon of an accDescr line with
-U+2029 before the last directive, a space and a tab after it of a radar chart]
-[test: the gap before the colon of an accDescr line with a semicolon before the
-directive, spaces after it of a radar chart] [test: the gap before the colon of
-an accDescr line with a semicolon and spaces before the directive that ends it
-of a radar chart] [test: the gap before the colon of an accDescr line with a
-semicolon after the last directive of a radar chart] [test: the gap before the
-colon of an accDescr line with a space, a tab, and a no-break space after the
-last directive of a radar chart] [test: the gap before the colon of an accDescr
-line with a space, a tab, and U+3000 after the last directive of a radar chart]
-[test: the gap before the colon of an accDescr line with a space, a tab, and
-U+2028 after the last directive of a radar chart] [test: the gap before the
-colon of an accDescr line with a space, a tab, and U+2029 after the last
-directive of a radar chart] [test: released output that the document does not
-state: a semicolon that the line rule ignores before the directive of an
-accDescr line of a radar chart, spaces after it] [test: the gap before the colon
-of an accTitle line that holds only `a;` of a radar chart] [test: the gap before
-the colon of an accDescr line that holds only `a;` of a radar chart] [test: the
-gap before the colon of an accTitle line that holds only `style:#x;` of a radar
-chart] [test: the gap before the colon of an accTitle line with a semicolon
-inside the directive, spaces after it, of a radar chart] [test: the gap before
-the colon of an accDescr line with a semicolon inside the directive that ends
-it, of a radar chart] [test: a semicolon inside the directive of an accDescr
-line, spaces and a comment after it, of a radar chart] [test: a semicolon inside
-the directive that ends an accTitle line, spaces before it, of a radar chart]
-[test: released output that the document does not state: a second semicolon
-touching the semicolon that the line rule ignores, a tab and a directive after
-them, in an accTitle line of a radar chart] [test: released output that the
-document does not state: spaces and a second semicolon after the semicolon that
-the line rule ignores, a directive after them, in an accTitle line of a radar
-chart] [test: released output that the document does not state: a second
-semicolon touching the semicolon that the line rule ignores, spaces and a
-directive after them, in an accDescr line of a radar chart] [test: released
-output that the document does not state: U+2029 and a directive after the
-semicolon that the line rule ignores, in an accTitle line of a radar chart]
-[test: released output that the document does not state: U+2028 and a directive
-after the semicolon that the line rule ignores, in an accDescr line of a radar
-chart] [test: released output that the document does not state: spaces and a
-directive after the semicolon that the line rule ignores, in an accDescr line of
-a radar chart] [test: released output that the document does not state: a
-no-break space and a directive after the semicolon that the line rule ignores,
-in an accDescr line of a radar chart] [test: a tab before the text of a title
-that ends with a semicolon, of a radar chart] [test: spaces before the text of
-an accTitle line that ends with a semicolon, of a radar chart] [test: no gap
-before the text of an accTitle line that ends with a semicolon, of a radar
-chart] [test: a tab before the text of an accDescr line that ends with a
-semicolon, of a radar chart] [test: the gap before the colon of an accTitle line
-that ends with a semicolon, of a radar chart] [test: the gap before the colon of
-an accDescr line with a semicolon inside the last of two directives, of a radar
-chart] [test: U+000B before the directive that ends an accTitle line of a radar
-chart] [test: U+000B before a directive that a space and a comment follow in an
-accDescr line of a radar chart] [test: U+000B after the last directive of an
-accTitle line of a radar chart] [test: U+000B after the last directive and
-spaces of an accDescr line, spaces after it, of a radar chart] [test: U+000C
-before the directive that ends an accTitle line of a radar chart] [test: U+000C
-before a directive that a space and a comment follow in an accDescr line of a
-radar chart] [test: U+000C after the last directive of an accTitle line of a
-radar chart] [test: U+000C after the last directive and spaces of an accDescr
-line, spaces after it, of a radar chart] [test: a no-break space after the last
-directive and spaces of an accDescr line, spaces after it, of a radar chart]
-[test: U+1680 before the directive that ends an accTitle line of a radar chart]
-[test: U+1680 before a directive that a space and a comment follow in an
-accDescr line of a radar chart] [test: U+1680 after the last directive of an
-accTitle line of a radar chart] [test: U+1680 after the last directive and
-spaces of an accDescr line, spaces after it, of a radar chart] [test: U+2000
-before the directive that ends an accTitle line of a radar chart] [test: U+2000
-before a directive that a space and a comment follow in an accDescr line of a
-radar chart] [test: U+2000 after the last directive of an accTitle line of a
-radar chart] [test: U+2000 after the last directive and spaces of an accDescr
-line, spaces after it, of a radar chart] [test: U+2001 before the directive that
-ends an accTitle line of a radar chart] [test: U+2001 before a directive that a
-space and a comment follow in an accDescr line of a radar chart] [test: U+2001
-after the last directive of an accTitle line of a radar chart] [test: U+2001
-after the last directive and spaces of an accDescr line, spaces after it, of a
-radar chart] [test: U+2002 before the directive that ends an accTitle line of a
-radar chart] [test: U+2002 before a directive that a space and a comment follow
-in an accDescr line of a radar chart] [test: U+2002 after the last directive of
-an accTitle line of a radar chart] [test: U+2002 after the last directive and
-spaces of an accDescr line, spaces after it, of a radar chart] [test: U+2003
-before the directive that ends an accTitle line of a radar chart] [test: U+2003
-before a directive that a space and a comment follow in an accDescr line of a
-radar chart] [test: U+2003 after the last directive of an accTitle line of a
-radar chart] [test: U+2003 after the last directive and spaces of an accDescr
-line, spaces after it, of a radar chart] [test: U+2004 before the directive that
-ends an accTitle line of a radar chart] [test: U+2004 before a directive that a
-space and a comment follow in an accDescr line of a radar chart] [test: U+2004
-after the last directive of an accTitle line of a radar chart] [test: U+2004
-after the last directive and spaces of an accDescr line, spaces after it, of a
-radar chart] [test: U+2005 before the directive that ends an accTitle line of a
-radar chart] [test: U+2005 before a directive that a space and a comment follow
-in an accDescr line of a radar chart] [test: U+2005 after the last directive of
-an accTitle line of a radar chart] [test: U+2005 after the last directive and
-spaces of an accDescr line, spaces after it, of a radar chart] [test: U+2006
-before the directive that ends an accTitle line of a radar chart] [test: U+2006
-before a directive that a space and a comment follow in an accDescr line of a
-radar chart] [test: U+2006 after the last directive of an accTitle line of a
-radar chart] [test: U+2006 after the last directive and spaces of an accDescr
-line, spaces after it, of a radar chart] [test: U+2007 before the directive that
-ends an accTitle line of a radar chart] [test: U+2007 before a directive that a
-space and a comment follow in an accDescr line of a radar chart] [test: U+2007
-after the last directive of an accTitle line of a radar chart] [test: U+2007
-after the last directive and spaces of an accDescr line, spaces after it, of a
-radar chart] [test: U+2008 before the directive that ends an accTitle line of a
-radar chart] [test: U+2008 before a directive that a space and a comment follow
-in an accDescr line of a radar chart] [test: U+2008 after the last directive of
-an accTitle line of a radar chart] [test: U+2008 after the last directive and
-spaces of an accDescr line, spaces after it, of a radar chart] [test: U+2009
-before the directive that ends an accTitle line of a radar chart] [test: U+2009
-before a directive that a space and a comment follow in an accDescr line of a
-radar chart] [test: U+2009 after the last directive of an accTitle line of a
-radar chart] [test: U+2009 after the last directive and spaces of an accDescr
-line, spaces after it, of a radar chart] [test: U+200A before the directive that
-ends an accTitle line of a radar chart] [test: U+200A before a directive that a
-space and a comment follow in an accDescr line of a radar chart] [test: U+200A
-after the last directive of an accTitle line of a radar chart] [test: U+200A
-after the last directive and spaces of an accDescr line, spaces after it, of a
-radar chart] [test: U+202F before the directive that ends an accTitle line of a
-radar chart] [test: U+202F before a directive that a space and a comment follow
-in an accDescr line of a radar chart] [test: U+202F after the last directive of
-an accTitle line of a radar chart] [test: U+202F after the last directive and
-spaces of an accDescr line, spaces after it, of a radar chart] [test: U+205F
-before the directive that ends an accTitle line of a radar chart] [test: U+205F
-before a directive that a space and a comment follow in an accDescr line of a
-radar chart] [test: U+205F after the last directive of an accTitle line of a
-radar chart] [test: U+205F after the last directive and spaces of an accDescr
-line, spaces after it, of a radar chart] [test: U+3000 after the last directive
-and spaces of an accDescr line, spaces after it, of a radar chart] [test: U+FEFF
-before the directive that ends an accTitle line of a radar chart] [test: U+FEFF
-before a directive that a space and a comment follow in an accDescr line of a
-radar chart] [test: U+FEFF after the last directive of an accTitle line of a
-radar chart] [test: U+FEFF after the last directive and spaces of an accDescr
-line, spaces after it, of a radar chart] [test: a no-break space after the last
-directive of an accTitle line, a comment touching it, of a radar chart] [test: a
-no-break space after the last directive of an accDescr line, spaces and a
-comment after it, of a radar chart] [test: U+2003 after the last directive of an
-accTitle line, a comment touching it, of a radar chart] [test: U+2003 after the
-last directive of an accDescr line, spaces and a comment after it, of a radar
-chart] [test: a semicolon in the text, two directives with spaces between them,
-an accTitle line, of a radar chart] [test: a semicolon in the text, two
-directives that touch, spaces before them, an accTitle line, of a radar chart]
-[test: a semicolon inside the first of two directives, a space between them, an
-accDescr line, of a radar chart] [test: a semicolon inside the last of two
-directives, spaces after it, an accDescr line, of a radar chart] [test: a
-semicolon inside the last of two directives that end an accTitle line, spaces
-before both, of a radar chart] [test: a semicolon that touches two directives in
-an accTitle line, of a radar chart] [test: a semicolon after the last of two
-directives in an accDescr line, spaces around it and a comment after it, of a
-radar chart] [test: a semicolon in the text, a no-break space after the last
-directive, an accTitle line, of a radar chart] [test: a semicolon inside the
-directive, a no-break space after it, an accDescr line, of a radar chart] [test:
-released output that the document does not state: U+000B between a semicolon
-that the line rule ignores and a second semicolon, a directive after them, in an
+[test: a semicolon that the line rule ignores before the directive of an
+accTitle line of a radar chart, spaces after it] [test: U+3000 before a
+directive that a space and a comment follow in an accDescr line of a radar
+chart] [test: the gap before the colon of an accDescr line with U+2028 before
+the last directive, a space and a tab after it of a radar chart] [test: the gap
+before the colon of an accDescr line with U+2029 before the last directive, a
+space and a tab after it of a radar chart] [test: the gap before the colon of an
+accDescr line with a semicolon before the directive, spaces after it of a radar
+chart] [test: the gap before the colon of an accDescr line with a semicolon and
+spaces before the directive that ends it of a radar chart] [test: the gap before
+the colon of an accDescr line with a semicolon after the last directive of a
+radar chart] [test: the gap before the colon of an accDescr line with a space, a
+tab, and a no-break space after the last directive of a radar chart] [test: the
+gap before the colon of an accDescr line with a space, a tab, and U+3000 after
+the last directive of a radar chart] [test: the gap before the colon of an
+accDescr line with a space, a tab, and U+2028 after the last directive of a
+radar chart] [test: the gap before the colon of an accDescr line with a space, a
+tab, and U+2029 after the last directive of a radar chart] [test: a semicolon
+that the line rule ignores before the directive of an accDescr line of a radar
+chart, spaces after it] [test: the gap before the colon of an accTitle line that
+holds only `a;` of a radar chart] [test: the gap before the colon of an accDescr
+line that holds only `a;` of a radar chart] [test: the gap before the colon of
+an accTitle line that holds only `style:#x;` of a radar chart] [test: the gap
+before the colon of an accTitle line with a semicolon inside the directive,
+spaces after it, of a radar chart] [test: the gap before the colon of an
+accDescr line with a semicolon inside the directive that ends it, of a radar
+chart] [test: a semicolon inside the directive of an accDescr line, spaces and a
+comment after it, of a radar chart] [test: a semicolon inside the directive that
+ends an accTitle line, spaces before it, of a radar chart] [test: released
+output that the document does not state: a second semicolon touching the
+semicolon that the line rule ignores, a tab and a directive after them, in an
 accTitle line of a radar chart] [test: released output that the document does
-not state: U+000C between a semicolon that the line rule ignores and a second
-semicolon, a directive after them, in an accTitle line of a radar chart] [test:
-released output that the document does not state: a no-break space between a
-semicolon that the line rule ignores and a second semicolon, a directive after
-them, in an accTitle line of a radar chart] [test: released output that the
-document does not state: U+1680 between a semicolon that the line rule ignores
-and a second semicolon, a directive after them, in an accTitle line of a radar
-chart] [test: released output that the document does not state: U+2000 between a
-semicolon that the line rule ignores and a second semicolon, a directive after
-them, in an accTitle line of a radar chart] [test: released output that the
-document does not state: U+2001 between a semicolon that the line rule ignores
-and a second semicolon, a directive after them, in an accTitle line of a radar
-chart] [test: released output that the document does not state: U+2002 between a
-semicolon that the line rule ignores and a second semicolon, a directive after
-them, in an accTitle line of a radar chart] [test: released output that the
-document does not state: U+2003 between a semicolon that the line rule ignores
-and a second semicolon, a directive after them, in an accTitle line of a radar
-chart] [test: released output that the document does not state: U+2004 between a
-semicolon that the line rule ignores and a second semicolon, a directive after
-them, in an accTitle line of a radar chart] [test: released output that the
-document does not state: U+2005 between a semicolon that the line rule ignores
-and a second semicolon, a directive after them, in an accTitle line of a radar
-chart] [test: released output that the document does not state: U+2006 between a
-semicolon that the line rule ignores and a second semicolon, a directive after
-them, in an accTitle line of a radar chart] [test: released output that the
-document does not state: U+2007 between a semicolon that the line rule ignores
-and a second semicolon, a directive after them, in an accTitle line of a radar
-chart] [test: released output that the document does not state: U+2008 between a
-semicolon that the line rule ignores and a second semicolon, a directive after
-them, in an accTitle line of a radar chart] [test: released output that the
-document does not state: U+2009 between a semicolon that the line rule ignores
-and a second semicolon, a directive after them, in an accTitle line of a radar
-chart] [test: released output that the document does not state: U+200A between a
-semicolon that the line rule ignores and a second semicolon, a directive after
-them, in an accTitle line of a radar chart] [test: released output that the
-document does not state: U+202F between a semicolon that the line rule ignores
-and a second semicolon, a directive after them, in an accTitle line of a radar
-chart] [test: released output that the document does not state: U+205F between a
-semicolon that the line rule ignores and a second semicolon, a directive after
-them, in an accTitle line of a radar chart] [test: released output that the
-document does not state: U+3000 between a semicolon that the line rule ignores
-and a second semicolon, a directive after them, in an accTitle line of a radar
-chart] [test: released output that the document does not state: U+FEFF between a
-semicolon that the line rule ignores and a second semicolon, a directive after
-them, in an accTitle line of a radar chart] [test: U+000B before two directives
-that touch and end an accTitle line of a radar chart] [test: U+000C before two
-directives that touch and end an accTitle line of a radar chart] [test: a
-no-break space before two directives that touch and end an accTitle line of a
-radar chart] [test: U+1680 before two directives that touch and end an accTitle
-line of a radar chart] [test: U+2000 before two directives that touch and end an
-accTitle line of a radar chart] [test: U+2001 before two directives that touch
-and end an accTitle line of a radar chart] [test: U+2002 before two directives
-that touch and end an accTitle line of a radar chart] [test: U+2003 before two
-directives that touch and end an accTitle line of a radar chart] [test: U+2004
-before two directives that touch and end an accTitle line of a radar chart]
-[test: U+2005 before two directives that touch and end an accTitle line of a
-radar chart] [test: U+2006 before two directives that touch and end an accTitle
-line of a radar chart] [test: U+2007 before two directives that touch and end an
-accTitle line of a radar chart] [test: U+2008 before two directives that touch
-and end an accTitle line of a radar chart] [test: U+2009 before two directives
-that touch and end an accTitle line of a radar chart] [test: U+200A before two
-directives that touch and end an accTitle line of a radar chart] [test: U+202F
-before two directives that touch and end an accTitle line of a radar chart]
-[test: U+205F before two directives that touch and end an accTitle line of a
-radar chart] [test: U+3000 before two directives that touch and end an accTitle
-line of a radar chart] [test: U+FEFF before two directives that touch and end an
-accTitle line of a radar chart] [test: U+2028 before two directives that touch
-and end an accTitle line of a radar chart] [test: U+2029 before two directives
-that touch and end an accTitle line of a radar chart] [test: U+000B before the
-first of two directives that a space separates, in an accTitle line of a radar
-chart] [test: U+000B before the first of two directives that spaces separate, in
-an accTitle line of a radar chart] [test: U+000C before the first of two
-directives that a space separates, in an accTitle line of a radar chart] [test:
-U+000C before the first of two directives that spaces separate, in an accTitle
-line of a radar chart] [test: a no-break space before the first of two
-directives that a space separates, in an accTitle line of a radar chart] [test:
-a no-break space before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+1680 before the first of two directives
-that a space separates, in an accTitle line of a radar chart] [test: U+1680
-before the first of two directives that spaces separate, in an accTitle line of
-a radar chart] [test: U+2000 before the first of two directives that a space
-separates, in an accTitle line of a radar chart] [test: U+2000 before the first
-of two directives that spaces separate, in an accTitle line of a radar chart]
-[test: U+2001 before the first of two directives that a space separates, in an
-accTitle line of a radar chart] [test: U+2001 before the first of two directives
-that spaces separate, in an accTitle line of a radar chart] [test: U+2002 before
-the first of two directives that a space separates, in an accTitle line of a
-radar chart] [test: U+2002 before the first of two directives that spaces
-separate, in an accTitle line of a radar chart] [test: U+2003 before the first
-of two directives that a space separates, in an accTitle line of a radar chart]
-[test: U+2003 before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+2004 before the first of two directives
-that a space separates, in an accTitle line of a radar chart] [test: U+2004
-before the first of two directives that spaces separate, in an accTitle line of
-a radar chart] [test: U+2005 before the first of two directives that a space
-separates, in an accTitle line of a radar chart] [test: U+2005 before the first
-of two directives that spaces separate, in an accTitle line of a radar chart]
-[test: U+2006 before the first of two directives that a space separates, in an
-accTitle line of a radar chart] [test: U+2006 before the first of two directives
-that spaces separate, in an accTitle line of a radar chart] [test: U+2007 before
-the first of two directives that a space separates, in an accTitle line of a
-radar chart] [test: U+2007 before the first of two directives that spaces
-separate, in an accTitle line of a radar chart] [test: U+2008 before the first
-of two directives that a space separates, in an accTitle line of a radar chart]
-[test: U+2008 before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+2009 before the first of two directives
-that a space separates, in an accTitle line of a radar chart] [test: U+2009
-before the first of two directives that spaces separate, in an accTitle line of
-a radar chart] [test: U+200A before the first of two directives that a space
-separates, in an accTitle line of a radar chart] [test: U+200A before the first
-of two directives that spaces separate, in an accTitle line of a radar chart]
-[test: U+202F before the first of two directives that a space separates, in an
-accTitle line of a radar chart] [test: U+202F before the first of two directives
-that spaces separate, in an accTitle line of a radar chart] [test: U+205F before
-the first of two directives that a space separates, in an accTitle line of a
-radar chart] [test: U+205F before the first of two directives that spaces
-separate, in an accTitle line of a radar chart] [test: U+3000 before the first
-of two directives that a space separates, in an accTitle line of a radar chart]
-[test: U+3000 before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+FEFF before the first of two directives
-that a space separates, in an accTitle line of a radar chart] [test: U+FEFF
-before the first of two directives that spaces separate, in an accTitle line of
-a radar chart] [test: U+2028 before the first of two directives that a space
-separates, in an accTitle line of a radar chart] [test: U+2028 before the first
-of two directives that spaces separate, in an accTitle line of a radar chart]
-[test: U+2029 before the first of two directives that a space separates, in an
-accTitle line of a radar chart] [test: U+2029 before the first of two directives
-that spaces separate, in an accTitle line of a radar chart] [test: U+000B
-between two directives that end an accTitle line of a radar chart] [test: U+000B
-between two directives, spaces after the last, in an accDescr line of a radar
-chart] [test: U+000C between two directives that end an accTitle line of a radar
-chart] [test: U+000C between two directives, spaces after the last, in an
-accDescr line of a radar chart] [test: a no-break space between two directives
-that end an accTitle line of a radar chart] [test: a no-break space between two
-directives, spaces after the last, in an accDescr line of a radar chart] [test:
-U+1680 between two directives that end an accTitle line of a radar chart] [test:
-U+1680 between two directives, spaces after the last, in an accDescr line of a
-radar chart] [test: U+2000 between two directives that end an accTitle line of a
-radar chart] [test: U+2000 between two directives, spaces after the last, in an
-accDescr line of a radar chart] [test: U+2001 between two directives that end an
-accTitle line of a radar chart] [test: U+2001 between two directives, spaces
-after the last, in an accDescr line of a radar chart] [test: U+2002 between two
-directives that end an accTitle line of a radar chart] [test: U+2002 between two
-directives, spaces after the last, in an accDescr line of a radar chart] [test:
-U+2003 between two directives that end an accTitle line of a radar chart] [test:
-U+2003 between two directives, spaces after the last, in an accDescr line of a
-radar chart] [test: U+2004 between two directives that end an accTitle line of a
-radar chart] [test: U+2004 between two directives, spaces after the last, in an
-accDescr line of a radar chart] [test: U+2005 between two directives that end an
-accTitle line of a radar chart] [test: U+2005 between two directives, spaces
-after the last, in an accDescr line of a radar chart] [test: U+2006 between two
-directives that end an accTitle line of a radar chart] [test: U+2006 between two
-directives, spaces after the last, in an accDescr line of a radar chart] [test:
-U+2007 between two directives that end an accTitle line of a radar chart] [test:
-U+2007 between two directives, spaces after the last, in an accDescr line of a
-radar chart] [test: U+2008 between two directives that end an accTitle line of a
-radar chart] [test: U+2008 between two directives, spaces after the last, in an
-accDescr line of a radar chart] [test: U+2009 between two directives that end an
-accTitle line of a radar chart] [test: U+2009 between two directives, spaces
-after the last, in an accDescr line of a radar chart] [test: U+200A between two
-directives that end an accTitle line of a radar chart] [test: U+200A between two
-directives, spaces after the last, in an accDescr line of a radar chart] [test:
-U+202F between two directives that end an accTitle line of a radar chart] [test:
-U+202F between two directives, spaces after the last, in an accDescr line of a
-radar chart] [test: U+205F between two directives that end an accTitle line of a
-radar chart] [test: U+205F between two directives, spaces after the last, in an
-accDescr line of a radar chart] [test: U+3000 between two directives that end an
-accTitle line of a radar chart] [test: U+3000 between two directives, spaces
-after the last, in an accDescr line of a radar chart] [test: U+FEFF between two
-directives that end an accTitle line of a radar chart] [test: U+FEFF between two
-directives, spaces after the last, in an accDescr line of a radar chart] [test:
-U+2028 between two directives that end an accTitle line of a radar chart] [test:
-U+2028 between two directives, spaces after the last, in an accDescr line of a
-radar chart] [test: U+2029 between two directives that end an accTitle line of a
-radar chart] [test: U+2029 between two directives, spaces after the last, in an
-accDescr line of a radar chart] [test: a no-break space between two directives,
-a comment touching the last, in an accTitle line of a radar chart] [test: a
-no-break space between two directives, a space and a comment after the last, in
-an accTitle line of a radar chart] [test: a no-break space between two
-directives, spaces and a comment after the last, in an accTitle line of a radar
-chart] [test: U+2003 between two directives, a comment touching the last, in an
-accTitle line of a radar chart] [test: U+2003 between two directives, a space
-and a comment after the last, in an accTitle line of a radar chart] [test:
-U+2003 between two directives, spaces and a comment after the last, in an
-accTitle line of a radar chart] [test: a run before the directive after a U+2028
-inside the text of an accTitle line of a radar chart] [test: spaces after the
-directive after a U+2028 inside the text of an accTitle line of a radar chart]
-[test: U+000B before a directive that a comment touches in an accTitle line of a
-radar chart] [test: U+000C before a directive that a comment touches in an
-accTitle line of a radar chart] [test: a no-break space before a directive that
-a comment touches in an accTitle line of a radar chart] [test: U+1680 before a
-directive that a comment touches in an accTitle line of a radar chart] [test:
-U+2000 before a directive that a comment touches in an accTitle line of a radar
-chart] [test: U+2001 before a directive that a comment touches in an accTitle
-line of a radar chart] [test: U+2002 before a directive that a comment touches
-in an accTitle line of a radar chart] [test: U+2003 before a directive that a
-comment touches in an accTitle line of a radar chart] [test: U+2004 before a
-directive that a comment touches in an accTitle line of a radar chart] [test:
-U+2005 before a directive that a comment touches in an accTitle line of a radar
-chart] [test: U+2006 before a directive that a comment touches in an accTitle
-line of a radar chart] [test: U+2007 before a directive that a comment touches
-in an accTitle line of a radar chart] [test: U+2008 before a directive that a
-comment touches in an accTitle line of a radar chart] [test: U+2009 before a
-directive that a comment touches in an accTitle line of a radar chart] [test:
-U+200A before a directive that a comment touches in an accTitle line of a radar
-chart] [test: U+202F before a directive that a comment touches in an accTitle
-line of a radar chart] [test: U+205F before a directive that a comment touches
-in an accTitle line of a radar chart] [test: U+3000 before a directive that a
-comment touches in an accTitle line of a radar chart] [test: U+FEFF before a
-directive that a comment touches in an accTitle line of a radar chart] [test: a
-no-break space and spaces before a directive that a comment touches in an
-accTitle line of a radar chart] [test: a no-break space and a tab before the
-directive that ends an accTitle line of a radar chart] [test: U+000B and spaces
-before the first of two directives that spaces separate, in an accTitle line of
-a radar chart] [test: U+000C and spaces before the first of two directives that
-spaces separate, in an accTitle line of a radar chart] [test: a no-break space
-and spaces before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+1680 and spaces before the first of two
-directives that spaces separate, in an accTitle line of a radar chart] [test:
-U+2000 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+2001 and spaces before the first of two
-directives that spaces separate, in an accTitle line of a radar chart] [test:
-U+2002 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+2003 and spaces before the first of two
-directives that spaces separate, in an accTitle line of a radar chart] [test:
-U+2004 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+2005 and spaces before the first of two
-directives that spaces separate, in an accTitle line of a radar chart] [test:
-U+2006 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+2007 and spaces before the first of two
-directives that spaces separate, in an accTitle line of a radar chart] [test:
-U+2008 and spaces before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+2009 and spaces before the first of two
-directives that spaces separate, in an accTitle line of a radar chart] [test:
-U+200A and spaces before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+202F and spaces before the first of two
-directives that spaces separate, in an accTitle line of a radar chart] [test:
-U+205F and spaces before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: U+3000 and spaces before the first of two
-directives that spaces separate, in an accTitle line of a radar chart] [test:
-U+FEFF and spaces before the first of two directives that spaces separate, in an
-accTitle line of a radar chart] [test: a no-break space and a tab before the
-first of two directives that a space separates, in an accTitle line of a radar
-chart] [test: a no-break space before the first of two directives that a tab
-separates, in an accTitle line of a radar chart] [test: U+2003 and a tab before
-the first of two directives that a space separates, in an accTitle line of a
-radar chart] [test: U+2003 before the first of two directives that a tab
-separates, in an accTitle line of a radar chart] [test: U+2028 before the first
-of two directives that a tab separates, in an accTitle line of a radar chart]
-[test: U+2029 before the first of two directives that a tab separates, in an
-accTitle line of a radar chart] [test: a U+2028 inside the directive that ends
-an accTitle line, spaces before it, of a radar chart] [test: a U+2028 inside the
-directive that ends an accTitle line, spaces after it, of a radar chart] [test:
-a U+2029 inside the directive that ends an accTitle line, spaces before it, of a
-radar chart] [test: a U+2029 inside the directive that ends an accTitle line,
-spaces after it, of a radar chart] [test: a line break inside the directive that
-ends an accTitle line, spaces before it, of a radar chart] [test: a line break
-inside the directive that ends an accTitle line, spaces after it, of a radar
-chart] [test: a U+2028 inside the directive that ends an accDescr line, spaces
-before it, of a radar chart] [test: a U+2028 inside the directive that ends an
-accDescr line, spaces after it, of a radar chart] [test: a U+2029 inside the
-directive that ends an accDescr line, spaces before it, of a radar chart] [test:
-a U+2029 inside the directive that ends an accDescr line, spaces after it, of a
-radar chart] [test: a line break inside the directive that ends an accDescr
-line, spaces before it, of a radar chart] [test: a line break inside the
-directive that ends an accDescr line, spaces after it, of a radar chart] [test:
-U+000B between the colon and the directive of an accTitle line of directives
-only of a radar chart] [test: U+000C between the colon and the directive of an
-accTitle line of directives only of a radar chart] [test: a no-break space
-between the colon and the directive of an accTitle line of directives only of a
-radar chart] [test: U+1680 between the colon and the directive of an accTitle
-line of directives only of a radar chart] [test: U+2000 between the colon and
-the directive of an accTitle line of directives only of a radar chart] [test:
-U+2001 between the colon and the directive of an accTitle line of directives
-only of a radar chart] [test: U+2002 between the colon and the directive of an
-accTitle line of directives only of a radar chart] [test: U+2003 between the
-colon and the directive of an accTitle line of directives only of a radar chart]
-[test: U+2004 between the colon and the directive of an accTitle line of
-directives only of a radar chart] [test: U+2005 between the colon and the
-directive of an accTitle line of directives only of a radar chart] [test: U+2006
-between the colon and the directive of an accTitle line of directives only of a
-radar chart] [test: U+2007 between the colon and the directive of an accTitle
-line of directives only of a radar chart] [test: U+2008 between the colon and
-the directive of an accTitle line of directives only of a radar chart] [test:
-U+2009 between the colon and the directive of an accTitle line of directives
-only of a radar chart] [test: U+200A between the colon and the directive of an
-accTitle line of directives only of a radar chart] [test: U+202F between the
-colon and the directive of an accTitle line of directives only of a radar chart]
-[test: U+205F between the colon and the directive of an accTitle line of
-directives only of a radar chart] [test: U+3000 between the colon and the
-directive of an accTitle line of directives only of a radar chart] [test: U+FEFF
-between the colon and the directive of an accTitle line of directives only of a
-radar chart] [test: a directive that touches the keyword of a title of
-directives only of a radar chart] [test: the gap before the colon of an accDescr
-line of directives only of a radar chart] [test: spaces after the directive of
-an accDescr line of directives only of a radar chart] [test: released output
-that the document does not state: U+000B between a semicolon that the line rule
-ignores and a second semicolon, a directive after them, in an accDescr line of a
+not state: spaces and a second semicolon after the semicolon that the line rule
+ignores, a directive after them, in an accTitle line of a radar chart] [test:
+released output that the document does not state: a second semicolon touching
+the semicolon that the line rule ignores, spaces and a directive after them, in
+an accDescr line of a radar chart] [test: released output that the document does
+not state: U+2029 and a directive after the semicolon that the line rule
+ignores, in an accTitle line of a radar chart] [test: released output that the
+document does not state: U+2028 and a directive after the semicolon that the
+line rule ignores, in an accDescr line of a radar chart] [test: released output
+that the document does not state: spaces and a directive after the semicolon
+that the line rule ignores, in an accDescr line of a radar chart] [test:
+released output that the document does not state: a no-break space and a
+directive after the semicolon that the line rule ignores, in an accDescr line of
+a radar chart] [test: a tab before the text of a title that ends with a
+semicolon, of a radar chart] [test: spaces before the text of an accTitle line
+that ends with a semicolon, of a radar chart] [test: no gap before the text of
+an accTitle line that ends with a semicolon, of a radar chart] [test: a tab
+before the text of an accDescr line that ends with a semicolon, of a radar
+chart] [test: the gap before the colon of an accTitle line that ends with a
+semicolon, of a radar chart] [test: the gap before the colon of an accDescr line
+with a semicolon inside the last of two directives, of a radar chart] [test:
+U+000B before the directive that ends an accTitle line of a radar chart] [test:
+U+000B before a directive that a space and a comment follow in an accDescr line
+of a radar chart] [test: U+000B after the last directive of an accTitle line of
+a radar chart] [test: U+000B after the last directive and spaces of an accDescr
+line, spaces after it, of a radar chart] [test: U+000C before the directive that
+ends an accTitle line of a radar chart] [test: U+000C before a directive that a
+space and a comment follow in an accDescr line of a radar chart] [test: U+000C
+after the last directive of an accTitle line of a radar chart] [test: U+000C
+after the last directive and spaces of an accDescr line, spaces after it, of a
+radar chart] [test: a no-break space after the last directive and spaces of an
+accDescr line, spaces after it, of a radar chart] [test: U+1680 before the
+directive that ends an accTitle line of a radar chart] [test: U+1680 before a
+directive that a space and a comment follow in an accDescr line of a radar
+chart] [test: U+1680 after the last directive of an accTitle line of a radar
+chart] [test: U+1680 after the last directive and spaces of an accDescr line,
+spaces after it, of a radar chart] [test: U+2000 before the directive that ends
+an accTitle line of a radar chart] [test: U+2000 before a directive that a space
+and a comment follow in an accDescr line of a radar chart] [test: U+2000 after
+the last directive of an accTitle line of a radar chart] [test: U+2000 after the
+last directive and spaces of an accDescr line, spaces after it, of a radar
+chart] [test: U+2001 before the directive that ends an accTitle line of a radar
+chart] [test: U+2001 before a directive that a space and a comment follow in an
+accDescr line of a radar chart] [test: U+2001 after the last directive of an
+accTitle line of a radar chart] [test: U+2001 after the last directive and
+spaces of an accDescr line, spaces after it, of a radar chart] [test: U+2002
+before the directive that ends an accTitle line of a radar chart] [test: U+2002
+before a directive that a space and a comment follow in an accDescr line of a
+radar chart] [test: U+2002 after the last directive of an accTitle line of a
+radar chart] [test: U+2002 after the last directive and spaces of an accDescr
+line, spaces after it, of a radar chart] [test: U+2003 before the directive that
+ends an accTitle line of a radar chart] [test: U+2003 before a directive that a
+space and a comment follow in an accDescr line of a radar chart] [test: U+2003
+after the last directive of an accTitle line of a radar chart] [test: U+2003
+after the last directive and spaces of an accDescr line, spaces after it, of a
+radar chart] [test: U+2004 before the directive that ends an accTitle line of a
+radar chart] [test: U+2004 before a directive that a space and a comment follow
+in an accDescr line of a radar chart] [test: U+2004 after the last directive of
+an accTitle line of a radar chart] [test: U+2004 after the last directive and
+spaces of an accDescr line, spaces after it, of a radar chart] [test: U+2005
+before the directive that ends an accTitle line of a radar chart] [test: U+2005
+before a directive that a space and a comment follow in an accDescr line of a
+radar chart] [test: U+2005 after the last directive of an accTitle line of a
+radar chart] [test: U+2005 after the last directive and spaces of an accDescr
+line, spaces after it, of a radar chart] [test: U+2006 before the directive that
+ends an accTitle line of a radar chart] [test: U+2006 before a directive that a
+space and a comment follow in an accDescr line of a radar chart] [test: U+2006
+after the last directive of an accTitle line of a radar chart] [test: U+2006
+after the last directive and spaces of an accDescr line, spaces after it, of a
+radar chart] [test: U+2007 before the directive that ends an accTitle line of a
+radar chart] [test: U+2007 before a directive that a space and a comment follow
+in an accDescr line of a radar chart] [test: U+2007 after the last directive of
+an accTitle line of a radar chart] [test: U+2007 after the last directive and
+spaces of an accDescr line, spaces after it, of a radar chart] [test: U+2008
+before the directive that ends an accTitle line of a radar chart] [test: U+2008
+before a directive that a space and a comment follow in an accDescr line of a
+radar chart] [test: U+2008 after the last directive of an accTitle line of a
+radar chart] [test: U+2008 after the last directive and spaces of an accDescr
+line, spaces after it, of a radar chart] [test: U+2009 before the directive that
+ends an accTitle line of a radar chart] [test: U+2009 before a directive that a
+space and a comment follow in an accDescr line of a radar chart] [test: U+2009
+after the last directive of an accTitle line of a radar chart] [test: U+2009
+after the last directive and spaces of an accDescr line, spaces after it, of a
+radar chart] [test: U+200A before the directive that ends an accTitle line of a
+radar chart] [test: U+200A before a directive that a space and a comment follow
+in an accDescr line of a radar chart] [test: U+200A after the last directive of
+an accTitle line of a radar chart] [test: U+200A after the last directive and
+spaces of an accDescr line, spaces after it, of a radar chart] [test: U+202F
+before the directive that ends an accTitle line of a radar chart] [test: U+202F
+before a directive that a space and a comment follow in an accDescr line of a
+radar chart] [test: U+202F after the last directive of an accTitle line of a
+radar chart] [test: U+202F after the last directive and spaces of an accDescr
+line, spaces after it, of a radar chart] [test: U+205F before the directive that
+ends an accTitle line of a radar chart] [test: U+205F before a directive that a
+space and a comment follow in an accDescr line of a radar chart] [test: U+205F
+after the last directive of an accTitle line of a radar chart] [test: U+205F
+after the last directive and spaces of an accDescr line, spaces after it, of a
+radar chart] [test: U+3000 after the last directive and spaces of an accDescr
+line, spaces after it, of a radar chart] [test: U+FEFF before the directive that
+ends an accTitle line of a radar chart] [test: U+FEFF before a directive that a
+space and a comment follow in an accDescr line of a radar chart] [test: U+FEFF
+after the last directive of an accTitle line of a radar chart] [test: U+FEFF
+after the last directive and spaces of an accDescr line, spaces after it, of a
+radar chart] [test: a no-break space after the last directive of an accTitle
+line, a comment touching it, of a radar chart] [test: a no-break space after the
+last directive of an accDescr line, spaces and a comment after it, of a radar
+chart] [test: U+2003 after the last directive of an accTitle line, a comment
+touching it, of a radar chart] [test: U+2003 after the last directive of an
+accDescr line, spaces and a comment after it, of a radar chart] [test: a
+semicolon in the text, two directives with spaces between them, an accTitle
+line, of a radar chart] [test: a semicolon in the text, two directives that
+touch, spaces before them, an accTitle line, of a radar chart] [test: a
+semicolon inside the first of two directives, a space between them, an accDescr
+line, of a radar chart] [test: a semicolon inside the last of two directives,
+spaces after it, an accDescr line, of a radar chart] [test: a semicolon inside
+the last of two directives that end an accTitle line, spaces before both, of a
+radar chart] [test: a semicolon that touches two directives in an accTitle line,
+of a radar chart] [test: a semicolon after the last of two directives in an
+accDescr line, spaces around it and a comment after it, of a radar chart] [test:
+a semicolon in the text, a no-break space after the last directive, an accTitle
+line, of a radar chart] [test: a semicolon inside the directive, a no-break
+space after it, an accDescr line, of a radar chart] [test: released output that
+the document does not state: U+000B between a semicolon that the line rule
+ignores and a second semicolon, a directive after them, in an accTitle line of a
 radar chart] [test: released output that the document does not state: U+000C
 between a semicolon that the line rule ignores and a second semicolon, a
-directive after them, in an accDescr line of a radar chart] [test: released
+directive after them, in an accTitle line of a radar chart] [test: released
 output that the document does not state: a no-break space between a semicolon
 that the line rule ignores and a second semicolon, a directive after them, in an
-accDescr line of a radar chart] [test: released output that the document does
+accTitle line of a radar chart] [test: released output that the document does
 not state: U+1680 between a semicolon that the line rule ignores and a second
-semicolon, a directive after them, in an accDescr line of a radar chart] [test:
+semicolon, a directive after them, in an accTitle line of a radar chart] [test:
 released output that the document does not state: U+2000 between a semicolon
 that the line rule ignores and a second semicolon, a directive after them, in an
-accDescr line of a radar chart] [test: released output that the document does
+accTitle line of a radar chart] [test: released output that the document does
 not state: U+2001 between a semicolon that the line rule ignores and a second
-semicolon, a directive after them, in an accDescr line of a radar chart] [test:
+semicolon, a directive after them, in an accTitle line of a radar chart] [test:
 released output that the document does not state: U+2002 between a semicolon
 that the line rule ignores and a second semicolon, a directive after them, in an
-accDescr line of a radar chart] [test: released output that the document does
+accTitle line of a radar chart] [test: released output that the document does
 not state: U+2003 between a semicolon that the line rule ignores and a second
-semicolon, a directive after them, in an accDescr line of a radar chart] [test:
+semicolon, a directive after them, in an accTitle line of a radar chart] [test:
 released output that the document does not state: U+2004 between a semicolon
 that the line rule ignores and a second semicolon, a directive after them, in an
-accDescr line of a radar chart] [test: released output that the document does
+accTitle line of a radar chart] [test: released output that the document does
 not state: U+2005 between a semicolon that the line rule ignores and a second
-semicolon, a directive after them, in an accDescr line of a radar chart] [test:
+semicolon, a directive after them, in an accTitle line of a radar chart] [test:
 released output that the document does not state: U+2006 between a semicolon
 that the line rule ignores and a second semicolon, a directive after them, in an
-accDescr line of a radar chart] [test: released output that the document does
+accTitle line of a radar chart] [test: released output that the document does
 not state: U+2007 between a semicolon that the line rule ignores and a second
-semicolon, a directive after them, in an accDescr line of a radar chart] [test:
+semicolon, a directive after them, in an accTitle line of a radar chart] [test:
 released output that the document does not state: U+2008 between a semicolon
 that the line rule ignores and a second semicolon, a directive after them, in an
-accDescr line of a radar chart] [test: released output that the document does
+accTitle line of a radar chart] [test: released output that the document does
 not state: U+2009 between a semicolon that the line rule ignores and a second
-semicolon, a directive after them, in an accDescr line of a radar chart] [test:
+semicolon, a directive after them, in an accTitle line of a radar chart] [test:
 released output that the document does not state: U+200A between a semicolon
 that the line rule ignores and a second semicolon, a directive after them, in an
-accDescr line of a radar chart] [test: released output that the document does
+accTitle line of a radar chart] [test: released output that the document does
 not state: U+202F between a semicolon that the line rule ignores and a second
-semicolon, a directive after them, in an accDescr line of a radar chart] [test:
+semicolon, a directive after them, in an accTitle line of a radar chart] [test:
 released output that the document does not state: U+205F between a semicolon
 that the line rule ignores and a second semicolon, a directive after them, in an
-accDescr line of a radar chart] [test: released output that the document does
+accTitle line of a radar chart] [test: released output that the document does
 not state: U+3000 between a semicolon that the line rule ignores and a second
-semicolon, a directive after them, in an accDescr line of a radar chart] [test:
+semicolon, a directive after them, in an accTitle line of a radar chart] [test:
 released output that the document does not state: U+FEFF between a semicolon
 that the line rule ignores and a second semicolon, a directive after them, in an
-accDescr line of a radar chart] [test: spaces between two directives after a
-U+2028 inside the text of an accTitle line of a radar chart] [test: spaces after
-the directive after a U+2029 inside the text of an accTitle line of a radar
-chart] [test: a run before the directive after a U+2029 inside the text of an
-accTitle line of a radar chart] [test: a run before two directives that touch
+accTitle line of a radar chart] [test: U+000B before two directives that touch
+and end an accTitle line of a radar chart] [test: U+000C before two directives
+that touch and end an accTitle line of a radar chart] [test: a no-break space
+before two directives that touch and end an accTitle line of a radar chart]
+[test: U+1680 before two directives that touch and end an accTitle line of a
+radar chart] [test: U+2000 before two directives that touch and end an accTitle
+line of a radar chart] [test: U+2001 before two directives that touch and end an
+accTitle line of a radar chart] [test: U+2002 before two directives that touch
+and end an accTitle line of a radar chart] [test: U+2003 before two directives
+that touch and end an accTitle line of a radar chart] [test: U+2004 before two
+directives that touch and end an accTitle line of a radar chart] [test: U+2005
+before two directives that touch and end an accTitle line of a radar chart]
+[test: U+2006 before two directives that touch and end an accTitle line of a
+radar chart] [test: U+2007 before two directives that touch and end an accTitle
+line of a radar chart] [test: U+2008 before two directives that touch and end an
+accTitle line of a radar chart] [test: U+2009 before two directives that touch
+and end an accTitle line of a radar chart] [test: U+200A before two directives
+that touch and end an accTitle line of a radar chart] [test: U+202F before two
+directives that touch and end an accTitle line of a radar chart] [test: U+205F
+before two directives that touch and end an accTitle line of a radar chart]
+[test: U+3000 before two directives that touch and end an accTitle line of a
+radar chart] [test: U+FEFF before two directives that touch and end an accTitle
+line of a radar chart] [test: U+2028 before two directives that touch and end an
+accTitle line of a radar chart] [test: U+2029 before two directives that touch
+and end an accTitle line of a radar chart] [test: U+000B before the first of two
+directives that a space separates, in an accTitle line of a radar chart] [test:
+U+000B before the first of two directives that spaces separate, in an accTitle
+line of a radar chart] [test: U+000C before the first of two directives that a
+space separates, in an accTitle line of a radar chart] [test: U+000C before the
+first of two directives that spaces separate, in an accTitle line of a radar
+chart] [test: a no-break space before the first of two directives that a space
+separates, in an accTitle line of a radar chart] [test: a no-break space before
+the first of two directives that spaces separate, in an accTitle line of a radar
+chart] [test: U+1680 before the first of two directives that a space separates,
+in an accTitle line of a radar chart] [test: U+1680 before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+2000 before the first of two directives that a space separates, in an accTitle
+line of a radar chart] [test: U+2000 before the first of two directives that
+spaces separate, in an accTitle line of a radar chart] [test: U+2001 before the
+first of two directives that a space separates, in an accTitle line of a radar
+chart] [test: U+2001 before the first of two directives that spaces separate, in
+an accTitle line of a radar chart] [test: U+2002 before the first of two
+directives that a space separates, in an accTitle line of a radar chart] [test:
+U+2002 before the first of two directives that spaces separate, in an accTitle
+line of a radar chart] [test: U+2003 before the first of two directives that a
+space separates, in an accTitle line of a radar chart] [test: U+2003 before the
+first of two directives that spaces separate, in an accTitle line of a radar
+chart] [test: U+2004 before the first of two directives that a space separates,
+in an accTitle line of a radar chart] [test: U+2004 before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+2005 before the first of two directives that a space separates, in an accTitle
+line of a radar chart] [test: U+2005 before the first of two directives that
+spaces separate, in an accTitle line of a radar chart] [test: U+2006 before the
+first of two directives that a space separates, in an accTitle line of a radar
+chart] [test: U+2006 before the first of two directives that spaces separate, in
+an accTitle line of a radar chart] [test: U+2007 before the first of two
+directives that a space separates, in an accTitle line of a radar chart] [test:
+U+2007 before the first of two directives that spaces separate, in an accTitle
+line of a radar chart] [test: U+2008 before the first of two directives that a
+space separates, in an accTitle line of a radar chart] [test: U+2008 before the
+first of two directives that spaces separate, in an accTitle line of a radar
+chart] [test: U+2009 before the first of two directives that a space separates,
+in an accTitle line of a radar chart] [test: U+2009 before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+200A before the first of two directives that a space separates, in an accTitle
+line of a radar chart] [test: U+200A before the first of two directives that
+spaces separate, in an accTitle line of a radar chart] [test: U+202F before the
+first of two directives that a space separates, in an accTitle line of a radar
+chart] [test: U+202F before the first of two directives that spaces separate, in
+an accTitle line of a radar chart] [test: U+205F before the first of two
+directives that a space separates, in an accTitle line of a radar chart] [test:
+U+205F before the first of two directives that spaces separate, in an accTitle
+line of a radar chart] [test: U+3000 before the first of two directives that a
+space separates, in an accTitle line of a radar chart] [test: U+3000 before the
+first of two directives that spaces separate, in an accTitle line of a radar
+chart] [test: U+FEFF before the first of two directives that a space separates,
+in an accTitle line of a radar chart] [test: U+FEFF before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+2028 before the first of two directives that a space separates, in an accTitle
+line of a radar chart] [test: U+2028 before the first of two directives that
+spaces separate, in an accTitle line of a radar chart] [test: U+2029 before the
+first of two directives that a space separates, in an accTitle line of a radar
+chart] [test: U+2029 before the first of two directives that spaces separate, in
+an accTitle line of a radar chart] [test: U+000B between two directives that end
+an accTitle line of a radar chart] [test: U+000B between two directives, spaces
+after the last, in an accDescr line of a radar chart] [test: U+000C between two
+directives that end an accTitle line of a radar chart] [test: U+000C between two
+directives, spaces after the last, in an accDescr line of a radar chart] [test:
+a no-break space between two directives that end an accTitle line of a radar
+chart] [test: a no-break space between two directives, spaces after the last, in
+an accDescr line of a radar chart] [test: U+1680 between two directives that end
+an accTitle line of a radar chart] [test: U+1680 between two directives, spaces
+after the last, in an accDescr line of a radar chart] [test: U+2000 between two
+directives that end an accTitle line of a radar chart] [test: U+2000 between two
+directives, spaces after the last, in an accDescr line of a radar chart] [test:
+U+2001 between two directives that end an accTitle line of a radar chart] [test:
+U+2001 between two directives, spaces after the last, in an accDescr line of a
+radar chart] [test: U+2002 between two directives that end an accTitle line of a
+radar chart] [test: U+2002 between two directives, spaces after the last, in an
+accDescr line of a radar chart] [test: U+2003 between two directives that end an
+accTitle line of a radar chart] [test: U+2003 between two directives, spaces
+after the last, in an accDescr line of a radar chart] [test: U+2004 between two
+directives that end an accTitle line of a radar chart] [test: U+2004 between two
+directives, spaces after the last, in an accDescr line of a radar chart] [test:
+U+2005 between two directives that end an accTitle line of a radar chart] [test:
+U+2005 between two directives, spaces after the last, in an accDescr line of a
+radar chart] [test: U+2006 between two directives that end an accTitle line of a
+radar chart] [test: U+2006 between two directives, spaces after the last, in an
+accDescr line of a radar chart] [test: U+2007 between two directives that end an
+accTitle line of a radar chart] [test: U+2007 between two directives, spaces
+after the last, in an accDescr line of a radar chart] [test: U+2008 between two
+directives that end an accTitle line of a radar chart] [test: U+2008 between two
+directives, spaces after the last, in an accDescr line of a radar chart] [test:
+U+2009 between two directives that end an accTitle line of a radar chart] [test:
+U+2009 between two directives, spaces after the last, in an accDescr line of a
+radar chart] [test: U+200A between two directives that end an accTitle line of a
+radar chart] [test: U+200A between two directives, spaces after the last, in an
+accDescr line of a radar chart] [test: U+202F between two directives that end an
+accTitle line of a radar chart] [test: U+202F between two directives, spaces
+after the last, in an accDescr line of a radar chart] [test: U+205F between two
+directives that end an accTitle line of a radar chart] [test: U+205F between two
+directives, spaces after the last, in an accDescr line of a radar chart] [test:
+U+3000 between two directives that end an accTitle line of a radar chart] [test:
+U+3000 between two directives, spaces after the last, in an accDescr line of a
+radar chart] [test: U+FEFF between two directives that end an accTitle line of a
+radar chart] [test: U+FEFF between two directives, spaces after the last, in an
+accDescr line of a radar chart] [test: U+2028 between two directives that end an
+accTitle line of a radar chart] [test: U+2028 between two directives, spaces
+after the last, in an accDescr line of a radar chart] [test: U+2029 between two
+directives that end an accTitle line of a radar chart] [test: U+2029 between two
+directives, spaces after the last, in an accDescr line of a radar chart] [test:
+a no-break space between two directives, a comment touching the last, in an
+accTitle line of a radar chart] [test: a no-break space between two directives,
+a space and a comment after the last, in an accTitle line of a radar chart]
+[test: a no-break space between two directives, spaces and a comment after the
+last, in an accTitle line of a radar chart] [test: U+2003 between two
+directives, a comment touching the last, in an accTitle line of a radar chart]
+[test: U+2003 between two directives, a space and a comment after the last, in
+an accTitle line of a radar chart] [test: U+2003 between two directives, spaces
+and a comment after the last, in an accTitle line of a radar chart] [test: a run
+before the directive after a U+2028 inside the text of an accTitle line of a
+radar chart] [test: spaces after the directive after a U+2028 inside the text of
+an accTitle line of a radar chart] [test: U+000B before a directive that a
+comment touches in an accTitle line of a radar chart] [test: U+000C before a
+directive that a comment touches in an accTitle line of a radar chart] [test: a
+no-break space before a directive that a comment touches in an accTitle line of
+a radar chart] [test: U+1680 before a directive that a comment touches in an
+accTitle line of a radar chart] [test: U+2000 before a directive that a comment
+touches in an accTitle line of a radar chart] [test: U+2001 before a directive
+that a comment touches in an accTitle line of a radar chart] [test: U+2002
+before a directive that a comment touches in an accTitle line of a radar chart]
+[test: U+2003 before a directive that a comment touches in an accTitle line of a
+radar chart] [test: U+2004 before a directive that a comment touches in an
+accTitle line of a radar chart] [test: U+2005 before a directive that a comment
+touches in an accTitle line of a radar chart] [test: U+2006 before a directive
+that a comment touches in an accTitle line of a radar chart] [test: U+2007
+before a directive that a comment touches in an accTitle line of a radar chart]
+[test: U+2008 before a directive that a comment touches in an accTitle line of a
+radar chart] [test: U+2009 before a directive that a comment touches in an
+accTitle line of a radar chart] [test: U+200A before a directive that a comment
+touches in an accTitle line of a radar chart] [test: U+202F before a directive
+that a comment touches in an accTitle line of a radar chart] [test: U+205F
+before a directive that a comment touches in an accTitle line of a radar chart]
+[test: U+3000 before a directive that a comment touches in an accTitle line of a
+radar chart] [test: U+FEFF before a directive that a comment touches in an
+accTitle line of a radar chart] [test: a no-break space and spaces before a
+directive that a comment touches in an accTitle line of a radar chart] [test: a
+no-break space and a tab before the directive that ends an accTitle line of a
+radar chart] [test: U+000B and spaces before the first of two directives that
+spaces separate, in an accTitle line of a radar chart] [test: U+000C and spaces
+before the first of two directives that spaces separate, in an accTitle line of
+a radar chart] [test: a no-break space and spaces before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+1680 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a radar chart] [test: U+2000 and spaces before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+2001 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a radar chart] [test: U+2002 and spaces before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+2003 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a radar chart] [test: U+2004 and spaces before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+2005 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a radar chart] [test: U+2006 and spaces before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+2007 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a radar chart] [test: U+2008 and spaces before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+2009 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a radar chart] [test: U+200A and spaces before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+202F and spaces before the first of two directives that spaces separate, in an
+accTitle line of a radar chart] [test: U+205F and spaces before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test:
+U+3000 and spaces before the first of two directives that spaces separate, in an
+accTitle line of a radar chart] [test: U+FEFF and spaces before the first of two
+directives that spaces separate, in an accTitle line of a radar chart] [test: a
+no-break space and a tab before the first of two directives that a space
+separates, in an accTitle line of a radar chart] [test: a no-break space before
+the first of two directives that a tab separates, in an accTitle line of a radar
+chart] [test: U+2003 and a tab before the first of two directives that a space
+separates, in an accTitle line of a radar chart] [test: U+2003 before the first
+of two directives that a tab separates, in an accTitle line of a radar chart]
+[test: U+2028 before the first of two directives that a tab separates, in an
+accTitle line of a radar chart] [test: U+2029 before the first of two directives
+that a tab separates, in an accTitle line of a radar chart] [test: a U+2028
+inside the directive that ends an accTitle line, spaces before it, of a radar
+chart] [test: a U+2028 inside the directive that ends an accTitle line, spaces
+after it, of a radar chart] [test: a U+2029 inside the directive that ends an
+accTitle line, spaces before it, of a radar chart] [test: a U+2029 inside the
+directive that ends an accTitle line, spaces after it, of a radar chart] [test:
+a line break inside the directive that ends an accTitle line, spaces before it,
+of a radar chart] [test: a line break inside the directive that ends an accTitle
+line, spaces after it, of a radar chart] [test: a U+2028 inside the directive
+that ends an accDescr line, spaces before it, of a radar chart] [test: a U+2028
+inside the directive that ends an accDescr line, spaces after it, of a radar
+chart] [test: a U+2029 inside the directive that ends an accDescr line, spaces
+before it, of a radar chart] [test: a U+2029 inside the directive that ends an
+accDescr line, spaces after it, of a radar chart] [test: a line break inside the
+directive that ends an accDescr line, spaces before it, of a radar chart] [test:
+a line break inside the directive that ends an accDescr line, spaces after it,
+of a radar chart] [test: U+000B between the colon and the directive of an
+accTitle line of directives only of a radar chart] [test: U+000C between the
+colon and the directive of an accTitle line of directives only of a radar chart]
+[test: a no-break space between the colon and the directive of an accTitle line
+of directives only of a radar chart] [test: U+1680 between the colon and the
+directive of an accTitle line of directives only of a radar chart] [test: U+2000
+between the colon and the directive of an accTitle line of directives only of a
+radar chart] [test: U+2001 between the colon and the directive of an accTitle
+line of directives only of a radar chart] [test: U+2002 between the colon and
+the directive of an accTitle line of directives only of a radar chart] [test:
+U+2003 between the colon and the directive of an accTitle line of directives
+only of a radar chart] [test: U+2004 between the colon and the directive of an
+accTitle line of directives only of a radar chart] [test: U+2005 between the
+colon and the directive of an accTitle line of directives only of a radar chart]
+[test: U+2006 between the colon and the directive of an accTitle line of
+directives only of a radar chart] [test: U+2007 between the colon and the
+directive of an accTitle line of directives only of a radar chart] [test: U+2008
+between the colon and the directive of an accTitle line of directives only of a
+radar chart] [test: U+2009 between the colon and the directive of an accTitle
+line of directives only of a radar chart] [test: U+200A between the colon and
+the directive of an accTitle line of directives only of a radar chart] [test:
+U+202F between the colon and the directive of an accTitle line of directives
+only of a radar chart] [test: U+205F between the colon and the directive of an
+accTitle line of directives only of a radar chart] [test: U+3000 between the
+colon and the directive of an accTitle line of directives only of a radar chart]
+[test: U+FEFF between the colon and the directive of an accTitle line of
+directives only of a radar chart] [test: a directive that touches the keyword of
+a title of directives only of a radar chart] [test: the gap before the colon of
+an accDescr line of directives only of a radar chart] [test: spaces after the
+directive of an accDescr line of directives only of a radar chart] [test:
+released output that the document does not state: U+000B between a semicolon
+that the line rule ignores and a second semicolon, a directive after them, in an
+accDescr line of a radar chart] [test: released output that the document does
+not state: U+000C between a semicolon that the line rule ignores and a second
+semicolon, a directive after them, in an accDescr line of a radar chart] [test:
+released output that the document does not state: a no-break space between a
+semicolon that the line rule ignores and a second semicolon, a directive after
+them, in an accDescr line of a radar chart] [test: released output that the
+document does not state: U+1680 between a semicolon that the line rule ignores
+and a second semicolon, a directive after them, in an accDescr line of a radar
+chart] [test: released output that the document does not state: U+2000 between a
+semicolon that the line rule ignores and a second semicolon, a directive after
+them, in an accDescr line of a radar chart] [test: released output that the
+document does not state: U+2001 between a semicolon that the line rule ignores
+and a second semicolon, a directive after them, in an accDescr line of a radar
+chart] [test: released output that the document does not state: U+2002 between a
+semicolon that the line rule ignores and a second semicolon, a directive after
+them, in an accDescr line of a radar chart] [test: released output that the
+document does not state: U+2003 between a semicolon that the line rule ignores
+and a second semicolon, a directive after them, in an accDescr line of a radar
+chart] [test: released output that the document does not state: U+2004 between a
+semicolon that the line rule ignores and a second semicolon, a directive after
+them, in an accDescr line of a radar chart] [test: released output that the
+document does not state: U+2005 between a semicolon that the line rule ignores
+and a second semicolon, a directive after them, in an accDescr line of a radar
+chart] [test: released output that the document does not state: U+2006 between a
+semicolon that the line rule ignores and a second semicolon, a directive after
+them, in an accDescr line of a radar chart] [test: released output that the
+document does not state: U+2007 between a semicolon that the line rule ignores
+and a second semicolon, a directive after them, in an accDescr line of a radar
+chart] [test: released output that the document does not state: U+2008 between a
+semicolon that the line rule ignores and a second semicolon, a directive after
+them, in an accDescr line of a radar chart] [test: released output that the
+document does not state: U+2009 between a semicolon that the line rule ignores
+and a second semicolon, a directive after them, in an accDescr line of a radar
+chart] [test: released output that the document does not state: U+200A between a
+semicolon that the line rule ignores and a second semicolon, a directive after
+them, in an accDescr line of a radar chart] [test: released output that the
+document does not state: U+202F between a semicolon that the line rule ignores
+and a second semicolon, a directive after them, in an accDescr line of a radar
+chart] [test: released output that the document does not state: U+205F between a
+semicolon that the line rule ignores and a second semicolon, a directive after
+them, in an accDescr line of a radar chart] [test: released output that the
+document does not state: U+3000 between a semicolon that the line rule ignores
+and a second semicolon, a directive after them, in an accDescr line of a radar
+chart] [test: released output that the document does not state: U+FEFF between a
+semicolon that the line rule ignores and a second semicolon, a directive after
+them, in an accDescr line of a radar chart] [test: spaces between two directives
 after a U+2028 inside the text of an accTitle line of a radar chart] [test:
-spaces between two directives after a U+2028 inside the text of an accDescr line
-of a radar chart] [test: spaces after the directive after a U+2029 inside the
-text of an accDescr line of a radar chart] [test: a run before the directive
-after a U+2029 inside the text of an accDescr line of a radar chart] [test: a
-run before two directives that touch after a U+2028 inside the text of an
-accDescr line of a radar chart] [test: a wide space before two directives that
-spaces separate, in an accDescr line of a radar chart] [test: a wide space
+spaces after the directive after a U+2029 inside the text of an accTitle line of
+a radar chart] [test: a run before the directive after a U+2029 inside the text
+of an accTitle line of a radar chart] [test: a run before two directives that
+touch after a U+2028 inside the text of an accTitle line of a radar chart]
+[test: spaces between two directives after a U+2028 inside the text of an
+accDescr line of a radar chart] [test: spaces after the directive after a U+2029
+inside the text of an accDescr line of a radar chart] [test: a run before the
+directive after a U+2029 inside the text of an accDescr line of a radar chart]
+[test: a run before two directives that touch after a U+2028 inside the text of
+an accDescr line of a radar chart] [test: a wide space before two directives
+that spaces separate, in an accDescr line of a radar chart] [test: a wide space
 before two directives that touch and a comment that touches the last, in an
 accTitle line of a radar chart] [test: a wide space before two directives that
 touch and a comment that touches the last, in an accDescr line of a radar chart]
@@ -3945,9 +3941,15 @@ multi-line-statements/protected-semicolon-written-indentation]
 
 Where the line rule applies (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), a title or an
-accessibility line that holds one `;`, which ends it (spaces and tabs may follow
-it), and no directive, comment, U+2028, or U+2029 is printed under the ordinary
-rules (`title a   b   style:#x;` is printed `title a b style:#x;`).
+accessibility line that holds one `;`, which ends it, and no U+2028 or U+2029 is
+printed under the ordinary rules, whether spaces and tabs, a directive, or a
+comment follow the `;` (`title a   b   style:#x;` is printed
+`title a b style:#x;`). In `title a   b   style:#x;  %% c`, the gap before the
+comment is printed as one space, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment after something on its line, as Prettier prints
+`x = 1;   // c` as `x = 1; // c`: the line is printed
+`title a b style:#x; %% c`.
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before
 it, of a radar chart] [test: a run inside the stretch of the line rule, nothing
@@ -3960,7 +3962,18 @@ title, nothing after the `;` that the line rule ignores, of a radar chart]
 `;` that the line rule ignores, of a radar chart] [test: a tab after the `;`
 that the line rule ignores in a title, runs before it, of a radar chart] [test:
 a classDef trigger with nothing after the `;` in a title, runs before it, of a
-radar chart]
+radar chart] [test: a comment after the `;` that the line rule ignores in a
+title, of a radar chart] [test: spaces before and after a semicolon that the
+line rule ignores, a comment after them, in a title of a radar chart] [test: a
+title of two words, a semicolon that the line rule ignores, spaces and a
+directive after it, spaces at the end of the line, of a radar chart] [test:
+spaces before a semicolon that the line rule ignores, a directive touching it,
+in a title of a radar chart] [test: spaces before and after a semicolon that the
+line rule ignores, a directive and spaces after them, in a title of a radar
+chart] [test: spaces before and after a semicolon that the line rule ignores, a
+directive and spaces after them, in an accTitle line of a radar chart] [test:
+spaces before and after a semicolon that the line rule ignores, a directive and
+spaces after them, in an accDescr line of a radar chart]
 
 Protected header/first-statement groups remain together. Preserve style/classDef
 selection, both removal passes, case/colon/hash nontriggers, Unicode segment

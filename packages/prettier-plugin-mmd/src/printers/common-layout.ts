@@ -47,14 +47,22 @@ import type {
 } from "@mmd-toolkit/ast"
 import { diagramTypesWithJisonAccessibilityLines } from "./acc-value-join.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { collectAtoms, expectToken, layoutDescriptionBlock } from "./layout.ts"
+import {
+  collectAtoms,
+  expectToken,
+  layoutDescriptionBlock,
+  replaceInAtoms,
+} from "./layout.ts"
 import {
   accessibilityRules,
   endsWithDirectives,
   trimTextAfterKeyword,
   trimmedTextEnd,
 } from "./statement-rules.ts"
-import { collapsedRunsAtom } from "./text-runs.ts"
+import {
+  blanksBeforeIgnoredSemicolonEdits,
+  collapsedRunsAtom,
+} from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
@@ -276,7 +284,7 @@ export function layoutCommonLine(
     hasTrivia &&
     !valueReachesComment &&
     (statement.textAfter?.length ?? 0) === 0 &&
-    endsWithDirectives(source, value.range)
+    endsWithDirectives(source, value.range, isSpaceOrTab, "ends", true)
   let valueStart = value?.range[0] ?? delimiter.range[1]
   let valueEnd = value?.range[1] ?? valueStart
   const valueTextEnd = trimmedTextEnd(
@@ -327,17 +335,7 @@ export function layoutCommonLine(
   // RawText token includes padding and must not be collected a second time.
   const atoms: Atom[] = [
     ...collectAtoms(source, start, delimiter.range[1], [], []),
-    ...(printedValue === null
-      ? []
-      : [
-          // The runs inside the text are drawn as one space (docs/
-          // compatibility.md, Runs of whitespace in a text that are drawn
-          // the same), except in an `accTitle`, which the browser shows as
-          // a tooltip.
-          isAccTitle(statement)
-            ? { start: valueStart, end: valueEnd }
-            : collapsedRunsAtom(source, { start: valueStart, end: valueEnd }),
-        ]),
+    ...(printedValue === null ? [] : [{ start: valueStart, end: valueEnd }]),
     ...(statement.textAfter ?? []).map((item) => ({
       start: item.range[0],
       end: item.range[1],
@@ -356,6 +354,25 @@ export function layoutCommonLine(
       statement.type.includes("AccTitle") ? "kept" : "collapsed",
       isInlineWhitespace,
     )
+  }
+  // The runs inside the text are drawn as one space (docs/compatibility.md,
+  // Runs of whitespace in a text that are drawn the same), except in an
+  // `accTitle`, which the browser shows as a tooltip, and whose text still ends
+  // before the blanks that stand before an ignored `;` (see `findTextEnd`). The
+  // edits of the end of the line come first, so that the atom keeps them (see
+  // `replaceInAtoms`).
+  const valueIndex = atoms.findIndex(
+    (atom) => atom.start === valueStart && atom.end === valueEnd,
+  )
+  if (printedValue !== null && valueIndex !== -1) {
+    if (!isAccTitle(statement))
+      atoms[valueIndex] = collapsedRunsAtom(source, atoms[valueIndex])
+    else
+      replaceInAtoms(
+        source,
+        atoms,
+        blanksBeforeIgnoredSemicolonEdits(source, valueStart, valueEnd),
+      )
   }
   // An ignored `;` at the trimmed end stays against the text, as when its
   // trailing blanks lie outside the value (docs/pie.md, Accessibility lines).

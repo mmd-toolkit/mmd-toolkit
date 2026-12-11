@@ -1417,6 +1417,11 @@ U+2028、U+2029 を含んでも、末尾は同じに印字します。
 最後のディレクティブの前の隙間だけを空白 1 つにします。
 `accTitle: A;b  %%{x}%%  %%{z}%%  ` は `accTitle: A;b  %%{x}%% %%{z}%%`
 と印字します。
+行の規則が無視して、テキストを終わらせる `;` の後ろでは、
+ディレクティブの前と間の隙間を、書かれたままにせず、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに印字します。
+`accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` は
+`accTitle: a style:#x; %%{x}%% %%{z}%%` と印字します。
 テキストの前のディレクティブが変えるのは、1 つだけです。
 `accDescr:` のテキストの連なりは、空白 1 つにして印字しますが、
 ディレクティブが前にあると書かれたままにします。
@@ -1439,6 +1444,7 @@ U+2028、U+2029 を含んでも、末尾は同じに印字します。
 [fixture: direction-and-accessibility/accdescr-directive-after-semicolon-run-text-end-blanks-dropped]
 [fixture: direction-and-accessibility/acctitle-directive-after-inner-directive-text-end-blanks-dropped]
 [fixture: direction-and-accessibility/acctitle-directives-after-semicolon-text-last-gap-printed]
+[fixture: statements-and-semicolons/acc-title-ignored-semicolon-then-two-directives]
 [fixture: direction-and-accessibility/acctitle-directive-before-text-directive-lines-end-blanks-dropped]
 [test: usecase accTitle: U+2028 in the text before the last directive]
 [test: usecase accDescr: U+2029 in the text before the last directive]

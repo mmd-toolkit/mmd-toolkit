@@ -11863,7 +11863,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of a title of an architecture diagram, spaces after it",
     "title T;  %%{x}%%  ",
-    "title T;  %%{x}%%  ",
+    "title T; %%{x}%%",
   ],
   [
     "a semicolon and spaces before the directive that ends a title of an architecture diagram",
@@ -11878,12 +11878,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of a title of an architecture diagram, a tab after it",
     "title T;  %%{x}%%\t",
-    "title T;  %%{x}%%\t",
+    "title T; %%{x}%%",
   ],
   [
     "a semicolon and a no-break space before the directive of a title of an architecture diagram, spaces after it",
     "title T;\u00a0%%{x}%%  ",
-    "title T;\u00a0%%{x}%%  ",
+    "title T; %%{x}%%",
   ],
   [
     "a semicolon and a no-break space before the directive that ends a title of an architecture diagram",
@@ -11948,7 +11948,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accTitle line of an architecture diagram, spaces after it",
     "accTitle: T;  %%{x}%%  ",
-    "accTitle: T;  %%{x}%%  ",
+    "accTitle: T; %%{x}%%",
   ],
   [
     "a semicolon and spaces before the directive that ends an accTitle line of an architecture diagram",
@@ -12013,7 +12013,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accDescr line of an architecture diagram, spaces after it",
     "accDescr: T;  %%{x}%%  ",
-    "accDescr: T;  %%{x}%%  ",
+    "accDescr: T; %%{x}%%",
   ],
   [
     "a semicolon and spaces before the directive that ends an accDescr line of an architecture diagram",
@@ -12561,14 +12561,49 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title style:#red; %%{x}%%",
   ],
   [
-    "released output that the document does not state: a semicolon that the line rule ignores before the directive of a title of an architecture diagram, spaces after it",
+    "a semicolon that the line rule ignores before the directive of a title of an architecture diagram, spaces after it",
     "title style:#red;  %%{x}%%  ",
-    "title style:#red;  %%{x}%%  ",
+    "title style:#red; %%{x}%%",
+  ],
+  [
+    "a title of two words, a semicolon, spaces and a directive after it, spaces at the end of the line, of an architecture diagram",
+    "title T  U;  %%{x}%%  ",
+    "title T U; %%{x}%%",
+  ],
+  [
+    "a title of two words, a semicolon that the line rule ignores, spaces and a directive after it, spaces at the end of the line, of an architecture diagram",
+    "title a   b style:#red;  %%{x}%%  ",
+    "title a b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before a semicolon that the line rule ignores, a directive touching it, in a title of an architecture diagram",
+    "title a   b style:#red  ;%%{x}%%",
+    "title a b style:#red;%%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in a title of an architecture diagram",
+    "title a   b style:#red  ;  %%{x}%%  ",
+    "title a b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a comment after them, in a title of an architecture diagram",
+    "title a   b style:#red  ;  %% c",
+    "title a b style:#red; %% c",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of an architecture diagram",
+    "accTitle: a   b style:#red  ;  %%{x}%%  ",
+    "accTitle: a   b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of an architecture diagram",
+    "accDescr: a   b style:#red  ;  %%{x}%%  ",
+    "accDescr: a b style:#red; %%{x}%%",
   ],
   [
     "a semicolon before the directive of a title of an architecture diagram, a space and a comment after it",
     "title T;  %%{x}%%  %% c",
-    "title T;  %%{x}%%  %% c",
+    "title T; %%{x}%% %% c",
   ],
   [
     "a semicolon and spaces before a directive that a comment touches in a title of an architecture diagram",
@@ -12593,7 +12628,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accTitle line of an architecture diagram, a space and a comment after it",
     "accTitle: T;  %%{x}%%  %% c",
-    "accTitle: T;  %%{x}%%  %% c",
+    "accTitle: T; %%{x}%% %% c",
   ],
   [
     "a semicolon and spaces before a directive that a comment touches in an accTitle line of an architecture diagram",
@@ -12618,7 +12653,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accDescr line of an architecture diagram, a space and a comment after it",
     "accDescr: T;  %%{x}%%  %% c",
-    "accDescr: T;  %%{x}%%  %% c",
+    "accDescr: T; %%{x}%% %% c",
   ],
   [
     "a semicolon and spaces before a directive that a comment touches in an accDescr line of an architecture diagram",
@@ -12658,7 +12693,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with a semicolon before the directive, spaces after it of an architecture diagram",
     "accTitle : T;  %%{x}%%  ",
-    "accTitle: T;  %%{x}%%  ",
+    "accTitle: T; %%{x}%%",
   ],
   [
     "the gap before the colon of an accTitle line with a semicolon and spaces before the directive that ends it of an architecture diagram",
@@ -12691,9 +12726,9 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "accTitle: T  %%{x}%% \t\u2029",
   ],
   [
-    "released output that the document does not state: a semicolon that the line rule ignores before the directive of an accTitle line of an architecture diagram, spaces after it",
+    "a semicolon that the line rule ignores before the directive of an accTitle line of an architecture diagram, spaces after it",
     "accTitle: style:#red;  %%{x}%%  ",
-    "accTitle: style:#red;  %%{x}%%  ",
+    "accTitle: style:#red; %%{x}%%",
   ],
   [
     "U+3000 before a directive that a space and a comment follow in an accDescr line of an architecture diagram",
@@ -12713,7 +12748,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with a semicolon before the directive, spaces after it of an architecture diagram",
     "accDescr : T;  %%{x}%%  ",
-    "accDescr: T;  %%{x}%%  ",
+    "accDescr: T; %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line with a semicolon and spaces before the directive that ends it of an architecture diagram",
@@ -12746,9 +12781,9 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "accDescr: T  %%{x}%% \t\u2029",
   ],
   [
-    "released output that the document does not state: a semicolon that the line rule ignores before the directive of an accDescr line of an architecture diagram, spaces after it",
+    "a semicolon that the line rule ignores before the directive of an accDescr line of an architecture diagram, spaces after it",
     "accDescr: style:#red;  %%{x}%%  ",
-    "accDescr: style:#red;  %%{x}%%  ",
+    "accDescr: style:#red; %%{x}%%",
   ],
   [
     "the gap before the colon of an accTitle line that holds only `a;` of an architecture diagram",
@@ -12848,22 +12883,22 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon in the text, two directives with spaces between them, a title, of an architecture diagram",
     "title T;  %%{x}%%  %%{y}%%",
-    "title T;  %%{x}%%  %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives with a space between them, a title, of an architecture diagram",
     "title T;  %%{x}%% %%{y}%%",
-    "title T;  %%{x}%% %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon and a space before two directives with spaces between them, a title, of an architecture diagram",
     "title T; %%{x}%%  %%{y}%%",
-    "title T; %%{x}%%  %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives with a tab between them, a title, of an architecture diagram",
     "title T; %%{x}%%\t%%{y}%%",
-    "title T; %%{x}%%\t%%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives that touch, spaces before them, a title, of an architecture diagram",
@@ -13026,9 +13061,9 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title style:#red; %%{x}%%%% c",
   ],
   [
-    "released output that the document does not state: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of an architecture diagram",
+    "spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of an architecture diagram",
     "title style:#red;  %%{x}%%  %%{y}%%",
-    "title style:#red;  %%{x}%%  %%{y}%%",
+    "title style:#red; %%{x}%% %%{y}%%",
   ],
   [
     "released output that the document does not state: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram",
@@ -13718,7 +13753,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon in the text, two directives with spaces between them, an accTitle line, of an architecture diagram",
     "accTitle: T;  %%{x}%%  %%{y}%%",
-    "accTitle: T;  %%{x}%%  %%{y}%%",
+    "accTitle: T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives that touch, spaces before them, an accTitle line, of an architecture diagram",
@@ -16418,7 +16453,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces before the directive, one space after the last directive, in a title of an architecture diagram",
     "title T;  %%{x}%% ",
-    "title T;  %%{x}%% ",
+    "title T; %%{x}%%",
   ],
   [
     "a `;` in the text, spaces before the directive, U+2028 after the last directive, in a title of an architecture diagram",
@@ -16448,17 +16483,17 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, in an accDescr line of an architecture diagram",
     "accDescr: T;  %%{x}%%  %%{y}%%",
-    "accDescr: T;  %%{x}%%  %%{y}%%",
+    "accDescr: T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a tab before the first directive, in a title of an architecture diagram",
     "title T;\t%%{x}%%  %%{y}%%",
-    "title T;\t%%{x}%%  %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a no-break space before the first directive, in a title of an architecture diagram",
     "title T;\u00a0%%{x}%%  %%{y}%%",
-    "title T;\u00a0%%{x}%%  %%{y}%%",
+    "title T;\u00a0%%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2028 before the first directive, in a title of an architecture diagram",
@@ -16473,7 +16508,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, a tab between the two directives, in a title of an architecture diagram",
     "title T;  %%{x}%%\t%%{y}%%",
-    "title T;  %%{x}%%\t%%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2028 between the two directives, in a title of an architecture diagram",
@@ -16493,7 +16528,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the last directive holds a line break inside, in a title of an architecture diagram",
     "title T;  %%{x}%%  %%{x\ny}%%",
-    "title T;  %%{x}%%  %%{x\ny}%%",
+    "title T; %%{x}%% %%{x\ny}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, the first directive holds a `;` inside, in a title of an architecture diagram",
@@ -16503,7 +16538,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the last directive holds a `;` inside, in a title of an architecture diagram",
     "title T;  %%{x}%%  %%{x;y}%%",
-    "title T;  %%{x}%%  %%{x;y}%%",
+    "title T; %%{x}%% %%{x;y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, the first directive holds a U+2028 inside, in a title of an architecture diagram",
@@ -16513,12 +16548,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the last directive holds a U+2028 inside, in a title of an architecture diagram",
     "title T;  %%{x}%%  %%{x\u2028y}%%",
-    "title T;  %%{x}%%  %%{x\u2028y}%%",
+    "title T; %%{x}%% %%{x\u2028y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a comment touching the last directive, in a title of an architecture diagram",
     "title T;  %%{x}%%  %%{y}%%%% c",
-    "title T;  %%{x}%%  %%{y}%%%% c",
+    "title T; %%{x}%% %%{y}%%%% c",
   ],
   [
     "a `;` between two directives, spaces around it, in an accTitle line of an architecture diagram",
@@ -16888,7 +16923,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%  %% c",
-    "title %%{x}%%  ;  %%{y}%%  %% c",
+    "title %%{x}%%; %%{y}%% %% c",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, one space after the last directive, in a title of an architecture diagram",
@@ -17028,17 +17063,17 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%% ",
-    "title %%{x}%%  ;  %%{y}%% ",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%  ",
-    "title %%{x}%%  ;  %%{y}%%  ",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%\t",
-    "title %%{x}%%  ;  %%{y}%%\t",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, in a title of directives only of an architecture diagram",
@@ -17073,12 +17108,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%% %% c",
-    "title %%{x}%%  ;  %%{y}%% %% c",
+    "title %%{x}%%; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%\t%% c",
-    "title %%{x}%%  ;  %%{y}%%\t%% c",
+    "title %%{x}%%; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, a comment, in a title of directives only of an architecture diagram",
@@ -17193,7 +17228,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%  %%{z}%%",
-    "title %%{x}%%  ;  %%{y}%%  %%{z}%%",
+    "title %%{x}%%; %%{y}%% %%{z}%%",
   ],
   [
     "a directive, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
@@ -17581,9 +17616,9 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title a style:#x; b;",
   ],
   [
-    "released output that the document does not state: a comment after the `;` that the line rule ignores in a title, of an architecture diagram",
+    "a comment after the `;` that the line rule ignores in a title, of an architecture diagram",
     "title a   b   style:#x;  %% c",
-    "title a   b   style:#x; %% c",
+    "title a b style:#x; %% c",
   ],
   [
     "released output that the document does not state: text after the `;` that the line rule ignores in an accDescr line, runs before and after it, of an architecture diagram",
@@ -18264,17 +18299,17 @@ const architectureDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle T;  %%{x}%%  %%{y}%%\n",
-    "architecture-beta\n  title T;  %%{x}%%  %%{y}%%\n",
+    "architecture-beta\n  title T; %%{x}%% %%{y}%%\n",
   ],
   [
     "a `;` in the text, spaces between two directives, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle: T;  %%{x}%%  %%{y}%%\n",
-    "architecture-beta\n  accTitle: T;  %%{x}%%  %%{y}%%\n",
+    "architecture-beta\n  accTitle: T; %%{x}%% %%{y}%%\n",
   ],
   [
     "a `;` in the text, spaces between two directives, the text ends, in an accDescr line of an architecture diagram",
     "architecture-beta\naccDescr: T;  %%{x}%%  %%{y}%%\n",
-    "architecture-beta\n  accDescr: T;  %%{x}%%  %%{y}%%\n",
+    "architecture-beta\n  accDescr: T; %%{x}%% %%{y}%%\n",
   ],
   [
     "a `;` between two directives, spaces around it, the text ends, in a title of an architecture diagram",
@@ -21030,7 +21065,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of a title of a radar chart, spaces after it",
     "title T;  %%{x}%%  ",
-    "title T;  %%{x}%%  ",
+    "title T; %%{x}%%",
   ],
   [
     "a semicolon and spaces before the directive that ends a title of a radar chart",
@@ -21045,12 +21080,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of a title of a radar chart, a tab after it",
     "title T;  %%{x}%%\t",
-    "title T;  %%{x}%%\t",
+    "title T; %%{x}%%",
   ],
   [
     "a semicolon and a no-break space before the directive of a title of a radar chart, spaces after it",
     "title T;\u00a0%%{x}%%  ",
-    "title T;\u00a0%%{x}%%  ",
+    "title T; %%{x}%%",
   ],
   [
     "a semicolon and a no-break space before the directive that ends a title of a radar chart",
@@ -21115,7 +21150,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accTitle line of a radar chart, spaces after it",
     "accTitle: T;  %%{x}%%  ",
-    "accTitle: T;  %%{x}%%  ",
+    "accTitle: T; %%{x}%%",
   ],
   [
     "a semicolon and spaces before the directive that ends an accTitle line of a radar chart",
@@ -21180,7 +21215,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accDescr line of a radar chart, spaces after it",
     "accDescr: T;  %%{x}%%  ",
-    "accDescr: T;  %%{x}%%  ",
+    "accDescr: T; %%{x}%%",
   ],
   [
     "a semicolon and spaces before the directive that ends an accDescr line of a radar chart",
@@ -21728,14 +21763,49 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title style:#red; %%{x}%%",
   ],
   [
-    "released output that the document does not state: a semicolon that the line rule ignores before the directive of a title of a radar chart, spaces after it",
+    "a semicolon that the line rule ignores before the directive of a title of a radar chart, spaces after it",
     "title style:#red;  %%{x}%%  ",
-    "title style:#red;  %%{x}%%  ",
+    "title style:#red; %%{x}%%",
+  ],
+  [
+    "a title of two words, a semicolon, spaces and a directive after it, spaces at the end of the line, of a radar chart",
+    "title T  U;  %%{x}%%  ",
+    "title T U; %%{x}%%",
+  ],
+  [
+    "a title of two words, a semicolon that the line rule ignores, spaces and a directive after it, spaces at the end of the line, of a radar chart",
+    "title a   b style:#red;  %%{x}%%  ",
+    "title a b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before a semicolon that the line rule ignores, a directive touching it, in a title of a radar chart",
+    "title a   b style:#red  ;%%{x}%%",
+    "title a b style:#red;%%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in a title of a radar chart",
+    "title a   b style:#red  ;  %%{x}%%  ",
+    "title a b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a comment after them, in a title of a radar chart",
+    "title a   b style:#red  ;  %% c",
+    "title a b style:#red; %% c",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of a radar chart",
+    "accTitle: a   b style:#red  ;  %%{x}%%  ",
+    "accTitle: a   b style:#red; %%{x}%%",
+  ],
+  [
+    "spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of a radar chart",
+    "accDescr: a   b style:#red  ;  %%{x}%%  ",
+    "accDescr: a b style:#red; %%{x}%%",
   ],
   [
     "a semicolon before the directive of a title of a radar chart, a space and a comment after it",
     "title T;  %%{x}%%  %% c",
-    "title T;  %%{x}%%  %% c",
+    "title T; %%{x}%% %% c",
   ],
   [
     "a semicolon and spaces before a directive that a comment touches in a title of a radar chart",
@@ -21760,7 +21830,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accTitle line of a radar chart, a space and a comment after it",
     "accTitle: T;  %%{x}%%  %% c",
-    "accTitle: T;  %%{x}%%  %% c",
+    "accTitle: T; %%{x}%% %% c",
   ],
   [
     "a semicolon and spaces before a directive that a comment touches in an accTitle line of a radar chart",
@@ -21785,7 +21855,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon before the directive of an accDescr line of a radar chart, a space and a comment after it",
     "accDescr: T;  %%{x}%%  %% c",
-    "accDescr: T;  %%{x}%%  %% c",
+    "accDescr: T; %%{x}%% %% c",
   ],
   [
     "a semicolon and spaces before a directive that a comment touches in an accDescr line of a radar chart",
@@ -21825,7 +21895,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with a semicolon before the directive, spaces after it of a radar chart",
     "accTitle : T;  %%{x}%%  ",
-    "accTitle: T;  %%{x}%%  ",
+    "accTitle: T; %%{x}%%",
   ],
   [
     "the gap before the colon of an accTitle line with a semicolon and spaces before the directive that ends it of a radar chart",
@@ -21858,9 +21928,9 @@ const radarDirectiveEndExamples: readonly (readonly [
     "accTitle: T  %%{x}%% \t\u2029",
   ],
   [
-    "released output that the document does not state: a semicolon that the line rule ignores before the directive of an accTitle line of a radar chart, spaces after it",
+    "a semicolon that the line rule ignores before the directive of an accTitle line of a radar chart, spaces after it",
     "accTitle: style:#red;  %%{x}%%  ",
-    "accTitle: style:#red;  %%{x}%%  ",
+    "accTitle: style:#red; %%{x}%%",
   ],
   [
     "U+3000 before a directive that a space and a comment follow in an accDescr line of a radar chart",
@@ -21880,7 +21950,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with a semicolon before the directive, spaces after it of a radar chart",
     "accDescr : T;  %%{x}%%  ",
-    "accDescr: T;  %%{x}%%  ",
+    "accDescr: T; %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line with a semicolon and spaces before the directive that ends it of a radar chart",
@@ -21913,9 +21983,9 @@ const radarDirectiveEndExamples: readonly (readonly [
     "accDescr: T  %%{x}%% \t\u2029",
   ],
   [
-    "released output that the document does not state: a semicolon that the line rule ignores before the directive of an accDescr line of a radar chart, spaces after it",
+    "a semicolon that the line rule ignores before the directive of an accDescr line of a radar chart, spaces after it",
     "accDescr: style:#red;  %%{x}%%  ",
-    "accDescr: style:#red;  %%{x}%%  ",
+    "accDescr: style:#red; %%{x}%%",
   ],
   [
     "the gap before the colon of an accTitle line that holds only `a;` of a radar chart",
@@ -22015,22 +22085,22 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon in the text, two directives with spaces between them, a title, of a radar chart",
     "title T;  %%{x}%%  %%{y}%%",
-    "title T;  %%{x}%%  %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives with a space between them, a title, of a radar chart",
     "title T;  %%{x}%% %%{y}%%",
-    "title T;  %%{x}%% %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon and a space before two directives with spaces between them, a title, of a radar chart",
     "title T; %%{x}%%  %%{y}%%",
-    "title T; %%{x}%%  %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives with a tab between them, a title, of a radar chart",
     "title T; %%{x}%%\t%%{y}%%",
-    "title T; %%{x}%%\t%%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives that touch, spaces before them, a title, of a radar chart",
@@ -22193,9 +22263,9 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title style:#red; %%{x}%%%% c",
   ],
   [
-    "released output that the document does not state: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of a radar chart",
+    "spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of a radar chart",
     "title style:#red;  %%{x}%%  %%{y}%%",
-    "title style:#red;  %%{x}%%  %%{y}%%",
+    "title style:#red; %%{x}%% %%{y}%%",
   ],
   [
     "released output that the document does not state: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart",
@@ -22885,7 +22955,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a semicolon in the text, two directives with spaces between them, an accTitle line, of a radar chart",
     "accTitle: T;  %%{x}%%  %%{y}%%",
-    "accTitle: T;  %%{x}%%  %%{y}%%",
+    "accTitle: T; %%{x}%% %%{y}%%",
   ],
   [
     "a semicolon in the text, two directives that touch, spaces before them, an accTitle line, of a radar chart",
@@ -25585,7 +25655,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces before the directive, one space after the last directive, in a title of a radar chart",
     "title T;  %%{x}%% ",
-    "title T;  %%{x}%% ",
+    "title T; %%{x}%%",
   ],
   [
     "a `;` in the text, spaces before the directive, U+2028 after the last directive, in a title of a radar chart",
@@ -25615,17 +25685,17 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, in an accDescr line of a radar chart",
     "accDescr: T;  %%{x}%%  %%{y}%%",
-    "accDescr: T;  %%{x}%%  %%{y}%%",
+    "accDescr: T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a tab before the first directive, in a title of a radar chart",
     "title T;\t%%{x}%%  %%{y}%%",
-    "title T;\t%%{x}%%  %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a no-break space before the first directive, in a title of a radar chart",
     "title T;\u00a0%%{x}%%  %%{y}%%",
-    "title T;\u00a0%%{x}%%  %%{y}%%",
+    "title T;\u00a0%%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2028 before the first directive, in a title of a radar chart",
@@ -25640,7 +25710,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, a tab between the two directives, in a title of a radar chart",
     "title T;  %%{x}%%\t%%{y}%%",
-    "title T;  %%{x}%%\t%%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2028 between the two directives, in a title of a radar chart",
@@ -25660,7 +25730,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the last directive holds a line break inside, in a title of a radar chart",
     "title T;  %%{x}%%  %%{x\ny}%%",
-    "title T;  %%{x}%%  %%{x\ny}%%",
+    "title T; %%{x}%% %%{x\ny}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, the first directive holds a `;` inside, in a title of a radar chart",
@@ -25670,7 +25740,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the last directive holds a `;` inside, in a title of a radar chart",
     "title T;  %%{x}%%  %%{x;y}%%",
-    "title T;  %%{x}%%  %%{x;y}%%",
+    "title T; %%{x}%% %%{x;y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, the first directive holds a U+2028 inside, in a title of a radar chart",
@@ -25680,12 +25750,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the last directive holds a U+2028 inside, in a title of a radar chart",
     "title T;  %%{x}%%  %%{x\u2028y}%%",
-    "title T;  %%{x}%%  %%{x\u2028y}%%",
+    "title T; %%{x}%% %%{x\u2028y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a comment touching the last directive, in a title of a radar chart",
     "title T;  %%{x}%%  %%{y}%%%% c",
-    "title T;  %%{x}%%  %%{y}%%%% c",
+    "title T; %%{x}%% %%{y}%%%% c",
   ],
   [
     "a `;` between two directives, spaces around it, in an accTitle line of a radar chart",
@@ -26055,7 +26125,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of a radar chart",
     "title %%{x}%%  ;  %%{y}%%  %% c",
-    "title %%{x}%%  ;  %%{y}%%  %% c",
+    "title %%{x}%%; %%{y}%% %% c",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, one space after the last directive, in a title of a radar chart",
@@ -26195,17 +26265,17 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%% ",
-    "title %%{x}%%  ;  %%{y}%% ",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%  ",
-    "title %%{x}%%  ;  %%{y}%%  ",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%\t",
-    "title %%{x}%%  ;  %%{y}%%\t",
+    "title %%{x}%%; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, in a title of directives only of a radar chart",
@@ -26240,12 +26310,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%% %% c",
-    "title %%{x}%%  ;  %%{y}%% %% c",
+    "title %%{x}%%; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%\t%% c",
-    "title %%{x}%%  ;  %%{y}%%\t%% c",
+    "title %%{x}%%; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, a comment, in a title of directives only of a radar chart",
@@ -26360,7 +26430,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%  %%{z}%%",
-    "title %%{x}%%  ;  %%{y}%%  %%{z}%%",
+    "title %%{x}%%; %%{y}%% %%{z}%%",
   ],
   [
     "a directive, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
@@ -26748,9 +26818,9 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title a style:#x; b;",
   ],
   [
-    "released output that the document does not state: a comment after the `;` that the line rule ignores in a title, of a radar chart",
+    "a comment after the `;` that the line rule ignores in a title, of a radar chart",
     "title a   b   style:#x;  %% c",
-    "title a   b   style:#x; %% c",
+    "title a b style:#x; %% c",
   ],
   [
     "released output that the document does not state: text after the `;` that the line rule ignores in an accDescr line, runs before and after it, of a radar chart",
@@ -27404,17 +27474,17 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, the text ends, in a title of a radar chart",
     "radar-beta\ntitle T;  %%{x}%%  %%{y}%%\n",
-    "radar-beta\n  title T;  %%{x}%%  %%{y}%%\n",
+    "radar-beta\n  title T; %%{x}%% %%{y}%%\n",
   ],
   [
     "a `;` in the text, spaces between two directives, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T;  %%{x}%%  %%{y}%%\n",
-    "radar-beta\n  accTitle: T;  %%{x}%%  %%{y}%%\n",
+    "radar-beta\n  accTitle: T; %%{x}%% %%{y}%%\n",
   ],
   [
     "a `;` in the text, spaces between two directives, the text ends, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T;  %%{x}%%  %%{y}%%\n",
-    "radar-beta\n  accDescr: T;  %%{x}%%  %%{y}%%\n",
+    "radar-beta\n  accDescr: T; %%{x}%% %%{y}%%\n",
   ],
   [
     "a `;` between two directives, spaces around it, the text ends, in a title of a radar chart",

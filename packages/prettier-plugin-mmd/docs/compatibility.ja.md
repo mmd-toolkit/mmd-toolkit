@@ -8765,6 +8765,19 @@ mermaid.js は、`accDescr {text}` と `accDescr: text` を、
 U+FEFF、U+2028、U+2029）を含んでよく、本文の空白とタブの連なりは、
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 の規則で印字します。
+`}` と同じ行の後ろに何があっても同じです。
+コメントが続くので波括弧を残すブロックでも、連なりは空白 1 つで印字します。
+gitGraph 図と C4 図では、
+`accDescr { a   b } %% c` を `accDescr { a b } %% c` と印字します。
+行の規則が無視する `;` で本文が終わるブロックも、波括弧を残し、
+連なりは同じく空白 1 つで印字します。
+pie、gitGraph、C4、use case、architecture、cynefin、info、packet、radar、
+treemap、treeView の各図では、
+`accDescr { a   b style:#x; }` を `accDescr { a b style:#x; }` と印字します。
+Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
+書かれたままにします（詳しくは
+[Wardley 図のセミコロン](./wardley.ja.md#セミコロン)と
+[railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 ディレクティブはその位置に残し、ブロックは、
 同じ本文をコロンの形で書いた場合と同じに印字します。
 本文の中のディレクティブの隣の空白は説明の一部なので、
@@ -8850,6 +8863,27 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [test: U+2028 before the text of a flowchart description block]
 [test: U+2028 after the text of a flowchart description block]
 [fixture: pie/accessibility-lines/block-with-directive-inside-the-text]
+[fixture: gitgraph/title-and-common-values/block-then-comment-runs-collapsed]
+[fixture: gitgraph/title-and-common-values/block-touching-comment-runs-collapsed]
+[fixture: gitgraph/title-and-common-values/block-semicolon-then-comment-runs-collapsed]
+[fixture: c4/description-blocks/block-semicolon-then-comment-runs-collapsed]
+[fixture: pie/description-blocks/block-ignored-semicolon-runs-collapsed]
+[fixture: gitgraph/title-and-common-values/block-ignored-semicolon-runs-collapsed]
+[fixture: c4/description-blocks/acc-block-ignored-semicolon-runs-collapsed]
+[fixture: cynefin/description-blocks/block-ignored-semicolon-runs-collapsed]
+[fixture: usecase/direction-and-accessibility/block-ignored-semicolon-runs-collapsed]
+[fixture: architecture/semicolons/block-ignored-semicolon-runs-collapsed]
+[fixture: architecture/semicolons/block-ignored-semicolon-then-comment-runs-collapsed]
+[fixture: info/semicolons/block-ignored-semicolon-runs-collapsed]
+[fixture: info/semicolons/block-ignored-semicolon-then-comment-runs-collapsed]
+[fixture: packet/semicolons/block-ignored-semicolon-runs-collapsed]
+[fixture: packet/semicolons/block-ignored-semicolon-then-comment-runs-collapsed]
+[fixture: radar/semicolons/block-ignored-semicolon-runs-collapsed]
+[fixture: radar/semicolons/block-ignored-semicolon-then-comment-runs-collapsed]
+[fixture: treemap/semicolons/block-ignored-semicolon-runs-collapsed]
+[fixture: treemap/semicolons/block-ignored-semicolon-then-comment-runs-collapsed]
+[fixture: treeview/semicolons/block-ignored-semicolon-runs-collapsed]
+[fixture: treeview/semicolons/block-ignored-semicolon-then-comment-runs-collapsed]
 
 改行、`direction` との分離、treeView の箱の文字を調べるときは、
 ディレクティブとそれが取り除く空白を除いた後の図のテキストを読みます。
@@ -10482,20 +10516,42 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [fixture: class/labels/semicolon-line-kept]
 [fixture: state/descriptions-and-labels/semicolon-line-kept]
 
-行の規則が無視する `;` の後ろの、行末までの空白は印字しません。
+行の規則が無視する `;` の後ろに、行末まで何があっても、
+その前のテキストをどう印字するかは、変わりません。
+後ろにあるのが空白でも、閉じたディレクティブでも、コメントでも同じです。
+テキストの後ろの `%%` は、pie、gitGraph、packet、architecture、radar、treemap、
+treeView、cynefin、info の各図と、journey 図のタイトルでは、コメントを始めます。
+timeline、ishikawa、Venn、use case、Gantt の各図の文では、
+`%%` はテキストの一部で、そのテキストが `;` を含むので、
+そこにはコメントが続きません。
+`;` の前の空白とタブは印字しません。
+`;` の後ろの空白とタブは、行がそこで終わるときは印字せず、
+ディレクティブやコメントが続くときと、2 つのディレクティブの間では、
+空白 1 つで印字します。
+`;` に触れているディレクティブは、触れたままです。
 印字した行が、2 回目の整形が読む行と同じになるようにするためです。
 木は、空白が `;` の後ろに続くとき、その `;` を文のテキストの内側に置き、
 続かないとき、テキストの後ろに置きます。
-テキストの末尾を削る規則は、前者では `;` の前の空白を残し、
-後者では取り除きます。
-そこで、テキストは `;` の後ろの空白がないものとして決めます。
+テキストの末尾を削る規則と、
+テキストの中の空白とタブの連なりを空白 1 つで印字する規則は、
+二つの場合で別の結果を出しかねません。
+そこで、テキストは `;` の後ろにあるものがないものとして決めます。
 `style fill:#f00 ;` の後ろに空白があるタイトルは、
 空白がないときと同じく `style fill:#f00;` と印字します。
 1 回目に空白を残し、2 回目に取り除くことはしません。
+pie 図のタイトル `a   b style:#x  ;  %%{x}%%` の行末に空白 2 つがあるときは、
+`a b style:#x; %%{x}%%` と印字します。
+テキストの中の連なりは空白 1 つにし、`;` の前と行末の空白は、
+`;` の後ろに何もないときと同じく印字せず、
+`;` とディレクティブの間の空白は 1 つにします。
 末尾を削るテキストが対象です。
 timeline、journey、treeView、radar、use case、cynefin、info、pie、gitGraph、
 packet、architecture、treemap、ishikawa の各図のテキストと、
-Gantt 図のタイトルです。
+Gantt 図のタイトルとアクセシビリティの行、Venn 図のタイトルです。
+Wardley 図と railroad 図は、`style` と `;` の両方がある行を、
+書かれたままにします（詳しくは
+[Wardley 図のセミコロン](./wardley.ja.md#セミコロン)と
+[railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 Gantt 図のセクション名の末尾の空白は、
 mermaid.js がほかのセクション名と比べる名前の一部です。
 `section style:#x;y; `（末尾に空白 1 つ）から空白を除くと、
@@ -10506,6 +10562,9 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 を参照）。
 整形ツールは `todayMarker style:#x; ` の末尾の空白も残します。
 行の規則が無視しない `;` はテキストの一部で、前の空白とともに残ります。
+その後ろに何があっても、テキストの中の連なりの扱いは変わりません。
+pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあるときは、
+テキストの後ろに何もないときと同じく、`a b; c%%{x}%%` と印字します。
 空白の後ろの U+2028 や U+2029 はテキストの文字で、末尾を削る対象ではないので、
 変わりません。
 
@@ -10537,6 +10596,95 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 [fixture: ishikawa/line-rule-and-kept-lines/nonignored-semicolon-trailing-space]
 [fixture: gantt/titles-and-sections/ignored-semicolon-trailing-section]
 [fixture: gantt/titles-and-sections/ignored-semicolon-trailing-today-marker]
+[fixture: architecture/semicolons/title-ignored-semicolon-then-comment]
+[fixture: cynefin/semicolons/title-ignored-semicolon-then-comment]
+[fixture: gitgraph/semicolons/title-ignored-semicolon-then-comment]
+[fixture: info/semicolons/title-ignored-semicolon-then-comment]
+[fixture: packet/semicolons/title-ignored-semicolon-then-comment]
+[fixture: radar/semicolons/title-ignored-semicolon-then-comment]
+[fixture: treeview/semicolons/title-ignored-semicolon-then-comment]
+[fixture: treemap/semicolons/title-ignored-semicolon-then-comment]
+[fixture: gantt/titles-and-sections/title-ignored-semicolon-then-comment]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-comment]
+[fixture: usecase/statements-and-semicolons/acc-descr-ignored-semicolon-then-comment]
+[fixture: venn/line-rule-and-kept-lines/title-ignored-semicolon-then-comment]
+[fixture: timeline/titles-and-sections/title-ignored-semicolon-then-comment]
+[fixture: timeline/titles-and-sections/title-ignored-semicolon-then-directive-and-comment]
+[fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-directive]
+[fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-comment]
+[fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-directive-and-comment]
+[fixture: pie/directives-and-semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: pie/directives-and-semicolons/title-semicolon-in-the-text-then-directive-and-comment]
+[fixture: pie/directives-and-semicolons/title-semicolon-at-the-end-then-directive]
+[fixture: pie/directives-and-semicolons/title-semicolon-at-the-end-then-directive-and-comment]
+[fixture: timeline/titles-and-sections/title-ignored-semicolon-then-directive]
+[fixture: timeline/titles-and-sections/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: timeline/titles-and-sections/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-directive]
+[fixture: ishikawa/line-rule-and-kept-lines/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: architecture/semicolons/title-ignored-semicolon-then-directive]
+[fixture: architecture/semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: cynefin/semicolons/title-ignored-semicolon-then-directive]
+[fixture: cynefin/semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: gitgraph/semicolons/title-ignored-semicolon-then-directive]
+[fixture: gitgraph/semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: info/semicolons/title-ignored-semicolon-then-directive]
+[fixture: info/semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: packet/semicolons/title-ignored-semicolon-then-directive]
+[fixture: packet/semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: radar/semicolons/title-ignored-semicolon-then-directive]
+[fixture: radar/semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: treeview/semicolons/title-ignored-semicolon-then-directive]
+[fixture: treeview/semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: treemap/semicolons/title-ignored-semicolon-then-directive]
+[fixture: treemap/semicolons/title-semicolon-in-the-text-then-directive]
+[fixture: gantt/titles-and-sections/title-ignored-semicolon-then-directive]
+[fixture: usecase/statements-and-semicolons/acc-descr-ignored-semicolon-then-directive]
+[fixture: venn/line-rule-and-kept-lines/title-ignored-semicolon-then-directive]
+[fixture: pie/directives-and-semicolons/acc-title-semicolon-in-the-text-then-directive]
+[fixture: pie/directives-and-semicolons/acc-descr-ignored-semicolon-then-directive-and-comment]
+[fixture: architecture/semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: cynefin/semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: gantt/titles-and-sections/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: gitgraph/semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: info/semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: packet/semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: radar/semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: treemap/semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: treeview/semicolons/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: venn/line-rule-and-kept-lines/title-ignored-semicolon-then-directive-and-blanks]
+[fixture: architecture/semicolons/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: cynefin/semicolons/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: gantt/titles-and-sections/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: gitgraph/semicolons/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: info/semicolons/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: packet/semicolons/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: pie/directives-and-semicolons/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: radar/semicolons/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: treemap/semicolons/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: treeview/semicolons/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: venn/line-rule-and-kept-lines/title-blanks-before-ignored-semicolon-then-directive]
+[fixture: pie/directives-and-semicolons/title-blanks-before-ignored-semicolon-then-comment]
+[fixture: timeline/titles-and-sections/title-blanks-before-ignored-semicolon-then-comment]
+[fixture: pie/directives-and-semicolons/title-blanks-around-ignored-semicolon-then-directive-and-blanks]
+[fixture: pie/directives-and-semicolons/title-tab-before-ignored-semicolon-then-directive]
+[fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-two-directives]
+[fixture: usecase/statements-and-semicolons/acc-title-ignored-semicolon-then-two-directives]
+[fixture: usecase/statements-and-semicolons/acc-descr-ignored-semicolon-then-two-directives]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-then-two-directives]
+[fixture: ishikawa/trailing-whitespace/directives-after-ignored-semicolon-text-gaps-collapsed]
+[test: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of a radar chart]
+[fixture: pie/directives-and-semicolons/acc-title-ignored-semicolon-then-directive-and-blanks]
+[fixture: pie/directives-and-semicolons/acc-descr-ignored-semicolon-then-directive-and-blanks]
+[fixture: timeline/titles-and-sections/acc-title-ignored-semicolon-then-directive-and-blanks]
+[fixture: timeline/titles-and-sections/acc-descr-ignored-semicolon-then-directive-and-blanks]
+[fixture: gantt/titles-and-sections/acc-title-ignored-semicolon-then-directive-and-blanks]
+[fixture: gantt/titles-and-sections/acc-descr-ignored-semicolon-then-directive-and-blanks]
+[fixture: usecase/statements-and-semicolons/acc-title-ignored-semicolon-then-directive-and-blanks]
+[fixture: usecase/statements-and-semicolons/acc-descr-ignored-semicolon-then-directive-and-blanks]
 [test: ignored semicolon trailing blanks: pie/nbsp]
 [test: ignored semicolon trailing blanks: pie/ideographic-space]
 [test: ignored semicolon trailing blanks: pie/form-feed]

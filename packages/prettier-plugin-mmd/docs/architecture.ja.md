@@ -770,7 +770,7 @@ architecture の要約が title を公開しなくても、文と内容を保ち
 題にテキストがあり、そのテキストの前にも中にもディレクティブがなく、
 テキストの中に U+2028 も U+2029 もないとき、題の終わりのディレクティブは、
 その前と後に何があるかで、次のように印字します。
-ただし、ディレクティブのほかに、
+ただし、最初のディレクティブから先に、
 コメントの外の `;`（ディレクティブの中のものも含みます）がある行、
 コメントの中の `;` と U+2028 か U+2029 がある行、
 最初のディレクティブの中か後に U+2028 か U+2029 がある行、
@@ -780,7 +780,7 @@ architecture の要約が title を公開しなくても、文と内容を保ち
 U+205F、U+3000、U+FEFF のどれかです。
 項目 6 が行を分けるときは、ほかの項目はその行に当たりません。
 
-- ディレクティブの前が空白とタブだけ、または何もなく、その前のテキストにも、
+- ディレクティブの前が空白とタブだけ、または何もなく、
   どのディレクティブの中にも `;` がなく、どのディレクティブも改行、U+2028、
   U+2029 を含まず、最後のディレクティブの後が空白とタブだけのときは、
   それぞれのディレクティブの前に空白かタブがあれば空白 1 つを置き、
@@ -1039,7 +1039,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a semicolon and U+2029 before the directive that ends a title of an architecture diagram]
 [test: a semicolon and a tab before the directive that ends a title of an architecture diagram]
 [test: released output that the document does not state: a semicolon that the line rule ignores and spaces before the directive that ends a title of an architecture diagram]
-[test: released output that the document does not state: a semicolon that the line rule ignores before the directive of a title of an architecture diagram, spaces after it]
+[test: a semicolon that the line rule ignores before the directive of a title of an architecture diagram, spaces after it]
 [test: a semicolon before the directive of a title of an architecture diagram, a space and a comment after it]
 [test: a semicolon and spaces before a directive that a comment touches in a title of an architecture diagram]
 [test: a comment that ends with a semicolon after the last directive of a title of an architecture diagram]
@@ -1088,7 +1088,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: released output that the document does not state: spaces and a directive that a comment touches after the semicolon that the line rule ignores, in a title of an architecture diagram]
-[test: released output that the document does not state: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: a semicolon at the end of a title with whitespace around its text, of an architecture diagram]
 [test: a semicolon in the text of a title, spaces and a directive after it, of an architecture diagram]
 [test: spaces around a semicolon in the text of a title, a directive after it, of an architecture diagram]
@@ -1628,7 +1628,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: nothing after the `;` that the line rule ignores in a title, runs before it, of an architecture diagram]
 [test: a run inside the stretch of the line rule, nothing after the `;` in a title, spaces at the end, of an architecture diagram]
 [test: released output that the document does not state: nothing after the last of two `;` that the line rule reads in a title, of an architecture diagram]
-[test: released output that the document does not state: a comment after the `;` that the line rule ignores in a title, of an architecture diagram]
+[test: a comment after the `;` that the line rule ignores in a title, of an architecture diagram]
 [test: released output that the document does not state: a `;` inside the comment at the end of a title, a run and spaces at the end, of an architecture diagram]
 [test: nothing after the `;` that the line rule ignores in a title, spaces at the end, of an architecture diagram]
 [test: a run after the keyword of a title, nothing after the `;` that the line rule ignores, of an architecture diagram]
@@ -2006,7 +2006,7 @@ U+205F、U+3000、U+FEFF のどれかです。
 コロンはキーワードに接するので、コロンの前の隙間は、
 行を書かれたままにするときも、隙間なしで印字します。
 
-- ディレクティブの前が空白とタブだけ、または何もなく、その前のテキストにも、
+- ディレクティブの前が空白とタブだけ、または何もなく、
   どのディレクティブの中にも `;` がなく、どのディレクティブも改行、U+2028、
   U+2029 を含まず、最後のディレクティブの後が空白とタブだけのときは、
   それぞれのディレクティブの前に空白かタブがあれば空白 1 つを置き、
@@ -2135,7 +2135,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: the gap before the colon of an accTitle line with a space, a tab, and U+3000 after the last directive of an architecture diagram]
 [test: the gap before the colon of an accTitle line with a space, a tab, and U+2028 after the last directive of an architecture diagram]
 [test: the gap before the colon of an accTitle line with a space, a tab, and U+2029 after the last directive of an architecture diagram]
-[test: released output that the document does not state: a semicolon that the line rule ignores before the directive of an accTitle line of an architecture diagram, spaces after it]
+[test: a semicolon that the line rule ignores before the directive of an accTitle line of an architecture diagram, spaces after it]
 [test: U+3000 before a directive that a space and a comment follow in an accDescr line of an architecture diagram]
 [test: the gap before the colon of an accDescr line with U+2028 before the last directive, a space and a tab after it of an architecture diagram]
 [test: the gap before the colon of an accDescr line with U+2029 before the last directive, a space and a tab after it of an architecture diagram]
@@ -2146,7 +2146,7 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: the gap before the colon of an accDescr line with a space, a tab, and U+3000 after the last directive of an architecture diagram]
 [test: the gap before the colon of an accDescr line with a space, a tab, and U+2028 after the last directive of an architecture diagram]
 [test: the gap before the colon of an accDescr line with a space, a tab, and U+2029 after the last directive of an architecture diagram]
-[test: released output that the document does not state: a semicolon that the line rule ignores before the directive of an accDescr line of an architecture diagram, spaces after it]
+[test: a semicolon that the line rule ignores before the directive of an accDescr line of an architecture diagram, spaces after it]
 [test: the gap before the colon of an accTitle line that holds only `a;` of an architecture diagram]
 [test: the gap before the colon of an accDescr line that holds only `a;` of an architecture diagram]
 [test: the gap before the colon of an accTitle line that holds only `style:#x;` of an architecture diagram]
@@ -3423,8 +3423,10 @@ architecture-beta
 [fixture: semicolons/crossing-comment]
 
 行の規則が働く題かアクセシビリティの行は、
-`;` を 1 つだけ持ってその `;` で終わり（後ろに空白とタブがあってもよい）、
-ディレクティブ、コメント、U+2028、U+2029 がないとき、通常の規則で印字します。
+`;` を 1 つだけ持ってその `;` で終わり、U+2028、U+2029 がないとき、
+通常の規則で印字します。
+同じ行で `;` の後ろにある空白とタブ、ディレクティブ、コメントは、
+その前のテキストの印字を変えません。
 行の規則は[`;` を含む行](./compatibility.ja.md#-を含む行)にあります。
 `title a   b   style:#x;` は `title a b style:#x;` になります。
 
@@ -3436,13 +3438,20 @@ architecture-beta
 [test: a gap before and after the colon of an accTitle line, nothing after the `;` that the line rule ignores, of an architecture diagram]
 [test: a tab after the `;` that the line rule ignores in a title, runs before it, of an architecture diagram]
 [test: a classDef trigger with nothing after the `;` in a title, runs before it, of an architecture diagram]
+[test: a title of two words, a semicolon that the line rule ignores, spaces and a directive after it, spaces at the end of the line, of an architecture diagram]
+[test: spaces before a semicolon that the line rule ignores, a directive touching it, in a title of an architecture diagram]
+[test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in a title of an architecture diagram]
+[test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accTitle line of an architecture diagram]
+[test: spaces before and after a semicolon that the line rule ignores, a directive and spaces after them, in an accDescr line of an architecture diagram]
 
-`title a   b   style:#x;  %% c` のコメントの前の隙間は空白 1 つで印字します。
+`title a   b   style:#x;  %% c` は `title a b style:#x; %% c` と印字します。
+題の中の連なりも空白 1 つにし、コメントの前の隙間も空白 1 つで印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにするためです。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
-[test: released output that the document does not state: a comment after the `;` that the line rule ignores in a title, of an architecture diagram]
+[test: a comment after the `;` that the line rule ignores in a title, of an architecture diagram]
+[test: spaces before and after a semicolon that the line rule ignores, a comment after them, in a title of an architecture diagram]
 
 保護された見出し・最初の文は一緒に保ちます。
 選択されたセミコロン、2 回の走査、style・classDef の条件を満たす語、

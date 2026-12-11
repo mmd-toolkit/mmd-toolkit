@@ -790,7 +790,13 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 ディレクティブの後に空白とタブがない同じ行と同じ形です。
 `A;  <b  %%{z}%%  ` は `A;  <b  %%{z}%%` と印字します。
+行の規則が無視して、リテラルを終わらせる `;` の後ろでは、
+ディレクティブの前と間の隙間を、書かれたままにせず、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに印字します。
+`A style:#x;  %%{x}%%  %%{z}%%  ` は `A style:#x; %%{x}%% %%{z}%%`
+と印字します。
 
+[fixture: ishikawa/trailing-whitespace/directives-after-ignored-semicolon-text-gaps-collapsed]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-run-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-after-inner-directive-text-end-blanks-dropped]

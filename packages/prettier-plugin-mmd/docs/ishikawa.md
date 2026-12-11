@@ -757,8 +757,14 @@ an HTML tag that keeps whitespace, or the diagram holds `white-space` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 the gap before the last directive stays as written too, as it does without the
 spaces and tabs after the directive: `A;  <b  %%{z}%%  ` is printed
-`A;  <b  %%{z}%%`.
+`A;  <b  %%{z}%%`. After a `;` that the line rule ignores and that ends the
+literal, the gaps before and between the directives are printed as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
+written: `A style:#x;  %%{x}%%  %%{z}%%  ` is printed
+`A style:#x; %%{x}%% %%{z}%%`.
 
+[fixture:
+ishikawa/trailing-whitespace/directives-after-ignored-semicolon-text-gaps-collapsed]
 [fixture:
 ishikawa/trailing-whitespace/directive-after-semicolon-text-end-blanks-dropped]
 [fixture:
