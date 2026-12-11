@@ -6176,9 +6176,15 @@ treeView node with a directive that holds a line break or a semicolon]
 A run of spaces and tabs inside a text is printed as one space where mermaid.js
 draws the text without the run: `title Sales   report` is printed
 `title Sales report`, `accDescr: A`, a tab, and `B` is printed `accDescr: A B`,
-and `quadrant-1 a    b` is printed `quadrant-1 a b`. The texts are the `title`
-and the `accDescr` of every diagram type, except the `title`, the `accDescr:`,
-and the `accDescr { }` block of an eventmodeling diagram (see
+and `quadrant-1 a    b` is printed `quadrant-1 a b`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+between two words of such a text: Prettier prints `A   B` in a paragraph of
+Markdown as `A B`, and `<p>a   b</p>` in HTML as `<p>a b</p>`. The class names
+of a block diagram and the class lists of a requirement diagram, which no text
+draws, are values that follow one another, and rule 1 gives them one space too:
+Prettier prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. The texts
+are the `title` and the `accDescr` of every diagram type, except the `title`,
+the `accDescr:`, and the `accDescr { }` block of an eventmodeling diagram (see
 [Title](./eventmodeling.md#title)), and the texts that these diagram types draw
 as SVG text: the labels of an architecture diagram, a block diagram, a quadrant
 chart, and a radar chart, the class names of a block diagram, the titles of the

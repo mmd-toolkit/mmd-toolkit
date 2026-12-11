@@ -336,10 +336,11 @@ joined, either: `title ba r` is the title `bar`, which `title bar` is not, since
 `bar` is a keyword. So the printer changes the amount of whitespace and nothing
 else, and one space is the least that keeps the units apart. The same holds
 between the title of an axis and the data after it, and between the words of a
-category; for the axis title and its data,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs between values that follow one another where they were written
-apart.
+category. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+one space where spaces and tabs stand: between the units of a text and of a
+category, as between two words of a text that is drawn the same with a run of
+spaces between them, and between the title of an axis and its data, as between
+values that follow one another.
 
 [fixture: text-units/title-words-apart] [fixture:
 text-units/title-words-apart-by-a-tab] [fixture: text-units/words-touching-kept]
