@@ -48449,3 +48449,113 @@ describe("an accTitle with a character that no fixture file holds", () => {
     await expectKept(input, output)
   })
 })
+
+/**
+ * A style that starts with a `:` after a `,` is printed with a space after the
+ * comma and after the `:` (docs/flowchart.md, Whitespace between tokens). A
+ * U+2028, a U+2029, or a no-break space between the `,` and the `:` is no
+ * space or tab: where mermaid.js keeps it, it is the name before the `:`, and
+ * the statement is formatted once and not again (the colon is not added
+ * twice). Where the style trims it (a state or an ER diagram reads the
+ * no-break space as whitespace), it is dropped.
+ */
+const styleColonAfterCommaExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "flowchart U+2028 after a comma",
+    "flowchart LR\nA-->B\nclassDef k fill:red,\u2028:b\nstyle B fill:red,\u2028:b\nlinkStyle 0 fill:red,\u2028:b\n",
+    "flowchart LR\n  A --> B\n  classDef k fill:red,\u2028:b\n  style B fill:red,\u2028:b\n  linkStyle 0 fill:red,\u2028:b\n",
+  ],
+  [
+    "flowchart U+2029 spaced after a comma",
+    "flowchart LR\nA-->B\nclassDef k fill:red , \u2029 :b\n",
+    "flowchart LR\n  A --> B\n  classDef k fill:red , \u2029 :b\n",
+  ],
+  [
+    "flowchart U+00A0 after a comma",
+    "flowchart LR\nA-->B\nclassDef k fill:red,\u00a0:b\nstyle B fill:red,\u00a0:b\nlinkStyle 0 fill:red,\u00a0:b\n",
+    "flowchart LR\n  A --> B\n  classDef k fill: red, \u00a0: b\n  style B fill: red, \u00a0: b\n  linkStyle 0 fill: red, \u00a0: b\n",
+  ],
+  [
+    "swimlane U+2028 after a comma",
+    "swimlane-beta LR\nA-->B\nclassDef k fill:red,\u2028:b\nstyle B fill:red,\u2028:b\n",
+    "swimlane-beta LR\n  A --> B\n  classDef k fill:red,\u2028:b\n  style B fill:red,\u2028:b\n",
+  ],
+  [
+    "swimlane U+00A0 after a comma",
+    "swimlane-beta LR\nA-->B\nclassDef k fill:red,\u00a0:b\nstyle B fill:red,\u00a0:b\n",
+    "swimlane-beta LR\n  A --> B\n  classDef k fill: red, \u00a0: b\n  style B fill: red, \u00a0: b\n",
+  ],
+  [
+    "agentflow U+2028 after a comma",
+    "agentflow-beta TB\nA-->B\nclassDef k fill:red,\u2028:b\nstyle B fill:red,\u2028:b\n",
+    "agentflow-beta TB\n  A --> B\n  classDef k fill:red,\u2028:b\n  style B fill:red,\u2028:b\n",
+  ],
+  [
+    "agentflow U+00A0 after a comma",
+    "agentflow-beta TB\nA-->B\nclassDef k fill:red,\u00a0:b\nstyle B fill:red,\u00a0:b\n",
+    "agentflow-beta TB\n  A --> B\n  classDef k fill: red, \u00a0: b\n  style B fill: red, \u00a0: b\n",
+  ],
+  [
+    "block U+2028 after a comma",
+    "block-beta\nA\nclassDef k fill:red,\u2028:b\nstyle A fill:red,\u2028:b\n",
+    "block-beta\n  A\n  classDef k fill:red,\u2028:b\n  style A fill:red,\u2028:b\n",
+  ],
+  [
+    "block U+00A0 after a comma",
+    "block-beta\nA\nclassDef k fill:red,\u00a0:b\nstyle A fill:red,\u00a0:b\n",
+    "block-beta\n  A\n  classDef k fill: red, \u00a0: b\n  style A fill: red, \u00a0: b\n",
+  ],
+  [
+    "state U+2029 after a comma",
+    "stateDiagram-v2\nA\nclassDef k fill:red,\u2029:b\nstyle A fill:red,\u2029:b\n",
+    "stateDiagram-v2\n  A\n  classDef k fill:red,\u2029:b\n  style A fill:red,\u2029:b\n",
+  ],
+  [
+    "state U+00A0 after a comma",
+    "stateDiagram-v2\nA\nclassDef k fill:red,\u00a0:b\nstyle A fill:red,\u00a0:b\n",
+    "stateDiagram-v2\n  A\n  classDef k fill: red, : b\n  style A fill: red, : b\n",
+  ],
+  [
+    "class U+2028 after a comma",
+    "classDiagram\nclass A\nclassDef k fill:red,\u2028:b\nstyle A fill:red,\u2028:b\n",
+    "classDiagram\n  class A\n  classDef k fill:red,\u2028:b\n  style A fill:red,\u2028:b\n",
+  ],
+  [
+    "class U+00A0 after a comma",
+    "classDiagram\nclass A\nclassDef k fill:red,\u00a0:b\nstyle A fill:red,\u00a0:b\n",
+    "classDiagram\n  class A\n  classDef k fill: red, \u00a0: b\n  style A fill: red, \u00a0: b\n",
+  ],
+  [
+    "er U+2028 after a comma",
+    "erDiagram\nA ||--o{ B : has\nclassDef k fill:red,\u2028:b\nstyle A fill:red,\u2028:b\n",
+    "erDiagram\n  A ||--o{ B : has\n  classDef k fill: red,\u2028: b\n  style A fill: red,\u2028: b\n",
+  ],
+  [
+    "er U+00A0 after a comma",
+    "erDiagram\nA ||--o{ B : has\nclassDef k fill:red,\u00a0:b\nstyle A fill:red,\u00a0:b\n",
+    "erDiagram\n  A ||--o{ B : has\n  classDef k fill: red, : b\n  style A fill: red, : b\n",
+  ],
+  [
+    "treemap U+2028 after a comma",
+    'treemap\nclassDef kk fill:red,\u2028:b\n"Leaf":1:::kk\n',
+    'treemap\n  classDef kk fill:red,\u2028:b\n  "Leaf": 1:::kk\n',
+  ],
+  [
+    "treemap U+00A0 after a comma",
+    'treemap\nclassDef kk fill:red,\u00a0:b\n"Leaf":1:::kk\n',
+    'treemap\n  classDef kk fill: red, \u00a0: b\n  "Leaf": 1:::kk\n',
+  ],
+]
+
+describe("a style that starts with a colon after a comma and a character that no fixture file holds", () => {
+  it.each(styleColonAfterCommaExamples)(
+    "keeps %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})

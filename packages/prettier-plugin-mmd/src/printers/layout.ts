@@ -1142,7 +1142,10 @@ export interface TextEdit {
  * text as written. An edit that no atom holds whole (a gap between two atoms,
  * which a rule of its own handles), an edit in an atom that already has a
  * replacement, and one that changes nothing are left out. The atoms are those
- * of `collectAtoms` and `protectSemicolonPrefixes`.
+ * of `collectAtoms` and `protectSemicolonPrefixes`. The edits of one atom are
+ * applied in the order of the text; an insertion comes before an edit that
+ * starts at the same offset, so that the text that the insertion goes before is
+ * not printed twice. The ranges of two edits do not otherwise overlap.
  */
 export function replaceInAtoms(
   source: Source,
@@ -1164,7 +1167,9 @@ export function replaceInAtoms(
     const atom = atoms[index]
     const parts: Doc[] = []
     let at = atom.start
-    for (const edit of list.sort((a, b) => a.range[0] - b.range[0])) {
+    for (const edit of list.sort(
+      (a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1],
+    )) {
       parts.push(printAsWritten(source, at, edit.range[0]), edit.replacement)
       at = edit.range[1]
     }

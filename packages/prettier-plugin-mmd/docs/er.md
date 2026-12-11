@@ -2017,6 +2017,29 @@ tabs (see above). `style A :  red   x` is printed `style A : red x`.
 styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
+Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed `style A : :b`; where
+nothing follows the first `:`, as in `style A :`, no space is added after it.
+
+[fixture: styles-and-classes/style-colon-at-start-forms]
+
+A style that starts with the `:` after a `,` is printed in the same form: the
+`,` has no whitespace before it and one space after it, and the `:` has one
+space after it where its value is not empty
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) for spaces and tabs,
+as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
+`style A fill: red, : b`. In `style A fill:red,::b` the first `:` is the colon
+of the empty name and `:b` is its value, so it is printed
+`style A fill: red, : :b`; where nothing follows the `:`, as in
+`style A fill:red,:`, no space is added after it. A directive between the `,`
+and the `:` leaves the statement as written, as a directive inside any other
+style does.
+
+[fixture: styles-and-classes/style-colon-after-comma-touching] [fixture:
+styles-and-classes/style-colon-after-comma-spaced] [fixture:
+styles-and-classes/style-colon-after-comma-empty-value] [fixture:
+styles-and-classes/style-colon-after-comma-directive-kept]
+
 A `classDef` or `style` statement written over lines, with whitespace after a
 keyword or a name that takes the line break, is printed on one line, as
 [state](./state.md#multi-line-statements) prints a `classDef` or `style`

@@ -405,6 +405,7 @@ export function layoutClassStatement(
       labelStyleGaps: "none",
       collapsesWordGaps: true,
       joinsFormFeeds: statement.type === "ClassStyleStatement",
+      readsRules: statement.type === "ClassStyleStatement",
     })
   }
   return {

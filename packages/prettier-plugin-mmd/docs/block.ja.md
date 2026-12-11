@@ -1032,6 +1032,73 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 
 [fixture: styles/style-colon-first-run-spaced]
 
+`style A ::b` のように `::` で始まるスタイルでは、
+最初の `:` が空の名前のコロンで、`:b` がその値なので、
+`style A : :b` と印字します。
+`style A :` のように最初の `:` の後ろに何もないときは、後ろに空白を足しません。
+
+[fixture: styles/style-colon-at-start-forms]
+
+`,` の後の、`:` で始まるスタイルも、同じ形で印字します。
+`,` の前には空白を置かず、後ろに空白を 1 つ置き、値が空でなければ、
+`:` の後ろにも空白を 1 つ置きます。
+空白とタブについては、上のとおり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`style A fill:red,:b` と `style A fill:red ,  :  b` は、
+`style A fill: red, : b` と印字します。
+`style A fill:red,::b` では、最初の `:` が空の名前のコロンで、
+`:b` がその値なので、`style A fill: red, : :b` と印字します。
+`style A fill:red,:` のように `:` の後ろに何もないときは、
+後ろに空白を足しません。
+`,` と `:` の間にディレクティブがあれば、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+
+[fixture: styles/style-colon-after-comma-touching]
+[fixture: styles/style-colon-after-comma-spaced]
+[fixture: styles/style-colon-after-comma-empty-value]
+[fixture: styles/style-colon-after-comma-directive-kept]
+
+`classDef` のスタイルは、図のスタイルシートに入ります。
+最初の `:` の後ろに `{` があるスタイルは、名前と値の組ではなくルールです。
+`classDef k a:hover {color:red}` は、
+宣言 `color:red` を持つルール `a:hover` になり、
+`classDef k :is(span) {color:red}` は、ルール `:is(span)` になります。
+そのようなスタイルでは、`:` の前後の空白の有無を書かれたまま残し、
+空白とタブの連続は空白 1 つで印字します。
+`classDef k a :  hover {color:red}` は、
+`classDef k a : hover {color:red}` と印字します。
+`:` の前の空白はセレクターの一部です。
+対象にする版の中には、`:` の後ろに空白があるとルールを描かない版があります。
+そのため、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+キーのコロンに与える形にすると、
+図が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+`{` が最初の `:` の前にあるスタイルは、ほかのスタイルと同じ形で印字します。
+その `:` は波括弧の中にあり、周りの空白はセレクターの一部ではないからです。
+バックスラッシュがエスケープする `{` や、文字列、コメント、
+`url(` の中の `{` も同じです。
+`classDef k fill:red,a {color  :  red}` は、
+`classDef k fill: red, a {color: red}` と印字し、
+`classDef k content   :   "{"` は、`classDef k content: "{"` と印字します。
+波括弧の中でも `,` はスタイルを終わらせ、
+その後のスタイルはほかのスタイルと同じ形で印字します。
+そのようなスタイルの中のディレクティブは、
+ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`style` 文は、対象にする版のすべてで両方の形を同じに描くので、
+そのスタイルはほかのスタイルと同じ形で印字します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+
+[fixture: styles/class-def-rule-colon-touching-kept]
+[fixture: styles/class-def-rule-colon-spaced]
+[fixture: styles/class-def-rule-colon-in-block-spaced]
+[fixture: styles/class-def-rule-second-style-spaced]
+[fixture: styles/class-def-rule-brace-in-string-or-comment-spaced]
+[fixture: styles/class-def-rule-brace-escaped-or-in-url-spaced]
+[fixture: styles/class-def-rule-directive-kept]
+[fixture: styles/style-rule-colon-spaced]
+
 スタイルのない `style` は `style A` と出力し、id は 1 つの空白の後に置き、
 その後ろには何も置きません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が、
