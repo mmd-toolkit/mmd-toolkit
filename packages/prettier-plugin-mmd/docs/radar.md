@@ -4237,12 +4237,10 @@ repaired output.
 Apply the same rules to dedented payloads through the shared Markdown route. The
 host supplies fence/list/quote indentation and EOL; it trims final payload-line
 padding, including final hidden padding. Interior common-suffix padding remains
-necessary before another statement: some of the versions that count reject
-`accTitle: T%%{!s}%%` followed by a line break and a statement when the space
-after the hidden form is taken away (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-This is one of the places where mermaid.js decides against the whitespace of
-rule 1 (see
+necessary before another statement: `accTitle: T%%{!s}%%` followed by a line
+break and a statement is rejected when the space after the hidden form is taken
+away (see [Hidden boundaries](#hidden-boundaries)). This is one of the places
+where mermaid.js decides against the whitespace of rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 This keeps one payload rule while testing host output/idempotence separately
 from payload Db and written text.

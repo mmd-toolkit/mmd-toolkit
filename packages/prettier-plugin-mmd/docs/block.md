@@ -8,10 +8,10 @@ kept as written, and the rule says where. A block diagram is a header followed
 by statements that need no separator: a line break is whitespace like a space,
 so any number of statements may stand on a line, and a statement may run over
 several lines. Ordinary whitespace is formatted as the rules below state;
-block-arrow direction whitespace and `class` id whitespace stay as written
-because changing them changes the drawing in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-and `style` whitespace is formatted as its rule states.
+block-arrow direction whitespace stays as written because changing it changes
+the drawing (see [Shapes](#shapes)), `class` id whitespace stays for the same
+reason (see [Styles](#styles)), and `style` whitespace is formatted as its rule
+states.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -665,8 +665,8 @@ the versions that count draw `---x` and `--x`, and `---o` and `--o`,
 differently. So does a thick line that does not end in `>` (`====`), which some
 of them read as ids that differ with the length (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A line of `~` stays as written too: every version reads it as an id, and its
-length is the text of that id, which the Db keeps.
+A line of `~` stays as written too: mermaid.js reads it as an id, and its length
+is the text of that id, which the Db keeps.
 
 [fixture: edges/spaces-around-an-arrow] [fixture: edges/spaces-around-a-label]
 [fixture: edges/end-marker-apart-from-the-id] [fixture: edges/start-marker]

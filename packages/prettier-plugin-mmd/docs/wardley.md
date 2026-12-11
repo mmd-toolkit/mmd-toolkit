@@ -548,10 +548,10 @@ arrowless links: the spaces separate the names from the port and arrow marks, so
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
 spaces and tabs around an arrow, a mark between two things: a flowchart prints
 `A-->B` as `A --> B`, and Prettier prints `x = a+b` as `x = a + b;`. A-->B is
-the name A- and arrow ->, but the first version with the diagram rejects a name
-with a `-` in it and reads the same text as the name A and the arrow -->, so an
-arrow is not separated from a name that ends with `-`: A-->B prints A--> B,
-which every version draws as it draws A-->B, not A- -> B (see
+the name A- and arrow ->, but the oldest version that counts rejects a name with
+a `-` in it and reads the same text as the name A and the arrow -->, so an arrow
+is not separated from a name that ends with `-`: A-->B prints A--> B, which
+every version that counts draws as it draws A-->B, not A- -> B (see
 [Wardley authored text and required line breaks](./compatibility.md#wardley-authored-text-and-required-line-breaks)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -4360,18 +4360,16 @@ delimiter padding, HTML hazards and bodies whose formatting would create a fence
 remain written. [Frontmatter](./compatibility.md#frontmatter) gives the reason
 for the HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag before it
 reads the YAML) and for a body that would create a fence (`--- !!map` after
-`%YAML 1.2`, which every version that counts accepts and rejects once it is
-split); the indented fences stay as written. YAML uses the shared positive
-indentation minimum at tabWidth zero. Its indentation carries block scalars and
-nested values: at zero width every version that counts rejects a block scalar
-and draws a diagram differently where a nested `config` value is no longer
-nested (see [Frontmatter](./compatibility.md#frontmatter) and the rows of
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-If textBeforeHeader is present, keep the complete prefix, including leading LF,
-passed trivia, second-scan forms and real/retained order. The shared keepsPrefix
-rule prevents ignored YAML from becoming effective frontmatter and changing
-configuration or title. Swapping the real frontmatter block and a retained block
-after it changes the drawing.
+`%YAML 1.2`, which is accepted and rejected once it is split); the indented
+fences stay as written. YAML uses the shared positive indentation minimum at
+tabWidth zero. Its indentation carries block scalars and nested values: at zero
+width a block scalar is rejected and a diagram is drawn differently where a
+nested `config` value is no longer nested (see
+[Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
+keep the complete prefix, including leading LF, passed trivia, second-scan forms
+and real/retained order. The shared keepsPrefix rule prevents ignored YAML from
+becoming effective frontmatter and changing configuration or title. Swapping the
+real frontmatter block and a retained block after it changes the drawing.
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 
@@ -4538,11 +4536,9 @@ particular, trimming the whitespace-only label after HostSource -> HostTarget;
 leaves bare ; and makes Wardley reject the payload. Standalone formatting
 preserves that padding; this is the existing Markdown host limitation, not a
 rewritten label form. Trimming that padding in the standalone text would make
-every version that counts reject it (see
-[Trailing whitespace](#trailing-whitespace) and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Test actual host output and three-pass idempotence separately from standalone
-payload Db equality.
+mermaid.js reject it (see [Trailing whitespace](#trailing-whitespace)). Test
+actual host output and three-pass idempotence separately from standalone payload
+Db equality.
 
 [test: wardley Markdown: top-level]
 

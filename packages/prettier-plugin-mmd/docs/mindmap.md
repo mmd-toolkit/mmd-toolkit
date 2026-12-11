@@ -329,11 +329,8 @@ with the whitespace around the directives that end it: `root` followed by three
 spaces is not changed. A node text that reaches its maximum width wraps and
 draws its runs and the whitespace at its ends, and whether it does depends on
 the font and on the width setting, which the formatter does not know, so a short
-text keeps them too. Some of the versions that count draw a long node text with
-a run otherwise than with one space (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
-and with spaces or a tab at its end otherwise than without them (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+text keeps them too (see
+[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
 [fixture: node-text/inner-whitespace-kept] [fixture:
 node-text/long-text-run-kept] [fixture: node-text/long-text-runs-kept] [fixture:

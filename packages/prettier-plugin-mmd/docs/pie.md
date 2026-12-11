@@ -226,10 +226,10 @@ stands after something on its line from
 changed, `title T`, two spaces, and `%% c` print `title T %% c`, and a directive
 that touches the comment does not change that (`title T`, a no-break space,
 `%%{x}%%`, and `%% c` is not changed). A `%%{` that no word character follows
-after its whitespace, such as `%%{}%%`, is read as text by that version, as a
-`%%` is, so the same holds before it: `title T`, a no-break space, and `%%{}%%`
-is not changed, and `title T`, two spaces, and `%%{}%%` print `title T %%{}%%`
-(see
+after its whitespace, such as `%%{}%%`, is read as text by the oldest version
+that counts, as a `%%` is, so the same holds before it: `title T`, a no-break
+space, and `%%{}%%` is not changed, and `title T`, two spaces, and `%%{}%%`
+print `title T %%{}%%` (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 Where whitespace follows a directive that follows the text, one space stands
 before the comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
@@ -722,19 +722,16 @@ Prettier prints the lines inside a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%`
-or a `%%{}%%` that follows an `accTitle` value is the exception: the oldest
-version that counts reads it as part of the title (see
-[Accessibility lines](#accessibility-lines) and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep bare/triple-percent marks and trailing comment spaces. The whitespace at
-the end of the line of a comment stays too. Pie native comments end at LF,
-retaining LS/PS inside them, because ending a comment at U+2028 or U+2029 would
-expose the rest of the line as a statement and change the drawing; strings and
-block interiors keep percent content, while line common values stop at it.
-Common removed regions keep their complete swallowed source and joined
-continuation columns, because re-indenting a continuation adds spaces to the
-joined label. The whitespace at the start of the text of a comment and the runs
-of whitespace inside it stay as written:
+or a `%%{}%%` that follows an `accTitle` value is the exception, for the reason
+that [Accessibility lines](#accessibility-lines) gives. Keep bare/triple-percent
+marks and trailing comment spaces. The whitespace at the end of the line of a
+comment stays too. Pie native comments end at LF, retaining LS/PS inside them,
+because ending a comment at U+2028 or U+2029 would expose the rest of the line
+as a statement and change the drawing; strings and block interiors keep percent
+content, while line common values stop at it. Common removed regions keep their
+complete swallowed source and joined continuation columns, because re-indenting
+a continuation adds spaces to the joined label. The whitespace at the start of
+the text of a comment and the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. A protected
 preheader prefix overrides ordinary alignment. The first column reads better

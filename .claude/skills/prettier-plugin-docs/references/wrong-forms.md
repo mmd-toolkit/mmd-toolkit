@@ -68,6 +68,20 @@ Contents:
   version that rejects the written form, or both forms, does not need the kept
   form: the sentence claims only some of the versions that count and points to a
   row.
+- A sentence that gives a version difference as the reason for a form without
+  saying which versions: "those versions", "the first version with the diagram",
+  "the later versions", "the versions that read it so", "depends on the version
+  of mermaid.js", and a cell that counts versions ("17 versions for a
+  flowchart"). Where the formatter would print another form, the sentence says
+  "every version that counts" or "some of the versions that count" and points to
+  the section that a row links to; where it would print no other form, it states
+  what the pinned version does and names no other version.
+- The same version claim written in a second section that no row of the two
+  tables links to (a rules document of a diagram type that repeats a claim of
+  compatibility.md, or the reverse), such as "changing it changes the drawing in
+  every version that counts (see Forms kept for versions of mermaid.js that
+  count)". The section that a row links to holds the claim, and the other
+  section points to it with no version noun.
 - "The configured indentation of rule 1" (compatibility.md). The unit of one
   level of indentation is the setting that the formatter follows, not a rule.
 - Sentences that name a rule, added in ER and requirement next to sentences of
@@ -416,6 +430,11 @@ Contents:
   and versions (a treeView `A   B` against `A B`, once with the result "the
   others draw them differently" and once with the three versions named), which
   record one run twice.
+- Two rows of the table of kept forms with the same diagram, kept form, printed
+  form, rule, versions, and fixture that differ only in the section they link to
+  (an agentflow `classDef c fill: white\ , stroke: red`, once linked to
+  compatibility.md and once to agentflow.md). The row links to the one section
+  that states the claim for that diagram type with its reason.
 - Fixtures of the line rule in kanban, mindmap, and gantt called fixtures that
   "distinguish nothing"; directions called impossible to write that could be
   written in other units of the line.

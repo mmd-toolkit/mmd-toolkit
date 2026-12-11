@@ -226,7 +226,6 @@ drawing shows that no version that counts needs the form.
 | [agentflow](./agentflow.md#direction)                                                                 | `accDescr {style:#x} direction LR;;` at column one                                                                                                                        | the line indented by two spaces                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 draw different accessible text                                                                                         | [fixture: agentflow/direction/verbatim-direction-description]                                                                                                                                                                                                                                                                                   |
 | [agentflow](./agentflow.md#accessibility)                                                             | `accTitle: direction LR` or `accDescr: direction LR` indented, at `tabWidth: 0`                                                                                           | the line at column one                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 draw different accessible text                                                                                         | [fixture: agentflow/direction/zero-title-indented] [fixture: agentflow/direction/zero-description-indented]                                                                                                                                                                                                                                     |
 | [agentflow](./agentflow.md#quotes)                                                                    | `flow "xdirection"` or `connector "xdirection"` before a line that starts with `TB` or `BT`                                                                               | `xdirection` without the quotes                                                                                         | [3](./printed-form.md#3-a-spelling)                                  | every version that counts: 12.0.0 and 12.3.0 reject the other form                                                                                                  | [fixture: agentflow/quotes/names-next-to-a-direction-line]                                                                                                                                                                                                                                                                                      |
-| [agentflow](./compatibility.md#styles-that-are-drawn-the-same)                                        | `classDef c fill: white\ , stroke: red`                                                                                                                                   | `classDef c fill: white\, stroke: red`                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 draw the other form differently                                                                                        | [fixture: agentflow/single-space-gaps/style-escaped-space-before-comma]                                                                                                                                                                                                                                                                         |
 | [agentflow](./agentflow.md#single-space-gaps)                                                         | `linkStyle 0 stroke-width:4px\ ,stroke:#0f0` printed `linkStyle 0 stroke-width: 4px\ ,stroke: #0f0`, and the same with `default`                                          | `linkStyle 0 stroke-width: 4px\,stroke: #0f0`                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 draw the other form differently                                                                                        | [fixture: agentflow/single-space-gaps/link-style-backslash-space-kept]                                                                                                                                                                                                                                                                          |
 | [agentflow](./agentflow.md#single-space-gaps)                                                         | `classDef c fill: white\ , stroke: red`                                                                                                                                   | `classDef c fill: white\, stroke: red`                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 12.0.0 and 12.3.0 draw the other form differently                                                                                        | [fixture: agentflow/single-space-gaps/style-escaped-space-before-comma]                                                                                                                                                                                                                                                                         |
 | [architecture](./architecture.md#hidden-boundaries)                                                   | `service space_suffix%%{}%%` with a space before LF and a next service                                                                                                    | `service space_suffix %%{}%%` and the next service, without that space                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                | every version that counts: 11.7.0, 11.17.2, 12.0.0, 12.3.0 reject the form without the space                                                                        | [fixture: architecture/hidden-boundaries/suffix-space]                                                                                                                                                                                                                                                                                          |
@@ -1726,7 +1725,7 @@ both texts were also clicked.
 | [user journey](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)            | `journey\naccTitle: T\u3000%% c\nsection s\nx: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `journey\naccTitle: T %% c\nsection s\nx: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels, with different accessible names of the diagram                                                                                                |
 | [user journey](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)            | `journey\naccDescr: T\u3000%% c\nsection s\nx: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `journey\naccDescr: T %% c\nsection s\nx: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels, with different descriptions of the diagram                                                                                                    |
 | [user journey](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)            | `journey\n  title T\u3000%%{x}%%\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `journey\n  title T %%{x}%%\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the same pixels, with another SVG                                                                             |
-| [user journey](./journey.md#multi-line-statements)                                          | `journey\n  accTitle: Qa \t Qb\n  section s\n    x: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `journey\n  accTitle: Qa Qb\n  section s\n    x: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                              |
+| [user journey](./journey.md#accessibility-statements)                                       | `journey\n  accTitle: Qa \t Qb\n  section s\n    x: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `journey\n  accTitle: Qa Qb\n  section s\n    x: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                              |
 | [user journey](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)            | `journey\n  title T\u2028%% c\nsection S\n  x: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `journey\n  title T\u2028%% c\n  section S\n  x: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                              |
 | [user journey](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)            | `journey\n  title \u00a0T\n  section S\n    A: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `journey\n  title T\n  section S\n    A: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                              |
 | [user journey](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)            | `journey\n  title \u3000T\n  section S\n    A: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `journey\n  title T\n  section S\n    A: 5: Me\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                              |
@@ -1743,9 +1742,9 @@ both texts were also clicked.
 | [user journey](./journey.md#task-data)                                                      | `journey\n  A: 5: First  Last, First Last\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `journey\n  A: 5: First Last, First Last\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                              |
 | [kanban](./kanban.md#whitespace-characters)                                                 | `kanban\n  Todo\u2028%% c\n  A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `kanban\n  Todo\u2028%% c\n    A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | the same pixels; the SVG differs only in the `id` attribute of the column, which differs in the whitespace between `Todo` and `A`                              |
 | [kanban](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)           | `kanban\n  S\n    %%{x}%%\tA  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `kanban\n  S\n   %%{x}%% A  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                                 |
-| [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n todo [A]\n   x[one]\n todo[B]\n   y[two]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `kanban\n todo[A]\n   x[one]\n todo[B]\n   y[two]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                      |
-| [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n todo\n   id1 [x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `kanban\n todo\n   id1[x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | the same pixels; the SVG differs only in the `id` attribute of the card                                                                                        |
-| [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n todo\n   id1 [x]\n   id1[y]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `kanban\n todo\n   id1[x]\n   id1[y]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | the same pixels; the SVG differs only in the `id` attributes of the cards                                                                                      |
+| [kanban](./kanban.md#shapes)                                                                | `kanban\n todo [A]\n   x[one]\n todo[B]\n   y[two]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `kanban\n todo[A]\n   x[one]\n todo[B]\n   y[two]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                      |
+| [kanban](./kanban.md#shapes)                                                                | `kanban\n todo\n   id1 [x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `kanban\n todo\n   id1[x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | the same pixels; the SVG differs only in the `id` attribute of the card                                                                                        |
+| [kanban](./kanban.md#shapes)                                                                | `kanban\n todo\n   id1 [x]\n   id1[y]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `kanban\n todo\n   id1[x]\n   id1[y]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | the same pixels; the SVG differs only in the `id` attributes of the cards                                                                                      |
 | [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n todo\n   A   \n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `kanban\n todo\n   A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | the same pixels; the SVG differs only in the `id` attribute of the card                                                                                        |
 | [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n  col\n    A[a]   \n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `kanban\n  col\n    A[a]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                                 |
 | [kanban](./compatibility.md#mindmap-texts-that-are-drawn-the-same)                          | `kanban\n  col\n    A[  x  ]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `kanban\n  col\n    A[x]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 11.7.0, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                                 |
@@ -3952,14 +3951,16 @@ Some of the versions that count read the `style` of a flowchart and of a class
 diagram so too, and the others do not (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 In a flowchart, `style A fill:#f00,color:white` and
-`style A fill: #f00, color: white` were drawn with different pixels by the
-versions that read it so and with the same SVG by the others, and the same for
-`text-align:right` on a node with a label of two lines, and for `color :red`. In
-a class diagram, those versions put `text-align:left` on the labels for the
-first of the two spellings only, with the same pixels, and the others drew the
-same SVG. A style with whitespace before it is no style of the label with the
-gap before its `:` or without it: `style A fill:#f00, color :red` and
-`style A fill: #f00, color: red` were drawn the same, and so were
+`style A fill: #f00, color: white` were drawn with different pixels by some of
+the versions that count and with the same SVG by the others, and the same for
+`text-align:right` on a node with a label of two lines, and for `color :red`
+(see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+In a class diagram, some of the versions that count put `text-align:left` on the
+labels for the first of the two spellings only, with the same pixels, and the
+others drew the same SVG. A style with whitespace before it is no style of the
+label with the gap before its `:` or without it: `style A fill:#f00, color :red`
+and `style A fill: #f00, color: red` were drawn the same, and so were
 `style A fill:#f00,color :red` and `style A fill: #f00, color: red`, which has
 whitespace before the style (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
@@ -6151,14 +6152,14 @@ and `}}%%`, and one space gives `T`, a space, and `}}%%`. The `title` element of
 the SVG holds the title, and the run stays as written in it, as the runs inside
 the value of an `accTitle:` line do (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
-The versions that draw the two titles differently, for a U+2029 as well as a
-U+2028, are in
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count),
-for the `accTitle:` line of a quadrant chart, a Gantt chart, a user journey, a
-sequence diagram, a use case diagram, a pie chart, and a gitGraph. The text of a
-node of a treeView, `T`, two spaces, and the same directive, is drawn as the
-label `T  }}%%`, and the figure is wider than with the label `T }}%%`; its row
-of that table names the versions.
+The rows of
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
+name the versions that draw the two titles differently, for a U+2029 as well as
+a U+2028, for the `accTitle:` line of a quadrant chart, a Gantt chart, a user
+journey, a sequence diagram, a use case diagram, a pie chart, and a gitGraph. In
+some of the versions that count, the text of a node of a treeView, `T`, two
+spaces, and the same directive, is drawn as the label `T  }}%%`, and the figure
+is wider than with the label `T }}%%`; its row of that table names them.
 
 [test: the accTitle: of a pie chart with a directive that holds a line break or
 a semicolon] [test: the accTitle: of a gitGraph with a directive that holds a
@@ -6288,10 +6289,10 @@ These stay as written:
 
 - The second description of an alias definition, and the descriptions of a state
   that has two or more, in a state diagram. Where `flowchart.htmlLabels` is
-  `false`, some versions draw them as SVG text that keeps every space. Each was
-  drawn with a run of two spaces and with one space, with that setting, by
-  10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and the pixels differed in 10.9.8
-  and 11.7.0.
+  `false`, some of the versions that count draw them as SVG text that keeps
+  every space. Each was drawn with a run of two spaces and with one space, with
+  that setting, by 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0, and the pixels
+  differed in 10.9.8 and 11.7.0.
 
   [fixture: state/aliases/second-description-inner-run-kept] [fixture:
   state/descriptions-and-labels/several-descriptions-runs-kept]
@@ -7957,8 +7958,9 @@ under
 the page is `packages/mermaid/src/docs/syntax/wardley.md` of the pinned commit,
 the blocks are its 16 fenced `mermaid-example` blocks, and the frontmatter of a
 block, the comment lines, and the directive lines are left out, which leaves 152
-lines that are not empty. The 19 examples of mermaid.js 12.0.0 that the corpus
-holds (`docs-syntax-wardley-*`) are not these blocks, and their counts differ.
+lines that are not empty. The 19 examples of a mermaid.js earlier than the
+pinned one that the corpus holds (`docs-syntax-wardley-*`) are not these blocks,
+and their counts differ.
 
 A link is a line that holds a name, an arrow, and a name.
 
@@ -8010,14 +8012,14 @@ which do not count.)
 The space is not printed where mermaid.js rejects it or reads something else.
 The lists stay without the space in these places:
 
-| Where                                                                | With the space                                                                                          |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `class`, `click`, and `linkStyle` of a flowchart and of an agentflow | rejected by every version that reads the text without it (17 versions for a flowchart, 2 for agentflow) |
-| `classDef` names of a flowchart and of an agentflow                  | `classDef a, b fill:red` gives `a` the style `b fill:red`, and `b` none: the Db differs                 |
-| `class` ids of a block diagram                                       | the id after the space gets no class: `class A, B x` leaves `B` without it                              |
-| the classes of a `class` statement of a block and of a state diagram | `x, y` is one class with that name, as `x,y` is one class named `x,y`: the Db differs                   |
-| `style` ids of a state diagram                                       | `style A, B fill:red` gives `A` the style `B fill:red`: the Db differs                                  |
-| `click` ids of a Gantt chart                                         | rejected by every version (17)                                                                          |
+| Where                                                                | With the space                                                                          |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `class`, `click`, and `linkStyle` of a flowchart and of an agentflow | rejected by every version that counts                                                   |
+| `classDef` names of a flowchart and of an agentflow                  | `classDef a, b fill:red` gives `a` the style `b fill:red`, and `b` none: the Db differs |
+| `class` ids of a block diagram                                       | the id after the space gets no class: `class A, B x` leaves `B` without it              |
+| the classes of a `class` statement of a block and of a state diagram | `x, y` is one class with that name, as `x,y` is one class named `x,y`: the Db differs   |
+| `style` ids of a state diagram                                       | `style A, B fill:red` gives `A` the style `B fill:red`: the Db differs                  |
+| `click` ids of a Gantt chart                                         | rejected by every version that counts                                                   |
 
 [fixture: flowchart/whitespace-between-tokens/comma-lists-without-space-kept]
 [fixture: agentflow/single-space-gaps/comma-lists-without-space-kept] [fixture:
@@ -8070,9 +8072,9 @@ lists each such form, and
 [Versions of mermaid.js that count](#versions-of-mermaidjs-that-count) lists
 those versions for each diagram type.
 
-Each kind was compared with mermaid.js 12.3.0 before the printer wrote its form.
-For each example that holds the spelling, the example was written again in the
-other spelling, and mermaid.js read both texts; a pair whose other spelling
+Each kind was compared with the pinned mermaid.js before the printer wrote its
+form. For each example that holds the spelling, the example was written again in
+the other spelling, and mermaid.js read both texts; a pair whose other spelling
 mermaid.js rejects (a `+` before a number in a pie chart) is not counted. Both
 texts were drawn in Chromium. In every counted pair the Db was the same, and the
 SVG screenshots were the same, pixel for pixel; where the same text drawn twice
@@ -8081,8 +8083,8 @@ flowchart, and of the choice of a state diagram are drawn at random, and so are
 the commit ids and the widths of the labels of a gitGraph), the SVG without its
 numbers, commit ids, and element ids was the same. mermaid.js draws from the Db,
 so the same Db is what makes the drawing the same; the drawings are the check
-that nothing else reads the text. Drawings of these spellings by the versions
-that count are in
+that nothing else reads the text. The records of the drawings of these spellings
+are in
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count).
 
 | Kind                         | Pairs | Same Db | Drawn the same |
@@ -8230,10 +8232,10 @@ An ER diagram keeps `direction`, its value, `subgraph`, and `end` as written
 too: some versions that count have no direction line and read `direction tb` as
 two entities, and some have no subgraph and read `subgraph S` and `end` as
 entities, whose names keep their case. `direction tb` and `direction TB` were
-drawn differently by the versions without that line and the same by the others.
-A text with `SUBGRAPH S` or `END` and the same text with `subgraph S` or `end`
-were drawn differently by the versions without subgraphs and the same by the
-others (see
+drawn differently by some of the versions that count, those without that line,
+and the same by the others. A text with `SUBGRAPH S` or `END` and the same text
+with `subgraph S` or `end` were drawn differently by some of the versions that
+count, those without subgraphs, and the same by the others (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
@@ -8703,8 +8705,8 @@ Where `;` separates statements,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 its omission, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
 `;`. A block that starts on the line of the header of a timeline, after a
-direction, stays a block with what follows it on its line, which the versions
-that read no direction draw as text (see
+direction, stays a block with what follows it on its line, which some of the
+versions that count, those that read no direction, draw as text (see
 [Header and direction](./timeline.md#header-and-direction)). The text can hold a
 `{`, a `:`, a `#`, a directive, and any whitespace character that is no line
 break (a no-break space, U+3000, a vertical tab, a form feed, U+FEFF, U+2028, or
@@ -9480,19 +9482,19 @@ In a gitGraph a branch is printed without quotes where it is ASCII letters,
 digits, and `_` with `-`, `.`, and `/` between them, starting with a letter or
 `_` (a digit can start a number), ending with a letter, a digit, or `_`, and it
 is none of the names that a version that counts reads as something else. One of
-those versions compares the keywords of its lexer in any case: `gitGraph`,
-`NORMAL`, `REVERSE`, `HIGHLIGHT`, `LR`, and `TB` end at a character that is no
-part of a word, so that `lr-x` is the word `lr` and `-x`, and `commit`,
-`branch`, `merge`, `cherry-pick`, `checkout`, and `options` are keywords only as
-the whole name, so that `commit-x` is a name. The others compare the keywords as
-written, and read `switch`, `BT`, and a word that starts with `title` (the line
-of a title) as units of their own. So `"develop"`, `"feature/login"`,
-`"commit-x"`, and `"Title"` lose their quotes, and `"commit"`, `"Merge"`,
-`"lr-x"`, `"switch"`, `"BT"`, `"titleA"`, `"1st"`, `"release/1."`, and a name
-with a space keep them. The table records gitGraph pairs of a reference with and
-without quotes in a `branch`, a `checkout`, and a `merge`, drawn by the versions
-that count for gitGraph; the row of each pair records what the quotes change in
-the drawing or in the acceptance (see
+the versions that count compares the keywords of its lexer in any case:
+`gitGraph`, `NORMAL`, `REVERSE`, `HIGHLIGHT`, `LR`, and `TB` end at a character
+that is no part of a word, so that `lr-x` is the word `lr` and `-x`, and
+`commit`, `branch`, `merge`, `cherry-pick`, `checkout`, and `options` are
+keywords only as the whole name, so that `commit-x` is a name. The others
+compare the keywords as written, and read `switch`, `BT`, and a word that starts
+with `title` (the line of a title) as units of their own. So `"develop"`,
+`"feature/login"`, `"commit-x"`, and `"Title"` lose their quotes, and
+`"commit"`, `"Merge"`, `"lr-x"`, `"switch"`, `"BT"`, `"titleA"`, `"1st"`,
+`"release/1."`, and a name with a space keep them. The table records gitGraph
+pairs of a reference with and without quotes in a `branch`, a `checkout`, and a
+`merge`, drawn by the versions that count for gitGraph; the row of each pair
+records what the quotes change in the drawing or in the acceptance (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A `branch` statement accepts only one reference, and mermaid.js removes
 directives before reading references. Without quotes,
@@ -9873,8 +9875,8 @@ against none of `graph`, `packet` 4 against none, `sankey` 8 against none,
 against none.
 
 But the versions that count for each diagram type do not accept the names alike.
-Some detect no diagram from a text printed without the suffix; the rows for
-block, sankey, xychart, and packet in
+Some of the versions that count detect no diagram from a text printed without
+the suffix; the rows for block, sankey, xychart, and packet in
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 name the versions that need it. The versions that count draw `graph` and
 `flowchart` the same, as they draw `stateDiagram` and `stateDiagram-v2` (see
@@ -9897,7 +9899,7 @@ acceptance and the drawing in their rows (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 So the header of a treemap diagram is printed `treemap`, and that of an ishikawa
 diagram `ishikawa`, in lower case, whatever name and case it was written in;
-`TREEMAP-BETA`, which no version reads, is not formatted (see
+`TREEMAP-BETA`, which no version that counts reads, is not formatted (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 [Rule 3](./printed-form.md#3-a-spelling) gives this name of a header, and the
 lower case is the spelling that the examples of the documentation use. The
@@ -9935,9 +9937,9 @@ The four headers of a railroad diagram, `railroad-beta`, `railroad-ebnf-beta`,
 each name in this spelling only: it rejects it without `-beta` (`railroad`,
 `railroad-ebnf`, `railroad-abnf`, `railroad-peg`), with `-beta` in another case
 (`-Beta` and `-BETA` after each name), and in capitals (`RAILROAD-BETA` and the
-three names like it). No version that has the diagram type reads the name
-without `-beta`, so [rule 3](./printed-form.md#3-a-spelling) does not print it,
-and the examples of the documentation write no other spelling.
+three names like it). The pinned version reads no other spelling, and the
+examples of the documentation write none, so
+[rule 3](./printed-form.md#3-a-spelling) gives no other form.
 
 [corpus fixture: railroad/ir-header-upper] [corpus fixture:
 railroad/ebnf-header-upper] [corpus fixture: railroad/abnf-header-upper] [corpus
@@ -10002,8 +10004,8 @@ For example, `A[ /x/]` is a rectangle with the label `/x/`, while `A[/x/]` is a
 lean-right shape with the label `x`. See
 [Label inner whitespace](./flowchart.md#label-inner-whitespace).
 
-The `@` depends on the version of mermaid.js. In a flowchart, the pinned version
-stops the run of an edge id at a bracket and at `|`, so it reads
+The versions that count read the `@` differently. In a flowchart, the pinned
+version stops the run of an edge id at a bracket and at `|`, so it reads
 `A[user@example.com]` and `A-->|x@|B` as it reads them with the whitespace, and
 rejects only `A>x@]`; an agentflow diagram rejects `A[x@]` in the pinned version
 too. Some versions that count for flowchart do not stop the run there: they
@@ -10768,20 +10770,21 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
 - A `%%{` that no word character follows after its whitespace (`%%{}%%`,
   `%%{ }%%`, `%%{-}%%`) is no directive to that version, which removes a
   directive only where a word character follows, while the pinned grammar and
-  the later versions hide it as a directive of its own. It reads such a `%%{}%%`
-  after the value as text, as it does a `%%`: `accTitle: Value   %%{}%%` has the
-  title `Value   %%{}%%` there, so the whitespace before it stays in an
-  `accTitle`, also when a directive that it removes stands before it
-  (`accTitle: Value   %%{x}%%   %%{}%%`) or a comment after it, when the `%%{`
-  is not closed, and when the text ends right after it with no line feed. Spaces
-  and tabs before it are drawn the same in an `accDescr:` line and in the title
-  of a pie chart, and a whitespace character that is no space or tab stays, as
-  before a `%%` (the next item; see
+  the other versions that count hide it as a directive of its own. It reads such
+  a `%%{}%%` after the value as text, as it does a `%%`:
+  `accTitle: Value   %%{}%%` has the title `Value   %%{}%%` there, so the
+  whitespace before it stays in an `accTitle`, also when a directive that it
+  removes stands before it (`accTitle: Value   %%{x}%%   %%{}%%`) or a comment
+  after it, when the `%%{` is not closed, and when the text ends right after it
+  with no line feed. Spaces and tabs before it are drawn the same in an
+  `accDescr:` line and in the title of a pie chart, and a whitespace character
+  that is no space or tab stays, as before a `%%` (the next item; see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 - A whitespace character that is no space or tab before the `%%` after the value
   is drawn as a part of the text of an `accDescr:` line and of the title of a
-  pie chart, where the later versions trim it, and spaces and tabs there are
-  drawn the same (`accDescr: Value`, a no-break space, and `%% note`) (see
+  pie chart, where the other versions that count trim it, and spaces and tabs
+  there are drawn the same (`accDescr: Value`, a no-break space, and `%% note`)
+  (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   The same version rejects the `title` of a gitGraph, so nothing there depends
   on the whitespace before a `%%` after it (see
@@ -10939,15 +10942,14 @@ source is an id that whitespace after it would make another unit: a number, as
 in `1->>2: x`, where `1 ->>2: x` is rejected, and `title` in any case, as in
 `title->>B: x`, where `title ->> B: x` is a title (the specification's
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context)).
-Such a message keeps its arrow touching on both sides. Every version that counts
-rejects `1 ->> 2: x`, and draws another figure for `title ->> B: z`, the forms
-that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives with a
-space on each side of the arrow (see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-The space after the arrow alone is accepted and drawn the same, but it is not
-printed: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark
-between two things a space on each side for spaces and tabs, and never a space
-on one side only. See [Arrow spacing](./sequence.md#arrow-spacing).
+Such a message keeps its arrow touching on both sides. `1 ->> 2: x` is rejected,
+and `title ->> B: z` is drawn as another figure, the forms that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives with a space on
+each side of the arrow. The space after the arrow alone is accepted and drawn
+the same, but it is not printed:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a mark between
+two things a space on each side for spaces and tabs, and never a space on one
+side only. See [Arrow spacing](./sequence.md#arrow-spacing).
 
 [fixture: sequence/arrow-spacing/touching-before-read-otherwise-kept]
 
@@ -10971,11 +10973,12 @@ that count have no such arrow and read the `<<` as part of the name before it,
 and `Alice<<->>Bob` and `Alice <<->> Bob` were drawn differently by them and the
 same by the others (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-After a `()` it is the same: the name that these versions read runs from the id
-to the `<<`, so the whitespace between the `()` and the `<<` is part of it, and
-`A ()   <<->> B` stays as written, with a directive in that whitespace too (see
+After a `()` it is the same: the name that some of the versions that count read
+runs from the id to the `<<`, so the whitespace between the `()` and the `<<` is
+part of it, and `A ()   <<->> B` stays as written, with a directive in that
+whitespace too (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-The whitespace after the arrow is not at stake in any version (see
+The whitespace after the arrow is not at stake in any version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 See [Arrow spacing](./sequence.md#arrow-spacing).
 
@@ -11208,14 +11211,14 @@ In a state diagram, `scale`, `classDef`, `class`, `style`, `state`, `note`, and
 `stateDiagram`, in any case, are keywords only when whitespace follows them. A
 transition from an id spelled so keeps its arrow touching on both sides, as in
 `scale-->B`, and a description after such an id keeps its `:` touching it:
-`scale -->B` is rejected by every version of mermaid.js that counts, as it is
-for `classDef`, `class`, `note`, and `stateDiagram`, and for a state whose class
-after `:::` is spelled so (`A:::state -->B`); `state -->B` is drawn as another
-statement by every version that counts, and `style -->B` and `style :x` are
-rejected by some of them. The rows of
+`scale -->B` is rejected, as it is for `classDef`, `class`, `note`, and
+`stateDiagram`, and for a state whose class after `:::` is spelled so
+(`A:::state -->B`); `state -->B` is drawn as another statement, and `style -->B`
+and `style :x` are rejected. The rows of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
-name the versions for each of these before an arrow; a description needs no row,
-since its `:` touches the id for spaces and tabs by
+name the versions for each of these before an arrow (see
+[Arrow spacing](./state.md#arrow-spacing)); a description needs no row, since
+its `:` touches the id for spaces and tabs by
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) (see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)) whatever the
 id is (see [Descriptions and labels](./state.md#descriptions-and-labels)). See
@@ -11229,8 +11232,7 @@ state/descriptions-and-labels/compat-keyword-ids-description]
 
 In a state diagram, what follows the id of a note on one line is kept as
 written: adding a space after the colon of `note left of A:hi` changes the
-drawing in every version that counts (see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+drawing (see [Notes](./state.md#notes)).
 
 [fixture: state/notes/kept]
 
@@ -11262,10 +11264,9 @@ later content exists. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives this form: mermaid.js reads the first line without its margin, so it
 stands one level deeper than the line of `note`, as a line inside a block, and
 the margins of the later lines stay as written because changing them changes the
-drawing in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Do not copy authored later indentation into it. Later bytes stay exact even when
-their margins differ from the first line.
+drawing (see [Notes](./state.md#notes)). Do not copy authored later indentation
+into it. Later bytes stay exact even when their margins differ from the first
+line.
 
 [fixture: state/notes/backslash-margins-kept] [fixture:
 state/notes/protected-tab-margins-kept] [fixture: state/notes/single-markup-row]
@@ -11621,18 +11622,18 @@ statement after it that starts with a `%` word is a comment on a line of its own
 as well, so `%a %b` is split, while `%a b %c` stays because moving `b %c` to a
 line of its own changes the drawing in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Every version reads both forms the same for a `%` inside a word (`a%b c`),
-inside the braces of a composite state, and with nothing after it (`%a`,
-`%a --> b`, `%a : x y`); the versions with that rule reject a `%` word that is
-the target of a transition (`a --> %b c`) in both forms (see
+Every version that counts reads both forms the same for a `%` inside a word
+(`a%b c`), inside the braces of a composite state, and with nothing after it
+(`%a`, `%a --> b`, `%a : x y`); the versions with that rule reject a `%` word
+that is the target of a transition (`a --> %b c`) in both forms (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A `click` statement that holds a `:` stays on its line with a statement after
 it: moving the statement after the colon-containing `click` to a line of its own
 changes the accessible text in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A click statement without a `:` (`click A href "u" accDescr {}`) is drawn the
-same on lines of its own by every version, and so is one whose only `:` stands
-in a directive (see
+same on lines of its own by every version that counts, and so is one whose only
+`:` stands in a directive (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Directives on the line change none of this, since mermaid.js removes them before
 it reads the text.
@@ -12028,9 +12029,9 @@ See [Header and direction](./timeline.md#header-and-direction) and
 [Titles and sections](./timeline.md#titles-and-sections).
 
 - The case of the direction. `timeline td` and `timeline TD` followed by a line
-  `2004 : a` or `title T` were drawn the same by the versions that read a
-  direction and differently by the others, which draw the period `td` and the
-  period `TD`. So `td` is not printed `TD`, though the examples in the
+  `2004 : a` or `title T` were drawn the same by the versions that count and
+  read a direction, and differently by the others, which draw the period `td`
+  and the period `TD`. So `td` is not printed `TD`, though the examples in the
   documentation of mermaid.js write `TD` (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -12041,12 +12042,13 @@ See [Header and direction](./timeline.md#header-and-direction) and
 - The text after a direction on the line of the header. `timeline TD title T`
   against `timeline TD` and a line `title T`, `timeline TD LR` against `TD` and
   `LR` on lines of their own, and `timeline LR 2004 : a` against the period on a
-  line of its own were drawn the same by the versions that read a direction and
-  differently by the others (one period against a period and a statement). So
-  the text after a direction stays on the line of the header. Without a
-  direction (`timeline History`, `timeline title T`, `timeline 2004 : a`) the
-  text on the line of the header and on a line of its own were drawn the same by
-  every one of these versions, and the text goes to a line of its own (see
+  line of its own were drawn the same by the versions that count and read a
+  direction, and differently by the others (one period against a period and a
+  statement). So the text after a direction stays on the line of the header.
+  Without a direction (`timeline History`, `timeline title T`,
+  `timeline 2004 : a`) the text on the line of the header and on a line of its
+  own were drawn the same by every version that counts for timeline, and the
+  text goes to a line of its own (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   The separate line follows
   [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as
@@ -12061,13 +12063,13 @@ See [Header and direction](./timeline.md#header-and-direction) and
 
 - A title whose text starts with a `#` after whitespace on a later line than its
   keyword. `title`, a line break, and `  # c`, against `title # c` on one line,
-  were drawn the same by most of these versions, which draw the title `# c` for
-  both, and differently by some, which draw no title text for the first and the
-  period `title` for the second: their title rule takes the whitespace before
-  the `#` as the text. So the title stays as written. With the `#` at the start
-  of its line, there is no whitespace for that rule to take as the text, and
-  both forms were drawn the same by every one of these versions, so the value is
-  joined to the keyword (see
+  were drawn the same by most of the versions that count for timeline, which
+  draw the title `# c` for both, and differently by some, which draw no title
+  text for the first and the period `title` for the second: their title rule
+  takes the whitespace before the `#` as the text. So the title stays as
+  written. With the `#` at the start of its line, there is no whitespace for
+  that rule to take as the text, and both forms were drawn the same by every
+  version that counts for timeline, so the value is joined to the keyword (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: timeline/titles-and-sections/title-hash-on-next-line-kept] [fixture:
@@ -13333,22 +13335,21 @@ run of whitespace inside a label, an icon, or a class text remains value text,
 and the spaces and tabs at the ends of a bare label, an icon, and a class text
 are dropped, while those after the bare id of a card and of a column stay, and a
 bare label, an icon, or a class text of spaces and tabs only keeps one space
-(`A[ ]`), since every version that counts rejects an empty label `S[]`, and the
-parser rejects an empty icon or class text (a known divergence,
+(`A[ ]`), since an empty label `S[]` is rejected, and the parser rejects an
+empty icon or class text (a known divergence,
 [`tokenless-empty-forms`](../../spec/docs/known-divergences/tokenless-empty-forms.md))
-(see [Trailing whitespace](./kanban.md#trailing-whitespace) and
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Brackets have no inner padding under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), so eligible spaces
-and tabs at the edges of a bare kanban label are dropped. The same rule removes
-trailing line whitespace where it is no part of the id of a card or of a column:
-after a bare card id it stays. Decorations align with their node; a decoration
-line is a line inside the block of its section, and rule 1 puts every line
-inside a block at the level of the lines around it, whatever it holds; an
-inline-directive line keeps its directives and the gaps beside them, and the
-printer chooses the whitespace before the first one. A data block with invalid
-YAML is accepted by the parser as opaque text, although mermaid.js rejects it
-(known divergence
+(see [Labels](./kanban.md#labels) and
+[Trailing whitespace](./kanban.md#trailing-whitespace)). Brackets have no inner
+padding under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), so
+eligible spaces and tabs at the edges of a bare kanban label are dropped. The
+same rule removes trailing line whitespace where it is no part of the id of a
+card or of a column: after a bare card id it stays. Decorations align with their
+node; a decoration line is a line inside the block of its section, and rule 1
+puts every line inside a block at the level of the lines around it, whatever it
+holds; an inline-directive line keeps its directives and the gaps beside them,
+and the printer chooses the whitespace before the first one. A data block with
+invalid YAML is accepted by the parser as opaque text, although mermaid.js
+rejects it (known divergence
 [`embedded-data-opaque`](../../spec/docs/known-divergences/embedded-data-opaque.md)),
 and the printer retains its opaque content with only eligible margin movement.
 See the [kanban rules](./kanban.md).
@@ -13929,15 +13930,13 @@ pie/description-blocks/block-empty]
 Hidden YAML and hidden DIRECTIVE are PieIgnoredText, separate from leading
 frontmatter and Root directives. Their complete hidden source stays in place,
 and closing whitespace stays, including at EOF: removing the space after a
-hidden YAML closer is rejected in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+hidden YAML closer is rejected (see [Hidden YAML](./pie.md#hidden-yaml)).
 Required exterior LF and edge blanks follow
 [pie Blank lines](./pie.md#blank-lines). Hidden YAML closers keep column one. A
 detection-skipped prefix stays whole, including its leading LF and comments,
-since removing the leading LF changes the drawing in every version that counts
-(see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Guarded YAML formatting applies only to real frontmatter.
+since removing the leading LF changes the drawing (see
+[Blank lines](./pie.md#blank-lines)). Guarded YAML formatting applies only to
+real frontmatter.
 
 [fixture: pie/hidden-yaml/yaml-after-space-boundary] [fixture:
 pie/hidden-directives/hidden-after-extra-lf] [fixture:
@@ -14068,24 +14067,19 @@ info/accessibility-lines/a11y-line-braces]
 InfoIgnoredText holds hidden YAML/DIRECTIVE at its original owner, separately
 from real frontmatter and Root directives. Keep complete hidden source and
 closing padding, including at EOF: removing the padding after a hidden directive
-is rejected in some of the versions that count (see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Required exterior LF and edge blanks follow
-[info Blank lines](./info.md#blank-lines). Hidden YAML closers retain their
-columns. A hidden YAML closer stays at the column where it was written:
-mermaid.js rejects an indented closing fence in some of the versions that count
-(see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
-while [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put it
-one level inside the block, as Prettier indents `b();` inside `if(a){b();}`.
-Keep the complete retained prefix, including leading LF and comment columns,
-since removing the leading LF changes the drawing in every version that counts
-(see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Only safe real YAML uses the shared formatter and positive indentation minimum.
-YAML keeps at least one space of indentation where the configured unit of
-indentation would be zero, for the reason that [Frontmatter](#frontmatter)
-gives.
+is rejected (see [Hidden directives](./info.md#hidden-directives)). Required
+exterior LF and edge blanks follow [info Blank lines](./info.md#blank-lines).
+Hidden YAML closers retain their columns. A hidden YAML closer stays at the
+column where it was written: mermaid.js rejects an indented closing fence (see
+[Hidden YAML](./info.md#hidden-yaml)), while
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put it one
+level inside the block, as Prettier indents `b();` inside `if(a){b();}`. Keep
+the complete retained prefix, including leading LF and comment columns, since
+removing the leading LF changes the drawing (see
+[Retained prefix](./info.md#retained-prefix)). Only safe real YAML uses the
+shared formatter and positive indentation minimum. YAML keeps at least one space
+of indentation where the configured unit of indentation would be zero, for the
+reason that [Frontmatter](#frontmatter) gives.
 
 [fixture: info/hidden-yaml/yaml-block-space] [fixture:
 info/hidden-yaml/yaml-block-spare] [fixture:
@@ -15049,21 +15043,21 @@ wardley/name-boundaries/force-title-contact] [fixture:
 wardley/name-boundaries/quoted-title] [fixture:
 wardley/name-boundaries/title-prefix-safe]
 
-A long arrow right after a name, `Alpha-->Beta`, is read by the first version
-with the diagram as the name `Alpha`, the arrow `-->`, and the name `Beta`,
-since it rejects a `-` inside a name. The later versions that count read it as
-the name `Alpha-`, the arrow `->`, and the name `Beta`. So no space is put
+A long arrow right after a name, `Alpha-->Beta`, is read by the oldest version
+that counts for Wardley maps as the name `Alpha`, the arrow `-->`, and the name
+`Beta`, since it rejects a `-` inside a name. The other versions that count read
+it as the name `Alpha-`, the arrow `->`, and the name `Beta`. So no space is put
 between a name that ends with a `-` and the arrow after it: `Alpha-->Beta` is
-printed `Alpha--> Beta`, not `Alpha- -> Beta`, which the first version rejects
-(see
+printed `Alpha--> Beta`, not `Alpha- -> Beta`, which the oldest version that
+counts for Wardley maps rejects (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The texts `Alpha-->Beta` and `Alpha--> Beta`, with the components declared, were
 drawn with the four versions that count for Wardley maps and gave identical SVGs
-in all of them; `Alpha- -> Beta` gave the same SVG in the three later versions
-and is rejected by the first (see
+in all of them; `Alpha- -> Beta` gave the same SVG in the other three versions
+that count and is rejected by the oldest (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-`Alpha -->Beta` is a different link in the three later versions (the arrow
-`-->`), so it keeps its arrow and is printed `Alpha --> Beta` (see
+In the pinned version, `Alpha -->Beta` is a different link (the arrow `-->`), so
+it keeps its arrow and is printed `Alpha --> Beta` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: wardley/links/link-long-glued] [fixture:
@@ -15277,10 +15271,8 @@ braces, blank lines, trailing whitespace and apparent following statements
 remain as written. Tags can still format. Block-data consumes an immediately
 following LF; other whitespace is lookahead. Closing padding and LS/PS
 boundaries stay written, including at EOF. Reindenting a block closer is
-rejected in every version that counts (see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Native data is read directly from source rather than evaluated as embedded
-configuration.
+rejected (see [Data blocks](./eventmodeling.md#data-blocks)). Native data is
+read directly from source rather than evaluated as embedded configuration.
 
 [fixture: eventmodeling/data-blocks/body-overindented-first-line] [fixture:
 eventmodeling/data-blocks/body-overindented-later-line] [fixture:
@@ -15305,15 +15297,15 @@ Common EM terminals retain keyword, delimiter and leading ASCII padding as
 values. Preserve their complete source and preceding interval, including across
 global directives and selected semicolons. Ordinary accessibility spacing and
 shared description-block compaction do not apply, since compacting a
-whitespace-only description changes the accessible text in every version that
-counts: even a whitespace-only description keeps its interior (see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Common statements can depend on their original connection to the header, a
-preceding statement or a consumed LF; putting them on ordinary body lines can
-reject input. Required identifier `title` likewise keeps its successful LF or
-hidden boundary, because adding a space before it is rejected in every version
-that counts (see
-[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+whitespace-only description changes the accessible text: even a whitespace-only
+description keeps its interior (see
+[Description blocks](./eventmodeling.md#description-blocks)). Common statements
+can depend on their original connection to the header, a preceding statement or
+a consumed LF; putting them on ordinary body lines can reject input. Required
+identifier `title` likewise keeps its successful LF or hidden boundary, because
+adding a space before it is rejected (see
+[Indentation](./eventmodeling.md#indentation) and
+[Semicolons](./eventmodeling.md#semicolons)).
 
 [fixture: eventmodeling/header/accdescr-on-header-line-kept] [fixture:
 eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
@@ -15331,8 +15323,7 @@ permitted block-body margin adjustment. At or above 50000 normalized units after
 frontmatter and directive removal, retain the complete diagram text and ending.
 Below it, ordinary layout is applied only if its planned measurement stays
 strictly below 50000; adding body indentation across the limit changes the
-drawing in every version that counts (see
-[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
+drawing (see [Default size branches](./eventmodeling.md#default-size-branches)),
 and the final line break stays within the same limit.
 
 [fixture: eventmodeling/default-size-branches/size-utf16-surrogate] [fixture:

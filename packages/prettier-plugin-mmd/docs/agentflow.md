@@ -104,13 +104,12 @@ level of its opener, as Prettier prints the lines inside a block. Give
 connectors no body. `useTabs` uses one tab per level. Agentflow uses the shared
 significant indentation width: even with `tabWidth: 0`, each body step is at
 least one space. Indented lines such as `accTitle: direction LR` are direction
-statements; moving them to column one changes the accessible text in every
-version that counts, with either layout. Style-prefixed direction lines keep
-their indentation: every version that counts rejects
-`style A fill:red direction LR` at column one, with either layout (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Non-direction lines whose reading depends on their columns keep their written
-indentation under Direction.
+statements; moving them to column one changes the accessible text, with either
+layout (see [Accessibility](#accessibility)). Style-prefixed direction lines
+keep their indentation: `style A fill:red direction LR` at column one is
+rejected, with either layout (see [Direction](#direction)). Non-direction lines
+whose reading depends on their columns keep their written indentation under
+Direction.
 
 [fixture: indentation/indent-direction-unsafe] [fixture:
 indentation/indent-nested] [fixture: indentation/indent-tabs] [fixture:

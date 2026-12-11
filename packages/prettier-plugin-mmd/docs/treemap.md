@@ -565,9 +565,9 @@ The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes:
 `classDef treemapNode fil\6c   :red` is printed
 `classDef treemapNode fil\6c : red`. CSS reads that whitespace as part of the
-escape, so it is no gap before the colon, and some of the versions that count
-draw a `classDef` without it differently (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+escape, so it is no gap before the colon, and a `classDef` without it can be
+drawn differently (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: treemap/styles/class-def-colon-hex-escape-space-kept]
 
@@ -1153,17 +1153,17 @@ the next line. The separation from the header follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [ER diagrams](./er.md#statements-one-per-line) and
 [Gantt charts](./gantt.md#statements-one-per-line) print a statement written on
-the header's line on a line of its own too. The first version with the diagram
+the header's line on a line of its own too. The oldest version that counts
 rejects a title, an `accTitle`, and an `accDescr` that is indented, while the
-later versions read the same statement at the start of its line and one step in
-and draw both the same, so printing it one step in would give a text that the
-first version rejects (see
+other versions that count read the same statement at the start of its line and
+one step in and draw both the same, so printing it one step in would give a text
+that the oldest version that counts rejects (see
 [Treemap parentage and authored values](./compatibility.md#treemap-parentage-and-authored-values)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A comment line before such a title aligns with it. A title that is indented in
-the source is printed one step in, like the other statements, since the first
-version rejects it as written too.
+the source is printed one step in, like the other statements, since the oldest
+version that counts rejects it as written too.
 
 [fixture: treemap/header/common] [fixture:
 treemap/title/after-header-spaced-line-start] [fixture: treemap/title/padding]

@@ -903,8 +903,8 @@ read no direction: they read the words after `timeline` as the text of a period,
 and the others read the direction. So `timeline td` and `timeline TD` are
 periods that differ by their case there, and `td` is not printed `TD`. The text
 that follows a direction stays on the line of the header, after its gap:
-`timeline TD title T` is one period in those versions, and `timeline TD`
-followed by a line `title T` is a period and a title, and likewise
+`timeline TD title T` is one period in the versions that read no direction, and
+`timeline TD` followed by a line `title T` is a period and a title, and likewise
 `timeline TD LR` (a direction and the period `LR`) and `timeline LR 2004 : a`. A
 text after the header without a direction goes to a line of its own
 (`timeline History` is printed with `History` below the header), which every
@@ -949,10 +949,10 @@ is part of that text, and so are the lines of a block over several lines and the
 statements that follow its `}` on that line. Such a block is printed as a block,
 never as `accDescr: alpha`, with the statements after it where they are:
 `timeline TD accDescr {alpha} Phase : done` is one period with the event `done`
-in those versions, and neither `accDescr: alpha` nor a line of its own for
-`Phase : done` draws the same. The whitespace between its tokens, and between it
-and the statements after it on the line, is printed in the form above:
-`accDescr {  alpha  }` is `accDescr { alpha }`,
+in the versions that read no direction, and neither `accDescr: alpha` nor a line
+of its own for `Phase : done` draws the same. The whitespace between its tokens,
+and between it and the statements after it on the line, is printed in the form
+above: `accDescr {  alpha  }` is `accDescr { alpha }`,
 `accDescr   {alpha}    accDescr {beta}` is `accDescr {alpha} accDescr {beta}`,
 and where the source has no whitespace none is printed (`accDescr{ alpha}`): the
 older versions that count draw `timeline TD accDescr{x}` and
@@ -1028,11 +1028,12 @@ after a description block on the header line] [test: U+2029 between the
 direction and a description block on the header line] [test: U+2029 between two
 description blocks on the header line]
 
-A block over several lines keeps its lines, since those versions draw each line
-of it as the text of a period: its text lines are indented as in any block, its
-`}` stands at the indentation of the statement, a block without text keeps a
-line break between its braces (`accDescr {` and `}`), where the printed `{}`
-would join the lines, and a blank line in it stays as one (see
+A block over several lines keeps its lines, since the versions that read no
+direction draw each line of it as the text of a period: its text lines are
+indented as in any block, its `}` stands at the indentation of the statement, a
+block without text keeps a line break between its braces (`accDescr {` and `}`),
+where the printed `{}` would join the lines, and a blank line in it stays as one
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The statements after the `}` stay on its line, one after another, and the gaps
 between them are printed in the same form: the closing brace already marks the

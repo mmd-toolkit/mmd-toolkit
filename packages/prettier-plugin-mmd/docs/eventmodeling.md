@@ -448,8 +448,7 @@ comment or a hidden form beside the dot keeps whether whitespace stands before
 it, and a comment keeps whether whitespace stands after it: a run of spaces and
 tabs there is printed as one space, and the whitespace after a hidden form stays
 as written. After a hidden consumed LF, a `title` segment gains no new padding,
-since every version that counts rejects the padded form (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+since the padded form is rejected (see [Indentation](#indentation)).
 
 [test: eventmodeling/qualified-names/qualified-padded] [test:
 eventmodeling/qualified-names/qualified-form-feed]
@@ -1817,10 +1816,9 @@ the comment or directive lines between them stand one level deeper than the
 statement, and the `}` that closes a block whose `{` stands on a later line
 stands at the level of the statement. The eventmodeling form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts this closing `}`
-at column one, at the level of its statement, since every version of mermaid.js
-that counts rejects an indented `data` or `note` closer (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A later line that another rule keeps as written does not move:
+at column one, at the level of its statement, since an indented `data` or `note`
+closer is rejected (see [Data blocks](#data-blocks)). A later line that another
+rule keeps as written does not move:
 
 - a line inside a value or a hidden form, whose contents stay as said below;
 - the line after a hidden form, whose gap stays as written (see
@@ -1953,14 +1951,10 @@ data D {
 Use the shared YAML formatter only for safe real leading frontmatter. Malformed
 YAML, indented or padded fences, HTML quote hazards and bodies that would create
 a fence stay written under the existing guards. YAML nesting uses a positive
-minimum indentation even at width zero. At `tabWidth: 0` every version of
-mermaid.js that counts rejects a block scalar without indentation, and draws the
-diagram differently when a nested `config` value is no longer nested (see
-[Frontmatter](./compatibility.md#frontmatter) and
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-If textBeforeHeader is present, retain the complete prefix through the header:
-promoting native YAML or DIRECTIVE into real frontmatter/configuration can
-change acceptance.
+minimum indentation even at width zero, for the reason that
+[Frontmatter](./compatibility.md#frontmatter) gives. If textBeforeHeader is
+present, retain the complete prefix through the header: promoting native YAML or
+DIRECTIVE into real frontmatter/configuration can change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/safe-real-yaml]
 

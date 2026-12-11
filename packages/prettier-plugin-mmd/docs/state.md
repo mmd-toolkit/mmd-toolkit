@@ -407,12 +407,12 @@ a statement of the top level that starts with a `%` word, with a statement after
 it on its line that starts with no `%` word, and a `click` statement that holds
 a `:`, with another statement after it on its line. `% not a comment` is the
 states `%`, `not`, `a`, and `comment` to the pinned version, and `%a b` the
-states `%a` and `b`; those versions read a `%` where a token starts, and the
-rest of the line, as a comment. A statement after it that starts with a `%` word
-is a comment on a line of its own as well, so `%a %b` is split and `%a b %c`
-stays. A `%` inside a word (`a%b c`), inside the braces of a composite state,
-and with nothing after it (`%a --> b`) is read the same by every version that
-counts, and its statements go to lines of their own (see
+states `%a` and `b`; the oldest versions that count read a `%` where a token
+starts, and the rest of the line, as a comment. A statement after it that starts
+with a `%` word is a comment on a line of its own as well, so `%a %b` is split
+and `%a b %c` stays. A `%` inside a word (`a%b c`), inside the braces of a
+composite state, and with nothing after it (`%a --> b`) is read the same by
+every version that counts, and its statements go to lines of their own (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 `click A href "a:b" accDescr {}` is a click and an empty description block to
 the pinned version, and the oldest version that counts has no click statement

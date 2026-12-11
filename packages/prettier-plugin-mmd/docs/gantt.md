@@ -5,10 +5,10 @@ Japanese version: [gantt.ja.md](./gantt.ja.md)
 How prettier-plugin-mmd formats a Gantt chart. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. The whitespace at the ends of the name
-of a `section` stays as written, because every version that counts draws another
-figure without it where another section has the same name without it (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-the rules say which other whitespace stays.
+of a `section` stays as written, because another figure is drawn without it
+where another section has the same name without it (see
+[Titles and sections](#titles-and-sections)); the rules say which other
+whitespace stays.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -1141,8 +1141,8 @@ keyword-case/click-keywords-kept]
 The header `gantt` is detected in lower case only, and the tags of a task are
 read in exactly the case of `active`, `done`, `crit`, `milestone`, and `vert`,
 so `Done` is no tag; it stays as written because changing it to `done` changes
-the drawing in every version that counts (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+the drawing (see
+[Keywords in one case](./compatibility.md#keywords-in-one-case)).
 
 [fixture: keyword-case/tags-case-kept]
 

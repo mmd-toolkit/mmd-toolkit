@@ -5,10 +5,10 @@ Japanese version: [journey.ja.md](./journey.ja.md)
 How prettier-plugin-mmd formats a user journey. Each rule below keeps what
 mermaid.js reads from the diagram; where a change would alter it, the text is
 kept as written, and the rule says where. The whitespace at the ends of the name
-of a `section` stays as written, because every version that counts draws another
-figure without it where another section has the same name without it (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-the rules say which other whitespace stays.
+of a `section` stays as written, because another figure is drawn without it
+where another section has the same name without it (see
+[Titles and sections](#titles-and-sections)); the rules say which other
+whitespace stays.
 
 Each rule below shows its formatting with examples: the text before formatting,
 and the text that the plugin prints. The examples are the fixtures that the
@@ -881,12 +881,11 @@ does the whitespace before it, as
 first line break of each gap, which can make mermaid.js read later lines as part
 of the same statement. In some places another rule also keeps the layout as
 written, where mermaid.js rejects the form with a line moved. The runs of spaces
-and tabs inside the value of an `accTitle` stay as written, since every version
-that counts draws them in the title that the browser shows as a tooltip (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Joining comment regions keep their original layout. In such a region, mermaid.js
-accepts `accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but rejects the
-same text with a space in place of U+2028 (see
+and tabs inside the value of an `accTitle` stay as written (see
+[Accessibility statements](#accessibility-statements)). Joining comment regions
+keep their original layout. In such a region, mermaid.js accepts `accDescr`,
+U+2028, `%% c`, a line break, and `{ D }`, but rejects the same text with a
+space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A `;` does not keep a statement over several lines from being joined: no `;`
 separates statements in a journey, and the first line of such a statement holds

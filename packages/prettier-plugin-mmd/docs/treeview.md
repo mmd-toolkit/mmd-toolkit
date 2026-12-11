@@ -10,12 +10,14 @@ tree supplies the forest column plan, and the source supplies the mode. Inputs
 the parser rejects are reported as syntax errors in standalone files and left to
 the Markdown host in fences. See [compatibility](./compatibility.md).
 
-11.14.0, the first version with the treeView diagram, reads a name in quotes
-only. It rejects both forms of a text with a bare name, so it shows no
-difference for such a text: a sentence that keeps a form of a bare name says in
-its own words that only some of the versions that count need it, and its row of
+The first version of mermaid.js with the treeView diagram reads a name in quotes
+only (see
+[Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)).
+It rejects both forms of a text with a bare name, so it shows no difference for
+such a text: a sentence that keeps a form of a bare name says in its own words
+that some of the versions, not every one, need it, and its row of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
-names the versions that need the form.
+names them.
 
 ## Rules
 
@@ -59,8 +61,8 @@ treeView-beta
 ### Keyword case
 
 The annotation `icon(` is read in lower case only: `ICON(logos:react)` stays as
-written, since some of the versions that count reject the form with `icon` (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+written, since the form with `icon` is rejected (see
+[Keywords in one case](./compatibility.md#keywords-in-one-case)).
 
 [fixture: keyword-case/icon-kept]
 
@@ -3474,13 +3476,11 @@ anywhere, with `key: value` for the colon of a key
 [flowchart](./flowchart.md#frontmatter-yaml). Retain indented fences, closer
 padding, malformed YAML, HTML quote hazards and fence-producing bodies. Nested
 values and scalars use at least one space at tabWidth zero. The reason is the
-one of [Frontmatter](./compatibility.md#frontmatter): every version that counts
-rejects a block scalar whose text line is not indented (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-as in `---`, `title: |`, `First`, `Second`, `---`, and `treeView-beta`. Ordinary
-pre-header trivia uses root placement; a second-scan Comment and its inner Root
-directive print once. Body `---` stays a name, and rejected retained YAML is
-never promoted or repaired.
+one of [Frontmatter](./compatibility.md#frontmatter): a block scalar whose text
+line is not indented is rejected, as in `---`, `title: |`, `First`, `Second`,
+`---`, and `treeView-beta`. Ordinary pre-header trivia uses root placement; a
+second-scan Comment and its inner Root directive print once. Body `---` stays a
+name, and rejected retained YAML is never promoted or repaired.
 
 [fixture: treeview/frontmatter-yaml/frontmatter-safe] [fixture:
 treeview/frontmatter-yaml/frontmatter-colon-spacing]
