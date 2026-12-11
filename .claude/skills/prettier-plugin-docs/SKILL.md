@@ -92,14 +92,12 @@ The wrong forms of this section are listed in
   where
   [section 4 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#4-where-none-of-these-rules-gives-a-form)
   says, and only there. Check it with two or three readers on different models
-  who are not told which form is printed, and have the reasons of a reader who
-  picks the other form assessed before calling the question one where readers
-  differ. Where readers differ, or pick the other form, no reason is written,
-  and a form that seems to read better is proposed to the user as item 4 of
-  AGENTS.md says. The point agrees with how mermaid.js reads the text: a point
-  that the other form looks like something that mermaid.js does not read it as
-  can stand, and a point that states a reading that mermaid.js does not have
-  fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
+  who are not told which form is printed. Where readers differ, or pick the
+  other form, no reason is written for the printed form, and the form is decided
+  as that section says. The point agrees with how mermaid.js reads the text: a
+  point that the other form looks like something that mermaid.js does not read
+  it as can stand, and a point that states a reading that mermaid.js does not
+  have fails. Wrong: "`class A, c` is read as a list of two nodes and no class",
   given as what mermaid.js reads (it gives `A` the class `c` in both forms).
 - The Db is the check, not a reason. A form is kept as written because of what
   mermaid.js draws (the SVG, link targets, the functions a click calls and their
