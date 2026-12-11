@@ -1,5 +1,26 @@
 # mmdfmt
 
+## 0.3.0
+
+### Minor Changes
+
+- [#471](https://github.com/mmd-toolkit/mmd-toolkit/pull/471) [`744c6cd`](https://github.com/mmd-toolkit/mmd-toolkit/commit/744c6cdc75a70eca0bbb5818b97969267b290b2e) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Read `true` or `false` written after `=` on `--write`, `--check`, and
+  `--list-different` as the value of the option, as Prettier does: `--write=false`
+  is no `--write`, and any other value there is an error.
+
+- [#471](https://github.com/mmd-toolkit/mmd-toolkit/pull/471) [`744c6cd`](https://github.com/mmd-toolkit/mmd-toolkit/commit/744c6cdc75a70eca0bbb5818b97969267b290b2e) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the usage for `--help` and the version for `--version` also when an
+  unknown option is given with them, and the usage when both are given.
+
+- [#471](https://github.com/mmd-toolkit/mmd-toolkit/pull/471) [`744c6cd`](https://github.com/mmd-toolkit/mmd-toolkit/commit/744c6cdc75a70eca0bbb5818b97969267b290b2e) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Write the error of options that cannot be combined as
+  `mmdfmt: error: '--check' conflicts with '--list-different'`, and that of
+  `--stdin-filepath` without a value as
+  `mmdfmt: error: Option '--stdin-filepath' requires a value`.
+
+### Patch Changes
+
+- Updated dependencies:
+  - [prettier-plugin-mmd@0.9.3](https://github.com/mmd-toolkit/mmd-toolkit/releases/tag/prettier-plugin-mmd%400.9.3)
+
 ## 0.2.4
 
 ### Patch Changes
